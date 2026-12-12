@@ -1032,4 +1032,51 @@ document.addEventListener('click',e=>{const t=e.target.closest('#tOpen,#tStart,#
 document.addEventListener('keydown',e=>{const d=e.target.closest&&e.target.closest('[data-tgo]');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tGo(+d.dataset.tgo)}});
 newQ();
 </script>
+<script>
+/* Test yourself: Name and Class (added for the E Math hub) */
+(function(){
+  var KEY='emathTestWho';
+  function $(id){return document.getElementById(id)}
+  function vis(e){return !!(e&&(e.offsetWidth||e.offsetHeight||e.getClientRects().length))}
+  function saved(){try{var w=JSON.parse(localStorage.getItem(KEY));if(w&&w.name)return w}catch(e){}
+    try{var p=JSON.parse(localStorage.getItem('mathhub.profile'));if(p&&p.name)return{name:p.name,cls:p.cls||''}}catch(e){}return{name:'',cls:''}}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  var css=document.createElement('style');
+  css.textContent='.twho-f{display:flex;flex-wrap:wrap;gap:8px 12px;margin:12px 0}.twho-f label{display:flex;flex-direction:column;gap:3px;font-size:.85rem;font-weight:700;flex:1 1 160px;max-width:260px}.twho-f input{font:inherit;font-weight:400;padding:8px 10px;border:1.5px solid #c9d2e3;border-radius:10px;background:#fff;color:inherit;min-height:40px}.twho-f input:focus{outline:none;border-color:#2f5bd3}.twho-f input.need{border-color:#c62828;background:#fdecec}.twho-m{color:#c62828;font-size:.85rem;margin:-4px 0 8px;font-weight:700}.twho-r{margin:2px 0 8px;color:inherit;opacity:.8}';
+  document.head.appendChild(css);
+  function intro(){return [$('tIntro'),$('tPick')].filter(vis)[0]}
+  function results(){return [$('tRes'),$('tResult')].filter(vis)[0]}
+  function addForm(box){
+    if(box.querySelector('.twho-f'))return;
+    var w=saved(),f=document.createElement('div');f.className='twho-f';
+    f.innerHTML='<label>Name<input id="tName" maxlength="40" autocomplete="name" value="'+esc(w.name)+'"></label><label>Class<input id="tClass" maxlength="20" value="'+esc(w.cls)+'"></label>';
+    var h=box.querySelector('h2');
+    var after=h&&h.nextElementSibling&&h.nextElementSibling.tagName==='P'?h.nextElementSibling:h;
+    if(after)after.insertAdjacentElement('afterend',f);else box.prepend(f);
+    f.addEventListener('input',function(e){e.target.classList.remove('need');var m=box.querySelector('.twho-m');if(m)m.remove()});
+  }
+  function addLine(box){
+    if(box.querySelector('.twho-r'))return;
+    var w=saved();if(!w.name)return;
+    var p=document.createElement('p');p.className='twho-r';
+    p.innerHTML='<b>'+esc(w.name)+'</b> · Class '+esc(w.cls)+' · '+new Date().toLocaleDateString('en-SG',{day:'numeric',month:'long',year:'numeric'});
+    var h=box.querySelector('h2');if(h)h.insertAdjacentElement('afterend',p);else box.prepend(p);
+  }
+  var q=false;function tick(){q=false;var i=intro();if(i)addForm(i);var r=results();if(r)addLine(r)}
+  function queue(){if(!q){q=true;requestAnimationFrame(tick)}}
+  new MutationObserver(queue).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','style']});
+  queue();
+  // Start needs a name and class
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button');if(!b)return;
+    var box=intro();if(!box||!box.contains(b))return;
+    if(!/^\s*(start|begin|try again)/i.test(b.textContent))return;
+    var n=$('tName'),c=$('tClass');if(!n||!c)return;
+    var miss=[n,c].filter(function(x){return !x.value.trim()});
+    if(miss.length){e.preventDefault();e.stopImmediatePropagation();miss.forEach(function(x){x.classList.add('need')});miss[0].focus();
+      if(!box.querySelector('.twho-m')){var m=document.createElement('p');m.className='twho-m';m.textContent='Type your name and class first.';box.querySelector('.twho-f').insertAdjacentElement('afterend',m)}return}
+    try{localStorage.setItem(KEY,JSON.stringify({name:n.value.trim().replace(/\s+/g,' '),cls:c.value.trim().toUpperCase()}))}catch(_){}
+  },true);
+})();
+</script>
 </body></html>

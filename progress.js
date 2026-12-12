@@ -4,7 +4,9 @@
    - visits, first/last visit and time spent (counted only while the tab is visible)
    - "Check" button presses and "New question" presses (practice activity)
    - Test yourself results, reported by each app with HubProgress.test(score, max, part)
-   Nothing leaves the device. Use Export/Import on the hub to move progress. */
+   Progress stays on this device (use Export/Import on the hub to move it).
+   The only thing sent anywhere is a signed-in student's Test yourself stars,
+   to the teacher's Star Tracker sheet. */
 (function () {
   'use strict';
   var KEY = 'emathhub.v1';
@@ -179,19 +181,127 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', homeButton); else homeButton();
 
+  /* ---------- Stars: 1 to 3 stars for every Test yourself ----------
+     3 stars above 90%, 2 stars above 50%, 1 star above 20%.
+     When the student is signed in on the hub, the result is also sent to the
+     teacher's Star Tracker sheet (Google Apps Script web app at STARS_URL),
+     which keeps each student's best stars in column "<chapter>A", e.g. 11A. */
+  var STARS_URL = 'https://script.google.com/macros/s/AKfycbx_knMmVfLbVoeQFuoUsRaoLhwaG8rj0ZJHBrT12Z-XZqGeoE8IX7pJ0mG0UgxH2iQ/exec';
+  var OUTBOX = 'emathhub.starsOutbox';
+  function starsFor(p) { return p > 90 ? 3 : p > 50 ? 2 : p > 20 ? 1 : 0; }
+  // E Math: [Sec level, chapter] for each app folder; the class's first digit must match the Sec level
+  var CH = { 'prime-factors': [1, 1], 'negative-numbers': [1, 2], approximation: [1, 3], algebra: [1, 4], 'linear-equations': [1, 5], 'linear-graphs': [1, 6],
+    'number-patterns': [1, 7], percentage: [1, 8], 'ratio-rate': [1, 9], 'angles-polygons': [1, 10], 'area-volume': [1, 12], 'data-handling': [1, 14],
+    'simultaneous-equations': [2, 1], inequalities: [2, 2], 'expansion-factorisation': [2, 3], proportion: [2, 7], 'pyramids-cones-spheres': [2, 11], 'statistical-diagrams': [2, 13],
+    'graphs-of-functions': [3, 5], trigonometry: [3, 6], 'similarity-congruence': [3, 9], 'circle-properties': [3, 11],
+    sets: [4, 1], probability: [4, 2], 'data-analysis': [4, 3], matrices: [4, 4], vectors: [4, 5], prwc: [4, 6] };
+  function secChapter(part) {
+    var folder = ID.split('/')[1], base = CH[folder]; if (!base) return null;
+    var sec = base[0], ch = base[1], m = /chapter\s*(\d{1,2})/i.exec(part || '');
+    if (m) ch = +m[1];
+    if (folder === 'inequalities' && /sec\s*3/i.test(part || '')) sec = 3;
+    return { sec: sec, ch: ch };
+  }
+  function chapterOf(part) { var s = secChapter(part); return s ? s.ch : null; }
+  function bestStars(part) {
+    var d = load(), a = d.apps[ID], b = 0;
+    (a && a.tests || []).forEach(function (t) { if ((t.p || '') === (part || '') && t.m > 0) b = Math.max(b, starsFor(100 * t.s / t.m)); });
+    return b;
+  }
+  function outbox() { try { return JSON.parse(localStorage.getItem(OUTBOX)) || []; } catch (e) { return []; } }
+  function setOutbox(q) { try { localStorage.setItem(OUTBOX, JSON.stringify(q.slice(-30))); } catch (e) {} }
+  function sendOne(item) {
+    return fetch(STARS_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(item) });
+  }
+  var flushing = false;
+  function flushOutbox() {
+    if (!STARS_URL || flushing || off) return;
+    var q = outbox(); if (!q.length) return;
+    flushing = true;
+    var item = q[0];
+    sendOne(item).then(function () {
+      setOutbox(outbox().filter(function (x) { return x.id !== item.id; }));
+      flushing = false; flushOutbox();
+    }, function () { flushing = false; });
+  }
+  var otherLevel = 0;
+  function queueStars(stars, pct, part) {
+    otherLevel = 0;
+    var p = profile(), sc = secChapter(part), ch = sc && sc.ch;
+    if (!p || !ch || stars < 1 || isOwner(p)) return false;
+    // only send to the Star Tracker tab for the student's own level (class 1C2 -> Sec 1)
+    var lvl = (String(p.cls || '').match(/\d/) || [''])[0];
+    if (!lvl || +lvl !== sc.sec) { otherLevel = sc.sec; return false; }
+    var q = outbox();
+    q.push({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), name: p.name, cls: p.cls || '', col: ch + 'A', stars: stars, pct: pct, app: 'emath/' + ID.split('/')[1], part: part || '', when: new Date().toISOString() });
+    setOutbox(q);
+    flushOutbox();
+    return true;
+  }
+  addEventListener('online', flushOutbox);
+  setTimeout(flushOutbox, 1500);
+
+  var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z"/></svg>';
+  function showStars(stars, pct, best, prev, part, sent) {
+    if (off) return;
+    var old = document.getElementById('hubStars'); if (old) old.remove();
+    if (!document.getElementById('hubStarsCss')) {
+      var st = document.createElement('style'); st.id = 'hubStarsCss';
+      st.textContent = '#hubStars{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:rgba(20,30,60,.28);font-family:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;animation:hsF .2s ease}' +
+        '#hubStars .hs-card{background:#fff;color:#1b2440;border-radius:18px;box-shadow:0 18px 50px rgba(20,30,60,.3);padding:22px 26px 18px;width:min(92vw,360px);text-align:center;animation:hsP .35s cubic-bezier(.2,1.4,.4,1)}' +
+        '#hubStars h2{margin:0 0 2px;font:800 1.25rem/1.2 "Bricolage Grotesque","Atkinson Hyperlegible",system-ui,sans-serif}' +
+        '#hubStars .hs-sub{margin:0 0 10px;color:#5a6580;font-size:.9rem}' +
+        '#hubStars .hs-row{display:flex;justify-content:center;gap:8px;margin:6px 0 8px}' +
+        '#hubStars .hs-row svg{width:52px;height:52px;fill:#e4e8f1;stroke:#c9d1e3;stroke-width:1;transform:scale(.6);opacity:.5;transition:transform .35s cubic-bezier(.2,1.6,.4,1),opacity .3s,fill .3s}' +
+        '#hubStars .hs-row svg.on{fill:#f5b301;stroke:#d99800;transform:scale(1);opacity:1}' +
+        '#hubStars .hs-pct{font:800 1.6rem/1 "Bricolage Grotesque",system-ui,sans-serif;color:#2f5bd3}' +
+        '#hubStars .hs-msg{margin:8px 0 4px;font-size:.95rem}' +
+        '#hubStars .hs-note{margin:6px 0 0;font-size:.8rem;color:#5a6580}' +
+        '#hubStars .hs-key{display:flex;justify-content:center;gap:10px;margin:10px 0 0;font-size:.76rem;color:#5a6580;flex-wrap:wrap}' +
+        '#hubStars button{margin-top:14px;background:#2f5bd3;color:#fff;border:0;border-radius:10px;padding:9px 22px;font:700 .95rem/1 inherit;cursor:pointer}' +
+        '#hubStars button:focus-visible{outline:3px solid #9db4f0;outline-offset:2px}' +
+        '@keyframes hsF{from{opacity:0}}@keyframes hsP{from{transform:scale(.85);opacity:0}}@media print{#hubStars{display:none}}';
+      document.head.appendChild(st);
+    }
+    var msg = ['Keep going. Try the Practice tab, then have another go.', 'Good start! Review the questions you missed and try again.', 'Well done! Score above 90% for 3 stars.', 'Excellent! Full 3 stars.'][stars];
+    var bestTxt = best > stars ? 'Your best is still ' + best + (best === 1 ? ' star' : ' stars') + '. Your best result is the one that counts.' : (stars > prev && prev > 0 ? 'New best! Up from ' + prev + (prev === 1 ? ' star.' : ' stars.') : '');
+    var who = profile();
+    var note = !who ? 'Sign in on the E Math hub with your name and class so your stars are counted.' : (sent ? 'Sent to your teacher\'s Star Tracker as ' + who.name.replace(/[<>&]/g, '') + '. Only your best stars count.' : otherLevel ? 'This is a Sec ' + otherLevel + ' topic, so these stars stay on this device and are not sent to your teacher.' : '');
+    var w = document.createElement('div'); w.id = 'hubStars'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Test result: ' + stars + ' of 3 stars');
+    w.innerHTML = '<div class="hs-card"><h2>' + (stars ? 'You earned ' + stars + (stars === 1 ? ' star' : ' stars') : 'No stars this time') + '</h2>' +
+      '<p class="hs-sub">' + (part ? String(part).replace(/[<>&]/g, '') : 'Test yourself') + '</p>' +
+      '<div class="hs-row">' + STAR + STAR + STAR + '</div><div class="hs-pct">' + pct + '%</div>' +
+      '<p class="hs-msg">' + msg + '</p>' + (bestTxt ? '<p class="hs-note"><b>' + bestTxt + '</b></p>' : '') + (note ? '<p class="hs-note">' + note + '</p>' : '') +
+      '<div class="hs-key"><span>★ above 20%</span><span>★★ above 50%</span><span>★★★ above 90%</span></div>' +
+      '<button type="button">See my results</button></div>';
+    function close() { w.remove(); document.removeEventListener('keydown', esc, true); }
+    function esc(e) { if (e.key === 'Escape') close(); }
+    w.addEventListener('click', function (e) { if (e.target === w || e.target.tagName === 'BUTTON') close(); });
+    document.addEventListener('keydown', esc, true);
+    document.body.appendChild(w);
+    var svgs = w.querySelectorAll('.hs-row svg');
+    for (var i = 0; i < stars; i++) (function (el, k) { setTimeout(function () { el.classList.add('on'); }, 250 + 280 * k); })(svgs[i], i);
+    setTimeout(function () { var b = w.querySelector('button'); if (b) b.focus({ preventScroll: true }); }, 60);
+  }
+
   window.HubProgress = {
     isOwner: function () { return isOwner(profile()); },
     profile: profile,
     id: ID,
+    stars: starsFor,
     /* Called by an app when a Test yourself is submitted.
        score and max in marks (each question is worth 10), part = which test, if the app has several. */
     test: function (score, max, part) {
       score = Number(score) || 0; max = Number(max) || 0;
       if (!(max > 0)) return;
+      var pct = Math.round(1000 * score / max) / 10, stars = starsFor(100 * score / max);
+      var prev = bestStars(part);
       update(function (a) {
-        a.tests.push({ s: Math.round(score * 10) / 10, m: max, p: part ? String(part) : '', t: Date.now() });
+        a.tests.push({ s: Math.round(score * 10) / 10, m: max, p: part ? String(part) : '', t: Date.now(), st: stars });
         if (a.tests.length > 50) a.tests = a.tests.slice(-50);
       });
+      var sent = !off && STARS_URL && stars > prev ? queueStars(stars, pct, part) : false;
+      setTimeout(function () { showStars(stars, Math.round(pct), Math.max(prev, stars), prev, part, sent); }, 500);
     }
   };
 })();

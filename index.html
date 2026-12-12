@@ -73,6 +73,16 @@ main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 60px; }
 .mrow .nm small { display: block; font-weight: 400; color: var(--muted); font-size: .76rem; }
 .mrow .bar { height: 9px; }
 .mrow .pc { font-family: var(--display); font-weight: 800; font-size: .9rem; text-align: right; white-space: nowrap; }
+.stars { display: inline-flex; gap: 1px; font-size: 1.05rem; line-height: 1; letter-spacing: 0; vertical-align: -2px; }
+.stars i { font-style: normal; color: #d5dbe8; }
+.stars i.on { color: #f5b301; text-shadow: 0 0 0 #d99800; }
+td .stars { font-size: .85rem; }
+.t-stars { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; font-size: .86rem; padding: 6px 10px; background: #fffaeb; border: 1px solid #f6e3a6; border-radius: 10px; }
+.t-stars .lbl { font-weight: 700; }
+.t-stars .muted { color: var(--muted); font-size: .8rem; }
+.t-stars .sp { white-space: nowrap; font-size: .8rem; color: var(--muted); }
+.t-stars .sp .stars { font-size: .9rem; }
+.mrow .nm small.mst { color: #b07d00; font-weight: 700; }
 .mrow .pc.dim { color: var(--muted); font-family: var(--body); font-weight: 400; font-size: .76rem; }
 .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); margin-top: 8px; }
 .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
@@ -206,7 +216,7 @@ th { color: var(--muted); font-weight: 700; }
     <div>
       <div class="stats">
         <div class="stat"><b id="stTopics">0 / 0</b><span>topics started</span></div>
-        <div class="stat"><b id="stTests">0</b><span>tests taken</span></div>
+        <div class="stat"><b id="stStars">0 ★</b><span id="stTests">stars earned</span></div>
         <div class="stat"><b id="stChecks">0</b><span>answers checked</span></div>
         <div class="stat"><b id="stTime">0 min</b><span>time spent</span></div>
       </div>
@@ -231,7 +241,7 @@ th { color: var(--muted); font-weight: 700; }
 
   <section class="card foot" aria-label="About your progress">
     <h2>Where is my progress saved?</h2>
-    <p>On this device, in this browser only. Nothing is uploaded. It updates whenever you use an app: visits, time, answers checked and every Test yourself score (each question is worth 10 marks). To move to another device, back up here and restore there.</p>
+    <p>On this device, in this browser only. The only thing shared is your best Test yourself stars, which go to your teacher when you are signed in. It updates whenever you use an app: visits, time, answers checked and every Test yourself score (each question is worth 10 marks). To move to another device, back up here and restore there.</p>
     <div class="row">
       <button class="btn" id="bExport" type="button">⬇ Back up progress</button>
       <label class="btn" for="fImport" style="cursor:pointer">⬆ Restore from backup</label>
@@ -310,15 +320,19 @@ th { color: var(--muted); font-weight: 700; }
   function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pct(t) { return Math.round(100 * t.s / t.m); }
+  function starsFor(p) { return p > 90 ? 3 : p > 50 ? 2 : p > 20 ? 1 : 0; }
+  function starRow(n, lbl) { var h = ''; for (var i = 0; i < 3; i++) h += '<i class="' + (i < n ? 'on' : '') + '">★</i>'; return '<span class="stars" role="img" aria-label="' + (lbl ? lbl + ': ' : '') + n + ' of 3 stars">' + h + '</span>'; }
 
   function info(d, T) {
     var a = d.apps[T.id] || null, tests = a ? a.tests || [] : [];
     // best per part, then average across parts tried (one-test apps: just the best)
     var parts = {};
-    tests.forEach(function (t) { var p = t.p || ''; parts[p] = Math.max(parts[p] || 0, pct(t)); });
+    tests.forEach(function (t) { var p = t.p || ''; parts[p] = Math.max(parts[p] || 0, 100 * t.s / t.m); });
+    Object.keys(parts).forEach(function (k) { parts[k] = Math.round(parts[k]); });
     var keys = Object.keys(parts), best = keys.length ? Math.round(keys.reduce(function (s, k) { return s + parts[k]; }, 0) / keys.length) : null;
     var state = !a ? 'none' : best === null ? 'seen' : best < 50 ? 'low' : best < 80 ? 'mid' : 'high';
-    return { a: a, tests: tests, best: best, parts: parts, state: state, last: a ? a.last : 0, conf: d.self[T.id] };
+    var stars = {}, total = 0; Object.keys(parts).forEach(function (k) { stars[k] = starsFor(parts[k]); total += stars[k]; });
+    return { stars: stars, total: total, a: a, tests: tests, best: best, parts: parts, state: state, last: a ? a.last : 0, conf: d.self[T.id] };
   }
   function ago(t) {
     if (!t) return 'never';
@@ -346,23 +360,31 @@ th { color: var(--muted); font-weight: 700; }
       '</svg>';
   }
 
+  function starLine(I) {
+    var keys = Object.keys(I.stars);
+    if (!keys.length) return '<div class="t-stars"><span class="lbl">Stars</span>' + starRow(0) + '<span class="muted">Take a Test yourself to earn stars</span></div>';
+    keys.sort(function (x, y) { return x.localeCompare(y, undefined, { numeric: true }); });
+    if (keys.length === 1) return '<div class="t-stars"><span class="lbl">Best stars</span>' + starRow(I.stars[keys[0]], keys[0] || 'Test yourself') + (keys[0] ? '<span class="muted">' + esc(keys[0]) + '</span>' : '') + '</div>';
+    return '<div class="t-stars multi"><span class="lbl">Best stars</span>' + keys.map(function (k) { return '<span class="sp">' + esc((k || 'Test yourself').replace(/^Chapter /, 'Ch ')) + ' ' + starRow(I.stars[k], k) + '</span>'; }).join('') + '</div>';
+  }
   function card(T, I) {
     if (T.missing) return '<article class="card topic missing" id="t-' + T.id.replace('/', '-') + '">' +
       '<div class="t-head"><div class="chip">Ch ' + T.ch + '</div><div><h3>' + esc(T.title) + '</h3><p>Sec ' + T.sec + ' · Coming soon. This app is being moved here from the old site.</p></div></div></article>';
     var a = I.a, last = I.tests[I.tests.length - 1];
     var bestTxt = I.best === null ? '—' : I.best + '%';
     var rows = I.tests.slice().reverse().slice(0, 8).map(function (t) {
-      return '<tr><td>' + new Date(t.t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + '</td><td>' + esc(t.p || 'Test yourself') + '</td><td>' + t.s + ' / ' + t.m + '</td><td>' + pct(t) + '%</td></tr>';
+      return '<tr><td>' + new Date(t.t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + '</td><td>' + esc(t.p || 'Test yourself') + '</td><td>' + t.s + ' / ' + t.m + '</td><td>' + pct(t) + '%</td><td>' + starRow(starsFor(100 * t.s / t.m)) + '</td></tr>';
     }).join('');
     return '<article class="card topic" id="t-' + T.id.replace('/', '-') + '">' +
       '<div class="t-head"><div class="chip">Ch ' + T.ch + '</div><div><h3>' + esc(T.title) + '</h3><p>Sec ' + T.sec + ' · ' + esc(T.app) + ' · ' + esc(T.blurb) + '</p></div></div>' +
       '<div><div class="t-row"><span>Best Test yourself: <b>' + bestTxt + '</b></span><span>' + (last ? 'Last: <b>' + last.s + ' / ' + last.m + '</b>' : 'No test yet') + '</span></div>' +
       '<div class="bar" aria-hidden="true"><i style="width:' + (I.best || (a ? 4 : 0)) + '%;background:' + colour(I.state) + '"></i></div></div>' +
+      starLine(I) +
       spark(I.tests) +
       '<div class="t-row"><span>Last used: <b>' + ago(I.last) + '</b></span><span>' + (a ? '<b>' + mins(a.ms || 0) + '</b> · <b>' + (a.checks || 0) + '</b> checks' : 'Not opened yet') + '</span></div>' +
       '<div class="conf" role="group" aria-label="How confident do you feel?"><span>I feel:</span>' +
       CONF.map(function (c, i) { return '<button type="button" data-conf="' + i + '" data-id="' + T.id + '" aria-pressed="' + (I.conf === i) + '">' + c + '</button>'; }).join('') + '</div>' +
-      '<div class="t-foot">' + (I.tests.length ? '<details><summary>Test history (' + I.tests.length + ')</summary><table><tr><th>Date</th><th>Test</th><th>Marks</th><th>%</th></tr>' + rows + '</table></details>' : '') +
+      '<div class="t-foot">' + (I.tests.length ? '<details><summary>Test history (' + I.tests.length + ')</summary><table><tr><th>Date</th><th>Test</th><th>Marks</th><th>%</th><th>Stars</th></tr>' + rows + '</table></details>' : '') +
       '<a class="btn primary" href="' + T.id + '/">Open app</a></div>' +
       '</article>';
   }
@@ -396,7 +418,8 @@ th { color: var(--muted); font-weight: 700; }
     var tests = 0, checks = 0, ms = 0;
     all.forEach(function (x) { if (x.I.a) { tests += x.I.tests.length; checks += x.I.a.checks || 0; ms += x.I.a.ms || 0; } });
     $('stTopics').textContent = started + ' / ' + all.length;
-    $('stTests').textContent = tests; $('stChecks').textContent = checks; $('stTime').textContent = mins(ms);
+    var starsAll = all.reduce(function (s2, x) { return s2 + x.I.total; }, 0);
+    $('stStars').innerHTML = starsAll + ' <span style="color:#f5b301;font-size:1.2rem">★</span>'; $('stTests').textContent = 'stars earned in ' + tests + ' test' + (tests === 1 ? '' : 's'); $('stChecks').textContent = checks; $('stTime').textContent = mins(ms);
     $('ringPct').textContent = mastery + '%';
     var C = 2 * Math.PI * 52;
     $('ringArc').setAttribute('stroke-dasharray', (C * mastery / 100).toFixed(1) + ' ' + C.toFixed(1));
@@ -407,7 +430,7 @@ th { color: var(--muted); font-weight: 700; }
       var w = x.I.best !== null ? x.I.best : x.I.state === 'seen' ? 100 : 0;
       var pc = x.I.best !== null ? '<span class="pc" style="color:' + colour(x.I.state) + '">' + x.I.best + '%</span>' : '<span class="pc dim">' + (x.I.state === 'seen' ? 'no test' : 'not started') + '</span>';
       return '<button type="button" role="listitem" class="mrow" data-go="' + x.T.id + '" aria-label="Sec ' + x.T.sec + ' Chapter ' + x.T.ch + ' ' + esc(x.T.title) + (x.I.best !== null ? ', best ' + x.I.best + ' percent' : '') + '">' +
-        '<span class="chip">S' + x.T.sec + ' Ch ' + x.T.ch + '</span><span class="nm">' + esc(x.T.title) + '</span>' +
+        '<span class="chip">S' + x.T.sec + ' Ch ' + x.T.ch + '</span><span class="nm">' + esc(x.T.title) + (x.I.total ? '<small class="mst">★ ' + x.I.total + ' star' + (x.I.total === 1 ? '' : 's') + '</small>' : '') + '</span>' +
         '<span class="bar"><i style="width:' + w + '%;background:' + (x.I.state === 'seen' ? 'var(--accent-soft)' : colour(x.I.state)) + '"></i></span>' + pc + '</button>';
     }).join('');
     suggest(d);
