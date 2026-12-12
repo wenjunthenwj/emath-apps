@@ -1,0 +1,72 @@
+# E Math Apps
+
+Interactive revision apps for Singapore Mathematics (E Math, Sec 1 to 4), with a hub that tracks progress across every topic.
+
+**Live site:** https://wenjunthenwj.github.io/emath-apps/
+
+Same setup as the A Math hub ([math-apps](https://github.com/wenjunthenwj/math-apps)).
+
+## What's here
+
+| Folder | Topic |
+|---|---|
+| `index.html` | The hub: sign-in, topic map, progress, suggested next topic, backup/restore |
+| `progress.js` | Small tracker every app loads: visits, time, checks and Test yourself scores, light mode, E Math hub button, name/class auto-fill, real square-root signs |
+| `owner.js` | Owner toolbar, loaded only in owner mode |
+| `prime-factors/` | Sec 1 Ch 1 | Primes, HCF and LCM (Prime Blocks) |
+| `negative-numbers/` | Sec 1 Ch 2 | Negative Numbers (Negative Number Lab) |
+| `approximation/` | Sec 1 Ch 3 | Approximation and Estimation (Approximation Lab) |
+| `algebra/` | Sec 1 Ch 4 | Basic Algebra and Algebraic Manipulation (Algebra Moves) |
+| `linear-equations/` | Sec 1 Ch 5 | Linear Equations (Balance Lab) |
+| `linear-graphs/` | Sec 1 Ch 6 | Linear Functions and Graphs (Coordinate Quest) |
+| `number-patterns/` | Sec 1 Ch 7 | Number Patterns (Number Patterns) |
+| `percentage/` | Sec 1 Ch 8 | Percentage (Percentage Lab) |
+| `ratio-rate/` | Sec 1 Ch 9 | Ratio, Rate and Speed, Finance (Ratio, Rate & Finance) |
+| `angles-polygons/` | Sec 1 Ch 10–11 | Angles, Triangles, Quadrilaterals and Polygons (Angle Analysis) |
+| `area-volume/` | Sec 1 Ch 12–13 | Perimeter, Area, Volume and Surface Area (Area & Volume Studio) |
+| `data-handling/` | Sec 1 Ch 14 | Statistical Data Handling (Graph Detective) |
+| `simultaneous-equations/` | Sec 2 Ch 1 | Simultaneous Linear Equations (Simultaneous Equations Lab) |
+| `inequalities/` | Sec 2 Ch 2 | Linear Inequalities (Inequality Lab) |
+| `expansion-factorisation/` | Sec 2 Ch 3–4 | Expansion and Factorisation, Algebraic Identities (Expansion & Factorisation Master) |
+| `proportion/` | Sec 2 Ch 7 | Direct and Inverse Proportion (Proportion Finder) |
+| `pyramids-cones-spheres/` | Sec 2 Ch 11 | Volume and Surface Area of Pyramids, Cones and Spheres (3D Solids Studio) |
+| `statistical-diagrams/` | Sec 2 Ch 13–14 | Statistical Diagrams, Averages (Stat Diagram Quest) |
+| `graphs-of-functions/` | Sec 3 Ch 5 | Graphs of Functions and Graphical Solution (Graphing Simulator) |
+| `trigonometry/` | Sec 3 Ch 6–7 | Trigonometry, Bearings and 3D Problems (Triangle Trig Explorer) |
+| `similarity-congruence/` | Sec 3 Ch 9 | Congruence and Similarity Tests (Similarity and Congruency Proofs Lab) |
+| `circle-properties/` | Sec 3 Ch 11 | Geometrical Properties of Circles (Circle Theorems and Proofs) |
+| `sets/` | Sec 4 Ch 1 | Set Language and Notation (Venn Lab) |
+| `probability/` | Sec 4 Ch 2 | Probability of Combined Events (Probability Paths) |
+| `data-analysis/` | Sec 4 Ch 3 | Statistical Data Analysis (Data Analysis Buddy) |
+| `matrices/` | Sec 4 Ch 4 | Matrices (Into the Matrix) |
+| `vectors/` | Sec 4 Ch 5 | Vectors in Two Dimensions (Vector Pathfinder) |
+| `prwc/` | Sec 4 Ch 6 | Problems in Real-World Contexts (PRWC Lab) |
+| `calculator/` | For teachers: Calculator Demo Studio (fx-97SG X emulator) |
+| `diagram-maker/` | For teachers: Exam Diagram Maker |
+| `battles/` | Math Battles class game (Firebase; see its SETUP.md) |
+
+`circle-properties/` is the Circle Theorems and Proofs app from the A Math repo (it has an E Math theorem set).
+
+## Updating an app
+
+Replace the app's `index.html` with the new version. Keep two things so the hub keeps tracking it:
+
+1. `<script src="../progress.js"></script>` right after `<head>`.
+2. In the Test yourself finish code, after the score is saved: `window.HubProgress && HubProgress.test(score, maxMarks, 'optional test name');`
+
+## Adding a new app
+
+Make a folder `<app-name>/index.html`, add the same script tag and the Test yourself line, then add it to the `TOPICS` list in `index.html`.
+For an app that is not uploaded yet, add `missing: true` to its `TOPICS` entry to show a "Coming soon" card.
+
+## Progress
+
+Progress is stored per device in `localStorage` (key `emathhub.v1`, separate from the A Math hub). Nothing is uploaded. Use **Back up progress** and **Restore from backup** on the hub to move between devices.
+The sign-in (`mathhub.profile`) is shared with the A Math hub, so signing in on one signs you in on both.
+
+## Owner mode
+
+Sign in on the hub with name **WONJON** (or Won Jon) and class **axolotl** to get an Owner toolbar in every app (`owner.js`):
+reveal the next step, solve the whole question (so every part and step can be revisited in any order),
+swap a Test yourself question for a new example, and a Question types overview of every tab and level.
+This is a convenience switch, not security: the check runs in the browser.

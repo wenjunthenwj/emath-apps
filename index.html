@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E Math Revision Hub</title>
+<meta name="description" content="Interactive Sec 1 to 4 Mathematics (E Math) apps, with your progress across every topic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+:root {
+  --paper: #f5f7fb; --card: #ffffff; --ink: #1b2440; --muted: #5b6684; --line: #dde3ef;
+  --accent: #2f5bd3; --accent-ink: #ffffff; --accent-soft: #e5ecfd; --mark: #ffc94d; --mark-soft: #fff4d6;
+  --ok: #2e7d32; --ok-soft: #e3f3e4; --bad: #c62828; --bad-soft: #fde8e8; --mid: #b26a00; --mid-soft: #fff0d9;
+  --none: #e8ecf4; --hover: #eef2fb;
+  --shadow: 0 1px 2px rgba(24,33,61,.06), 0 6px 18px rgba(24,33,61,.06);
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --math: "STIX Two Text", "Cambria Math", "Cambria", "Times New Roman", serif;
+  --r: 12px; color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; -webkit-text-size-adjust: 100%; }
+button, input, select { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
+a { color: var(--accent); }
+
+.top { position: sticky; top: 0; z-index: 20; background: var(--card); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px); }
+.top-in { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding: 10px 16px; max-width: 1180px; margin: 0 auto; }
+.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+.brand b { font-family: var(--display); font-size: 1.3rem; font-weight: 800; letter-spacing: -.01em; display: block; line-height: 1.1; }
+.brand span { font-size: .78rem; color: var(--muted); }
+.logo { width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex: none; font-family: var(--math); font-size: 1.1rem; font-style: italic; }
+.btn { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 7px 14px; font-weight: 700; font-size: .88rem; cursor: pointer; min-height: 36px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink); }
+.btn:hover { background: var(--hover); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.small { padding: 4px 10px; min-height: 30px; font-size: .82rem; }
+.seg { display: flex; gap: 4px; background: var(--paper); padding: 4px; border-radius: 999px; border: 1px solid var(--line); max-width: 100%; overflow-x: auto; }
+.seg button { border: 0; background: none; padding: 6px 13px; border-radius: 999px; font-weight: 700; font-size: .86rem; cursor: pointer; white-space: nowrap; color: var(--muted); min-height: 34px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.tabs { background: var(--card); border-bottom: 1px solid var(--line); }
+.tabs-in { max-width: 1180px; margin: 0 auto; padding: 8px 16px; display: flex; gap: 10px 14px; flex-wrap: wrap; align-items: center; }
+.tabs-in label { font-size: .82rem; color: var(--muted); font-weight: 700; }
+select { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: .86rem; min-height: 34px; }
+
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 60px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+
+/* overview */
+.over { display: grid; grid-template-columns: 220px 1fr; gap: 18px; padding: 18px; align-items: center; }
+.ring { position: relative; width: 190px; height: 190px; margin: 0 auto; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .lbl { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+.ring .lbl b { font-family: var(--display); font-size: 2.4rem; font-weight: 800; line-height: 1; display: block; }
+.ring .lbl span { font-size: .8rem; color: var(--muted); }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.stat { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.stat b { font-family: var(--display); font-size: 1.5rem; font-weight: 800; display: block; line-height: 1.15; }
+.stat span { font-size: .8rem; color: var(--muted); }
+.mapwrap { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 14px; }
+.mapwrap h3 { font-size: .95rem; margin-bottom: 6px; }
+.map { display: flex; flex-direction: column; gap: 2px; }
+.mrow { display: grid; grid-template-columns: 96px minmax(0, 1.3fr) minmax(120px, 2fr) 84px; align-items: center; gap: 10px; border: 0; background: none; padding: 6px 8px; border-radius: 8px; cursor: pointer; text-align: left; min-height: 40px; }
+.mrow:hover { background: var(--hover); }
+.mrow .chip { min-width: 0; white-space: nowrap; }
+.mrow + .mrow { border-top: 1px solid var(--line); border-radius: 0; }
+.mrow .nm { font-weight: 700; font-size: .9rem; line-height: 1.25; }
+.mrow .nm small { display: block; font-weight: 400; color: var(--muted); font-size: .76rem; }
+.mrow .bar { height: 9px; }
+.mrow .pc { font-family: var(--display); font-weight: 800; font-size: .9rem; text-align: right; white-space: nowrap; }
+.mrow .pc.dim { color: var(--muted); font-family: var(--body); font-weight: 400; font-size: .76rem; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+.s-none { background: var(--none); }
+.s-low { background: var(--bad-soft); color: var(--bad); }
+.s-mid { background: var(--mid-soft); color: var(--mid); }
+.s-high { background: var(--ok-soft); color: var(--ok); }
+.s-seen { background: var(--accent-soft); color: var(--accent); }
+
+.next { margin-top: 16px; padding: 14px 16px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; border-left: 5px solid var(--mark); }
+.next .txt { flex: 1 1 260px; }
+.next h2 { font-size: 1.05rem; }
+.next p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
+
+/* topics */
+.sec-h { display: flex; align-items: baseline; gap: 10px; margin: 26px 0 10px; }
+.sec-h h2 { font-size: 1.25rem; }
+.sec-h span { color: var(--muted); font-size: .88rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+.topic { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 130px; transition: box-shadow .3s; }
+.topic.flash { box-shadow: 0 0 0 3px var(--accent); }
+.t-head { display: flex; gap: 10px; align-items: flex-start; }
+.chip { flex: none; font-family: var(--display); font-weight: 800; font-size: .78rem; background: var(--accent-soft); color: var(--accent); border-radius: 8px; padding: 4px 8px; line-height: 1.2; text-align: center; min-width: 48px; }
+.t-head h3 { font-size: 1.06rem; line-height: 1.25; }
+.t-head p { margin: 2px 0 0; font-size: .82rem; color: var(--muted); }
+.bar { height: 10px; background: var(--none); border-radius: 999px; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 999px; transition: width .6s; }
+.t-row { display: flex; justify-content: space-between; gap: 8px; font-size: .84rem; color: var(--muted); flex-wrap: wrap; }
+.t-row b { color: var(--ink); }
+.spark { width: 100%; height: 44px; display: block; }
+.conf { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.conf > span { font-size: .8rem; color: var(--muted); margin-right: 2px; }
+.conf button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 3px 10px; font-size: .78rem; font-weight: 700; cursor: pointer; min-height: 30px; color: var(--muted); }
+.conf button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.t-foot { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: auto; }
+.t-foot .btn.primary { margin-left: auto; }
+details { font-size: .85rem; }
+details summary { cursor: pointer; color: var(--accent); font-weight: 700; }
+table { border-collapse: collapse; width: 100%; margin-top: 6px; }
+td, th { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); font-size: .82rem; }
+th { color: var(--muted); font-weight: 700; }
+.empty { color: var(--muted); font-size: .84rem; margin: 0; }
+.extra .chip { background: var(--mark-soft); color: var(--ink); }
+.missing { border-style: dashed; background: var(--paper); box-shadow: none; }
+.missing .chip { background: var(--none); color: var(--muted); }
+
+.who { display: flex; align-items: center; gap: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 4px 4px 4px; }
+.who .av { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 800; font-family: var(--display); font-size: .9rem; }
+.who b { display: block; font-size: .88rem; line-height: 1.1; }
+.who small { display: block; font-size: .74rem; color: var(--muted); line-height: 1.1; }
+.signin { padding: 16px 18px; margin-bottom: 16px; display: flex; gap: 14px 24px; align-items: flex-end; flex-wrap: wrap; border-top: 5px solid var(--accent); }
+.si-txt { flex: 1 1 280px; }
+.si-txt h2 { font-size: 1.2rem; }
+.si-txt p { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
+.si-form { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: end; flex: 2 1 420px; }
+.si-form label { flex: 1 1 140px; display: flex; flex-direction: column; gap: 3px; font-size: .8rem; font-weight: 700; color: var(--muted); }
+.si-form input { border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 1rem; background: var(--card); min-height: 40px; color: var(--ink); }
+.si-form input:focus { border-color: var(--accent); outline: none; }
+.si-form .btn { min-height: 40px; justify-content: center; }
+.greet { font-family: var(--display); font-size: 1.15rem; font-weight: 700; margin: 0 0 12px; }
+.foot { margin-top: 30px; padding: 16px; font-size: .88rem; color: var(--muted); }
+.foot h2 { font-size: 1rem; color: var(--ink); margin-bottom: 4px; }
+.foot .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 9px 16px; border-radius: 999px; font-weight: 700; font-size: .9rem; z-index: 50; }
+
+@media (max-width: 760px) {
+  .over { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mrow { grid-template-columns: 84px minmax(0, 1fr) 64px; gap: 8px; }
+  .mrow .pc { grid-column: 3; grid-row: 1; }
+  .mrow .bar { grid-column: 2 / 4; grid-row: 2; }
+  .mrow .chip { grid-row: 1 / 3; align-self: center; }
+
+  .grid { grid-template-columns: 1fr; }
+  .ring { width: 160px; height: 160px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">x²</div>
+      <div><b>E Math Revision Hub</b><span>Sec 1 to 4 Mathematics · interactive apps for every topic</span></div>
+    </div>
+    <div class="who" id="whoChip" hidden><span class="av" id="whoAv" aria-hidden="true"></span><span><b id="whoName"></b><small id="whoCls"></small></span><button class="btn small" id="bWhoEdit" type="button">Change</button><button class="btn small" id="bWhoOut" type="button">Sign out</button></div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Filter and sort topics">
+  <div class="tabs-in">
+    <div class="seg" role="group" aria-label="Show">
+      <button type="button" data-f="all" aria-pressed="true">All topics</button>
+      <button type="button" data-f="none" aria-pressed="false">Not started</button>
+      <button type="button" data-f="low" aria-pressed="false">Needs work</button>
+      <button type="button" data-f="mid" aria-pressed="false">Getting there</button>
+      <button type="button" data-f="high" aria-pressed="false">Strong</button>
+    </div>
+    <label for="sort">Sort</label>
+    <select id="sort">
+      <option value="ch">Chapter order</option>
+      <option value="weak">Weakest first</option>
+      <option value="recent">Recently used</option>
+    </select>
+  </div>
+</nav>
+
+<main>
+  <section class="card signin" id="signin" hidden aria-labelledby="siH">
+    <div class="si-txt">
+      <h2 id="siH">Sign in</h2>
+      <p>Type your name and class. No password needed. They fill in by themselves whenever you start a Test yourself in any app.</p>
+    </div>
+    <form id="siForm" class="si-form" autocomplete="on">
+      <label>Name<input id="siName" name="name" maxlength="40" required autocomplete="name" placeholder="e.g. Tan Wei Ling"></label>
+      <label>Class<input id="siCls" name="class" maxlength="20" required placeholder="e.g. 2E3"></label>
+      <button class="btn primary" id="siGo" type="submit" disabled>Sign in</button>
+      <button class="btn" id="siCancel" type="button" hidden>Cancel</button>
+      <button class="btn" id="siOut" type="button" hidden>Sign out</button>
+    </form>
+  </section>
+
+  <section class="card over" aria-label="My progress">
+    <div class="ring" id="ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="52" fill="none" stroke="var(--none)" stroke-width="12"/>
+        <circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 999"/>
+      </svg>
+      <div class="lbl"><div><b id="ringPct">0%</b><span>overall mastery</span></div></div>
+    </div>
+    <div>
+      <div class="stats">
+        <div class="stat"><b id="stTopics">0 / 0</b><span>topics started</span></div>
+        <div class="stat"><b id="stTests">0</b><span>tests taken</span></div>
+        <div class="stat"><b id="stChecks">0</b><span>answers checked</span></div>
+        <div class="stat"><b id="stTime">0 min</b><span>time spent</span></div>
+      </div>
+    </div>
+    <div class="mapwrap">
+        <h3>Topic map <span style="font-weight:400;color:var(--muted);font-size:.82rem">(tap a topic to jump to it)</span></h3>
+        <div class="map" id="map" role="list"></div>
+        <div class="legend">
+          <span><i class="s-none"></i>Not started</span>
+          <span><i class="s-seen"></i>Practised, no test yet</span>
+          <span><i class="s-low"></i>Best test below 50%</span>
+          <span><i class="s-mid"></i>50% to 79%</span>
+          <span><i class="s-high"></i>80% and above</span>
+        </div>
+    </div>
+  </section>
+
+  <section class="card next" id="next" aria-live="polite"></section>
+
+  <div id="topics"></div>
+
+
+  <section class="card foot" aria-label="About your progress">
+    <h2>Where is my progress saved?</h2>
+    <p>On this device, in this browser only. Nothing is uploaded. It updates whenever you use an app: visits, time, answers checked and every Test yourself score (each question is worth 10 marks). To move to another device, back up here and restore there.</p>
+    <div class="row">
+      <button class="btn" id="bExport" type="button">⬇ Back up progress</button>
+      <label class="btn" for="fImport" style="cursor:pointer">⬆ Restore from backup</label>
+      <input type="file" id="fImport" accept="application/json,.json" hidden>
+      <button class="btn" id="bReset" type="button">Reset all progress</button>
+    </div>
+  </section>
+
+  <div class="sec-h"><h2>For teachers</h2></div>
+  <div class="grid">
+    <article class="card topic extra">
+      <div class="t-head"><div class="chip">Tool</div><div><h3>Calculator Demo Studio</h3><p>Casio fx-97SG X keypad emulator for showing calculator steps on the projector.</p></div></div>
+      <div class="t-foot"><a class="btn primary" href="calculator/">Open</a></div>
+    </article>
+    <article class="card topic extra">
+      <div class="t-head"><div class="chip">Tool</div><div><h3>Exam Diagram Maker</h3><p>Exam-style diagrams: graphs, geometry, 3D solids, statistics and more.</p></div></div>
+      <div class="t-foot"><a class="btn primary" href="diagram-maker/">Open</a></div>
+    </article>
+  </div>
+
+  <div class="sec-h"><h2>Class game</h2></div>
+  <div class="grid">
+    <article class="card topic extra">
+      <div class="t-head"><div class="chip">Game</div><div><h3>Math Battles</h3><p>Walk around a pixel town and duel classmates on questions from these apps. Your teacher hosts a game code.</p></div></div>
+      <div class="t-foot"><a class="btn primary" href="battles/">Open</a></div>
+    </article>
+  </div>
+</main>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'emathhub.v1';
+  var TOPICS = [
+    { id: 'emath-apps/prime-factors', ch: '1', sec: 1, title: 'Primes, HCF and LCM', app: 'Prime Blocks', blurb: 'Prime factorisation, HCF, LCM, perfect squares and cubes, exam questions.' },
+    { id: 'emath-apps/negative-numbers', ch: '2', sec: 1, title: 'Negative Numbers', app: 'Negative Number Lab', blurb: 'Adding, subtracting, multiplying and dividing negatives, brackets, powers and fractions.' },
+    { id: 'emath-apps/approximation', ch: '3', sec: 1, title: 'Approximation and Estimation', app: 'Approximation Lab', blurb: 'Rounding to the nearest 10 or 100, significant figures, estimating in real-world problems.' },
+    { id: 'emath-apps/algebra', ch: '4', sec: 1, title: 'Basic Algebra and Algebraic Manipulation', app: 'Algebra Moves', blurb: 'Notation, like terms, expanding, factorising and algebraic fractions.' },
+    { id: 'emath-apps/linear-equations', ch: '5', sec: 1, title: 'Linear Equations', app: 'Balance Lab', blurb: 'Linear and fractional equations, word problems and formulae on a balance.' },
+    { id: 'emath-apps/linear-graphs', ch: '6', sec: 1, title: 'Linear Functions and Graphs', app: 'Coordinate Quest', blurb: 'Coordinates, tables to graphs, reading graphs, gradient and real-world graphs.' },
+    { id: 'emath-apps/number-patterns', ch: '7', sec: 1, title: 'Number Patterns', app: 'Number Patterns', blurb: 'Missing terms, finding a term, the general term and patterns in figures.' },
+    { id: 'emath-apps/percentage', ch: '8', sec: 1, title: 'Percentage', app: 'Percentage Lab', blurb: 'Fractions, decimals and percentages, percentage change and money problems.' },
+    { id: 'emath-apps/ratio-rate', ch: '9', sec: 1, title: 'Ratio, Rate and Speed, Finance', app: 'Ratio, Rate & Finance', blurb: 'Ratios, rate, speed, simple interest, hire purchase, currency and income tax.' },
+    { id: 'emath-apps/angles-polygons', ch: '10–11', sec: 1, title: 'Angles, Triangles, Quadrilaterals and Polygons', app: 'Angle Analysis', blurb: 'Angle properties, solving for angles, triangles, quadrilaterals, polygons and constructions.' },
+    { id: 'emath-apps/area-volume', ch: '12–13', sec: 1, title: 'Perimeter, Area, Volume and Surface Area', app: 'Area & Volume Studio', blurb: 'Parallelograms, trapeziums, composite figures, prisms and cylinders.' },
+    { id: 'emath-apps/data-handling', ch: '14', sec: 1, title: 'Statistical Data Handling', app: 'Graph Detective', blurb: 'Bar graphs, pie charts, line graphs and spotting misleading graphs.' },
+    { id: 'emath-apps/simultaneous-equations', ch: '1', sec: 2, title: 'Simultaneous Linear Equations', app: 'Simultaneous Equations Lab', blurb: 'Graphical, elimination and substitution methods, parallel and coincident lines.' },
+    { id: 'emath-apps/inequalities', ch: '2', sec: 2, title: 'Linear Inequalities', app: 'Inequality Lab', blurb: 'Number lines, solving inequalities and word problems. Also covers Sec 3 Ch 2 (simultaneous inequalities).' },
+    { id: 'emath-apps/expansion-factorisation', ch: '3–4', sec: 2, title: 'Expansion and Factorisation, Algebraic Identities', app: 'Expansion & Factorisation Master', blurb: 'Expanding, factorising, grouping and the special algebraic identities.' },
+    { id: 'emath-apps/proportion', ch: '7', sec: 2, title: 'Direct and Inverse Proportion', app: 'Proportion Finder', blurb: 'Direct and inverse proportion equations and word problems.' },
+    { id: 'emath-apps/pyramids-cones-spheres', ch: '11', sec: 2, title: 'Volume and Surface Area of Pyramids, Cones and Spheres', app: '3D Solids Studio', blurb: 'Spheres, hemispheres, cones, pyramids and composite solids.' },
+    { id: 'emath-apps/statistical-diagrams', ch: '13–14', sec: 2, title: 'Statistical Diagrams, Averages', app: 'Stat Diagram Quest', blurb: 'Dot diagrams, stem-and-leaf, histograms, mean, median and mode.' },
+    { id: 'emath-apps/graphs-of-functions', ch: '5', sec: 3, title: 'Graphs of Functions and Graphical Solution', app: 'Graphing Simulator', blurb: 'Identifying and sketching graphs, the graph question and real-world graphs.' },
+    { id: 'emath-apps/trigonometry', ch: '6–7', sec: 3, title: 'Trigonometry, Bearings and 3D Problems', app: 'Triangle Trig Explorer', blurb: 'Sine and cosine rules, ½ab sin C, elevation and depression, bearings and 3D problems.' },
+    { id: 'emath-apps/similarity-congruence', ch: '9', sec: 3, title: 'Congruence and Similarity Tests', app: 'Similarity and Congruency Proofs Lab', blurb: 'Constructions, congruence and similarity proofs, similar areas and volumes.' },
+    { id: 'emath-apps/circle-properties', ch: '11', sec: 3, title: 'Geometrical Properties of Circles', app: 'Circle Theorems and Proofs', blurb: 'Circle theorem drills, then step-by-step geometric proofs.' },
+    { id: 'emath-apps/sets', ch: '1', sec: 4, title: 'Set Language and Notation', app: 'Venn Lab', blurb: 'Venn diagrams, finding sets, subsets and shading regions.' },
+    { id: 'emath-apps/probability', ch: '2', sec: 4, title: 'Probability of Combined Events', app: 'Probability Paths', blurb: 'Tree diagrams, possibility diagrams, algebra and probability from data.' },
+    { id: 'emath-apps/data-analysis', ch: '3', sec: 4, title: 'Statistical Data Analysis', app: 'Data Analysis Buddy', blurb: 'Cumulative frequency curves, quartiles, box-and-whisker plots, mean and standard deviation.' },
+    { id: 'emath-apps/matrices', ch: '4', sec: 4, title: 'Matrices', app: 'Into the Matrix', blurb: 'Scalar multiplication, addition, matrix multiplication and exam questions.' },
+    { id: 'emath-apps/vectors', ch: '5', sec: 4, title: 'Vectors in Two Dimensions', app: 'Vector Pathfinder', blurb: 'Vector paths, scale factors and ratios, parallel and collinear points, position vectors.' },
+    { id: 'emath-apps/prwc', ch: '6', sec: 4, title: 'Problems in Real-World Contexts', app: 'PRWC Lab', blurb: 'Money and profit, best deals, tax and loans, packing, maps, trigonometry, energy and health.' }
+  ];
+  // Apps listed in the Netlify doc but not uploaded to the project yet: { id, ch, sec, title, missing: true }
+
+  var CONF = ['Not yet', 'Shaky', 'OK', 'Exam ready'];
+  var $ = function (id) { return document.getElementById(id); };
+  var filter = 'all', sort = 'ch';
+
+  function load() {
+    try { var d = JSON.parse(localStorage.getItem(KEY)); if (d && d.apps) { d.self = d.self || {}; return d; } } catch (e) {}
+    return { v: 1, apps: {}, self: {} };
+  }
+  function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pct(t) { return Math.round(100 * t.s / t.m); }
+
+  function info(d, T) {
+    var a = d.apps[T.id] || null, tests = a ? a.tests || [] : [];
+    // best per part, then average across parts tried (one-test apps: just the best)
+    var parts = {};
+    tests.forEach(function (t) { var p = t.p || ''; parts[p] = Math.max(parts[p] || 0, pct(t)); });
+    var keys = Object.keys(parts), best = keys.length ? Math.round(keys.reduce(function (s, k) { return s + parts[k]; }, 0) / keys.length) : null;
+    var state = !a ? 'none' : best === null ? 'seen' : best < 50 ? 'low' : best < 80 ? 'mid' : 'high';
+    return { a: a, tests: tests, best: best, parts: parts, state: state, last: a ? a.last : 0, conf: d.self[T.id] };
+  }
+  function ago(t) {
+    if (!t) return 'never';
+    var s = (Date.now() - t) / 1000;
+    if (s < 90) return 'just now';
+    if (s < 3600) return Math.round(s / 60) + ' min ago';
+    if (s < 86400) return Math.round(s / 3600) + ' h ago';
+    var dd = Math.round(s / 86400); return dd === 1 ? 'yesterday' : dd + ' days ago';
+  }
+  function mins(ms) {
+    var m = Math.round(ms / 60000);
+    return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min';
+  }
+  function colour(state) { return { low: 'var(--bad)', mid: 'var(--mid)', high: 'var(--ok)', seen: 'var(--accent)', none: 'var(--none)' }[state]; }
+
+  function spark(tests) {
+    if (!tests.length) return '<p class="empty">No Test yourself scores yet. Your scores will be graphed here.</p>';
+    var pts = tests.slice(-12), W = 300, H = 44, n = pts.length;
+    var xy = pts.map(function (t, i) { return [n === 1 ? W / 2 : 8 + i * (W - 16) / (n - 1), H - 6 - (H - 12) * pct(t) / 100]; });
+    var line = xy.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+    return '<svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Test scores over time">' +
+      '<line x1="0" x2="' + W + '" y1="' + (H - 6 - (H - 12) * .8) + '" y2="' + (H - 6 - (H - 12) * .8) + '" stroke="var(--ok)" stroke-dasharray="3 4" stroke-width="1"/>' +
+      (n > 1 ? '<polyline points="' + line + '" fill="none" stroke="var(--accent)" stroke-width="2.2" vector-effect="non-scaling-stroke"/>' : '') +
+      xy.map(function (p, i) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.6" fill="var(--accent)"><title>' + pct(pts[i]) + '% · ' + new Date(pts[i].t).toLocaleDateString() + '</title></circle>'; }).join('') +
+      '</svg>';
+  }
+
+  function card(T, I) {
+    if (T.missing) return '<article class="card topic missing" id="t-' + T.id.replace('/', '-') + '">' +
+      '<div class="t-head"><div class="chip">Ch ' + T.ch + '</div><div><h3>' + esc(T.title) + '</h3><p>Sec ' + T.sec + ' · Coming soon. This app is being moved here from the old site.</p></div></div></article>';
+    var a = I.a, last = I.tests[I.tests.length - 1];
+    var bestTxt = I.best === null ? '—' : I.best + '%';
+    var rows = I.tests.slice().reverse().slice(0, 8).map(function (t) {
+      return '<tr><td>' + new Date(t.t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + '</td><td>' + esc(t.p || 'Test yourself') + '</td><td>' + t.s + ' / ' + t.m + '</td><td>' + pct(t) + '%</td></tr>';
+    }).join('');
+    return '<article class="card topic" id="t-' + T.id.replace('/', '-') + '">' +
+      '<div class="t-head"><div class="chip">Ch ' + T.ch + '</div><div><h3>' + esc(T.title) + '</h3><p>Sec ' + T.sec + ' · ' + esc(T.app) + ' · ' + esc(T.blurb) + '</p></div></div>' +
+      '<div><div class="t-row"><span>Best Test yourself: <b>' + bestTxt + '</b></span><span>' + (last ? 'Last: <b>' + last.s + ' / ' + last.m + '</b>' : 'No test yet') + '</span></div>' +
+      '<div class="bar" aria-hidden="true"><i style="width:' + (I.best || (a ? 4 : 0)) + '%;background:' + colour(I.state) + '"></i></div></div>' +
+      spark(I.tests) +
+      '<div class="t-row"><span>Last used: <b>' + ago(I.last) + '</b></span><span>' + (a ? '<b>' + mins(a.ms || 0) + '</b> · <b>' + (a.checks || 0) + '</b> checks' : 'Not opened yet') + '</span></div>' +
+      '<div class="conf" role="group" aria-label="How confident do you feel?"><span>I feel:</span>' +
+      CONF.map(function (c, i) { return '<button type="button" data-conf="' + i + '" data-id="' + T.id + '" aria-pressed="' + (I.conf === i) + '">' + c + '</button>'; }).join('') + '</div>' +
+      '<div class="t-foot">' + (I.tests.length ? '<details><summary>Test history (' + I.tests.length + ')</summary><table><tr><th>Date</th><th>Test</th><th>Marks</th><th>%</th></tr>' + rows + '</table></details>' : '') +
+      '<a class="btn primary" href="' + T.id + '/">Open app</a></div>' +
+      '</article>';
+  }
+
+  function suggest(d) {
+    var list = TOPICS.filter(function (T) { return !T.missing; }).map(function (T) { return { T: T, I: info(d, T) }; });
+    var pick = null, why = '';
+    var low = list.filter(function (x) { return x.I.best !== null && x.I.best < 80; }).sort(function (p, q) { return p.I.best - q.I.best; })[0];
+    var shaky = list.filter(function (x) { return x.I.conf === 0 || x.I.conf === 1; })[0];
+    var seen = list.filter(function (x) { return x.I.state === 'seen'; })[0];
+    var fresh = list.filter(function (x) { return x.I.state === 'none'; })[0];
+    var stale = list.filter(function (x) { return x.I.a && Date.now() - x.I.last > 14 * 864e5; }).sort(function (p, q) { return p.I.last - q.I.last; })[0];
+    if (low) { pick = low; why = 'Your best Test yourself here is ' + low.I.best + '%. Practise the Medium and Hard levels, then try the test again.'; }
+    else if (shaky) { pick = shaky; why = 'You marked this topic as “' + CONF[shaky.I.conf] + '”. A short practice round will build confidence.'; }
+    else if (seen) { pick = seen; why = 'You have practised this but not taken the Test yourself yet. See how you do.'; }
+    else if (stale) { pick = stale; why = 'You last used this ' + ago(stale.I.last) + '. A quick test keeps it fresh.'; }
+    else if (fresh) { pick = fresh; why = 'You have not started this topic yet.'; }
+    var box = $('next');
+    if (!pick) { box.innerHTML = '<div class="txt"><h2>Every topic is strong. Well done!</h2><p>Keep it fresh with a Hard-level test in any topic.</p></div>'; return; }
+    box.innerHTML = '<div class="txt"><h2>Suggested next: Sec ' + pick.T.sec + ' Chapter ' + pick.T.ch + ' · ' + esc(pick.T.title) + '</h2><p>' + esc(why) + '</p></div>' +
+      '<a class="btn primary" href="' + pick.T.id + '/">Open ' + esc(pick.T.app) + '</a>';
+  }
+
+  function render() {
+    var d = load();
+    var listed = TOPICS.map(function (T) { return { T: T, I: info(d, T) }; });
+    var all = listed.filter(function (x) { return !x.T.missing; });
+    // overview
+    var started = all.filter(function (x) { return x.I.a; }).length;
+    var mastery = Math.round(all.reduce(function (s, x) { return s + (x.I.best || 0); }, 0) / all.length);
+    var tests = 0, checks = 0, ms = 0;
+    all.forEach(function (x) { if (x.I.a) { tests += x.I.tests.length; checks += x.I.a.checks || 0; ms += x.I.a.ms || 0; } });
+    $('stTopics').textContent = started + ' / ' + all.length;
+    $('stTests').textContent = tests; $('stChecks').textContent = checks; $('stTime').textContent = mins(ms);
+    $('ringPct').textContent = mastery + '%';
+    var C = 2 * Math.PI * 52;
+    $('ringArc').setAttribute('stroke-dasharray', (C * mastery / 100).toFixed(1) + ' ' + C.toFixed(1));
+    $('ringArc').style.display = mastery ? '' : 'none';
+    $('ring').setAttribute('aria-label', 'Overall mastery ' + mastery + ' percent');
+    // map
+    $('map').innerHTML = all.map(function (x) {
+      var w = x.I.best !== null ? x.I.best : x.I.state === 'seen' ? 100 : 0;
+      var pc = x.I.best !== null ? '<span class="pc" style="color:' + colour(x.I.state) + '">' + x.I.best + '%</span>' : '<span class="pc dim">' + (x.I.state === 'seen' ? 'no test' : 'not started') + '</span>';
+      return '<button type="button" role="listitem" class="mrow" data-go="' + x.T.id + '" aria-label="Sec ' + x.T.sec + ' Chapter ' + x.T.ch + ' ' + esc(x.T.title) + (x.I.best !== null ? ', best ' + x.I.best + ' percent' : '') + '">' +
+        '<span class="chip">S' + x.T.sec + ' Ch ' + x.T.ch + '</span><span class="nm">' + esc(x.T.title) + '</span>' +
+        '<span class="bar"><i style="width:' + w + '%;background:' + (x.I.state === 'seen' ? 'var(--accent-soft)' : colour(x.I.state)) + '"></i></span>' + pc + '</button>';
+    }).join('');
+    suggest(d);
+    // topics
+    var shown = all.filter(function (x) { return filter === 'all' || x.I.state === filter || (filter === 'none' && x.I.state === 'none'); });
+    if (sort === 'weak') shown.sort(function (p, q) { return (p.I.best === null ? -1 : p.I.best) - (q.I.best === null ? -1 : q.I.best); });
+    if (sort === 'recent') shown.sort(function (p, q) { return q.I.last - p.I.last; });
+    var html = '';
+    if (sort === 'ch') {
+      [1, 2, 3, 4].forEach(function (s) {
+        var g = shown.concat(filter === 'all' ? listed.filter(function (x) { return x.T.missing; }) : []).filter(function (x) { return x.T.sec === s; });
+        if (!g.length) return;
+        html += '<div class="sec-h"><h2>' + 'Sec ' + s + '</h2><span>' + g.length + ' topic' + (g.length === 1 ? '' : 's') + '</span></div><div class="grid">' + g.map(function (x) { return card(x.T, x.I); }).join('') + '</div>';
+      });
+    } else if (shown.length) {
+      html = '<div class="sec-h"><h2>' + (sort === 'weak' ? 'Weakest first' : 'Recently used') + '</h2></div><div class="grid">' + shown.map(function (x) { return card(x.T, x.I); }).join('') + '</div>';
+    }
+    if (!shown.length) html = '<div class="sec-h"><h2>No topics here yet</h2><span>Try another filter.</span></div>';
+    $('topics').innerHTML = html;
+  }
+
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(function () { t.hidden = true; }, 2600); }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.f) {
+      filter = b.dataset.f;
+      document.querySelectorAll('[data-f]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      render();
+    } else if (b.dataset.conf) {
+      var d = load(), i = +b.dataset.conf;
+      if (d.self[b.dataset.id] === i) delete d.self[b.dataset.id]; else d.self[b.dataset.id] = i;
+      save(d); render();
+    } else if (b.dataset.go) {
+      if (filter !== 'all') { filter = 'all'; document.querySelectorAll('[data-f]').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.f === 'all'); }); render(); }
+      var el = $('t-' + b.dataset.go.replace('/', '-'));
+      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.add('flash'); setTimeout(function () { el.classList.remove('flash'); }, 1400); }
+    }
+  });
+  $('sort').addEventListener('change', function () { sort = this.value; render(); });
+
+
+
+  // backup / restore / reset
+  $('bExport').addEventListener('click', function () {
+    var blob = new Blob([JSON.stringify(load(), null, 1)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'emath-progress-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('Backup downloaded');
+  });
+  $('fImport').addEventListener('change', function () {
+    var f = this.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var inc = JSON.parse(r.result); if (!inc || !inc.apps) throw 0;
+        var d = load();
+        Object.keys(inc.apps).forEach(function (k) {
+          var a = d.apps[k], b = inc.apps[k];
+          if (!a) { d.apps[k] = b; return; }
+          var seen = {}; a.tests = a.tests.concat(b.tests || []).filter(function (t) { var key = t.t + '|' + t.p + '|' + t.s; if (seen[key]) return false; seen[key] = 1; return true; }).sort(function (x, y) { return x.t - y.t; }).slice(-50);
+          a.visits = Math.max(a.visits || 0, b.visits || 0); a.ms = Math.max(a.ms || 0, b.ms || 0); a.checks = Math.max(a.checks || 0, b.checks || 0);
+          a.newq = Math.max(a.newq || 0, b.newq || 0); a.last = Math.max(a.last || 0, b.last || 0); a.first = Math.min(a.first || Infinity, b.first || Infinity);
+        });
+        Object.keys(inc.self || {}).forEach(function (k) { if (d.self[k] === undefined) d.self[k] = inc.self[k]; });
+        save(d); render(); toast('Progress restored');
+      } catch (e) { toast('That file is not a progress backup'); }
+    };
+    r.readAsText(f); this.value = '';
+  });
+  var resetArm = 0;
+  $('bReset').addEventListener('click', function () {
+    var b = this;
+    if (!resetArm) { resetArm = 1; b.textContent = 'Click again to erase everything'; setTimeout(function () { resetArm = 0; b.textContent = 'Reset all progress'; }, 4000); return; }
+    resetArm = 0; localStorage.removeItem(KEY); b.textContent = 'Reset all progress'; render(); toast('Progress reset');
+  });
+
+  // sign-in (name and class only; read by progress.js inside every app)
+  var PKEY = 'mathhub.profile';
+  function getProfile() { try { var p = JSON.parse(localStorage.getItem(PKEY)); if (p && p.name) return p; } catch (e) {} return null; }
+  function showWho() {
+    var p = getProfile();
+    $('signin').hidden = !!p && !editing;
+    $('whoChip').hidden = !p || editing;
+    if (p) {
+      var owner = String(p.name).replace(/\s+/g, '').toLowerCase() === 'wonjon' && String(p.cls).trim().toLowerCase() === 'axolotl';
+      $('whoName').textContent = p.name; $('whoCls').textContent = owner ? '★ Owner mode on' : 'Class ' + p.cls;
+      $('whoAv').textContent = p.name.trim().charAt(0).toUpperCase();
+    }
+    $('siCancel').hidden = !p; $('siOut').hidden = !p;
+  }
+  var editing = false;
+  function siReady() { $('siGo').disabled = !($('siName').value.trim() && $('siCls').value.trim()); }
+  $('siName').addEventListener('input', siReady); $('siCls').addEventListener('input', siReady);
+  $('siForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('siName').value.trim().replace(/\s+/g, ' '), cls = $('siCls').value.trim().toUpperCase();
+    if (!name || !cls) return;
+    localStorage.setItem(PKEY, JSON.stringify({ name: name, cls: cls }));
+    editing = false; showWho(); toast('Signed in as ' + name + ' (' + cls + ')');
+  });
+  $('bWhoEdit').addEventListener('click', function () {
+    var p = getProfile() || {}; editing = true;
+    $('siName').value = p.name || ''; $('siCls').value = p.cls || ''; siReady(); showWho();
+    $('siName').focus(); $('signin').scrollIntoView({ block: 'nearest' });
+  });
+  $('siCancel').addEventListener('click', function () { editing = false; showWho(); });
+  $('bWhoOut').addEventListener('click', function () { $('siOut').click(); });
+  $('siOut').addEventListener('click', function () { localStorage.removeItem(PKEY); editing = false; $('siName').value = ''; $('siCls').value = ''; siReady(); showWho(); toast('Signed out'); });
+  showWho();
+  if (!getProfile()) setTimeout(function () { $('siName').focus(); }, 50);
+
+  // refresh when coming back from an app tab
+  addEventListener('pageshow', render);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') render(); });
+  addEventListener('storage', function (e) { if (e.key === KEY) render(); });
+  render();
+})();
+</script>
+</body>
+</html>

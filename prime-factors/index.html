@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../progress.js"></script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prime Blocks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout: the question and its block board on the left (sticky on wide screens), the steps to answer on the right. */
+:root{
+ --bg:#F2F3F8;--paper:#F9FAFD;--card:#FFFFFF;--ink:#1C2140;--ink-soft:#5B6183;--line:#D7DAE8;--grid:#E6E8F2;
+ --acc:#4338CA;--acc-ink:#FFFFFF;--acc-soft:#E4E3FA;--sel:#D97706;--sel-soft:#FDEFD3;
+ --ok:#15803D;--ok-soft:#E1F3E7;--bad:#C42842;--bad-soft:#FBE5E9;--slot:#FFF8E6;--focus:#4338CA;
+ --sh:#C9C5F6;--shl:#4338CA;--ov:#FDE3B0;--hov:rgba(217,119,6,.16);
+ --f-display:'Fraunces',Georgia,serif;--f-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;--f-math:'STIX Two Text','Cambria','Times New Roman',serif}
+@media(prefers-color-scheme: dark) and (max-width: 0px){:root:not([data-theme="light"]){--bg:#11131F;--paper:#161927;--card:#1B1F31;--ink:#E7E9F6;--ink-soft:#A3A8C6;--line:#30354F;--grid:#22263A;
+ --acc:#A5B4FC;--acc-ink:#15183A;--acc-soft:rgba(165,180,252,.16);--sel:#FBBF24;--sel-soft:rgba(251,191,36,.15);
+ --ok:#4ADE80;--ok-soft:rgba(74,222,128,.13);--bad:#FF7088;--bad-soft:rgba(255,112,136,.14);--slot:#2A2414;--focus:#A5B4FC;
+ --sh:rgba(165,180,252,.30);--shl:#A5B4FC;--ov:rgba(251,191,36,.28);--hov:rgba(251,191,36,.16);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11131F;--paper:#161927;--card:#1B1F31;--ink:#E7E9F6;--ink-soft:#A3A8C6;--line:#30354F;--grid:#22263A;
+ --acc:#A5B4FC;--acc-ink:#15183A;--acc-soft:rgba(165,180,252,.16);--sel:#FBBF24;--sel-soft:rgba(251,191,36,.15);
+ --ok:#4ADE80;--ok-soft:rgba(74,222,128,.13);--bad:#FF7088;--bad-soft:rgba(255,112,136,.14);--slot:#2A2414;--focus:#A5B4FC;
+ --sh:rgba(165,180,252,.30);--shl:#A5B4FC;--ov:rgba(251,191,36,.28);--hov:rgba(251,191,36,.16);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.page{width:100%;max-width:1320px;margin-inline:auto;padding-block:22px 44px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:20px}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-start;justify-content:space-between}
+.brand{min-width:0;flex:1 1 320px}
+.brand h1{margin:0;font:700 clamp(28px,4.2vw,42px)/1.05 var(--f-display);letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+.brand h1 svg{width:46px;height:30px;flex:none}
+.brand p{margin:6px 0 0;color:var(--ink-soft);max-width:66ch}
+.topR{display:grid;gap:12px;min-width:min(100%,300px);justify-items:end}
+.overall{width:100%;display:grid;gap:6px}
+.overall .t{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.overall .t span:last-child{color:var(--ink-soft);font-weight:500}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--sel));transition:width .4s}
+.modes{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);padding:3px;gap:2px}
+.modes button{border:0;background:transparent;padding:8px 18px;font-weight:600;font-size:14px;cursor:pointer;border-radius:9px}
+.modes button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-top:-6px}
+.tabs button{border:0;background:transparent;padding:10px 16px 9px;font-weight:600;font-size:15px;cursor:pointer;color:var(--ink-soft);border-bottom:3px solid transparent;margin-bottom:-2px;display:inline-flex;align-items:center;gap:8px}
+.tabs button svg{width:22px;height:20px;flex:none}
+.tabs button[aria-selected="true"]{color:var(--acc);border-bottom-color:var(--acc)}
+.tabs button:hover{color:var(--ink)}
+.tabs .tc{font-size:12px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--acc-soft);color:var(--acc)}
+@media(max-width:560px){.tabs{flex-wrap:nowrap;overflow-x:auto}.tabs button{padding:9px 10px;font-size:14px;white-space:nowrap}}
+.modeblurb{margin:-8px 0 0;color:var(--ink-soft);font-size:14px}
+/* prime block colours: one hue per prime, same in the ladder, the stacks and the index notation */
+:root{--newb:#2B2F45;--newt:#FFFFFF;--p2:#4F46E5;--p3:#D97706;--p5:#15803D;--p7:#DB2759;--p11:#7C3AED;--p13:#0E7490;--bt:#FFFFFF}
+@media(prefers-color-scheme: dark) and (max-width: 0px){:root:not([data-theme="light"]){--p2:#8B8EF7;--p3:#FBBF24;--p5:#4ADE80;--p7:#FB7194;--p11:#C4A1FF;--p13:#4FD6EE;--bt:#10121F;--newb:#F4F4F8;--newt:#10121F}}
+:root[data-theme="dark"]{--newb:#F4F4F8;--newt:#10121F;--p2:#8B8EF7;--p3:#FBBF24;--p5:#4ADE80;--p7:#FB7194;--p11:#C4A1FF;--p13:#4FD6EE;--bt:#10121F}
+.diagram{border-radius:14px;background-color:var(--paper);background-image:radial-gradient(var(--grid) 1.2px,transparent 1.3px);background-size:16px 16px;border:1px solid var(--line);padding:12px 10px;display:grid;gap:10px;min-width:0}
+.board{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:flex-end;justify-content:center;min-width:0}
+.cap{margin:0;font-size:13px;color:var(--ink-soft);text-align:center}
+.blk{width:40px;height:24px;border-radius:5px;background:var(--pc);color:var(--bt);font:600 14px/1 var(--f-math);display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2);flex:none}
+.blk.new{background:var(--newb);color:var(--newt);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 2px var(--newb)}
+.blk.gone{background:transparent;border:2px dashed var(--pc);color:var(--pc);box-shadow:none;opacity:.75;text-decoration:line-through}
+.blk.ghost{background:transparent;border:2px dashed var(--ink-soft);color:var(--ink-soft);box-shadow:none;opacity:.6}
+.blk.pop{animation:pop .25s}
+@keyframes pop{from{transform:translateY(-10px);opacity:0}}
+.stk{display:flex;flex-direction:column-reverse;gap:3px;align-items:center}
+.grp{display:flex;flex-direction:column-reverse;gap:3px;padding:3px;border-radius:8px;border:1.5px solid var(--line);background:var(--card)}
+.grp.part{border:2px dashed var(--bad);background:var(--bad-soft)}
+.grp.gonegrp{border:0;background:transparent;padding:0 3px}
+.stk.grouped{gap:5px}
+.zero{width:40px;height:24px;border:2px dashed var(--line);border-radius:5px;display:grid;place-items:center;color:var(--ink-soft);font:12px var(--f-body)}
+.tw{display:grid;justify-items:center;align-content:end;gap:4px;padding:5px;border-radius:10px;border:2px solid transparent;min-width:54px}
+.tw .lb{font:17px/1.2 var(--f-math);white-space:nowrap}
+.tw .who{font:600 12px var(--f-body);color:var(--ink-soft);white-space:nowrap}
+.tw.pk{cursor:pointer;background:var(--card)}
+.tw.pk:hover{border-color:var(--line)}
+.tw.on{border-color:var(--sel);background:var(--sel-soft)}
+.tw.on:hover{border-color:var(--sel)}
+.tw.bad{border-color:var(--bad);background:var(--bad-soft)}
+.tw.okc .lb{color:var(--ok);font-weight:600}
+.tw .badge{font:600 13px var(--f-math);padding:0 7px;border-radius:999px;min-height:20px;white-space:nowrap}
+.badge.up{background:var(--ok-soft);color:var(--ok)}.badge.dn{background:var(--bad-soft);color:var(--bad)}
+.pg{display:grid;gap:6px;justify-items:center;padding:8px 8px 6px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.pg .pt{display:flex;gap:4px;align-items:flex-end}
+.pg .pn{font:600 12px var(--f-body);color:var(--ink-soft)}
+.pg .pn i{font-style:normal;font-family:var(--f-math);font-size:14px;color:var(--ink)}
+.pm{display:flex;gap:4px}
+.pm button{width:32px;height:30px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);font:600 17px/1 var(--f-body);cursor:pointer;padding:0}
+.pm button:hover:not(:disabled){border-color:var(--acc);background:var(--acc-soft)}
+.pm button:disabled{opacity:.35;cursor:default}
+.pm button.put{color:var(--ok)}.pm button.take{color:var(--bad)}
+.resrow{display:grid;gap:8px;padding-top:10px;border-top:1.5px dashed var(--line)}
+.resrow .rt{font:600 13px var(--f-body);color:var(--ink-soft);text-align:center;text-transform:uppercase;letter-spacing:.08em}
+.readout{margin:0;font-size:14px;color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;align-items:baseline;text-align:center}
+.readout b{font:600 18px var(--f-math);color:var(--ink)}
+.readout .m{color:var(--ink)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft);justify-content:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .blk{width:22px;height:14px;font-size:0}
+/* ladder */
+.lad{display:inline-grid;grid-template-columns:auto auto;font:22px/1 var(--f-math);align-self:start}
+.lad .ld{padding:7px 10px 7px 4px;text-align:right;border-right:2px solid var(--ink);display:flex;justify-content:flex-end;align-items:center}
+.lad .lq{padding:7px 18px 7px 12px;border-bottom:2px solid var(--ink);display:flex;align-items:center;min-height:44px}
+.lad .lq.end{border-bottom:0}
+.lad .ld.end{border-right:0}
+.dv{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 6px;border-radius:7px;background:var(--pc);color:var(--bt);font:600 18px var(--f-math)}
+.lad .slot{min-width:38px;height:34px}
+.lad .box{width:120px}
+.ladwrap{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.chip.pr{min-width:52px;justify-content:center;font:20px var(--f-math)}
+/* index notation builder */
+.ifb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 6px;font:24px var(--f-math);padding:14px 12px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;min-height:62px}
+.ifb .tx{color:var(--ink-soft)}
+.term{display:inline-flex;align-items:flex-start;gap:1px}
+.term .b{font-weight:600;line-height:1.3}
+.exp{width:38px;height:28px;font:16px var(--f-math);margin-top:-12px;border:2px dashed var(--acc);background:var(--slot);border-radius:6px;text-align:center;padding:0;color:var(--ink)}
+.exp:focus{border-style:solid;outline:none;box-shadow:0 0 0 3px var(--acc-soft);background:var(--card)}
+.exp.bad{border-color:var(--bad);background:var(--bad-soft)}
+.term .rm{border:0;background:none;color:var(--ink-soft);font:600 14px var(--f-body);cursor:pointer;padding:0 2px;margin-left:1px;align-self:center}
+.term .rm:hover{color:var(--bad)}
+.ifb .help{font:14px var(--f-body)}
+.big{font:22px/1.4 var(--f-math);padding:10px 14px;border-left:3px solid var(--acc);background:var(--paper);border-radius:0 10px 10px 0;margin:0;overflow-x:auto;white-space:nowrap}
+.defs .k{color:var(--ink-soft)}
+@media(max-width:560px){.blk,.zero{width:32px;height:22px;font-size:13px}.zero{font-size:10px}.tw .lb{font-size:14px}.tw{min-width:42px;padding:2px}.pg{padding:6px 2px 4px}.pg .pt{gap:2px}.diagram{padding:10px 6px}.board{gap:8px}.pm button{width:26px;height:28px}.pm{gap:3px}.tw .lb{font-size:15px}.lad .box{width:96px}}
+.nps{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:stretch}
+.np{display:flex;flex-direction:column;gap:8px;padding:10px 10px 8px;border-radius:12px;background:var(--card);border:1px solid var(--line);min-width:0}
+.npt{font:600 20px var(--f-math);text-align:center}
+.np .board{flex:1;align-content:flex-end}
+@media(max-width:560px){.np{padding:8px 4px 6px}}
+/* HCF and LCM: the question and board take the full width so the numbers sit side by side; the steps go underneath */
+@media(min-width:900px){.grid.wide{grid-template-columns:minmax(0,1fr)}.grid.wide .paper{position:static;max-height:none;overflow:visible}.grid.wide .steps{max-width:860px;width:100%;justify-self:center}}
+.grid.wide .nps{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center}
+.grid.wide .np .board{flex-wrap:nowrap}
+.rad{display:inline-flex;align-items:stretch;font-family:var(--f-math);white-space:nowrap;vertical-align:middle;position:relative}
+.rad .rs{width:.6em;flex:none;overflow:visible;margin-right:-1px}
+.rad .rc{border-top:1.6px solid currentColor;padding:.12em .2em 0 .15em;display:inline-flex;align-items:center}
+.rad .ri{position:absolute;left:-.1em;top:.15em;font-size:.55em;line-height:1}
+.rad:has(.ri){padding-left:.25em}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .1em;line-height:1.15}
+.fr .fn{border-bottom:1.5px solid currentColor;padding:0 .2em .05em}
+.fr .fd{padding:.05em .2em 0}
+.step-h h3 .rad,.step-h h3 .fr{font-size:1.05em}
+.grid.wide .nps.nps2{flex-wrap:wrap;overflow-x:visible}.nps2 .np{max-width:100%}.nps2 .np .board{flex-wrap:wrap}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.paper{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain}}
+.paper{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;gap:12px;min-width:0;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(30,30,90,.35)}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center}
+.eyebrow .src{display:inline-flex;align-items:center;gap:6px}.eyebrow .src::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--acc);transform:rotate(45deg)}
+.eyebrow .btn{text-transform:none;letter-spacing:0}
+.paper h2{margin:0;font:700 clamp(21px,2.6vw,26px)/1.15 var(--f-display)}
+.qtext{font-size:16px;line-height:1.65}
+.qtext p{margin:0 0 6px}
+.m{font-family:var(--f-math);font-size:1.12em;white-space:nowrap}
+.defs{display:grid;gap:2px;font:18px/1.6 var(--f-math);padding:8px 14px;border-left:3px solid var(--acc);background:var(--paper);border-radius:0 10px 10px 0;margin:0 0 8px}
+.defs div{overflow-x:auto;white-space:nowrap}
+/* steps */
+.steps{display:grid;gap:12px;min-width:0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;min-width:0}
+.step.locked{opacity:.55}
+.step.now{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.step-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 18px}
+.num{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;font:600 14px var(--f-body);background:var(--paper);border:1px solid var(--line)}
+.step.now .num{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.step.done .num{background:var(--ok);color:var(--card);border-color:var(--ok)}
+.step-h h3{margin:0;font:600 16.5px/1.45 var(--f-body);flex:1;min-width:0}
+.pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft);white-space:nowrap}
+.step.done .pill{color:var(--ok);border-color:var(--ok)}
+.step-b{padding:0 18px 18px;display:grid;gap:12px;min-width:0}
+.help{font-size:13.5px;color:var(--ink-soft);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.eqrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:20px var(--f-math)}
+.box{width:110px;font:19px var(--f-math);padding:6px 8px;border-radius:8px;border:2px dashed var(--acc);background:var(--slot);color:var(--ink);text-align:center;min-height:42px}
+.box.sm{width:64px}
+.box.wide{flex:1;min-width:120px;width:auto;text-align:left;letter-spacing:.02em}
+.box.expr{width:100%;text-align:left;font-size:22px;letter-spacing:.06em;padding:6px 12px;min-height:48px}
+.box:focus{border-style:solid;background:var(--card);outline:none;box-shadow:0 0 0 3px var(--acc-soft)}
+.box.bad{border-color:var(--bad);background:var(--bad-soft)}.box.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+.setin{display:flex;align-items:center;gap:6px;font:30px var(--f-math);flex-wrap:nowrap;min-width:0}
+.setin .br{line-height:1;color:var(--ink)}
+.setin.isEmpty .br{visibility:hidden}
+.setin .btn{font:20px var(--f-math);min-width:46px}
+.frin{display:inline-grid;justify-items:center;gap:4px}.frin .box{width:84px}.frin i{display:block;width:96px;height:2px;background:var(--ink);border-radius:1px}
+.keypad{display:flex;flex-wrap:wrap;gap:6px}
+.keypad button{min-width:48px;height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font:22px var(--f-math);cursor:pointer;padding:0 10px}
+.keypad button:hover{border-color:var(--acc);background:var(--acc-soft)}
+.keypad button.k-set{font-style:italic;color:var(--acc);font-weight:600}
+.keypad button.k-fn{font:600 13px var(--f-body);color:var(--ink-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips.col{flex-direction:column;align-items:stretch}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:4px;font:15px/1.45 var(--f-body);max-width:100%;text-align:left}
+.chip.mth{font:19px var(--f-math)}
+.chip:hover:not(:disabled){border-color:var(--acc)}
+.chip.on{border-color:var(--sel);background:var(--sel-soft);border-width:2px}
+.chip.good{border-color:var(--ok);background:var(--ok-soft)}
+.chip.bad{border-color:var(--bad);background:var(--bad-soft);opacity:.75;cursor:not-allowed}
+.symrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--paper);border:1px solid var(--line)}
+.symrow .st{font:21px var(--f-math);display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.slot{display:inline-grid;place-items:center;min-width:48px;height:42px;border-radius:9px;border:2px dashed var(--acc);background:var(--slot);font:22px var(--f-math);color:var(--ink)}
+.slot.good{border:2px solid var(--ok);background:var(--ok-soft)}.slot.bad{border:2px solid var(--bad);background:var(--bad-soft)}
+.symrow .chips{margin-left:auto}
+.chips.dgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.chips.dgs .chip{justify-content:center;padding:6px}.chips.dgs .venn{max-width:220px}.doneline .venn{max-width:220px}
+.tfw{font:600 15px var(--f-body);color:var(--ok);margin-left:8px}
+.symrow .chip{min-width:46px;justify-content:center;padding:4px 10px}
+.fb{font-size:14.5px;border-radius:8px;padding:9px 12px;margin:0}
+.fb:empty{display:none}
+.fb.bad{background:var(--bad-soft);border:1px solid var(--bad)}
+.fb.good{background:var(--ok-soft);border:1px solid var(--ok)}
+.fb.hint{background:var(--sel-soft);border:1px solid var(--sel)}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.work{display:grid;gap:2px;padding:10px 12px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
+.ln{font:18px/1.75 var(--f-math);overflow-x:auto;white-space:nowrap}
+.ln .lbl{font:12.5px var(--f-body);color:var(--ink-soft);margin-left:10px}
+.ln.fin{color:var(--acc);font-weight:600}
+.doneline{font:19px/1.6 var(--f-math);padding:6px 12px;border-radius:8px;background:var(--ok-soft);overflow-x:auto}
+.doneline.txt{font:15px/1.55 var(--f-body)}
+.ticks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tick{display:grid;gap:4px;justify-items:center;padding:8px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.tick .m{font-size:17px}
+.tick .venn{max-width:180px}
+.tick .ar{font-size:12px;color:var(--ink-soft)}
+.mini-fb{display:grid;gap:6px;justify-items:start}.mini-fb .venn{max-width:220px}
+.btn{font-family:var(--f-body);padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--ink-soft)}
+.btn.primary{background:var(--acc);border-color:transparent;color:var(--acc-ink);padding-inline:20px}
+.btn.soft{background:transparent;color:var(--ink-soft)}
+.btn.small{padding:5px 11px;font-size:13px;min-height:32px}
+.btn[disabled]{opacity:.45;cursor:default}
+.why{font-size:14px;padding:10px 12px;border-radius:10px;background:var(--acc-soft);border:1px solid var(--acc);margin:0}
+.why b{color:var(--acc)}
+.finish{border:1.5px solid var(--ok);border-radius:14px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;background:var(--ok-soft)}
+.finish h3{margin:0;font:700 19px var(--f-display)}
+.finish p{margin:2px 0 0;font-size:14px}
+details.ideas{border-top:1px solid var(--line);padding-top:10px}
+details.ideas summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--ink-soft)}
+.ideas ul{margin:8px 0 0;padding-left:20px;font-size:14px;display:grid;gap:6px}
+.credit{margin:12px 0 0;text-align:center;font-size:13px;color:var(--ink-soft);letter-spacing:.04em}
+.foot{display:flex;justify-content:flex-end}.link{background:none;border:0;padding:4px 0;color:var(--ink-soft);text-decoration:underline;cursor:pointer;font-size:13px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* test yourself */
+:root{--warn:#B45309;--warn-soft:#FEF3C7}
+@media(prefers-color-scheme: dark) and (max-width: 0px){:root:not([data-theme="light"]){--warn:#FBBF24;--warn-soft:rgba(251,191,36,.16)}}
+:root[data-theme="dark"]{--warn:#FBBF24;--warn-soft:rgba(251,191,36,.16)}
+.toprow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.tBtn{background:var(--acc-soft);border-color:var(--acc);color:var(--ink)}
+.tpanel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 22px 20px;margin:4px 0 18px;display:grid;gap:12px;box-shadow:var(--sh)}
+.tpanel h2{margin:0;font:700 26px var(--f-display)}
+.tpanel p{margin:0}
+.tpanel ol{margin:0;padding-left:22px;display:grid;gap:4px}
+.tpanel .tlast{color:var(--ink-soft);font-size:14px}
+.tpanel .row{display:flex;gap:10px;flex-wrap:wrap}
+.tkey{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--ink-soft)}
+.tkey span{display:inline-flex;align-items:center;gap:6px}
+.tdot{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font:700 12px var(--f-body);border:1.5px solid var(--line);background:var(--card);color:var(--ink-soft);cursor:pointer;flex:none;padding:0}
+.tdot.c{background:var(--ok);border-color:var(--ok);color:var(--card)}
+.tdot.p{background:var(--warn);border-color:var(--warn);color:var(--card)}
+.tdot.x{background:var(--bad);border-color:var(--bad);color:var(--card)}
+.tdot.hp{border-color:var(--warn);color:var(--warn)}
+.tdot.hx{border-color:var(--bad);color:var(--bad)}
+.tdot.now{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--acc)}
+.tkey .tdot{cursor:default;width:14px;height:14px;font-size:0}
+.tbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 14px;position:sticky;top:6px;z-index:5;box-shadow:var(--sh)}
+.tbar .tl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tbar .tt{font:700 15px var(--f-body)}
+.tdots{display:flex;gap:7px;align-items:center}
+.tbar .th{background:var(--warn-soft);border-color:var(--warn);color:var(--ink)}
+.tbar .ts{background:var(--bad-soft);border-color:var(--bad);color:var(--ink)}
+.tbar .tq.armed{background:var(--bad);color:var(--card);border-color:var(--bad)}
+.tdone{border:1.5px solid var(--ok);border-radius:14px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;background:var(--ok-soft)}
+.tdone.p{border-color:var(--warn);background:var(--warn-soft)}
+.tdone.x{border-color:var(--bad);background:var(--bad-soft)}
+.tdone h3{margin:0;font:700 18px var(--f-display)}
+.tdone p{margin:2px 0 0;font-size:14px}
+.tscore{font:700 44px/1 var(--f-display)}
+.ttab{width:100%;border-collapse:collapse;font-size:14px}
+.ttab th,.ttab td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.ttab th{color:var(--ink-soft);font-weight:600;font-size:13px}
+.ttab .mk{font-weight:700;white-space:nowrap}
+.ttab .mk.c{color:var(--ok)}.ttab .mk.p{color:var(--warn)}.ttab .mk.x{color:var(--bad)}
+.twrap{overflow-x:auto}
+.testhint{margin-top:8px}
+body.testing .modes,body.testing .tabs,body.testing #modeblurb,body.testing .foot,body.testing details.ideas,body.testing #tBtn,
+body.testing .step [data-act="hint"],body.testing .step [data-act="show"],body.testing [data-act="new"]{display:none!important}
+body.intest .tabs,body.intest #modeblurb,body.intest .modes,body.intest #tBtn,body.intest .overall{display:none!important}
+body.intest:not(.testing) .grid,body.intest:not(.testing) .foot{display:none}
+@media(max-width:560px){.tbar{padding:8px 10px;gap:8px}.tbar .tl{width:100%;justify-content:space-between}.tbar .tr{display:flex;gap:6px;flex-wrap:wrap;width:100%}.tbar .tr .btn{flex:1}.tpanel{padding:16px 14px}.ttab th:nth-child(5),.ttab td:nth-child(5){display:none}}
+</style></head><body>
+<div class="page">
+  <header class="top">
+    <div class="brand">
+      <h1>Prime Blocks<svg viewBox="0 0 46 30" aria-hidden="true"><rect x="3" y="20" width="12" height="8" rx="2" fill="var(--p2)"/><rect x="3" y="11" width="12" height="8" rx="2" fill="var(--p2)"/><rect x="3" y="2" width="12" height="8" rx="2" fill="var(--p2)"/><rect x="17" y="20" width="12" height="8" rx="2" fill="var(--p3)"/><rect x="17" y="11" width="12" height="8" rx="2" fill="var(--p3)"/><rect x="31" y="20" width="12" height="8" rx="2" fill="var(--p5)"/></svg></h1>
+      <p>Sec 1 E-Math primes, HCF and LCM. Break a number down with the ladder, stack each prime as a column of blocks, then use the blocks to find the HCF (take the lesser stack), the LCM (take the greater stack) and to build perfect squares and cubes. Every question is freshly generated, inspired by textbook, O Level and school prelim questions.</p>
+    </div>
+    <div class="topR">
+      <div class="toprow">
+      <button class="btn tBtn" id="tBtn" type="button">Test yourself</button>
+      <div class="modes" role="group" aria-label="Difficulty">
+        <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
+        <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
+        <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+      </div>
+      </div>
+      <div class="overall" aria-live="polite">
+        <div class="t"><span id="overallText"></span><span id="overallSub"></span></div>
+        <div class="bar"><i id="overallBar"></i></div>
+      </div>
+    </div>
+  </header>
+  <section class="tpanel" id="tIntro" hidden></section>
+  <section class="tpanel" id="tRes" hidden></section>
+  <div class="tbar" id="tBar" hidden></div>
+  <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
+  <p class="modeblurb" id="modeblurb"></p>
+  <div class="grid">
+    <section class="paper" id="paper" aria-label="Question"></section>
+    <section class="steps" id="steps" aria-label="Working"></section>
+  </div>
+  <div class="foot"><button class="link" id="reset" type="button">Reset my progress</button></div>
+  <p class="credit">Made By WONJON</p>
+</div>
+<script>
+/* ================= helpers ================= */
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=A=>A[Math.floor(Math.random()*A.length)];
+const shuffle=A=>{A=A.slice();for(let i=A.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[A[i],A[j]]=[A[j],A[i]]}return A};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const M=s=>`<span class="m">${s}</span>`;
+const plural=(n,w,ws)=>n+' '+(n===1?w:(ws||w+'s'));
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+
+/* ================= prime factors ================= */
+/* a factorisation is an object {prime: power}; a power of 0 means the prime is not there */
+const PR=[2,3,5,7,11,13];
+const WT={2:6,3:5,5:3,7:2,11:1,13:1};
+const isPrime=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+function fac(n){const f={};for(let p=2;p*p<=n;p++)while(n%p===0){f[p]=(f[p]||0)+1;n/=p}if(n>1)f[n]=(f[n]||0)+1;return f}
+const keys=f=>Object.keys(f).map(Number).filter(p=>f[p]>0).sort((a,b)=>a-b);
+const valOf=f=>keys(f).reduce((a,p)=>a*p**f[p],1);
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';const sup=n=>String(n).split('').map(d=>SUP[d]).join('');
+/* a root sign with a bar over everything inside it */
+const rad=(k,x)=>`<span class="rad">${k===3?'<span class="ri">3</span>':''}<svg class="rs" viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true"><path d="M2 62 L14 54 L30 94 L58 1" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><span class="rc">${x}</span></span>`;
+/* a stacked fraction instead of a ÷ sign */
+const frac=(a,b)=>`<span class="fr"><span class="fn">${a}</span><span class="fd">${b}</span></span>`;
+const pw=(p,e)=>e>1?p+sup(e):String(p);
+const idxT=f=>{const k=keys(f);return k.length?k.map(p=>pw(p,f[p])).join(' × '):'1'};
+const sameF=(a,b)=>{const k=[...new Set([...keys(a),...keys(b)])];return k.every(p=>(a[p]||0)===(b[p]||0))};
+const unionP=fs=>[...new Set(fs.flatMap(keys))].sort((a,b)=>a-b);
+const minF=fs=>{const o={};for(const p of unionP(fs))o[p]=Math.min(...fs.map(f=>f[p]||0));return o};
+const maxF=fs=>{const o={};for(const p of unionP(fs))o[p]=Math.max(...fs.map(f=>f[p]||0));return o};
+const wpick=pool=>{const t=pool.reduce((a,p)=>a+WT[p],0);let r=Math.random()*t;for(const p of pool){r-=WT[p];if(r<0)return p}return pool[0]};
+const digitSum=n=>String(n).split('').reduce((a,d)=>a+ +d,0);
+/* a random factorisation: o.pool primes, o.blocks [min,max] blocks in total, o.range [lo,hi] for the value */
+function genF(o){for(let t=0;t<4000;t++){const f={};const nb=rnd(...o.blocks);for(let i=0;i<nb;i++){const p=wpick(o.pool);f[p]=(f[p]||0)+1}
+ const v=valOf(f);if(v<o.range[0]||v>o.range[1])continue;if(keys(f).length<(o.distinct||1))continue;if(o.maxExp&&keys(f).some(p=>f[p]>o.maxExp))continue;return f}return null}
+const smallestPF=n=>{for(let p=2;p*p<=n;p++)if(n%p===0)return p;return n};
+function divHint(n){if(n%2===0)return`${n} is even, so 2 goes in.`;const ds=digitSum(n);if(n%3===0)return`The digits of ${n} add up to ${ds}, a multiple of 3, so 3 goes in.`;
+ if(n%5===0)return`${n} ends in ${n%10}, so 5 goes in.`;return`${n} is odd, its digits add up to ${ds} (not a multiple of 3) and it does not end in 0 or 5. So 2, 3 and 5 do not go in. Try 7, 11 or 13.`}
+
+/* ================= blocks ================= */
+const blk=(p,cls='')=>`<span class="blk${cls?' '+cls:''}" style="--pc:var(--p${PR.includes(p)?p:13})">${p}</span>`;
+/* a stack for prime p with h blocks. o.k groups the blocks into pairs or triples, o.add puts new blocks on top,
+   o.gone shows the top blocks as removed, o.ghost shows dashed spaces that would complete the top group */
+function stackHTML(p,h,o={}){const gone=o.gone||0,add=o.add||0,ghost=o.ghost||0;const live=[];
+ for(let i=0;i<h-gone;i++)live.push(o.popAt===i?'pop':'');for(let i=0;i<add;i++)live.push('new'+(o.popAt===h+i?' pop':''));for(let i=0;i<ghost;i++)live.push('ghost');
+ const goneH=Array.from({length:gone},()=>blk(p,'gone')).join('');
+ if(!live.length&&!gone)return`<div class="stk"><span class="zero">none</span></div>`;
+ if(o.k){const gs=[];for(let i=0;i<live.length;i+=o.k){const g=live.slice(i,i+o.k);const full=g.length===o.k&&!g.includes('ghost');gs.push(`<div class="grp${full?'':' part'}">${g.map(c=>blk(p,c)).join('')}</div>`)}
+  return`<div class="stk grouped">${gs.join('')}${gone?`<div class="grp gonegrp">${goneH}</div>`:''}</div>`}
+ return`<div class="stk">${live.map(c=>blk(p,c)).join('')}${goneH}</div>`}
+function towerHTML(p,h,o={}){return`<div class="tw${o.cls?' '+o.cls:''}"${o.attrs||''}>${o.top||''}${o.bot||''}${stackHTML(p,h,o)}<span class="lb">${o.lb!=null?o.lb:(h?pw(p,h):'0')}</span>${o.badge||''}${o.who!=null?`<span class="who">${o.who}</span>`:''}</div>`}
+function pmHTML(act,w,p,h,o={}){return`<div class="pm"><button type="button" class="take" data-act="${act}" data-w="${w}" data-p="${p}" data-d="-1" ${h<=(o.min||0)?'disabled':''} aria-label="Remove a ${p} block" title="Remove a ${p} block">−</button><button type="button" class="put" data-act="${act}" data-w="${w}" data-p="${p}" data-d="1" ${h>=(o.max||12)?'disabled':''} aria-label="Place a ${p} block" title="Place a ${p} block">+</button></div>`}
+
+/* ================= state ================= */
+const IC={
+ ladder:'<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 2v16M8 6h11M8 11h11M8 16h11"/><path d="M3 4.5h2M3 9h2M3 13.5h2" stroke-width="2.2"/></svg>',
+ hcf:'<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="7" height="4" rx="1"/><rect x="2" y="7.5" width="7" height="4" rx="1"/><rect x="2" y="13" width="7" height="4" rx="1"/><rect x="12" y="13" width="7" height="4" rx="1" fill="currentColor"/><path d="M11 10.5h9" stroke-dasharray="2 2"/></svg>',
+ lcm:'<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="7" height="4" rx="1" fill="currentColor"/><rect x="2" y="7.5" width="7" height="4" rx="1" fill="currentColor"/><rect x="2" y="13" width="7" height="4" rx="1" fill="currentColor"/><rect x="12" y="13" width="7" height="4" rx="1"/></svg>',
+ exam:'<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4" y="2" width="14" height="16" rx="2"/><path d="M7.5 6.5h7M7.5 10h7M7.5 13.5h4"/></svg>',
+ pow:'<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="12" width="7" height="6" rx="1"/><rect x="12" y="12" width="7" height="6" rx="1"/><rect x="3" y="4" width="7" height="6" rx="1"/><rect x="12" y="4" width="7" height="6" rx="1" stroke-dasharray="2 2"/></svg>'};
+const TABS=[{id:'ladder',name:'Prime factorisation'},{id:'hcf',name:'HCF'},{id:'lcm',name:'LCM'},{id:'pow',name:'Perfect squares & cubes'},{id:'exam',name:'Exam questions'}];
+const BLURB={
+ ladder:{easy:'Easy: numbers up to about 360 made of 2s, 3s, 5s and 7s. Tap a prime for each rung of the ladder and the quotient fills in for you. Then write the number in index notation.',medium:'Medium: bigger numbers, 11 joins in, and you work out each quotient yourself. Watch out for 4, 6 and 9 on the keypad: they are not prime. Then use the blocks to decide if a number is a factor.',hard:'Hard: numbers into the thousands with three or more different primes, including 11 and 13. Finish by writing the square or cube of the number as a product of primes.'},
+ hcf:{easy:'Easy: two small numbers given in index notation. Place the blocks of each number, then for each prime tap the lesser stack and read off the HCF.',medium:'Medium: bigger numbers, given in index notation. Place their blocks, pick the lesser stacks, then write the HCF in index notation and as a number. Some questions are word problems.',hard:'Hard: three numbers, big numbers given in index notation, word problems, and finding a missing number from its HCF and LCM.'},
+ lcm:{easy:'Easy: two small numbers given in index notation. Place the blocks of each number, then be greedy: for each prime tap the greater stack and read off the LCM.',medium:'Medium: bigger numbers, given in index notation. Place their blocks, pick the greater stacks, then write the LCM in index notation and as a number. Some questions are word problems.',hard:'Hard: three numbers, big numbers given in index notation, bus and bell timing problems, and finding a missing number from its HCF and LCM.'},
+ exam:{easy:'Easy: one unknown power from the HCF, "greatest integer that divides both" and "smallest number divisible by both" questions, and making a number a multiple of another.',medium:'Medium: two unknown powers from the HCF and LCM, finding x from an LCM, finding two numbers from their HCF and LCM, and cutting a cuboid into cubes.',hard:'Hard: three unknown powers, finding N from M with the HCF and LCM, product and HCF questions, building a cube from bricks, and p and q questions on perfect cubes.'},
+ pow:{easy:'Easy: the blocks are stacked for you and grouped into pairs or triples, with dashed spaces showing what is missing. Place or remove blocks to make a perfect square or cube, then write down m or k.',medium:'Medium: bigger numbers and more cubes. The groups still show which stacks are incomplete, but there are no dashed spaces to guide you.',hard:'Hard: numbers in index notation like 2¹⁰ × 5³ × 11, no grouping help, numbers that must be both a perfect square and a perfect cube, and explaining why.'}};
+let mode='easy',tab='ladder';
+const STK='pblocks-v1';let ST={done:{}};
+try{const s=JSON.parse(localStorage.getItem(STK)||'null');if(s&&s.done)ST=s;const md=localStorage.getItem('pblocks-mode');if(['easy','medium','hard'].includes(md))mode=md;const tb=localStorage.getItem('pblocks-tab');if(TABS.some(t=>t.id===tb))tab=tb}catch(e){}
+function saveST(){try{localStorage.setItem(STK,JSON.stringify(ST));localStorage.setItem('pblocks-mode',mode);localStorage.setItem('pblocks-tab',tab)}catch(e){}showST()}
+function tabCount(t,m){return ST.done[t+'-'+m]||0}
+function showST(){let d=0;for(const t of TABS)for(const m of['easy','medium','hard'])d+=tabCount(t.id,m);
+ $('overallText').textContent=`${d} question${d===1?'':'s'} completed`;$('overallSub').textContent=`${cap(mode)} · ${TABS.find(t=>t.id===tab).name}: ${tabCount(tab,mode)}`;
+ $('overallBar').style.width=Math.min(100,100*(d%10)/10+(d&&d%10===0?100:0))+'%';renderTabs()}
+function renderTabs(){$('tabs').innerHTML=TABS.map(t=>`<button type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id===tab}">${IC[t.id]}${t.name}<span class="tc">${tabCount(t.id,mode)}</span></button>`).join('')}
+
+let G=null,TEST=null;
+function fb(html,kind='bad'){const el=document.querySelector('.step.now [data-fb]');if(!el)return;el.className='fb '+kind;el.innerHTML=html;if(kind==='bad'||kind==='hint'){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}}
+function stepHTML(s,ix){const st=ix<G.cur?'done':ix===G.cur?'now':'locked';const body=st==='now'?s.body():st==='done'?s.done():'';
+ return`<article class="step ${st}" data-ix="${ix}"><div class="step-h"><span class="num">${ix+1}</span><h3>${s.title}</h3><span class="pill">${st==='done'?'Done':st==='now'?'Now':'Later'}</span></div>${body?`<div class="step-b">${body}</div>`:''}</article>`}
+function renderSteps(scroll){$('steps').innerHTML=G.steps.map(stepHTML).join('')+(G.cur>=G.steps.length?finishCard():'');
+ if(scroll){const el=document.querySelector('.step.now')||document.querySelector('.finish');if(el){const r=el.getBoundingClientRect();if(r.top<0||r.top>innerHeight-120)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}}}
+function renderStepsKeep(){const vals=[...document.querySelectorAll('.step.now input')].map(i=>[i.value,i.className]);renderSteps();document.querySelectorAll('.step.now input').forEach((i,k)=>{if(vals[k]){i.value=vals[k][0];i.className=vals[k][1]}})}
+function curBd(){const s=G.steps[G.cur];return s&&s.bd||'done'}
+function advance(){G.cur++;if(G.cur>=G.steps.length&&!G.counted){G.counted=true;countDone();if(TEST)tDone()}const s=G.steps[G.cur];if(s&&s.enter)s.enter();renderPaper();renderSteps(true)}
+function completePart(){const s=G.steps[G.cur];if(s.complete)s.complete();advance()}
+let ideasOpen=false;
+function renderPaper(){$('paper').innerHTML=G.paper()+ideasHTML();const d=$('paper').querySelector('details.ideas');if(d)d.addEventListener('toggle',()=>ideasOpen=d.open)}
+function updBoard(){const b=$('board');if(b)b.innerHTML=G.board()}
+function newQ(){G=tab==='ladder'?makeLadder():tab==='pow'?makePow():tab==='exam'?makeExam():makeHL(tab);G.cur=0;G.flash=null;const s=G.steps[0];if(s.enter)s.enter();document.querySelector('.grid').classList.toggle('wide',tab==='hcf'||tab==='lcm'||tab==='exam');renderPaper();renderSteps();$('modeblurb').textContent=BLURB[tab][mode];showST()}
+function countDone(){if(TEST)return;ST.done[tab+'-'+mode]=(ST.done[tab+'-'+mode]||0)+1;saveST()}
+function finishCard(){if(TEST)return tDoneBox();return`<div class="finish"><div><h3>Question complete</h3><p>${G.finishText||'Nice work. Ready for another one?'}</p></div><button class="btn primary" type="button" data-act="next">Next question</button></div>`}
+function eyebrow(src){if(TEST)return`<p class="eyebrow"><span class="src">Test question ${TEST.i+1} of ${TPLAN.length} · ${TEST.label}</span></p>`;return`<p class="eyebrow"><span class="src">${src} · ${cap(mode)}</span><button class="btn small" type="button" data-act="new">New question</button></p>`}
+const IDEAS={
+ ladder:['A <b>prime</b> has exactly two factors, 1 and itself: 2, 3, 5, 7, 11, 13, … The number 1 is not prime.','<b>Ladder method:</b> divide by a prime, write the quotient underneath, and repeat until you reach 1.',`Each prime you divide by is one <b>block</b> on that prime's stack. The number of blocks is the power: three 2-blocks is ${M('2³')}.`,'Divisibility: by 2 if the number is even, by 3 if its digits add up to a multiple of 3, by 5 if it ends in 0 or 5.',`Write the answer in index notation with the primes in ascending order, for example ${M('360 = 2³ × 3² × 5')}.`,`${M('d')} is a factor of ${M('n')} when every stack of ${M('d')} fits inside the matching stack of ${M('n')}.`],
+ hcf:['Stack the blocks of every number, one stack per prime.','<b>HCF:</b> for each prime, take the <b>lesser</b> stack. The HCF can only use blocks that every number has.','If a prime is missing from one number, its lesser stack is empty, so that prime is left out of the HCF.',`Example: ${M('72 = 2³ × 3²')} and ${M('120 = 2³ × 3 × 5')} give ${M('HCF = 2³ × 3 = 24')}.`,'Word problems: "largest", "greatest", "maximum number of identical groups" or "biggest square tile" usually mean HCF.'],
+ lcm:['Stack the blocks of every number, one stack per prime.','<b>LCM (greedy):</b> for each prime, take the <b>greater</b> stack. The LCM must contain every block of every number.','Every prime that appears in any of the numbers is in the LCM.',`Example: ${M('72 = 2³ × 3²')} and ${M('120 = 2³ × 3 × 5')} give ${M('LCM = 2³ × 3² × 5 = 360')}.`,`For two numbers, ${M('HCF × LCM = A × B')}, because each prime's lesser and greater stacks together are A's stack and B's stack.`,'Word problems: "next time together", "smallest number that can be shared into groups of …" usually mean LCM.'],
+ exam:['<b>Unknown powers:</b> compare the known stack with the HCF (lesser) and the LCM (greater) to see which stack the unknown must be.','<b>Two numbers from HCF and LCM:</b> for every prime, one number has the HCF stack and the other has the LCM stack. List the ways, then use the condition.',`For two numbers, ${M('HCF × LCM = product of the numbers')}.`,'<b>Smallest x with a given LCM:</b> x only needs the primes where the other number is shorter than the LCM.','<b>Cuboids:</b> cutting into the largest cubes uses the HCF; building the smallest cube from bricks uses the LCM.','<b>Multiple of m:</b> every stack of m must fit inside, so k supplies the missing blocks.'],
+ pow:['<b>Perfect square:</b> every stack has an even number of blocks, so the blocks split into pairs.','<b>Perfect cube:</b> every stack has a multiple of 3 blocks, so the blocks split into triples.','Both a square and a cube: every stack is a multiple of 6.',`<b>Placing</b> a block on the p stack <b>multiplies</b> by p. <b>Removing</b> a block <b>divides</b> by p.`,`${M('n × m')} questions: only place blocks. ${M(frac('n','k'))} questions: only remove blocks. Smallest means as few blocks as possible.`,`Square root: halve every stack. ${M(rad(2,'2⁴ × 3²')+' = 2² × 3 = 12')}. Cube root: split every stack into 3.`]};
+function ideasHTML(){return`<details class="ideas"${ideasOpen?' open':''}><summary>Key ideas</summary><ul>${IDEAS[tab].map(x=>`<li>${x}</li>`).join('')}</ul></details>`}
+
+/* ================= common part controls ================= */
+function ctrls(s,o={}){const st=s.st;return`<div class="row">${o.noCheck?'':`<button class="btn primary" type="button" data-act="chk">${o.checkLabel||'Check'}</button>`}${o.extra||''}${(st.tries>=1||o.hintNow)&&s.hint?'<button class="btn small" type="button" data-act="hint">Hint</button>':''}${st.tries>=2?'<button class="btn small soft" type="button" data-act="show">Show answer</button>':''}</div>${st.hint&&s.hint?`<div class="fb hint">${typeof s.hint==='function'?s.hint():s.hint}</div>`:''}<p class="fb" data-fb aria-live="polite"></p>`}
+/* one whole number */
+function partNum(o){const s={st:{tries:0},title:o.title,hint:o.hint,enter:o.enter,bd:o.bd,
+ body:()=>`${o.help?`<p class="help">${o.help}</p>`:''}<div class="eqrow"><span>${o.lhs} =</span><input class="box${String(o.ans).length>6?' wide':''}" data-in inputmode="numeric" autocomplete="off" aria-label="${esc(o.lhs.replace(/<[^>]+>/g,''))}">${o.unit?`<span>${o.unit}</span>`:''}</div>${ctrls(s,{hintNow:o.hintNow})}`,
+ check(){const inp=document.querySelector('.step.now [data-in]');const t=inp.value.replace(/[\s,]/g,'');if(!t)return fb('Type a number first.','hint');
+  if(!/^\d+$/.test(t))return fb('Type a whole number.','hint');
+  if(+t===o.ans){completePart();return}s.st.tries++;renderStepsKeep();document.querySelector('.step.now [data-in]').classList.add('bad');fb((o.wrong&&o.wrong(+t))||'Not quite.'+(s.hint&&s.st.tries===1?' Try the hint.':''))},
+ done:()=>`<div class="doneline">${o.lhs} = ${o.ans}${o.unit?' '+o.unit:''}</div>${o.work?(typeof o.work==='function'?o.work():o.work):''}`};return s}
+/* choose one option */
+function partMC(o){const s={st:{tries:0,out:new Set()},title:o.title,hint:o.hint,enter:o.enter,bd:o.bd,
+ body:()=>`${o.help?`<p class="help">${o.help}</p>`:''}<div class="chips ${o.cls||'col'}">${o.opts.map((t,i)=>`<button type="button" class="chip${o.mth?' mth':''}${s.st.out.has(i)?' bad':''}" data-act="mc" data-i="${i}" ${s.st.out.has(i)?'disabled':''}>${t.h}</button>`).join('')}</div>${ctrls(s,{noCheck:true})}`,
+ pick(i){if(o.opts[i].ok){completePart();return}s.st.out.add(i);s.st.tries++;renderSteps();fb(o.opts[i].why||'Not this one.')},
+ done:()=>`<div class="doneline txt">${o.opts.find(t=>t.ok).h}</div>${o.after||''}`};return s}
+/* write a number as a product of primes in index notation: tap primes to add terms, type the powers */
+function partIdx(o){const s={st:{tries:0},title:o.title,bd:o.bd,enter:o.enter,terms:o.pre?keys(o.f).map(p=>({p,e:''})):[],
+ hint:o.hint||(()=>`Count the blocks in each stack. The prime is the base and the number of blocks is the power. ${o.hintTail||''}`),
+ body:()=>`${o.help?`<p class="help">${o.help}</p>`:''}<div class="ifb"><span>${o.lhs} =</span>${s.terms.length?s.terms.map((t,i)=>`${i?'<span class="tx">×</span>':''}<span class="term"><span class="b" style="color:var(--p${PR.includes(t.p)?t.p:13})">${t.p}</span><input class="exp" data-exp="${t.p}" value="${esc(t.e)}" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Power of ${t.p}">${o.pre?'':`<button type="button" class="rm" data-act="rmT" data-p="${t.p}" aria-label="Remove ${t.p}">✕</button>`}</span>`).join(''):'<span class="help">Tap a prime below to start.</span>'}</div>
+ ${o.pre?'':`<div class="chips">${(o.chips||PR).map(p=>`<button type="button" class="chip pr" data-act="addT" data-p="${p}" ${s.terms.some(t=>t.p===p)?'disabled':''}>${p}</button>`).join('')}</div>`}
+ <p class="help">${o.pre?'':'Tap each prime you need. '}Type each power in its small box. Leave the box empty for a power of 1: we write 7, not 7¹.</p>${ctrls(s)}`,
+ add(p){if(s.terms.some(t=>t.p===p))return;s.terms.push({p,e:''});s.terms.sort((a,b)=>a.p-b.p);renderSteps();const i=document.querySelector(`.step.now [data-exp="${p}"]`);if(i&&matchMedia('(pointer:fine)').matches)i.focus()},
+ rm(p){s.terms=s.terms.filter(t=>t.p!==p);renderSteps()},
+ check(){if(!s.terms.length)return fb('Tap a prime to start writing the product.','hint');const got={};
+  for(const t of s.terms){const e=String(t.e).trim();if(e&&!/^\d+$/.test(e))return fb('Powers must be whole numbers.','hint');const v=e?+e:1;if(v<1)return fb(`A power of 0 means there are no ${t.p}s. Remove ${t.p} instead.`,'hint');got[t.p]=v}
+  if(sameF(got,o.f)){completePart();return}
+  s.st.tries++;const want=o.f;const missing=keys(want).filter(p=>!got[p]),extra=keys(got).filter(p=>!want[p]),off=keys(got).filter(p=>want[p]&&want[p]!==got[p]);
+  renderSteps();off.forEach(p=>{const i=document.querySelector(`.step.now [data-exp="${p}"]`);if(i)i.classList.add('bad')});
+  const bits=[];if(missing.length)bits.push(`a prime is missing: there ${missing.length===1?'is a stack':'are stacks'} of ${missing.join(' and ')}`);if(extra.length)bits.push(`${extra.join(' and ')} ${extra.length===1?'is':'are'} not in the blocks at all`);if(off.length)bits.push(`the power of ${off.join(' and ')} does not match the number of blocks`);
+  fb(cap(bits.join('; '))+'.'+(s.st.tries===1?' Try the hint.':''))},
+ done:()=>`<div class="doneline">${o.lhs} = ${idxT(o.f)}</div>${o.work||''}`};return s}
+
+/* ================= tab 1: ladder method ================= */
+function makeLadder(){const lvl=mode;
+ const f=lvl==='easy'?genF({pool:[2,3,5,7],blocks:[3,5],range:[24,360],distinct:2}):lvl==='medium'?genF({pool:[2,3,5,7,11],blocks:[4,6],range:[120,2000],distinct:2}):genF({pool:PR,blocks:[5,8],range:[600,20000],distinct:3});
+ const n=valOf(f);const L={rows:[],cur:n,pick:null};const chips=lvl==='easy'?[2,3,5,7]:lvl==='medium'?[2,3,4,5,6,7,9,11]:[2,3,4,5,6,7,9,11,13];
+ const g={L,f,n};
+ const ladderHTML=live=>{const rows=L.rows.map(r=>`<div class="ld"><span class="dv" style="--pc:var(--p${r.p})">${r.p}</span></div><div class="lq">${r.n}</div>`).join('');
+  const last=L.cur===1?`<div class="ld end"></div><div class="lq end">1</div>`:live?`<div class="ld">${L.pick?`<span class="dv" style="--pc:var(--p${L.pick})">${L.pick}</span>`:'<span class="slot">?</span>'}</div><div class="lq">${L.cur}</div>`:'';
+  const q=live&&L.pick&&L.cur>1?`<div class="ld end"></div><div class="lq end"><input class="box" data-in inputmode="numeric" autocomplete="off" aria-label="${L.cur} divided by ${L.pick}" placeholder="${L.cur} ÷ ${L.pick}"></div>`:'';
+  return`<div class="lad" aria-label="Ladder">${rows}${last}${q}</div>`};
+ const push=p=>{L.rows.push({p,n:L.cur});L.cur/=p;L.pick=null;G.flash=p;updBoard();G.flash=null;if(L.cur===1)completePart();else{renderSteps();const c=document.querySelector('.step.now [data-act="lp"]');if(c&&matchMedia('(pointer:fine)').matches)c.focus()}};
+ const s1={st:{tries:0},title:`Divide ${n} down the ladder`,bd:'ladder',
+  hint:()=>divHint(L.cur),
+  body:()=>`<p class="help">${L.pick?`Work out ${M(frac(L.cur,L.pick))} and write it on the next rung.`:`Which prime divides ${M(L.cur)}? Tap it.${lvl==='easy'?' The quotient fills in for you.':''}`} Every rung adds one block to the stacks on the left.</p>
+   <div class="ladwrap">${ladderHTML(true)}</div>
+   ${L.pick?`<div class="row"><button class="btn small soft" type="button" data-act="unpick">Choose a different prime</button></div>`:`<div class="chips" role="group" aria-label="Divide by">${chips.map(p=>`<button type="button" class="chip pr" data-act="lp" data-p="${p}">${p}</button>`).join('')}</div>`}
+   ${ctrls(s1,{noCheck:!L.pick})}`,
+  lp(p){if(!isPrime(p)){s1.st.tries++;renderSteps();const sp=smallestPF(p);return fb(`${p} is not a prime number: ${p} = ${sp} × ${p/sp}. On the ladder we only divide by primes${L.cur%sp===0?`, so divide by ${sp} instead`:''}.`)}
+   if(L.cur%p){s1.st.tries++;renderSteps();return fb(`${M(frac(L.cur,p))} is not a whole number, so ${p} is not a factor of ${L.cur}. Try another prime.${s1.st.tries===1?' The hint has a divisibility check.':''}`)}
+   if(lvl==='easy')return push(p);L.pick=p;renderSteps();const i=document.querySelector('.step.now [data-in]');if(i&&matchMedia('(pointer:fine)').matches)i.focus()},
+  check(){const i=document.querySelector('.step.now [data-in]');if(!i)return;const t=i.value.replace(/\s/g,'');if(!t)return fb('Type the quotient first.','hint');
+   if(+t===L.cur/L.pick)return push(L.pick);s1.st.tries++;renderStepsKeep();document.querySelector('.step.now [data-in]').classList.add('bad');fb(`Not quite. Work out ${M(frac(L.cur,L.pick))} again.`)},
+  reveal(){while(L.cur>1){const p=smallestPF(L.cur);L.rows.push({p,n:L.cur});L.cur/=p}L.pick=null},
+  done:()=>`<div class="ladwrap">${ladderHTML(false)}</div><p class="help">The primes down the left side are the prime factors: ${L.rows.map(r=>r.p).join(' × ')}.</p>`};
+ const s2=partIdx({title:`Write ${n} as a product of its prime factors`,lhs:String(n),f,pre:true,chips:PR,bd:'ladder',
+  help:'The primes are in place. Count the blocks in each stack and type the powers.'});
+ const steps=[s1,s2];
+ if(lvl==='medium'){const ks=keys(f);let d,isF;
+  if(Math.random()<.5){const df={};ks.forEach(p=>{df[p]=rnd(0,f[p])});if(valOf(df)===1)df[ks[0]]=1;if(sameF(df,f))df[ks[ks.length-1]]--;d=df;isF=true}
+  else{const df={};ks.forEach(p=>{df[p]=rnd(0,f[p])});const p=Math.random()<.6?pick(ks):pick([2,3,5,7,11].filter(x=>!f[x]));df[p]=(f[p]||0)+1;d=df;isF=false}
+  const dv=valOf(d);const bad=keys(d).find(p=>(d[p]||0)>(f[p]||0));
+  const why=isF?`Yes. ${dv} = ${idxT(d)}, and every stack of ${dv} fits inside the matching stack of ${n}.`:`No. ${dv} = ${idxT(d)} needs ${plural(d[bad],'block')} of ${bad}, but ${n} only has ${f[bad]?plural(f[bad],'block'):'none'}.`;
+  g.d=d;g.dv=dv;steps.push(partMC({title:`Is ${dv} a factor of ${n}?`,bd:'fac',cls:'',help:`${M(`${dv} = ${idxT(d)}`)}. Compare its stacks with the blocks of ${n}.`,hint:`A number is a factor of ${n} when each of its stacks is no taller than the matching stack of ${n}.`,
+   opts:[{h:'Yes, it is a factor',ok:isF,why:isF?'':`Look at the stack of ${bad}.`},{h:'No, it is not a factor',ok:!isF,why:isF?'Check again: does every stack fit?':''}],after:`<p class="help">${why}</p>`}))}
+ if(lvl==='hard'){const k=Math.max(...keys(f).map(p=>f[p]))<=3&&Math.random()<.4?3:2;const fk={};keys(f).forEach(p=>fk[p]=f[p]*k);
+  steps.push(partIdx({title:`Write ${n}${sup(k)} as a product of its prime factors`,lhs:`${n}${sup(k)}`,f:fk,pre:true,chips:PR,bd:'ladder',hintTail:`${k===2?'Squaring':'Cubing'} means ${k===2?'two':'three'} copies of every stack, so each power is multiplied by ${k}.`,
+   help:`${M(`${n}${sup(k)} = ${Array(k).fill(n).join(' × ')}`)}. Think about what happens to each stack.`}))}
+ Object.assign(g,{steps,src:'Prime factorisation',
+  board(){const cnt={};L.rows.forEach(r=>cnt[r.p]=(cnt[r.p]||0)+1);const ks=keys(cnt);
+   if(curBd()==='fac'){const d=g.d;return`<div class="diagram"><div class="board">${unionP([f,d]).map(p=>`<div class="pg"><div class="pt">${towerHTML(p,f[p]||0,{who:n})}${towerHTML(p,d[p]||0,{who:g.dv})}</div><span class="pn">prime <i>${p}</i></span></div>`).join('')}</div><p class="cap">Does every stack of ${g.dv} fit inside the matching stack of ${n}?</p></div>`}
+   return`<div class="diagram"><div class="board">${ks.length?ks.map(p=>towerHTML(p,cnt[p],{popAt:G.flash===p?cnt[p]-1:-1,lb:G.cur>=2?undefined:'',who:G.cur>=2?undefined:'prime '+p})).join(''):'<p class="cap">Blocks appear here as you divide.</p>'}</div>${G.cur>=2?`<p class="readout"><b>${n} = ${idxT(f)}</b></p>`:''}<p class="cap">One block for every time you divide by that prime.</p></div>`},
+  paper:()=>eyebrow('Ladder method')+`<h2>Prime factorisation</h2><div class="qtext"><p>Express ${M(n)} as a product of its prime factors.</p></div><div id="board">${G.board()}</div>`,
+  finishText:`${n} = ${idxT(f)}. Ready for another one?`});
+ return g}
+
+/* ================= tabs 2 and 3: HCF and LCM ================= */
+const LETTERS=['A','B','C'];
+const tStr=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60),mm=m%60;return`${h%12||12}.${String(mm).padStart(2,'0')} ${h<12?'a.m.':'p.m.'}`};
+function genSet(k,o){for(let t=0;t<3000;t++){const fs=[];for(let i=0;i<k;i++){const f=genF(o);if(!f)break;fs.push(f)}if(fs.length<k)continue;
+ const vs=fs.map(valOf);if(new Set(vs).size<k)continue;const H=valOf(minF(fs)),L=valOf(maxF(fs));
+ if(H<(o.hmin||2)||H>=Math.min(...vs)||L<=Math.max(...vs))continue;if(o.lmax&&L>o.lmax)continue;if(o.hmax&&H>o.hmax)continue;
+ if(o.zero&&!unionP(fs).some(p=>fs.some(f=>!f[p])))continue;if(o.check&&!o.check(fs,vs,H,L))continue;return fs}return null}
+const WORD={
+ hcf2:[{o:{range:[24,200]},q:(v)=>`A florist has ${v[0]} roses and ${v[1]} lilies. She uses all of them to make identical bouquets, each with the same number of roses and the same number of lilies. Find the largest number of bouquets she can make.`,lhs:'Largest number of bouquets',ex:(v,H)=>({lhs:'Lilies in each bouquet',ans:v[1]/H})},
+  {o:{range:[60,400],check:(fs,v,H)=>v[0]/H*v[1]/H<=300},q:(v)=>`A rectangular floor measures ${v[0]} cm by ${v[1]} cm. It is to be covered completely with identical square tiles, with no cutting and no gaps. Find the largest possible side length of each tile.`,lhs:'Largest tile side',unit:'cm',ex:(v,H)=>({lhs:'Number of tiles needed',ans:v[0]/H*v[1]/H})},
+  {o:{range:[36,400]},q:(v)=>`Two ribbons of lengths ${v[0]} cm and ${v[1]} cm are cut into pieces that are all the same length, with nothing left over. Find the greatest possible length of each piece.`,lhs:'Greatest length of each piece',unit:'cm',ex:(v,H)=>({lhs:'Total number of pieces',ans:(v[0]+v[1])/H})}],
+ hcf3:[{o:{range:[24,240]},q:(v)=>`A teacher has ${v[0]} pens, ${v[1]} erasers and ${v[2]} rulers. She packs all of them into identical goodie bags, each with the same number of pens, erasers and rulers. Find the largest number of goodie bags she can pack.`,lhs:'Largest number of goodie bags',ex:(v,H)=>({lhs:'Pens in each goodie bag',ans:v[0]/H})}],
+ lcm2:[{o:{range:[6,48],lmax:360,hmin:2},start:rnd(6,8)*60+pick([0,15,30,45]),q:(v,w)=>`Bus A leaves the interchange every ${v[0]} minutes and Bus B leaves every ${v[1]} minutes. Both buses leave together at ${tStr(w.start)}. How many minutes later will they next leave together?`,lhs:'Minutes until they next leave together',time:true},
+  {o:{range:[6,40],lmax:400,check:(fs,v,H,L)=>L/v[0]*L/v[1]<=200},q:(v)=>`Identical rectangular cards measuring ${v[0]} cm by ${v[1]} cm are placed side by side, all facing the same way, to form a square with no gaps. Find the smallest possible side length of the square.`,lhs:'Smallest side of the square',unit:'cm',ex:(v,H,L)=>({lhs:'Number of cards used',ans:L/v[0]*L/v[1]})},
+  {o:{range:[6,36],lmax:600},q:(v)=>`The students in a hall can be arranged in rows of ${v[0]} or in rows of ${v[1]} with nobody left over. Find the smallest possible number of students.`,lhs:'Smallest number of students'}],
+ lcm3:[{o:{range:[4,30],lmax:600,hmin:2},start:rnd(8,10)*60,q:(v,w)=>`Three bells ring every ${v[0]}, ${v[1]} and ${v[2]} minutes. They ring together at ${tStr(w.start)}. How many minutes later will they next ring together?`,lhs:'Minutes until they next ring together',time:true}]};
+function makeHL(kind){const lvl=mode,K=kind.toUpperCase(),hcf=kind==='hcf';
+ let variant=lvl==='easy'?'plain':lvl==='medium'?(Math.random()<.4?'word':'plain'):pick(['three','idx','rev','word3']);
+ let fs,word=null,qtext,needBuild=true,pool=lvl==='hard'?PR:lvl==='easy'?[2,3,5,7]:[2,3,5,7,11];
+ if(variant==='plain'){fs=lvl==='easy'?genSet(2,{pool:[2,3,5],blocks:[2,5],range:[12,150],lmax:1500,distinct:2}):genSet(2,{pool:[2,3,5,7],blocks:[3,6],range:[24,600],lmax:20000,zero:true});}
+ if(variant==='three')fs=genSet(3,{pool:[2,3,5,7],blocks:[2,5],range:[12,300],lmax:60000,zero:true});
+ if(variant==='idx'){fs=genSet(2,{pool:PR,blocks:[6,10],range:[5000,5e7],distinct:3,zero:true,maxExp:5})}
+ if(variant==='rev'){fs=genSet(2,{pool:[2,3,5,7],blocks:[3,6],range:[20,600],zero:true,check:fs=>unionP(fs).some(p=>(fs[0][p]||0)>(fs[1][p]||0))&&unionP(fs).some(p=>(fs[0][p]||0)<(fs[1][p]||0))});needBuild=false}
+ if(variant==='word'||variant==='word3'){const w=pick(WORD[kind+(variant==='word'?'2':'3')]);word=w;fs=genSet(variant==='word'?2:3,Object.assign({pool:[2,3,5,7],blocks:[2,6]},w.o))}
+ if(word&&word.time)word=Object.assign({},word,{start:rnd(6,9)*60+pick([0,15,30,45])});
+ if(!fs){variant='plain';word=null;fs=genSet(2,{pool:[2,3,5],blocks:[2,5],range:[12,150],lmax:1500})}
+ const vs=fs.map(valOf),n=fs.length,HF=minF(fs),LF=maxF(fs),RF=hcf?HF:LF,R=valOf(RF);
+ const names=variant==='idx'||variant==='rev'?LETTERS.slice(0,n):vs.map(String);
+ const B={names,fs,h:fs.map(()=>({})),pool};
+ const Hs={pick:{},mark:{}};
+ const lst=a=>a.length===2?`${a[0]} and ${a[1]}`:`${a[0]}, ${a[1]} and ${a[2]}`;
+ if(variant==='rev'){B.h[1]={};B.names=['A','B']}
+ /* paper text */
+ const dl=`<p>Written as products of prime factors,</p><div class="defs">${fs.map(f=>`<div>${valOf(f)} = ${idxT(f)}</div>`).join('')}</div>`;
+ if(word)qtext=`<p>${word.q(vs,word)}</p>${dl}`;
+ else if(variant==='idx')qtext=`<p>Written as products of prime factors,</p><div class="defs">${fs.map((f,i)=>`<div>${LETTERS[i]} = ${idxT(f)}</div>`).join('')}</div><p>Find the ${hcf?'highest common factor':'lowest common multiple'} of A and B, leaving your answer as a product of its prime factors.</p>`;
+ else if(variant==='rev')qtext=`<p>A and B are two whole numbers. ${M(`A = ${vs[0]}`)}.</p><div class="defs"><div><span class="k">HCF of A and B</span> = ${idxT(HF)}</div><div><span class="k">LCM of A and B</span> = ${idxT(LF)}</div><div><span class="k">A</span> = ${idxT(fs[0])}</div></div><p>Find B.</p>`;
+ else qtext=`<p>Find the ${hcf?'highest common factor (HCF)':'lowest common multiple (LCM)'} of ${lst(vs.map(v=>M(v)))}.</p>${dl}`;
+ const steps=[];
+ if(variant==='rev'){
+  const s={st:{tries:0},title:'Build the blocks of B',bd:'rev',
+   hint:()=>`For each prime, the HCF takes the lesser of A's and B's stacks and the LCM takes the greater. If A's stack matches the HCF, B's must match the LCM, and the other way round.`,
+   body:()=>`<p class="help">Use + and − to build B's stacks. For every prime, the lesser of A and B must match the HCF and the greater must match the LCM.</p>${ctrls(s,{extra:'<button class="btn" type="button" data-act="rst">Reset blocks</button>'})}`,
+   resetB(){B.h[1]={}},
+   check(){const bad=unionP(fs).filter(p=>(B.h[1][p]||0)!==(fs[1][p]||0));if(!bad.length){completePart();return}s.st.tries++;renderSteps();
+    const p=bad[0],a=fs[0][p]||0,b=B.h[1][p]||0;fb(`Look at the ${p}-stacks. A has ${a} and B has ${b}, so the lesser is ${Math.min(a,b)} and the greater is ${Math.max(a,b)}. The HCF needs ${HF[p]||0} and the LCM needs ${LF[p]||0}.`)},
+   reveal(){B.h[1]=Object.assign({},fs[1])},
+   done:()=>`<div class="doneline">B = ${idxT(fs[1])}</div>`};
+  steps.push(s);
+  steps.push(partNum({title:'Write B as a number',lhs:'B',ans:vs[1],bd:'rev',hint:`Multiply out ${idxT(fs[1])}.`,work:`<p class="help">Check: A × B = ${vs[0]} × ${vs[1]} = ${vs[0]*vs[1]}, and HCF × LCM = ${valOf(HF)} × ${valOf(LF)} = ${valOf(HF)*valOf(LF)}.</p>`}));
+ }else{
+  const given=true,ex=fs[0],exP=keys(ex);
+  if(needBuild){const s={st:{tries:0},title:`Build the blocks for ${lst(B.names)}`,bd:'build',
+   hint:()=>{for(let w=0;w<n;w++){const bad=pool.find(p=>(B.h[w][p]||0)!==(fs[w][p]||0));if(bad!=null)return given?`${B.names[w]} = ${idxT(fs[w])}. The power tells you how many blocks to place: ${pw(bad,fs[w][bad]||0)} means ${plural(fs[w][bad]||0,'block')} of ${bad}.`:`Start with ${vs[w]}. ${divHint(vs[w])} Divide it down the ladder on paper and count how many times each prime goes in.`}return''},
+   body:()=>`<p class="help">${given?`Read each number's index form and place its blocks. For example ${M(`${B.names[0]} = ${idxT(ex)}`)} means ${exP.map(p=>`${plural(ex[p],'block')} of ${p}`).join(' and ')}.`:'Work out the prime factors of each number, then place its blocks.'} Use + and − under each stack.${lvl!=='hard'||variant!=='idx'?' The number your blocks make is shown under the board.':''}</p>${ctrls(s,{extra:'<button class="btn" type="button" data-act="rst">Reset blocks</button>'})}`,
+   resetB(){fs.forEach((f,w)=>B.h[w]={})},
+   check(){const bad=[];for(let w=0;w<n;w++)if(!sameF(B.h[w],fs[w]))bad.push(w);if(!bad.length){completePart();return}s.st.tries++;renderSteps();
+    const w=bad[0],got=valOf(B.h[w]);const p=pool.find(p=>(B.h[w][p]||0)!==(fs[w][p]||0));
+    fb(`The blocks for ${B.names[w]} ${variant!=='idx'?`make ${got}, not ${vs[w]}`:'are not right yet'}. Check the ${p}-stack${bad.length>1?`, and the blocks for ${B.names[bad[1]]} too`:''}.`)},
+   reveal(){fs.forEach((f,w)=>B.h[w]=Object.assign({},f))},
+   done:()=>fs.map((f,w)=>`<div class="doneline">${B.names[w]} = ${idxT(f)}</div>`).join('')};steps.push(s)}
+  const sp={st:{tries:0},title:hcf?'Pick the lesser stack for each prime':'Be greedy: pick the greater stack for each prime',bd:'pick',
+   hint:()=>hcf?`The HCF has to divide every number, so it can only use blocks that all of them have. For each prime, tap the <b>shorter</b> stack. If a number has none of that prime, tap its empty stack.`:`The LCM has to be a multiple of every number, so it needs every block any of them has. For each prime, tap the <b>taller</b> stack.`,
+   body:()=>`<p class="help">For each prime, compare its stacks on each side and tap the ${hcf?'<b>lesser</b> (shorter) one. An empty stack counts as 0 blocks.':'<b>greater</b> (taller) one.'} If two stacks are equal, either one is fine.</p>${ctrls(sp)}`,
+   tap(p,w){Hs.pick[p]=Hs.pick[p]===w?undefined:w;delete Hs.mark[p];updBoard()},
+   check(){const P=unionP(fs);const un=P.filter(p=>Hs.pick[p]==null);if(un.length)return fb(`Pick a stack for ${un.length===1?'the '+un[0]+'s':'every prime'} first.`,'hint');
+    const bad=P.filter(p=>(fs[Hs.pick[p]][p]||0)!==RF[p]);Hs.mark={};bad.forEach(p=>Hs.mark[p]=Hs.pick[p]);if(!bad.length){completePart();return}sp.st.tries++;renderSteps();updBoard();
+    const p=bad[0],got=fs[Hs.pick[p]][p]||0;fb(`Look at the ${p}-stacks again. You picked ${B.names[Hs.pick[p]]}'s, which has ${got===0?'no blocks':plural(got,'block')}, but there is a ${hcf?'shorter':'taller'} one.${bad.length>1?` ${plural(bad.length-1,'other prime needs','other primes need')} a fix too.`:''}`)},
+   reveal(){unionP(fs).forEach(p=>{Hs.pick[p]=fs.findIndex(f=>(f[p]||0)===RF[p])});Hs.mark={}},
+   done:()=>`<div class="doneline txt">${hcf?'Lesser':'Greater'} stacks picked. The ${K} blocks are on the board.</div>`};
+  steps.push(sp);
+  steps.push(partIdx({title:`Write the ${K} as a product of prime factors`,lhs:K,f:RF,pre:true,chips:PR,bd:'done',help:`Read the ${K} blocks: one term for each stack.`}));
+  if(variant!=='idx'){const exprWork=`<div class="work"><div class="ln">${K} = ${idxT(RF)}</div><div class="ln fin">= ${R}</div></div>`;
+   if(word){steps.push(partNum({title:'Answer the question',lhs:word.lhs,unit:word.unit,ans:R,bd:'done',help:`The answer is the ${K}. Multiply out the blocks.`,hint:`Multiply out ${idxT(RF)}.`,work:exprWork}));
+    if(word.ex){const x=word.ex(vs,valOf(HF),valOf(LF));steps.push(partNum({title:x.lhs,lhs:x.lhs,ans:x.ans,bd:'done',hint:'Divide using the answer you just found.'}))}
+    if(word.time){const ok=tStr(word.start+R);const opts=shuffle([...new Set([ok,tStr(word.start+vs.reduce((a,b)=>a*b,1)%1440),tStr(word.start+R+vs[0]),tStr(word.start+Math.floor(R/60)*100+R%60),tStr(word.start+R-vs[vs.length-1])])].filter(t=>t!==ok).slice(0,3).concat(ok)).map(t=>({h:t,ok:t===ok,why:'Add the minutes to the starting time carefully: 60 minutes make 1 hour.'}));
+     steps.push(partMC({title:'At what time does this happen?',bd:'done',cls:'',help:`Start at ${tStr(word.start)} and add ${R} minutes${R>=60?` (${Math.floor(R/60)} h ${R%60} min)`:''}.`,opts}))}}
+   else steps.push(partNum({title:`Write the ${K} as a number`,lhs:K,ans:R,bd:'done',hint:`Multiply out ${idxT(RF)}.`,work:exprWork}))}}
+ return{steps,board(){const ph=curBd();
+   if(ph==='build')return buildBoard(B,variant!=='idx');
+   if(ph==='rev')return revBoard(B,HF,LF,true);
+   if(variant==='rev')return revBoard(B,HF,LF,false);
+   const ix=steps.findIndex(x=>x.terms);return pickBoard(B,Hs,ph==='pick',K,RF,lvl==='easy'||G.cur>ix)},
+  paper:()=>eyebrow(hcf?'HCF with blocks':'LCM with blocks')+`<h2>${word?(hcf?'Highest common factor in context':'Lowest common multiple in context'):variant==='rev'?'Find the missing number':hcf?'Highest common factor':'Lowest common multiple'}</h2><div class="qtext">${qtext}</div><div id="board">${G.board()}</div>`,
+  B,Hs,finishText:variant==='rev'?`B = ${vs[1]}. Ready for another one?`:`${K} = ${idxT(RF)}${variant==='idx'?'':' = '+R}. Ready for another one?`}}
+/* each number gets its own panel of stacks, side by side, so 24 sits on one side and 30 on the other */
+function panels(B,P,hOf,bot){return`<div class="nps">${B.names.map((nm,w)=>`<div class="np"><div class="npt">${nm}</div><div class="board">${P.map(p=>{const h=hOf(w,p);return towerHTML(p,h,{lb:h?pw(p,h):'0',who:'prime '+p,bot:bot?bot(w,p,h):''})}).join('')}</div></div>`).join('')}</div>`}
+function buildBoard(B,showVal){const one=B.fs.length===1;
+ return`<div class="diagram">${one?`<div class="board">${B.pool.map(p=>{const h=B.h[0][p]||0;return towerHTML(p,h,{lb:h?pw(p,h):'0',who:'prime '+p,bot:pmHTML('bd',0,p,h)})}).join('')}</div>`:panels(B,B.pool,(w,p)=>B.h[w][p]||0,(w,p,h)=>pmHTML('bd',w,p,h))}
+ <p class="readout">${B.names.map((nm,w)=>`<span>${one?'Your blocks':nm}: <b>${keys(B.h[w]).length?idxT(B.h[w])+(showVal?' = '+valOf(B.h[w]):''):'no blocks yet'}</b></span>`).join('')}</p></div>`}
+function pickBoard(B,Hs,live,K,RF,showIdx){const P=unionP(B.fs);
+ const nps=`<div class="nps">${B.names.map((nm,w)=>`<div class="np"><div class="npt">${nm}</div><div class="board">${P.map(p=>{const h=B.fs[w][p]||0,on=Hs.pick[p]===w;
+  return towerHTML(p,h,{lb:h?pw(p,h):'0',who:'prime '+p,cls:(live?'pk':'')+(on?' on':'')+(Hs.mark[p]===w?' bad':''),attrs:live?` data-act="pk" data-p="${p}" data-w="${w}" role="button" tabindex="0" aria-pressed="${on}" aria-label="${nm}: ${h} blocks of ${p}"`:''})}).join('')}</div></div>`).join('')}</div>`;
+ const sofar={};P.forEach(p=>{if(Hs.pick[p]!=null)sofar[p]=B.fs[Hs.pick[p]][p]||0});
+ const rt=P.map(p=>Hs.pick[p]==null?`<div class="tw"><div class="stk"><span class="zero">?</span></div><span class="lb">?</span><span class="who">prime ${p}</span></div>`:towerHTML(p,sofar[p],{lb:sofar[p]?pw(p,sofar[p]):'0',who:'prime '+p})).join('');
+ return`<div class="diagram">${nps}<div class="resrow"><span class="rt">${K} blocks</span><div class="board">${rt}</div>${showIdx?`<p class="readout"><b>${K} = ${keys(sofar).length?idxT(sofar):'—'}</b></p>`:''}</div></div>`}
+function revBoard(B,HF,LF,live){const P=unionP([B.fs[0],LF]);
+ return`<div class="diagram"><div class="board">${P.map(p=>{const hb=live?(B.h[1][p]||0):(B.fs[1][p]||0);return`<div class="pg"><div class="pt">${towerHTML(p,B.fs[0][p]||0,{who:'A'})}${towerHTML(p,hb,{who:'B',bot:live?pmHTML('bd',1,p,hb):''})}</div><span class="pn">HCF ${M(pw(p,HF[p]||0)+(HF[p]?'':'⁰'))} · LCM ${M(pw(p,LF[p]))}</span></div>`}).join('')}</div>
+ <p class="readout"><span>B: <b>${keys(live?B.h[1]:B.fs[1]).length?idxT(live?B.h[1]:B.fs[1]):'no blocks yet'}</b></span></p></div>`}
+
+/* ================= tab 4: perfect squares and cubes ================= */
+function makePow(){const lvl=mode;let k,op,f,idxGiven=false,ch;
+ for(let t=0;t<500;t++){k=lvl==='easy'?(Math.random()<.65?2:3):lvl==='medium'?pick([2,2,3]):pick([2,3,3,6]);op=Math.random()<.55?'mul':'div';
+  idxGiven=lvl==='hard'&&(k===6||Math.random()<.5);
+  f=lvl==='easy'?genF({pool:[2,3,5,7],blocks:k===2?[3,5]:[4,7],range:[12,k===2?1000:3000],distinct:2,maxExp:k===2?3:5})
+   :lvl==='medium'?genF({pool:[2,3,5,7],blocks:k===2?[4,7]:[5,8],range:[60,k===2?6000:20000],distinct:2,maxExp:5})
+   :idxGiven?genF({pool:[2,3,5,7,11],blocks:[8,18],range:[1e5,1e15],distinct:3,maxExp:10}):genF({pool:[2,3,5,7,11],blocks:[5,9],range:[300,40000],distinct:3,maxExp:7});
+  if(t===499){k=2;op='mul';idxGiven=false;f={2:1,3:2,5:1,7:1}}
+  if(!f)continue;const d={};keys(f).forEach(p=>{const r=f[p]%k;d[p]=op==='mul'?(k-r)%k:-r});const c=Math.abs(valOf(Object.fromEntries(keys(f).map(p=>[p,Math.abs(d[p])]))));
+  const nf={};keys(f).forEach(p=>nf[p]=f[p]+d[p]);const root=k===6?1:Math.round(Math.pow(valOf(nf),1/k));
+  if(t<499){if(c<2||!keys(nf).length)continue;if(keys(f).every(p=>d[p]!==0)&&Math.random()<.5)continue;
+   if(c>(lvl==='easy'?60:lvl==='medium'?400:5000))continue;if(k!==6&&root>(lvl==='hard'?200000:5000))continue}
+  ch={d,c,nf,root};break}
+ const n=valOf(f),nL=idxGiven?'M':String(n),v=op==='mul'?'m':'k',sq=k===2?'perfect square':k===3?'perfect cube':'perfect square and a perfect cube';const kw=k===2?'pairs':k===3?'triples':'groups of 6';
+ const P={f,d:{},k,op};
+ const B={names:[idxGiven?'M':String(n)],fs:[f],h:[{}],pool:[2,3,5,7,11]};const given=lvl==='easy'||idxGiven;
+ const prebuilt=true;
+ const exprTxt=op==='mul'?`${nL}${v}`:frac(nL,v);
+ const qtext=`${idxGiven?`<p>Written as a product of its prime factors,</p><div class="defs"><div>M = ${idxT(f)}</div></div>`:`<div class="defs"><div>${n} = ${idxT(f)}</div></div>`}<p>${op==='div'&&idxGiven?`The quotient of M and ${v} is a ${sq}. Find the smallest possible integer value of ${v}.`:`Find the smallest positive integer ${M(v)} such that ${M(exprTxt)} is a ${sq}.`}${lvl==='hard'?` Hence explain why ${M(exprTxt)} is a ${sq}.`:''}</p>`;
+ const steps=[];
+ if(!prebuilt)steps.push({st:{tries:0},title:`Build the blocks for ${B.names[0]}`,bd:'build',
+  hint:()=>given?`${B.names[0]} = ${idxT(f)}. Each power tells you how many blocks of that prime to place.`:`${divHint(n)} Divide ${n} down the ladder on paper and count how many times each prime goes in.`,
+  body(){return`<p class="help">${given?`Read ${M(`${B.names[0]} = ${idxT(f)}`)} and place the blocks: ${keys(f).map(p=>`${plural(f[p],'block')} of ${p}`).join(', ')}.`:`Work out the prime factors of ${n}, then place its blocks.`} Use + and − under each stack. ${lvl!=='hard'?'The number your blocks make is shown under the board.':''}</p>${ctrls(this)}`},
+  check(){if(sameF(B.h[0],f)){completePart();return}this.st.tries++;renderSteps();const p=B.pool.find(p=>(B.h[0][p]||0)!==(f[p]||0));fb(`${lvl!=='hard'?`Your blocks make ${valOf(B.h[0])}, not ${n}. `:''}Check the ${p}-stack.`)},
+  reveal(){B.h[0]=Object.assign({},f)},done:()=>`<div class="doneline">${n} = ${idxT(f)}</div>`});
+ const adj={st:{tries:0},title:'Place or remove blocks',bd:'adj',
+  hint:()=>`${op==='mul'?`${M(exprTxt)} multiplies, so you can only <b>place</b> blocks.`:`${M(exprTxt)} divides, so you can only <b>remove</b> blocks.`} A ${sq} needs every stack to be a multiple of ${k}${k===2?' (even)':''}. Smallest means as few blocks as possible.`,
+  body:()=>`<p class="help">Placing a block on the ${M('p')} stack <b>multiplies</b> by ${M('p')}. Removing a block <b>divides</b> by ${M('p')}. Make every stack split into ${kw}.</p>${ctrls(adj,{extra:'<button class="btn" type="button" data-act="rst">Reset blocks</button>'})}`,
+  resetB(){P.d={}},
+  check(){const ks=keys(f);const neg=ks.filter(p=>(P.d[p]||0)<0),pos=ks.filter(p=>(P.d[p]||0)>0);
+   if(op==='mul'&&neg.length){adj.st.tries++;renderSteps();return fb(`You removed ${neg.length===1?'a block of '+neg[0]:'some blocks'}. Removing a block <b>divides</b> by that prime, but this question <b>multiplies</b> ${nL} by ${v}. Only place blocks.`)}
+   if(op==='div'&&pos.length){adj.st.tries++;renderSteps();return fb(`You placed ${pos.length===1?'a block of '+pos[0]:'some blocks'}. Placing a block <b>multiplies</b> by that prime, but this question <b>divides</b> ${nL} by ${v}. Only remove blocks.`)}
+   const bad=ks.filter(p=>(f[p]+(P.d[p]||0))%k);
+   if(bad.length){adj.st.tries++;renderSteps();const p=bad[0],h=f[p]+(P.d[p]||0);return fb(`The ${p}-stack has ${plural(h,'block')}. ${k===2?'That is odd, so it cannot split into pairs.':`That is not a multiple of ${k}, so it cannot split into ${kw}.`}`)}
+   const over=ks.filter(p=>(P.d[p]||0)!==ch.d[p]);if(over.length){adj.st.tries++;renderSteps();return fb(`Every stack works, but ${v} is not the smallest. You ${op==='mul'?'placed':'removed'} more ${over[0]}-blocks than you need.`)}
+   completePart()},
+  reveal(){keys(f).forEach(p=>P.d[p]=ch.d[p])},
+  done:()=>`<div class="doneline">${nfx} = ${idxT(ch.nf)}</div>`};
+ steps.push(adj);
+ const parts=keys(f).filter(p=>ch.d[p]).map(p=>pw(p,Math.abs(ch.d[p])));
+ steps.push(partNum({title:`Write down ${v}`,lhs:v,ans:ch.c,bd:'adj',hint:`${v} is the product of the blocks you ${op==='mul'?'placed':'removed'}.`,help:`${v} is the product of every block you ${op==='mul'?'placed':'removed'}.`,
+  work:parts.join(' × ')===String(ch.c)?'':`<div class="work"><div class="ln">${v} = ${parts.join(' × ')}</div><div class="ln fin">= ${ch.c}</div></div>`}));
+ const nfx=op==='mul'?`${nL} × ${ch.c}`:frac(nL,ch.c),nV=valOf(ch.nf);
+ if(lvl==='hard'){const r=k===2?'even':k===3?'a multiple of 3':'a multiple of 6';
+  const opts=[{h:`In prime factor form every power is ${r}, so the blocks split into ${kw}.`,ok:true},
+   {h:`It is ${nV%2?'an odd':'an even'} number.`,why:'Being even or odd says nothing about squares or cubes. Look at the powers.'},
+   {h:`Every prime in it appears at least ${k===6?'twice':'once'}.`,why:'Appearing is not enough. Each power must be '+r+'.'},
+   {h:`It is divisible by ${keys(ch.nf)[0]}.`,why:'Lots of numbers are divisible by that without being a '+sq+'. Look at the powers.'}];
+  steps.push(partMC({title:`Explain why ${exprTxt} is a ${sq}`,help:`${M(`${nfx} = ${idxT(ch.nf)}`)}`,bd:'adj',cls:'',opts:shuffle(opts),hint:'Think about the blocks: what does every stack have to look like?'}))}
+ return{steps,
+  board(){const ph=curBd();if(ph==='build')return buildBoard(B,lvl!=='hard');
+   const live=ph==='adj'&&G.cur===steps.indexOf(adj),grp=lvl!=='hard',ks=keys(f);
+   const towers=ks.map(p=>{const h=f[p],d=live?(P.d[p]||0):ch.d[p],now=h+d;
+    return towerHTML(p,h,{k:grp?k:0,add:Math.max(d,0),gone:Math.max(-d,0),ghost:lvl==='easy'&&op==='mul'&&live?(k-now%k)%k:0,cls:grp&&now%k===0?'okc':'',lb:now?pw(p,now):'no '+p+'s',
+     top:live?`<div class="pm"><button type="button" class="put" data-act="adj" data-p="${p}" data-d="1" ${now>=14?'disabled':''} aria-label="Place a ${p} block" title="Place a ${p} block (× ${p})">+</button></div>`:'',
+     bot:live?`<div class="pm"><button type="button" class="take" data-act="adj" data-p="${p}" data-d="-1" ${now<=0?'disabled':''} aria-label="Remove a ${p} block" title="Remove a ${p} block (÷ ${p})">−</button></div>`:'',
+     badge:`<span class="badge ${d>0?'up':d<0?'dn':''}">${d>0?'× '+pw(p,d):d<0?'÷ '+pw(p,-d):'&nbsp;'}</span>`})}).join('');
+   const dd=live?P.d:ch.d;const mo=ks.filter(p=>dd[p]>0).map(p=>' × '+pw(p,dd[p])).join(''),dv=ks.filter(p=>dd[p]<0).map(p=>pw(p,-dd[p])).join(' × ');const ops=mo||dv;const lhs=dv?frac(nL+mo,dv):nL+mo;const cur={};ks.forEach(p=>cur[p]=f[p]+(dd[p]||0));const cv=valOf(cur);
+   return`<div class="diagram"><div class="board">${towers}</div><p class="readout"><span><b>${lhs} = ${idxT(cur)}${cv<1e10&&(ops||!idxGiven)?' = '+cv:''}</b></span></p>${grp?`<div class="legend"><span><span class="grp" style="padding:2px">${blk(2)}</span>complete ${k===2?'pair':'triple'}</span><span><span class="grp part" style="padding:2px">${blk(2)}</span>incomplete</span><span>${blk(2,'new')}block placed</span><span>${blk(2,'gone')}block removed</span>${lvl==='easy'&&op==='mul'?`<span>${blk(2,'ghost')}space to fill</span>`:''}</div>`:`<div class="legend"><span>${blk(2,'new')}block placed</span><span>${blk(2,'gone')}block removed</span></div><p class="cap">Every stack must be a multiple of ${k}.</p>`}</div>`},
+  paper:()=>eyebrow('Perfect squares and cubes')+`<h2>Build a ${sq}</h2><div class="qtext">${qtext}</div><div id="board">${G.board()}</div>`,
+  finishText:`${v} = ${ch.c}. Ready for another one?`,
+  adjust(p,dlt){const now=f[p]+(P.d[p]||0)+dlt;if(now<0||now>14)return;P.d[p]=(P.d[p]||0)+dlt;updBoard()},B}}
+
+/* ================= tab 5: exam-style questions ================= */
+/* question types taken from O Level, school prelim and textbook papers */
+const SL={a:'ᵃ',b:'ᵇ',c:'ᶜ'};
+const idxU=(f,u={})=>{const ks=[...new Set([...keys(f),...Object.keys(u).map(Number)])].sort((a,b)=>a-b);return ks.map(p=>u[p]?p+SL[u[p]]:pw(p,f[p])).join(' × ')};
+const lstW=a=>a.length===1?a[0]:a.length===2?`${a[0]} and ${a[1]}`:`${a.slice(0,-1).join(', ')} and ${a[a.length-1]}`;
+const defsH=rows=>`<div class="defs">${rows.map(([k,v])=>`<div><span class="k">${k}</span> = ${v}</div>`).join('')}</div>`;
+/* side-by-side panels of stacks; an unknown power shows as a dashed ? block */
+function exPanels(items,o={}){const P=o.P||unionP(items.map(it=>Object.assign({},it.f,...Object.keys(it.unk||{}).map(p=>({[p]:1})))));
+ return`<div class="diagram"><div class="nps">${items.map(it=>`<div class="np"><div class="npt">${it.name}</div><div class="board">${P.map(p=>{const u=it.unk&&it.unk[p];
+  if(u)return`<div class="tw"><div class="stk"><span class="blk ghost">?</span></div><span class="lb">${p}${SL[u]}</span><span class="who">prime ${p}</span></div>`;
+  const h=it.f[p]||0;return towerHTML(p,h,{k:o.k||0,lb:h?pw(p,h):'0',who:'prime '+p})}).join('')}</div></div>`).join('')}</div>${o.cap?`<p class="cap">${o.cap}</p>`:''}</div>`}
+const niceBetween=(lo,hi)=>{for(const st of [100,50,10,5,1]){const T=Math.ceil(lo/st)*st;if(T<hi)return T}return null};
+function hlPairs(H,L){const ps=keys(L).filter(p=>(H[p]||0)<L[p]);const out=[];for(let m=0;m<(1<<ps.length);m++){const a=Object.assign({},H),b=Object.assign({},H);ps.forEach((p,i)=>{if(m>>i&1)a[p]=L[p];else b[p]=L[p]});const x=valOf(a),y=valOf(b);if(x<y)out.push([x,y])}return out}
+/* several small number boxes in one step, e.g. one per prime */
+function partNums(o){const s={st:{tries:0},title:o.title,hint:o.hint,bd:o.bd,
+ body:()=>`${o.help?`<p class="help">${o.help}</p>`:''}${o.rows.map((r,i)=>`<div class="eqrow"><span>${r.lhs} =</span><input class="box sm" data-in data-i="${i}" inputmode="numeric" autocomplete="off" aria-label="${esc(String(r.lhs).replace(/<[^>]+>/g,''))}"></div>`).join('')}${ctrls(s)}`,
+ check(){const ins=[...document.querySelectorAll('.step.now [data-in]')];if(ins.some(i=>!i.value.trim()))return fb('Fill in every box.','hint');const bad=ins.map((i,k)=>+i.value.replace(/\s/g,'')!==o.rows[k].ans);
+  if(!bad.some(Boolean)){completePart();return}s.st.tries++;renderStepsKeep();document.querySelectorAll('.step.now [data-in]').forEach((i,k)=>i.className='box sm '+(bad[k]?'bad':'good'));fb(`${plural(bad.filter(Boolean).length,'box is','boxes are')} not right yet.`+(s.st.tries===1&&s.hint?' Try the hint.':''))},
+ done:()=>`<div class="doneline">${o.rows.map(r=>`${r.lhs} = ${r.ans}`).join(', &nbsp; ')}</div>${o.work||''}`};return s}
+/* tap the lesser (HCF) or greater (LCM) stack for each prime, as in the HCF and LCM tabs */
+function exPick(fs,names,hcf){const Hs={pick:{},mark:{}},RF=hcf?minF(fs):maxF(fs),K=hcf?'HCF':'LCM',B={names,fs};
+ const sp={st:{tries:0},title:hcf?'Pick the lesser stack for each prime':'Be greedy: pick the greater stack for each prime',bd:'pick',
+  hint:()=>hcf?'The HCF can only use blocks that every number has, so tap the <b>shortest</b> stack for each prime. An empty stack counts as 0.':'The LCM needs every block that any number has, so tap the <b>tallest</b> stack for each prime.',
+  body:()=>`<p class="help">On the board, tap the ${hcf?'<b>lesser</b> (shortest)':'<b>greater</b> (tallest)'} stack for each prime. If stacks are equal, either one is fine.</p>${ctrls(sp)}`,
+  tap(p,w){Hs.pick[p]=Hs.pick[p]===w?undefined:w;delete Hs.mark[p];updBoard()},
+  check(){const P=unionP(fs);if(P.some(p=>Hs.pick[p]==null))return fb('Pick a stack for every prime first.','hint');
+   const bad=P.filter(p=>(fs[Hs.pick[p]][p]||0)!==RF[p]);Hs.mark={};bad.forEach(p=>Hs.mark[p]=Hs.pick[p]);if(!bad.length){completePart();return}sp.st.tries++;renderSteps();updBoard();
+   fb(`Look at the ${bad[0]}-stacks again: there is a ${hcf?'shorter':'taller'} one.${bad.length>1?` ${plural(bad.length-1,'other prime needs','other primes need')} a fix too.`:''}`)},
+  reveal(){unionP(fs).forEach(p=>{Hs.pick[p]=fs.findIndex(f=>(f[p]||0)===RF[p])});Hs.mark={}},
+  done:()=>`<div class="doneline">${K} = ${idxT(RF)}</div>`};
+ return{sp,RF,K,board:live=>pickBoard(B,Hs,live,K,RF,true)}}
+/* share out the LCM stacks between two numbers; the other number keeps the HCF stack */
+function partShare(o){const ps=keys(o.L).filter(p=>(o.H[p]||0)<o.L[p]);
+ const nums=sel=>{const a={},b={};keys(o.L).forEach(p=>{a[p]=o.H[p]||0;b[p]=o.H[p]||0});ps.forEach(p=>{if(sel[p]==='A')a[p]=o.L[p];else if(sel[p]==='B')b[p]=o.L[p]});return[a,b]};
+ const s={st:{tries:0},title:o.title,hint:o.hint,bd:o.bd,sel:{},
+  body:()=>{const[a,b]=nums(s.sel),all=ps.every(p=>s.sel[p]);
+   return`<p class="help">${o.help}</p>${ps.map(p=>`<div class="symrow"><span class="st">LCM stack ${M(pw(p,o.L[p]))} goes to</span><span class="chips"><button type="button" class="chip${s.sel[p]==='A'?' on':''}" data-act="sh" data-p="${p}" data-w="A">1st number</button><button type="button" class="chip${s.sel[p]==='B'?' on':''}" data-act="sh" data-p="${p}" data-w="B">2nd number</button></span></div>`).join('')}
+   <p class="help">The other number keeps the HCF stack ${ps.map(p=>M(o.H[p]?pw(p,o.H[p]):`no ${p}s`)).join(', ')}.</p>
+   <div class="work"><div class="ln">1st number = ${idxT(a)}${all?' = '+valOf(a):''}</div><div class="ln">2nd number = ${idxT(b)}${all?' = '+valOf(b):''}</div></div>${ctrls(s)}`},
+  tog(p,w){s.sel[p]=w;renderSteps()},
+  check(){if(!ps.every(p=>s.sel[p]))return fb('Choose where every LCM stack goes.','hint');const pr=nums(s.sel).map(valOf).sort((x,y)=>x-y);
+   if(pr[0]===o.ans[0]&&pr[1]===o.ans[1]){completePart();return}s.st.tries++;renderSteps();fb(`${pr[0]} and ${pr[1]} do have the right HCF and LCM, but they do not fit the condition: ${o.cond}. Share the stacks another way.`)},
+  reveal(){for(let m=0;m<(1<<ps.length);m++){const sel={};ps.forEach((p,i)=>sel[p]=m>>i&1?'A':'B');const pr=nums(sel).map(valOf).sort((x,y)=>x-y);if(pr[0]===o.ans[0]&&pr[1]===o.ans[1]){s.sel=sel;return}}},
+  done:()=>`<div class="doneline">The two numbers are ${o.ans[0]} and ${o.ans[1]}.</div>${o.work||''}`};return s}
+/* build the unknown number with blocks in the middle panel and test it live */
+/* place blocks on one or more unknown numbers between fixed panels, and test them live */
+function partBuild2(o){const st=o.items.map(it=>it.edit?Object.assign({},it.start||{}):null);
+ const vals=()=>o.items.map((it,i)=>it.edit?st[i]:it.f);
+ const s={st:{tries:0},title:o.title,hint:o.hint,bd:'xb2',
+  body:()=>`<p class="help">${o.help}</p>${ctrls(s,{extra:'<button class="btn" type="button" data-act="rst">Reset blocks</button>'})}`,
+  resetB(){o.items.forEach((it,i)=>{if(it.edit)st[i]=Object.assign({},it.start||{})})},
+  adj(w,p,d){const h=(st[w][p]||0)+d;if(h<0||h>10)return;if(h)st[w][p]=h;else delete st[w][p];updBoard()},
+  check(){const t=o.test(vals());if(t===true){completePart();return}s.st.tries++;renderSteps();fb(t)},
+  reveal(){o.items.forEach((it,i)=>{if(it.edit)st[i]=Object.assign({},o.ans[i])})},
+  board(live){const v=live?vals():o.items.map((it,i)=>it.edit?o.ans[i]:it.f);
+   const row=f=>`<div class="nps nps2">${o.items.map((it,i)=>{if(!f(it))return'';const ed=live&&it.edit;return`<div class="np"${it.edit?' style="border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)"':''}><div class="npt">${it.name}</div><div class="board">${o.P.map(p=>{const h=v[i][p]||0;const canEd=ed&&(it.edit===true||it.edit.includes(p));
+    return towerHTML(p,h,{lb:h?pw(p,h):'0',who:'prime '+p,bot:canEd?pmHTML('xb2',i,p,h,{max:10}):''})}).join('')}</div></div>`}).join('')}</div>`;
+   /* given numbers (HCF, LCM) on the top row, the numbers students build underneath */
+   return`<div class="diagram">${o.items.length>2?row(it=>!(it.edit||it.low))+row(it=>it.edit||it.low):row(()=>true)}<p class="readout">${o.live(v)}</p></div>`},
+  done:()=>o.done(o.items.map((it,i)=>it.edit?o.ans[i]:it.f))};return s}
+const okm=b=>b?'<b style="color:var(--ok)">matches</b>':'<b style="color:var(--bad)">not yet</b>';
+const hlLive=(a,b,H,L)=>{const h=minF([a,b]),l=maxF([a,b]);return`<span>HCF: <b>${idxT(h)}</b> ${okm(sameF(h,H))}</span><span>LCM: <b>${idxT(l)}</b> ${okm(sameF(l,L))}</span>`};
+function hlTest(a,b,H,L){const h=minF([a,b]),l=maxF([a,b]);if(!sameF(h,H)){const p=unionP([h,H]).find(p=>(h[p]||0)!==(H[p]||0));return`The HCF of your numbers is ${idxT(h)}, not ${idxT(H)}. Look at the ${p}-stacks: the HCF takes the lesser one.`}
+ if(!sameF(l,L)){const p=unionP([l,L]).find(p=>(l[p]||0)!==(L[p]||0));return`The LCM of your numbers is ${idxT(l)}, not ${idxT(L)}. Look at the ${p}-stacks: the LCM takes the greater one.`}return true}
+function partBuildX(o){const xf={};const s={st:{tries:0},title:o.title,hint:o.hint,bd:'xb',xf,
+ body:()=>`<p class="help">${o.help}</p>${ctrls(s,{extra:'<button class="btn" type="button" data-act="rst">Reset blocks</button>'})}`,
+ resetB(){keys(xf).forEach(p=>delete xf[p])},
+ adj(p,d){const h=(xf[p]||0)+d;if(h<0||h>10)return;if(h)xf[p]=h;else delete xf[p];updBoard()},
+ check(){const t=o.test(xf);if(t===true){completePart();return}s.st.tries++;renderSteps();fb(t)},
+ reveal(){s.resetB();Object.assign(xf,o.ans)},
+ board(live){const P=o.P;const pan=(nm,f,ed)=>`<div class="np"${ed?' style="border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)"':''}><div class="npt">${nm}</div><div class="board">${P.map(p=>{const h=f[p]||0;return towerHTML(p,h,{lb:h?pw(p,h):'0',who:'prime '+p,bot:ed?pmHTML('xb',0,p,h,{max:10}):''})}).join('')}</div></div>`;
+  return`<div class="diagram"><div class="nps">${pan(o.left.name,o.left.f)}${pan(o.xname,live?xf:o.ans,live)}${pan(o.right.name,o.right.f)}</div><p class="readout">${o.live(live?xf:o.ans)}</p></div>`},
+ done:()=>`<div class="doneline">${o.xname} = ${idxT(o.ans)}</div>`};return s}
+const EX={
+ /* A = 2ᵃ × 3² × 5 and B = 2³ × 3ᵇ × 7 with the HCF (and LCM) given: find the unknown powers */
+ unk(lvl){const fs=genSet(2,{pool:[2,3,5,7],blocks:[3,7],range:[24,3000],distinct:2,maxExp:4});if(!fs)return null;const H=minF(fs),L=maxF(fs);
+  const n=lvl==='easy'?1:lvl==='medium'?2:3,giveL=lvl!=='easy';const cand=[];
+  [0,1].forEach(w=>keys(fs[w]).forEach(p=>{const x=fs[w][p],o=fs[1-w][p]||0;if(giveL||x<o)cand.push({w,p,x,o})}));
+  const ch=[];for(const c of shuffle(cand)){if(ch.some(d=>d.p===c.p))continue;if(lvl==='medium'&&ch.some(d=>d.w===c.w))continue;ch.push(c);if(ch.length===n)break}
+  if(ch.length<n)return null;if(lvl==='hard'&&!ch.some(c=>c.x>c.o))return null;
+  ch.sort((a,b)=>a.w-b.w||a.p-b.p);ch.forEach((c,i)=>c.l='abc'[i]);const unk=[{},{}];ch.forEach(c=>unk[c.w][c.p]=c.l);const N=['A','B'];const ls=ch.map(c=>c.l);
+  const q=`<p>${M(`A = ${idxU(fs[0],unk[0])}`)} and ${M(`B = ${idxU(fs[1],unk[1])}`)}, where ${lstW(ls)} ${n>1?'are positive integers':'is a positive integer'}.</p>${defsH([['HCF of A and B',idxT(H)],...(giveL?[['LCM of A and B',idxT(L)]]:[])])}<p>Find the value of ${lstW(ls)}.</p>`;
+  const startF=fs.map((f,w)=>{const o={};keys(f).forEach(p=>{if(!unk[w][p])o[p]=f[p]});return o});
+  const B2=partBuild2({title:'Place blocks on the ? stacks',P:unionP(fs),help:`Use + and − on the highlighted stacks to try different heights. The board shows the HCF${giveL?' and LCM':''} of your A and B. Make ${giveL?'them':'it'} match the question.`,
+   hint:`The HCF takes the lesser stack${giveL?' and the LCM takes the greater stack':''}. For each ? stack, compare the other number's stack with the HCF${giveL?' and LCM':''}.`,
+   items:[{name:'A',f:fs[0],edit:Object.keys(unk[0]).map(Number),start:startF[0]},{name:'B',f:fs[1],edit:Object.keys(unk[1]).map(Number),start:startF[1]},{name:'HCF',f:H},...(giveL?[{name:'LCM',f:L}]:[])],ans:fs,
+   live:v=>{const h=minF([v[0],v[1]]),l=maxF([v[0],v[1]]);return`<span>HCF of A and B: <b>${idxT(h)}</b> ${okm(sameF(h,H))}</span>${giveL?`<span>LCM of A and B: <b>${idxT(l)}</b> ${okm(sameF(l,L))}</span>`:''}`},
+   test:v=>{const h=minF([v[0],v[1]]);if(!sameF(h,H)){const p=unionP([h,H]).find(p=>(h[p]||0)!==(H[p]||0));return`The HCF of your A and B is ${idxT(h)}, not ${idxT(H)}. Look at the ${p}-stacks.`}
+    if(giveL){const t=hlTest(v[0],v[1],H,L);if(t!==true)return t}const z=ch.find(c=>!(v[c.w][c.p]>0));if(z)return`${z.l} is a positive integer, so the ${z.p}-stack of ${N[z.w]} needs at least one block.`;return true},
+   done:()=>`<div class="doneline">${ch.map(c=>`${c.l} = ${c.x}`).join(', &nbsp; ')}</div>`});
+  const steps=[B2];ch.forEach(c=>{const on=N[1-c.w],nm=N[c.w];
+   const why=c.x<c.o?`${on} has ${plural(c.o,'block')} of ${c.p} but the HCF has only ${H[c.p]}, so ${nm}'s stack is the lesser one: ${c.l} = ${c.x}.`:c.x>c.o?`${on} has ${c.o?plural(c.o,'block'):'no blocks'} of ${c.p} but the LCM has ${L[c.p]}, so ${nm}'s stack is the greater one: ${c.l} = ${c.x}.`:`The HCF and the LCM both have ${plural(c.o,'block')} of ${c.p}, so both stacks are the same height: ${c.l} = ${c.x}.`;
+   steps.push(partNum({title:`Write down ${c.l}`,lhs:c.l,ans:c.x,bd:'ex',hint:`Count the blocks on ${nm}'s ${c.p}-stack.`,work:`<p class="help">${why}</p>`}))});
+  return{title:'Find the unknown powers',q,steps,finishText:ch.map(c=>`${c.l} = ${c.x}`).join(', ')+'.',
+   board:()=>B2.board(curBd()==='xb2')}},
+ /* "the greatest integer that divides both" / "the smallest integer divisible by both" */
+ word(){const fs=genSet(2,{pool:[2,3,5,7],blocks:[3,6],range:[24,600],lmax:20000,distinct:2});if(!fs)return null;const hcf=Math.random()<.5,R=hcf?minF(fs):maxF(fs),K=hcf?'HCF':'LCM',vs=fs.map(valOf),PK=exPick(fs,vs.map(String),hcf);
+  const q=`<p>${hcf?pick([`Find the greatest integer that will divide both ${vs[0]} and ${vs[1]} exactly.`,`Find the largest number that is a factor of both ${vs[0]} and ${vs[1]}.`]):pick([`Find the smallest positive integer that is divisible by both ${vs[0]} and ${vs[1]}.`,`Find the smallest number that is a multiple of both ${vs[0]} and ${vs[1]}.`])}</p>${defsH(fs.map(f=>[valOf(f),idxT(f)]))}`;
+  const steps=[partMC({title:'What is the question asking for?',bd:'ex',cls:'',opts:[{h:'The HCF (highest common factor)',ok:hcf,why:'A number that divides both is a common <b>factor</b>. Read the question again.'},{h:'The LCM (lowest common multiple)',ok:!hcf,why:'A number that both divide into is a common <b>multiple</b>. Read the question again.'}],
+    after:`<p class="help">${hcf?'"Divides both exactly" means a common factor, and "greatest" makes it the HCF.':'"Divisible by both" means a common multiple, and "smallest" makes it the LCM.'}</p>`}),
+   PK.sp,partNum({title:'Answer the question',lhs:K,ans:valOf(R),bd:'ex',hint:`Multiply out ${idxT(R)}.`})];
+  return{title:hcf?'Greatest common divisor':'Smallest common multiple',q,steps,finishText:`The answer is ${valOf(R)}.`,board:()=>G.cur>=1?PK.board(curBd()==='pick'):exPanels(fs.map(f=>({name:valOf(f),f})))}},
+ /* smallest k so that n × k is a multiple of m */
+ mult(lvl){const o={pool:[2,3,5,7],blocks:lvl==='easy'?[3,5]:[4,7],range:[30,lvl==='easy'?800:5000],distinct:2};const n=genF(o),m=genF(o);if(!n||!m)return null;
+  const k={};unionP([n,m]).forEach(p=>{const d=(m[p]||0)-(n[p]||0);if(d>0)k[p]=d});const kv=valOf(k),nv=valOf(n),mv=valOf(m);if(kv<2||kv===mv||nv===mv||!unionP([n]).some(p=>m[p]))return null;
+  const q=`<p>Given that ${M(`${nv} = ${idxT(n)}`)} and ${M(`${mv} = ${idxT(m)}`)}, find the smallest positive integer ${M('k')} such that ${M(nv+'k')} is a multiple of ${M(mv)}.</p>`;
+  const BX=partBuildX({title:'Build k with blocks',P:unionP([n,m]),xname:'k',left:{name:nv,f:n},right:{name:mv,f:m},ans:k,
+    help:`Use + and − on the middle stacks to build k. The board shows ${nv}k. Every stack of ${mv} must fit inside it, with k as small as possible.`,
+    hint:`For each prime, compare ${nv}'s stack with ${mv}'s. k only needs the blocks ${nv} is missing.`,
+    live:xf=>{const t={};unionP([n,xf]).forEach(p=>t[p]=(n[p]||0)+(xf[p]||0));const ok=keys(m).every(p=>(t[p]||0)>=m[p]);return`<span>${nv}k = <b>${idxT(t)} = ${valOf(t)}</b></span><span>Multiple of ${mv}? <b>${ok?'Yes':'Not yet'}</b></span>`},
+    test:xf=>{const p=keys(m).find(p=>(n[p]||0)+(xf[p]||0)<m[p]);if(p!=null)return`${nv}k is not a multiple of ${mv} yet: ${mv} has ${plural(m[p],'block')} of ${p}, but ${nv}k has only ${(n[p]||0)+(xf[p]||0)}.`;
+     if(sameF(xf,k))return true;const q=keys(xf).find(p=>xf[p]>(k[p]||0));return`${nv}k is a multiple of ${mv}, but k is not the smallest. You do not need so many ${q}-blocks.`}});
+  const steps=[BX,
+   partNum({title:'Find k',lhs:'k',ans:kv,bd:'ex',help:'k is made of exactly the missing blocks.',hint:`For ${nv}k to be a multiple of ${mv}, every stack of ${mv} must fit inside the stacks of ${nv}k. Which blocks of ${mv} is ${nv} missing? k is made of exactly those blocks.`,
+   work:`<div class="work"><div class="ln">k = ${idxT(k)}</div>${keys(k).length>1||Object.values(k).some(e=>e>1)?`<div class="ln fin">= ${kv}</div>`:''}</div>`})];
+  return{title:'Make it a multiple',q,steps,finishText:`k = ${kv}.`,board:()=>BX.board(curBd()==='xb')}},
+ /* smallest x with LCM of x and n equal to L */
+ lcmx(){const n=genF({pool:[2,3,5,7],blocks:[2,4],range:[6,150],distinct:1});if(!n)return null;const L=Object.assign({},n);let c=0;for(const p of shuffle([2,3,5,7])){if(c===0||Math.random()<.5){L[p]=(n[p]||0)+rnd(1,2);c++}if(c>=2)break}
+  const x={};keys(L).forEach(p=>{if(L[p]>(n[p]||0))x[p]=L[p]});const xv=valOf(x),Lv=valOf(L),nv=valOf(n);if(Lv>6000||xv===Lv)return null;
+  const q=`<p>Find the smallest positive integer ${M('x')} such that the lowest common multiple (LCM) of ${M('x')} and ${M(nv)} is ${M(Lv)}.</p>${defsH([[nv,idxT(n)],[Lv,idxT(L)]])}`;
+  const BX=partBuildX({title:'Build x with blocks',P:keys(L),xname:'x',left:{name:nv,f:n},right:{name:'LCM '+Lv,f:L},ans:x,
+    help:`Use + and − on the middle stacks to build x. The board shows the LCM of ${nv} and your x. Make it ${Lv} with x as small as possible.`,
+    hint:`If ${nv}'s stack is already as tall as the LCM's, x needs none of that prime. Otherwise x must have the LCM's whole stack.`,
+    live:xf=>{const l=maxF([n,xf]);return`<span>LCM of ${nv} and x: <b>${idxT(l)} = ${valOf(l)}</b></span><span>x = <b>${keys(xf).length?idxT(xf)+' = '+valOf(xf):'1'}</b></span>`},
+    test:xf=>{const l=maxF([n,xf]);if(!sameF(l,L)){const p=unionP([l,L]).find(p=>(l[p]||0)!==(L[p]||0));return`The LCM of ${nv} and your x is ${valOf(l)}, not ${Lv}. Look at the ${p}-stacks: the LCM takes the greater one.`}
+     if(sameF(xf,x))return true;const p=keys(xf).find(p=>xf[p]!==(x[p]||0));return`That gives the right LCM, but x is not the smallest. Do you need ${p===undefined?'all those':'any'} ${p}-blocks? ${nv} already has enough of them.`}});
+  const steps=[BX,
+   partNum({title:'Find x',lhs:'x',ans:xv,bd:'ex',hint:`The LCM takes the greater stack for each prime. Where ${nv}'s stack is already as tall as the LCM's, x needs none of that prime (we want x as small as possible). Where ${nv}'s stack is shorter, x must have the LCM's whole stack.`,
+   work:`<div class="work"><div class="ln">x = ${idxT(x)}</div>${String(xv)!==idxT(x)?`<div class="ln fin">= ${xv}</div>`:''}</div>`})];
+  return{title:'Find the missing number',q,steps,finishText:`x = ${xv}.`,board:()=>BX.board(curBd()==='xb')}},
+ /* HCF and LCM given, with a condition, find the two numbers */
+ two(){const H=genF({pool:[2,3,5,7],blocks:[1,3],range:[3,90]});if(!H)return null;const L=Object.assign({},H);shuffle([2,3,5,7]).slice(0,3).forEach(p=>L[p]=(H[p]||0)+rnd(1,2));const Lv=valOf(L),Hv=valOf(H);if(Lv>8000)return null;
+  const pairs=hlPairs(H,L);if(pairs.length<3)return null;const opts=[];
+  const mins=pairs.map(p=>p[0]).sort((a,b)=>b-a);if(mins[0]>mins[1]){const T=niceBetween(mins[1],mins[0]);if(T!=null&&T>Hv)opts.push({txt:`Both numbers are greater than ${T}.`,pair:pairs.find(p=>p[0]===mins[0])})}
+  const maxs=pairs.map(p=>p[1]).sort((a,b)=>a-b);if(maxs[0]<maxs[1]){const T=niceBetween(maxs[0]+1,maxs[1]+1);if(T!=null)opts.push({txt:`Both numbers are less than ${T}.`,pair:pairs.find(p=>p[1]===maxs[0])})}
+  const oe=pairs.filter(p=>(p[0]+p[1])%2===1);if(oe.length===1)opts.push({txt:'One number is odd and the other is even.',pair:oe[0]});
+  if(!opts.length)return null;const c=pick(opts);
+  const q=`<p>The highest common factor (HCF) of two numbers is ${Hv}. The lowest common multiple (LCM) of the two numbers is ${Lv}. ${c.txt} Find the two numbers.</p>${defsH([['HCF',`${Hv} = ${idxT(H)}`],['LCM',`${Lv} = ${idxT(L)}`]])}`;
+  const hint=`For each prime, one number has the HCF stack and the other has the LCM stack. Try the different ways of sharing them out, then check: ${c.txt.toLowerCase()}`;
+  const cOk=c.txt.startsWith('Both numbers are greater')?(x,y)=>Math.min(x,y)>+c.txt.match(/\d+/)[0]:c.txt.startsWith('Both numbers are less')?(x,y)=>Math.max(x,y)<+c.txt.match(/\d+/)[0]:(x,y)=>(x+y)%2===1;
+  const ansF=[c.pair[0],c.pair[1]].map(fac);
+  const B2=partBuild2({title:'Build the two numbers with blocks',P:keys(L),help:`Place blocks on the 1st and 2nd numbers. The board shows their HCF and LCM. Make both match, then check the condition: ${c.txt.toLowerCase()}`,hint,
+   items:[{name:'HCF '+Hv,f:H},{name:'1st number',f:{},edit:true},{name:'2nd number',f:{},edit:true},{name:'LCM '+Lv,f:L}],ans:[H,ansF[0],ansF[1],L],
+   live:v=>`${hlLive(v[1],v[2],H,L)}<span>Numbers: <b>${valOf(v[1])} and ${valOf(v[2])}</b> ${okm(cOk(valOf(v[1]),valOf(v[2])))}</span>`,
+   test:v=>{const t=hlTest(v[1],v[2],H,L);if(t!==true)return t;const x=valOf(v[1]),y=valOf(v[2]);if(!cOk(x,y))return`${Math.min(x,y)} and ${Math.max(x,y)} have the right HCF and LCM, but they do not fit the condition: ${c.txt.toLowerCase()} Share the stacks another way.`;return true},
+   done:()=>`<div class="doneline">The two numbers are ${c.pair[0]} and ${c.pair[1]}.</div><p class="help">All the possible pairs: ${pairs.map(p=>`${p[0]} and ${p[1]}`).join('; ')}. Only ${c.pair[0]} and ${c.pair[1]} fit the condition.</p>`});
+  const steps=[partNum({title:'How many different pairs are possible?',lhs:'Number of pairs',ans:pairs.length,bd:'ex',help:`Look for the primes where the HCF and LCM stacks are different. Each one can go to either number.`,hint:`${plural(keys(L).filter(p=>(H[p]||0)<L[p]).length,'prime has','primes have')} different stacks. Each doubles the choices, but swapping the two numbers gives the same pair, so halve it.`}),
+   B2];
+  return{title:'Find the two numbers',q,steps,finishText:`The numbers are ${c.pair[0]} and ${c.pair[1]}.`,board:()=>B2.board(curBd()==='xb2')}},
+ /* product and HCF given: find x and y */
+ prod(){const H=genF({pool:[2,3,5,7],blocks:[1,2],range:[2,30]});if(!H)return null;const L=Object.assign({},H);shuffle([2,3,5,7]).slice(0,2).forEach(p=>L[p]=(H[p]||0)+rnd(1,2));const Hv=valOf(H),Lv=valOf(L);if(Lv>3000)return null;
+  const pr=hlPairs(H,L).filter(p=>p[0]>Hv);if(pr.length!==1)return null;const[x,y]=pr[0],P=Hv*Lv;
+  const q=`<p>The product of two numbers, ${M('x')} and ${M('y')}, is ${P} and their highest common factor is ${Hv}. Given that ${M(`${Hv} < x < y`)}, find the value of ${M('x')} and the value of ${M('y')}.</p>`;
+  const steps=[partNum({title:'Find the LCM of x and y',lhs:'LCM',ans:Lv,bd:'ex',help:'For two numbers, HCF × LCM = the product of the numbers.',hint:`LCM = ${P} ÷ ${Hv}.`}),
+   partBuild2({title:'Build x and y with blocks',P:keys(L),help:`Place blocks on x and y. The board shows their HCF and LCM. Make both match, with ${Hv} < x < y.`,hint:`For each prime, one number takes the HCF stack and the other takes the LCM stack. If one number gets every LCM stack, the other is just ${Hv}, which is not allowed.`,
+    items:[{name:'HCF '+Hv,f:H},{name:'x',f:{},edit:true},{name:'y',f:{},edit:true},{name:'LCM '+Lv,f:L}],ans:[H,fac(x),fac(y),L],
+    live:v=>`${hlLive(v[1],v[2],H,L)}<span>x = <b>${valOf(v[1])}</b>, y = <b>${valOf(v[2])}</b> ${okm(Hv<valOf(v[1])&&valOf(v[1])<valOf(v[2]))}</span>`,
+    test:v=>{const t=hlTest(v[1],v[2],H,L);if(t!==true)return t;const a=valOf(v[1]),b=valOf(v[2]);if(a>b)return'Right numbers, but the question says x < y. Swap them.';if(a<=Hv)return`x must be greater than ${Hv}. Share the stacks another way.`;return true},
+    done:()=>`<div class="doneline">x = ${x}, &nbsp; y = ${y}</div>`})];
+  return{title:'Product and HCF',q,steps,finishText:`x = ${x}, y = ${y}.`,board:()=>G.cur>=1?steps[1].board(curBd()==='xb2'):`<div class="diagram"><p class="cap">Find the LCM first, then the blocks appear here.</p></div>`}},
+ /* cut a cuboid into the largest identical cubes (HCF of three) */
+ cut(){const fs=genSet(3,{pool:[2,3,5],blocks:[2,5],range:[12,150],hmin:3,check:(fs,v,H)=>v[0]*v[1]*v[2]/H**3<=3000});if(!fs)return null;const vs=fs.map(valOf),H=minF(fs),h=valOf(H),cnt=vs[0]*vs[1]*vs[2]/h**3;
+  const q=`<p>A rectangular block of wood measures ${vs[0]} cm by ${vs[1]} cm by ${vs[2]} cm. It is cut into identical cubes with no wood left over.</p><p>(a) Find the largest possible length of each cube.<br>(b) Find the number of cubes obtained.</p>${defsH(fs.map(f=>[valOf(f),idxT(f)]))}`;
+  const PK=exPick(fs,vs.map(v=>v+' cm'),true);
+  const steps=[partMC({title:'HCF or LCM?',bd:'ex',cls:'',help:'The cube length must fit exactly into all three lengths, and be as large as possible.',opts:[{h:'HCF: the largest number that divides all three',ok:true},{h:'LCM: the smallest number that all three divide into',why:'The cube has to fit <b>inside</b> the block, so its length must divide each length.'}]}),
+   PK.sp,partNum({title:'(a) Largest length of each cube',lhs:'Length',unit:'cm',ans:h,bd:'ex',hint:`Multiply out ${idxT(H)}.`,work:`<p class="help">HCF = ${idxT(H)} = ${h}</p>`}),
+   partNums({title:'How many cubes fit along each edge?',bd:'ex',help:`Divide each length by ${h}.`,rows:vs.map(v=>({lhs:`${v} ÷ ${h}`,ans:v/h}))}),
+   partNum({title:'(b) Number of cubes',lhs:'Number of cubes',ans:cnt,bd:'ex',hint:`Multiply the three numbers: ${vs.map(v=>v/h).join(' × ')}.`,work:`<p class="help">${vs.map(v=>v/h).join(' × ')} = ${cnt}</p>`})];
+  return{title:'Cut a cuboid into cubes',q,steps,finishText:`${cnt} cubes of length ${h} cm.`,board:()=>G.cur>=1?PK.board(curBd()==='pick'):exPanels(fs.map(f=>({name:valOf(f)+' cm',f})),{cap:'The cube length must fit into all three lengths.'})}},
+ /* build the smallest solid cube from identical bricks (LCM of three) */
+ build(){const fs=genSet(3,{pool:[2,3,5],blocks:[1,4],range:[4,40],lmax:600,hmin:1,check:(fs,v,H,L)=>L**3/(v[0]*v[1]*v[2])<=20000});if(!fs)return null;const vs=fs.map(valOf),L=maxF(fs),l=valOf(L),cnt=l**3/(vs[0]*vs[1]*vs[2]);
+  const q=`<p>Identical bricks measuring ${vs[0]} cm by ${vs[1]} cm by ${vs[2]} cm are stacked, all facing the same way, to make a solid cube.</p><p>(a) Find the smallest possible length of the cube.<br>(b) Find the number of bricks needed.</p>`;
+  const PK=exPick(fs,vs.map(v=>v+' cm'),false);
+  const steps=[PK.sp,partNum({title:'(a) Smallest length of the cube',lhs:'Length',unit:'cm',ans:l,bd:'ex',help:'The cube length must be a multiple of every brick length, so it is the LCM.',hint:`Multiply out ${idxT(L)}.`,work:`<p class="help">LCM = ${idxT(L)} = ${l}</p>`}),
+   partNums({title:'How many bricks along each edge?',bd:'ex',help:`Divide ${l} by each brick length.`,rows:vs.map(v=>({lhs:`${l} ÷ ${v}`,ans:l/v}))}),
+   partNum({title:'(b) Number of bricks',lhs:'Number of bricks',ans:cnt,bd:'ex',hint:`Multiply the three numbers: ${vs.map(v=>l/v).join(' × ')}.`,work:`<p class="help">${vs.map(v=>l/v).join(' × ')} = ${cnt}</p>`})];
+  return{title:'Build a cube from bricks',q,steps,finishText:`A cube of length ${l} cm, using ${cnt} bricks.`,board:()=>PK.board(curBd()==='pick')}},
+ /* M given in index form with the HCF and LCM of M and N: find N */
+ findn(){const fs=genSet(2,{pool:[2,3,5,7,11],blocks:[6,12],range:[1e4,1e10],distinct:3,maxExp:8,zero:true});if(!fs)return null;const[Mf,Nf]=fs,H=minF(fs),L=maxF(fs);
+  const q=`<p>Written as a product of its prime factors, ${M(`M = ${idxT(Mf)}`)}.</p>${defsH([['HCF of M and N',idxT(H)],['LCM of M and N',idxT(L)]])}<p>Find N, giving your answer as a product of its prime factors.</p>`;
+  const wp=pick(keys(L).filter(p=>(H[p]||0)<L[p]));const nHas=Nf[wp]||0;
+  const B2=partBuild2({title:'Build N with blocks',P:keys(L),help:'Place blocks on N. The board shows the HCF and LCM of M and your N. Make both match.',
+   hint:`For each prime: if M's stack matches the HCF, N takes the LCM's stack. If M's stack matches the LCM, N takes the HCF's stack. If the HCF and LCM stacks are the same, N has that stack too.`,
+   items:[{name:'HCF',f:H},{name:'LCM',f:L},{name:'M',f:Mf,low:true},{name:'N',f:{},edit:true}],ans:[H,L,Mf,Nf],
+   live:v=>hlLive(v[2],v[3],H,L),test:v=>hlTest(v[2],v[3],H,L),done:()=>`<div class="doneline">N = ${idxT(Nf)}</div>`});
+  const steps=[partMC({title:`Start with the ${wp}-stacks`,bd:'ex',cls:'',help:`M has ${Mf[wp]?M(pw(wp,Mf[wp])):'no '+wp+'s'}, the HCF has ${H[wp]?M(pw(wp,H[wp])):'no '+wp+'s'} and the LCM has ${M(pw(wp,L[wp]))}.`,
+    opts:[{h:`N has the HCF stack ${H[wp]?pw(wp,H[wp]):'(no '+wp+'s)'}`,ok:nHas===(H[wp]||0),why:'M already matches the HCF, so N must supply the LCM stack.'},{h:`N has the LCM stack ${pw(wp,L[wp])}`,ok:nHas===L[wp],why:'M already matches the LCM, so N must be the lesser stack.'}],
+    after:`<p class="help">M and N share out the HCF stack and the LCM stack, one each.</p>`}),
+   B2,
+   partIdx({title:'Find N as a product of prime factors',lhs:'N',f:Nf,pre:true,bd:'xb2',hint:()=>`For each prime: if M's stack matches the HCF, N must have the LCM's stack. If M's stack matches the LCM, N must have the HCF's stack. If the HCF and LCM match, N has that stack too.`})];
+  return{title:'Find N',q,steps,finishText:`N = ${idxT(Nf)}.`,board:()=>G.cur===0?exPanels([{name:'M',f:Mf},{name:'HCF',f:H},{name:'LCM',f:L}],{cap:'For each prime, M and N share out the HCF stack and the LCM stack.'}):B2.board(G.cur===1)}},
+ /* p and q are primes: a × b × p ÷ q is a perfect cube */
+ pq(){const ps=shuffle([2,3,5,7]).slice(0,rnd(2,3));const f={};f[ps[0]]=pick([2,5]);f[ps[1]]=pick([1,4]);if(ps[2])f[ps[2]]=3;const n=valOf(f);if(n>200000||n<30)return null;
+  const ds=[];for(let a=6;a*a<=n;a++)if(n%a===0&&n/a>a)ds.push(a);if(!ds.length)return null;const a=pick(ds),b=n/a;const p=ps[0],qq=ps[1];
+  const ex=frac(`${a} × ${b} × p`,'q');
+  const q=`<p>${M('p')} and ${M('q')} are prime numbers. Find the values of ${M('p')} and ${M('q')} such that ${M(ex)} is a perfect cube.</p>`;
+  const steps=[partIdx({title:`Write ${a} × ${b} as a product of prime factors`,lhs:`${a} × ${b}`,f,pre:true,bd:'ex',hintTail:`${a} = ${idxT(fac(a))} and ${b} = ${idxT(fac(b))}. Add the powers of the same prime.`}),
+   null,
+   partNum({title:'Write down p',lhs:'p',ans:p,bd:'pqb',help:'p is the block you placed.',hint:`You placed one ${p}-block.`}),
+   partNum({title:'Write down q',lhs:'q',ans:qq,bd:'pqb',help:'q is the block you removed.',hint:`You removed one ${qq}-block.`,work:`<p class="help">${a} × ${b} × ${p} ÷ ${qq} = ${idxT(Object.assign({},f,{[p]:f[p]+1,[qq]:f[qq]-1}))}, and every power is a multiple of 3.</p>`})];
+  /* place a block (× p) and remove a block (÷ q) until every stack splits into triples */
+  const D={},ks=keys(f),ansD={[p]:1,[qq]:-1};
+  const B={st:{tries:0},title:'Place and remove blocks to make a perfect cube',bd:'pqb',
+   hint:`Look for a stack that is one block short of a full triple (place a block there) and a stack with one block too many (remove a block there).`,
+   body:()=>`<p class="help">Placing a block multiplies by that prime (× p). Removing a block divides by it (÷ q). p and q are each a single prime, so place one block and remove one block.</p>${ctrls(B,{extra:'<button class="btn" type="button" data-act="rst">Reset blocks</button>'})}`,
+   resetB(){ks.forEach(x=>delete D[x])},
+   adj(x,d){const n=(D[x]||0)+d;if(f[x]+n<0||n>3)return;if(n)D[x]=n;else delete D[x];updBoard()},
+   check(){const t=test();if(t===true){completePart();return}B.st.tries++;renderSteps();fb(t)},
+   reveal(){ks.forEach(x=>delete D[x]);Object.assign(D,ansD)},
+   done:()=>`<div class="doneline">${frac(`${a} × ${b} × ${p}`,qq)} = ${idxT(Object.assign({},f,{[p]:f[p]+1,[qq]:f[qq]-1}))}</div>`};
+  function test(){const up=ks.filter(x=>D[x]>0),dn=ks.filter(x=>D[x]<0);
+   const bad=ks.find(x=>(f[x]+(D[x]||0))%3);if(bad)return`The ${bad}-stack has ${f[bad]+(D[bad]||0)} block${f[bad]+(D[bad]||0)===1?"":"s"}. Every stack must split into full triples.`;
+   if(up.length!==1||D[up[0]]!==1)return'p is one prime number, so you can place only one block in total.';
+   if(dn.length!==1||D[dn[0]]!==-1)return'q is one prime number, so you can remove only one block in total.';return true}
+  steps[1]=B;
+  const pqBoard=live=>{const dd=live?D:ansD;const cur={};ks.forEach(x=>cur[x]=f[x]+(dd[x]||0));
+   const towers=ks.map(x=>{const d=dd[x]||0,now=f[x]+d;return towerHTML(x,f[x],{k:3,add:Math.max(d,0),gone:Math.max(-d,0),cls:now%3===0?'okc':'',lb:now?pw(x,now):'no '+x+'s',who:'prime '+x,
+    bot:live?pmHTML('xb',0,x,now,{min:0,max:f[x]+3}):'',badge:`<span class="badge ${d>0?'up':d<0?'dn':''}">${d>0?'× '+pw(x,d):d<0?'÷ '+pw(x,-d):'&nbsp;'}</span>`})}).join('');
+   const mo=ks.filter(x=>dd[x]>0).map(x=>' × '+pw(x,dd[x])).join(''),dv=ks.filter(x=>dd[x]<0).map(x=>pw(x,-dd[x])).join(' × ');
+   const cube=ks.every(x=>cur[x]%3===0);
+   return`<div class="diagram"><div class="board">${towers}</div><p class="readout"><span><b>${dv?frac(`${a} × ${b}${mo}`,dv):`${a} × ${b}${mo}`} = ${idxT(cur)}</b></span>${live?`<span>perfect cube: ${okm(cube)}</span>`:''}</p><p class="cap">Blocks grouped in triples. A dashed group is incomplete.</p></div>`};
+  return{title:'Find p and q',q,steps,finishText:`p = ${p}, q = ${qq}.`,board:()=>G.cur===0?exPanels([{name:`${a} × ${b}`,f}],{k:3,cap:'Blocks grouped in triples. A dashed group is incomplete.'}):pqBoard(G.cur===1)}}};
+function makeExam(){const lvl=mode;const T=(TEST&&TEST.ex)||{easy:['unk','word','mult'],medium:['unk','lcmx','two','cut','mult'],hard:['unk','findn','prod','build','pq']}[lvl];
+ let g=null;for(let t=0;t<200&&!g;t++)g=EX[pick(T)](lvl);if(!g)g=EX.unk('easy')||EX.word();
+ return{steps:g.steps,board:g.board,finishText:g.finishText+' Ready for another one?',paper:()=>eyebrow('Exam-style question')+`<h2>${g.title}</h2><div class="qtext">${g.q}</div><div id="board">${G.board()}</div>`}}
+
+/* ================= test yourself ================= */
+/* five fixed questions: two easy warm-ups, then medium exam-style questions. Hint = half mark, Show solution = no mark */
+const TPLAN=[
+ {label:'Prime factorisation',tab:'ladder',mode:'easy'},
+ {label:'HCF and LCM',tab:['hcf','lcm'],mode:'easy'},
+ {label:'Perfect squares and cubes',tab:'pow',mode:'medium'},
+ {label:'Unknown powers and missing numbers',tab:'exam',mode:'medium',ex:['unk','two','lcmx']},
+ {label:'Exam word problem',tab:'exam',mode:'medium',ex:['cut','build','word']}];
+const TRES={c:'Correct',p:'Partly correct',x:'Incorrect'};
+const TKEY='pblocks-test';
+const tResOf=h=>h.shown?'x':h.hint?'p':'c';
+const tFmt=v=>v%1?(v<1?'':Math.floor(v))+'½':String(v);
+const tAllDone=()=>TPLAN.every((_,j)=>TEST.rows[j]);
+function tLast(){try{const r=JSON.parse(localStorage.getItem(TKEY)||'null');if(r&&r.n)return`Last time: ${tFmt(r.score)} out of ${r.n} (${new Date(r.when).toLocaleDateString()}).`}catch(e){}return'Not taken yet.'}
+function tView(v){$('tIntro').hidden=v!=='pick';$('tRes').hidden=v!=='result';$('tBar').hidden=v!=='run';
+ document.body.classList.toggle('testing',v==='run');document.body.classList.toggle('intest',v!=='none');window.scrollTo({top:0})}
+function tIntro(){$('tIntro').innerHTML=`<h2>Test yourself</h2><p>Five questions that cover the whole app. The first two are warm-ups; the last three are medium exam-style questions.</p>
+ <ol>${TPLAN.map(p=>`<li>${p.label}</li>`).join('')}</ol>
+ <p>Wrong attempts are fine: keep trying. The marks depend on the help you use.</p>
+ <div class="tkey"><span><i class="tdot c"></i>No help: 1 mark</span><span><i class="tdot p"></i>Used a hint: ½ mark</span><span><i class="tdot x"></i>Showed the solution: 0 marks</span></div>
+ <p class="tlast">${tLast()}</p>
+ <div class="row"><button class="btn primary" type="button" data-t="start">Start the test</button><button class="btn" type="button" data-t="back">Back to practice</button></div>`;tView('pick')}
+function tStart(){TEST={i:0,rows:[],slots:[],prev:{tab,mode},help:{hint:false,shown:false},label:'',ex:null};tView('run');tQuestion()}
+function tQuestion(){const pl=TPLAN[TEST.i];tab=Array.isArray(pl.tab)?pick(pl.tab):pl.tab;mode=pl.mode;TEST.ex=pl.ex||null;
+ TEST.label=tab==='hcf'?'Finding the HCF':tab==='lcm'?'Finding the LCM':pl.label;
+ G=tab==='ladder'?makeLadder():tab==='pow'?makePow():tab==='exam'?makeExam():makeHL(tab);G.cur=0;G.flash=null;const s=G.steps[0];if(s.enter)s.enter();
+ TEST.help={hint:false,shown:false};tRender([]);
+ const h=$('paper').querySelector('h2'),q=$('paper').querySelector('.qtext');let eq=(h?h.textContent:'')+(q?': '+q.innerText.replace(/\s+/g,' ').trim():'');if(eq.length>110)eq=eq.slice(0,107)+'…';
+ TEST.slots[TEST.i]={G,tab,mode,label:TEST.label,help:TEST.help,eq,vals:[]};tDots()}
+function tRender(vals){document.querySelector('.grid').classList.toggle('wide',tab==='hcf'||tab==='lcm'||tab==='exam');renderPaper();renderSteps();
+ document.querySelectorAll('.step.now input').forEach((i,k)=>{if(vals[k]){i.value=vals[k][0];i.className=vals[k][1]}});window.scrollTo({top:0})}
+function tGo(j){if(!TEST||j===TEST.i||j<0||j>=TPLAN.length)return;
+ const cur=TEST.slots[TEST.i];cur.G=G;cur.help=TEST.help;cur.vals=[...document.querySelectorAll('.step.now input')].map(i=>[i.value,i.className]);
+ TEST.i=j;const sl=TEST.slots[j];if(!sl){tQuestion();return}
+ G=sl.G;tab=sl.tab;mode=sl.mode;TEST.label=sl.label;TEST.help=sl.help;tRender(sl.vals);tDots()}
+function tHelp(kind){if(!TEST||TEST.rows[TEST.i])return;const s=G.steps[G.cur];if(!s)return;
+ if(kind==='hint'){TEST.help.hint=true;
+  if(s.hint){s.st.hint=true;renderStepsKeep()}
+  else{const b=document.querySelector('.step.now .step-b');if(b&&!b.querySelector('.testhint'))b.insertAdjacentHTML('beforeend','<div class="fb hint testhint">Read the step title and the board again: the blocks show what each number is made of.</div>')}}
+ else{TEST.help.shown=true;s.st.shown=true;if(s.reveal)s.reveal();completePart()}
+ tDots()}
+function tDone(){const h=TEST.help;TEST.rows[TEST.i]={res:tResOf(h),hint:h.hint,shown:h.shown,label:TEST.label,eq:TEST.slots[TEST.i].eq};tDots()}
+function tHelpTxt(r){return r.shown?'The solution was shown.':r.hint?'A hint was used.':'No help used.'}
+function tDoneBox(){const r=TEST.rows[TEST.i];if(!r)return'';
+ return`<div class="tdone ${r.res}"><div><h3>Question ${TEST.i+1} done: ${TRES[r.res].toLowerCase()}.</h3><p>${tHelpTxt(r)}</p></div><button class="btn primary tNext" type="button" data-t="next">${tAllDone()?'See my results':'Next question'}</button></div>`}
+function tNext(){if(tAllDone())return tFinish();for(let k=1;k<=TPLAN.length;k++){const j=(TEST.i+k)%TPLAN.length;if(!TEST.rows[j])return tGo(j)}}
+function tDots(){if(!TEST)return;const n=TPLAN.length,i=TEST.i,done=!!TEST.rows[i],arm=TEST.qarm&&Date.now()-TEST.qarm<4000;
+ const dot=j=>{const r=TEST.rows[j],sl=TEST.slots[j];const hh=j===i?TEST.help:sl&&sl.help;const cc=r?r.res:hh&&hh.shown?'hx':hh&&hh.hint?'hp':'';
+  return`<button type="button" class="tdot ${cc}${j===i?' now':''}" data-t="go" data-j="${j}" aria-label="Question ${j+1}${r?': '+TRES[r.res]:''}"${j===i?' aria-current="step"':''}>${j+1}</button>`};
+ $('tBar').innerHTML=`<div class="tl"><span class="tt">Question ${i+1} of ${n}</span><div class="tdots">${TPLAN.map((_,j)=>dot(j)).join('')}</div>
+  <span class="tdots"><button class="btn small" type="button" data-t="prev"${i===0?' disabled':''}>Prev</button><button class="btn small" type="button" data-t="nextq"${i===n-1?' disabled':''}>Next</button></span></div>
+  <div class="tr"><button class="btn small th" type="button" data-t="hint"${done?' disabled':''}>Hint</button><button class="btn small ts" type="button" data-t="show"${done?' disabled':''}>Show solution</button><button class="btn small tq${arm?' armed':''}" type="button" data-t="quit">${arm?'Click again to quit (no marks saved)':'Quit test'}</button></div>`;
+ document.querySelectorAll('.tNext').forEach(b=>b.textContent=tAllDone()?'See my results':'Next question')}
+function tFinish(){const rows=TEST.rows,n=TPLAN.length;const score=rows.reduce((a,r)=>a+(r.res==='c'?1:r.res==='p'?.5:0),0);
+ try{localStorage.setItem(TKEY,JSON.stringify({score,n,when:Date.now()}))}catch(e){};try{window.HubProgress&&HubProgress.test(score*10, n*10)}catch(_hp){}
+ const cnt=k=>rows.filter(r=>r.res===k).length;
+ $('tRes').innerHTML=`<h2>Your results</h2><div class="tscore">${tFmt(score)} <span style="font-size:20px;color:var(--ink-soft)">out of ${n}</span></div>
+  <div class="tkey"><span><i class="tdot c"></i>${cnt('c')} correct</span><span><i class="tdot p"></i>${cnt('p')} partly correct</span><span><i class="tdot x"></i>${cnt('x')} incorrect</span></div>
+  <div class="twrap"><table class="ttab"><thead><tr><th>#</th><th>Question type</th><th>Question</th><th>Mark</th><th>Help used</th></tr></thead><tbody>${rows.map((r,j)=>`<tr><td>${j+1}</td><td>${esc(r.label)}</td><td>${esc(r.eq)}</td><td class="mk ${r.res}">${r.res==='c'?'1':r.res==='p'?'½':'0'}</td><td>${r.shown?'Solution shown':r.hint?'Hint':'None'}</td></tr>`).join('')}</tbody></table></div>
+  <div class="row"><button class="btn primary" type="button" data-t="start">Try again</button><button class="btn" type="button" data-t="back">Back to practice</button></div>`;
+ tab=TEST.prev.tab;mode=TEST.prev.mode;TEST=null;tView('result')}
+function tQuit(){tab=TEST.prev.tab;mode=TEST.prev.mode;TEST=null;tView('none');newQ()}
+$('tBtn').onclick=tIntro;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(!t||t.disabled)return;const a=t.dataset.t;
+ if(a==='start')return tStart();
+ if(a==='back'){tView('none');newQ();return}
+ if(!TEST)return;
+ if(a==='go')return tGo(+t.dataset.j);
+ if(a==='prev')return tGo(TEST.i-1);
+ if(a==='nextq')return tGo(TEST.i+1);
+ if(a==='next')return tNext();
+ if(a==='hint'||a==='show')return tHelp(a);
+ if(a==='quit'){if(TEST.qarm&&Date.now()-TEST.qarm<4000)return tQuit();TEST.qarm=Date.now();tDots();setTimeout(()=>{if(TEST&&TEST.qarm&&Date.now()-TEST.qarm>=4000){TEST.qarm=0;tDots()}},4100)}});
+
+/* ================= events ================= */
+document.addEventListener('keydown',e=>{const t=e.target;
+ if((e.key==='Enter'||e.key===' ')&&t.matches&&t.matches('.tw.pk')){e.preventDefault();t.click();return}
+ if(e.key==='Enter'&&t.matches&&t.matches('.step.now input')){e.preventDefault();const s=G.steps[G.cur];if(s&&s.check)s.check()}});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.matches('[data-exp]')){t.value=t.value.replace(/\D/g,'');const s=G.steps[G.cur];const term=s&&s.terms&&s.terms.find(x=>x.p===+t.dataset.exp);if(term)term.e=t.value;t.classList.remove('bad')}
+ if(t.matches('.eqrow input,.lad input'))t.classList.remove('bad')});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-mode],[data-act]');if(!t)return;
+ if(t.dataset.tab){if(t.dataset.tab!==tab){tab=t.dataset.tab;saveST();newQ()}return}
+ if(t.dataset.mode){mode=t.dataset.mode;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));saveST();newQ();return}
+ const a=t.dataset.act,s=G.steps[G.cur];
+ if(a==='next'||a==='new'){newQ();if(a==='next')window.scrollTo({top:0,behavior:'smooth'});return}
+ if(!s)return;
+ if(a==='chk')return s.check();
+ if(a==='hint'){s.st.hint=true;renderStepsKeep();return}
+ if(a==='show'){s.st.shown=true;if(s.reveal)s.reveal();completePart();return}
+ if(a==='mc')return s.pick(+t.dataset.i);
+ if(a==='sh'&&s.tog)return s.tog(+t.dataset.p,t.dataset.w);
+ if(a==='rst'){if(s.resetB){s.resetB();updBoard();renderSteps()}return}
+ if(a==='lp')return s.lp(+t.dataset.p);
+ if(a==='unpick'){G.L.pick=null;renderSteps();return}
+ if(a==='addT')return s.add(+t.dataset.p);
+ if(a==='rmT')return s.rm(+t.dataset.p);
+ if(a==='pk'&&s.tap){s.tap(+t.dataset.p,+t.dataset.w);const el=document.querySelector(`[data-act="pk"][data-p="${t.dataset.p}"][data-w="${t.dataset.w}"]`);if(el&&matchMedia('(pointer:fine)').matches)el.focus();return}
+ if(a==='bd'){const B=G.B;const w=+t.dataset.w,p=+t.dataset.p,d=+t.dataset.d;const h=(B.h[w][p]||0)+d;if(h<0||h>12)return;B.h[w][p]=h;if(!h)delete B.h[w][p];G.flash=null;updBoard();refocus(t);return}
+ if(a==='rb'){const p=+t.dataset.p,h=(G.Hs.res[p]||0)+ +t.dataset.d;if(h<0||h>10)return;G.Hs.res[p]=h;if(!h)delete G.Hs.res[p];delete G.Hs.mark[p];G.flash=+t.dataset.d>0?p:null;updBoard();G.flash=null;refocus(t);return}
+ if(a==='xb2'&&s.adj){s.adj(+t.dataset.w,+t.dataset.p,+t.dataset.d);refocus(t);return}
+ if(a==='xb'&&s.adj){s.adj(+t.dataset.p,+t.dataset.d);refocus(t);return}
+ if(a==='adj'){G.adjust(+t.dataset.p,+t.dataset.d);refocus(t);return}});
+function refocus(t){const sel=`[data-act="${t.dataset.act}"][data-p="${t.dataset.p}"][data-d="${t.dataset.d}"]${t.dataset.w!=null?`[data-w="${t.dataset.w}"]`:''}`;const el=document.querySelector(sel);if(el&&!el.disabled&&matchMedia('(pointer:fine)').matches)el.focus()}
+$('reset').onclick=()=>{ST={done:{}};saveST();newQ()};
+document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+newQ();
+</script>
+</body></html>

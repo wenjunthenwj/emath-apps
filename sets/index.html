@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../progress.js"></script><meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Venn Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout: the question and its Venn diagram on the left (sticky on wide screens), the parts to answer on the right. */
+:root{
+ --bg:#F2F3F8;--paper:#F9FAFD;--card:#FFFFFF;--ink:#1C2140;--ink-soft:#5B6183;--line:#D7DAE8;--grid:#E6E8F2;
+ --acc:#4338CA;--acc-ink:#FFFFFF;--acc-soft:#E4E3FA;--sel:#D97706;--sel-soft:#FDEFD3;
+ --ok:#15803D;--ok-soft:#E1F3E7;--bad:#C42842;--bad-soft:#FBE5E9;--slot:#FFF8E6;--focus:#4338CA;
+ --sh:#C9C5F6;--shl:#4338CA;--ov:#FDE3B0;--hov:rgba(217,119,6,.16);
+ --f-display:'Fraunces',Georgia,serif;--f-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;--f-math:'STIX Two Text','Cambria','Times New Roman',serif}
+:root{color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.page{width:100%;max-width:1320px;margin-inline:auto;padding-block:22px 44px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:20px}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-start;justify-content:space-between}
+.brand{min-width:0;flex:1 1 320px}
+.brand h1{margin:0;font:700 clamp(28px,4.2vw,42px)/1.05 var(--f-display);letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+.brand h1 svg{width:46px;height:30px;flex:none}
+.brand p{margin:6px 0 0;color:var(--ink-soft);max-width:66ch}
+.topR{display:grid;gap:12px;min-width:min(100%,300px);justify-items:end}
+.overall{width:100%;display:grid;gap:6px}
+.overall .t{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.overall .t span:last-child{color:var(--ink-soft);font-weight:500}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--sel));transition:width .4s}
+.modes{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);padding:3px;gap:2px}
+.modes button{border:0;background:transparent;padding:8px 18px;font-weight:600;font-size:14px;cursor:pointer;border-radius:9px}
+.modes button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-top:-6px}
+.tabs button{border:0;background:transparent;padding:10px 16px 9px;font-weight:600;font-size:15px;cursor:pointer;color:var(--ink-soft);border-bottom:3px solid transparent;margin-bottom:-2px;display:inline-flex;align-items:center;gap:8px}
+.tabs button svg{width:22px;height:20px;flex:none}
+.tabs button[aria-selected="true"]{color:var(--acc);border-bottom-color:var(--acc)}
+.tabs button:hover{color:var(--ink)}
+.tabs .tc{font-size:12px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--acc-soft);color:var(--acc)}
+@media(max-width:560px){.tabs{flex-wrap:nowrap;overflow-x:auto}.tabs button{padding:9px 10px;font-size:14px;white-space:nowrap}}
+.modeblurb{margin:-8px 0 0;color:var(--ink-soft);font-size:14px}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.paper{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain}}
+.paper{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;gap:12px;min-width:0;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(30,30,90,.35)}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center}
+.eyebrow .src{display:inline-flex;align-items:center;gap:6px}.eyebrow .src::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--acc);transform:rotate(45deg)}
+.eyebrow .btn{text-transform:none;letter-spacing:0}
+.paper h2{margin:0;font:700 clamp(21px,2.6vw,26px)/1.15 var(--f-display)}
+.qtext{font-size:16px;line-height:1.65}
+.qtext p{margin:0 0 6px}
+.m{font-family:var(--f-math);font-size:1.12em;white-space:nowrap}
+.defs{display:grid;gap:2px;font:18px/1.6 var(--f-math);padding:8px 14px;border-left:3px solid var(--acc);background:var(--paper);border-radius:0 10px 10px 0;margin:0 0 8px}
+.defs div{overflow-x:auto;white-space:nowrap}
+/* venn */
+.diagram{border-radius:14px;background-color:var(--paper);background-image:radial-gradient(var(--grid) 1.2px,transparent 1.3px);background-size:16px 16px;border:1px solid var(--line);padding:10px;display:grid;place-items:center}
+.venn{width:100%;max-width:430px;height:auto;display:block;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.venn.live{cursor:pointer}
+.venn .bgr{fill:var(--card)}
+.venn .edge{fill:none;stroke:var(--ink);stroke-width:2}
+.venn .lab{font:italic 22px var(--f-math);fill:var(--ink)}
+.venn .xi{font:22px var(--f-math);fill:var(--ink)}
+.venn .shf{fill:var(--sh)}
+.venn .hatch{stroke:var(--shl);stroke-width:1.6;opacity:.75}
+.venn .hatchb{stroke:var(--bad);stroke-width:2.2}
+.venn .badf{fill:var(--bad-soft)}
+.venn .ovf{fill:var(--ov)}
+.venn .hovf{fill:var(--hov)}
+.venn .vt{font:19px var(--f-math);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.venn .ct{font:21px var(--f-math);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.venn .vi{cursor:grab;touch-action:none}
+.venn .vi rect{fill:var(--card);stroke:var(--acc);stroke-width:1.6}
+.venn .vi text{font:17px var(--f-math);fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.venn .vi.sel rect{stroke:var(--sel);stroke-width:3;fill:var(--sel-soft)}
+.venn .vi.bad rect{stroke:var(--bad);stroke-width:2.6;fill:var(--bad-soft)}
+.venn .vi.good rect{stroke:var(--ok);fill:var(--ok-soft)}
+.venn .vi.lift{opacity:.3}
+.venn.mini .lab,.venn.mini .xi{font-size:26px}
+.readout,.tray{user-select:none;-webkit-user-select:none}
+.readout{margin:0;min-height:26px;font-size:14px;color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.readout b{font:600 18px var(--f-math);color:var(--ink)}
+.tray{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-radius:12px;border:1.5px dashed var(--line);min-height:62px;align-items:center}
+.tray .lbl{font-size:13px;color:var(--ink-soft);width:100%}
+.tray.empty .lbl{width:auto}
+.el{display:inline-grid;place-items:center;min-width:42px;height:40px;padding:0 8px;border-radius:9px;font:19px var(--f-math);border:2px solid var(--acc);background:var(--card);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.el:hover{background:var(--acc-soft)}
+.el.sel{border-color:var(--sel);background:var(--sel-soft);box-shadow:0 0 0 3px var(--sel-soft);border-width:3px}
+.el.lift{opacity:.3}
+.ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-60%) scale(1.12);box-shadow:0 10px 24px rgba(0,0,0,.25);border-color:var(--sel);background:var(--card);cursor:grabbing}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft)}
+.legend span::before{content:"";display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.l-sh::before{background:repeating-linear-gradient(45deg,var(--shl) 0 1.5px,var(--sh) 1.5px 5px)}.l-ov::before{background:var(--ov)}.l-bad::before{background:repeating-linear-gradient(45deg,var(--bad) 0 2px,var(--bad-soft) 2px 5px)}.l-sel::before{background:var(--sel-soft);outline:2px solid var(--sel)}
+/* steps */
+.steps{display:grid;gap:12px;min-width:0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;min-width:0}
+.step.locked{opacity:.55}
+.step.now{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.step-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 18px}
+.num{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;font:600 14px var(--f-body);background:var(--paper);border:1px solid var(--line)}
+.step.now .num{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.step.done .num{background:var(--ok);color:var(--card);border-color:var(--ok)}
+.step-h h3{margin:0;font:600 16.5px/1.45 var(--f-body);flex:1;min-width:0}
+.pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft);white-space:nowrap}
+.step.done .pill{color:var(--ok);border-color:var(--ok)}
+.step-b{padding:0 18px 18px;display:grid;gap:12px;min-width:0}
+.help{font-size:13.5px;color:var(--ink-soft);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.eqrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:20px var(--f-math)}
+.box{width:110px;font:19px var(--f-math);padding:6px 8px;border-radius:8px;border:2px dashed var(--acc);background:var(--slot);color:var(--ink);text-align:center;min-height:42px}
+.box.sm{width:64px}
+.box.wide{flex:1;min-width:120px;width:auto;text-align:left;letter-spacing:.02em}
+.box.expr{width:100%;text-align:left;font-size:22px;letter-spacing:.06em;padding:6px 12px;min-height:48px}
+.box:focus{border-style:solid;background:var(--card);outline:none;box-shadow:0 0 0 3px var(--acc-soft)}
+.box.bad{border-color:var(--bad);background:var(--bad-soft)}.box.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+.setin{display:flex;align-items:center;gap:6px;font:30px var(--f-math);flex-wrap:nowrap;min-width:0}
+.setin .br{line-height:1;color:var(--ink)}
+.setin.isEmpty .br{visibility:hidden}
+.setin .btn{font:20px var(--f-math);min-width:46px}
+.frin{display:inline-grid;justify-items:center;gap:4px}.frin .box{width:84px}.frin i{display:block;width:96px;height:2px;background:var(--ink);border-radius:1px}
+.keypad{display:flex;flex-wrap:wrap;gap:6px}
+.keypad button{min-width:48px;height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font:22px var(--f-math);cursor:pointer;padding:0 10px}
+.keypad button:hover{border-color:var(--acc);background:var(--acc-soft)}
+.keypad button.k-set{font-style:italic;color:var(--acc);font-weight:600}
+.keypad button.k-fn{font:600 13px var(--f-body);color:var(--ink-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips.col{flex-direction:column;align-items:stretch}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:4px;font:15px/1.45 var(--f-body);max-width:100%;text-align:left}
+.chip.mth{font:19px var(--f-math)}
+.chip:hover:not(:disabled){border-color:var(--acc)}
+.chip.on{border-color:var(--sel);background:var(--sel-soft);border-width:2px}
+.chip.good{border-color:var(--ok);background:var(--ok-soft)}
+.chip.bad{border-color:var(--bad);background:var(--bad-soft);opacity:.75;cursor:not-allowed}
+.symrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--paper);border:1px solid var(--line)}
+.symrow .st{font:21px var(--f-math);display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.slot{display:inline-grid;place-items:center;min-width:48px;height:42px;border-radius:9px;border:2px dashed var(--acc);background:var(--slot);font:22px var(--f-math);color:var(--ink)}
+.slot.good{border:2px solid var(--ok);background:var(--ok-soft)}.slot.bad{border:2px solid var(--bad);background:var(--bad-soft)}
+.symrow .chips{margin-left:auto}
+.chips.dgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.chips.dgs .chip{justify-content:center;padding:6px}.chips.dgs .venn{max-width:220px}.doneline .venn{max-width:220px}
+.tfw{font:600 15px var(--f-body);color:var(--ok);margin-left:8px}
+.symrow .chip{min-width:46px;justify-content:center;padding:4px 10px}
+.fb{font-size:14.5px;border-radius:8px;padding:9px 12px;margin:0}
+.fb:empty{display:none}
+.fb.bad{background:var(--bad-soft);border:1px solid var(--bad)}
+.fb.good{background:var(--ok-soft);border:1px solid var(--ok)}
+.fb.hint{background:var(--sel-soft);border:1px solid var(--sel)}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.work{display:grid;gap:2px;padding:10px 12px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
+.ln{font:18px/1.75 var(--f-math);overflow-x:auto;white-space:nowrap}
+.ln .lbl{font:12.5px var(--f-body);color:var(--ink-soft);margin-left:10px}
+.ln.fin{color:var(--acc);font-weight:600}
+.doneline{font:19px/1.6 var(--f-math);padding:6px 12px;border-radius:8px;background:var(--ok-soft);overflow-x:auto}
+.doneline.txt{font:15px/1.55 var(--f-body)}
+.ticks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tick{display:grid;gap:4px;justify-items:center;padding:8px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.tick .m{font-size:17px}
+.tick .venn{max-width:180px}
+.tick .ar{font-size:12px;color:var(--ink-soft)}
+.mini-fb{display:grid;gap:6px;justify-items:start}.mini-fb .venn{max-width:220px}
+.btn{font-family:var(--f-body);padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--ink-soft)}
+.btn.primary{background:var(--acc);border-color:transparent;color:var(--acc-ink);padding-inline:20px}
+.btn.soft{background:transparent;color:var(--ink-soft)}
+.btn.small{padding:5px 11px;font-size:13px;min-height:32px}
+.btn[disabled]{opacity:.45;cursor:default}
+.why{font-size:14px;padding:10px 12px;border-radius:10px;background:var(--acc-soft);border:1px solid var(--acc);margin:0}
+.why b{color:var(--acc)}
+.finish{border:1.5px solid var(--ok);border-radius:14px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;background:var(--ok-soft)}
+.finish h3{margin:0;font:700 19px var(--f-display)}
+.finish p{margin:2px 0 0;font-size:14px}
+details.ideas{border-top:1px solid var(--line);padding-top:10px}
+details.ideas summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--ink-soft)}
+.ideas ul{margin:8px 0 0;padding-left:20px;font-size:14px;display:grid;gap:6px}
+.credit{margin:12px 0 0;text-align:center;font-size:13px;color:var(--ink-soft);letter-spacing:.04em}
+.foot{display:flex;justify-content:flex-end}.link{background:none;border:0;padding:4px 0;color:var(--ink-soft);text-decoration:underline;cursor:pointer;font-size:13px}
+
+/* transparency sheets */
+.tabs .tp-tab{margin-left:auto;color:var(--sel)}
+.tabs .tp-tab[aria-selected="true"]{color:var(--sel);border-bottom-color:var(--sel)}
+@media(max-width:560px){.tabs .tp-tab{margin-left:0}}
+body.tpmode .modes,body.tpmode .overall{visibility:hidden}
+.tpview{display:grid;gap:16px}
+.tp-card0{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;gap:12px;min-width:0;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(30,30,90,.35)}
+.tp-intro h2{margin:0;font:700 clamp(21px,2.6vw,26px)/1.15 var(--f-display)}
+.tp-intro p{margin:0;color:var(--ink-soft)}
+.tp-intro ul{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+.tp-opts{display:flex;flex-wrap:wrap;gap:14px 28px}
+.tp-opts .chip{flex-direction:column;gap:2px;padding:6px 10px;font-size:13px}
+.tp-opts .chip .venn{width:74px}
+.tp-opts .chip.mth{flex-direction:row;font-size:19px;padding:6px 14px}
+.tp-h{margin:0 0 6px;font-weight:600;font-size:14px;color:var(--ink-soft);display:flex;justify-content:space-between;gap:8px}
+.tp-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.tp-grid{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}.tp-left{position:sticky;top:12px}}
+.tp-left{justify-items:center}
+/* the table: the diagram sits in the middle, sheets can be dragged anywhere on it */
+.tp-table{position:relative;width:100%;border-radius:14px;overflow:hidden;isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;
+ background-color:var(--paper);background-image:radial-gradient(var(--grid) 1.2px,transparent 1.3px);background-size:16px 16px;border:1px solid var(--line)}
+.tp-base{position:absolute;left:18%;top:16.667%;width:64%;height:66.667%;border-radius:4px;transition:box-shadow .2s}
+.tp-base svg{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.tp-base.ink{pointer-events:none}
+.tp-base.ink .bgr{fill:none}
+.tp-table.near .tp-base:first-child{box-shadow:0 0 0 4px var(--sel)}
+.tp-table.click .tp-base:first-child{animation:tpClick .45s ease-out}
+@keyframes tpClick{0%{box-shadow:0 0 0 0 var(--ok)}50%{box-shadow:0 0 0 9px var(--ok-soft)}100%{box-shadow:0 0 0 0 transparent}}
+.tp-fl{position:absolute;width:64%;height:66.667%;cursor:grab;touch-action:none}
+.tp-fl svg{width:100%;height:100%;display:block;mix-blend-mode:multiply}
+.tp-fl.anim,.tp-pill.anim{transition:left .38s cubic-bezier(.3,1.35,.5,1),top .38s cubic-bezier(.3,1.35,.5,1)}
+.tp-fl.lift{cursor:grabbing}
+.tp-fl.lift svg{filter:drop-shadow(0 10px 14px rgba(0,0,0,.25))}
+.tp-fl.drop{animation:tpDrop .45s cubic-bezier(.3,1.4,.5,1)}
+@keyframes tpDrop{from{transform:translateY(-30px) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}
+.tp-pills{position:absolute;inset:0;pointer-events:none}
+.tp-pill{position:absolute;width:64%;height:66.667%;pointer-events:none}
+.tp-pill b{position:absolute;top:3%;pointer-events:auto;cursor:grab;touch-action:none;font:600 18px/1 var(--f-math);color:#fff;padding:5px 10px 6px;border-radius:9px 9px 9px 2px;box-shadow:0 2px 6px rgba(0,0,0,.2);white-space:nowrap}
+.tp-res{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;animation:tpPulse 1.2s ease-in-out infinite alternate}
+@keyframes tpPulse{from{opacity:.65}to{opacity:1}}
+.tprf{fill:var(--hl);fill-opacity:.5}.tpx{stroke:var(--hl);stroke-width:2.4}
+.tp-fl.dim{opacity:.16;transition:opacity .25s}
+.tp-table{--hl:#16A34A}
+.tps .tpf{fill-opacity:.38}
+.tps .tpe{fill:none;stroke-width:2.6}
+.tps .tpo{fill:none;stroke:var(--ink);stroke-width:3.4}
+.tps.thumb .tpf{fill-opacity:.62}
+.tps .tptag{font:700 54px var(--f-math);paint-order:stroke;stroke:var(--card);stroke-width:7px}
+.tp-hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:13px;color:var(--ink-soft);pointer-events:none}
+.tp-ro{display:block;text-align:center;min-height:44px;max-width:62ch;margin:0}
+.tp-ro strong{color:var(--ink)}
+.tp-ro .m{font-size:1.2em}
+.tp-ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.btn.snap{background:var(--sel);border-color:transparent;color:#1C2140;padding-inline:18px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;background:var(--paper);flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:7px 12px;border-radius:8px;font:600 14px var(--f-body);cursor:pointer}
+.seg button b{font:600 18px var(--f-math);margin-right:4px}
+.seg button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+.tp-tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tp-sheet{border:2px solid var(--line);border-radius:12px;padding:6px;display:grid;gap:6px;background:var(--paper)}
+.tp-sheet.on{border-color:var(--ok)}
+.tp-thumb{border:0;padding:0;border-radius:8px;cursor:pointer;display:block;width:100%;position:relative;background:var(--card)}
+.tp-thumb svg{width:100%;height:auto;display:block}
+.tp-thumb .tp-st{position:absolute;top:5px;left:5px;font:600 11.5px var(--f-body);padding:2px 8px;border-radius:999px;background:var(--ok);color:var(--card)}
+.tp-thumb .tp-st.off{background:var(--ink-soft)}
+.tp-cap{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.tp-cap .lab{font:700 26px/1 var(--f-math);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tp-cap .btn{padding:3px 8px;min-height:32px}
+.tp-type{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.tp-type .box.expr{flex:1;min-width:180px;width:auto;font-size:20px;min-height:44px}
+.tp-make .chip.mth{font-size:22px;min-width:58px;justify-content:center;font-weight:600}
+.tp-note{margin:0;font-size:14.5px;padding:10px 12px;border-radius:10px;background:var(--sel-soft);border:1px solid var(--sel)}
+.tp-modal{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px}
+.tp-back{position:absolute;inset:0;background:rgba(15,18,40,.55)}
+.tp-panel{position:relative;background:var(--bg);border-radius:18px;width:min(1120px,100%);max-height:calc(100vh - 32px);overflow:auto;overscroll-behavior:contain;padding:16px 18px 20px;display:grid;gap:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
+.tp-mh{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tp-mh h2{margin:0;font:700 22px/1.2 var(--f-display)}
+@media(max-width:600px){.tp-modal{padding:0}.tp-panel{border-radius:0;max-height:100vh;height:100%;padding:12px 14px 18px}.tp-pill b{font-size:15px;padding:4px 8px 5px}}
+body.tp-open{overflow:hidden}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+
+.numrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;font:19px var(--f-math);margin:4px 0}
+.numrow .sep{margin-right:6px}
+/* ===== v2: tabs bar with difficulty, header buttons ===== */
+.page{grid-template-columns:minmax(0,1fr)}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.overall .t{flex-wrap:wrap}
+@media(max-width:600px){.topR{width:100%;justify-items:stretch;min-width:0}.hbtns{justify-content:flex-start}}
+.tabsbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 16px;border-bottom:2px solid var(--line);margin-top:-6px}
+.tabsbar .tabs{border-bottom:0;margin:0 0 -2px;flex:1 1 auto;min-width:0}
+.tabsbar .modes{margin:0 0 6px auto}
+@media(max-width:560px){.tabsbar .modes{margin:0 0 6px}}
+/* proper math: radicals and stacked fractions */
+.rad{display:inline-flex;align-items:stretch;font-family:var(--f-math);white-space:nowrap;vertical-align:middle;position:relative}
+.rad .rs{width:.6em;flex:none;overflow:visible;margin-right:-1px}
+.rad .rc{border-top:1.4px solid currentColor;padding:.1em .15em 0 .12em;display:inline-flex;align-items:center}
+.rad .ri{position:absolute;left:-.05em;top:.05em;font-size:.55em;line-height:1}
+.rad.idx{padding-left:.3em}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .1em;line-height:1.1;font-family:var(--f-math)}
+.fr .fn{border-bottom:1.3px solid currentColor;padding:0 .2em .04em}
+.fr .fd{padding:.04em .2em 0}
+.venn .fo{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:17px/1 var(--f-math);color:var(--ink);pointer-events:none;white-space:nowrap}
+.venn .fo .fr{font-size:.85em}
+.mx{display:inline-flex;align-items:center;white-space:nowrap}
+.rec{position:relative;display:inline-block}.rec::after{content:'';position:absolute;top:-.12em;left:50%;width:.17em;height:.17em;border-radius:50%;background:currentColor;transform:translateX(-50%)}
+.venn .lab.sm{font:600 15px var(--f-body);font-style:normal}
+.el .fr{font-size:.8em}
+.chip .fr{font-size:.9em}
+/* review a finished part */
+.revbtn{border:1px solid var(--line);background:var(--paper);border-radius:999px;font:600 12px var(--f-body);padding:3px 10px;cursor:pointer;color:var(--acc)}
+.revbtn:hover{border-color:var(--acc)}
+.step.done .step-h{cursor:pointer}
+.revsnap{border-radius:12px;background:var(--paper);border:1px solid var(--line);padding:8px;display:grid;place-items:center;gap:4px}
+.revsnap .venn{max-width:330px}
+.revsnap p{margin:0;font-size:13px;color:var(--ink-soft)}
+/* cheat sheet */
+.cs-modal{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px}
+.cs-back{position:absolute;inset:0;background:rgba(15,18,40,.45)}
+.cs-panel{position:relative;background:var(--bg);border-radius:18px;width:min(1080px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:18px 20px 22px;display:grid;gap:14px;box-shadow:0 30px 60px -20px rgba(0,0,0,.4)}
+.cs-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.cs-head h2{margin:0;font:700 26px var(--f-display)}
+.cs-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.cs-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px;align-content:start}
+.cs-card h3{margin:0;font:700 17px var(--f-display);color:var(--acc)}
+.cs-card table{border-collapse:collapse;width:100%;font-size:14px}
+.cs-card td,.cs-card th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.cs-card th{font-size:12.5px;color:var(--ink-soft)}
+.cs-card .m{font-size:17px}
+.cs-card ul{margin:0;padding-left:18px;font-size:14px;display:grid;gap:5px}
+.cs-shades{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.cs-shades div{display:grid;justify-items:center;gap:2px;font-size:15px}
+.cs-shades .venn{width:100%}
+.cs-f{font:18px/1.7 var(--f-math);background:var(--paper);border-radius:8px;padding:6px 10px;border-left:3px solid var(--acc)}
+@media print{body>*:not(.cs-modal){display:none!important}.cs-modal{position:static;padding:0}.cs-back,.cs-head button{display:none}.cs-panel{max-height:none;box-shadow:none;width:100%}}
+body.cs-open{overflow:hidden}
+/* test yourself */
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;gap:12px;box-shadow:0 10px 30px -18px rgba(30,30,90,.35)}
+.tcard h2{margin:0;font:700 26px var(--f-display)}
+.tcard p{margin:0}
+.tcard ol{margin:0;padding-left:22px;display:grid;gap:3px}
+.tfields{display:flex;flex-wrap:wrap;gap:12px}
+.tfields label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.tfields input{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-width:200px;background:var(--card)}
+.tfields input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.tbar{background:var(--card);border:1.5px solid var(--acc);border-radius:16px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;position:sticky;top:6px;z-index:20}
+.tbar .ttl{font-weight:700}
+.tdots{display:flex;flex-wrap:wrap;gap:6px}
+.tdot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 12px var(--f-body);background:var(--paper);border:1.5px solid var(--line);cursor:pointer}
+.tdot.c{background:var(--ok);border-color:var(--ok);color:#fff}.tdot.p{background:#F59E0B;border-color:#F59E0B;color:#fff}.tdot.x{background:var(--bad);border-color:var(--bad);color:#fff}
+.tdot.now{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--acc)}
+.tbar .sp{flex:1}
+.btn.thint{background:#FEF3C7;border-color:#F59E0B}.btn.tshow{background:#FEE2E2;border-color:#F87171}
+.btn.tquit{background:transparent;color:var(--ink-soft)}
+.tfin{border:1.5px solid var(--ok);border-radius:14px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;background:var(--ok-soft)}
+.tfin h3{margin:0;font:700 18px var(--f-display)}
+.thintbox{font-size:14px}
+body.testing .steps [data-act="hint"],body.testing .steps [data-act="show"],body.testing [data-act="new"],body.testing details.ideas,body.testing .modeblurb,body.testing #reset{display:none!important}
+body.intest .tabsbar,body.intest .hbtns,body.intest .overall{display:none!important}
+body.intest .tpview{display:none!important}
+.tres-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-end}
+.tres-score{font:700 40px var(--f-display);color:var(--acc)}
+.tres table{border-collapse:collapse;width:100%;font-size:14px}
+.tres td,.tres th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.tres th{font-size:12.5px;color:var(--ink-soft)}
+.tres .pts{font-weight:700;white-space:nowrap}
+.tres .ok{color:var(--ok)}.tres .mid{color:#B45309}.tres .lo{color:var(--bad)}
+.revise{background:var(--sel-soft);border:1px solid var(--sel);border-radius:12px;padding:10px 14px}
+.revise ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+@media(max-width:600px){.tbar{padding:8px 10px;gap:8px}.tdot{width:24px;height:24px}.tres td:nth-child(4),.tres th:nth-child(4){display:none}}
+</style></head><body>
+<div class="page">
+  <header class="top">
+    <div class="brand">
+      <h1>Venn Lab<svg viewBox="0 0 46 30" aria-hidden="true"><circle cx="16" cy="15" r="12" fill="var(--acc)" opacity=".28"/><circle cx="30" cy="15" r="12" fill="var(--sel)" opacity=".35"/><circle cx="16" cy="15" r="12" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="30" cy="15" r="12" fill="none" stroke="var(--ink)" stroke-width="2"/></svg></h1>
+      <p>Sec 4 E-Math set language and notation. Sort elements into Venn diagrams, list and count sets like <span class="m">A ∪ B</span> and <span class="m">(A ∩ B)′</span>, and shade or describe regions. Every question is freshly generated in the style of O Level and school prelim questions. Use the cheat sheet to revise, then try Test yourself.</p>
+    </div>
+    <div class="topR">
+      <div class="hbtns"><button class="btn" type="button" id="cheatBtn">📋 Cheat sheet</button><button class="btn primary" type="button" id="testBtn">✎ Test yourself</button></div>
+      <div class="overall" aria-live="polite">
+        <div class="t"><span id="overallText"></span><span id="overallSub"></span></div>
+        <div class="bar"><i id="overallBar"></i></div>
+      </div>
+    </div>
+  </header>
+  <div class="tabsbar"><nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
+    <div class="modes" role="group" aria-label="Difficulty">
+        <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
+        <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
+        <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+      </div>
+  </div>
+  <section class="tcard" id="tIntro" hidden></section>
+  <div class="tbar" id="tBar" hidden></div>
+  <section class="tcard" id="tRes" hidden></section>
+  <p class="modeblurb" id="modeblurb"></p>
+  <div class="grid">
+    <section class="paper" id="paper" aria-label="Question"></section>
+    <section class="steps" id="steps" aria-label="Working"></section>
+  </div>
+  <section class="tpview" id="tpview" aria-label="Transparency visualizer" hidden></section>
+  <div class="foot"><button class="link" id="reset" type="button">Reset my progress</button></div>
+  <p class="credit">Made By WONJON</p>
+</div>
+<script>
+/* ================= helpers ================= */
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=A=>A[Math.floor(Math.random()*A.length)];
+const shuffle=A=>{A=A.slice();for(let i=A.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[A[i],A[j]]=[A[j],A[i]]}return A};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a};
+const M=s=>`<span class="m">${s}</span>`;
+const neg=n=>n<0?'−'+(-n):String(n);
+const plural=(n,w,ws)=>n+' '+(n===1?w:(ws||w+'s'));
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+/* proper math: a radical with a bar over the whole radicand, and stacked fractions */
+const RS='<svg class="rs" viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true"><path d="M2 62 L14 54 L30 94 L58 1" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>';
+const RAD=(x,n)=>`<span class="rad${n?' idx':''}">${n?`<span class="ri">${n}</span>`:''}${RS}<span class="rc">${x}</span></span>`;
+const FR=(n,d)=>`<span class="fr"><span class="fn">${n}</span><span class="fd">${d}</span></span>`;
+const dispLab=l=>String(l).replace(/^-/,'−');
+const itH=it=>it.html?`<span class="mx">${it.html}</span>`:esc(dispLab(it.lab));
+
+/* ================= set expressions ================= */
+/* node: {t:'s',i} set, {t:'c',a} complement, {t:'u',a,b} union, {t:'i',a,b} intersection, {t:'U'} universal, {t:'E'} empty */
+const S=i=>({t:'s',i}),C=a=>({t:'c',a}),U=(a,b)=>({t:'u',a,b}),I=(a,b)=>({t:'i',a,b});
+function ev(n,m){switch(n.t){case's':return!!(m>>n.i&1);case'c':return!ev(n.a,m);case'u':return ev(n.a,m)||ev(n.b,m);case'i':return ev(n.a,m)&&ev(n.b,m);case'U':return true;default:return false}}
+function fx(n,N){switch(n.t){
+ case's':return N[n.i];case'U':return'ξ';case'E':return'∅';
+ case'c':return(n.a.t==='u'||n.a.t==='i')?'('+fx(n.a,N)+')′':fx(n.a,N)+'′';
+ default:{const side=c=>((c.t==='u'||c.t==='i')&&c.t!==n.t)?'('+fx(c,N)+')':fx(c,N);return side(n.a)+(n.t==='u'?' ∪ ':' ∩ ')+side(n.b)}}}
+/* the regions (bitmasks) an expression covers, out of the regions that exist in a layout */
+const regsOf=(n,has)=>has.filter(m=>ev(n,m));
+const sig=(n,has)=>regsOf(n,has).join(',');
+/* sub-expressions in the order you would build them (tick method) */
+function subExprs(n,N){const out=[],seen=new Set();(function walk(x){if(x.t==='s'||x.t==='U'||x.t==='E')return;if(x.t==='c')walk(x.a);else{walk(x.a);walk(x.b)}const t=fx(x,N);if(!seen.has(t)){seen.add(t);out.push(x)}})(n);return out}
+const PERR={empty:'Type your answer first.',amb:'Add brackets. Without them, something like A ∪ B ∩ C could mean (A ∪ B) ∩ C or A ∪ (B ∩ C).',br:'Check your brackets. Every ( needs a matching ).',op:'Something is missing. Put a set letter after ∪ or ∩.',end:'Your answer stops too early. Finish it with a set letter or a bracket.',juxt:'Put ∪ or ∩ between two sets.'};
+function parseSet(str,N){const s=String(str||'').replace(/\s+/g,'');if(!s)return{err:'empty'};const T=[];
+ for(const ch of s){if('∪∩′()'.includes(ch))T.push(ch);else if(ch==='ξ')T.push('U');else if(ch==='∅')T.push('E');else{const i=N.indexOf(ch.toUpperCase());if(i<0)return{err:'x',ch};T.push(i)}}
+ let p=0;
+ function expr(){let v=post();if(v.err)return v;let op=null;while(T[p]==='∪'||T[p]==='∩'){const o=T[p++];if(op&&o!==op)return{err:'amb'};op=o;const w=post();if(w.err)return w;v=o==='∪'?U(v,w):I(v,w)}return v}
+ function post(){let v=atom();if(v.err)return v;while(T[p]==='′'){p++;v=C(v)}return v}
+ function atom(){const t=T[p];if(t===undefined)return{err:'end'};if(typeof t==='number'){p++;return S(t)}if(t==='U'){p++;return{t:'U'}}if(t==='E'){p++;return{t:'E'}}
+  if(t==='('){p++;const v=expr();if(v.err)return v;if(T[p]!==')')return{err:'br'};p++;return v}if(t===')')return{err:'br'};return{err:'op'}}
+ const v=expr();if(v.err)return v;if(p<T.length)return{err:T[p]===')'?'br':'juxt'};return v}
+const perrMsg=r=>r.err==='x'?`I can’t read “${esc(r.ch)}”. Use the set letters, ∪, ∩, ′ and brackets.`:PERR[r.err];
+
+/* region words, e.g. "A ∩ B′" and "in A only" */
+function regNote(m,N){const k=N.length;const parts=[];for(let i=0;i<k;i++)parts.push(N[i]+(m>>i&1?'':'′'));return parts.join(' ∩ ')}
+function regWords(m,N){const k=N.length;const ins=N.filter((_,i)=>m>>i&1);
+ if(!ins.length)return k===2?`in neither ${N[0]} nor ${N[1]}`:`in none of ${N.join(', ')}`;
+ if(ins.length===k)return k===2?`in both ${N[0]} and ${N[1]}`:`in all of ${N.join(', ')}`;
+ return`in ${ins.length===1?ins[0]:ins.slice(0,-1).join(', ')+' and '+ins[ins.length-1]} only`}
+
+/* ================= layouts ================= */
+/* c: circles [cx,cy,r] for set 0,1,2. lab: label positions. 2s: set 1 inside set 0. 2d: disjoint. 3s: set 2 inside set 1, away from set 0. 3d: set 2 apart from the others.
+   3n: 2 inside 1 inside 0. 3q: 1 and 2 overlap inside 0. 3sd: 0 inside 1, 2 apart. */
+const LAYOUTS={
+ '2o':{W:420,H:270,c:[[160,138,92],[260,138,92]],lab:[[78,52],[342,52]]},
+ '2s':{W:420,H:270,c:[[198,140,116],[240,156,58]],lab:[[94,40],[240,84]]},
+ '2d':{W:420,H:270,c:[[115,140,88],[305,140,88]],lab:[[46,54],[374,54]]},
+ '3o':{W:420,H:330,c:[[168,126,84],[252,126,84],[210,203,84]],lab:[[92,46],[328,46],[318,298]]},
+ '3s':{W:420,H:300,c:[[148,150,98],[268,150,98],[300,162,42]],lab:[[64,58],[352,58],[300,108]]},
+ '3d':{W:420,H:300,c:[[125,122,80],[222,122,80],[338,222,52]],lab:[[50,40],[296,40],[338,156]]},
+ '3n':{W:420,H:300,c:[[210,152,132],[230,172,84],[250,192,40]],lab:[[92,44],[230,72],[250,138]]},
+ '3q':{W:420,H:300,c:[[210,150,128],[170,162,62],[250,162,62]],lab:[[96,40],[132,92],[288,92]]},
+ '2r':{W:460,H:300,c:[[215,162,122],[262,172,64]],lab:[[100,24],[262,92]],labCls:'sm',slots:{0:[[405,50],[415,150],[405,250],[42,150],[42,250]],1:[[150,105],[128,170],[168,236],[215,258],[210,70]],3:[[236,152],[288,152],[262,198]]}},
+ '3sd':{W:420,H:300,c:[[185,165,48],[165,150,105],[345,170,55]],lab:[[185,104],[72,50],[345,100]]}};
+const LC={};
+function LAY(key){if(LC[key])return LC[key];const L=Object.assign({key},LAYOUTS[key]);const k=L.c.length,W=L.W,H=L.H;
+ const obs=[[24,30],...L.lab];const byM={};const pts=[];
+ for(let y=12;y<=H-12;y+=4)for(let x=12;x<=W-12;x+=4){let m=0,d=Math.min(x-8,W-8-x,y-8,H-8-y);
+  L.c.forEach(([cx,cy,r],i)=>{const q=Math.hypot(x-cx,y-cy);if(q<r)m|=1<<i;d=Math.min(d,Math.abs(q-r))});
+  for(const[ox,oy]of obs)d=Math.min(d,Math.hypot(x-ox,y-oy)-15);
+  if(d>3){(byM[m]=byM[m]||[]).push({x,y,d})}}
+ for(const m in byM)byM[m].sort((a,b)=>b.d-a.d||a.y-b.y||a.x-b.x);
+ L.byM=byM;L.has=Object.keys(byM).map(Number).filter(m=>byM[m].length>=6).sort((a,b)=>a-b);
+ return LC[key]=L}
+function regionAt(L,x,y){if(x<8||y<8||x>L.W-8||y>L.H-8)return null;let m=0;L.c.forEach(([cx,cy,r],i)=>{if(Math.hypot(x-cx,y-cy)<r)m|=1<<i});return L.has.includes(m)?m:null}
+/* spread n chips through region m: deepest points first, then keep them apart */
+const SPOTC={};
+function spots(L,m,n,maxTier=3){if(!n)return[];const key=L.key+'|'+m+'|'+n+'|'+maxTier;if(SPOTC[key]!==undefined)return SPOTC[key];
+ const cand=L.byM[m]||[];const tiers=[[13,27],[10,23],[8,20],[5,17]];let res=null;
+ for(let t=0;t<=maxTier&&!res;t++){const[md,sp]=tiers[t];const ch=[];
+  for(const p of cand){if(p.d<md)break;if(ch.every(q=>((q.x-p.x)/1.15)**2+(q.y-p.y)**2>=sp*sp)){ch.push(p);if(ch.length===n)break}}
+  if(ch.length===n)res=ch.slice().sort((a,b)=>Math.abs(a.y-b.y)<12?a.x-b.x:a.y-b.y)}
+ return SPOTC[key]=res}
+const fits=(Lk,cnt)=>{const L=LAY(Lk);return cnt.every((c,m)=>!c||(L.has.includes(m)&&spots(L,m,c,2)))};
+
+/* ================= drawing ================= */
+let PID=0;
+function regMarkup(L,p,m,cls,fill){const k=L.c.length,ex=((1<<k)-1)&~m;let el=`<rect x="8" y="8" width="${L.W-16}" height="${L.H-16}" class="${cls}"${fill?` fill="${fill}"`:''} mask="url(#${p}m${ex})"/>`;
+ for(let i=0;i<k;i++)if(m>>i&1)el=`<g clip-path="url(#${p}c${i})">${el}</g>`;return el}
+/* V: {L, N (names), items:[{lab,truth,pos,given,bad,good}], counts:{m:html}, shaded:[m], bad:[m], over:[m], live, sel} */
+function vennSVG(V,o={}){const L=LAY(V.L),k=L.c.length,p='v'+(++PID),W=L.W,H=L.H;if(!o.mini&&!o.noid)V.p=p;
+ let d='<defs>';L.c.forEach(([x,y,r],i)=>d+=`<clipPath id="${p}c${i}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath>`);
+ for(let ex=0;ex<(1<<k);ex++)d+=`<mask id="${p}m${ex}" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/>${L.c.map(([x,y,r],i)=>ex>>i&1?`<circle cx="${x}" cy="${y}" r="${r}" fill="#000"/>`:'').join('')}</mask>`;
+ d+=`<pattern id="${p}h" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" class="hatch"/></pattern><pattern id="${p}hb" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="7" class="hatchb"/></pattern></defs>`;
+ let s=`<svg class="venn${o.mini?' mini':''}${o.cls?' '+o.cls:''}${V.live&&!o.mini&&!o.noid?' live':''}" viewBox="0 0 ${W} ${H}" ${o.mini||o.noid?'':'id="venn"'} role="img" aria-label="${esc(o.aria||'Venn diagram')}">${d}<rect x="8" y="8" width="${W-16}" height="${H-16}" class="bgr"/>`;
+ for(const m of V.over||[])s+=regMarkup(L,p,m,'ovf');
+ for(const m of V.shaded||[])s+=regMarkup(L,p,m,'shf')+regMarkup(L,p,m,'',`url(#${p}h)`);
+ for(const m of V.bad||[])s+=regMarkup(L,p,m,'badf')+regMarkup(L,p,m,'',`url(#${p}hb)`);
+ if(!o.mini&&!o.noid)s+='<g class="hov"></g>';
+ s+=`<rect x="8" y="8" width="${W-16}" height="${H-16}" class="edge"/>`+L.c.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" class="edge"/>`).join('');
+ s+=`<text x="24" y="31" class="xi" text-anchor="middle" dominant-baseline="central">ξ</text>`+L.lab.map(([x,y],i)=>`<text x="${x}" y="${y}" class="lab${L.labCls?' '+L.labCls:''}" text-anchor="middle" dominant-baseline="central">${esc(V.N[i])}</text>`).join('');
+ if(!o.mini&&V.items){const groups={};V.items.forEach((it,i)=>{if(it.pos!=null)(groups[it.pos]=groups[it.pos]||[]).push(i)});
+  for(const m in groups){const ids=groups[m].sort((a,b)=>cmpLab(V.items[a].lab,V.items[b].lab));let sp=L.slots?(L.slots[m]||[]).slice(0,ids.length).map(([x,y])=>({x,y})):spots(L,+m,ids.length);if(sp&&sp.length<ids.length)sp=null;
+   if(!sp){const a=(L.byM[m]||[{x:W/2,y:H/2}])[0];sp=ids.map((_,j)=>({x:a.x+(j%3-1)*24,y:a.y+Math.floor(j/3)*22}))}
+   ids.forEach((i,j)=>{const it=V.items[i],{x,y}=sp[j];const fo=it.html?`<foreignObject x="-27" y="-17" width="54" height="34"><div xmlns="http://www.w3.org/1999/xhtml" class="fo">${it.html}</div></foreignObject>`:'';
+    if(it.given||!V.live)s+=it.html?`<g transform="translate(${x},${y})">${fo}</g>`:`<text x="${x}" y="${y}" class="vt">${esc(dispLab(it.lab))}</text>`;
+    else{const w=it.html?52:14+8*String(it.lab).length;s+=`<g class="vi${V.sel===i?' sel':''}${it.bad?' bad':''}${it.good?' good':''}" data-it="${i}" transform="translate(${x},${y})"><rect x="${-w/2}" y="${it.html?-16:-12}" width="${w}" height="${it.html?32:24}" rx="7"/>${it.html?fo:`<text>${esc(dispLab(it.lab))}</text>`}</g>`}})}}
+ if(V.counts)for(const m in V.counts){if(V.counts[m]==null)continue;const a=(spots(L,+m,1)||[(L.byM[m]||[{x:0,y:0}])[0]])[0];s+=`<text x="${a.x}" y="${a.y}" class="ct">${V.counts[m]}</text>`}
+ return s+'</svg>'}
+const mini=(Lk,N,shaded,aria)=>vennSVG({L:Lk,N,shaded},{mini:true,aria});
+function cmpLab(a,b){const x=+a,y=+b;if(!isNaN(x)&&!isNaN(y))return x-y;return String(a).localeCompare(String(b))}
+const sortLabs=A=>A.slice().sort(cmpLab);
+const setTxt=A=>A.length?'{'+sortLabs(A).map(dispLab).join(', ')+'}':'∅';
+
+/* ================= universal sets and set rules ================= */
+const isPrime=n=>{if(n<2)return false;for(let d=2;d*d<=n;d++)if(n%d===0)return false;return true};
+const mkP=(id,f,name,sb,yes,no)=>({id,f,name,sb,yes,no});
+function numUniverse(size,lo){const a=lo,b=a+size-1,els=[];for(let x=a;x<=b;x++)els.push(x);
+ const st=a===1?pick([0,1,2]):pick([0,1,3]);
+ const html=st===0?`{integers x : ${a} ⩽ x ⩽ ${b}}`:st===1?`{x : x is an integer, ${a-1} < x < ${b+1}}`:st===2?`{x : x is a positive integer less than ${b+1}}`:`{integers x : ${a-1} < x ⩽ ${b}}`;
+ return{els,html}}
+function numPreds(els,lvl){const lo=els[0],hi=els[els.length-1],P=[];
+ P.push(mkP('prime',isPrime,'prime numbers','x is a prime number',x=>`${x} is prime`,x=>`${x} is not prime`));
+ P.push(mkP('odd',n=>n%2!==0,'odd numbers','x is an odd number',x=>`${x} is odd`,x=>`${x} is even`));
+ P.push(mkP('even',n=>n%2===0,'even numbers','x is an even number',x=>`${x} is even`,x=>`${x} is odd`));
+ for(const k of[3,4,5,6,7])if(hi>=2*k)P.push(mkP('m'+k,n=>n%k===0,`multiples of ${k}`,`x is a multiple of ${k}`,x=>`${x} is a multiple of ${k}`,x=>`${x} is not a multiple of ${k}`));
+ for(const F of shuffle([12,16,18,20,24,28,30,36,40,42,48]).slice(0,3))P.push(mkP('f'+F,n=>F%n===0,`factors of ${F}`,`x is a factor of ${F}`,x=>`${x} is a factor of ${F}`,x=>`${x} is not a factor of ${F}`));
+ P.push(mkP('sq',n=>Number.isInteger(Math.sqrt(n)),'perfect squares','x is a perfect square',x=>`${x} = ${Math.sqrt(x)}<sup>2</sup>`,x=>`${x} is not a perfect square`));
+ if(lvl!=='easy'){const k=rnd(lo+2,hi-3);if(Math.random()<.5)P.push(mkP('gt',n=>n>k,null,`x > ${k}`,x=>`${x} > ${k}`,x=>`${x} is not more than ${k}`));
+  else P.push(mkP('lt',n=>n<k,null,`x < ${k}`,x=>`${x} < ${k}`,x=>`${x} is not less than ${k}`))}
+ if(lvl==='hard'){const a=rnd(2,4),b=pick([-5,-3,-2,-1,1,2,3,4,5]),k=rnd(lo+2,hi-3),gt=Math.random()<.5;const c=a*k+b;
+  const lhs=`${a}x ${b<0?'−':'+'} ${Math.abs(b)}`;const ev=x=>`${a}(${x}) ${b<0?'−':'+'} ${Math.abs(b)} = ${a*x+b}`;
+  P.push(gt?mkP('lin',n=>a*n+b>c,null,`${lhs} > ${c}`,x=>`${ev(x)} > ${c}`,x=>`${ev(x)}, which is not more than ${c}`)
+   :mkP('lin',n=>a*n+b<=c,null,`${lhs} ⩽ ${c}`,x=>`${ev(x)} ⩽ ${c}`,x=>`${ev(x)}, which is more than ${c}`))}
+ return P}
+const WORDS=['BADGE','FACE','CHILD','BLEACH','JADE','GLIDE','HIKE','MAGIC','CAGED','FLAME','BIKE','BEACH','DECK','MILK','LIMB','JAM','CLIMB','FIELD','BLADE','MEDAL','JELLY','ACHED','CHEF','HEDGE'];
+function letterUniverse(){const n=rnd(10,13);const els='abcdefghijklm'.slice(0,n).split('');const last=els[n-1];
+ return{els,html:pick([`{${els.join(', ')}}`,`{letters of the alphabet from a to ${last}}`]),letters:true}}
+function letterPreds(els){const P=[],has=new Set(els);
+ P.push(mkP('vow',c=>'aeiou'.includes(c),'vowels','x is a vowel',x=>`${x} is a vowel`,x=>`${x} is not a vowel`));
+ for(const w of shuffle(WORDS.filter(w=>[...w.toLowerCase()].every(c=>has.has(c)))).slice(0,3)){const L=new Set(w.toLowerCase());P.push(mkP('w'+w,c=>L.has(c),`letters in the word “${w}”`,`x is a letter in the word “${w}”`,x=>`${x} is in “${w}”`,x=>`${x} is not in “${w}”`))}
+ const c=els[rnd(3,els.length-4)];P.push(mkP('bef',x=>x<c,null,`x comes before ${c} in the alphabet`,x=>`${x} comes before ${c}`,x=>`${x} does not come before ${c}`));
+ return P}
+const NAMES2=[['A','B'],['P','Q'],['X','Y'],['A','B'],['S','T']],NAMES3=[['A','B','C'],['P','Q','R'],['X','Y','Z'],['A','B','C']];
+const defOf=p=>p.name&&Math.random()<.6?`{${p.name}}`:`{x : ${p.sb}}`;
+/* pick k rules over a universal set; accept(cnt) decides if the region counts suit the level */
+let GENOPT=null;
+function genSets(k,lvl,accept,o={}){if(GENOPT)o=Object.assign({},o,GENOPT);
+ for(let t=0;t<600;t++){const letters=o.neg?false:o.letters!=null?o.letters:(k===2&&lvl!=='easy'&&Math.random()<.22);
+  const Uv=o.neg?negUniverse():letters?letterUniverse():numUniverse(o.size?rnd(...o.size):lvl==='easy'?rnd(8,12):lvl==='medium'?rnd(11,16):rnd(10,15),lvl==='easy'?rnd(1,4):rnd(1,14));
+  const pool=o.neg?negPreds(Uv.els,lvl):letters?letterPreds(Uv.els):numPreds(Uv.els,lvl);if(pool.length<k)continue;
+  let preds=shuffle(pool).slice(0,k);const ids=preds.map(p=>p.id);
+  if(ids.includes('odd')&&ids.includes('even'))continue;if(ids.includes('even')&&ids.includes('m4')&&lvl==='easy')continue;
+  const sets=preds.map(p=>Uv.els.filter(p.f));if(sets.some(s=>s.length<2||s.length>Uv.els.length-1))continue;
+  if(new Set(sets.map(s=>s.join())).size<k)continue;
+  let masks=Uv.els.map(x=>preds.reduce((m,p,i)=>m|(p.f(x)?1<<i:0),0));let cnt=Array(1<<k).fill(0);masks.forEach(m=>cnt[m]++);
+  if(k===2&&cnt[1]===0&&cnt[2]>0){preds=[preds[1],preds[0]];masks=masks.map(m=>((m&1)<<1)|(m>>1));cnt=[cnt[0],cnt[2],cnt[1],cnt[3]]}
+  const r=accept(cnt);if(!r)continue;
+  return{U:Uv,preds,masks,cnt,L:typeof r==='string'?r:null,defs:preds.map(defOf)}}
+ throw new Error('no sets')}
+function relLayout(cnt,lvl){const sub=cnt[2]===0&&cnt[1]>0&&cnt[3]>0,dis=cnt[3]===0&&cnt[1]>0&&cnt[2]>0;
+ if(sub&&Math.random()<.75)return'2s';if(dis&&Math.random()<.75)return'2d';return'2o'}
+function acceptFor(k,lvl,special){
+ if(k===2){if(lvl==='easy')return c=>c[1]&&c[2]&&c[3]&&c[0]&&fits('2o',c)?'2o':false;
+  return c=>{const sub=c[2]===0&&c[1]>0&&c[3]>0,dis=c[3]===0&&c[1]>0&&c[2]>0;if(special&&!sub&&!dis)return false;if(!sub&&!dis&&!(c[1]&&c[2]&&c[3]))return false;
+   const L=relLayout(c,lvl);return fits(L,c)?L:fits('2o',c)?'2o':false}}
+ return c=>{const ne=c.filter(x=>x).length;if(ne<6||c[7]>3)return false;return fits('3o',c)?'3o':false}}
+function itemsFrom(g){return g.U.els.map((x,i)=>({lab:g.U.labs?g.U.labs[i]:String(x),html:g.U.htmls?g.U.htmls[i]:null,truth:g.masks[i],pos:null}))}
+function defsHTML(g,N){return`<div class="defs"><div>ξ = ${esc(g.U.html)}</div>${g.defs.map((d,i)=>`<div><i>${N[i]}</i> = ${esc(d)}</div>`).join('')}</div>`}
+function whyEl(g,N,i){const x=g.U.els[i],m=g.masks[i];return g.preds.map((p,j)=>(m>>j&1)?`${p.yes(x)}, so ${x} ∈ ${N[j]}`:`${p.no(x)}, so ${x} ∉ ${N[j]}`).join('; ')}
+
+/* ================= expression pools ================= */
+const a=S(0),b=S(1),c3=S(2);
+const SIMPLE2=()=>[U(a,b),I(a,b),C(a),C(b)];
+const EASYSH2=()=>[U(a,b),I(a,b),C(a),C(b),I(a,C(b)),I(C(a),b),C(U(a,b))];
+const COMP2=()=>[C(U(a,b)),C(I(a,b)),I(a,C(b)),I(C(a),b),U(C(a),b),U(a,C(b)),I(C(a),C(b)),U(I(a,C(b)),I(C(a),b)),U(I(a,b),C(b)),I(U(a,b),C(I(a,b))),C(U(C(a),b)),U(I(a,b),C(U(a,b))),C(I(C(a),b)),U(C(a),C(b)),I(C(I(a,b)),a)];
+const isLit=n=>n.t==='s'||(n.t==='c'&&n.a.t==='s');const litI=n=>n.t==='s'?n.i:n.a.i;
+function norm(n){if(n.t==='c')return C(norm(n.a));if(n.t==='u'||n.t==='i'){let x=norm(n.a),y=norm(n.b);if(isLit(x)&&isLit(y)&&litI(x)>litI(y))[x,y]=[y,x];else if(isLit(x)&&!isLit(y))[x,y]=[y,x];return{t:n.t,a:x,b:y}}return n}
+function rexp3(){return norm(rexp3r())}
+function rexp3r(){const lit=i=>Math.random()<.3?C(S(i)):S(i),op=()=>Math.random()<.5?U:I;const o=shuffle([0,1,2]);
+ switch(rnd(0,5)){
+  case 0:return op()(op()(lit(o[0]),lit(o[1])),lit(o[2]));
+  case 1:return op()(C(op()(S(o[0]),S(o[1]))),lit(o[2]));
+  case 2:return C(op()(op()(S(o[0]),S(o[1])),S(o[2])));
+  case 3:return op()(op()(lit(o[0]),lit(o[1])),op()(lit(o[0]),lit(o[2])));
+  case 4:return I(I(lit(o[0]),lit(o[1])),lit(o[2]));
+  default:return op()(lit(o[0]),C(op()(S(o[1]),S(o[2]))))}}
+const pool3=()=>{const A=[U(U(a,b),c3),I(I(a,b),c3),C(U(U(a,b),c3)),I(U(a,b),c3),U(I(a,b),c3),I(I(a,b),C(c3)),I(a,C(U(b,c3)))];for(let i=0;i<30;i++)A.push(rexp3());return A};
+/* choose an expression whose region set is new and not trivial in this layout */
+/* true if some part of the expression does no work, e.g. (A′ ∪ B) ∩ B */
+function redundant(n,has){if(n.t==='c')return redundant(n.a,has);if(n.t!=='u'&&n.t!=='i')return false;const s0=sig(n,has);return sig(n.a,has)===s0||sig(n.b,has)===s0||redundant(n.a,has)||redundant(n.b,has)}
+function chooseExpr(list,Lk,used,o={}){const L=LAY(Lk);const has=L.has;
+ for(const e of shuffle(list)){const r=regsOf(e,has);if(!r.length||r.length===has.length||redundant(e,has))continue;const sg=r.join(',');if(used.has(sg))continue;
+  if(o.ok&&!o.ok(e,r))continue;used.add(sg);return e}
+ return null}
+
+/* ================= state ================= */
+const TABS=[
+ {id:'fill',name:'Fill the Venn',ic:'<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="10" r="6.5"/><circle cx="14" cy="10" r="6.5"/><circle cx="6" cy="9" r="1.1" fill="currentColor"/><circle cx="11" cy="11" r="1.1" fill="currentColor"/><circle cx="16" cy="8" r="1.1" fill="currentColor"/></svg>'},
+ {id:'find',name:'Find the set',ic:'<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 3c-2 0-2 2-2 3.5S4 9 3 10c1 1 2 2 2 3.5S5 17 7 17M15 3c2 0 2 2 2 3.5s1 2.5 2 3.5c-1 1-2 2-2 3.5s0 3.5-2 3.5"/><path d="M9 13.5c.3-3 1.2-6 2-6s1.7 3 2 6"/></svg>'},
+ {id:'sub',name:'Subsets',ic:'<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="10" r="8"/><circle cx="13" cy="11.5" r="4"/></svg>'},
+ {id:'shade',name:'Shade the region',ic:'<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.7"><clipPath id="tic"><circle cx="8" cy="10" r="6.5"/></clipPath><g clip-path="url(#tic)"><path d="M3 15l9-9M6 17l9-9M1 11l8-8" stroke-width="1.2"/></g><circle cx="8" cy="10" r="6.5"/><circle cx="14" cy="10" r="6.5"/></svg>'}];
+const BLURB={
+ fill:{easy:'Easy: two sets and a small universal set. Some elements are already in. Drag or tap each number into its region, then answer one question about it.',medium:'Medium: bigger universal sets, letters as well as numbers, and diagrams where one set sits inside another or the sets do not meet.',hard:'Hard: three sets, rules written as inequalities, and no elements filled in for you.'},
+ find:{easy:'Easy: read the Venn diagram to list A ∪ B, A ∩ B or A′, find n( ), and choose ∈ or ∉.',medium:'Medium: complements of unions and intersections, sets given only by their rules, counts in each region, and spotting the true statement.',hard:'Hard: three sets, unknowns like x in a region, word problems, largest and smallest possible values, and probability.'},
+ sub:{easy:'Easy: decide if one set is a subset of another with ⊂ and ⊄, pick its Venn diagram, and list every subset of a small set.',medium:'Medium: turn conditions like A ∩ B = A into a diagram, simplify with it, spot subsets from number rules, and count proper subsets.',hard:'Hard: three sets with nested and separate circles, ⊆ versus ⊂ versus ∈, sets of quadrilaterals, and counting subsets.'},
+ shade:{easy:'Easy: shade A ∪ B, A ∩ B, A′ and friends, then pick the notation for a shaded region.',medium:'Medium: brackets and complements, subset and disjoint diagrams, and typing the notation yourself.',hard:'Hard: three-set diagrams. Shade compound regions and describe shaded regions in set notation.'}};
+let mode='easy',tab='fill';
+const STK='vlab-v1';let ST={done:{}};
+try{const s=JSON.parse(localStorage.getItem(STK)||'null');if(s&&s.done)ST=s;const md=localStorage.getItem('vlab-mode');if(['easy','medium','hard'].includes(md))mode=md;const tb=localStorage.getItem('vlab-tab');if(tb==='tp'||TABS.some(t=>t.id===tb))tab=tb}catch(e){}
+function saveST(){try{localStorage.setItem(STK,JSON.stringify(ST));localStorage.setItem('vlab-mode',mode);localStorage.setItem('vlab-tab',tab)}catch(e){}showST()}
+function tabCount(t,m){return ST.done[t+'-'+m]||0}
+function showST(){let d=0;for(const t of TABS)for(const m of['easy','medium','hard'])d+=tabCount(t.id,m);
+ $('overallText').textContent=`${d} question${d===1?'':'s'} completed`;$('overallSub').textContent=`${tab==='tp'?'Transparency visualizer':`${cap(mode)} · ${TABS.find(t=>t.id===tab).name}: ${tabCount(tab,mode)}`}`;
+ $('overallBar').style.width=Math.min(100,100*(d%10)/10+(d&&d%10===0?100:0))+'%';renderTabs()}
+function renderTabs(){$('tabs').innerHTML=TABS.map(t=>`<button type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id===tab}">${t.ic}${t.name}<span class="tc">${tabCount(t.id,mode)}</span></button>`).join('')+`<button type="button" role="tab" class="tp-tab" data-tab="tp" aria-selected="${tab==='tp'}">${TPIC}Transparency visualizer</button>`}
+
+let G=null;
+function fb(html,kind='bad'){if(kind==='bad'&&TEST&&G)tWrong(G.cur);const el=document.querySelector('.step.now [data-fb]');if(!el)return;el.className='fb '+kind;el.innerHTML=html;if(kind==='bad'||kind==='hint'){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}}
+function stepHTML(s,ix){const st=ix<G.cur?'done':ix===G.cur?'now':'locked';const body=st==='now'?s.body():st==='done'?s.done():'';
+ const rev=st==='done'&&s.snap;return`<article class="step ${st}" data-ix="${ix}"><div class="step-h"${st==='done'?` data-act="rev" data-ix="${ix}" title="Click to look back at this part"`:''}><span class="num">${ix+1}</span><h3>${s.title}</h3>${rev?`<button type="button" class="revbtn" data-act="rev" data-ix="${ix}" aria-expanded="${!!s.rev}">${s.rev?'Hide diagram':'Show diagram'}</button>`:''}<span class="pill">${st==='done'?'Done':st==='now'?'Now':'Later'}</span></div>${body?`<div class="step-b">${body}${rev&&s.rev?`<div class="revsnap">${s.snap}<p>The diagram as it was when you finished part ${ix+1}.</p></div>`:''}</div>`:''}</article>`}
+/* keep a picture of the diagram at the end of each part, so a finished part can be looked at again */
+function snapPart(){const s=G&&G.steps[G.cur];if(!s||!G.V||!G.V.L||!$('vwrap'))return;try{s.snap=vennSVG(Object.assign({},G.V,{live:false,over:[],bad:[],sel:null}),{noid:true,aria:'Venn diagram at the end of this part'})}catch(e){}}
+function renderSteps(scroll){$('steps').innerHTML=G.steps.map(stepHTML).join('')+(G.cur>=G.steps.length?finishCard():'');
+ const s=G.steps[G.cur];if(s&&s.bind)s.bind();
+ if(scroll){const el=document.querySelector('.step.now')||document.querySelector('.finish');if(el){const r=el.getBoundingClientRect();if(r.top<0||r.top>innerHeight-120)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}}}
+function renderStepsKeep(){const vals=[...document.querySelectorAll('.step.now input')].map(i=>[i.value,i.className]);renderSteps();document.querySelectorAll('.step.now input').forEach((i,k)=>{if(vals[k]){i.value=vals[k][0];i.className=vals[k][1]}});syncEmpty()}
+function advance(){snapPart();G.cur++;if(G.cur>=G.steps.length&&!G.counted){G.counted=true;if(TEST)tDone();else countDone()}const s=G.steps[G.cur];G.V.over=[];G.V.bad=[];if(s&&s.enter)s.enter();renderPaper();renderSteps(true)}
+function completePart(){const s=G.steps[G.cur];if(s.complete)s.complete();advance()}
+let ideasOpen=false;
+function renderPaper(){$('paper').innerHTML=G.paper()+ideasHTML();const d=$('paper').querySelector('details.ideas');if(d)d.addEventListener('toggle',()=>ideasOpen=d.open);bindVenn()}
+function redrawVenn(){const w=$('vwrap');if(w){w.innerHTML=vennSVG(G.V,{aria:G.aria});bindVenn()}const t=$('tray');if(t)t.outerHTML=trayHTML()}
+function newQ(){tpClose();if(tab==='tp'){showTP();return}hideTP();PID=0;G=tab==='fill'?makeFillX():tab==='find'?makeFindX():tab==='sub'?makeSubX():makeShade();G.cur=0;const s=G.steps[0];if(s.enter)s.enter();renderPaper();renderSteps();$('modeblurb').textContent=BLURB[tab][mode];showST()}
+function countDone(){ST.done[tab+'-'+mode]=(ST.done[tab+'-'+mode]||0)+1;saveST()}
+function finishCard(){if(TEST)return tFinBox();return`<div class="finish"><div><h3>Question complete</h3><p>${G.finishText||'Nice work. Ready for another one?'}</p></div><button class="btn primary" type="button" data-act="next">Next question</button></div>`}
+function eyebrow(src){if(TEST)return`<p class="eyebrow"><span class="src">Test question ${TEST.i+1} of ${TPLAN.length} · ${TPLAN[TEST.i].label}</span></p>`;return`<p class="eyebrow"><span class="src">${src} · ${cap(mode)}</span><button class="btn small" type="button" data-act="new">New question</button></p>`}
+function ideasHTML(){return`<details class="ideas"${ideasOpen?' open':''}><summary>Key ideas for sets</summary><ul>
+<li>${M('ξ')} is the universal set: everything being considered. ${M('∅')} or ${M('{ }')} is the empty set.</li>
+<li>${M('x ∈ A')} means x is an element of A. ${M('x ∉ A')} means it is not. ${M('n(A)')} is the number of elements in A.</li>
+<li>${M('A ∪ B')} (union) is everything in A <b>or</b> B or both. ${M('A ∩ B')} (intersection) is everything in <b>both</b>.</li>
+<li>${M('A′')} (complement) is everything in ${M('ξ')} that is <b>not</b> in A.</li>
+<li>${M('B ⊂ A')} means B is a proper subset of A: every element of B is in A, and A has more. ${M('B ⊆ A')} allows B = A. ${M('B ⊄ A')} means B is not a subset.</li>
+<li>If ${M('B ⊂ A')} then ${M('A ∩ B = B')} and ${M('A ∪ B = A')}. A set with n elements has 2<sup>n</sup> subsets and 2<sup>n</sup> − 1 proper subsets.</li>
+<li>Tick method: tick the regions for each part, then keep the regions that the final ${M('∪')} or ${M('∩')} needs.</li>
+<li>Typing: press U for ${M('∪')}, N for ${M('∩')} and the apostrophe key for ${M('′')}.</li></ul></details>`}
+
+/* ================= common part controls ================= */
+function ctrls(s,o={}){const st=s.st;return`<div class="row">${o.noCheck?'':`<button class="btn primary" type="button" data-act="chk">${o.checkLabel||'Check'}</button>`}${o.extra||''}${s.tp?'<button class="btn small tpbtn" type="button" data-act="tp">Use transparencies</button>':''}${(st.tries>=1||o.hintNow)&&s.hint?'<button class="btn small" type="button" data-act="hint">Hint</button>':''}${st.tries>=2?'<button class="btn small soft" type="button" data-act="show">Show answer</button>':''}</div>${st.hint&&s.hint?`<div class="fb hint">${typeof s.hint==='function'?s.hint():s.hint}</div>`:''}<p class="fb" data-fb aria-live="polite"></p>`}
+function workLines(e,N,valOf){const subs=subExprs(e,N);if(subs.length<2)return'';return`<div class="work">${subs.map((x,i)=>`<div class="ln${i===subs.length-1?' fin':''}">${fx(x,N)} = ${valOf(x)}</div>`).join('')}</div>`}
+function parseList(str){let s=String(str||'').trim();if(/^(∅|\{\s*\}|ø|Ø|phi|empty)$/i.test(s))return[];s=s.replace(/[{}]/g,'').replace(/[−–]/g,'-');if(!s)return null;
+ const t=s.split(/[\s,;]+/).filter(Boolean).map(x=>/^-?\d+$/.test(x)?String(parseInt(x,10)):x.toLowerCase());return t}
+function syncEmpty(){document.querySelectorAll('.setin').forEach(w=>{const i=w.querySelector('input');w.classList.toggle('isEmpty',i&&i.value.trim()==='∅')})}
+
+/* list the elements of a set */
+function partList(o){const s={st:{tries:0},tp:o.tp,title:o.title,hint:o.hint,enter:o.enter,
+ body:()=>`${o.help?`<p class="help">${o.help}</p>`:''}<div class="setin"><span class="m">${o.lhs} =</span><span class="br">{</span><input class="box wide" data-in autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${o.ph||'e.g. 2, 3, 5'}" aria-label="Elements of ${esc(o.lhs)}"><span class="br">}</span><button class="btn small" type="button" data-act="empty" title="The empty set">∅</button></div><p class="help">Separate elements with commas. If there are none, press ${M('∅')}.</p>${ctrls(s,{hintNow:o.hintNow})}`,
+ check(){const inp=document.querySelector('.step.now [data-in]');const v=parseList(inp.value);if(v===null)return fb('Type the elements first.','hint');
+  const want=new Set(o.ans.map(String));const got=new Set(v);const extra=[...got].filter(x=>!want.has(x)),miss=[...want].filter(x=>!got.has(x));
+  if(!extra.length&&!miss.length){inp.className='box wide good';completePart();return}
+  s.st.tries++;if(o.onWrong)o.onWrong(s.st);renderStepsKeep();document.querySelector('.step.now [data-in]').classList.add('bad');
+  let msg=!want.size?`Not quite. Check whether any element fits ${M(o.lhs)} at all.`:extra.length&&miss.length?`Not yet. ${plural(extra.length,'element')} should not be there, and ${plural(miss.length,'element is','elements are')} missing.`:extra.length?`Close. ${plural(extra.length,'element')} in your list ${extra.length===1?'does':'do'} not belong.`:`Close. You are missing ${plural(miss.length,'element')}.`;
+  fb(msg+(s.st.tries===1&&s.hint?' Try the hint.':''))},
+ done:()=>`<div class="doneline">${o.lhs} = ${setTxt(o.ans.map(String))}</div>${o.work||''}`};return s}
+/* a single number, e.g. n(A ∩ B) */
+function partNum(o){const s={st:{tries:0},tp:o.tp,title:o.title,hint:o.hint,enter:o.enter,
+ body:()=>`${o.help?`<p class="help">${o.help}</p>`:''}<div class="eqrow"><span>${o.lhs} =</span><input class="box sm" data-in inputmode="numeric" autocomplete="off" aria-label="${esc(o.lhs)}"></div>${ctrls(s,{hintNow:o.hintNow})}`,
+ check(){const inp=document.querySelector('.step.now [data-in]');const t=inp.value.trim().replace(/[−–]/g,'-');if(!t)return fb('Type a number first.','hint');
+  if(!/^-?\d+$/.test(t))return fb('Type a whole number.','hint');
+  if(+t===o.ans){completePart();return}s.st.tries++;if(o.onWrong)o.onWrong(s.st);renderStepsKeep();document.querySelector('.step.now [data-in]').classList.add('bad');fb((o.wrong&&o.wrong(+t))||'Not quite.'+(s.hint&&s.st.tries===1?' Try the hint.':''))},
+ done:()=>`<div class="doneline">${o.lhs} = ${o.ans}</div>${o.work||''}`};return s}
+/* a probability as a fraction */
+function partFrac(o){const g=gcd(o.n,o.d)||1,n=o.n/g,d=o.d/g;const s={st:{tries:0},title:o.title,hint:o.hint,enter:o.enter,
+ body:()=>`${o.help?`<p class="help">${o.help}</p>`:''}<div class="eqrow"><span>${o.lhs} =</span><span class="frin"><input class="box" data-in data-f="n" inputmode="numeric" autocomplete="off" aria-label="Numerator"><i></i><input class="box" data-in data-f="d" inputmode="numeric" autocomplete="off" aria-label="Denominator"></span></div><p class="help">Give the fraction in its simplest form.</p>${ctrls(s)}`,
+ check(){const[ni,di]=document.querySelectorAll('.step.now [data-in]');const x=ni.value.trim(),y=di.value.trim();if(!x||!y)return fb('Fill in the top and the bottom of the fraction.','hint');
+  if(!/^\d+$/.test(x)||!/^\d+$/.test(y)||+y===0)return fb('Use whole numbers on top and bottom.','hint');
+  if(+x*d===+y*n){if(+x===n&&+y===d){completePart();return}return fb(`Right value. Now simplify it: divide the top and bottom by ${gcd(+x,+y)}.`,'hint')}
+  s.st.tries++;renderStepsKeep();fb('Not quite.'+(s.hint&&s.st.tries===1?' Try the hint.':''))},
+ done:()=>`<div class="doneline">${o.lhs} = ${d===1?n:FR(n,d)}</div>${o.work||''}`};return s}
+/* fill blanks with ∈ ∉ ⊂ ⊄ */
+function partSym(o){const choice=o.rows.map(()=>null);const s={st:{tries:0},title:o.title,hint:o.hint,choice,
+ body:()=>`<p class="help">Tap a symbol for each statement.</p>${o.rows.map((r,i)=>`<div class="symrow"><span class="st">${r.l} <span class="slot" data-slot="${i}">${choice[i]||'?'}</span> ${r.r}</span><span class="chips">${o.syms.map(y=>`<button type="button" class="chip mth${choice[i]===y?' on':''}" data-act="sym" data-r="${i}" data-y="${y}">${y}</button>`).join('')}</span></div>`).join('')}${ctrls(s)}`,
+ check(){if(choice.some(x=>!x))return fb('Choose a symbol for every statement.','hint');const bad=o.rows.map((r,i)=>choice[i]!==r.ans);
+  if(!bad.some(Boolean)){completePart();return}s.st.tries++;renderSteps();bad.forEach((b,i)=>{const el=document.querySelector(`.step.now [data-slot="${i}"]`);if(el)el.classList.add(b?'bad':'good')});
+  fb(`${plural(bad.filter(Boolean).length,'statement is','statements are')} not right yet.`+(s.st.tries===1?' Try the hint.':''))},
+ done:()=>`${o.rows.map(r=>`<div class="doneline">${o.tf?`${r.l} <span class="tfw">${r.ans.toLowerCase()}</span>`:`${r.l} ${r.ans} ${r.r}`}</div><p class="help">${r.why}</p>`).join('')}`};return s}
+/* choose the true statement (or the right expression) */
+function partMC(o){const s={st:{tries:0,out:new Set()},title:o.title,hint:o.hint,enter:o.enter,
+ body:()=>`${o.help?`<p class="help">${o.help}</p>`:''}<div class="chips ${o.cls||'col'}">${o.opts.map((t,i)=>`<button type="button" class="chip mth${s.st.out.has(i)?' bad':''}" data-act="mc" data-i="${i}" ${s.st.out.has(i)?'disabled':''}>${t.h}</button>`).join('')}</div>${ctrls(s,{noCheck:true})}`,
+ pick(i){if(o.opts[i].ok){completePart();return}s.st.out.add(i);s.st.tries++;renderSteps();fb(o.opts[i].why||'Not this one.')},
+ done:()=>`<div class="doneline">${o.opts.find(t=>t.ok).h}</div>${o.after||''}`};return s}
+
+/* ================= Fill the Venn ================= */
+let FILLG=null;
+function makeFill(){const lvl=mode,RG=FILLG,k=RG?RG.k:lvl==='hard'?3:2;const N=RG?RG.N:pick(k===2?NAMES2:NAMES3);
+ const g=RG||genSets(k,lvl,acceptFor(k,lvl,lvl==='medium'&&Math.random()<.35));
+ const items=itemsFrom(g);const nGiven=RG?(lvl==='medium'?2:0):lvl==='easy'?Math.max(2,Math.round(items.length/3)):lvl==='medium'?rnd(0,3):0;
+ shuffle(items.map((_,i)=>i)).slice(0,nGiven).forEach(i=>{items[i].given=true;items[i].pos=items[i].truth});
+ const V={L:g.L,N,items,live:true,sel:null};
+ const G0={V,g,N,fill:true,aria:'Venn diagram to fill in'};
+ const st={tries:0};
+ const place={title:'Place every element of ξ in its region',st,
+  hint:()=>{const i=V.sel!=null&&!items[V.sel].given?V.sel:items.findIndex(it=>it.bad)>=0?items.findIndex(it=>it.bad):items.findIndex(it=>!it.given&&it.pos==null);
+   const j=i<0?items.findIndex(it=>!it.given):i;const it=items[j];return`<b>${itH(it)}</b>: ${whyEl(g,N,j)}. So ${itH(it)} goes in ${M(regNote(it.truth,N))}, the region ${regWords(it.truth,N)}.`},
+  body:()=>{const left=items.filter(it=>it.pos==null).length;return`<p class="help">Drag each element into the diagram, or tap an element and then tap a region. Tap a placed element to pick it up again. For each one, ask: is it in ${N.slice(0,-1).join(', ')}${k===3?',':''} ${N.length>1?'and in '+N[k-1]:''}?</p>
+   ${narrow()?'<p class="help">The elements to place are just under the diagram.</p>':trayHTML()}<p class="help"><b>${left}</b> of ${items.length} still to place.</p>${ctrls(place,{hintNow:lvl==='easy'})}`},
+  check(){const left=items.filter(it=>it.pos==null).length;if(left)return fb(`Place all the elements first. ${plural(left,'element is','elements are')} still in the tray.`,'hint');
+   let wrong=0;items.forEach(it=>{if(it.given)return;it.bad=it.pos!==it.truth;it.good=!it.bad;if(it.bad)wrong++});
+   if(!wrong){V.sel=null;V.live=false;completePart();return}
+   st.tries++;redrawVenn();renderSteps();
+   const wi=items.findIndex(it=>it.bad);fb(`${plural(wrong,'element is','elements are')} in the wrong region (marked red). `+(st.tries>=2||lvl==='easy'?`For example, ${itH(items[wi])}: ${whyEl(g,N,wi)}.`:'Tap Hint, or check each red one against the rules.'))},
+  complete(){V.live=false},
+  done:()=>`<div class="doneline txt">Every element is in its correct region.</div>`};
+ place.enter=()=>{};
+ const _show=()=>{items.forEach(it=>{it.pos=it.truth;it.bad=false});V.live=false};
+ place.complete=()=>{V.live=false;if(place.st.shown)_show()};
+ const used=new Set(),has=LAY(V.L).has;const parts=[];
+ const elsOf=e=>items.filter(it=>ev(e,it.truth)).map(it=>it.lab);
+ const listP=(pool)=>{const e=chooseExpr(pool,V.L,used,{ok:(e,r)=>elsOf(e).length>0||Math.random()<.15});if(!e)return;const t=fx(e,N);
+  parts.push(partList({title:`List the elements of ${M(t)}`,lhs:t,ans:elsOf(e),tp:e.t!=='s'?{e,base:true}:null,hint:`The highlighted regions make up ${M(t)}. Read off every element inside them.`,onWrong:st=>{if(st.tries>=1){G.V.over=regsOf(e,has);redrawVenn()}},work:workLines(e,N,x=>setTxt(elsOf(x)))}))};
+ const numP=(pool)=>{const e=chooseExpr(pool,V.L,used);if(!e)return;const t=fx(e,N);
+  parts.push(partNum({title:`Find ${M('n('+t+')')}`,lhs:'n('+t+')',ans:elsOf(e).length,hint:`Count the elements in the highlighted regions.`,onWrong:()=>{G.V.over=regsOf(e,has);redrawVenn()},work:`<p class="help">${M(t)} = ${M(setTxt(elsOf(e)))}</p>`}))};
+ if(RG)RG.parts(items,N,V,parts);
+ else if(lvl==='easy')listP(SIMPLE2());
+ else if(lvl==='medium'){listP(COMP2());Math.random()<.5?numP(COMP2()):parts.push(symPart(items,N,V.L,lvl,used))}
+ else{listP(pool3());Math.random()<.6?numP(pool3()):parts.push(probPart(items,N,V.L,used))}
+ G0.steps=[place,...parts.filter(Boolean)];
+ G0.paper=()=>`${eyebrow('Fill the Venn')}<h2>${G0.cur===0?'Complete the Venn diagram':'Use your Venn diagram'}</h2><div class="qtext">${RG?RG.defs:defsHTML(g,N)}<p>${G0.cur===0?RG?'Write each number in the correct region of the Venn diagram.':(items.some(it=>it.given)?'Some elements have been filled in. Complete the Venn diagram.':'Complete the Venn diagram to show every element of ξ.'):'The diagram is complete. Answer the questions on the right.'}</p></div>
+  <div class="diagram" id="vwrap">${vennSVG(V,{aria:G0.aria})}</div>${G0.cur===0?`<p class="readout" id="ro">${roDefault()}</p>${narrow()?trayHTML():''}`:`<div class="legend"><span class="l-ov">Hint: regions to look at</span></div>`}`;
+ return G0}
+const narrow=()=>matchMedia('(max-width:899px)').matches;
+let wasNarrow=null;addEventListener('resize',()=>{const n=narrow();if(wasNarrow!==null&&n!==wasNarrow&&G&&G.fill&&G.cur===0){renderPaper();renderStepsKeep()}wasNarrow=n});
+function roDefault(){return G&&G.V&&G.V.sel!=null?`Now tap a region for <b>${itH(G.V.items[G.V.sel])}</b>.`:'Point at a region to see its name in set notation.'}
+function trayHTML(){if(!G||!G.fill||G.cur!==0)return'';const V=G.V;const left=V.items.map((it,i)=>[it,i]).filter(([it])=>it.pos==null);
+ return`<div class="tray${left.length?'':' empty'}" id="tray" data-tray><span class="lbl">${left.length?'Elements of ξ to place':'All placed. Press Check when you are ready.'}</span>${left.map(([it,i])=>`<span class="el${V.sel===i?' sel':''}" data-it="${i}" role="button" tabindex="0">${itH(it)}</span>`).join('')}</div>`}
+
+/* symbol statements, used by Fill and Find */
+function symPart(items,N,Lk,lvl,used){const all=items.map(it=>it.lab);const pool=lvl==='easy'?SIMPLE2().concat([S(0),S(1)]):N.length===3?pool3():COMP2().concat(SIMPLE2());
+ const elsOf=e=>items.filter(it=>ev(e,it.truth)).map(it=>it.lab);const rows=[];
+ for(let t=0;t<60&&rows.length<2;t++){const e=pick(pool),E=elsOf(e),tt=fx(e,N);if(rows.some(r=>r.r===tt))continue;
+  if(lvl==='easy'||rows.length===0){const want=Math.random()<.5;const cand=all.filter(x=>E.includes(x)===want);if(!cand.length)continue;const x=pick(cand);
+   rows.push({l:x,r:tt,ans:want?'∈':'∉',why:`${M(tt)} = ${M(setTxt(E))}, so ${x} ${want?'is':'is not'} an element of it.`})}
+  else{const want=Math.random()<.5;let Sx;if(want){if(E.length<3)continue;Sx=shuffle(E).slice(0,2)}else{const out=all.filter(x=>!E.includes(x));if(!out.length||!E.length)continue;Sx=[pick(E),pick(out)]}
+   rows.push({l:setTxt(Sx),r:tt,ans:want?'⊂':'⊄',why:`${M(tt)} = ${M(setTxt(E))}. ${want?'Both elements are in it, so it is a proper subset.':`${Sx.find(x=>!E.includes(x))} is not in it, so it is not a subset.`}`})}}
+ const syms=lvl==='easy'?['∈','∉']:['∈','∉','⊂','⊄'];
+ return partSym({title:'Complete each statement with the correct symbol',rows,syms,hint:`${M('∈')} and ${M('∉')} go with a single element. ${M('⊂')} and ${M('⊄')} go with a set, written in braces { }.`})}
+function probPart(items,N,Lk,used){const elsOf=e=>items.filter(it=>ev(e,it.truth)).map(it=>it.lab);const k=N.length;
+ if(Math.random()<.5){const e=chooseExpr(k===3?pool3():COMP2(),Lk,used,{ok:e=>elsOf(e).length>0});const t=fx(e,N),E=elsOf(e);
+  return partFrac({title:`An element of ξ is chosen at random. Find the probability that it is in ${M(t)}.`,lhs:`P(element ∈ ${t})`,n:E.length,d:items.length,hint:`P = (number of elements in ${M(t)}) ÷ ${M('n(ξ)')}. Here ${M('n(ξ)')} = ${items.length}.`,work:`<p class="help">${M(t)} = ${M(setTxt(E))}, so the probability is ${FR(E.length,items.length)} before simplifying.</p>`})}
+ const i=rnd(0,k-1),j=(i+1+rnd(0,k-2))%k;const F=k===3&&Math.random()<.5?U(U(S(0),S(1)),S(2)):U(S(i),S(j)),Gs=S(j);const FF=elsOf(F),GG=elsOf(I(F,Gs));
+ return partFrac({title:`A number is chosen at random from ${M(fx(F,N))}. Find the probability that it is in ${M(N[j])}.`,lhs:`P(∈ ${N[j]})`,n:GG.length,d:FF.length,hint:`This time you only choose from ${M(fx(F,N))}, which has ${FF.length} elements. How many of those are in ${M(N[j])}?`,work:`<p class="help">${M(fx(F,N))} = ${M(setTxt(FF))}; of these, ${M(setTxt(GG))} are in ${N[j]}.</p>`})}
+
+/* ================= Find the set ================= */
+function makeFind(){const lvl=mode;
+ if(lvl==='easy')return findElements(2,'easy');
+ if(lvl==='medium')return pick([()=>findElements(2,'medium'),()=>findElements(2,'medium'),()=>findDefs('medium'),()=>findCounts(Math.random()<.5?2:3,false)])();
+ return pick([()=>findElements(3,'hard'),()=>findCounts(Math.random()<.5?2:3,true),()=>findWord(),()=>findMaxMin(),()=>findDefs('hard')])()}
+function findElements(k,lvl){const N=pick(k===2?NAMES2:NAMES3);const g=genSets(k,lvl,acceptFor(k,lvl,lvl==='medium'&&Math.random()<.3));
+ const items=itemsFrom(g).map(it=>Object.assign(it,{pos:it.truth,given:true}));const V={L:g.L,N,items};const used=new Set(),has=LAY(V.L).has;
+ const elsOf=e=>items.filter(it=>ev(e,it.truth)).map(it=>it.lab);const parts=[];
+ const listP=pool=>{const e=chooseExpr(pool,V.L,used,{ok:e=>elsOf(e).length>0||Math.random()<.15});if(!e)return;const t=fx(e,N);
+  parts.push(partList({title:`List the elements of ${M(t)}`,lhs:t,ans:elsOf(e),tp:e.t!=='s'?{e,base:true}:null,hint:`The highlighted regions make up ${M(t)}.`,onWrong:()=>{G.V.over=regsOf(e,has);redrawVenn()},work:workLines(e,N,x=>setTxt(elsOf(x)))}))};
+ const numP=pool=>{const e=chooseExpr(pool,V.L,used);if(!e)return;const t=fx(e,N);
+  parts.push(partNum({title:`Find the value of ${M('n('+t+')')}`,lhs:'n('+t+')',ans:elsOf(e).length,tp:e.t!=='s'?{e,base:true}:null,hint:`${M('n( )')} counts elements. Count everything in the highlighted regions.`,onWrong:()=>{G.V.over=regsOf(e,has);redrawVenn()},work:`<p class="help">${M(t)} = ${M(setTxt(elsOf(e)))}</p>`}))};
+ if(lvl==='easy'){listP(SIMPLE2());numP(SIMPLE2().concat([S(0),S(1)]));parts.push(symPart(items,N,V.L,'easy',used))}
+ else if(lvl==='medium'){listP(COMP2());numP(COMP2());parts.push(mcqPart(items,N,V.L))}
+ else{listP(pool3());numP(pool3());parts.push(Math.random()<.5?mcqPart(items,N,V.L):probPart(items,N,V.L,used))}
+ const G0={V,g,N,steps:parts,aria:'Venn diagram showing the elements of each set'};
+ const intro=Math.random()<.5?`The Venn diagram shows the elements of ξ = ${M(esc(g.U.html))}.`:`The Venn diagram shows the universal set ξ and the elements in each of its subsets.`;
+ G0.paper=()=>`${eyebrow('Find the set')}<h2>Read the Venn diagram</h2><div class="qtext"><p>${intro}</p></div><div class="diagram" id="vwrap">${vennSVG(V,{aria:G0.aria})}</div><div class="legend"><span class="l-ov">Hint: regions to look at</span></div>`;
+ return G0}
+function mcqPart(items,N,Lk){const k=N.length,all=items.map(it=>it.lab);const pool=k===2?COMP2().concat(SIMPLE2(),[S(0),S(1)]):pool3().concat([S(0),S(1),S(2)]);
+ const elsOf=e=>items.filter(it=>ev(e,it.truth)).map(it=>it.lab);const T=[],F=[],seen=new Set();
+ for(let t=0;t<300&&(T.length<1||F.length<3);t++){const e=pick(pool),E=elsOf(e),tt=fx(e,N);let st;
+  switch(rnd(0,4)){
+   case 0:{const want=Math.random()<.4;const v=want?E.length:Math.max(0,E.length+pick([-2,-1,1,1,2]));if(!want&&v===E.length)continue;st={h:`n(${tt}) = ${v}`,ok:v===E.length,why:`${M('n('+tt+')')} is ${E.length}, because ${M(tt)} = ${M(setTxt(E))}.`};break}
+   case 1:{if(E.length>6)continue;const want=Math.random()<.4;let L=E.slice();if(!want){if(Math.random()<.5&&L.length)L.splice(rnd(0,L.length-1),1);else{const o=all.filter(x=>!E.includes(x));if(!o.length)continue;L.push(pick(o))}}
+    st={h:`${tt} = ${setTxt(L)}`,ok:setTxt(L)===setTxt(E),why:`Actually ${M(tt)} = ${M(setTxt(E))}.`};break}
+   case 2:{const x=pick(all),inn=E.includes(x),useIn=Math.random()<.5;st={h:`${x} ${useIn?'∈':'∉'} ${tt}`,ok:useIn===inn,why:`${x} ${inn?'is':'is not'} in ${M(tt)} = ${M(setTxt(E))}.`};break}
+   case 3:{const e2=pick(pool),E2=elsOf(e2),t2=fx(e2,N);if(t2===tt||!E.length)continue;const ok=E.every(x=>E2.includes(x))&&E2.length>E.length;st={h:`${tt} ⊂ ${t2}`,ok,why:`${M(tt)} = ${M(setTxt(E))} and ${M(t2)} = ${M(setTxt(E2))}.`};break}
+   default:{st={h:`${tt} = ∅`,ok:E.length===0,why:`${M(tt)} = ${M(setTxt(E))}, so it is not empty.`}}}
+  if(seen.has(st.h))continue;seen.add(st.h);(st.ok?T:F).push(st)}
+ if(!T.length){const E=elsOf(S(0));T.push({h:`n(${N[0]}) = ${E.length}`,ok:true})}
+ for(let j=1;F.length<3;j++){const E=elsOf(S(F.length%k));F.push({h:`n(${N[F.length%k]}) = ${E.length+j+F.length}`,ok:false,why:`${M('n('+N[F.length%k]+')')} is ${E.length}.`})}
+ const opts=shuffle([T[0],...F.slice(0,3)]);
+ return partMC({title:'Which one of these statements is correct?',help:'Work out each set from the diagram before you choose.',opts,hint:'Check each statement one at a time. List the set it talks about first.'})}
+/* sets given only by their rules */
+function findDefs(lvl){const k=2,N=pick(NAMES2);const g=genSets(k,lvl,c=>c[1]&&c[3]&&(c[2]||c[0])?'2o':false,{letters:lvl==='medium'&&Math.random()<.3?true:false,size:lvl==='hard'?[12,20]:[10,16]});
+ const items=itemsFrom(g).map(it=>Object.assign(it,{pos:it.truth,given:true}));const V={L:'2o',N,items};const elsOf=e=>items.filter(it=>ev(e,it.truth)).map(it=>it.lab);
+ const used=new Set([sig(S(0),LAY('2o').has)]);const parts=[];const i0=0;
+ parts.push(partList({title:`List the elements of ${M(N[i0])}`,lhs:N[i0],ans:elsOf(S(i0)),hint:`Go through ξ one element at a time and keep the ones where ${M(esc(g.preds[i0].sb))} is true.`,ph:g.U.letters?'e.g. a, e, i':'e.g. 2, 3, 5'}));
+ const e=chooseExpr(COMP2(),'2o',used,{ok:e=>elsOf(e).length>0});const t=fx(e,N);
+ parts.push(partList({title:`List the elements of ${M(t)}`,lhs:t,ans:elsOf(e),tp:e.t!=='s'?{e}:null,hint:()=>`${M(N[0]+' = '+setTxt(elsOf(S(0))))} and ${M(N[1]+' = '+setTxt(elsOf(S(1))))}.`,work:workLines(e,N,x=>setTxt(elsOf(x))),ph:g.U.letters?'e.g. a, e, i':'e.g. 2, 3, 5'}));
+ if(lvl==='hard')parts.push(probPart(items,N,'2o',used));else parts.push(symPart(items,N,'2o','medium',used));
+ const G0={V,g,N,steps:parts};
+ G0.paper=()=>`${eyebrow('Find the set')}<h2>Work from the rules</h2><div class="qtext">${defsHTML(g,N)}<p>There is no diagram this time. Use the rules to decide which elements belong to each set.</p></div>${G0.cur>=G0.steps.length?`<div class="diagram" id="vwrap">${vennSVG(V,{aria:'Venn diagram of the sets'})}</div><p class="help">Here is the Venn diagram of these sets, to check your answers against.</p>`:''}`;
+ return G0}
+/* number of elements in each region */
+function findCounts(k,withX){const N=pick(k===2?NAMES2:NAMES3);const Lk=k===2?'2o':'3o';const R=Array.from({length:1<<k},(_,m)=>m);
+ const cnt=R.map(()=>rnd(k===2?2:1,k===2?14:9));cnt[0]=rnd(1,k===2?9:6);const V={L:Lk,N,counts:{}};const has=LAY(Lk).has;
+ let x=null,xr=[],labels=R.map(m=>String(cnt[m]));
+ if(withX){x=rnd(2,7);xr=shuffle(R.filter(m=>m)).slice(0,k===2?2:rnd(2,3));xr.forEach((m,j)=>{const a=j===0?1:rnd(1,3),b=j===0?0:rnd(-1,4);cnt[m]=a*x+b;if(cnt[m]<1){cnt[m]=a*x;labels[m]=(a===1?'':a)+'x'}else labels[m]=(a===1?'':a)+'x'+(b?` ${b<0?'−':'+'} ${Math.abs(b)}`:'')})}
+ R.forEach(m=>V.counts[m]=labels[m]);const tot=cnt.reduce((s,v)=>s+v,0);
+ const nOf=e=>R.filter(m=>ev(e,m)).reduce((s,m)=>s+cnt[m],0);const used=new Set();const parts=[];
+ if(withX){const aSum=xr.reduce((s,m)=>s+(/x/.test(labels[m])?(parseInt(labels[m])||1):0),0),rest=tot-aSum*x;
+  parts.push(partNum({title:`Given that ${M('n(ξ) = '+tot)}, find ${M('x')}`,lhs:'x',ans:x,hint:`Add every region, including the one outside the circles, and set it equal to ${tot}.`,help:'Every element of ξ is in exactly one region.',work:`<div class="work"><div class="ln">${R.map(m=>labels[m].includes(' ')?'('+labels[m]+')':labels[m]).join(' + ')} = ${tot}</div><div class="ln">${aSum===1?'':aSum}x + ${rest} = ${tot}</div><div class="ln fin">x = ${x}</div></div>`,
+   complete:()=>{R.forEach(m=>V.counts[m]=String(cnt[m]))}}));
+  parts[0].complete=()=>{R.forEach(m=>V.counts[m]=String(cnt[m]))}}
+ const pool=k===2?COMP2().concat([C(S(0)),C(S(1))]):pool3();const nP=withX?1:3;
+ for(let q=0;q<nP;q++){const e=chooseExpr(pool,Lk,used,{ok:e=>nOf(e)>0});if(!e)continue;const t=fx(e,N);
+  const rr=regsOf(e,has);parts.push(partNum({title:`Find the value of ${M('n('+t+')')}`,lhs:'n('+t+')',ans:nOf(e),hint:`Add the numbers in the highlighted regions.`,onWrong:()=>{G.V.over=rr;redrawVenn()},work:`<p class="help">${rr.map(m=>cnt[m]).join(' + ')} = ${nOf(e)}</p>`}))}
+ if(withX){const e=chooseExpr(pool,Lk,used,{ok:e=>nOf(e)>0&&nOf(e)<tot});if(e){const t=fx(e,N);parts.push(partFrac({title:`An element is chosen at random from ξ. Find the probability that it belongs to ${M(t)}.`,lhs:`P(∈ ${t})`,n:nOf(e),d:tot,hint:`P = ${M('n('+t+')')} ÷ ${M('n(ξ)')}.`,work:`<p class="help">${M('n('+t+') = '+nOf(e))}, ${M('n(ξ) = '+tot)}</p>`}))}}
+ const G0={V,N,steps:parts,aria:'Venn diagram with the number of elements in each region'};
+ G0.paper=()=>`${eyebrow('Find the set')}<h2>${withX?'Find the unknown':'Count the elements'}</h2><div class="qtext"><p>The Venn diagram shows the universal set ξ and the <b>number of elements</b> in each of its subsets.${withX&&G0.cur===0?` It is given that ${M('n(ξ) = '+tot)}.`:''}</p></div><div class="diagram" id="vwrap">${vennSVG(V,{aria:G0.aria})}</div><div class="legend"><span class="l-ov">Hint: regions to add</span></div>`;
+ return G0}
+const CTX=[
+ {grp:'In a class of',noun:'students',pa:'study Physics',pb:'study Chemistry',na:'P',nb:'C',both:'study both subjects',nei:'study neither subject',oa:'study Physics only',ob:'study Chemistry only',ex:'study exactly one of the two subjects'},
+ {grp:'In a class of',noun:'students',pa:'play soccer',pb:'play basketball',na:'S',nb:'B',both:'play both sports',nei:'play neither sport',oa:'play soccer only',ob:'play basketball only',ex:'play exactly one of the two sports'},
+ {grp:'In a survey of',noun:'people',pa:'like durians',pb:'like mangoes',na:'D',nb:'M',both:'like both fruits',nei:'like neither fruit',oa:'like durians only',ob:'like mangoes only',ex:'like exactly one of the two fruits'},
+ {grp:'In a group of',noun:'students',pa:'have been to Malaysia',pb:'have been to Indonesia',na:'M',nb:'I',both:'have been to both countries',nei:'have been to neither country',oa:'have been to Malaysia only',ob:'have been to Indonesia only',ex:'have been to exactly one of the two countries'},
+ {grp:'In a block of',noun:'families',pa:'own a dog',pb:'own a cat',na:'D',nb:'C',both:'own both a dog and a cat',nei:'own neither pet',oa:'own a dog but not a cat',ob:'own a cat but not a dog',ex:'own exactly one of the two pets'},
+ {grp:'At a camp of',noun:'participants',pa:'can swim',pb:'can cycle',na:'S',nb:'C',both:'can do both',nei:'can do neither',oa:'can swim but cannot cycle',ob:'can cycle but cannot swim',ex:'can do exactly one of the two'}];
+function findWord(){const X=pick(CTX),na=X.na,nb=X.nb,N=[na,nb];let tot,both,ao,bo,nei;do{tot=rnd(30,48);both=rnd(3,10);ao=rnd(5,16);bo=rnd(5,16);nei=tot-both-ao-bo}while(nei<1);
+ const nA=ao+both,nB=bo+both;const V={L:'2o',N,counts:{}};const parts=[];const fillIn=()=>{V.counts={1:ao,2:bo,3:both,0:nei}};
+ if(Math.random()<.5)parts.push(partNum({title:`How many ${X.noun} ${X.both}?`,lhs:`n(${na} ∩ ${nb})`,ans:both,help:`Let the number who ${X.both.replace(/^(\w+) /,'$1 ')} be x. Then the ${na}-only region is ${nA} − x and the ${nb}-only region is ${nB} − x.`,hint:`All four regions add up to ${tot}: (${nA} − x) + x + (${nB} − x) + ${nei} = ${tot}.`,work:`<div class="work"><div class="ln">(${nA} − x) + x + (${nB} − x) + ${nei} = ${tot}</div><div class="ln">${nA+nB+nei} − x = ${tot}</div><div class="ln fin">x = ${both}</div></div>`}));
+ else parts.push(partNum({title:`How many ${X.noun} ${X.both}?`,lhs:`n(${na} ∩ ${nb})`,ans:both,help:`Start with ${M('n('+na+' ∪ '+nb+')')}: everyone except those who ${X.nei}.`,hint:`${M('n('+na+' ∪ '+nb+')')} = ${tot} − ${nei} = ${tot-nei}. Adding ${nA} + ${nB} counts the middle twice, so the middle is ${nA} + ${nB} − ${tot-nei}.`,work:`<div class="work"><div class="ln">n(${na} ∪ ${nb}) = ${tot} − ${nei} = ${tot-nei}</div><div class="ln fin">n(${na} ∩ ${nb}) = ${nA} + ${nB} − ${tot-nei} = ${both}</div></div>`}));
+ parts[0].complete=fillIn;
+ const only=Math.random()<.5;parts.push(partNum({title:`How many ${X.noun} ${only?X.oa:X.ob}?`,lhs:only?`n(${na} ∩ ${nb}′)`:`n(${na}′ ∩ ${nb})`,ans:only?ao:bo,hint:`Take the total for that set and subtract the middle region.`,work:`<p class="help">${only?nA:nB} − ${both} = ${only?ao:bo}</p>`}));
+ parts.push(partFrac({title:`One of the ${X.noun} is chosen at random. Find the probability that they ${X.ex}.`,lhs:'P',n:ao+bo,d:tot,hint:`Exactly one means ${na} only or ${nb} only: ${ao} + ${bo}, out of ${tot}.`,work:`<p class="help">${FR(ao+' + '+bo,tot)}</p>`}));
+ const G0={V,N,steps:parts,aria:'Venn diagram for the word problem'};
+ G0.paper=()=>`${eyebrow('Find the set')}<h2>Solve with a Venn diagram</h2><div class="qtext"><p>${X.grp} ${tot} ${X.noun}, ${nA} ${X.pa} and ${nB} ${X.pb}. ${nei} ${X.nei}.</p><p>${M(na)} = {${X.noun} who ${X.pa}}, ${M(nb)} = {${X.noun} who ${X.pb}}.</p></div><div class="diagram" id="vwrap">${vennSVG(V,{aria:G0.aria})}</div><p class="help">${G0.cur===0?'The diagram fills in once you find the middle region.':'Each region now shows how many are in it.'}</p>`;
+ return G0}
+function findMaxMin(){const N=pick(NAMES2);const tot=rnd(24,50);let nA=rnd(Math.ceil(tot*.35),Math.floor(tot*.8)),nB=rnd(Math.ceil(tot*.25),Math.floor(tot*.7));if(nA===nB)nB--;
+ if(Math.random()<.4)nB=Math.max(3,tot-nA-rnd(1,6));const [big,small,bn,sn]=nA>=nB?[nA,nB,N[0],N[1]]:[nB,nA,N[1],N[0]];
+ const mnI=Math.max(0,nA+nB-tot);const V={L:'2o',N,counts:{}};const useU=Math.random()<.35;
+ const egMax=`<div class="mini-fb">${vennSVG({L:'2s',N:[bn,sn],counts:{1:big-small,3:small,0:tot-big}},{mini:true,aria:'Largest case'})}<p class="help">Largest case: ${M(sn+' ⊂ '+bn)}, so every element of ${sn} is also in ${bn}.</p></div>`;
+ const egMin=mnI===0?`<div class="mini-fb">${vennSVG({L:'2d',N,counts:{1:nA,2:nB,0:tot-nA-nB}},{mini:true,aria:'Smallest case'})}<p class="help">Smallest case: the sets do not overlap at all, because ${nA} + ${nB} ⩽ ${tot}.</p></div>`:`<div class="mini-fb">${vennSVG({L:'2o',N,counts:{1:tot-nB,2:tot-nA,3:mnI,0:0}},{mini:true,aria:'Smallest case'})}<p class="help">Smallest case: nothing is outside the circles, so the overlap is ${nA} + ${nB} − ${tot} = ${mnI}.</p></div>`;
+ const t=useU?`${N[0]} ∪ ${N[1]}`:`${N[0]} ∩ ${N[1]}`;
+ const parts=useU?[
+  partNum({title:`Find the largest possible value of ${M('n('+t+')')}`,lhs:`n(${t})`,ans:Math.min(tot,nA+nB),hint:`The union is biggest when the overlap is as small as possible. It cannot be more than ${M('n(ξ)')} = ${tot}.`,work:egMin}),
+  partNum({title:`Find the smallest possible value of ${M('n('+t+')')}`,lhs:`n(${t})`,ans:big,hint:`The union is smallest when the smaller set sits inside the bigger one.`,work:egMax})]:[
+  partNum({title:`Find the largest possible value of ${M('n('+t+')')}`,lhs:`n(${t})`,ans:small,hint:`The overlap cannot be bigger than the smaller set. When is it as big as ${small}?`,work:egMax}),
+  partNum({title:`Find the smallest possible value of ${M('n('+t+')')}`,lhs:`n(${t})`,ans:mnI,hint:`Push the sets apart. Can they fit in ξ without overlapping? Compare ${nA} + ${nB} with ${tot}.`,work:egMin})];
+ const G0={V,N,steps:parts};
+ G0.paper=()=>`${eyebrow('Find the set')}<h2>Largest and smallest</h2><div class="qtext"><p>The sets ξ, ${M(N[0])} and ${M(N[1])} satisfy the conditions</p><div class="defs"><div>n(ξ) = ${tot}, n(${N[0]}) = ${nA}, n(${N[1]}) = ${nB}</div></div><p>Think about how much the two sets could overlap.</p></div><div class="diagram" id="vwrap">${vennSVG(V,{aria:'Empty Venn diagram'})}</div>`;
+ return G0}
+
+/* ================= Shade the region ================= */
+function makeShade(){const lvl=mode;let Lk,k;
+ if(lvl==='easy'){Lk='2o'}else if(lvl==='medium'){Lk=pick(['2o','2o','2o','2s','2d'])}else{Lk=pick(['3o','3o','3o','3s','3d','2o'])}
+ k=LAYOUTS[Lk].c.length;const N=pick(k===2?NAMES2:NAMES3);const L=LAY(Lk),has=L.has;const used=new Set();
+ const pool=k===3?pool3():lvl==='easy'?EASYSH2():COMP2().concat(lvl==='hard'?[]:SIMPLE2().slice(0,2));
+ const ok=(e,r)=>!(lvl==='hard'&&r.length>has.length-2)&&!(k===3&&lvl==='hard'&&[S(0),S(1),S(2),C(S(0)),C(S(1)),C(S(2))].some(x=>sig(x,has)===r.join(',')));
+ const e1=chooseExpr(pool,Lk,used,{ok}),e2=chooseExpr(lvl==='easy'?EASYSH2():pool,Lk,used,{ok});
+ const V={L:Lk,N,shaded:[],live:true};const G0={V,N,shade:true};
+ const p1=shadePart(e1,G0,lvl),p2=lvl==='easy'?describeMC(e2,G0):describePart(e2,G0,lvl);
+ G0.steps=[p1,p2];
+ G0.paper=()=>{const c=G0.cur;const desc=c>=1;return`${eyebrow('Shade the region')}<h2>${desc?'Describe the shaded region':'Shade the region'}</h2><div class="qtext"><p>${desc?`Use set notation to describe the shaded region.`:`On the Venn diagram, shade the region which represents ${M(fx(e1,N))}.`}</p>${Lk==='2s'?`<p class="help">In this diagram ${M(N[1]+' ⊂ '+N[0])}.</p>`:Lk==='2d'?`<p class="help">In this diagram ${M(N[0]+' ∩ '+N[1]+' = ∅')}.</p>`:Lk==='3s'?`<p class="help">In this diagram ${M(N[2]+' ⊂ '+N[1])} and ${M(N[0]+' ∩ '+N[2]+' = ∅')}.</p>`:Lk==='3d'?`<p class="help">In this diagram ${M(N[2])} does not overlap ${M(N[0])} or ${M(N[1])}.</p>`:''}</div>
+  <div class="diagram" id="vwrap">${vennSVG(V,{aria:G0.aria})}</div>${!desc&&c<G0.steps.length?`<p class="readout" id="ro">${lvl==='hard'?'Tap a region to shade it. Tap again to unshade.':'Point at a region to see its name. Tap to shade or unshade it.'}</p>`:''}<div class="legend"><span class="l-sh">Shaded</span>${!desc?'<span class="l-bad">Wrong region (after Check)</span>':''}</div>`};
+ return G0}
+function tickHTML(e,Lk,N){const subs=subExprs(e,N);const leaves=[];(function w(x){if(x.t==='s'){if(!leaves.includes(x.i))leaves.push(x.i)}else if(x.a){w(x.a);if(x.b)w(x.b)}})(e);
+ const has=LAY(Lk).has;const items=leaves.sort().map(i=>S(i)).concat(subs.slice(0,-1));
+ return`<div class="ticks">${items.map(x=>`<div class="tick">${mini(Lk,N,regsOf(x,has),fx(x,N))}<span class="m">${fx(x,N)}</span></div>`).join('')}</div><p class="help">Now combine these to get ${M(fx(e,N))}. ${e.t==='u'?'∪ keeps a region if it is in <b>either</b> piece.':e.t==='i'?'∩ keeps a region only if it is in <b>both</b> pieces.':'′ keeps the regions that are <b>not</b> in the bracket.'}</p>`}
+function shadePart(e,G0,lvl){const N=G0.N,V=G0.V,Lk=V.L,has=LAY(Lk).has,want=regsOf(e,has),t=fx(e,N);
+ const s={st:{tries:0},tp:e.t!=='s'?{e}:null,title:`Shade ${M(t)}`,
+  hint:()=>`Build it up one piece at a time:${tickHTML(e,Lk,N)}`,
+  enter:()=>{V.live=true},
+  body:()=>`<p class="help">Tap the regions of the diagram to shade them. ${lvl==='easy'?'Ask yourself which regions are in the set described.':'Break the expression into smaller pieces if it helps.'}</p>${ctrls(s,{extra:'<button class="btn small soft" type="button" data-act="clear">Clear</button>',hintNow:lvl==='easy'})}`,
+  check(){const got=V.shaded.slice().sort((a,b)=>a-b);if(!got.length)return fb('Shade at least one region first.','hint');
+   const wrong=has.filter(m=>got.includes(m)!==want.includes(m));if(!wrong.length){V.bad=[];V.live=false;completePart();return}
+   s.st.tries++;const showBad=lvl!=='hard'||s.st.tries>=2;V.bad=showBad?wrong.filter(m=>got.includes(m)):[];
+   const missing=wrong.filter(m=>!got.includes(m)).length,extra=wrong.length-missing;redrawVenn();renderSteps();
+   fb(`Not quite. ${extra?`${plural(extra,'shaded region does','shaded regions do')} not belong${showBad?' (marked red)':''}. `:''}${missing?`${plural(missing,'region is','regions are')} missing.`:''}${s.st.tries===1?' Try the hint.':''}`)},
+  complete(){V.shaded=want.slice();V.bad=[];V.live=false},
+  done:()=>`<div class="doneline">${t}</div>${want.length<=3?`<p class="help">The shaded part is ${want.map(m=>regWords(m,N)).join('; ')}.</p>`:''}`};return s}
+function describePart(e,G0,lvl){const N=G0.N,V=G0.V,Lk=V.L,has=LAY(Lk).has,want=regsOf(e,has),t=fx(e,N);let typed=null,last=null;
+ const s={st:{tries:0},tp:{e:null,describe:true},title:'Describe the shaded region in set notation',
+  enter:()=>{V.shaded=want.slice();V.live=false;V.bad=[]},
+  hint:()=>`Name each shaded region on its own first, then join them. The shaded part is ${want.map(m=>`${M(regNote(m,N))} (${regWords(m,N)})`).join(', ')}. Look for a shorter way to say the same thing, such as a complement.`,
+  body:()=>`<input class="box expr" data-in data-expr autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. (${N[0]} ∪ ${N[1]})′" aria-label="Your answer in set notation">
+   <div class="keypad" data-keypad>${N.map(n=>`<button type="button" class="k-set" data-act="key" data-k="${n}">${n}</button>`).join('')}<button type="button" data-act="key" data-k="∪" title="union">∪</button><button type="button" data-act="key" data-k="∩" title="intersection">∩</button><button type="button" data-act="key" data-k="′" title="complement">′</button><button type="button" data-act="key" data-k="(">(</button><button type="button" data-act="key" data-k=")">)</button><button type="button" class="k-fn" data-act="key" data-k="⌫" aria-label="Delete">⌫</button><button type="button" class="k-fn" data-act="key" data-k="clr">Clear</button></div>
+   <p class="help">On a keyboard, U gives ${M('∪')}, N gives ${M('∩')} and ' gives ${M('′')}.</p>${last?`<div class="mini-fb"><p class="help">Your answer ${M(esc(last.t))} would shade this:</p>${mini(Lk,N,last.r,'Your answer')}</div>`:''}${ctrls(s)}`,
+  check(){const inp=document.querySelector('.step.now [data-expr]');const r=parseSet(inp.value,N);if(r.err)return fb(perrMsg(r),'hint');
+   const got=regsOf(r,has);if(got.join()===want.join()){typed=fx(r,N);completePart();return}
+   s.st.tries++;last={t:fx(r,N),r:got};renderStepsKeep();document.querySelector('.step.now [data-expr]').classList.add('bad');
+   fb(`Not quite. Compare your regions below with the shaded ones.${s.st.tries===1?' Try the hint.':''}`)},
+  done:()=>typed&&typed.replace(/\s/g,'')!==t.replace(/\s/g,'')?`<div class="doneline">${esc(typed)}</div><p class="help">Correct. Another way to write it: ${M(t)}.</p>`:`<div class="doneline">${t}</div>`};
+ return s}
+function describeMC(e,G0){const N=G0.N,V=G0.V,Lk=V.L,has=LAY(Lk).has,want=sig(e,has);const seen=new Set([want]);const opts=[{h:fx(e,N),ok:true}];
+ for(const x of shuffle(EASYSH2().concat(COMP2()))){const sg=sig(x,has);if(seen.has(sg)||!sg)continue;seen.add(sg);opts.push({h:fx(x,N),ok:false,why:`${M(fx(x,N))} would shade a different part. Look at the diagram: which regions are shaded?`});if(opts.length===4)break}
+ const p=partMC({title:'Which notation describes the shaded region?',help:'Tap the expression that matches the shaded part exactly.',opts:shuffle(opts),hint:`The shaded part is ${regsOf(e,has).map(m=>regWords(m,N)).join('; ')}.`});
+ p.enter=()=>{V.shaded=regsOf(e,has);V.live=false;V.bad=[]};return p}
+
+/* ================= Subsets ================= */
+/* how set i relates to set j in a layout: dis (no overlap), sub (i inside j), sup (j inside i), ov (overlap) */
+function relOf(Lk,i,j){const has=LAY(Lk).has;const both=has.some(m=>(m>>i&1)&&(m>>j&1)),io=has.some(m=>(m>>i&1)&&!(m>>j&1)),jo=has.some(m=>(m>>j&1)&&!(m>>i&1));return!both?'dis':!io?'sub':!jo?'sup':'ov'}
+function relOfLists(X,Y){const both=X.some(x=>Y.includes(x)),xo=X.some(x=>!Y.includes(x)),yo=Y.some(y=>!X.includes(y));return!both?'dis':!xo?'sub':!yo?'sup':'ov'}
+const perms=A=>A.length<=1?[A]:A.flatMap((x,i)=>perms(A.filter((_,j)=>j!==i)).map(p=>[x,...p]));
+function sigOf(c,T){const out=[];for(let a=0;a<T.length;a++)for(let b=a+1;b<T.length;b++)out.push(relOf(c.L,c.N.indexOf(T[a]),c.N.indexOf(T[b])));return out.join()}
+function candidates(T){const Ls=T.length===2?['2o','2s','2d']:['3o','3s','3d','3n','3q','3sd'];const out=[],seen=new Set();
+ for(const L of Ls)for(const N of perms(T)){const c={L,N};const s=sigOf(c,T);if(seen.has(s))continue;seen.add(s);c.sig=s;out.push(c)}return out}
+const candFor=(T,rels)=>candidates(T).find(c=>c.sig===rels.join());
+function pairDesc(X,Y,r){return r==='sub'?`${X} is inside ${Y}`:r==='sup'?`${Y} is inside ${X}`:r==='dis'?`${X} and ${Y} do not overlap`:`${X} and ${Y} overlap, with neither inside the other`}
+function relPhrase(X,Y,r,lvl){if(r==='sup')return relPhrase(Y,X,'sub',lvl);
+ if(r==='dis')return pick(lvl==='hard'?[`${X} ∩ ${Y} = ∅`,`${X} ⊂ ${Y}′`]:[`${X} ∩ ${Y} = ∅`]);
+ if(r==='ov')return`${X} ∩ ${Y} ≠ ∅, ${X} ⊄ ${Y} and ${Y} ⊄ ${X}`;
+ return pick(lvl==='medium'?[`${X} ⊂ ${Y}`,`${X} ∩ ${Y} = ${X}`,`${X} ∪ ${Y} = ${Y}`,`${X} ∩ ${Y} ≠ ∅ and ${X} ∪ ${Y} = ${Y}`]:[`${X} ∩ ${Y} = ${X}`,`${X} ∪ ${Y} = ${Y}`,`${X} ∩ ${Y}′ = ∅`,`${X}′ ∪ ${Y} = ξ`,`${X} ⊂ ${Y}`])}
+const PHRASE_WHY={'∩ = X':'everything in the first set is also in the second'};
+/* choose the Venn diagram that fits */
+function diagramPart(T,target,o={}){const others=shuffle(candidates(T).filter(c=>c.sig!==target.sig)).slice(0,3);const trel=target.sig.split(',');
+ const pairs=[];for(let a=0;a<T.length;a++)for(let b=a+1;b<T.length;b++)pairs.push([T[a],T[b]]);
+ const opts=shuffle([target,...others]).map(c=>{const r=c.sig.split(',');const d=r.findIndex((x,i)=>x!==trel[i]);
+  return{h:mini(c.L,c.N,[],'Venn diagram option'),ok:c===target,why:c===target?'':`In that diagram ${pairDesc(pairs[d][0],pairs[d][1],r[d])}, but here ${pairDesc(pairs[d][0],pairs[d][1],trel[d])}.`}});
+ return partMC({title:o.title||'Which Venn diagram shows these sets?',help:o.help||'Tap the diagram that fits every condition.',opts,cls:'dgs',
+  hint:o.hint||`Take one pair of sets at a time. ${M('X ⊂ Y')} means circle X sits completely inside circle Y. ${M('X ∩ Y = ∅')} means the circles do not meet.`,
+  after:`<p class="help">${pairs.map(([x,y],i)=>pairDesc(x,y,trel[i])).map(cap).join('. ')}.</p>`})}
+/* simplest equal expression in a layout, and how many letters it uses */
+const leaves=n=>n.t==='s'?1:n.t==='c'?leaves(n.a):n.a?leaves(n.a)+leaves(n.b):0;
+function simplest(e,Lk,k){const has=LAY(Lk).has,sg=sig(e,has);const cand=[{t:'E'},{t:'U'}];for(let i=0;i<k;i++)cand.push(S(i),C(S(i)));
+ for(let i=0;i<k;i++)for(let j=i+1;j<k;j++)for(const x of[S(i),C(S(i))])for(const y of[S(j),C(S(j))])cand.push(U(x,y),I(x,y));
+ let best=null;for(const c of cand)if(sig(c,has)===sg&&(!best||leaves(c)<leaves(best)))best=c;return best}
+function simpExprs(Lk,k,n){const P=[];for(let i=0;i<k;i++)for(let j=0;j<k;j++)if(i!==j){if(i<j)P.push(I(S(i),S(j)),U(S(i),S(j)));P.push(I(S(i),C(S(j))),U(C(S(i)),S(j)),I(C(S(i)),S(j)))}
+ if(k===3)P.push(I(U(S(0),S(1)),S(2)),U(I(S(0),S(1)),S(2)),I(S(0),U(S(1),S(2))),U(S(0),I(S(1),S(2))),I(I(S(0),S(1)),S(2)),U(U(S(0),S(1)),S(2)));
+ const has=LAY(Lk).has,out=[],seen=new Set();for(const e of shuffle(P)){const b=simplest(e,Lk,k);if(!b||leaves(b)>=leaves(e))continue;const sg=sig(e,has);if(seen.has(sg))continue;seen.add(sg);out.push(e);if(out.length===n)break}return out}
+function exprInput(N,extra,ph){return`<input class="box expr" data-in data-expr autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${ph}" aria-label="Your answer in set notation">
+ <div class="keypad" data-keypad>${N.map(n=>`<button type="button" class="k-set" data-act="key" data-k="${n}">${n}</button>`).join('')}<button type="button" data-act="key" data-k="∪" title="union">∪</button><button type="button" data-act="key" data-k="∩" title="intersection">∩</button><button type="button" data-act="key" data-k="′" title="complement">′</button><button type="button" data-act="key" data-k="(">(</button><button type="button" data-act="key" data-k=")">)</button>${extra?'<button type="button" data-act="key" data-k="∅" title="empty set">∅</button><button type="button" data-act="key" data-k="ξ" title="universal set">ξ</button>':''}<button type="button" class="k-fn" data-act="key" data-k="⌫" aria-label="Delete">⌫</button><button type="button" class="k-fn" data-act="key" data-k="clr">Clear</button></div>
+ <p class="help">On a keyboard, U gives ${M('∪')}, N gives ${M('∩')} and ' gives ${M('′')}.</p>`}
+function partSimplify(e,N,Lk){const has=LAY(Lk).has,k=N.length,best=simplest(e,Lk,k),bt=fx(best,N),t=fx(e,N),want=sig(e,has);let typed=null;
+ const s={st:{tries:0},title:`Simplify ${M(t)}`,
+  hint:()=>`Picture ${M(t)} on the diagram. Which regions does it cover? The answer is a single set${bt.includes('′')?' or its complement':''}${best.t==='E'||best.t==='U'?`, or ${M('∅')} or ${M('ξ')}`:''}.`,
+  body:()=>`<p class="help">Use the diagram on the left. Give the simplest answer: a single set, ${M('∅')} or ${M('ξ')} where possible.</p>${exprInput(N,true,'e.g. '+N[0])}${ctrls(s)}`,
+  check(){const inp=document.querySelector('.step.now [data-expr]');const r=parseSet(inp.value,N);if(r.err)return fb(perrMsg(r),'hint');
+   if(sig(r,has)!==want){s.st.tries++;renderStepsKeep();document.querySelector('.step.now [data-expr]').classList.add('bad');return fb(`That covers different regions from ${M(t)}.${s.st.tries===1?' Try the hint.':''}`)}
+   if(leaves(r)>leaves(best))return fb('That is equal, but it can be written more simply.','hint');typed=fx(r,N);completePart()},
+  done:()=>`<div class="doneline">${t} = ${typed||bt}</div><p class="help">${best.t==='E'?'Nothing is in that region in this diagram.':best.t==='U'?'Together they cover the whole of ξ.':`It covers exactly the same regions as ${M(bt)}.`}</p>`};return s}
+/* tap every chip that fits */
+function partPick(o){const on=new Set();const s={st:{tries:0,marks:{}},title:o.title,hint:o.hint,
+ body:()=>`${o.help?`<p class="help">${o.help}</p>`:''}<div class="chips">${o.opts.map((t,i)=>`<button type="button" class="chip mth${on.has(i)?' on':''}${s.st.marks[i]?' '+s.st.marks[i]:''}" data-act="tog" data-i="${i}" aria-pressed="${on.has(i)}">${t.h}</button>`).join('')}</div>${ctrls(s)}`,
+ tog(i){if(on.has(i))on.delete(i);else on.add(i);delete s.st.marks[i];renderSteps()},
+ check(){if(!on.size)return fb('Tap at least one first.','hint');const wrongOn=[...on].filter(i=>!o.opts[i].ok),missed=o.opts.map((_,i)=>i).filter(i=>o.opts[i].ok&&!on.has(i));
+  if(!wrongOn.length&&!missed.length){completePart();return}s.st.tries++;s.st.marks={};wrongOn.forEach(i=>s.st.marks[i]='bad');renderSteps();
+  const tip=o.tip?o.tip(wrongOn,missed):'';fb(`${wrongOn.length?`${plural(wrongOn.length,'choice does','choices do')} not fit (marked red). `:''}${missed.length?`You have missed ${plural(missed.length,'one','more')}. `:''}${tip}`)},
+ done:()=>`<div class="doneline">${o.opts.filter(t=>t.ok).map(t=>t.h).join(', ')}</div>${o.after||''}`};return s}
+const sup2=n=>`<sup>${n}</sup>`;
+function randEls(n,letters){return letters?shuffle('abcdefghkmpqrstwxyz'.split('')).slice(0,n).sort():shuffle(Array.from({length:20},(_,i)=>String(i+1))).slice(0,n).sort((a,b)=>a-b)}
+function subPaper(title,intro,G0,showAfter){return()=>`${eyebrow('Subsets')}<h2>${title}</h2><div class="qtext">${intro}</div>${G0.cur>=showAfter&&G0.V.L?`<div class="diagram" id="vwrap">${vennSVG(G0.V,{aria:'Venn diagram of the sets'})}</div>`:''}`}
+const WORDPAIRS=[['SINGAPORE','PIANO'],['SINGAPORE','PANIC'],['TEACHER','HEAT'],['MATHEMATICS','MATCH'],['MATHEMATICS','CHEST'],['ORANGE','GROAN'],['PENCIL','PLANE'],['PENCIL','SPICE'],['STATION','TOAST'],['STATION','NOTES'],['PLANET','PLANT'],['PLANET','PAINT'],['CHOCOLATE','CLOTH'],['CHOCOLATE','COACH'],['BUTTERFLY','FLUTE'],['BUTTERFLY','FRUIT'],['SINGAPORE','SPRING'],['TEACHER','REACH']];
+const uniq=w=>[...new Set(w.toLowerCase())].sort();
+/* Easy: is it a subset? (listed sets or letters of words) */
+function subSymbols(lvl){let X,Y,nx,ny,defs;
+ if(Math.random()<.5){const[w1,w2]=pick(WORDPAIRS);[nx,ny]=['X','Y'];X=uniq(w1);Y=uniq(w2);defs=`<div class="defs"><div><i>X</i> = {letters in the word “${w1}”}</div><div><i>Y</i> = {letters in the word “${w2}”}</div></div>`}
+ else{[nx,ny]=pick([['A','B'],['P','Q'],['S','T']]);X=randEls(rnd(5,7));const sub=Math.random()<.55;Y=shuffle(X).slice(0,rnd(2,3));if(!sub){const out=randEls(12).filter(x=>!X.includes(x));Y=Y.slice(0,2).concat(pick(out))}Y=sortLabs(Y);
+  defs=`<div class="defs"><div><i>${nx}</i> = ${setTxt(X)}</div><div><i>${ny}</i> = ${setTxt(Y)}</div></div>`}
+ const rel=relOfLists(Y,X);const out=Y.filter(y=>!X.includes(y));const rows=[];
+ rows.push({l:ny,r:nx,ans:rel==='sub'?'⊂':'⊄',why:rel==='sub'?`Every element of ${ny} is also in ${nx}, and ${nx} has more elements.`:`${out[0]} ∈ ${ny} but ${out[0]} ∉ ${nx}.`});
+ const two=Math.random()<.5?shuffle(X).slice(0,2):[pick(X),pick(randEls(8,!!/[a-z]/.test(X[0])).filter(x=>!X.includes(x)).concat(out.length?out:['0']))];
+ const tOk=two.every(x=>X.includes(x));rows.push({l:setTxt(two),r:nx,ans:tOk?'⊂':'⊄',why:tOk?`Both elements are in ${nx}.`:`${two.find(x=>!X.includes(x))} is not in ${nx}.`});
+ const el=pick(X.concat(Y));const inY=Y.includes(el);rows.push({l:el,r:ny,ans:inY?'∈':'∉',why:`${el} is a single element, so use ${inY?'∈':'∉'}. It ${inY?'is':'is not'} in ${ny}.`});
+ const T=[nx,ny];const target=candFor(T,[relOfLists(X,Y)]);
+ const items=sortLabs([...new Set(X.concat(Y))]).map(x=>({lab:x,truth:target.N.reduce((m,n,i)=>m|((n===nx?X:Y).includes(x)?1<<i:0),0),pos:null,given:true}));items.forEach(it=>it.pos=it.truth);
+ const V={L:target.L,N:target.N,items};const G0={V,N:T};
+ G0.steps=[partSym({title:'Complete each statement with the correct symbol',rows:shuffle(rows),syms:['∈','∉','⊂','⊄'],hint:`${M('⊂')} needs <b>every</b> element of the first set to be in the second. Use ${M('∈')} or ${M('∉')} for a single element.`}),
+  diagramPart(T,target,{title:`Which Venn diagram shows ${M(nx)} and ${M(ny)}?`,help:'Tap the diagram that matches the two sets.'})];
+ G0.paper=subPaper('Is it a subset?',`${defs}<p>Decide whether each set sits inside the other.</p>`,G0,2);return G0}
+/* list the subsets, then count them */
+function subPick(lvl){const proper=lvl!=='easy';const n=lvl==='easy'?rnd(2,3):3;const letters=Math.random()<.5;const A=randEls(n,letters);const name=pick(['A','P','S','T']);
+ const subs=[[]];for(const x of A)subs.push(...subs.map(s=>s.concat(x)));
+ const outs=randEls(8,letters).filter(x=>!A.includes(x));const non=[];for(let t=0;t<20&&non.length<(n===2?3:4);t++){const s=sortLabs([pick(outs)].concat(shuffle(A).slice(0,rnd(0,Math.min(2,n)))));const h=setTxt(s);if(!non.some(z=>z===h))non.push(h)}
+ const opts=shuffle(subs.map(s=>({h:setTxt(s),ok:!proper||s.length<n})).concat(non.map(h=>({h,ok:false}))));
+ const tip=(w,m)=>{const mi=m.map(i=>opts[i].h),wo=w.map(i=>opts[i].h);if(mi.includes('∅'))return`Remember ${M('∅')} is a subset of every set.`;if(!proper&&mi.includes(setTxt(A)))return`Every set is a subset of itself.`;if(proper&&wo.includes(setTxt(A)))return`${M(name)} is a subset of itself, but not a <b>proper</b> subset.`;return''};
+ const k=proper?rnd(4,6):n;const parts=[partPick({title:`Tap every ${proper?'proper subset':'subset'} of ${M(name)}`,help:`Include ${M('∅')}${proper?'':` and ${M(name)} itself`} if ${proper?'it fits':'they fit'}.`,opts,hint:`A subset can only use elements of ${M(name)}. Build them up by size: no elements, one element, two elements, and so on.`,tip,after:`<p class="help">${M(name)} has ${n} elements, so it has ${sup2b(n)} subsets${proper?` and ${Math.pow(2,n)-1} proper subsets`:''}.</p>`})];
+ if(proper)parts.push(partNum({title:`A set ${M('T')} has ${M('n(T) = '+k)}. How many proper subsets does ${M('T')} have?`,lhs:'number of proper subsets',ans:Math.pow(2,k)-1,hint:`A set with n elements has 2${sup2('n')} subsets. Every subset except ${M('T')} itself is proper.`,work:`<p class="help">2${sup2(k)} − 1 = ${Math.pow(2,k)} − 1 = ${Math.pow(2,k)-1}</p>`}));
+ else parts.push(partNum({title:`How many subsets does ${M(name)} have?`,lhs:'number of subsets',ans:Math.pow(2,n),hint:'Count the ones you just tapped.',work:`<p class="help">Each element is either in or out of a subset: 2${sup2(n)} = ${Math.pow(2,n)}.</p>`}));
+ const G0={V:{},N:[name],steps:parts};G0.paper=subPaper('List the subsets',`<div class="defs"><div><i>${name}</i> = ${setTxt(A)}</div></div><p>A subset of ${M(name)} contains only elements of ${M(name)}. A <b>proper</b> subset is any subset except ${M(name)} itself.</p>`,G0,99);return G0}
+const sup2b=n=>`2${sup2(n)} = ${Math.pow(2,n)}`;
+/* conditions in set notation, then the diagram, then simplify */
+function subConditions(lvl){const k=lvl==='hard'?3:2;const T=pick(k===2?NAMES2:NAMES3);
+ const pool=candidates(T).filter(c=>k===2?c.L!=='2o':c.L!=='3o');const target=pick(pool);const rel=target.sig.split(',');
+ const pairs=[];for(let a=0;a<k;a++)for(let b=a+1;b<k;b++)pairs.push([T[a],T[b]]);
+ const conds=pairs.map(([x,y],i)=>relPhrase(x,y,rel[i],lvl));
+ const V={L:target.L,N:target.N};const G0={V,N:target.N};
+ G0.steps=[diagramPart(T,target,{title:'Which Venn diagram fits all the conditions?'}),...simpExprs(target.L,k,2).map(e=>partSimplify(e,target.N,target.L))];
+ G0.paper=subPaper('From conditions to a diagram',`<p>The sets ${T.map(M).join(', ').replace(/, ([^,]*)$/,' and $1')} satisfy these conditions:</p><div class="defs">${conds.map(c=>`<div>${c}</div>`).join('')}</div>${G0.cur>=1?'<p>Here is the diagram. Use it to simplify the expressions.</p>':''}`,G0,1);return G0}
+/* number rules where one set may sit inside another */
+const RULEPAIRS=[[2,'m',4,'m'],[3,'m',6,'m'],[2,'m',6,'m'],[3,'m',9,'m'],[24,'f',12,'f'],[36,'f',12,'f'],[30,'f',10,'f'],[0,'odd',0,'prime'],[0,'even',0,'prime'],[0,'odd',0,'sq'],[4,'m',0,'odd'],[5,'m',2,'m'],[0,'prime',0,'sq'],[3,'m',0,'prime']];
+function rulePred(n,t){return t==='m'?{f:x=>x%n===0,d:`{multiples of ${n}}`}:t==='f'?{f:x=>n%x===0,d:`{factors of ${n}}`}:t==='odd'?{f:x=>x%2===1,d:'{odd numbers}'}:t==='even'?{f:x=>x%2===0,d:'{even numbers}'}:t==='prime'?{f:isPrime,d:'{prime numbers}'}:{f:x=>Number.isInteger(Math.sqrt(x)),d:'{perfect squares}'}}
+function subRules(){const[a1,t1,a2,t2]=pick(RULEPAIRS);const T=pick(NAMES2);const N0=rnd(20,36);const els=Array.from({length:N0},(_,i)=>i+1);
+ let p=[rulePred(a1,t1),rulePred(a2,t2)];if(Math.random()<.5)p=[p[1],p[0]];const L0=els.filter(p[0].f).map(String),L1=els.filter(p[1].f).map(String);
+ const rel=relOfLists(L0,L1);const[x,y]=T;const rows=[];
+ const row=(nA,LA,nB,LB)=>{const ok=LA.every(v=>LB.includes(v));const bad=LA.find(v=>!LB.includes(v));return{l:nA,r:nB,ans:ok?'⊂':'⊄',why:ok?`Every element of ${nA} is also in ${nB}.`:`For example, ${bad} ∈ ${nA} but ${bad} ∉ ${nB}.`}};
+ rows.push(row(x,L0,y,L1),row(y,L1,x,L0));
+ const el=String(pick(els));const inn=L0.includes(el);rows.push({l:el,r:x,ans:inn?'∈':'∉',why:`${el} ${inn?'is':'is not'} in ${x}.`});
+ const target=candFor(T,[rel]);const V={L:target.L,N:target.N};const G0={V,N:target.N};
+ G0.steps=[partSym({title:'Complete each statement with the correct symbol',rows,syms:['∈','∉','⊂','⊄'],hint:'To show a set is <b>not</b> a subset, you only need one element that breaks the rule.'}),diagramPart(T,target,{title:`Which Venn diagram shows ${M(x)} and ${M(y)}?`})];
+ if(rel!=='ov')G0.steps.push(...simpExprs(target.L,2,1).map(e=>partSimplify(e,target.N,target.L)));
+ G0.paper=subPaper('Subsets from rules',`<div class="defs"><div>ξ = {integers x : 1 ⩽ x ⩽ ${N0}}</div><div><i>${x}</i> = ${p[0].d}</div><div><i>${y}</i> = ${p[1].d}</div></div><p>Think about whether every element of one set must belong to the other.</p>`,G0,2);return G0}
+/* true or false, including ⊆ and ∅ */
+function subTF(){const letters=Math.random()<.5;const n=rnd(4,5);const A=randEls(n,letters);const sub=Math.random()<.6;const outs=randEls(8,letters).filter(x=>!A.includes(x));
+ let B=shuffle(A).slice(0,2);if(!sub)B=[B[0],pick(outs)];B=sortLabs(B);const[nA,nB]=pick([['A','B'],['P','Q'],['X','Y']]);const x=pick(A),z=pick(outs);
+ const S0=[
+  {l:`∅ ⊂ ${nA}`,ans:'True',why:`${M('∅')} is a subset of every set, and it is not equal to ${nA}.`},
+  {l:`${nA} ⊂ ${nA}`,ans:'False',why:`${nA} is not a <b>proper</b> subset of itself.`},
+  {l:`${nA} ⊆ ${nA}`,ans:'True',why:`Every set is a subset of itself, so ${M('⊆')} is right.`},
+  {l:`{${x}} ∈ ${nA}`,ans:'False',why:`{${x}} is a set, not an element. Write ${M(x+' ∈ '+nA)} or ${M('{'+x+'} ⊂ '+nA)}.`},
+  {l:`{${x}} ⊂ ${nA}`,ans:'True',why:`${x} is in ${nA}, so the set {${x}} is a subset.`},
+  {l:`${z} ∈ ${nA}`,ans:'False',why:`${z} is not one of the elements of ${nA}.`},
+  {l:`∅ ∈ ${nA}`,ans:'False',why:`${M('∅')} is a subset of ${nA}, not one of its elements.`},
+  {l:`${nB} ⊂ ${nA}`,ans:sub?'True':'False',why:sub?`Both elements of ${nB} are in ${nA}.`:`${B.find(v=>!A.includes(v))} is in ${nB} but not in ${nA}.`},
+  {l:`${nA} ⊂ ${nB}`,ans:'False',why:`${nA} has more elements than ${nB}, so it cannot fit inside it.`},
+  {l:`n(${nB}) = 2`,ans:'True',why:`${nB} has two elements.`}];
+ let rows;do{rows=shuffle(S0).slice(0,4)}while(!rows.some(r=>r.ans==='True')||!rows.some(r=>r.ans==='False'));rows=rows.map(r=>Object.assign(r,{r:''}));
+ const cnt=Math.random()<.5;const parts=[partSym({title:'Is each statement true or false?',rows,syms:['True','False'],tf:true,hint:`${M('∈')} links an <b>element</b> to a set. ${M('⊂')} and ${M('⊆')} link a <b>set</b> to a set. ${M('⊂')} means a proper subset, so a set is never ${M('⊂')} itself.`}),
+  cnt?partNum({title:`How many subsets of ${M(nA)} contain the element ${M(x)}?`,lhs:'number of subsets',ans:Math.pow(2,n-1),hint:`${M(nA)} has ${sup2b(n)} subsets. Exactly half of them contain ${x}.`,work:`<p class="help">Fix ${x} in the subset; each of the other ${n-1} elements is in or out: 2${sup2(n-1)} = ${Math.pow(2,n-1)}.</p>`})
+  :partNum({title:`How many proper subsets does ${M(nA)} have?`,lhs:'number of proper subsets',ans:Math.pow(2,n)-1,hint:`A set with ${n} elements has 2${sup2(n)} subsets. Leave out ${nA} itself.`,work:`<p class="help">2${sup2(n)} − 1 = ${Math.pow(2,n)-1}</p>`})];
+ const G0={V:{},N:[nA,nB],steps:parts};G0.paper=subPaper('Subset or element?',`<div class="defs"><div><i>${nA}</i> = ${setTxt(A)}</div><div><i>${nB}</i> = ${setTxt(B)}</div></div><p>Watch the difference between ${M('∈')}, ${M('⊂')} and ${M('⊆')}.</p>`,G0,99);return G0}
+/* quadrilaterals: rectangles and rhombuses inside parallelograms */
+function subQuad(){const T=['P','R','H'];const S0=[
+  {l:'R ⊂ P',ans:'True',why:'Every rectangle is a parallelogram.'},{l:'H ⊂ P',ans:'True',why:'Every rhombus is a parallelogram.'},
+  {l:'P ⊂ R',ans:'False',why:'Most parallelograms do not have right angles.'},{l:'R ⊂ H',ans:'False',why:'A rectangle with unequal sides is not a rhombus.'},
+  {l:'R ∩ H = {squares}',ans:'True',why:'A square is both a rectangle and a rhombus.'},{l:'R ∪ H = P',ans:'False',why:'A parallelogram can be neither a rectangle nor a rhombus.'},
+  {l:'R ∩ H = ∅',ans:'False',why:'Squares are in both sets.'},{l:'a kite ∈ P',ans:'False',why:'A kite usually has no parallel sides.'},
+  {l:'a trapezium ∈ P′',ans:'True',why:'A trapezium has only one pair of parallel sides, so it is not a parallelogram.'},{l:'a square ∈ R ∩ H',ans:'True',why:'A square is both a rectangle and a rhombus.'}];
+ let rows;do{rows=shuffle(S0).slice(0,4)}while(!rows.some(r=>r.ans==='True')||!rows.some(r=>r.ans==='False'));rows=rows.map(r=>Object.assign(r,{r:''}));
+ const target=candFor(T,['sup','sup','ov']);const V={L:target.L,N:target.N};const G0={V,N:target.N};
+ G0.steps=[partSym({title:'Is each statement true or false?',rows,syms:['True','False'],tf:true,hint:'Think about the properties: a parallelogram has two pairs of parallel sides, a rectangle adds right angles, a rhombus adds equal sides.'}),
+  diagramPart(T,target,{title:'Which Venn diagram shows P, R and H?'}),...simpExprs(target.L,3,1).map(e=>partSimplify(e,target.N,target.L))];
+ G0.paper=subPaper('Sets of shapes',`<div class="defs"><div>ξ = {quadrilaterals}</div><div><i>P</i> = {parallelograms}</div><div><i>R</i> = {rectangles}</div><div><i>H</i> = {rhombuses}</div></div>`,G0,2);return G0}
+function makeSub(){const lvl=mode;if(lvl==='easy')return pick([subSymbols,subSymbols,subPick])('easy');
+ if(lvl==='medium')return pick([()=>subConditions('medium'),()=>subRules(),()=>subPick('medium')])();
+ return pick([()=>subConditions('hard'),()=>subConditions('hard'),subTF,subQuad])()}
+
+/* ================= Venn interaction ================= */
+function svgPt(svg,e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());return q}
+function hover(m){const svg=$('venn');if(!svg)return;const g=svg.querySelector('.hov');if(!g)return;const L=LAY(G.V.L);g.innerHTML=m==null?'':regMarkup(L,G.V.p,m,'hovf');
+ const ro=$('ro');if(ro&&!(G.shade&&mode==='hard'))ro.innerHTML=m==null?roDefault():`<b>${regNote(m,G.V.N)}</b><span>${regWords(m,G.V.N)}${G.fill&&G.V.sel!=null?` · tap to place ${itH(G.V.items[G.V.sel])}`:''}</span>`}
+function bindVenn(){const svg=$('venn');if(!svg||!G.V.live)return;const L=LAY(G.V.L);
+ svg.addEventListener('pointermove',e=>{if(drag&&drag.moved)return;const q=svgPt(svg,e);hover(regionAt(L,q.x,q.y))});
+ svg.addEventListener('pointerleave',()=>{if(!drag)hover(null)});
+ svg.addEventListener('click',e=>{if(e.target.closest('[data-it]'))return;const q=svgPt(svg,e);const m=regionAt(L,q.x,q.y);if(m==null)return;
+  if(G.shade){const V=G.V;V.bad=[];V.shaded=V.shaded.includes(m)?V.shaded.filter(x=>x!==m):V.shaded.concat(m);redrawVenn();hover(m);return}
+  if(G.fill&&G.V.sel!=null){placeItem(G.V.sel,m,true)}else if(G.fill)hover(m)})}
+function placeItem(i,m,auto){const V=G.V;const it=V.items[i];if(it.given)return;it.pos=m;it.bad=false;it.good=false;
+ V.sel=null;
+ redrawVenn();const s=G.steps[G.cur];if(s){const p=document.querySelector('.step.now .help b');if(p)p.textContent=V.items.filter(x=>x.pos==null).length}const ro=$('ro');if(ro)ro.innerHTML=roDefault()}
+let drag=null;
+document.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-it]');if(!t||!G||!G.fill||!G.V.live)return;const i=+t.dataset.it;if(G.V.items[i].given)return;
+ drag={i,x:e.clientX,y:e.clientY,moved:false,src:t,ghost:null};e.preventDefault()});
+document.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){drag.moved=true;const gh=document.createElement('span');gh.className='el ghost';gh.innerHTML=itH(G.V.items[drag.i]);document.body.appendChild(gh);drag.ghost=gh;drag.src.classList.add('lift')}
+ if(drag.moved){drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';const svg=$('venn');if(svg){const r=svg.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){const q=svgPt(svg,e);hover(regionAt(LAY(G.V.L),q.x,q.y))}else hover(null)}}});
+function endDrag(e,cancel){if(!drag)return;const d=drag;drag=null;if(d.ghost)d.ghost.remove();d.src.classList.remove('lift');
+ if(cancel){redrawVenn();return}
+ if(!d.moved){const V=G.V;if(V.sel!=null&&V.sel!==d.i&&V.items[d.i].pos!=null&&V.items[V.sel].pos!==V.items[d.i].pos){placeItem(V.sel,V.items[d.i].pos,false);return}V.sel=d.i;redrawVenn();const ro=$('ro');if(ro)ro.innerHTML=roDefault();return}
+ const svg=$('venn');const el=document.elementFromPoint(e.clientX,e.clientY);
+ if(svg&&el&&svg.contains(el)){const q=svgPt(svg,e);const m=regionAt(LAY(G.V.L),q.x,q.y);if(m!=null){G.V.sel=null;placeItem(d.i,m,false);hover(null);return}}
+ if(el&&el.closest('[data-tray]')){placeItem(d.i,null,false);return}redrawVenn()}
+document.addEventListener('pointerup',e=>endDrag(e,false));
+document.addEventListener('pointercancel',e=>endDrag(e,true));
+document.addEventListener('click',e=>{const tr=e.target.closest('[data-tray]');if(tr&&!e.target.closest('[data-it]')&&G&&G.fill&&G.V.sel!=null&&G.V.items[G.V.sel].pos!=null)placeItem(G.V.sel,null,false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&G&&G.fill&&G.V.sel!=null){G.V.sel=null;redrawVenn()}const t=e.target.closest&&e.target.closest('.tray [data-it]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const i=+t.dataset.it;G.V.sel=G.V.sel===i?null:i;redrawVenn()}
+ if(e.key==='Enter'&&e.target.matches&&e.target.matches('.step.now input')){e.preventDefault();const s=G.steps[G.cur];if(s&&s.check)s.check()}});
+
+/* ================= typing set notation ================= */
+document.addEventListener('input',e=>{const t=e.target;if(t.matches('[data-expr]')){const p=t.selectionStart;const N=G.N;
+  t.value=t.value.replace(/[uU]/g,'∪').replace(/[nN]/g,'∩').replace(/['’‘`]/g,'′').replace(/[a-z]/g,c=>N.includes(c.toUpperCase())?c.toUpperCase():c);try{t.setSelectionRange(p,p)}catch(_){}t.classList.remove('bad')}
+ if(t.matches('.setin input')){if(/^\s*\{\s*\}\s*$/.test(t.value))t.value='∅';syncEmpty();t.classList.remove('bad')}
+ if(t.matches('.eqrow input,.frin input'))t.classList.remove('bad')});
+document.addEventListener('mousedown',e=>{if(e.target.closest('[data-keypad],.setin .btn'))e.preventDefault()});
+function keyIn(k){const inp=document.querySelector('.step.now [data-expr]');if(!inp)return;let a=inp.selectionStart??inp.value.length,b=inp.selectionEnd??a;if(document.activeElement!==inp){a=b=inp.value.length}
+ if(k==='clr'){inp.value='';a=0}else if(k==='⌫'){if(a===b&&a>0){inp.value=inp.value.slice(0,a-1)+inp.value.slice(b);a--}else{inp.value=inp.value.slice(0,a)+inp.value.slice(b)}}
+ else{inp.value=inp.value.slice(0,a)+k+inp.value.slice(b);a+=k.length}
+ inp.classList.remove('bad');if(matchMedia('(pointer:fine)').matches)inp.focus();try{inp.setSelectionRange(a,a)}catch(_){}}
+
+
+/* ================= transparency sheets ================= */
+/* A sheet is a set drawn on a clear page. Sheets lie on a table around the diagram and can be dragged anywhere.
+   A sheet lined up exactly on the diagram is "snapped". ∩ is where every snapped sheet is coloured, ∪ is anywhere coloured. */
+const TPIC='<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="12" height="11" rx="2" fill="currentColor" fill-opacity=".18"/><rect x="8" y="7" width="12" height="11" rx="2" fill="currentColor" fill-opacity=".18"/></svg>';
+const TPLAYS=[{k:'2o',n:'Overlapping',N:['A','B']},{k:'2s',n:'B inside A',N:['A','B']},{k:'2d',n:'Separate',N:['A','B']},{k:'3o',n:'Three sets',N:['A','B','C']},{k:'3s',n:'C inside B',N:['A','B','C']}];
+const TPCOL=[['#2563EB',45],['#F59E0B',-45],['#DB2777',0],['#059669',90],['#7C3AED',25],['#0891B2',-25]];
+/* where loose sheets rest, as fractions of the diagram size, one spot per colour */
+const TPSPOT=[[-.27,-.21],[.27,.21],[.27,-.21],[-.27,.21],[0,-.24],[0,.24]];
+const TPB={l:18,t:100/6,w:64,h:200/3};
+let TPS=null,TPTAB=null,TPID=0;
+function tpNew(o){return{L:o.L,N:o.N,V0:o.V0||null,sheets:[],mode:o.mode||'i',hi:false,root:o.root,ctx:o.ctx,note:o.note||'',sid:0,typed:'',drag:null,fresh:null}}
+function tpAdd(T,e,snap){if(T.sheets.length>=6)return null;const used=new Set(T.sheets.map(x=>x.col));let col=0;while(used.has(col))col++;
+ const sp=TPSPOT[col],j=()=>(Math.random()-.5)*.06;const sh={id:++T.sid,e,col,dx:snap?0:sp[0]+j(),dy:snap?0:sp[1]+j()};T.sheets.push(sh);return sh}
+const tpSnapped=x=>x.dx===0&&x.dy===0;
+function tpOn(T){return T.sheets.filter(tpSnapped)}
+function tpDefs(L,p){const k=L.c.length,W=L.W,H=L.H;let d='';L.c.forEach(([x,y,r],i)=>d+=`<clipPath id="${p}c${i}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath>`);
+ for(let ex=0;ex<(1<<k);ex++)d+=`<mask id="${p}m${ex}" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/>${L.c.map(([x,y,r],i)=>ex>>i&1?`<circle cx="${x}" cy="${y}" r="${r}" fill="#000"/>`:'').join('')}</mask>`;return d}
+/* o.thumb: bold outline and a big label, for the sheet list. o.page: the sheet's own printed outline in its colour, for the table. */
+function sheetSVG(T,sh,o={}){const L=LAY(T.L),p='tp'+(++TPID),[c,ang]=TPCOL[sh.col],regs=regsOf(sh.e,L.has),hw=o.thumb?3.4:2.6,gap=o.thumb?12:11;
+ let s=`<svg class="tps${o.thumb?' thumb':''}" viewBox="0 0 ${L.W} ${L.H}" aria-hidden="true"><defs>${tpDefs(L,p)}<pattern id="${p}h" width="${gap}" height="${gap}" patternUnits="userSpaceOnUse" patternTransform="rotate(${ang})"><line x1="0" y1="0" x2="0" y2="${gap}" stroke="${c}" stroke-width="${hw}"/></pattern></defs>`;
+ if(o.page)s+=`<rect x="8" y="8" width="${L.W-16}" height="${L.H-16}" fill="${c}" fill-opacity=".05"/>`;
+ s+=regs.map(m=>regMarkup(L,p,m,'tpf',c)+regMarkup(L,p,m,'',`url(#${p}h)`)).join('');
+ if(o.thumb)s+=`<rect x="8" y="8" width="${L.W-16}" height="${L.H-16}" class="tpo"/>`+L.c.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" class="tpo"/>`).join('');
+ if(o.page)s+=`<rect x="8" y="8" width="${L.W-16}" height="${L.H-16}" class="tpe" stroke="${c}" stroke-dasharray="10 6"/>`+L.c.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" class="tpe" stroke="${c}"/>`).join('');
+ return s+'</svg>'}
+function tpRes(T,on){return on.slice(1).reduce((a,x)=>T.mode==='i'?I(a,x.e):U(a,x.e),on[0].e)}
+function tpResSVG(T,res){const L=LAY(T.L),p='tp'+(++TPID),regs=regsOf(res,L.has);
+ return`<svg class="tp-res" viewBox="0 0 ${L.W} ${L.H}" aria-hidden="true"><defs>${tpDefs(L,p)}<pattern id="${p}x" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 0L9 9M9 0L0 9" class="tpx"/></pattern></defs>${regs.map(m=>regMarkup(L,p,m,'tprf')+regMarkup(L,p,m,'',`url(#${p}x)`)).join('')}</svg>`}
+function tpBaseV(T){return Object.assign({},T.V0||{L:T.L,N:T.N},{L:T.L,N:T.N,shaded:[],bad:[],over:[],live:false})}
+const tpPos=x=>`left:${TPB.l+x.dx*TPB.w}%;top:${TPB.t+x.dy*TPB.h}%`;
+function tpTable(T){const L=LAY(T.L),on=tpOn(T),bv=tpBaseV(T),res=on.length?tpRes(T,on):null;
+ return`<div class="tp-table" data-tptable style="aspect-ratio:${L.W}/${(L.H*.96).toFixed(1)}">
+ <div class="tp-base">${vennSVG(bv,{noid:true,aria:'Venn diagram'})}</div>
+ ${T.sheets.map(x=>`<div class="tp-fl${T.fresh===x.id?' drop':''}${T.hi&&res&&tpSnapped(x)?' dim':''}" data-fl="${x.id}" style="${tpPos(x)}">${sheetSVG(T,x,{page:true})}</div>`).join('')}
+ <div class="tp-base ink">${T.hi&&res?tpResSVG(T,res):''}${vennSVG(bv,{noid:true,cls:'ink',aria:''})}</div>
+ <div class="tp-pills">${T.sheets.map(x=>`<div class="tp-pill" data-flp="${x.id}" style="${tpPos(x)}"><b data-fl="${x.id}" style="background:${TPCOL[x.col][0]};left:${11+x.col*13}%">${esc(fx(x.e,T.N))}</b></div>`).join('')}</div>
+ ${T.sheets.length?'':'<div class="tp-hint">Make a sheet and it will land on this table</div>'}</div>`}
+function tpRo(T){const on=tpOn(T),N=T.N,has=LAY(T.L).has,loose=T.sheets.length-on.length;
+ const col=x=>`<span class="m" style="color:${TPCOL[x.col][0]};font-weight:600">${esc(fx(x.e,N))}</span>`;
+ const tail=loose&&on.length?` ${plural(loose,'sheet is','sheets are')} still off the diagram.`:'';
+ if(!T.sheets.length)return'Tap a set on the right to make a sheet.';
+ if(!on.length)return'Drag a sheet over the diagram until it clicks into place, or press <strong>Snap all together</strong>.';
+ if(on.length===1)return`${col(on[0])} is lined up on the diagram. Bring another sheet over to see how they combine.${tail}`;
+ const res=tpRes(T,on),regs=regsOf(res,has),t=fx(res,N);
+ const lead=T.mode==='i'?`Where <strong>every</strong> lined-up sheet is coloured is ${M(esc(t))}.`:`Anywhere <strong>at least one</strong> lined-up sheet is coloured is ${M(esc(t))}.`;
+ if(!T.hi)return`${lead} Press <strong>Highlight result</strong> to check where that is.${tail}`;
+ return`${lead} ${regs.length?`That is: ${regs.map(m=>regWords(m,N)).join('; ')}.`:`The sheets never overlap there, so this is the empty set ${M('∅')}.`}${tail}`}
+function tpCard(T,x){const lab=fx(x.e,T.N),on=tpSnapped(x);
+ return`<div class="tp-sheet${on?' on':''}"><button type="button" class="tp-thumb" data-tpcard="${x.id}" aria-label="Sheet ${esc(lab)}. ${on?'Lined up on the diagram. Press to slide it off.':'Press to snap it onto the diagram.'}">${sheetSVG(T,x,{thumb:true})}<span class="tp-st${on?'':' off'}">${on?'On diagram':'Loose'}</span></button>
+ <div class="tp-cap"><span class="lab" style="color:${TPCOL[x.col][0]}">${esc(lab)}</span><span class="row" style="gap:4px;flex-wrap:nowrap"><button type="button" class="btn small" data-tpa="flip" data-sid="${x.id}" title="Swap the coloured and clear parts (complement)">Flip ′</button><button type="button" class="btn small soft" data-tpa="del" data-sid="${x.id}" aria-label="Remove sheet ${esc(lab)}">✕</button></span></div></div>`}
+const TPEX2=[{t:'A′ ∩ B',s:['A′','B'],m:'i'},{t:'A ∪ B′',s:['A','B′'],m:'u'},{t:'A′ ∩ B′',s:['A′','B′'],m:'i'},{t:'A′ ∪ B′',s:['A′','B′'],m:'u'}];
+const TPEX3=[{t:'A ∩ B ∩ C′',s:['A','B','C′'],m:'i'},{t:'(A ∪ B) ∩ C',s:['A ∪ B','C'],m:'i'},{t:'A′ ∩ C',s:['A′','C'],m:'i'},{t:'(A ∩ C) ∪ B′',s:['A ∩ C','B′'],m:'u'}];
+function tpEx(T){return T.N.length===2?TPEX2:TPEX3}
+function tpHead(T){if(T.ctx!=='tab')return T.note?`<p class="tp-note">${T.note}</p>`:'';
+ return`<div class="tp-card0 tp-intro"><h2>Transparency visualizer</h2><p>Each sheet is a clear page with one set coloured in. Make a sheet and it lands on the table. Drag sheets around, line them up on the diagram, or snap them all together.</p>
+ <ul><li><b>${M('∩')}</b> (intersection): the answer is where <b>every</b> sheet is coloured. The colours mix and the hatching crosses there.</li><li><b>${M('∪')}</b> (union): the answer is <b>anywhere</b> at least one sheet is coloured.</li><li><b>Flip ${M('′')}</b> swaps the coloured and clear parts of a sheet, which gives its complement.</li></ul>
+ <div class="tp-opts"><div><p class="tp-h">Diagram</p><div class="chips">${TPLAYS.map(l=>`<button type="button" class="chip${T.L===l.k?' on':''}" data-tpa="lay" data-k="${l.k}" aria-pressed="${T.L===l.k}">${mini(l.k,l.N,[],l.n)}<span>${l.n}</span></button>`).join('')}</div></div>
+ <div><p class="tp-h">Try one</p><div class="chips">${tpEx(T).map((x,i)=>`<button type="button" class="chip mth" data-tpa="ex" data-i="${i}">${x.t}</button>`).join('')}</div></div></div></div>`}
+function tpMake(T){const quick=[];T.N.forEach((n,i)=>quick.push(S(i),C(S(i))));const full=T.sheets.length>=6;
+ return`<div class="tp-make"><p class="tp-h">Make a sheet</p><div class="chips">${quick.map(e=>`<button type="button" class="chip mth" data-tpa="add" data-x="${esc(fx(e,T.N))}"${full?' disabled':''}>${fx(e,T.N)}</button>`).join('')}</div></div>
+ <div class="tp-type"><input class="box expr" data-tpexpr autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="or type one, e.g. (${T.N[0]} ∪ ${T.N[1]})′" aria-label="Set for a new sheet" value="${esc(T.typed)}"><button type="button" class="btn primary" data-tpa="addtyped"${full?' disabled':''}>Make sheet</button></div>
+ <div class="keypad" data-keypad>${T.N.map(n=>`<button type="button" class="k-set" data-tpk="${n}">${n}</button>`).join('')}<button type="button" data-tpk="∪" title="union">∪</button><button type="button" data-tpk="∩" title="intersection">∩</button><button type="button" data-tpk="′" title="complement">′</button><button type="button" data-tpk="(">(</button><button type="button" data-tpk=")">)</button><button type="button" class="k-fn" data-tpk="⌫" aria-label="Delete">⌫</button></div>
+ <p class="fb" data-tpfb aria-live="polite"></p>${full?'<p class="help">That is the most sheets you can have. Remove one to make another.</p>':''}`}
+function tpRender(){const T=TPS;if(!T||!T.root)return;const foc=document.activeElement&&document.activeElement.matches&&document.activeElement.matches('[data-tpexpr]');
+ const on=tpOn(T),loose=T.sheets.length-on.length;
+ T.root.innerHTML=`${tpHead(T)}<div class="tp-grid"><div class="tp-card0 tp-left">${tpTable(T)}<p class="readout tp-ro" aria-live="polite">${tpRo(T)}</p>
+ <div class="tp-ctl"><button type="button" class="btn snap" data-tpa="snapall"${loose?'':' disabled'}>Snap all together</button><button type="button" class="btn small" data-tpa="scatter"${on.length?'':' disabled'}>Scatter</button>
+ <div class="seg" role="group" aria-label="How to combine the sheets"><button type="button" data-tpa="mode" data-m="i" aria-pressed="${T.mode==='i'}"><b>∩</b>Where all overlap</button><button type="button" data-tpa="mode" data-m="u" aria-pressed="${T.mode==='u'}"><b>∪</b>Anywhere coloured</button></div>
+ <button type="button" class="btn small${T.hi?' primary':''}" data-tpa="hi" aria-pressed="${T.hi}"${on.length?'':' disabled'}>${T.hi?'Hide highlight':'Highlight result'}</button></div></div>
+ <div class="tp-card0"><p class="tp-h"><span>Your sheets</span><span>${T.sheets.length} of 6</span></p><div class="tp-tray">${T.sheets.length?T.sheets.map(x=>tpCard(T,x)).join(''):'<p class="help">No sheets yet. Tap a set below.</p>'}</div>${tpMake(T)}</div></div>`;
+ T.fresh=null;if(foc){const i=T.root.querySelector('[data-tpexpr]');if(i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(_){}}}}
+function tpFb(msg){const el=TPS&&TPS.root.querySelector('[data-tpfb]');if(el){el.className='fb hint';el.innerHTML=msg}}
+function tpAddExpr(str){const T=TPS;const r=parseSet(str,T.N);if(r.err){tpFb(perrMsg(r));return false}
+ if(r.t==='U'||r.t==='E'){tpFb('A sheet needs a set made from '+T.N.join(', ')+'.');return false}
+ const sh=tpAdd(T,r);if(!sh){tpFb('You already have 6 sheets. Remove one first.');return false}T.fresh=sh.id;return true}
+/* slide sheets to new spots with a springy animation, then redraw */
+function tpSlide(T,moves,after){const tb=T.root.querySelector('[data-tptable]');let any=false;
+ moves.forEach(([x,dx,dy],i)=>{x.dx=dx;x.dy=dy;if(!tb)return;const els=[tb.querySelector(`.tp-fl[data-fl="${x.id}"]`),tb.querySelector(`[data-flp="${x.id}"]`)];
+  els.forEach(el=>{if(!el)return;any=true;el.classList.add('anim');el.style.transitionDelay=(i*70)+'ms';el.style.left=(TPB.l+dx*TPB.w)+'%';el.style.top=(TPB.t+dy*TPB.h)+'%'})});
+ const wait=any&&!matchMedia('(prefers-reduced-motion: reduce)').matches?420+moves.length*70:0;
+ setTimeout(()=>{if(TPS!==T)return;if(after)after();tpRender();if(moves.some(([,dx,dy])=>dx===0&&dy===0))tpClick(T)},wait)}
+function tpClick(T){const tb=T.root.querySelector('[data-tptable]');if(tb){tb.classList.remove('click');void tb.offsetWidth;tb.classList.add('click')}}
+function tpScatterSpot(x){const sp=TPSPOT[x.col];return[sp[0],sp[1]]}
+function showTP(){document.querySelector('.grid').hidden=true;$('tpview').hidden=false;document.body.classList.add('tpmode');
+ $('modeblurb').textContent='Make clear sheets for sets, drag them around and stack them on the diagram to see unions, intersections and complements.';
+ if(!TPTAB){TPTAB=tpNew({L:'2o',N:['A','B'],root:$('tpview'),ctx:'tab'});['A′','B'].forEach(x=>tpAdd(TPTAB,parseSet(x,TPTAB.N)))}
+ TPS=TPTAB;tpRender();showST()}
+function hideTP(){document.querySelector('.grid').hidden=false;$('tpview').hidden=true;document.body.classList.remove('tpmode');if(TPS&&TPS.ctx==='tab')TPS=null}
+function tpPieces(e){if(!e)return{p:[],m:'i'};if(e.t==='i'||e.t==='u'){const flat=[];(function f(x){if(x.t===e.t){f(x.a);f(x.b)}else flat.push(x)})(e);return{p:flat.slice(0,6),m:e.t}}
+ if(e.t==='c'&&(e.a.t==='i'||e.a.t==='u')){const r=tpPieces(e.a);r.flip=true;return r}return{p:[e],m:'i'}}
+let tpReturn=null;
+function tpOpen(tp){tpClose();tpReturn=document.activeElement;const w=document.createElement('div');w.className='tp-modal';
+ w.innerHTML=`<div class="tp-back" data-tpa="close"></div><div class="tp-panel" role="dialog" aria-modal="true" aria-labelledby="tpTitle"><div class="tp-mh"><h2 id="tpTitle">Transparency sheets</h2><button type="button" class="btn small" data-tpa="close">Close</button></div><div class="tp-root"></div></div>`;
+ document.body.appendChild(w);document.body.classList.add('tp-open');
+ const T=tpNew({L:G.V.L,N:G.N,V0:tp.base?G.V:null,root:w.querySelector('.tp-root'),ctx:'modal'});
+ const pc=tpPieces(tp.e);pc.p.forEach(x=>tpAdd(T,x));T.mode=pc.m;
+ const N=G.N,lab=x=>M(esc(fx(x,N)));
+ if(tp.describe)T.note=`Make a sheet for each set you think is involved, then line them up on the diagram. When the highlight matches the shaded part of the question, type that notation as your answer.`;
+ else if(pc.p.length>1)T.note=`The sheets for ${lab(tp.e)} are on the table: ${pc.p.map(lab).join(' and ')}. Drag them onto the diagram (or press <b>Snap all together</b>), then look ${pc.m==='i'?'for where <b>all</b> of them are coloured (∩)':'at <b>everywhere</b> that is coloured (∪)'}.${pc.flip?` Because of the ${M('′')} outside the bracket, your answer is the part the sheets <b>do not</b> cover.`:''}`;
+ else T.note=`Here is the sheet for ${lab(tp.e)}. Drag it onto the diagram${tp.e.t==='c'?`, or make a sheet for ${lab(tp.e.a)} and press Flip to see how the complement works`:''}.`;
+ TPS=T;tpRender();w.querySelector('.tp-mh .btn').focus()}
+function tpClose(){const m=document.querySelector('.tp-modal');if(!m)return;m.remove();document.body.classList.remove('tp-open');
+ TPS=tab==='tp'?TPTAB:null;if(tpReturn&&document.body.contains(tpReturn))tpReturn.focus();tpReturn=null}
+function tpSheet(id){return TPS&&TPS.sheets.find(x=>x.id===id)}
+document.addEventListener('click',e=>{if(!TPS)return;const t=e.target.closest('[data-tpa],[data-tpcard],[data-tpk]');if(!t||!(TPS.root.contains(t)||t.closest('.tp-modal')))return;const T=TPS;
+ if(t.dataset.tpcard){const x=tpSheet(+t.dataset.tpcard);if(!x)return;const to=tpSnapped(x)?tpScatterSpot(x):[0,0];if(!tpSnapped(x)){T.sheets=T.sheets.filter(y=>y!==x).concat(x)}tpSlide(T,[[x,to[0],to[1]]],()=>{if(!tpOn(T).length)T.hi=false});return}
+ if(t.dataset.tpk){const inp=T.root.querySelector('[data-tpexpr]');if(!inp)return;const k=t.dataset.tpk;let a=inp.selectionStart??inp.value.length,b=inp.selectionEnd??a;if(document.activeElement!==inp){a=b=inp.value.length}
+  if(k==='⌫'){if(a===b&&a>0){inp.value=inp.value.slice(0,a-1)+inp.value.slice(b);a--}else inp.value=inp.value.slice(0,a)+inp.value.slice(b)}else{inp.value=inp.value.slice(0,a)+k+inp.value.slice(b);a+=k.length}
+  T.typed=inp.value;if(matchMedia('(pointer:fine)').matches)inp.focus();try{inp.setSelectionRange(a,a)}catch(_){}return}
+ const a=t.dataset.tpa;
+ if(a==='close')return tpClose();
+ if(a==='add'){if(tpAddExpr(t.dataset.x))tpRender();return}
+ if(a==='addtyped'){const inp=T.root.querySelector('[data-tpexpr]');T.typed=inp?inp.value:'';if(!T.typed.trim())return tpFb('Type a set first, for example '+T.N[0]+'′ ∩ '+T.N[1]+'.');if(tpAddExpr(T.typed)){T.typed='';tpRender()}return}
+ if(a==='flip'){const x=tpSheet(+t.dataset.sid);if(x){x.e=x.e.t==='c'?x.e.a:C(x.e);tpRender()}return}
+ if(a==='del'){T.sheets=T.sheets.filter(x=>x.id!==+t.dataset.sid);if(!tpOn(T).length)T.hi=false;tpRender();return}
+ if(a==='mode'){T.mode=t.dataset.m;tpRender();return}
+ if(a==='hi'){T.hi=!T.hi;tpRender();return}
+ if(a==='snapall'){tpSlide(T,T.sheets.filter(x=>!tpSnapped(x)).map(x=>[x,0,0]));return}
+ if(a==='scatter'){T.hi=false;tpSlide(T,T.sheets.map(x=>{const s=tpScatterSpot(x);return[x,s[0],s[1]]}));return}
+ if(a==='lay'){const l=TPLAYS.find(x=>x.k===t.dataset.k);if(!l||l.k===T.L)return;const keep=T.sheets.map(x=>fx(x.e,T.N));T.L=l.k;T.N=l.N.slice();T.sheets=[];T.hi=false;
+  keep.forEach(str=>{const r=parseSet(str,T.N);if(!r.err)tpAdd(T,r)});if(!T.sheets.length)['A′','B'].forEach(x=>tpAdd(T,parseSet(x,T.N)));tpRender();return}
+ if(a==='ex'){const x=tpEx(T)[+t.dataset.i];T.sheets=[];T.hi=false;T.mode=x.m;x.s.forEach(str=>tpAdd(T,parseSet(str,T.N)));tpRender();T.root.querySelectorAll('.tp-fl').forEach(el=>el.classList.add('drop'));return}});
+document.addEventListener('input',e=>{const t=e.target;if(!TPS||!t.matches||!t.matches('[data-tpexpr]'))return;const p=t.selectionStart,N=TPS.N;
+ t.value=t.value.replace(/[uU]/g,'∪').replace(/[nN]/g,'∩').replace(/['’‘`]/g,'′').replace(/[a-z]/g,c=>N.includes(c.toUpperCase())?c.toUpperCase():c);try{t.setSelectionRange(p,p)}catch(_){}TPS.typed=t.value});
+document.addEventListener('keydown',e=>{if(!TPS)return;if(e.key==='Escape'&&document.querySelector('.tp-modal')){tpClose();return}
+ if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-tpexpr]')){e.preventDefault();const b=TPS.root.querySelector('[data-tpa="addtyped"]');if(b)b.click()}});
+/* dragging a sheet around the table; it clicks into place when it is close to lined up */
+const TPNEAR=.07;
+document.addEventListener('pointerdown',e=>{if(!TPS||e.button>0)return;const t=e.target.closest('[data-fl]');if(!t||!TPS.root.contains(t))return;const T=TPS,x=tpSheet(+t.dataset.fl);if(!x)return;
+ const tb=T.root.querySelector('[data-tptable]'),r=tb.getBoundingClientRect();const body=tb.querySelector(`.tp-fl[data-fl="${x.id}"]`),pill=tb.querySelector(`[data-flp="${x.id}"]`);
+ T.sheets=T.sheets.filter(y=>y!==x).concat(x);const ink=tb.querySelector('.tp-base.ink');tb.insertBefore(body,ink);pill.parentNode.appendChild(pill);
+ [body,pill].forEach(el=>{el.classList.remove('anim','drop');el.style.transitionDelay=''});body.classList.add('lift');
+ T.drag={x,body,pill,tb,x0:e.clientX,y0:e.clientY,dx0:x.dx,dy0:x.dy,w:r.width*TPB.w/100,h:r.height*TPB.h/100,moved:false};e.preventDefault()});
+document.addEventListener('pointermove',e=>{const T=TPS;if(!T||!T.drag)return;const d=T.drag;const mx=e.clientX-d.x0,my=e.clientY-d.y0;if(!d.moved&&Math.hypot(mx,my)<4)return;d.moved=true;
+ const dx=Math.max(-.45,Math.min(.45,d.dx0+mx/d.w)),dy=Math.max(-.42,Math.min(.42,d.dy0+my/d.h));d.dx=dx;d.dy=dy;
+ [d.body,d.pill].forEach(el=>{el.style.left=(TPB.l+dx*TPB.w)+'%';el.style.top=(TPB.t+dy*TPB.h)+'%'});
+ d.tb.classList.toggle('near',Math.abs(dx)<TPNEAR&&Math.abs(dy)<TPNEAR);e.preventDefault()},{passive:false});
+function tpEnd(){const T=TPS;if(!T||!T.drag)return;const d=T.drag;T.drag=null;d.body.classList.remove('lift');d.tb.classList.remove('near');
+ if(!d.moved){tpRender();return}
+ const x=d.x;if(Math.abs(d.dx)<TPNEAR&&Math.abs(d.dy)<TPNEAR)tpSlide(T,[[x,0,0]]);else{x.dx=d.dx;x.dy=d.dy;tpRender()}}
+document.addEventListener('pointerup',tpEnd);
+document.addEventListener('pointercancel',tpEnd);
+
+/* ================= v2: more question types, from recent school prelims ================= */
+/* negative integers in ξ, with sets given by inequalities */
+function negUniverse(){const a=-rnd(2,5),b=rnd(5,9),els=[];for(let x=a;x<=b;x++)els.push(x);
+ return{els,html:pick([`{x : x is an integer, ${neg(a)} ⩽ x ⩽ ${b}}`,`{integers x : ${neg(a-1)} < x ⩽ ${b}}`])}}
+function negPreds(els,lvl){const lo=els[0],hi=els[els.length-1],P=[];
+ const iv=(p,q)=>mkP('iv'+p+'_'+q,x=>x>=p&&x<=q,null,`${neg(p)} ⩽ x ⩽ ${neg(q)}`,x=>`${neg(p)} ⩽ ${neg(x)} ⩽ ${neg(q)}`,x=>`${neg(x)} is not between ${neg(p)} and ${neg(q)}`);
+ for(let t=0;t<3;t++){const p=rnd(lo,hi-3),q=rnd(p+2,Math.min(hi,p+7));P.push(iv(p,q))}
+ P.push(mkP('neg',x=>x<0,'negative integers','x < 0',x=>`${neg(x)} < 0`,x=>`${neg(x)} is not less than 0`));
+ P.push(mkP('even',x=>x%2===0,'even numbers','x is an even number',x=>`${neg(x)} is even`,x=>`${neg(x)} is odd`));
+ if(lvl!=='easy'){const a=rnd(2,3),b=pick([-3,-1,1,3]),k=rnd(lo+2,hi-2),c=a*k+b;const sg=b<0?'−':'+',B=Math.abs(b);
+  P.push(mkP('lin',x=>a*x+b>c,null,`${a}x ${sg} ${B} > ${neg(c)}`,x=>`${a}(${neg(x)}) ${sg} ${B} = ${neg(a*x+b)} > ${neg(c)}`,x=>`${a}(${neg(x)}) ${sg} ${B} = ${neg(a*x+b)}, which is not more than ${neg(c)}`))}
+ return P}
+
+/* real numbers: rational numbers, integers and irrational numbers */
+const REAL={
+ int:[{h:'−3',r:`−3 = ${FR('−3',1)}, a fraction of two integers`,z:'−3 is a whole number'},
+  {h:'0',r:`0 = ${FR(0,1)}`,z:'0 is a whole number'},
+  {h:'7',r:`7 = ${FR(7,1)}`,z:'7 is a whole number'},
+  {h:RAD(16),r:`${RAD(16)} = 4 = ${FR(4,1)}`,z:`${RAD(16)} = 4, a whole number`},
+  {h:FR(18,6),r:`${FR(18,6)} is a fraction of two integers`,z:`${FR(18,6)} = 3, a whole number`},
+  {h:'−'+RAD(25),r:`−${RAD(25)} = −5 = ${FR('−5',1)}`,z:`−${RAD(25)} = −5, a whole number`},
+  {h:RAD(8,3),r:`${RAD(8,3)} = 2 = ${FR(2,1)}`,z:`${RAD(8,3)} = 2, a whole number`},
+  {h:'(−2)<sup>2</sup>',r:`(−2)<sup>2</sup> = 4 = ${FR(4,1)}`,z:`(−2)<sup>2</sup> = 4, a whole number`}],
+ rat:[{h:'2.6',r:`2.6 = ${FR(13,5)}, a fraction of two integers`,z:'2.6 is not a whole number'},
+  {h:FR(22,7),r:`${FR(22,7)} is a fraction of two integers (it is only close to π)`,z:`${FR(22,7)} is not a whole number`},
+  {h:'−'+FR(3,4),r:`−${FR(3,4)} is a fraction of two integers`,z:`−${FR(3,4)} is not a whole number`},
+  {h:RAD(FR(9,4)),r:`${RAD(FR(9,4))} = ${FR(3,2)}, a fraction of two integers`,z:`${FR(3,2)} = 1.5 is not a whole number`},
+  {h:'0.<span class="rec">3</span>',r:`0.<span class="rec">3</span> = ${FR(1,3)}, a recurring decimal`,z:'0.<span class="rec">3</span> is not a whole number'},
+  {h:'−1.25',r:`−1.25 = −${FR(5,4)}`,z:'−1.25 is not a whole number'},
+  {h:'3.14',r:`3.14 = ${FR(314,100)}, a terminating decimal`,z:'3.14 is not a whole number'}],
+ irr:[{h:'π',r:'π cannot be written as a fraction of two integers',z:'π is not a whole number'},
+  {h:RAD(12),r:`${RAD(12)} = 2${RAD(3)} cannot be written as a fraction of two integers`,z:`${RAD(12)} is not a whole number`},
+  {h:RAD(2),r:`${RAD(2)} cannot be written as a fraction of two integers`,z:`${RAD(2)} is not a whole number`},
+  {h:'−'+RAD(5),r:`−${RAD(5)} cannot be written as a fraction of two integers`,z:`−${RAD(5)} is not a whole number`},
+  {h:RAD(10,3),r:`${RAD(10,3)} cannot be written as a fraction of two integers`,z:`${RAD(10,3)} is not a whole number`},
+  {h:'2 + '+RAD(3),r:`2 + ${RAD(3)} is irrational because ${RAD(3)} is`,z:`2 + ${RAD(3)} is not a whole number`},
+  {h:FR('π',2),r:`${FR('π',2)} cannot be written as a fraction of two integers`,z:`${FR('π',2)} is not a whole number`},
+  {h:RAD(FR(1,2)),r:`${RAD(FR(1,2))} = ${FR(1,RAD(2))}, which cannot be written as a fraction of two integers`,z:`${RAD(FR(1,2))} is not a whole number`}]};
+function realG(){const ch=[...shuffle(REAL.int).slice(0,rnd(2,3)).map(o=>[o,3]),...shuffle(REAL.rat).slice(0,rnd(2,3)).map(o=>[o,1]),...shuffle(REAL.irr).slice(0,rnd(2,3)).map(o=>[o,0])];
+ const L=shuffle(ch),INFO={};L.forEach(([o])=>INFO[o.h]=o);const N=['Rational numbers','Integers'];
+ const preds=[{yes:x=>INFO[x].r,no:x=>INFO[x].r},{yes:x=>INFO[x].z,no:x=>INFO[x].z}];
+ return{k:2,N,real:true,L:'2r',preds,masks:L.map(([,m])=>m),U:{els:L.map(([o])=>o.h),htmls:L.map(([o])=>o.h),labs:L.map((_,i)=>'r'+String(i).padStart(2,'0'))},
+  defs:`<div class="defs"><div>ξ = {real numbers}</div></div><p>The Venn diagram shows the universal set ξ and two of its subsets, the rational numbers and the integers. Here are some real numbers:</p><p class="numrow">${L.map(([o])=>`<span>${o.h}</span>`).join('<span class="sep">, </span>')}</p>`,
+  parts:(items,N,V,parts)=>{const nR=items.filter(it=>it.truth>=1).length;
+   parts.push(partNum({title:'How many of these numbers are rational?',lhs:'number of rational numbers',ans:nR,hint:'Count every number inside the “Rational numbers” circle. The integers are inside it too.',work:`<p class="help">Every integer is rational, so count the numbers in both regions inside the big circle.</p>`}));
+   const T=[],F=[];items.forEach(it=>{const o=INFO[it.html];
+    [['is an integer',it.truth===3,o.z],['is rational',it.truth>=1,o.r],['is irrational',it.truth===0,o.r]].forEach(([w,ok,why])=>(ok?T:F).push({h:`${o.h} ${w}`,ok,why:`Not this one: ${why}.`,it:o.h}))});
+   const t0=pick(T);const fs=shuffle(F.filter(f=>f.it!==t0.it));const opts=shuffle([t0,...fs.slice(0,3)]);
+   parts.push(partMC({title:'Which one of these statements is correct?',opts,hint:'An integer is a whole number. A rational number can be written as a fraction of two integers. An irrational number cannot.',after:`<p class="help">${INFO[t0.it].r}; ${INFO[t0.it].z}.</p>`}))}}}
+function makeFillX(){const r=Math.random();FILLG=null;GENOPT=null;
+ try{if(mode!=='easy'&&r<.22)FILLG=realG();else if(mode!=='easy'&&r<.42)GENOPT={neg:true};return makeFill()}
+ catch(e){FILLG=null;GENOPT=null;return makeFill()}finally{FILLG=null;GENOPT=null}}
+
+/* describe a listed set in words */
+function findDescribe(){const N=pick(NAMES2);let g=null;
+ for(let t=0;t<80;t++){const h=genSets(2,'easy',c=>c[1]&&c[2]&&c[3]&&c[0]&&fits('2o',c)?'2o':false,{letters:false,size:[12,18]});if(h.preds[0].name){g=h;break}}
+ if(!g)return makeFind();
+ const items=itemsFrom(g).map(it=>Object.assign(it,{pos:it.truth,given:true}));const V={L:'2o',N,items};const elsOf=e=>items.filter(it=>ev(e,it.truth)).map(it=>it.lab);
+ const A=elsOf(S(0)),B=elsOf(S(1)),key=x=>x.map(String).sort().join();
+ const pool=numPreds(g.U.els,'easy').concat([mkP('p2',n=>n>0&&(n&(n-1))===0,'powers of 2','x is a power of 2'),mkP('m2',n=>n%2===0,'multiples of 2',''),mkP('m10',n=>n%10===0,'multiples of 10','')]);
+ for(const F of[8,10,12,15,16,18,20,24,30,36])pool.push(mkP('f'+F,n=>F%n===0,`factors of ${F}`,''));
+ const sameAs=p=>key(g.U.els.filter(p.f).map(String))===key(A);
+ const seen=new Set([g.preds[0].name]);const D=[];
+ for(const p of shuffle(pool)){if(!p.name||seen.has(p.name)||sameAs(p))continue;seen.add(p.name);const E=g.U.els.filter(p.f).map(String);
+  D.push({h:cap(p.name),ok:false,d:E.filter(x=>!A.includes(x)).length+A.filter(x=>!E.includes(x)).length,why:`Not quite: the ${p.name} in ξ are ${M(setTxt(E))}, which is not the same as ${M(N[0])}.`})}
+ D.sort((x,y)=>x.d-y.d);const opts=shuffle([{h:cap(g.preds[0].name),ok:true},...D.slice(0,3)]);
+ const used=new Set([sig(S(0),LAY('2o').has),sig(S(1),LAY('2o').has)]);const parts=[];
+ parts.push(partMC({title:`Describe the elements of ${M(N[0])} in words`,help:`${M(N[0])} = ${M(setTxt(A))}. Which rule gives exactly these elements of ξ, and no others?`,opts,hint:'Test each rule on every element of ξ. The right rule must pick out all of these elements and nothing else.',after:`<p class="help">${M(N[0])} = {x : ${esc(g.preds[0].sb)}}</p>`}));
+ const e=chooseExpr(COMP2(),'2o',used,{ok:e=>elsOf(e).length>0});if(e){const t=fx(e,N);parts.push(partList({title:`List the elements of ${M(t)}`,lhs:t,ans:elsOf(e),tp:{e,base:true},hint:'The diagram shows where every element of ξ belongs.',onWrong:()=>{G.V.over=regsOf(e,LAY('2o').has);redrawVenn()},work:workLines(e,N,x=>setTxt(elsOf(x)))}))}
+ parts.push(symPart(items,N,'2o','medium',used));
+ const G0={V,g,N,steps:parts,aria:'Venn diagram showing the elements of each set'};
+ G0.paper=()=>`${eyebrow('Find the set')}<h2>Describe a set in words</h2><div class="qtext"><div class="defs"><div>ξ = ${esc(g.U.html)}</div><div><i>${N[0]}</i> = ${setTxt(A)}</div><div><i>${N[1]}</i> = ${setTxt(B)}</div></div><p>The Venn diagram shows this information.</p></div><div class="diagram" id="vwrap">${vennSVG(V,{aria:G0.aria})}</div><div class="legend"><span class="l-ov">Hint: regions to look at</span></div>`;
+ return G0}
+
+/* unknown x from a condition such as n(A) − 8 = n(B) */
+const xlab=(a,b,flip)=>{const ax=(a===1?'':a)+'x';if(!b)return ax;if(flip&&b>0)return`${b} + ${ax}`;return`${ax} ${b<0?'−':'+'} ${Math.abs(b)}`};
+function findCountEq(){const N=pick(NAMES2);let x,a1,b1,a2,b2,c,d,k;
+ for(let t=0;t<500;t++){x=rnd(2,7);a1=rnd(2,5);a2=rnd(1,a1-1);b1=rnd(-3,6);b2=rnd(-3,6);c=rnd(2,9);d=rnd(1,9);if(a1*x+b1<1||a2*x+b2<1)continue;k=(a1-a2)*x+b1-b2;if(k>=2)break}
+ const flip=Math.random()<.4;const sw=Math.random()<.5;/* sw: the bigger set is the second one */
+ const iA=sw?1:0,iB=sw?0:1;const cnt=[d,0,0,c];cnt[1<<iA]=a1*x+b1;cnt[1<<iB]=a2*x+b2;
+ const labs=[String(d),'','',String(c)];labs[1<<iA]=xlab(a1,b1,flip);labs[1<<iB]=xlab(a2,b2,flip);
+ const V={L:'2o',N,counts:{0:labs[0],1:labs[1],2:labs[2],3:labs[3]}};const R=[0,1,2,3];const tot=cnt.reduce((s,v)=>s+v,0);
+ const nOf=e=>R.filter(m=>ev(e,m)).reduce((s,m)=>s+cnt[m],0);const cond=Math.random()<.5?`n(${N[iA]}) − ${k} = n(${N[iB]})`:`n(${N[iA]}) = n(${N[iB]}) + ${k}`;
+ const ex=(a,b)=>`${a===1?'':a}x ${b+c<0?'−':'+'} ${Math.abs(b+c)}`;
+ const parts=[partNum({title:`Given that ${M(cond)}, find the value of ${M('x')}`,lhs:'x',ans:x,hint:`Write ${M('n('+N[iA]+')')} and ${M('n('+N[iB]+')')} in terms of x first. Each one is its “only” region plus the overlap, ${c}.`,
+  work:`<div class="work"><div class="ln">n(${N[iA]}) = ${labs[1<<iA]} + ${c} = ${ex(a1,b1)}</div><div class="ln">n(${N[iB]}) = ${labs[1<<iB]} + ${c} = ${ex(a2,b2)}</div><div class="ln">${ex(a1,b1)} − ${k} = ${ex(a2,b2)}</div><div class="ln">${a1-a2===1?'':a1-a2}x = ${(a1-a2)*x}</div><div class="ln fin">x = ${x}</div></div>`,
+  complete:()=>{R.forEach(m=>V.counts[m]=String(cnt[m]))}})];
+ parts[0].complete=()=>{R.forEach(m=>V.counts[m]=String(cnt[m]))};
+ const used=new Set();const e=chooseExpr(COMP2().concat([C(S(0)),C(S(1))]),'2o',used,{ok:e=>nOf(e)>0});
+ if(e){const t=fx(e,N),rr=regsOf(e,LAY('2o').has);parts.push(partNum({title:`Find ${M('n('+t+')')}`,lhs:'n('+t+')',ans:nOf(e),hint:'Use your value of x to fill in every region, then add the regions you need.',onWrong:()=>{G.V.over=rr;redrawVenn()},work:`<p class="help">${rr.map(m=>cnt[m]).join(' + ')} = ${nOf(e)}</p>`}))}
+ const e2=chooseExpr(COMP2(),'2o',used,{ok:e=>nOf(e)>0&&nOf(e)<tot});
+ if(e2){const t=fx(e2,N);parts.push(partFrac({title:`An element is chosen at random from ξ. Find the probability that it belongs to ${M(t)}.`,lhs:`P(∈ ${t})`,n:nOf(e2),d:tot,hint:`P = ${M('n('+t+')')} ÷ ${M('n(ξ)')}, and ${M('n(ξ)')} is the total of all four regions.`,work:`<p class="help">${M('n('+t+') = '+nOf(e2))}, ${M('n(ξ) = '+tot)}</p>`}))}
+ const G0={V,N,steps:parts,aria:'Venn diagram with the number of elements in each region'};
+ G0.paper=()=>`${eyebrow('Find the set')}<h2>Find the unknown</h2><div class="qtext"><p>The number of elements in sets ${M(N[0])} and ${M(N[1])} is shown in the Venn diagram. It is given that ${M(cond)}.</p></div><div class="diagram" id="vwrap">${vennSVG(V,{aria:G0.aria})}</div><div class="legend"><span class="l-ov">Hint: regions to look at</span></div>`;
+ return G0}
+
+/* three-set survey: find x, say what it means, then pick two people at random */
+const CTX3=[
+ {grp:'There are',noun:'students',wh:'who study',sets:[['H','History'],['G','Geography'],['E','Economics']],none:'study none of the three subjects',all:'study all three subjects',one:'study exactly one subject'},
+ {grp:'There are',noun:'students',wh:'who take part in',sets:[['B','badminton'],['S','swimming'],['T','tennis']],none:'take part in none of the three sports',all:'take part in all three sports',one:'take part in exactly one sport'},
+ {grp:'There are',noun:'students',wh:'who learn',sets:[['F','French'],['J','Japanese'],['K','Korean']],none:'learn none of the three languages',all:'learn all three languages',one:'learn exactly one of the languages'}];
+function findSurvey3(){const X=pick(CTX3),N=X.sets.map(s=>s[0]);const cnt=[0,rnd(8,30),rnd(8,30),rnd(2,9),rnd(8,30),rnd(2,9),rnd(2,9),rnd(2,8)];const x=rnd(3,20);cnt[0]=x;const tot=cnt.reduce((s,v)=>s+v,0);
+ const V={L:'3o',N,counts:{}};for(let m=1;m<8;m++)V.counts[m]=String(cnt[m]);V.counts[0]='x';
+ const s=rnd(0,2),o1=(s+1)%3,o2=(s+2)%3;const S0=1<<s,A=1<<o1,B=1<<o2;const rA=S0|A,rB=S0|B;const nS=cnt[S0]+cnt[rA]+cnt[rB]+cnt[7];
+ const nm=i=>X.sets[i][1],cs=i=>cap(nm(i));
+ const parts=[];
+ parts.push(partNum({title:`Find the value of ${M('x')}`,lhs:'x',ans:x,hint:`There are ${tot} ${X.noun} altogether. Add the seven numbers inside the circles and subtract from ${tot}.`,work:`<p class="help">${tot} − (${cnt.slice(1).join(' + ')}) = ${tot} − ${tot-x} = ${x}</p>`,complete:()=>{V.counts[0]=String(x)}}));
+ parts[0].complete=()=>{V.counts[0]=String(x)};
+ parts.push(partMC({title:`State what ${M('x')} represents`,opts:shuffle([{h:`The number of ${X.noun} who ${X.none}`,ok:true},{h:`The number of ${X.noun} who ${X.all}`,ok:false,why:'That is the region in the middle, where all three circles overlap.'},{h:`The number of ${X.noun} who ${X.one}`,ok:false,why:'x is outside all three circles, so these students are in none of the sets.'},{h:`The number of ${X.noun} in the whole group`,ok:false,why:`That is n(ξ) = ${tot}. x is only the region outside the circles.`}]),hint:'Where is x on the diagram? It is inside ξ but outside every circle.'}));
+ const w1=`${X.wh} ${nm(s)} and ${nm(o1)} but not ${nm(o2)}`,w2=`${X.wh} ${nm(s)} and ${nm(o2)} but not ${nm(o1)}`;
+ parts.push(partFrac({title:`Two of the ${X.noun} ${X.wh} ${nm(s)} are chosen at random. Find the probability that one of them also ${X.wh.replace('who ','')} ${nm(o1)} but not ${nm(o2)}, and the other also ${X.wh.replace('who ','')} ${nm(o2)} but not ${nm(o1)}.`,lhs:'P',n:2*cnt[rA]*cnt[rB],d:nS*(nS-1),
+  hint:`First find ${M('n('+N[s]+')')} = ${nS}. The first person can be either type, so there are two orders: ${FR(cnt[rA],nS)} × ${FR(cnt[rB],nS-1)} + ${FR(cnt[rB],nS)} × ${FR(cnt[rA],nS-1)}. The second pick is from one fewer person.`,
+  work:`<p class="help">${M('n('+N[s]+')')} = ${cnt[S0]} + ${cnt[rA]} + ${cnt[rB]} + ${cnt[7]} = ${nS}</p><p class="help">P = ${FR(cnt[rA],nS)} × ${FR(cnt[rB],nS-1)} + ${FR(cnt[rB],nS)} × ${FR(cnt[rA],nS-1)} = ${FR(2*cnt[rA]*cnt[rB],nS*(nS-1))}</p>`}));
+ const G0={V,N,steps:parts,aria:'Venn diagram with the number of students in each region'};
+ G0.paper=()=>`${eyebrow('Find the set')}<h2>Three-set survey</h2><div class="qtext"><p>There are ${tot} ${X.noun} in a group. The Venn diagram shows the number of ${X.noun} ${X.wh} ${cs(0)} (${M(N[0])}), ${cs(1)} (${M(N[1])}) and ${cs(2)} (${M(N[2])}).</p></div><div class="diagram" id="vwrap">${vennSVG(V,{aria:G0.aria})}</div>`;
+ return G0}
+function withOpt(o,f){GENOPT=o;try{return f()}catch(e){GENOPT=null;return makeFind()}finally{GENOPT=null}}
+function makeFindX(){const r=Math.random();
+ if(mode==='easy')return r<.25?withOpt({neg:true},()=>findElements(2,'easy')):makeFind();
+ if(mode==='medium')return r<.2?findDescribe():r<.35?withOpt({neg:true},()=>findElements(2,'medium')):makeFind();
+ return r<.18?findCountEq():r<.36?findSurvey3():makeFind()}
+
+/* work out a set from conditions, then think about proper subsets */
+function subDeduce(lvl){const n=rnd(5,7);const els=shuffle('abcdefghjkmnpqrstuvw'.split('')).slice(0,n).sort();
+ const P=shuffle(els).slice(0,rnd(3,n-2)).sort(),notP=els.filter(x=>!P.includes(x));const PQ=shuffle(P).slice(0,rnd(1,P.length-1)).sort();
+ const kind=pick(['none','all','some']);let Q,cond,why;
+ if(kind==='none'){Q=PQ;cond='P′ ∩ Q = ∅';why=`${M('P′ ∩ Q = ∅')} means Q has nothing outside P. So Q is just ${M('P ∩ Q')}.`}
+ else if(kind==='all'){Q=PQ.concat(notP);cond='P ∪ Q = ξ';why=`${M('P ∪ Q = ξ')} means every element not in P must be in Q. So Q is ${M(setTxt(PQ))} together with ${M('P′')} = ${M(setTxt(notP))}.`}
+ else{const ex=shuffle(notP).slice(0,rnd(1,notP.length)).sort();Q=PQ.concat(ex);cond=`P′ ∩ Q = ${setTxt(ex)}`;why=`Q is the part inside P, ${M(setTxt(PQ))}, together with the part outside P, ${M(setTxt(ex))}.`}
+ const N=['P','Q'];const items=els.map(x=>({lab:x,truth:(P.includes(x)?1:0)|(Q.includes(x)?2:0),given:true}));items.forEach(it=>it.pos=it.truth);
+ const cnt=[0,0,0,0];items.forEach(it=>cnt[it.truth]++);const Lk=kind==='none'&&fits('2s',cnt)?'2s':'2o';const V={L:Lk,N,items};
+ const parts=[partList({title:`List the elements of ${M('Q')}`,lhs:'Q',ans:Q,ph:'e.g. a, b',hint:`Start with ${M('P ∩ Q')}: those elements are in Q. Then use ${M(cond)} to decide which elements outside P are in Q.`,work:`<p class="help">${why}</p>`})];
+ const who=pick(['Xena','Ali','Mei Ling','Ravi','Siti']);
+ parts.push(partMC({title:`It is given that ${M('R ⊂ P')}. ${who} claims that one possible set is ${M('R = '+setTxt(P))}. Explain why the claim is not true.`,opts:shuffle([
+  {h:`<span>${M('R ⊂ P')} means R is a <b>proper</b> subset of P, so R cannot contain every element of P.</span>`,ok:true},
+  {h:'R must contain at least one element that is not in P.',ok:false,why:'No. Every element of a subset of P must be in P.'},
+  {h:`R cannot contain ${PQ[0]}, because ${PQ[0]} is also in Q.`,ok:false,why:'Being in Q has nothing to do with whether R ⊂ P.'},
+  {h:`<span>${M('R ⊂ P')} means R must be the empty set.</span>`,ok:false,why:'The empty set is one possible R, but there are many others.'}]),hint:`What is the difference between ${M('⊂')} and ${M('⊆')}?`,after:`<p class="help">${M('R ⊆ P')} would allow R = P. With ${M('⊂')}, R must leave out at least one element of P.`}));
+ parts.push(partNum({title:`How many possible sets ${M('R')} are there?`,lhs:'number of sets R',ans:Math.pow(2,P.length)-1,hint:`P has ${P.length} elements, so it has 2${sup2(P.length)} subsets. R can be any of them except P itself (∅ is allowed).`,work:`<p class="help">2${sup2(P.length)} − 1 = ${Math.pow(2,P.length)} − 1 = ${Math.pow(2,P.length)-1}</p>`}));
+ const G0={V,N,steps:parts};
+ G0.paper=()=>`${eyebrow('Subsets')}<h2>Work out the set</h2><div class="qtext"><p>ξ is the universal set and P, Q and R are three sets.</p><div class="defs"><div>ξ = ${setTxt(els)}</div><div><i>P</i> = ${setTxt(P)}</div></div><p>It is given that ${M('P ∩ Q = '+setTxt(PQ))} and ${M(cond)}.</p></div>${G0.cur>=1?`<div class="diagram" id="vwrap">${vennSVG(V,{aria:'Venn diagram of P and Q'})}</div>`:''}`;
+ return G0}
+function makeSubX(){const r=Math.random();if(mode!=='easy'&&r<.25)return subDeduce(mode);return makeSub()}
+
+/* ================= Cheat sheet ================= */
+function csOpen(){if(document.querySelector('.cs-modal'))return;const two=['A','B'],h2=LAY('2o').has,h3=LAY('3o').has;
+ const sh2=[U(a,b),I(a,b),C(a),C(b),I(a,C(b)),I(C(a),b),C(U(a,b)),C(I(a,b)),U(C(a),b),U(I(a,C(b)),I(C(a),b))];
+ const sh3=[I(I(a,b),c3),I(U(a,b),C(c3)),U(I(a,b),c3),C(U(U(a,b),c3))];
+ const cell=(Lk,N,e)=>`<div>${mini(Lk,N,regsOf(e,LAY(Lk).has),fx(e,N))}<span class="m">${fx(e,N)}</span></div>`;
+ const w=document.createElement('div');w.className='cs-modal';w.innerHTML=`<div class="cs-back" data-cs="close"></div><div class="cs-panel" role="dialog" aria-modal="true" aria-label="Cheat sheet">
+ <div class="cs-head"><h2>Sets cheat sheet</h2><div class="row"><button class="btn small" type="button" data-cs="print">Print</button><button class="btn primary" type="button" data-cs="close">Close</button></div></div>
+ <div class="cs-grid">
+ <div class="cs-card"><h3>Symbols</h3><table><tr><th>Symbol</th><th>Meaning</th><th>Example</th></tr>
+  <tr><td class="m">ξ</td><td>universal set: everything being considered</td><td class="m">ξ = {1, 2, …, 10}</td></tr>
+  <tr><td class="m">∅ or { }</td><td>empty set (no elements)</td><td>{ x : x is even and odd }</td></tr>
+  <tr><td class="m">∈, ∉</td><td>is / is not an element of</td><td class="m">3 ∈ {1, 3, 5}</td></tr>
+  <tr><td class="m">n(A)</td><td>number of elements in A</td><td class="m">n({a, b, c}) = 3</td></tr>
+  <tr><td class="m">A′</td><td>complement: in ξ but not in A</td><td></td></tr>
+  <tr><td class="m">A ∪ B</td><td>union: in A <b>or</b> B or both</td><td></td></tr>
+  <tr><td class="m">A ∩ B</td><td>intersection: in <b>both</b> A and B</td><td></td></tr>
+  <tr><td class="m">B ⊆ A</td><td>subset: every element of B is in A (B can equal A)</td><td></td></tr>
+  <tr><td class="m">B ⊂ A</td><td>proper subset: B ⊆ A and B ≠ A</td><td class="m">{2} ⊂ {1, 2}</td></tr>
+  <tr><td class="m">B ⊄ A</td><td>B is not a subset of A</td><td class="m">{2, 4} ⊄ {1, 2}</td></tr>
+  <tr><td class="m">A = B</td><td>same elements</td><td class="m">{1, 2} = {2, 1}</td></tr></table></div>
+ <div class="cs-card"><h3>Shading: two sets</h3><div class="cs-shades">${sh2.map(e=>cell('2o',two,e)).join('')}</div></div>
+ <div class="cs-card"><h3>Special diagrams</h3><div class="cs-shades"><div>${mini('2s',two,[],'B inside A')}<span class="m">B ⊂ A</span></div><div>${mini('2d',two,[],'A and B apart')}<span class="m">A ∩ B = ∅</span></div></div>
+  <ul><li>If ${M('B ⊂ A')}: ${M('A ∩ B = B')} and ${M('A ∪ B = A')}.</li><li>If ${M('A ∩ B = ∅')}, A and B are <b>disjoint</b>: draw separate circles.</li><li>${M('A ∩ B = A')} means ${M('A ⊆ B')}. ${M('A ∪ B = A')} means ${M('B ⊆ A')}.</li></ul></div>
+ <div class="cs-card"><h3>Shading: three sets</h3><div class="cs-shades">${sh3.map(e=>cell('3o',['A','B','C'],e)).join('')}</div><p class="help">Tick method: shade each bracket first, then combine. ${M('∪')} keeps a region in <b>either</b> piece, ${M('∩')} only regions in <b>both</b>.</p></div>
+ <div class="cs-card"><h3>Counting</h3><div class="cs-f">n(A ∪ B) = n(A) + n(B) − n(A ∩ B)<br>n(A′) = n(ξ) − n(A)</div>
+  <ul><li>A set with n elements has 2<sup>n</sup> subsets and 2<sup>n</sup> − 1 proper subsets (∅ counts as a subset).</li>
+  <li>Largest ${M('n(A ∩ B)')}: the smaller of ${M('n(A)')} and ${M('n(B)')} (one circle inside the other).</li>
+  <li>Smallest ${M('n(A ∩ B)')}: ${M('n(A) + n(B) − n(ξ)')}, or 0 if that is negative.</li>
+  <li>Unknown x in a region: write every set in terms of x, then use the total ${M('n(ξ)')} or the condition given.</li></ul></div>
+ <div class="cs-card"><h3>Probability with sets</h3><div class="cs-f">P(element in A) = ${FR('n(A)','n(ξ)')}</div>
+  <ul><li>“Chosen from A” means the bottom of the fraction is ${M('n(A)')}, not ${M('n(ξ)')}.</li><li>Two chosen at random (no replacement): multiply, and the second fraction has one fewer on the bottom. If they can come in either order, add both orders.</li></ul></div>
+ <div class="cs-card"><h3>Real numbers</h3><ul><li><b>Integers</b>: whole numbers, e.g. −3, 0, 7, ${RAD(16)} = 4.</li><li><b>Rational</b>: can be written as ${FR('a','b')} with integers a, b (b ≠ 0), e.g. 2.6, ${FR(22,7)}, 0.<span class="rec">3</span>, ${RAD(FR(9,4))} = ${FR(3,2)}. Every integer is rational.</li><li><b>Irrational</b>: cannot be written as a fraction, e.g. π, ${RAD(2)}, ${RAD(12)}, ${RAD(10,3)}.</li></ul></div>
+ <div class="cs-card"><h3>Common mistakes</h3><ul><li>${M('n(A)')} is a <b>number</b>. ${M('A')} is a <b>set</b>, written with braces { }.</li><li>Use ${M('∈')} for an element, ${M('⊂')} for a set: ${M('3 ∈ A')} but ${M('{3} ⊂ A')}.</li><li>${M('{∅}')} is not empty: it has one element. Write ∅ or { } on its own.</li><li>${M('(A ∩ B)′')} is not the same as ${M('A′ ∩ B′')}. Keep the brackets.</li><li>List each element once, and check the rule for ξ, e.g. “x &lt; 10” leaves out 10.</li></ul></div>
+ </div></div>`;
+ document.body.appendChild(w);document.body.classList.add('cs-open');w.querySelector('[data-cs="close"].btn').focus()}
+function csClose(){const m=document.querySelector('.cs-modal');if(m){m.remove();document.body.classList.remove('cs-open');$('cheatBtn').focus()}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-cs]');if(!t)return;if(t.dataset.cs==='close')csClose();else if(t.dataset.cs==='print')window.print()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.cs-modal'))csClose()});
+
+/* ================= Test yourself ================= */
+let TEST=null,PRAC=null,tQuitArm=0,tSubArm=0;
+const TKEY='vlab-test',TWHO='vlab-who';
+const TPLAN=[
+ {label:'Fill the Venn diagram',mode:'easy',tab:'fill',make:()=>makeFill()},
+ {label:'Read a Venn diagram',mode:'easy',tab:'find',make:()=>findElements(2,'easy')},
+ {label:'Subsets and symbols',mode:'medium',tab:'sub',make:()=>makeSub()},
+ {label:'Shade and describe',mode:'medium',tab:'shade',make:()=>makeShade()},
+ {label:'Survey word problem',mode:'hard',tab:'find',make:()=>findWord()},
+ {label:'Find the unknown x',mode:'hard',tab:'find',make:()=>findCountEq()},
+ {label:'Three-set shading',mode:'hard',tab:'shade',make:()=>makeShade()},
+ {label:'Three-set survey and probability',mode:'hard',tab:'find',make:()=>findSurvey3()}];
+const TABNAME={fill:'Fill the Venn',find:'Find the set',sub:'Subsets',shade:'Shade the region'};
+function tView(v){const show=(id,on)=>{$(id).hidden=!on};
+ show('tIntro',v==='pick');show('tRes',v==='result');show('tBar',v==='run');
+ document.querySelector('.grid').hidden=v==='pick'||v==='result';if(v!=='none')$('tpview').hidden=true;
+ document.body.classList.toggle('testing',v==='run');document.body.classList.toggle('intest',v!=='none')}
+function tLast(){try{return JSON.parse(localStorage.getItem(TKEY)||'null')}catch(e){return null}}
+function tIntro(){if(!PRAC)PRAC={mode,tab};tpClose();csClose();const L=tLast();let who={};try{who=JSON.parse(localStorage.getItem(TWHO)||'{}')}catch(e){}
+ $('tIntro').innerHTML=`<h2>Test yourself</h2><p>${TPLAN.length} questions on set language and notation, from easy to hard. Each question is worth 10 points, so the test is out of ${TPLAN.length*10}. You lose some points for a wrong attempt, more for a hint, and the whole part for showing the solution, so try each part yourself first.</p>
+ <ol>${TPLAN.map(p=>`<li>${p.label} <span class="help">(${p.mode})</span></li>`).join('')}</ol>
+ <p><b>Last time:</b> ${L?`${L.score} / ${L.n*10} (${new Date(L.when).toLocaleDateString('en-SG')})`:'Not taken yet.'}</p>
+ <div class="tfields"><label>Name<input id="tName" autocomplete="name" value="${esc(who.name||'')}"></label><label>Class<input id="tClass" value="${esc(who.cls||'')}"></label></div>
+ <div class="row"><button class="btn primary" type="button" data-t="start" id="tStart">Start the test</button><button class="btn soft" type="button" data-t="cancel">Back to practice</button></div>`;
+ const chk=()=>{$('tStart').disabled=!($('tName').value.trim()&&$('tClass').value.trim())};$('tName').oninput=chk;$('tClass').oninput=chk;chk();tView('pick');window.scrollTo({top:0})}
+function tStart(){const name=$('tName').value.trim(),cls=$('tClass').value.trim();if(!name||!cls)return;try{localStorage.setItem(TWHO,JSON.stringify({name,cls}))}catch(e){}
+ TEST={i:0,name,cls,slots:[],rows:[],help:null};tView('run');tQuestion()}
+function tQuestion(){const p=TPLAN[TEST.i];mode=p.mode;let g=null;for(let t=0;t<6&&!g;t++){try{g=p.make()}catch(e){g=null}}G=g;G.cur=0;TEST.help={steps:{}};
+ const s=G.steps[0];if(s.enter)s.enter();renderPaper();renderSteps();tBar();window.scrollTo({top:0})}
+function tStep(ix){return TEST.help.steps[ix]||(TEST.help.steps[ix]={wrong:0,hint:false,shown:false})}
+function tWrong(ix){if(!TEST||!G||ix>=G.steps.length)return;tStep(ix).wrong++;tDots()}
+function tScore(g,help){const n=g.steps.length,sh=10/n;let pts=0;for(let i=0;i<n;i++){if(i>=g.cur)continue;const h=help.steps[i]||{};let d=h.shown?sh:(h.wrong?sh/4:0)+(h.hint?sh/2:0);pts+=Math.max(0,sh-Math.min(sh,d))}
+ return Math.max(0,Math.round(pts*2)/2)}
+function tSum(g,help){const n=g.steps.length;let first=0,w=0,hi=0,so=0,left=0;for(let i=0;i<n;i++){const h=help.steps[i]||{};if(i>=g.cur){left++;continue}if(!h.wrong&&!h.hint&&!h.shown)first++;w+=h.wrong||0;if(h.hint)hi++;if(h.shown)so++}return{n,first,w,hi,so,left}}
+function tHelpTxt(u){const a=[];if(u.w)a.push(plural(u.w,'wrong attempt'));if(u.hi)a.push(plural(u.hi,'hint'));if(u.so)a.push(plural(u.so,'solution')+' shown');if(u.left)a.push(plural(u.left,'part')+' not finished');return a.length?a.join(', '):'No help needed'}
+function tAllDone(){return TPLAN.every((_,j)=>TEST.rows[j])}
+function tDone(){const pts=tScore(G,TEST.help);TEST.rows[TEST.i]={pts,sum:tSum(G,TEST.help)};tBar()}
+function tFinBox(){const r=TEST.rows[TEST.i];if(!r)return'';return`<div class="tfin"><div><h3>Question ${TEST.i+1} done: ${r.pts} / 10</h3><p>${tHelpTxt(r.sum)}.</p></div><button class="btn primary tNext" type="button" data-t="next">${tAllDone()?'See my results':'Next question'}</button></div>`}
+function tPark(el){const f=document.createDocumentFragment();while(el.firstChild)f.appendChild(el.firstChild);return f}
+function tGo(j){if(!TEST||j===TEST.i||j<0||j>=TPLAN.length)return;
+ TEST.slots[TEST.i]={G,help:TEST.help,paper:tPark($('paper')),steps:tPark($('steps'))};TEST.i=j;const sl=TEST.slots[j];
+ if(!sl){tQuestion();return}
+ G=sl.G;TEST.help=sl.help;mode=TPLAN[j].mode;$('paper').appendChild(sl.paper);$('steps').appendChild(sl.steps);
+ document.querySelectorAll('#steps .tNext').forEach(b=>b.textContent=tAllDone()?'See my results':'Next question');tBar();window.scrollTo({top:0})}
+function tNext(){if(tAllDone()){tFinish();return}for(let k=1;k<=TPLAN.length;k++){const j=(TEST.i+k)%TPLAN.length;if(!TEST.rows[j]){tGo(j);return}}}
+function tSlotState(j){if(TEST.rows[j]){const p=TEST.rows[j].pts;return p>=10?'c':p>=5?'p':'x'}const h=j===TEST.i?TEST.help:TEST.slots[j]&&TEST.slots[j].help;if(!h)return'';const any=Object.values(h.steps).some(x=>x.wrong||x.hint||x.shown);return any?'p':''}
+function tBar(){if(!TEST)return;const done=TEST.rows.filter(Boolean).length;
+ $('tBar').innerHTML=`<span class="ttl">Test · ${esc(TEST.name)}</span><div class="tdots">${TPLAN.map((p,j)=>`<span class="tdot ${tSlotState(j)}${j===TEST.i?' now':''}" role="button" tabindex="0" data-t="go" data-j="${j}" title="Question ${j+1}: ${p.label}" aria-label="Question ${j+1}: ${p.label}">${j+1}</span>`).join('')}</div>
+ <button class="btn small" type="button" data-t="prev" ${TEST.i===0?'disabled':''}>Prev</button><button class="btn small" type="button" data-t="nextq" ${TEST.i===TPLAN.length-1?'disabled':''}>Next</button>
+ <span class="sp"></span><button class="btn small thint" type="button" data-t="hint">Hint</button><button class="btn small tshow" type="button" data-t="show">Show solution</button>
+ <button class="btn small primary" type="button" data-t="submit">${tSubArm&&Date.now()-tSubArm<4000?`${TPLAN.length-done} not finished. Click again to submit`:'Submit test'}</button><button class="btn small tquit" type="button" data-t="quit">${tQuitArm&&Date.now()-tQuitArm<4000?'Click again to quit (no marks saved)':'Quit test'}</button>`}
+const tDots=tBar;
+function tHelp(kind){if(!TEST||!G)return;const s=G.steps[G.cur];if(!s)return;const h=tStep(G.cur);
+ if(kind==='hint'){h.hint=true;if(s.hint){s.st.hint=true;renderStepsKeep()}else{const el=document.querySelector('.step.now [data-fb]');if(el){el.className='fb hint';el.innerHTML='Read the question again and look at the diagram: which regions does it talk about?'}}tBar();return}
+ h.shown=true;s.st.shown=true;completePart();tBar()}
+function tScoreAll(){let tot=0;const rows=TPLAN.map((p,j)=>{if(TEST.rows[j])return Object.assign({label:p.label,tab:p.tab,mode:p.mode,done:true},TEST.rows[j]);
+  const sl=j===TEST.i?{G,help:TEST.help}:TEST.slots[j];if(!sl)return{label:p.label,tab:p.tab,mode:p.mode,pts:0,sum:{n:0,first:0,w:0,hi:0,so:0,left:1},none:true};
+  return{label:p.label,tab:p.tab,mode:p.mode,pts:tScore(sl.G,sl.help),sum:tSum(sl.G,sl.help)}});rows.forEach(r=>tot+=r.pts);return{rows,tot}}
+function tSubmit(){const left=TPLAN.length-TEST.rows.filter(Boolean).length;if(left&&!(tSubArm&&Date.now()-tSubArm<4000)){tSubArm=Date.now();tBar();setTimeout(()=>{tSubArm=0;if(TEST)tBar()},4100);return}tSubArm=0;tFinish()}
+function tFinish(){const{rows,tot}=tScoreAll();const n=TPLAN.length,when=Date.now();try{localStorage.setItem(TKEY,JSON.stringify({score:tot,n,when}))}catch(e){};try{window.HubProgress&&HubProgress.test(tot, n*10)}catch(_hp){}
+ const cls=p=>p>=10?'ok':p>=5?'mid':'lo';const rev=[];
+ rows.forEach((r,j)=>{if(r.pts>=8)return;const why=r.none?'was not attempted':r.sum.so?'needed the solution':r.sum.hi?'needed a hint':r.sum.left?'was not finished':'had wrong attempts';
+  rev.push(`Question ${j+1} (${r.label}) ${why}. Practise <b>${TABNAME[r.tab]}</b> on <b>${cap(r.mode)}</b>.`)});
+ const R=rev.slice(0,4);if(!R.length)R.push(tot===n*10?'Full marks. Try Hard mode in every tab, especially the three-set survey and the unknown-x questions.':'Very good. Do a few Hard questions in each tab to make it stick.');
+ $('tRes').innerHTML=`<div class="tres-top"><div><h2>Your results</h2><p>${esc(TEST.name)} · ${esc(TEST.cls)} · ${new Date(when).toLocaleDateString('en-SG')}</p></div><div class="tres-score">${tot} / ${n*10}</div></div>
+ <div class="tres"><table><tr><th>#</th><th>Question</th><th>Points</th><th>Right first time</th><th>Help needed</th></tr>${rows.map((r,j)=>`<tr><td>${j+1}</td><td>${r.label}</td><td class="pts ${cls(r.pts)}">${r.pts} / 10</td><td>${r.none?'–':`${r.sum.first} of ${r.sum.n} parts`}</td><td>${r.none?'Not attempted':tHelpTxt(r.sum)}</td></tr>`).join('')}</table></div>
+ <div class="revise"><b>Revise next</b><ul>${R.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+ <div class="row"><button class="btn primary" type="button" data-t="again">Try again</button><button class="btn" type="button" data-t="cancel">Back to practice</button></div>`;
+ TEST=null;tView('result');window.scrollTo({top:0})}
+function tExit(){TEST=null;tQuitArm=0;tSubArm=0;tView('none');if(PRAC){mode=PRAC.mode;tab=PRAC.tab;PRAC=null}document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));newQ()}
+function tQuit(){if(!(tQuitArm&&Date.now()-tQuitArm<4000)){tQuitArm=Date.now();tBar();setTimeout(()=>{tQuitArm=0;if(TEST)tBar()},4100);return}tExit()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(!t||t.disabled)return;const a=t.dataset.t;
+ if(a==='start')return tStart();if(a==='cancel')return tExit();if(a==='again'){tIntro();return}
+ if(!TEST)return;
+ if(a==='go')return tGo(+t.dataset.j);if(a==='prev')return tGo(TEST.i-1);if(a==='nextq')return tGo(TEST.i+1);if(a==='next')return tNext();
+ if(a==='hint'||a==='show')return tHelp(a);if(a==='submit')return tSubmit();if(a==='quit')return tQuit()});
+document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('.tdot');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}});
+$('testBtn').onclick=tIntro;$('cheatBtn').onclick=csOpen;
+
+/* ================= events ================= */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-mode],[data-act]');if(!t)return;
+ if(t.dataset.tab){if(t.dataset.tab!==tab){tab=t.dataset.tab;saveST();newQ()}return}
+ if(t.dataset.mode){mode=t.dataset.mode;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));saveST();newQ();return}
+ const a=t.dataset.act,s=G.steps[G.cur];
+ if(a==='rev'){const st=G&&G.steps[+t.dataset.ix];if(st&&st.snap){st.rev=!st.rev;renderStepsKeep()}return}
+ if(a==='next'||a==='new'){newQ();if(a==='next')window.scrollTo({top:0,behavior:'smooth'});return}
+ if(!s)return;
+ if(a==='chk')return s.check();
+ if(a==='tp')return tpOpen(s.tp);
+ if(a==='hint'){s.st.hint=true;renderStepsKeep();return}
+ if(a==='show'){s.st.shown=true;completePart();return}
+ if(a==='clear'){G.V.shaded=[];G.V.bad=[];redrawVenn();return}
+ if(a==='empty'){const i=document.querySelector('.step.now .setin input');if(i){i.value='∅';i.classList.remove('bad');syncEmpty()}return}
+ if(a==='key')return keyIn(t.dataset.k);
+ if(a==='sym'){s.choice[+t.dataset.r]=t.dataset.y;renderSteps();return}
+ if(a==='mc')return s.pick(+t.dataset.i);
+ if(a==='tog')return s.tog(+t.dataset.i)});
+$('reset').onclick=()=>{ST={done:{}};saveST();newQ()};
+document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+newQ();
+</script>
+</body></html>

@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<script src="battle-bridge.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Triangle Proof Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout: the question and its diagram on the left (sticky on wide screens), the proof you build on the right. */
+:root{
+ --bg:#F1F3F8;--paper:#FAFBFE;--card:#FFFFFF;--ink:#18203A;--ink-soft:#5A6380;--line:#D6DBE8;--grid:#E3E7F1;
+ --acc:#A3214F;--acc-ink:#FFFFFF;--acc-soft:#F7E2EA;--sel:#7C3AED;--sel-soft:#EDE5FD;
+ --ok:#15803D;--ok-soft:#E0F2E6;--bad:#C42842;--bad-soft:#FBE5E9;--slot:#FFF6E0;--focus:#A3214F;--hint:#B45309;--hint-soft:#FDF0DC;
+ --p1:#0F9F6E;--p2:#C026D3;--p3:#CA8A04;--p4:#0891B2;--t1:#2563EB;--t2:#EA580C;
+ --f-display:'Outfit','Helvetica Neue',Arial,sans-serif;--f-body:'Nunito Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--f-math:'STIX Two Text','Cambria','Times New Roman',serif;
+ padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1320;--paper:#141A29;--card:#192033;--ink:#E7EBF6;--ink-soft:#A0A9C3;--line:#2D3550;--grid:#1F263A;
+ --acc:#F27BA5;--acc-ink:#2B0715;--acc-soft:rgba(242,123,165,.15);--sel:#B794F6;--sel-soft:rgba(183,148,246,.16);
+ --ok:#4ADE80;--ok-soft:rgba(74,222,128,.13);--bad:#FF7088;--bad-soft:rgba(255,112,136,.14);--slot:#2A2414;--focus:#F27BA5;--hint:#FBBF24;--hint-soft:rgba(251,191,36,.13);
+ --p1:#34D399;--p2:#E879F9;--p3:#FACC15;--p4:#22D3EE;--t1:#60A5FA;--t2:#FB923C;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1320;--paper:#141A29;--card:#192033;--ink:#E7EBF6;--ink-soft:#A0A9C3;--line:#2D3550;--grid:#1F263A;
+ --acc:#F27BA5;--acc-ink:#2B0715;--acc-soft:rgba(242,123,165,.15);--sel:#B794F6;--sel-soft:rgba(183,148,246,.16);
+ --ok:#4ADE80;--ok-soft:rgba(74,222,128,.13);--bad:#FF7088;--bad-soft:rgba(255,112,136,.14);--slot:#2A2414;--focus:#F27BA5;--hint:#FBBF24;--hint-soft:rgba(251,191,36,.13);
+ --p1:#34D399;--p2:#E879F9;--p3:#FACC15;--p4:#22D3EE;--t1:#60A5FA;--t2:#FB923C;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.page{width:100%;max-width:1320px;margin-inline:auto;padding-block:22px 44px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:20px}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-start;justify-content:space-between}
+.brand{min-width:0;flex:1 1 320px}
+.brand h1{margin:0;font:700 clamp(26px,4vw,38px)/1.05 var(--f-display);letter-spacing:-.015em;display:flex;align-items:center;gap:12px}
+.brand h1 svg{width:44px;height:32px;flex:none}
+.brand p{margin:6px 0 0;color:var(--ink-soft);max-width:66ch}
+.topR{display:grid;gap:12px;min-width:min(100%,300px);justify-items:end}
+.overall{width:100%;display:grid;gap:6px}
+.overall .t{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.overall .t span:last-child{color:var(--ink-soft);font-weight:500}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+.modes{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card);padding:3px;gap:2px}
+.modes button{border:0;background:transparent;padding:8px 18px;font-weight:600;font-size:14px;cursor:pointer;border-radius:999px}
+.modes button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-top:-6px}
+.tab{border:0;background:transparent;padding:10px 14px 9px;font:600 15px var(--f-body);cursor:pointer;color:var(--ink-soft);border-bottom:3px solid transparent;margin-bottom:-2px;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.tab .sym{font:600 19px var(--f-math);width:22px;text-align:center}
+.tab[aria-selected="true"]{color:var(--acc);border-bottom-color:var(--acc)}
+.tab:hover{color:var(--ink)}
+.tab .tc{font-size:12px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--acc-soft);color:var(--acc)}
+@media(max-width:560px){.tabs{flex-wrap:nowrap;overflow-x:auto}.tab{padding:9px 10px;font-size:14px;white-space:nowrap}}
+.modeblurb{margin:-8px 0 0;color:var(--ink-soft);font-size:14px}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.paper{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain}}
+.paper{background:var(--card);border:1px solid var(--line);border-radius:16px;border-top:5px solid var(--acc);padding:18px 20px;display:grid;gap:12px;min-width:0}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center}
+.eyebrow .btn{text-transform:none;letter-spacing:0}
+.paper h2{margin:0;font:700 clamp(20px,2.5vw,25px)/1.15 var(--f-display)}
+.qtext{font-size:16px;line-height:1.75}
+.qtext p{margin:0 0 4px}
+.qtext .ask{font-weight:600}
+.pn{font-family:var(--f-math);font-style:italic;font-size:1.08em}
+.mth{font-family:var(--f-math);font-size:1.06em;white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;font-size:.86em;margin:0 2px;font-family:var(--f-math)}
+.fr>i{font-style:normal;padding:0 3px}.fr>i:first-child{border-bottom:1.3px solid currentColor}
+.diagram{background-color:var(--paper);background-image:radial-gradient(var(--grid) 1.3px,transparent 1.4px);background-size:18px 18px;border:1px solid var(--line);border-radius:12px;padding:6px;position:relative}
+.diagram svg{display:block;width:100%;max-width:540px;margin:0 auto;height:auto;user-select:none;-webkit-user-select:none;overflow:visible}
+.nts{position:absolute;right:10px;bottom:6px;font-size:11.5px;color:var(--ink-soft);font-style:italic}
+.dg-line{stroke:var(--ink);stroke-width:1.7;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.dg-mark{stroke:var(--ink);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.dg-arc{stroke:var(--ink-soft);stroke-width:1.4;fill:none}
+.dg-lab{fill:var(--ink);font:italic 18px var(--f-math);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.dg-len{fill:var(--ink-soft);font:14px var(--f-body);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.dg-ang{fill:var(--ink-soft);font:13px var(--f-body);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.dg-pt{fill:var(--ink)}
+.tri1{fill:var(--t1);opacity:.13}.tri2{fill:var(--t2);opacity:.13}
+.tc1,.tc2{font-weight:600;border-bottom:2.5px solid var(--t1);padding:0 1px}.tc2{border-bottom-color:var(--t2)}
+.hit-s{stroke:transparent;stroke-width:18;stroke-linecap:round;cursor:pointer;fill:none}
+.hit-s:hover{stroke:var(--sel);stroke-opacity:.22}
+.hit-p{fill:transparent;cursor:pointer}.hit-p:hover{fill:var(--sel);fill-opacity:.22}
+.tap-ring{fill:var(--sel-soft);stroke:var(--sel);stroke-width:2.2}.tap-n{fill:var(--sel);font:700 11px var(--f-body);text-anchor:middle;dominant-baseline:central}
+.tapping .diagram{border-color:var(--sel);box-shadow:0 0 0 3px var(--sel-soft)}
+.dg-inline{border-color:var(--sel)}@media(min-width:860px){.dg-inline{display:none}}
+.tools{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--paper);padding:3px;gap:2px}
+.tools button{border:0;background:transparent;padding:7px 16px;font-weight:600;font-size:14px;cursor:pointer;border-radius:999px;min-height:36px}
+.tools button[aria-pressed="true"]{background:var(--sel);color:#fff}
+.stmtbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:19px var(--f-math)}
+.stmtbar .it{min-width:74px;padding:5px 12px;border-radius:8px;border:2px dashed var(--sel);background:var(--sel-soft);text-align:center}
+.stmtbar .it.empty{border-color:var(--line);background:var(--slot);color:var(--ink-soft)}
+.legend .lt{display:inline-flex;align-items:center;gap:6px}.legend .sw{width:14px;height:14px;border-radius:4px;opacity:.5}
+details.list summary{cursor:pointer;font-size:13.5px;color:var(--ink-soft);font-weight:600}
+details.list .chips{margin-top:8px}
+.hl-s{stroke-width:9;stroke-linecap:round;fill:none;opacity:.42}
+.hl-a{opacity:.36}
+.hl-pre{stroke-dasharray:3 6;opacity:.75}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft)}
+.legend i{display:inline-block;width:14px;height:6px;border-radius:3px;margin-right:6px;vertical-align:2px;opacity:.6}
+details.ideas{border-top:1px solid var(--line);padding-top:10px}
+details.ideas summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--ink-soft)}
+.idea{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:8px 14px;font-size:14px;margin-top:10px;align-items:center}
+.idea b{font:600 15px var(--f-body)}
+.idea svg{width:100%;max-width:120px;height:auto;display:block}
+.idea .ic{stroke:var(--ink);stroke-width:1.6;fill:none}.idea .ia{fill:var(--p1);opacity:.4}.idea .ib{fill:var(--p2);opacity:.45}
+/* steps */
+.steps{display:grid;gap:12px;min-width:0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;min-width:0}
+.step.locked{opacity:.55}
+.step-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 18px}
+.num{width:32px;height:32px;flex:none;border-radius:9px;display:grid;place-items:center;font:700 14px var(--f-display);background:var(--paper);border:1px solid var(--line)}
+.step.now .num{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.step.done .num{background:var(--ok);color:var(--card);border-color:var(--ok)}
+.step-h h3{margin:0;font:600 17px/1.45 var(--f-body);flex:1}
+.pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft);white-space:nowrap}
+.step.done .pill{color:var(--ok);border-color:var(--ok)}
+.step-b{padding:0 18px 18px;display:grid;gap:12px;min-width:0}
+.help{font-size:13.5px;color:var(--ink-soft);margin:0}
+.sub{font:700 12px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin:2px 0 -4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:6px;font:17px var(--f-math);max-width:100%;text-align:left}
+.chip.txt{font:15px/1.4 var(--f-body)}
+.chip .tn{font:700 16px var(--f-display);letter-spacing:.02em}
+.chip .td{font:13px/1.3 var(--f-body);color:var(--ink-soft)}
+.chip.test{flex-direction:column;align-items:flex-start;gap:0;padding:7px 14px;min-width:120px}
+.chip:hover:not(:disabled){border-color:var(--acc)}
+.chip[aria-pressed="true"]{border-color:var(--sel);background:var(--sel-soft)}
+.chip.good{border-color:var(--ok);background:var(--ok-soft)}
+.chip.bad{border-color:var(--bad);background:var(--bad-soft);opacity:.7;cursor:not-allowed}
+.chip.used{opacity:.45;cursor:default;border-style:dashed}
+.chip:disabled{cursor:default}
+.fb{font-size:14.5px;border-radius:8px;padding:9px 12px;margin:0}
+.fb.bad{background:var(--bad-soft);border:1px solid var(--bad)}
+.fb.good{background:var(--ok-soft);border:1px solid var(--ok)}
+.fb.info{border:1px dashed var(--ink-soft)}
+.fb.hint{background:var(--hint-soft);border:1px solid var(--hint)}
+.work{display:grid;gap:2px;padding:10px 12px;border-radius:8px;background:var(--paper);border:1px solid var(--line);min-width:0}
+.pl{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;font:19px/1.7 var(--f-math);min-width:0}
+.pl .dot{width:12px;height:12px;border-radius:50%}
+.pl .st{overflow-x:auto;white-space:nowrap}
+.pl .rs{font:14px var(--f-body);color:var(--ink-soft);white-space:nowrap;text-align:right}
+.pl.fin{grid-template-columns:minmax(0,1fr);color:var(--acc);font-weight:600;border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
+.pl.fin .st{white-space:normal}
+.pl.ph{grid-template-columns:minmax(0,1fr);font:14px var(--f-body);color:var(--ink-soft)}
+@media(max-width:520px){.pl{grid-template-columns:12px minmax(0,1fr);font-size:17px}.pl .rs{grid-column:2;text-align:left;margin-top:-6px}}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.slot{min-width:84px;padding:6px 10px;border-radius:8px;border:2px dashed var(--line);background:var(--slot);font:600 13px var(--f-body);color:var(--ink-soft);text-align:center;display:grid;gap:1px}
+.slot b{font:600 11px var(--f-body);letter-spacing:.07em;text-transform:uppercase}
+.slot span{font:16px var(--f-math);color:var(--ink)}
+.slot.full{border-style:solid;background:var(--card)}
+.picked{padding:10px 12px;border-radius:8px;border:1.5px solid var(--sel);background:var(--sel-soft);display:grid;gap:8px}
+.picked .ps{font:19px var(--f-math)}
+.eqrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:20px var(--f-math)}
+.box{width:110px;font:18px var(--f-math);padding:6px 8px;border-radius:6px;border:2px dashed var(--acc);background:var(--slot);color:var(--ink);text-align:center;min-height:44px}
+.box:focus{border-style:solid;background:var(--card);outline:none;box-shadow:0 0 0 2px var(--acc-soft)}
+.box.bad{border-color:var(--bad);background:var(--bad-soft)}.box.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+.unit{font:15px var(--f-body);color:var(--ink-soft)}
+.doneline{font:19px/1.6 var(--f-math);padding:6px 12px;border-radius:8px;background:var(--ok-soft);overflow-x:auto}
+.doneline.txt{font:15px/1.55 var(--f-body)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--ink-soft)}
+.btn.primary{background:var(--acc);border-color:transparent;color:var(--acc-ink);border-radius:999px;padding-inline:20px}
+.btn.soft{background:transparent;color:var(--ink-soft)}
+.btn.small{padding:5px 11px;font-size:13px;min-height:32px}
+.finish{border:1.5px solid var(--ok);border-radius:12px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;background:var(--ok-soft)}
+.finish h3{margin:0;font:700 19px var(--f-display)}
+.finish p{margin:2px 0 0;font-size:14px}
+.solbox{border:1.5px solid var(--hint);background:var(--hint-soft);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.solbox h4{margin:0;font:700 15px var(--f-display);color:var(--hint)}
+.solbox .work{background:var(--card)}
+.credit{margin:12px 0 0;text-align:center;font-size:13px;color:var(--ink-soft);letter-spacing:.04em}
+.foot{display:flex;justify-content:flex-end}.link{background:none;border:0;padding:4px 0;color:var(--ink-soft);text-decoration:underline;cursor:pointer;font-size:13px}
+/* solids */
+.so-line{stroke:var(--ink);stroke-width:1.7;fill:none;stroke-linejoin:round}
+.so-fill{fill:var(--acc-soft);stroke:var(--ink);stroke-width:1.7;stroke-linejoin:round}
+.so-fill2{fill:var(--sel-soft);stroke:var(--ink);stroke-width:1.7;stroke-linejoin:round}
+.so-water{fill:#7DD3FC;fill-opacity:.55;stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round}
+.so-hid{stroke:var(--ink-soft);stroke-width:1.3;stroke-dasharray:5 4;fill:none}
+.so-dim{stroke:var(--acc);stroke-width:1.5;fill:none}
+.so-dimt{fill:var(--acc);font:600 14px var(--f-body);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.so-cap{fill:var(--ink);font:600 15px var(--f-body)}
+.so-name{fill:var(--ink-soft);font:600 12px var(--f-body);letter-spacing:.08em;text-transform:uppercase}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.shake{animation:shake .25s 2}
+@keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:none;opacity:1}}
+.pop{animation:pop .35s ease-out}
+@media(max-width:560px){.step-h,.step-b{padding-left:14px;padding-right:14px}.paper{padding:14px}.topR{justify-items:stretch;flex:1 1 100%}.modes{width:100%}.modes button{flex:1}.idea{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.dg-lab{font-size:25px}.dg-len,.dg-ang{font-size:19px}.nts{position:static;display:block;text-align:right}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.mw{display:grid;grid-template-columns:auto auto minmax(0,1fr);column-gap:8px;row-gap:4px;align-items:center;font:19px/1.6 var(--f-math);color:var(--ink);padding:12px 14px;border-radius:8px;background:var(--card);border:1px solid var(--line);overflow-x:auto}
+.mw .ml{text-align:right;white-space:nowrap}.mw .mv{white-space:nowrap}
+.mw .mt{grid-column:1/-1;font:15px/1.5 var(--f-body);color:var(--ink-soft);margin-top:6px}
+.mw .mt:first-child{margin-top:0}.mw .mt.m{font:18px/1.6 var(--f-math);color:var(--ink)}
+.mw .mn{grid-column:3;font:13.5px/1.4 var(--f-body);color:var(--ink-soft);margin:-2px 0 2px}
+.mw .mh{grid-column:1/-1;font:600 14px var(--f-body);color:var(--acc);margin-top:8px}
+.rad{display:inline-flex;align-items:center}.rad>.rv{border-top:1.3px solid currentColor;padding:1px 2px 0;display:inline-flex;align-items:center}
+/* tall brackets around fractions */
+.pr{font-size:1.5em;line-height:1;font-weight:300;vertical-align:-.1em;margin:0 1px}
+@media(max-width:560px){.mw{font-size:17px;padding:10px}}
+</style></head><body>
+<div class="page">
+  <header class="top">
+    <div class="brand">
+      <h1><svg viewBox="0 0 44 32" aria-hidden="true"><path d="M3 29 L13 6 L21 29 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M22 29 L35 3 L42 29 Z" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="2.2" stroke-linejoin="round"/></svg>Triangle Proof Lab</h1>
+      <p>Sec 3 E-Math congruence and similarity. Choose your test, then build the proof one statement and one reason at a time.</p>
+    </div>
+    <div class="topR">
+      <div class="modes" id="modes" role="group" aria-label="Difficulty">
+        <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
+        <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
+        <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+      </div>
+      <div class="overall" aria-live="polite">
+        <div class="t"><span id="overallText"></span><span id="overallSub"></span></div>
+        <div class="bar"><i id="overallBar"></i></div>
+      </div>
+    </div>
+  </header>
+  <nav class="tabs" role="tablist" id="tabs" aria-label="Topic">
+    <button class="tab" role="tab" data-tab="cong" aria-selected="true"><span class="sym">≡</span>Congruency<span class="tc" id="tc-cong">0</span></button>
+    <button class="tab" role="tab" data-tab="sim" aria-selected="false"><span class="sym">∼</span>Similarity<span class="tc" id="tc-sim">0</span></button>
+    <button class="tab" role="tab" data-tab="vol" aria-selected="false"><span class="sym">∛</span>Similar areas &amp; volumes<span class="tc" id="tc-vol">0</span></button>
+  </nav>
+  <p class="modeblurb" id="modeblurb"></p>
+  <div class="grid">
+    <section class="paper" id="paper" aria-label="Question"></section>
+    <section class="steps" id="steps" aria-label="Working"></section>
+  </div>
+  <div class="foot"><button class="link" id="reset" type="button">Reset my progress</button></div>
+  <p class="credit">Made By WONJON</p>
+</div>
+<script>
+/* ================= helpers ================= */
+let RNG=Math.random;
+const ri=(a,b)=>a+Math.floor(RNG()*(b-a+1)),rf=(a,b)=>a+RNG()*(b-a),pick=a=>a[Math.floor(RNG()*a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(RNG()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a||1};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function nf(x){if(Math.abs(x-Math.round(x))<1e-9)return String(Math.round(x));return String(+x.toFixed(3))}
+function fracH(n,d){if(d===1)return String(n);return`<span class="fr"><i>${n}</i><i>${d}</i></span>`}
+function ratH(n,d){const g=gcd(n,d);n/=g;d/=g;return fracH(n,d)}
+const FR=(a,b)=>`<span class="fr"><i>${a}</i><i>${b}</i></span>`;
+const PR=x=>`<span class="pr">(</span>${x}<span class="pr">)</span>`;
+/* typed answers: numbers, fractions and simple arithmetic such as 54*8/27, (3/2)^3, sqrt(9/4) */
+function evalExpr(str){
+ const s=String(str).replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/√/g,'sqrt').replace(/∛/g,'cbrt').replace(/,/g,'').replace(/\s+/g,'').toLowerCase().replace(/(cm|mm|km|m|g|kg|ml|l|litres?|°)(\^?[23²³])?$/,'').replace(/²/g,'^2').replace(/³/g,'^3');
+ if(!s)return NaN;let i=0;
+ const peek=()=>s[i];
+ function num(){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;if(j===i)throw 0;const v=parseFloat(s.slice(i,j));i=j;return v}
+ function atom(){if(s.startsWith('sqrt',i)){i+=4;return Math.sqrt(atom())}if(s.startsWith('cbrt',i)){i+=4;return Math.cbrt(atom())}
+  if(peek()==='('){i++;const v=expr();if(peek()!==')')throw 0;i++;return v}if(peek()==='-'){i++;return-pow()}return num()}
+ function pow(){let v=atom();if(peek()==='^'){i++;v=Math.pow(v,pow())}return v}
+ function term(){let v=pow();for(;;){if(peek()==='*'){i++;v*=pow()}else if(peek()==='/'){i++;v/=pow()}else if(peek()==='('||peek()==='s'||peek()==='c'){v*=pow()}else break}return v}
+ function expr(){let v=term();for(;;){if(peek()==='+'){i++;v+=term()}else if(peek()==='-'){i++;v-=term()}else break}return v}
+ try{const v=expr();if(i<s.length)return NaN;return v}catch(e){return NaN}}
+const close=(x,v,rel=0.004)=>isFinite(x)&&Math.abs(x-v)<=Math.max(1e-9,Math.abs(v)*rel);
+
+/* ================= reasons registry =================
+   Every reason a proof line can use lives here, tagged with the kind of statement it can justify.
+   New topics add their own reasons with defReason (e.g. circle theorems: 'radii', 'tan ⊥ rad',
+   '∠s in same segment', '∠ in semicircle', '∠ at centre = 2∠ at circumference') and the proof
+   engine, chip builder and model-answer writer pick them up unchanged. */
+const REASONS={};
+function defReason(id,o){REASONS[id]=Object.assign({group:'lines',kind:['angle']},o)}
+defReason('given',{kind:['side','angle'],text:()=>'given',hint:'Use “given” only for facts stated in the question or marked on the diagram.'});
+defReason('common_side',{kind:['side'],text:()=>'common side',hint:'A common side is one side that belongs to both triangles.'});
+defReason('common_angle',{kind:['angle'],text:()=>'common ∠',hint:'A common angle is the same angle shared by both triangles, at the same vertex between the same two lines.'});
+defReason('vert_opp',{kind:['angle'],text:()=>'vert. opp. ∠s',hint:'Vertically opposite angles face each other where two straight lines cross (an X shape).'});
+defReason('alt',{kind:['angle'],text:p=>`alt. ∠s, ${p[0]} // ${p[1]}`,hint:'Alternate angles sit between the parallel lines on opposite sides of the line cutting across them (a Z shape).'});
+defReason('corr',{kind:['angle'],text:p=>`corr. ∠s, ${p[0]} // ${p[1]}`,hint:'Corresponding angles sit in matching positions at each parallel line, on the same side of the line cutting across (an F shape).'});
+defReason('base_isos',{kind:['angle'],text:()=>'base ∠s of isos. △',hint:'Base angles of an isosceles triangle are the two angles opposite the equal sides.'});
+defReason('sum_tri',{kind:['angle'],text:()=>'∠ sum of △',hint:'If two pairs of angles are already equal, the third pair must be equal too, because each triangle adds up to 180°.'});
+defReason('perp',{kind:['angle'],text:p=>`${p[0]} ⊥ ${p[1]}`,hint:'Perpendicular lines meet at 90°.'});
+defReason('midpt',{kind:['side'],text:p=>`${p[0]} is the midpoint of ${p[1]}`,hint:'A midpoint cuts a line segment into two equal halves.'});
+defReason('bisect',{kind:['angle'],text:p=>`${p[0]} bisects ∠${p[1]}`,hint:'An angle bisector cuts an angle into two equal halves.'});
+defReason('pg_sides',{group:'shapes',kind:['side'],text:p=>`opp. sides of //gram${p&&p[0]?' '+p[0]:''}`,hint:'Opposite sides of a parallelogram are equal.'});
+defReason('pg_sides2',{group:'shapes',kind:['side'],text:p=>`${p[0]} = ${p[1]} = ${p[2]}, opp. sides of //grams`,hint:'Both lengths equal the same side of two different parallelograms.'});
+defReason('pg_angles',{group:'shapes',kind:['angle'],text:p=>`opp. ∠s of //gram${p&&p[0]?' '+p[0]:''}`,hint:'Opposite angles of a parallelogram are equal.'});
+defReason('sq_sides',{group:'shapes',kind:['side'],text:()=>'sides of a square',hint:'All four sides of a square are equal.'});
+defReason('sq_angles',{group:'shapes',kind:['angle'],text:()=>'∠s of a square = 90°',hint:'Every angle of a square is 90°.'});
+defReason('rect_sides',{group:'shapes',kind:['side'],text:()=>'opp. sides of rectangle',hint:'Opposite sides of a rectangle are equal.'});
+defReason('rect_angles',{group:'shapes',kind:['angle'],text:()=>'∠s of rectangle = 90°',hint:'Every angle of a rectangle is 90°.'});
+defReason('isos_sides',{group:'shapes',kind:['side'],text:()=>'sides of isos. △',hint:'An isosceles triangle has two equal sides.'});
+// Kept as named distractors so students meet the classic slips:
+defReason('corr_parts',{kind:['side','angle'],text:()=>'corr. sides of ≡ △s',hint:'You can only use parts of congruent triangles after you have proved them congruent.'});
+
+/* reason key: 'alt|AB|DC' -> id + point-name params */
+const rid=k=>k.split('|')[0],rpar=k=>k.split('|').slice(1);
+function reasonText(k,q){const r=REASONS[rid(k)];return fmtPlain(r.text(rpar(k).map(s=>'{'+s+'}')),q)}
+
+/* ================= tests ================= */
+const TESTS={
+ cong:[
+  {id:'SSS',d:'3 pairs of equal sides',n:3,slots:['S','S','S'],full:'SSS Congruence Test'},
+  {id:'SAS',d:'2 sides and the included angle',n:3,slots:['S','A*','S'],full:'SAS Congruence Test'},
+  {id:'AAS',d:'2 angles and 1 side',n:3,slots:['A','A','S'],full:'AAS Congruence Test'},
+  {id:'RHS',d:'right angle, hypotenuse, 1 side',n:3,slots:['R','H','S'],full:'RHS Congruence Test'}],
+ sim:[
+  {id:'AA',d:'2 pairs of equal angles',n:2,slots:['A','A'],full:'AA Similarity Test'},
+  {id:'SSS',d:'3 equal ratios of sides',n:3,slots:['r','r','r'],full:'SSS Similarity Test'},
+  {id:'SAS',d:'2 equal ratios and the included angle',n:3,slots:['r','A*','r'],full:'SAS Similarity Test'}]};
+const SLOTNAME={S:'Side',A:'Angle','A*':'Included ∠',R:'Right ∠',H:'Hypotenuse',r:'Ratio'};
+const adjS=i=>[0,1,2].filter(x=>x!==i).map(j=>'s'+Math.min(i,j)+Math.max(i,j));
+const oppS=i=>{const o=[0,1,2].filter(x=>x!==i);return's'+o[0]+o[1]};
+function elOf(f,T){if(f.k==='angle')return'a'+T.indexOf(f.a[1]);const i=T.indexOf(f.a[0]),j=T.indexOf(f.a[1]);return's'+Math.min(i,j)+Math.max(i,j)}
+function satisfies(test,fs){
+ const S=new Set(fs.filter(f=>f.k!=='angle').map(f=>f.el)),A=new Set(fs.filter(f=>f.k==='angle').map(f=>f.el));
+ const Rt=fs.filter(f=>f.k==='angle'&&f.right).map(f=>+f.el[1]);
+ switch(test){
+  case'SSS':return S.size>=3;
+  case'SAS':return[0,1,2].some(i=>A.has('a'+i)&&adjS(i).every(s=>S.has(s)));
+  case'AAS':return A.size>=2&&S.size>=1;
+  case'RHS':return Rt.some(i=>S.has(oppS(i))&&adjS(i).some(s=>S.has(s)));
+  case'AA':return A.size>=2}
+ return false}
+function testKinds(q,test){if(q.kind==='cong')return['side','angle'];if(test==='AA')return['angle'];if(test==='SSS')return['ratio'];return['ratio','angle']}
+/* every minimal set of facts that proves the test */
+function validSets(q,test){
+ const t=TESTS[q.kind].find(x=>x.id===test),ks=testKinds(q,test);
+ const pool=q.facts.map((f,i)=>i).filter(i=>ks.includes(q.facts[i].k));const out=[];
+ (function rec(st,cur){if(cur.length===t.n){const fs=cur.map(i=>q.facts[i]);if(new Set(fs.map(f=>f.k+f.el)).size===t.n&&satisfies(test,fs))out.push(cur.slice());return}
+  for(let j=st;j<pool.length;j++){cur.push(pool[j]);rec(j+1,cur);cur.pop()}})(0,[]);
+ return out}
+const achievable=(q,test)=>validSets(q,test).length>0;
+/* slot labels for the tracker */
+function fillSlots(q,test,lines){
+ const t=TESTS[q.kind].find(x=>x.id===test),fs=lines.map(i=>q.facts[i]),slots=t.slots.map(s=>({s,f:null}));
+ const take=(type,pred)=>{const sl=slots.find(x=>x.s===type&&!x.f);if(!sl)return false;const f=fs.find(g=>!g._u&&pred(g));if(!f)return false;f._u=1;sl.f=f;return true};
+ fs.forEach(f=>delete f._u);
+ if(test==='RHS'){take('R',f=>f.k==='angle'&&f.right);const r=slots[0].f;if(r){take('H',f=>f.k==='side'&&f.el===oppS(+r.el[1]))}}
+ if(test==='SAS'){const ang=fs.find(f=>f.k==='angle');if(ang){slots[1].f=ang;ang._u=1}}
+ fs.forEach(f=>{if(f._u)return;const kind=f.k==='angle'?['A','A*','R']:f.k==='ratio'?['r']:['S','H'];const sl=slots.find(x=>!x.f&&kind.includes(x.s));if(sl){sl.f=f;f._u=1}});
+ fs.forEach(f=>delete f._u);return slots}
+
+/* ================= naming ================= */
+const ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ';
+function makeMap(q){
+ const m={},main=q.names.split(''),spec=(q.specials||'').split('').filter(Boolean),used=new Set();
+ const groups=q.groups||[main];
+ groups.forEach((g,gi)=>{let run;
+  if(gi===0&&RNG()<.35&&!q.forceRandom){run=g.slice()}
+  else{for(let tries=0;tries<50;tries++){const st=ri(0,ALPH.length-g.length);run=ALPH.slice(st,st+g.length).split('');if(run.every(c=>!used.has(c)&&!spec.includes(c)))break}}
+  const ord=q.shuffleGroup&&q.shuffleGroup[gi]?shuffle(run):run;
+  g.forEach((c,i)=>{m[c]=ord[i];used.add(ord[i])})});
+ spec.forEach(c=>{if(!used.has(c)){m[c]=c;used.add(c)}else{const f=ALPH.split('').find(x=>!used.has(x));m[c]=f;used.add(f)}});
+ return m}
+const nm=(s,q)=>s.split('').map(c=>q.map[c]||c).join('');
+const fmt=(s,q)=>String(s).replace(/\{([A-Za-z]+)\}/g,(_,x)=>`<span class="pn">${nm(x,q)}</span>`);
+const fmtPlain=fmt;
+const tri=(s,q)=>`△${fmt('{'+s+'}',q)}`;
+function factHTML(f,q){
+ if(f.k==='ratio')return`${FR(fmt('{'+f.b+'}',q),fmt('{'+f.a+'}',q))}`;
+ if(f.k==='side')return fmt(`{${f.a}} = {${f.b}}`,q)+(f.num?` = ${esc(f.num)}`:'');
+ return fmt(`∠{${f.a}} = ∠{${f.b}}`,q)+(f.right?' = 90°':f.num?` = ${esc(f.num)}`:'')}
+
+/* ================= diagram ================= */
+function fitPts(q,o){
+ o=Object.assign({W:520,maxH:330,pad:40,rot:0,mirror:false},o||{});
+ const th=o.rot*Math.PI/180,c=Math.cos(th),s=Math.sin(th);
+ for(const k in q.pts){let[x,y]=q.pts[k];if(o.mirror)x=-x;q.pts[k]=[x*c-y*s,x*s+y*c]}
+ const xs=Object.values(q.pts).map(p=>p[0]),ys=Object.values(q.pts).map(p=>p[1]);
+ const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const sc=Math.min((o.W-2*o.pad)/Math.max(1,x1-x0),(o.maxH-2*o.pad)/Math.max(1,y1-y0));
+ const w=(x1-x0)*sc+2*o.pad,h=(y1-y0)*sc+2*o.pad,dx=(o.W-w)/2;
+ for(const k in q.pts){const[x,y]=q.pts[k];q.pts[k]=[(x-x0)*sc+o.pad+dx,(y-y0)*sc+o.pad]}
+ q.W=o.W;q.H=Math.max(150,h)}
+const V=(a,b)=>[b[0]-a[0],b[1]-a[1]],nrm=v=>{const l=Math.hypot(v[0],v[1])||1;return[v[0]/l,v[1]/l]},ADD=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k];
+const f1=x=>x.toFixed(1);
+function neighbours(q,n){const out=[];q.segs.forEach(s=>s.forEach((p,i)=>{if(p!==n)return;if(i>0)out.push(s[i-1]);if(i<s.length-1)out.push(s[i+1])}));return out}
+function components(q){const par={};const f=x=>par[x]===x?x:(par[x]=f(par[x]));Object.keys(q.pts).forEach(k=>par[k]=k);q.segs.forEach(s=>s.forEach((p,i)=>{if(i)par[f(p)]=f(s[0])}));const c={};Object.keys(q.pts).forEach(k=>{(c[f(k)]=c[f(k)]||[]).push(k)});const cen={};Object.values(c).forEach(g=>{const m=[g.reduce((a,k)=>a+q.pts[k][0],0)/g.length,g.reduce((a,k)=>a+q.pts[k][1],0)/g.length];g.forEach(k=>cen[k]=m)});return cen}
+function anglePath(P,Vx,Q,r){const u=nrm(V(Vx,P)),w=nrm(V(Vx,Q));const cr=u[0]*w[1]-u[1]*w[0];const a=ADD(Vx,u,r),b=ADD(Vx,w,r);return{a,b,sw:cr>0?1:0}}
+function arcD(P,Vx,Q,r){const{a,b,sw}=anglePath(P,Vx,Q,r);return`M${f1(a[0])} ${f1(a[1])}A${r} ${r} 0 0 ${sw} ${f1(b[0])} ${f1(b[1])}`}
+function sectorD(P,Vx,Q,r){const{a,b,sw}=anglePath(P,Vx,Q,r);return`M${f1(Vx[0])} ${f1(Vx[1])}L${f1(a[0])} ${f1(a[1])}A${r} ${r} 0 0 ${sw} ${f1(b[0])} ${f1(b[1])}Z`}
+function rightD(P,Vx,Q,s=11){const u=nrm(V(Vx,P)),w=nrm(V(Vx,Q));const a=ADD(Vx,u,s),c=ADD(a,w,s),b=ADD(Vx,w,s);return`M${f1(a[0])} ${f1(a[1])}L${f1(c[0])} ${f1(c[1])}L${f1(b[0])} ${f1(b[1])}`}
+/* hl: [{f:fact-like {k,a,b}, col:'var(--p1)', pre:bool}] */
+function renderDiagram(q,hl,ex){ex=ex||{};
+ const P=q.pts,cen=components(q);let s=`<svg viewBox="0 0 ${q.W} ${f1(q.H)}" role="img" aria-label="Diagram">`+(ex.under||'');
+ const side=(a,b,col,pre)=>`<line class="hl-s${pre?' hl-pre':''}" stroke="${col}" x1="${f1(P[a][0])}" y1="${f1(P[a][1])}" x2="${f1(P[b][0])}" y2="${f1(P[b][1])}"/>`;
+ const ang=(n,col,pre)=>`<path class="hl-a" fill="${col}" ${pre?'stroke="'+col+'" stroke-dasharray="3 3" stroke-width="2"':''} d="${sectorD(P[n[0]],P[n[1]],P[n[2]],q.kind==='cong'||q.kind==='sim'?30:26)}"/>`;
+ (hl||[]).forEach(h=>{const f=h.f;
+  if(f.k==='angle'){s+=ang(f.a,h.col,h.pre);s+=ang(f.b,h.col,h.pre)}
+  else{s+=side(f.a[0],f.a[1],h.col,h.pre);s+=side(f.b[0],f.b[1],h.col,h.pre)}});
+ q.segs.forEach(g=>{s+=`<path class="dg-line" d="M${g.map(n=>f1(P[n][0])+' '+f1(P[n][1])).join('L')}"/>`});
+ (q.eq||[]).forEach(([a,b,n])=>{const m=[(P[a][0]+P[b][0])/2,(P[a][1]+P[b][1])/2],u=nrm(V(P[a],P[b])),pp=[-u[1],u[0]];
+  for(let i=0;i<n;i++){const c=ADD(m,u,(i-(n-1)/2)*5);s+=`<path class="dg-mark" d="M${f1(c[0]-pp[0]*6)} ${f1(c[1]-pp[1]*6)}L${f1(c[0]+pp[0]*6)} ${f1(c[1]+pp[1]*6)}"/>`}});
+ (q.par||[]).forEach(([a,b,n])=>{const m=[(P[a][0]+P[b][0])/2,(P[a][1]+P[b][1])/2],u=nrm(V(P[a],P[b])),pp=[-u[1],u[0]];
+  for(let i=0;i<n;i++){const c=ADD(m,u,(i-(n-1)/2)*7+3),t1=ADD(ADD(c,u,-7),pp,5),t2=ADD(ADD(c,u,-7),pp,-5);s+=`<path class="dg-mark" d="M${f1(t1[0])} ${f1(t1[1])}L${f1(c[0])} ${f1(c[1])}L${f1(t2[0])} ${f1(t2[1])}"/>`}});
+ (q.arcs||[]).forEach(([a,v,b,n])=>{for(let i=0;i<n;i++)s+=`<path class="dg-arc" d="${arcD(P[a],P[v],P[b],17+i*4)}"/>`});
+ (q.right||[]).forEach(([a,v,b])=>{s+=`<path class="dg-mark" d="${rightD(P[a],P[v],P[b])}"/>`});
+ Object.entries(q.lens||{}).forEach(([k,t])=>{const a=P[k[0]],b=P[k[1]];const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],u=nrm(V(a,b));let pp=[-u[1],u[0]];
+  const c=cen[k[0]];const out=((m[0]-c[0])*pp[0]+(m[1]-c[1])*pp[1])>=0?1:-1;const flip=(q.lensIn||[]).includes(k)?-1:1;pp=[pp[0]*out*flip,pp[1]*out*flip];
+  const p=ADD(m,pp,15);s+=`<text class="dg-len" x="${f1(p[0])}" y="${f1(p[1])}" text-anchor="middle" dominant-baseline="central">${esc(t)}</text>`});
+ Object.entries(q.angs||{}).forEach(([k,t])=>{const a=P[k[0]],v=P[k[1]],b=P[k[2]];const bis=nrm(ADD(nrm(V(v,a)),nrm(V(v,b))));const p=ADD(v,bis,36);
+  s+=`<text class="dg-ang" x="${f1(p[0])}" y="${f1(p[1])}" text-anchor="middle" dominant-baseline="central">${esc(t)}</text>`});
+ Object.keys(P).forEach(n=>{if((q.hidePts||'').includes(n))return;const nb=neighbours(q,n);let d=[0,0];nb.forEach(m=>{d=ADD(d,nrm(V(P[m],P[n])))});
+  if(Math.hypot(d[0],d[1])<.35){const c=cen[n];const u=nb.length?nrm(V(P[nb[0]],P[n])):[1,0];let pp=[-u[1],u[0]];if((P[n][0]-c[0])*pp[0]+(P[n][1]-c[1])*pp[1]<0)pp=[-pp[0],-pp[1]];d=pp}
+  if(q.labDir&&q.labDir[n])d=q.labDir[n];
+  const L=ADD(P[n],nrm(d),17);s+=`<circle class="dg-pt" cx="${f1(P[n][0])}" cy="${f1(P[n][1])}" r="2.6"/><text class="dg-lab" x="${f1(L[0])}" y="${f1(L[1])}" text-anchor="middle" dominant-baseline="central">${nm(n,q)}</text>`});
+ return s+(ex.over||'')+'</svg>'}
+/* ================= question builders =================
+   A template returns a figure (points, segments, marks) plus the facts that can be proved about the
+   two triangles T1 and T2 (vertices listed in corresponding order), each with the reasons that justify it,
+   and distractor statements. Everything uses template letters wrapped in {..}; makeMap renames them. */
+function base(o){return Object.assign({eq:[],par:[],arcs:[],right:[],lens:{},angs:{},facts:[],dis:[],alt:[],follow:null,specials:'',text:[],pool:[],rot:[-14,14],mirror:true},o)}
+const fS=(a,b,r,x)=>Object.assign({k:'side',a,b,r:[].concat(r)},x||{});
+const fA=(a,b,r,x)=>Object.assign({k:'angle',a,b,r:[].concat(r)},x||{});
+const fR=(a,b,x)=>Object.assign({k:'ratio',a,b,r:[]},x||{});
+const dS=(a,b,bad,why)=>({k:'side',a,b,bad,why});
+const dA=(a,b,bad,why)=>({k:'angle',a,b,bad,why});
+const dR=(a,b,why)=>({k:'ratio',a,b,bad:'notcorr',why});
+const UNPROVEN='This is true, but nothing in the question tells you so yet. It is something you get <b>after</b> proving the triangles congruent, so it cannot be used to prove it.';
+const UNPROVEN_SIM='This may be true, but nothing given tells you so. Stick to facts you can justify.';
+const ptOn=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const polar=(r,deg)=>[r*Math.cos(deg*Math.PI/180),r*Math.sin(deg*Math.PI/180)];
+const corrSidesStep=(what,ok)=>({w:{eq:what,n:'corr. sides of ≡ △s'},t:'chips',q:`Which reason lets you say ${what}?`,opts:shuffle([
+ {h:'corr. sides of ≡ △s',ok:true,fb:ok},{h:'given',ok:false,fb:'It was not given. It follows from the congruence you just proved.'},
+ {h:'common side',ok:false,fb:'It is not shared by both triangles.'},{h:'vert. opp. ∠s',ok:false,fb:'That reason is about angles, not sides.'}])});
+const corrAngStep=(what)=>({w:{eq:what,n:'corr. ∠s of ≡ △s'},t:'chips',q:`Which reason lets you say ${what}?`,opts:shuffle([
+ {h:'corr. ∠s of ≡ △s',ok:true,fb:'Matching angles of congruent triangles are equal.'},{h:'given',ok:false,fb:'It was not given. It follows from the congruence you just proved.'},
+ {h:'alt. ∠s',ok:false,fb:'There is no pair of parallel lines making this a Z shape.'},{h:'∠ sum of △',ok:false,fb:'The angle sum does not tell you this on its own.'}])});
+
+/* ---------- congruency ---------- */
+const CONG={};
+CONG.bowtie=d=>{
+ const w1=rf(100,150),w2=w1*rf(.5,.72),h=rf(85,115);
+ const q=base({id:'bowtie',kind:'cong',names:'ABCD',specials:'O',T1:'AOB',T2:'DOC',title:'Crossing lines',
+  pts:{O:[0,0],A:[-w1,-h],B:[w2,-h],D:[w1,h],C:[-w2,h]},segs:[['A','B'],['C','D'],['A','O','D'],['B','O','C']],pool:['vert_opp','common_angle','alt|AB|CD','corr|AB|CD','base_isos','common_side','given','midpt|O|AD']});
+ if(d==='easy'){q.eq=[['A','O',1],['O','D',1],['B','O',2],['O','C',2]];
+  q.text=['The straight lines {AD} and {BC} intersect at {O}.','{AO} = {DO} and {BO} = {CO}.'];
+  q.facts=[fS('AO','DO','given'),fA('AOB','DOC','vert_opp'),fS('BO','CO','given')];
+  q.dis=[dA('OAB','OBA','false','{AO} and {BO} are different lengths, so these angles are not equal.'),dS('AB','DC','unproven',UNPROVEN),dA('AOB','AOC','false','These two angles sit next to each other on the straight line {BC}. They add up to 180°, they are not equal.')]}
+ else{q.par=[['A','B',1],['C','D',1]];
+  q.facts=[fA('OAB','ODC','alt|AB|CD'),fA('OBA','OCD','alt|AB|CD'),fA('AOB','DOC','vert_opp')];
+  q.dis=[dA('OAB','OCD','false','These angles are not alternate angles: one is at the end of {AD}, the other at the end of {BC}.'),dS('BO','CO','unproven',UNPROVEN)];
+  if(d==='medium'){q.eq=[['A','O',1],['O','D',1]];q.text=['The straight lines {AD} and {BC} intersect at {O}.','{AB} is parallel to {CD} and {AO} = {DO}.'];q.facts.push(fS('AO','DO','given'));q.dis.push(dS('AB','CD','unproven',UNPROVEN))}
+  else{const k=ri(4,9);q.eq=[['A','B',1],['C','D',1]];q.text=['The straight lines {AD} and {BC} intersect at {O}.','{AB} is parallel to {CD} and {AB} = {CD}.'];q.facts.push(fS('AB','DC','given'));q.dis.push(dS('AO','DO','unproven',UNPROVEN));
+   q.follow={intro:`(b) Given that {AD} = ${2*k} cm, find the length of {AO}.`,steps:[corrSidesStep('{AO} = {DO}','Since the triangles are congruent, the matching sides {AO} and {DO} are equal.'),{t:'num',q:'So {O} is the midpoint of {AD}.',pre:'{AO} =',unit:'cm',val:k,ok:`{AO} = ${2*k} ÷ 2 = ${k} cm`}]}}}
+ return q};
+CONG.kite=d=>{
+ const h1=rf(60,95),h2=rf(150,200),w=rf(80,110);
+ const q=base({id:'kite',kind:'cong',names:'ABCD',T1:'ABC',T2:'ADC',title:'Kite with a diagonal',
+  pts:{A:[0,-h1],B:[-w,0],C:[0,h2],D:[w,0]},segs:[['A','B','C','D','A'],['A','C']],pool:['common_side','given','common_angle','vert_opp','base_isos','bisect|AC|BAD','isos_sides','sum_tri']});
+ q.facts=[];
+ if(d==='easy'){q.eq=[['A','B',1],['A','D',1],['B','C',2],['D','C',2]];q.text=['In the quadrilateral {ABCD}, {AB} = {AD} and {CB} = {CD}.'];
+  q.facts=[fS('AB','AD','given'),fS('BC','DC','given'),fS('AC','AC','common_side')];
+  q.dis=[dS('AB','BC','false','{AB} is clearly shorter than {BC}. The equal pairs are marked with the same number of ticks.'),dA('ABC','ADC','unproven',UNPROVEN),dA('BAC','BCA','false','These angles are in the same triangle and are not marked equal.')]}
+ else if(d==='medium'){q.eq=[['A','B',1],['A','D',1]];q.arcs=[['B','A','C',1],['C','A','D',1]];q.text=['In the quadrilateral {ABCD}, {AB} = {AD} and {AC} bisects ∠{BAD}.'];
+  q.facts=[fS('AB','AD','given'),fA('BAC','DAC',['given','bisect|AC|BAD']),fS('AC','AC','common_side')];
+  q.dis=[dS('BC','DC','unproven',UNPROVEN),dA('ABC','ACB','false','These are two different angles of △{ABC} and nothing says they are equal.'),dA('BAC','BCA','false','These are two different angles of △{ABC} and nothing says they are equal.')]}
+ else{q.arcs=[['B','A','C',1],['C','A','D',1],['B','C','A',2],['A','C','D',2]];q.text=['In the quadrilateral {ABCD}, the diagonal {AC} bisects both ∠{BAD} and ∠{BCD}.'];
+  q.pool.push('bisect|CA|BCD');
+  q.facts=[fA('BAC','DAC',['given','bisect|AC|BAD']),fA('BCA','DCA',['given','bisect|CA|BCD']),fS('AC','AC','common_side'),fA('ABC','ADC','sum_tri')];
+  q.dis=[dS('AB','AD','unproven',UNPROVEN),dS('AB','BC','false','{AB} and {BC} are not equal.')];
+  const x=ri(5,9),y=ri(10,15);q.follow={intro:`(b) Given that {AB} = ${x} cm and {CD} = ${y} cm, find the perimeter of {ABCD}.`,steps:[corrSidesStep('{AD} = {AB} and {CB} = {CD}','Matching sides of congruent triangles are equal.'),{t:'num',q:'Add up all four sides.',pre:'Perimeter =',unit:'cm',val:2*x+2*y,ok:`${x} + ${x} + ${y} + ${y} = ${2*x+2*y} cm`}]}}
+ return q};
+CONG.isos=d=>{
+ const h=rf(150,200),w=rf(90,130);
+ const q=base({id:'isos',kind:'cong',names:'ABCD',T1:'ABD',T2:'ACD',title:'Isosceles triangle',
+  pts:{A:[0,-h],B:[-w,0],C:[w,0],D:[0,0]},segs:[['A','B','D','C','A'],['A','D']],pool:['given','common_side','midpt|D|BC','perp|AD|BC','base_isos','common_angle','vert_opp','sum_tri','bisect|AD|BAC']});
+ q.eq=[['A','B',1],['A','C',1]];
+ if(d==='easy'){q.eq.push(['B','D',2],['D','C',2]);q.text=['In △{ABC}, {AB} = {AC} and {D} is the midpoint of {BC}.'];
+  q.facts=[fS('AB','AC','given'),fS('BD','CD',['midpt|D|BC','given']),fS('AD','AD','common_side')];
+  q.dis=[dS('AB','BD','false','{AB} and {BD} are not marked equal.'),dA('BAD','ABD','false','These angles are not equal.'),dA('ADB','ADC','unproven','This turns out to be true (both are 90°), but it is not given.')]}
+ else if(d==='medium'){q.right=[['A','D','B']];q.text=['In △{ABC}, {AB} = {AC} and {AD} is perpendicular to {BC}.'];
+  q.facts=[fA('ADB','ADC',['perp|AD|BC','given'],{right:true}),fS('AB','AC','given'),fS('AD','AD','common_side'),fA('ABD','ACD','base_isos')];
+  q.dis=[dS('BD','CD','unproven',UNPROVEN),dA('BAD','ABD','false','These angles are not equal.')]}
+ else{q.arcs=[['B','A','D',1],['D','A','C',1]];q.text=['In △{ABC}, {AB} = {AC}. The bisector of ∠{BAC} meets {BC} at {D}.'];
+  q.facts=[fS('AB','AC','given'),fA('BAD','CAD',['bisect|AD|BAC','given']),fS('AD','AD','common_side'),fA('ABD','ACD','base_isos')];
+  q.dis=[dS('BD','CD','unproven',UNPROVEN),dA('ADB','ADC','unproven',UNPROVEN)];
+  const k=ri(5,11);q.follow={intro:`(b) Given that {BC} = ${2*k} cm, find the length of {BD}.`,steps:[corrSidesStep('{BD} = {CD}','Matching sides of congruent triangles are equal, so {D} is the midpoint of {BC}.'),{t:'num',q:'',pre:'{BD} =',unit:'cm',val:k,ok:`${2*k} ÷ 2 = ${k} cm`}]}}
+ return q};
+CONG.pgram=d=>{
+ const L=rf(170,220),H=rf(100,130),s=rf(50,85);
+ const q=base({id:'pgram',kind:'cong',names:'ABCD',T1:'ABC',T2:'CDA',title:'Parallelogram',
+  pts:{A:[s,0],B:[s+L,0],C:[L,H],D:[0,H]},segs:[['A','B','C','D','A'],['A','C']],pool:['given','common_side','alt|AB|DC','corr|AB|DC','alt|AD|BC','corr|AD|BC','vert_opp','common_angle','pg_sides','pg_angles']});
+ if(d==='easy'){q.eq=[['A','B',1],['D','C',1],['A','D',2],['B','C',2]];q.text=['In the quadrilateral {ABCD}, {AB} = {DC} and {AD} = {BC}.'];q.mirror=false;
+  q.facts=[fS('AB','CD','given'),fS('BC','DA','given'),fS('AC','CA','common_side')];
+  q.dis=[dA('BAC','DAC','false','Nothing tells you these angles are equal.'),dS('AB','BC','false','{AB} and {BC} are not marked equal.'),dA('ABC','CDA','unproven',UNPROVEN)]}
+ else if(d==='medium'){q.par=[['A','B',1],['D','C',1],['A','D',2],['B','C',2]];q.text=['{ABCD} is a parallelogram with diagonal {AC}.'];
+  q.facts=[fA('BAC','DCA','alt|AB|DC'),fA('BCA','DAC','alt|AD|BC'),fS('AC','CA','common_side'),fS('AB','CD','pg_sides'),fS('BC','DA','pg_sides'),fA('ABC','CDA','pg_angles')];
+  q.dis=[dA('BAC','DAC','false','These two angles together make ∠{BAD}; nothing says they are equal.'),dA('BAC','BCA','false','These are two different angles of △{ABC}.')]}
+ else{q.pts.O=ptOn(q.pts.A,q.pts.C,.5);q.specials='O';q.T1='AOB';q.T2='COD';q.title='Parallelogram diagonals';
+  q.segs=[['A','B','C','D','A'],['A','O','C'],['B','O','D']];q.par=[['A','B',1],['D','C',1],['A','D',2],['B','C',2]];
+  q.text=['{ABCD} is a parallelogram. Its diagonals {AC} and {BD} intersect at {O}.'];
+  q.facts=[fA('OAB','OCD','alt|AB|DC'),fA('OBA','ODC','alt|AB|DC'),fA('AOB','COD','vert_opp'),fS('AB','CD','pg_sides')];
+  q.dis=[dS('AO','CO','unproven',UNPROVEN),dS('AO','BO','false','{AO} and {BO} are not equal: the diagonals of a parallelogram are not usually the same length.'),dA('OAB','ODC','false','These are not alternate angles. Follow the Z shape across {AB} and {DC}.')];
+  const k=ri(6,12);q.follow={intro:`(b) Given that {AC} = ${2*k} cm, find the length of {AO}.`,steps:[corrSidesStep('{AO} = {CO}','Matching sides of congruent triangles are equal, so the diagonals bisect each other.'),{t:'num',q:'',pre:'{AO} =',unit:'cm',val:k,ok:`${2*k} ÷ 2 = ${k} cm`}]}}
+ return q};
+CONG.trap=d=>{
+ const a=rf(110,140),H=rf(110,140),p=rf(25,70);
+ const q=base({id:'trap',kind:'cong',names:'ABCDE',T1:'ADE',T2:'BEC',title:'Trapezium split by parallels',src:'GCE O-Level 4052 specimen paper',mirror:true,rot:[-6,6],
+  pts:{D:[0,H],E:[a,H],C:[2*a,H],A:[p,0],B:[p+a,0]},segs:[['A','B'],['D','E','C'],['A','D'],['B','C'],['A','E'],['B','E']],
+  par:[['A','B',1],['D','E',1],['A','E',2],['B','C',2],['A','D',3],['B','E',3]],
+  pool:['given','corr|AD|BE','alt|AD|BE','corr|AE|BC','alt|AE|BC','alt|AB|DC','pg_sides|ABCE','pg_sides|ABED','pg_sides2|DE|AB|EC','common_side','vert_opp','sum_tri']});
+ q.text=['{ABCD} is a trapezium with {AB} parallel to {DC}.','{E} is the point on {DC} such that {AE} is parallel to {BC} and {BE} is parallel to {AD}.'];
+ q.facts=[fA('ADE','BEC','corr|AD|BE'),fA('AED','BCE','corr|AE|BC'),fS('AE','BC','pg_sides|ABCE'),fS('AD','BE','pg_sides|ABED'),fS('DE','EC','pg_sides2|DE|AB|EC'),fA('DAE','EBC','sum_tri')];
+ q.dis=[dA('ADE','AED','false','These two angles of △{ADE} are not equal.'),dS('AD','AE','false','{AD} and {AE} are different lengths.'),dA('ADE','BCE','false','These angles sit at the two ends of {DC} and are not equal in general.')];
+ if(d==='hard'){const x=ri(30,70);q.angs={DAE:x+'°'};q.follow={intro:`(b) Given that ∠{DAE} = ${x}°, find ∠{EBC}.`,steps:[corrAngStep('∠{EBC} = ∠{DAE}'),{t:'num',q:'',pre:'∠{EBC} =',unit:'°',val:x,ok:`∠{EBC} = ∠{DAE} = ${x}°`}]}}
+ return q};
+CONG.overlap=d=>{
+ const t1=rf(112,122),t2=rf(56,68),L=rf(230,260),l=L*rf(.42,.56);
+ const q=base({id:'overlap',kind:'cong',names:'ABCDE',T1:'ABE',T2:'ACD',title:'Overlapping triangles',rot:[-8,8],
+  pts:{A:[0,0],B:polar(L,t1),C:polar(L,t2),D:polar(l,t1),E:polar(l,t2)},segs:[['A','D','B'],['A','E','C'],['B','E'],['C','D']],pool:['given','common_angle','vert_opp','common_side','base_isos','sum_tri','alt|DE|BC','corr|DE|BC']});
+ if(d!=='hard'){q.eq=[['A','D',1],['A','E',1]];q.text=['{D} lies on {AB} and {E} lies on {AC}.','{AB} = {AC} and {AD} = {AE}.'];
+  q.facts=[fS('AB','AC','given'),fA('BAE','CAD','common_angle'),fS('AE','AD','given')];
+  q.dis=[dS('BE','CD','unproven',UNPROVEN),dA('ABE','AEB','false','These two angles of △{ABE} are not equal.'),dA('BAE','ABE','false','These two angles of △{ABE} are not equal.')]}
+ else{q.arcs=[['A','B','E',1],['D','C','A',1]];q.text=['{D} lies on {AB} and {E} lies on {AC}.','{AB} = {AC} and ∠{ABE} = ∠{ACD}.'];
+  q.facts=[fS('AB','AC','given'),fA('ABE','ACD','given'),fA('BAE','CAD','common_angle'),fA('AEB','ADC','sum_tri')];
+  q.dis=[dS('AE','AD','unproven',UNPROVEN),dA('ABE','AEB','false','These two angles of △{ABE} are not equal.')];
+  const m=ri(3,7),n=ri(3,8);q.lens={AD:m+' cm',DB:n+' cm'};
+  q.follow={intro:`(b) Given that {AD} = ${m} cm and {DB} = ${n} cm, find the length of {EC}.`,steps:[corrSidesStep('{AE} = {AD}','Matching sides of congruent triangles are equal.'),{t:'num',q:`{AC} = {AB} = ${m} + ${n} = ${m+n} cm.`,pre:'{EC} =',unit:'cm',val:n,ok:`{EC} = {AC} − {AE} = ${m+n} − ${m} = ${n} cm`}]}}
+ return q};
+CONG.square=d=>{
+ const S=200,t=rf(.3,.6);
+ const q=base({id:'square',kind:'cong',names:'ABCDEF',T1:'ABE',T2:'BCF',title:'Square with two lines',rot:[-5,5],
+  pts:{A:[0,0],B:[S,0],C:[S,S],D:[0,S],E:[S,t*S],F:[S-t*S,S]},segs:[['A','B','E','C','F','D','A'],['A','E'],['B','F']],eq:[['B','E',1],['C','F',1]],
+  pool:['given','sq_sides','sq_angles','common_side','common_angle','vert_opp','alt|AB|DC','corr|AB|DC','sum_tri']});
+ q.text=['{ABCD} is a square. {E} lies on {BC} and {F} lies on {CD} such that {BE} = {CF}.'];
+ q.facts=[fS('AB','BC','sq_sides'),fA('ABE','BCF','sq_angles',{right:true}),fS('BE','CF','given')];
+ q.dis=[dS('AE','BF','unproven',UNPROVEN),dS('AB','BE','false','{BE} is only part of {BC}, so it is shorter than {AB}.'),dA('BAE','CBF','unproven',UNPROVEN)];
+ if(d==='hard'){const x=ri(18,40);q.follow={intro:`(b) Given that ∠{BAE} = ${x}°, find ∠{CBF}.`,steps:[corrAngStep('∠{CBF} = ∠{BAE}'),{t:'num',q:'',pre:'∠{CBF} =',unit:'°',val:x,ok:`∠{CBF} = ∠{BAE} = ${x}°`}]}}
+ return q};
+CONG.midperp=d=>{
+ const p=rf(100,130),h=p*rf(.5,.75);
+ const q=base({id:'midperp',kind:'cong',names:'ABPQ',specials:'M',T1:'AMP',T2:'BMQ',title:'Midpoint and perpendiculars',
+  pts:{M:[0,0],P:[-p,0],Q:[p,0],A:[-p,-h],B:[p,h]},segs:[['P','M','Q'],['A','M','B'],['A','P'],['B','Q']],right:[['A','P','M'],['B','Q','M']],eq:[['A','M',1],['M','B',1]],
+  pool:['given','vert_opp','common_angle','midpt|M|AB','common_side','alt|AP|QB','corr|AP|QB','sum_tri','perp|AP|PQ']});
+ q.text=['{AMB} and {PMQ} are straight lines. {M} is the midpoint of {AB}.','{AP} and {BQ} are both perpendicular to {PQ}.'];
+ q.facts=[fA('APM','BQM',['given','perp|AP|PQ'],{right:true}),fA('AMP','BMQ','vert_opp'),fS('AM','BM',['midpt|M|AB','given']),fA('MAP','MBQ','sum_tri')];
+ q.dis=[dS('PM','QM','unproven',UNPROVEN),dS('AP','PM','false','{AP} and {PM} are not equal.'),dA('AMP','MBQ','false','These angles are not equal.')];
+ if(d==='hard'){const k=ri(4,9);q.lens={AP:k+' cm'};q.follow={intro:`(b) Given that {AP} = ${k} cm, find the length of {BQ}.`,steps:[corrSidesStep('{BQ} = {AP}','Matching sides of congruent triangles are equal.'),{t:'num',q:'',pre:'{BQ} =',unit:'cm',val:k,ok:`{BQ} = {AP} = ${k} cm`}]}}
+ return q};
+CONG.rect=d=>{
+ const L=rf(220,280),H=rf(110,150);
+ const q=base({id:'rect',kind:'cong',names:'ABCD',T1:'ABD',T2:'CDB',title:'Rectangle with a diagonal',mirror:true,
+  pts:{A:[0,0],B:[L,0],C:[L,H],D:[0,H]},segs:[['A','B','C','D','A'],['B','D']],right:[['B','A','D'],['D','C','B']],
+  pool:['given','common_side','rect_sides','rect_angles','alt|AB|DC','corr|AB|DC','alt|AD|BC','vert_opp','common_angle']});
+ q.text=['{ABCD} is a rectangle with diagonal {BD}.'];
+ q.facts=[fA('BAD','DCB','rect_angles',{right:true}),fS('BD','DB','common_side'),fS('AB','CD','rect_sides'),fS('AD','CB','rect_sides'),fA('ABD','CDB','alt|AB|DC'),fA('ADB','CBD','alt|AD|BC')];
+ q.dis=[dS('AB','AD','false','The sides of a rectangle next to each other are not equal.'),dA('ABD','ADB','false','These two angles of △{ABD} are not equal.')];
+ return q};
+/* two separate triangles with measurements */
+function triPts(test){
+ let A,B,C,lab={},a,b,c,An,Bn;
+ for(let k=0;k<200;k++){
+  if(test==='SSS'){[a,b,c]=shuffle([ri(4,13),ri(4,13),ri(4,13)]);if(new Set([a,b,c]).size<3||a>=b+c-1||b>=a+c-1||c>=a+b-1)continue;An=Math.acos((b*b+c*c-a*a)/(2*b*c))*180/Math.PI}
+  else if(test==='SAS'){b=ri(5,12);c=ri(5,12);if(b===c)continue;An=ri(35,110)}
+  else if(test==='AAS'){An=ri(35,85);Bn=ri(35,85);if(An===Bn||An+Bn>140)continue;c=ri(5,12);const Cn=180-An-Bn;b=c*Math.sin(Bn*Math.PI/180)/Math.sin(Cn*Math.PI/180)}
+  else{const T=pick([[3,4,5],[5,12,13],[6,8,10],[8,15,17],[9,12,15],[7,24,25]]);const sw=RNG()<.5;b=sw?T[0]:T[1];c=sw?T[1]:T[0];An=90;a=T[2]}
+  const angs=[An];if(test!=='AAS'){const cc=c,bb=b;const aa=Math.sqrt(bb*bb+cc*cc-2*bb*cc*Math.cos(An*Math.PI/180));const B2=Math.acos((aa*aa+cc*cc-bb*bb)/(2*aa*cc))*180/Math.PI;angs.push(B2,180-An-B2)}else angs.push(Bn,180-An-Bn);
+  if(Math.min(...angs)<24)continue;
+  A=[0,0];B=[c,0];C=[b*Math.cos(An*Math.PI/180),-b*Math.sin(An*Math.PI/180)];if(!a)a=Math.hypot(B[0]-C[0],B[1]-C[1]);
+  return{A,B,C,a,b,c,An,Bn:Bn||angs[1]}}
+ return null}
+CONG.sep=d=>{
+ const test=d==='medium'?'AAS':pick(['SSS','SAS','AAS','RHS']);const t=triPts(test);const u=pick(['cm','cm','m','mm']);
+ const q=base({id:'sep',kind:'cong',names:'ABCPQR',groups:[['A','B','C'],['P','Q','R']],shuffleGroup:[false,true],T1:'ABC',T2:'PQR',title:'Two separate triangles',mirror:false,rot:[0,0],forceRandom:true,
+  segs:[['A','B','C','A'],['P','Q','R','P']],pool:['given','sum_tri','common_side','common_angle','vert_opp','base_isos']});
+ const th=rf(150,230)*Math.PI/180,mir=RNG()<.5,sc=16;const tr=p=>{let[x,y]=p;if(mir)y=-y;return[x*Math.cos(th)-y*Math.sin(th),x*Math.sin(th)+y*Math.cos(th)]};
+ const P1={A:t.A,B:t.B,C:t.C},P2={P:tr(t.A),Q:tr(t.B),R:tr(t.C)};
+ const bx=o=>{const xs=Object.values(o).map(p=>p[0]),ys=Object.values(o).map(p=>p[1]);return[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]};
+ const b1=bx(P1),b2=bx(P2);const off=b1[1]-b2[0]+6,oy=(b1[2]+b1[3])/2-(b2[2]+b2[3])/2;
+ q.pts={};Object.entries(P1).forEach(([k,p])=>q.pts[k]=[p[0]*sc,p[1]*sc]);Object.entries(P2).forEach(([k,p])=>q.pts[k]=[(p[0]+off)*sc,(p[1]+oy)*sc]);
+ const L=(x)=>nf(Math.round(x*10)/10)+' '+u,deg=x=>Math.round(x)+'°';
+ if(test==='SSS'){q.lens={AB:L(t.c),BC:L(t.a),CA:L(t.b),PQ:L(t.c),QR:L(t.a),RP:L(t.b)};
+  q.facts=[fS('AB','PQ','given',{num:L(t.c)}),fS('BC','QR','given',{num:L(t.a)}),fS('AC','PR','given',{num:L(t.b)})];
+  q.dis=[dS('AB','QR','false',`{AB} = ${L(t.c)} but {QR} = ${L(t.a)}.`),dS('BC','PR','false',`{BC} = ${L(t.a)} but {PR} = ${L(t.b)}.`)]}
+ else if(test==='SAS'){q.lens={AB:L(t.c),CA:L(t.b),PQ:L(t.c),RP:L(t.b)};q.angs={BAC:deg(t.An),QPR:deg(t.An)};
+  q.facts=[fS('AB','PQ','given',{num:L(t.c)}),fA('BAC','QPR','given',{num:deg(t.An)}),fS('AC','PR','given',{num:L(t.b)})];
+  q.dis=[dS('AB','PR','false',`{AB} = ${L(t.c)} but {PR} = ${L(t.b)}.`),dS('BC','QR','unproven','The lengths {BC} and {QR} are not given.')]}
+ else if(test==='RHS'){q.right=[['B','A','C'],['Q','P','R']];q.lens={BC:L(t.a),AB:L(t.c),QR:L(t.a),PQ:L(t.c)};
+  q.facts=[fA('BAC','QPR','given',{right:true}),fS('BC','QR','given',{num:L(t.a)}),fS('AB','PQ','given',{num:L(t.c)})];
+  q.dis=[dS('BC','PQ','false',`{BC} = ${L(t.a)} but {PQ} = ${L(t.c)}.`),dA('ABC','QPR','false','∠{QPR} is the right angle, ∠{ABC} is not.')]}
+ else{const Cn=180-t.An-t.Bn;q.lens={AB:L(t.c),PQ:L(t.c)};q.angs={BAC:deg(t.An),ABC:deg(t.Bn)};
+  if(d==='medium'){q.angs.QPR=deg(t.An);q.angs.PRQ=deg(Cn);
+   q.facts=[fA('BAC','QPR','given',{num:deg(t.An)}),fA('ABC','PQR','sum_tri',{num:deg(t.Bn)}),fA('ACB','PRQ','sum_tri',{num:deg(Cn)}),fS('AB','PQ','given',{num:L(t.c)})];
+   q.dis=[dA('ABC','PRQ','false',`∠{ABC} = ${deg(t.Bn)} but ∠{PRQ} = ${deg(Cn)}.`),dS('AB','QR','false','{QR} is not given.')]}
+  else{q.angs.QPR=deg(t.An);q.angs.PQR=deg(t.Bn);
+   q.facts=[fA('BAC','QPR','given',{num:deg(t.An)}),fA('ABC','PQR','given',{num:deg(t.Bn)}),fS('AB','PQ','given',{num:L(t.c)})];
+   q.dis=[dA('BAC','PQR','false',`∠{BAC} = ${deg(t.An)} but ∠{PQR} = ${deg(t.Bn)}.`),dS('AB','QR','false','{QR} is not given.')]}}
+ q.text=['The two triangles below are not drawn to scale.'];return q};
+/* ---------- harder figures, modelled on O-Level and school prelim questions ---------- */
+defReason('equil_sides',{group:'shapes',kind:['side'],text:()=>'sides of equilateral △',hint:'All three sides of an equilateral triangle are equal.'});
+defReason('plus60',{kind:['angle'],text:p=>`60° + ∠${p[0]}`,hint:'Each angle is made of a 60° angle of an equilateral triangle plus the same shared angle.'});
+defReason('half_pg',{group:'shapes',kind:['angle'],text:()=>'½ of equal opp. ∠s of //gram',hint:'Opposite angles of a parallelogram are equal, so half of one equals half of the other.'});
+defReason('add_seg',{kind:['side'],text:p=>`${p[0]} + ${p[1]} = ${p[2]} + ${p[3]}`,hint:'Two lines made of equal pieces are equal.'});
+defReason('reg_sides',{group:'shapes',kind:['side'],text:()=>'sides of regular polygon',hint:'All the sides of a regular polygon are equal.'});
+defReason('reg_angles',{group:'shapes',kind:['angle'],text:()=>'int. ∠s of regular polygon',hint:'All the interior angles of a regular polygon are equal.'});
+const isect=(p1,p2,p3,p4)=>{const d1=V(p1,p2),d2=V(p3,p4),den=d1[0]*d2[1]-d1[1]*d2[0];const t=((p3[0]-p1[0])*d2[1]-(p3[1]-p1[1])*d2[0])/den;return ADD(p1,d1,t)};
+const IRR=(a,b,why)=>({k:'angle',a,b,bad:'irrelevant',why});
+const IRRS=(a,b,why)=>({k:'side',a,b,bad:'irrelevant',why});
+/* two equilateral triangles on a straight line (classic prelim question) */
+CONG.equil=d=>{
+ const a=rf(150,190),b=a*pick([rf(.55,.75),rf(1.3,1.6)]),r3=Math.sqrt(3)/2;
+ const q=base({id:'equil',kind:'cong',names:'ABCDE',specials:'X',T1:'ABE',T2:'DBC',title:'Two equilateral triangles',rot:[-6,6],
+  pts:{A:[0,0],B:[a,0],C:[a+b,0],D:[a/2,-a*r3],E:[a+b/2,-b*r3]},segs:[['A','B','C'],['A','D','B','E','C'],['A','X','E'],['D','X','C']],
+  pool:['given','equil_sides','plus60|DBE','common_angle','vert_opp','common_side','sum_tri','base_isos','alt|AD|BE','corr|AD|BE']});
+ q.pts.X=isect(q.pts.A,q.pts.E,q.pts.D,q.pts.C);
+ q.text=['{A}, {B} and {C} lie on a straight line. △{ABD} and △{BCE} are equilateral triangles.','{AE} and {DC} meet at {X}.'];
+ q.facts=[fS('AB','DB','equil_sides'),fS('BE','BC','equil_sides'),fA('ABE','DBC','plus60|DBE')];
+ q.dis=[IRR('ABD','EBC','True (both are 60°), but ∠{ABD} and ∠{EBC} are not angles of the two triangles. The angle of △{ABE} at {B} is ∠{ABE} = ∠{ABD} + ∠{DBE}.'),
+  IRR('AXD','EXC','True (vert. opp. ∠s), but these angles are not in △{ABE} or △{DBC}.'),
+  IRR('DAB','EBC','True (corr. ∠s, both 60°), but these are not a matching pair of angles of △{ABE} and △{DBC}. The angle of △{ABE} at {A} is ∠{BAE}, not ∠{DAB}.'),
+  dS('AE','DC','unproven',UNPROVEN),dA('BAE','BDC','unproven',UNPROVEN),dS('AD','EC','false','The two equilateral triangles are different sizes, so {AD} ≠ {EC}.'),dS('AB','BC','false','The two equilateral triangles are different sizes.')];
+ const x=ri(12,24);q.follow={intro:`(b) Given that ∠{BAE} = ${x}°, find ∠{BDC}.`,steps:[corrAngStep('∠{BDC} = ∠{BAE}'),{t:'num',q:'',pre:'∠{BDC} =',unit:'°',val:x,ok:`∠{BDC} = ∠{BAE} = ${x}°`}]};
+ return q};
+/* angle bisectors inside a parallelogram (FMSS prelim) */
+CONG.pgBisect=d=>{
+ let P;for(let k=0;k<60;k++){const L=rf(230,280),H=rf(120,150),s=rf(55,95);
+  P={A:[0,0],B:[L,0],C:[L+s,-H],D:[s,-H]};const bis=(v,a,b)=>ADD(P[v],ADD(nrm(V(P[v],P[a])),nrm(V(P[v],P[b]))));
+  const bA=bis('A','B','D'),bB=bis('B','A','C'),bC=bis('C','B','D'),bD=bis('D','A','C');
+  P.P=isect(P.A,bA,P.D,bD);P.Q=isect(P.A,bA,P.B,bB);P.R=isect(P.B,bB,P.C,bC);P.S=isect(P.C,bC,P.D,bD);
+  const dd=(u,v)=>Math.hypot(P[u][0]-P[v][0],P[u][1]-P[v][1]);
+  const ok=dd('A','P')<dd('A','Q')-25&&dd('B','R')<dd('B','Q')-25&&dd('C','R')<dd('C','S')-25&&dd('D','P')<dd('D','S')-25&&['Q','S'].every(n=>P[n][1]<-8&&P[n][1]>-H+8);
+  if(ok)break}
+ const q=base({id:'pgBisect',kind:'cong',names:'ABCDPQRS',T1:'ADP',T2:'CBR',title:'Parallelogram with angle bisectors',src:'school prelim style',rot:[-5,5],
+  pts:P,segs:[['A','B','C','D','A'],['A','P','Q'],['B','R','Q'],['C','R','S'],['D','P','S']],
+  par:[['A','B',1],['D','C',1],['A','D',2],['B','C',2]],arcs:[['D','A','P',1],['P','A','B',1],['B','C','R',1],['R','C','D',1],['A','D','P',2],['P','D','C',2],['A','B','R',2],['R','B','C',2]],
+  pool:['given','pg_sides','half_pg','pg_angles','bisect|AQ|DAB','alt|AB|DC','alt|AD|BC','corr|AD|BC','vert_opp','common_angle','sum_tri','common_side']});
+ q.text=['{ABCD} is a parallelogram. {APQ}, {BRQ}, {CRS} and {DPS} are straight lines.','{AQ}, {BQ}, {CS} and {DS} bisect ∠{DAB}, ∠{ABC}, ∠{BCD} and ∠{CDA} respectively.'];
+ q.facts=[fS('AD','CB','pg_sides'),fA('DAP','BCR','half_pg'),fA('ADP','CBR','half_pg'),fA('APD','CRB','sum_tri')];
+ q.dis=[IRR('DAP','PAB','True, because {AQ} bisects ∠{DAB}. But ∠{PAB} is not an angle of △{CBR}.'),
+  IRR('ADP','PDC','True, because {DS} bisects ∠{CDA}. But ∠{PDC} is not an angle of △{CBR}.'),
+  dA('DAP','ADP','false','∠{DAB} and ∠{CDA} are not equal (they add up to 180°), so their halves are not equal.'),
+  dA('ADP','BCR','false','∠{ADP} is half of ∠{CDA}, but ∠{BCR} is half of ∠{BCD}. These are different angles.'),
+  dS('AP','CR','unproven',UNPROVEN),dS('DP','BR','unproven',UNPROVEN),dS('AD','AB','false','The sides of this parallelogram next to each other are not equal.')];
+ const x=2*ri(28,38);q.follow={intro:`(b) Given that ∠{DAB} = ${x}°, find ∠{CBR}.`,steps:[corrAngStep('∠{CBR} = ∠{ADP}'),{t:'num',q:`∠{CDA} = 180° − ${x}° (int. ∠s, {AB} // {DC}), and {DP} bisects it.`,pre:'∠{CBR} =',unit:'°',val:(180-x)/2,ok:`∠{CBR} = ∠{ADP} = ½(180° − ${x}°) = ${(180-x)/2}°`}]};
+ return q};
+/* trapezium with diagonals (AHS prelim) */
+CONG.isoTrap=d=>{
+ const a=rf(130,160),c=a*rf(.45,.65),H=rf(130,170);
+ const q=base({id:'isoTrap',kind:'cong',names:'ABCD',specials:'O',T1:'ABC',T2:'BAD',title:'Trapezium with diagonals',src:'school prelim style',rot:[-6,6],mirror:false,
+  pts:{A:[-a,0],B:[a,0],C:[c,-H],D:[-c,-H]},segs:[['A','B','C','D','A'],['A','O','C'],['B','O','D']],par:[['A','B',1],['D','C',1]],
+  pool:['given','common_side','base_isos','add_seg|AO|OC|BO|OD','alt|AB|DC','corr|AB|DC','vert_opp','common_angle','sum_tri','isos_sides']});
+ q.pts.O=isect(q.pts.A,q.pts.C,q.pts.B,q.pts.D);q.eq=[['A','O',1],['O','B',1],['O','C',2],['O','D',2]];
+ q.text=['{ABCD} is a trapezium in which {AB} is parallel to {DC}.','The diagonals {AC} and {BD} meet at {O}, where {OA} = {OB} and {OC} = {OD}.'];
+ q.facts=[fS('AB','BA','common_side'),fA('CAB','DBA','base_isos'),fS('AC','BD','add_seg|AO|OC|BO|OD')];
+ q.dis=[IRR('OAB','OCD','True (alt. ∠s, {AB} // {DC}), but ∠{OCD} is not an angle of △{BAD}.'),
+  IRR('AOD','BOC','True (vert. opp. ∠s), but these angles are not angles of △{ABC} or △{BAD}.'),
+  IRR('OCD','ODC','True (base ∠s of isos. △{OCD}), but both angles are in △{OCD}, not in the triangles you are proving.'),
+  dS('AD','BC','unproven',UNPROVEN),dA('ABC','BAD','unproven',UNPROVEN),dA('ACB','BDA','unproven',UNPROVEN),dS('OA','OC','false','{OA} and {OC} are marked differently, so they are not equal.')];
+ const k=ri(5,12);q.lens={AD:k+' cm'};q.follow={intro:`(b) Given that {AD} = ${k} cm, find the length of {BC}.`,steps:[corrSidesStep('{BC} = {AD}','Matching sides of congruent triangles are equal.'),{t:'num',q:'',pre:'{BC} =',unit:'cm',val:k,ok:`{BC} = {AD} = ${k} cm`}]};
+ return q};
+/* regular polygon (O-Level 2016) */
+CONG.regpoly=d=>{
+ const n=pick([5,6]),R=150;const names='ABCDEF'.slice(0,n);const pts={};
+ names.split('').forEach((c,i)=>pts[c]=polar(R,-90+(n===5?180/n:0)+i*360/n+180));
+ const segs=[names.split('').concat('A'),['A','C','E'],n===5?['B','D']:['A','D']];
+ const q=base({id:'regpoly',kind:'cong',names,T1:'ABC',T2:'CDE',title:n===5?'Regular pentagon':'Regular hexagon',src:'GCE O-Level 2016',rot:[-20,20],
+  pts,segs,pool:['given','reg_sides','reg_angles','base_isos','common_side','common_angle','vert_opp','sum_tri','isos_sides']});
+ const nm5=n===5?'pentagon':'hexagon',int=180-360/n;
+ q.text=[`{${names}} is a regular ${nm5}.`];
+ q.facts=[fS('AB','CD','reg_sides'),fA('ABC','CDE','reg_angles'),fS('BC','DE','reg_sides')];
+ q.dis=[IRR('BAC','BCA','True (base ∠s of isos. △{ABC}), but both angles are in △{ABC}. Each statement must compare △{ABC} with △{CDE}.'),
+  IRR('BCD','CDE','True: all interior angles are equal. But ∠{BCD} is not an angle of △{ABC}.'),
+  IRRS('AB','BC','True: all the sides are equal. But both sides belong to △{ABC}. Pair a side of △{ABC} with the matching side of △{CDE}.'),
+  dS('AC','CE','unproven',UNPROVEN),dA('BAC','DCE','unproven',UNPROVEN)];
+ if(n===6)q.dis.push(dS('AC','AD','false','{AD} goes through the centre of the hexagon, so it is longer than {AC}.'));
+ q.follow={intro:`(b) Each interior angle of a regular ${nm5} is ${int}°. Find ∠{DCE}.`,steps:[corrAngStep('∠{DCE} = ∠{BAC}'),{t:'num',q:`△{CDE} is isosceles with {CD} = {DE}.`,pre:'∠{DCE} =',unit:'°',val:(180-int)/2,ok:`∠{DCE} = (180° − ${int}°) ÷ 2 = ${(180-int)/2}°`}]};
+ return q};
+/* busier square: the two lines cross at X */
+CONG.squareX=d=>{const q=CONG.square(d);q.id='squareX';q.specials='X';q.title='Square with crossing lines';
+ q.pts.X=isect(q.pts.A,q.pts.E,q.pts.B,q.pts.F);q.segs=[['A','B','E','C','F','D','A'],['A','X','E'],['B','X','F']];q.pool.push('perp|AB|BC');
+ q.text=['{ABCD} is a square. {E} lies on {BC} and {F} lies on {CD} such that {BE} = {CF}.','{AE} and {BF} meet at {X}.'];
+ q.dis=q.dis.concat([IRR('BAD','BCD','True (both 90°), but these angles are not in △{ABE} or △{BCF}.'),IRR('AXB','EXF','True (vert. opp. ∠s), but these angles are not in △{ABE} or △{BCF}.'),
+  dS('AX','BX','false','{AX} and {BX} are not equal.'),IRRS('AD','DC','True (sides of a square), but neither is a side of △{ABE} or △{BCF}.')]);
+ return q};
+/* ---------- more textbook / paper figures ---------- */
+defReason('plus90',{kind:['angle'],text:p=>`90° + ∠${p[0]}`,hint:'Each angle is a 90° angle of a square plus the same angle of the triangle.'});
+/* A, B, C, D on a line, two triangles slid along it (textbook) */
+CONG.slide=d=>{
+ const u=rf(55,80),w=rf(110,150),h=rf(120,160),ex=u+w*rf(.15,.6);
+ const q=base({id:'slide',kind:'cong',names:'ABCDEF',T1:'ACE',T2:'BDF',title:'Triangles along a straight line',rot:[-8,8],
+  pts:{A:[0,0],B:[u,0],C:[u+w,0],D:[2*u+w,0],E:[ex,-h],F:[ex+u,-h]},segs:[['A','B','C','D'],['A','E','C'],['B','F','D']],eq:[['A','B',1],['C','D',1]],
+  pool:['given','add_seg|AB|BC|CD|BC','common_side','corr|AE|BF','corr|CE|DF','alt|AE|BF','vert_opp','common_angle','sum_tri']});
+ q.text=['{A}, {B}, {C} and {D} lie on a straight line with {AB} = {CD}.'];
+ q.facts=[fS('AC','BD','add_seg|AB|BC|CD|BC')];
+ if(d!=='hard'){q.eq.push(['A','E',2],['B','F',2],['C','E',3],['D','F',3]);q.text.push('{AE} = {BF} and {CE} = {DF}.');
+  q.facts.push(fS('AE','BF','given'),fS('CE','DF','given'));
+  q.dis=[dS('AB','BC','false','{AB} and {BC} are not marked equal.'),dA('EAC','FBD','unproven',UNPROVEN),dS('AC','CD','false','{CD} is only part of {BD}.'),dS('BC','CD','false','{BC} and {CD} are not marked equal.')]}
+ else{q.pts.X=isect(q.pts.E,q.pts.C,q.pts.B,q.pts.F);q.specials='X';q.segs=[['A','B','C','D'],['A','E','X','C'],['B','X','F','D']];
+  q.segs=[['A','B','C','D'],['A','E'],['E','X','C'],['B','X','F'],['F','D']];
+  q.par=[['A','E',1],['B','F',1],['C','E',2],['D','F',2]];q.text.push('{AE} is parallel to {BF} and {CE} is parallel to {DF}. {CE} and {BF} meet at {X}.');
+  q.facts.push(fA('EAC','FBD','corr|AE|BF'),fA('ECA','FDB','corr|CE|DF'),fA('AEC','BFD','sum_tri'));
+  q.dis=[dS('AE','BF','unproven',UNPROVEN),dS('CE','DF','unproven',UNPROVEN),IRR('BXC','EXF','True (vert. opp. ∠s), but these angles are not in △{ACE} or △{BDF}.'),
+   IRR('AEX','EXF','True (alt. ∠s, {AE} // {BF}), but ∠{EXF} is not an angle of △{BDF}.'),dS('AB','BC','false','{AB} and {BC} are not marked equal.'),dS('AC','CD','false','{CD} is only part of {BD}.')];
+  const k=ri(5,12);q.lens={AE:k+' cm'};q.follow={intro:`(b) Given that {AE} = ${k} cm, find the length of {BF}.`,steps:[corrSidesStep('{BF} = {AE}','Matching sides of congruent triangles are equal.'),{t:'num',q:'',pre:'{BF} =',unit:'cm',val:k,ok:`{BF} = {AE} = ${k} cm`}]}}
+ return q};
+/* textbook Worked Example: AB // GF, CFB a straight line, AB = CF, BF = FG */
+CONG.zig=d=>{
+ const p=rf(150,180),qq=p*rf(.55,.75),th=rf(52,68);
+ const A=polar(qq,-th),G=ADD([p,0],polar(p,-th));
+ const q=base({id:'zig',kind:'cong',names:'ABCFG',T1:'ABF',T2:'CFG',title:'Parallel lines on a straight line',src:'Sec 3 textbook style',rot:[-25,25],
+  pts:{B:[0,0],F:[p,0],C:[p+qq,0],A,G},segs:[['A','B','F','C'],['A','F','G','C']],par:[['A','B',1],['G','F',1]],eq:[['A','B',1],['F','C',1],['B','F',2],['F','G',2]],
+  pool:['given','corr|AB|GF','alt|AB|GF','common_side','vert_opp','common_angle','sum_tri','base_isos']});
+ q.text=['{CFB} is a straight line and {AB} is parallel to {GF}.','{AB} = {CF} and {BF} = {FG}.'];
+ q.facts=[fS('AB','CF','given'),fA('ABF','CFG','corr|AB|GF'),fS('BF','FG','given')];
+ q.dis=[dS('AF','CG','unproven',UNPROVEN),dA('BAF','FCG','unproven',UNPROVEN),dS('AB','BF','false','{AB} and {BF} are marked differently.'),dA('AFB','GFC','false','These angles are not equal.')];
+ if(d==='hard'){q.dis.push(IRR('BAF','AFG','True (alt. ∠s, {AB} // {GF}), but ∠{AFG} is not an angle of △{CFG}.'),IRR('ABF','AFG','These are not equal in general, and ∠{AFG} is not an angle of △{CFG}.'));q.dis[q.dis.length-1].bad='false';
+  const x=ri(30,60);q.angs={BAF:x+'°'};q.follow={intro:`(b) Given that ∠{BAF} = ${x}°, find ∠{FCG}.`,steps:[corrAngStep('∠{FCG} = ∠{BAF}'),{t:'num',q:'',pre:'∠{FCG} =',unit:'°',val:x,ok:`∠{FCG} = ∠{BAF} = ${x}°`}]}}
+ return q};
+/* RHS: two right angles on a common hypotenuse */
+CONG.rhsKite=d=>{
+ const L=rf(260,300),ph=rf(108,140)*Math.PI/180;const B=[L/2+L/2*Math.cos(ph),L/2*Math.sin(ph)];
+ const q=base({id:'rhsKite',kind:'cong',names:'ABCD',T1:'ABC',T2:'ADC',title:'Right angles on a common side',rot:[-12,12],
+  pts:{A:[0,0],C:[L,0],B,D:[B[0],-B[1]]},segs:[['A','B','C','D','A'],['A','C']],right:[['A','B','C'],['A','D','C']],eq:[['A','B',1],['A','D',1]],
+  pool:['given','common_side','perp|AB|BC','common_angle','vert_opp','base_isos','sum_tri','isos_sides']});
+ q.text=['In the quadrilateral {ABCD}, ∠{ABC} = ∠{ADC} = 90° and {AB} = {AD}.'];
+ q.facts=[fA('ABC','ADC','given',{right:true}),fS('AC','AC','common_side'),fS('AB','AD','given')];
+ q.dis=[dS('BC','DC','unproven',UNPROVEN),dA('BAC','DAC','unproven',UNPROVEN),dS('AB','BC','false','{AB} and {BC} are not equal.'),dA('BAC','BCA','false','These two angles of △{ABC} are not equal.')];
+ if(d==='hard'){q.pts.M=isect(q.pts.A,q.pts.C,q.pts.B,q.pts.D);q.specials='M';q.segs=[['A','B','C','D','A'],['A','M','C'],['B','M','D']];
+  q.dis.push(IRR('AMB','CMD','True (vert. opp. ∠s), but these angles are not in △{ABC} or △{ADC}.'),dS('BM','DM','unproven','This turns out to be true, but nothing given tells you so, and {BM} is not a side of either triangle.'));
+  const k=ri(5,12);q.lens={BC:k+' cm'};q.follow={intro:`(b) Given that {BC} = ${k} cm, find the length of {DC}.`,steps:[corrSidesStep('{DC} = {BC}','Matching sides of congruent triangles are equal.'),{t:'num',q:'',pre:'{DC} =',unit:'cm',val:k,ok:`{DC} = {BC} = ${k} cm`}]}}
+ return q};
+/* RHS: perpendiculars from the midpoint of the base */
+CONG.rhsMid=d=>{
+ const h=rf(170,210),w=rf(120,150);const P={A:[0,-h],B:[-w,0],C:[w,0],M:[0,0]};
+ const foot=(p,a,b)=>{const u=nrm(V(P[a],P[b])),t=(P[p][0]-P[a][0])*u[0]+(P[p][1]-P[a][1])*u[1];return ADD(P[a],u,t)};P.D=foot('M','A','B');P.E=foot('M','A','C');
+ const q=base({id:'rhsMid',kind:'cong',names:'ABCDE',specials:'M',T1:'BDM',T2:'CEM',title:'Perpendiculars from a midpoint',rot:[-8,8],
+  pts:P,segs:[['A','D','B','M','C','E','A'],['D','M','E']],right:[['B','D','M'],['C','E','M']],eq:[['B','M',1],['M','C',1],['D','M',2],['M','E',2]],
+  pool:['given','midpt|M|BC','perp|MD|AB','common_side','vert_opp','common_angle','base_isos','sum_tri']});
+ q.text=['{D} lies on {AB} and {E} lies on {AC}. {M} is the midpoint of {BC}.','{MD} is perpendicular to {AB}, {ME} is perpendicular to {AC} and {MD} = {ME}.'];
+ q.facts=[fA('BDM','CEM',['given','perp|MD|AB'],{right:true}),fS('BM','CM',['midpt|M|BC','given']),fS('DM','EM','given')];
+ q.dis=[dS('BD','CE','unproven',UNPROVEN),dA('DBM','ECM','unproven',UNPROVEN),dS('BD','DM','false','{BD} and {DM} are not equal.'),dA('BMD','DBM','false','These two angles of △{BDM} are not equal.')];
+ if(d==='hard'){q.segs.push(['A','M']);q.dis.push(IRR('ADM','AEM','True (both 90°), but ∠{ADM} and ∠{AEM} are not angles of △{BDM} or △{CEM}.'),IRR('AMB','AMC','This turns out to be true, but these angles are not angles of △{BDM} or △{CEM}.'),dS('AD','AE','unproven','This turns out to be true, but {AD} and {AE} are not sides of the two triangles.'));
+  const k=ri(4,9);q.lens={BD:k+' cm'};q.follow={intro:`(b) Given that {BD} = ${k} cm, find the length of {CE}.`,steps:[corrSidesStep('{CE} = {BD}','Matching sides of congruent triangles are equal.'),{t:'num',q:'',pre:'{CE} =',unit:'cm',val:k,ok:`{CE} = {BD} = ${k} cm`}]}}
+ return q};
+/* squares drawn outwards on two sides of a triangle (classic O-Level / textbook) */
+CONG.squares=d=>{
+ const b=rf(110,140),c=b*rf(1.15,1.4),an=rf(55,80);
+ const P={A:[0,0],B:polar(c,90+an/2+20),C:polar(b,90-an/2+20)};
+ const rot=(v,s)=>s>0?[-v[1],v[0]]:[v[1],-v[0]];const out=(X,Y,Z)=>{const v=V(P[X],P[Y]);for(const s of[1,-1]){const n=rot(v,s);const toZ=V(P[X],P[Z]);if(n[0]*toZ[0]+n[1]*toZ[1]<0)return n}};
+ const nE=out('A','B','C');P.E=ADD(P.A,nE);P.D=ADD(P.B,nE);const nG=out('A','C','B');P.G=ADD(P.A,nG);P.F=ADD(P.C,nG);
+ const q=base({id:'squares',kind:'cong',names:'ABCDEFG',specials:'X',T1:'ABG',T2:'AEC',title:'Squares on two sides of a triangle',src:'O-Level style',rot:[-10,10],
+  pts:P,segs:[['A','B','D','E','A'],['A','C','F','G','A'],['B','C'],['B','X','G'],['E','X','C']],right:[['B','A','E'],['C','A','G']],
+  pool:['given','sq_sides','plus90|BAC','sq_angles','common_angle','vert_opp','common_side','sum_tri','base_isos']});
+ q.pts.X=isect(P.B,P.G,P.E,P.C);
+ q.text=['{ABDE} and {ACFG} are squares drawn on the sides {AB} and {AC} of △{ABC}.','{BG} and {EC} meet at {X}.'];
+ q.facts=[fS('AB','AE','sq_sides'),fA('BAG','EAC','plus90|BAC'),fS('AG','AC','sq_sides')];
+ q.dis=[IRR('EAB','CAG','True (both 90°), but ∠{EAB} and ∠{CAG} are not angles of the two triangles. The angle of △{ABG} at {A} is ∠{BAG} = 90° + ∠{BAC}.'),
+  IRR('BXE','CXG','True (vert. opp. ∠s), but these angles are not in △{ABG} or △{AEC}.'),
+  dS('BG','EC','unproven',UNPROVEN),dA('ABG','AEC','unproven',UNPROVEN),dS('AB','AC','false','The two squares are different sizes, so {AB} ≠ {AC}.'),IRRS('AB','BD','True (sides of a square), but {BD} is not a side of △{AEC}.')];
+ const k=ri(6,14);q.follow={intro:`(b) Given that {BG} = ${k} cm, find the length of {EC}.`,steps:[corrSidesStep('{EC} = {BG}','Matching sides of congruent triangles are equal.'),{t:'num',q:'',pre:'{EC} =',unit:'cm',val:k,ok:`{EC} = {BG} = ${k} cm`}]};
+ return q};
+const CONG_BY_MODE={easy:['sep','sep','bowtie','kite','isos','pgram','rhsKite','slide'],medium:['bowtie','kite','isos','pgram','overlap','midperp','rect','sep','slide','zig','rhsKite','rhsMid'],hard:['equil','pgBisect','isoTrap','regpoly','squareX','trap','overlap','kite','squares','rhsMid','zig','slide','rhsKite']};
+/* ---------- similarity ---------- */
+const SIM={};
+/* follow-up: pick the right ratio equation, then compute */
+function ratioFollow(intro,want,known,opts,pre,unit,val,work,extra){
+ const st=[];if(extra)st.push(extra);
+ const okO=opts.find(o=>o.ok);st.push({w:{eq:okO.h,n:'matching sides of similar △s are in the same ratio'},t:'chips',q:`Which equation lets you find ${want}?`,opts:shuffle(opts)});
+ st.push({t:'num',q:'',pre,unit,val,ok:work});return{intro,steps:st}}
+const kNice=()=>pick([[3,2],[2,1],[5,2],[3,1],[5,3],[4,3],[7,4],[5,4]]);
+SIM.A=d=>{
+ const W=rf(250,300),H=rf(180,220),ax=W*pick([rf(.22,.4),rf(.6,.78)]);
+ const m=ri(2,6),n=ri(2,8),t=m/(m+n);
+ const q=base({id:'Ashape',kind:'sim',names:'ABCDE',T1:'ADE',T2:'ABC',title:'Line parallel to a side',rot:[-10,10],
+  pts:{A:[ax,0],B:[0,H],C:[W,H]},segs:[['A','D','B'],['A','E','C'],['B','C'],['D','E']],par:[['D','E',1],['B','C',1]],
+  pool:['common_angle','corr|DE|BC','alt|DE|BC','vert_opp','base_isos','sum_tri','given']});
+ const tt=d==='easy'?rf(.4,.6):t;q.pts.D=ptOn(q.pts.A,q.pts.B,tt);q.pts.E=ptOn(q.pts.A,q.pts.C,tt);
+ q.text=['{D} lies on {AB} and {E} lies on {AC} such that {DE} is parallel to {BC}.'];
+ q.facts=[fA('DAE','BAC','common_angle'),fA('ADE','ABC','corr|DE|BC'),fA('AED','ACB','corr|DE|BC')];
+ q.dis=[dA('ADE','ACB','false','∠{ADE} matches ∠{ABC} (same position at the parallel lines), not ∠{ACB}.'),dA('ADE','DAE','false','These two angles of △{ADE} are not equal.')];
+ if(d!=='easy'){const g=m/gcd(m,m+n),e=g*ri(1,3);const bc=e*(m+n)/m;q.lens={AD:m+' cm',DB:n+' cm',DE:e+' cm'};
+  q.follow=ratioFollow(`(b) Given that {AD} = ${m} cm, {DB} = ${n} cm and {DE} = ${e} cm, find the length of {BC}.`,'{BC}','',[
+   {h:`${FR('{BC}','{DE}')} = ${FR('{AB}','{AD}')}`,ok:true,fb:'Matching sides of similar triangles are in the same ratio.'},
+   {h:`${FR('{BC}','{DE}')} = ${FR('{DB}','{AD}')}`,ok:false,fb:'{DB} is not a side of either triangle. The side of △{ABC} that matches {AD} is the whole of {AB}.'},
+   {h:`${FR('{BC}','{DE}')} = ${FR('{AD}','{AB}')}`,ok:false,fb:'This ratio is upside down: big triangle over small triangle on one side, small over big on the other.'}],
+   '{BC} =','cm',bc,`{BC} = ${e} × ${FR(m+n,m)} = ${nf(bc)} cm`,{t:'num',q:'First find the full side of △{ABC}.',pre:'{AB} =',unit:'cm',val:m+n,ok:`{AB} = ${m} + ${n} = ${m+n} cm`})}
+ return q};
+SIM.bowtie=d=>{
+ const[kn,kd]=kNice(),k=kn/kd,a=rf(60,100),b=a*rf(.6,.85),h=rf(55,80);
+ const q=base({id:'bowtie',kind:'sim',names:'ABCD',specials:'O',T1:'AOB',T2:'COD',title:'Hourglass',
+  pts:{O:[0,0],A:[-a,-h],B:[b,-h],C:[k*a,k*h],D:[-k*b,k*h]},segs:[['A','B'],['D','C'],['A','O','C'],['B','O','D']],par:[['A','B',1],['D','C',1]],
+  pool:['vert_opp','alt|AB|DC','corr|AB|DC','common_angle','base_isos','sum_tri','given']});
+ q.text=['The straight lines {AC} and {BD} intersect at {O}. {AB} is parallel to {DC}.'];
+ q.facts=[fA('OAB','OCD','alt|AB|DC'),fA('OBA','ODC','alt|AB|DC'),fA('AOB','COD','vert_opp')];
+ q.dis=[dA('OAB','ODC','false','Follow the Z shape: the angle at {A} pairs with the angle at {C}, not {D}.'),dA('AOB','AOD','false','These angles are next to each other on a straight line. They add to 180°.')];
+ if(d!=='easy'){const ao=kd*ri(1,3),oc=ao*k,ab=kd*ri(2,4);const dc=ab*k;q.lens={AO:ao+' cm',OC:oc+' cm',AB:ab+' cm'};
+  q.follow=ratioFollow(`(b) Given that {AO} = ${ao} cm, {OC} = ${nf(oc)} cm and {AB} = ${ab} cm, find the length of {DC}.`,'{DC}','',[
+   {h:`${FR('{DC}','{AB}')} = ${FR('{OC}','{OA}')}`,ok:true,fb:'Matching sides of similar triangles are in the same ratio.'},
+   {h:`${FR('{DC}','{AB}')} = ${FR('{OA}','{OC}')}`,ok:false,fb:'This is upside down. {DC} is in the big triangle, so it should be over the small-triangle side {AB}, just like {OC} over {OA}.'},
+   {h:`${FR('{DC}','{AB}')} = ${FR('{OD}','{OA}')}`,ok:false,fb:'{OD} matches {OB}, not {OA}. Check your vertex matching.'}],
+   '{DC} =','cm',dc,`{DC} = ${ab} × ${FR(nf(oc),ao)} = ${nf(dc)} cm`)}
+ return q};
+SIM.rt=d=>{
+ const h=rf(130,170),w=rf(200,260);
+ const q=base({id:'rt',kind:'sim',names:'ABCD',title:'Right angle and altitude',rot:[-8,8],
+  pts:{B:[0,0],A:[0,-h],C:[w,0]},segs:[['A','B','C'],['A','D','C'],['B','D']],right:[['A','B','C'],['B','D','C']],
+  pool:['common_angle','given','perp|BD|AC','vert_opp','alt|AB|DC','sum_tri','base_isos']});
+ const A=q.pts.A,C=q.pts.C,u=nrm(V(A,C)),t=(q.pts.B[0]-A[0])*u[0]+(q.pts.B[1]-A[1])*u[1];q.pts.D=ADD(A,u,t);
+ q.text=['In △{ABC}, ∠{ABC} = 90°. {D} is the point on {AC} such that {BD} is perpendicular to {AC}.'];
+ const tr=pick([[6,10],[8,10],[9,15],[12,15],[12,20],[16,20]]);
+ if(RNG()<.5){q.T1='ABD';q.T2='ACB';
+  q.facts=[fA('BAD','CAB','common_angle'),fA('ADB','ABC',['given','perp|BD|AC'],{right:true}),fA('ABD','ACB','sum_tri')];
+  q.dis=[dA('ABD','ABC','false','∠{ABD} is only part of ∠{ABC}.'),dA('BAD','BCA','false','These are the two acute angles of △{ABC}; they are not equal.')];
+  q.alt=['BDC'];
+  if(d==='hard'){q.lens={AB:tr[0]+' cm',AC:tr[1]+' cm'};q.lensIn=['AC'];const v=tr[0]*tr[0]/tr[1];
+   q.follow=ratioFollow(`(b) Given that {AB} = ${tr[0]} cm and {AC} = ${tr[1]} cm, find the length of {AD}.`,'{AD}','',[
+    {h:`${FR('{AD}','{AB}')} = ${FR('{AB}','{AC}')}`,ok:true,fb:'{AD} ↔ {AB} and {AB} ↔ {AC} in △{ABD} ∼ △{ACB}.'},
+    {h:`${FR('{AD}','{AB}')} = ${FR('{AC}','{AB}')}`,ok:false,fb:'Small over big on the left, so it must be small over big on the right as well.'},
+    {h:`${FR('{AD}','{AC}')} = ${FR('{AB}','{BC}')}`,ok:false,fb:'{AD} matches {AB}, not {AC}. Use the vertex order △{ABD} ∼ △{ACB}.'}],
+    '{AD} =','cm',v,`{AD} = ${FR(tr[0]+' × '+tr[0],tr[1])} = ${nf(v)} cm`)}}
+ else{q.T1='CDB';q.T2='CBA';
+  q.facts=[fA('DCB','BCA','common_angle'),fA('CDB','CBA',['given','perp|BD|AC'],{right:true}),fA('CBD','CAB','sum_tri')];
+  q.dis=[dA('CBD','CBA','false','∠{CBD} is only part of ∠{CBA}.'),dA('DCB','BAC','false','These are the two acute angles of △{ABC}; they are not equal.')];
+  q.alt=['ABD'];
+  if(d==='hard'){q.lens={BC:tr[0]+' cm',AC:tr[1]+' cm'};q.lensIn=['AC'];const v=tr[0]*tr[0]/tr[1];
+   q.follow=ratioFollow(`(b) Given that {BC} = ${tr[0]} cm and {AC} = ${tr[1]} cm, find the length of {CD}.`,'{CD}','',[
+    {h:`${FR('{CD}','{CB}')} = ${FR('{CB}','{CA}')}`,ok:true,fb:'{CD} ↔ {CB} and {CB} ↔ {CA} in △{CDB} ∼ △{CBA}.'},
+    {h:`${FR('{CD}','{CB}')} = ${FR('{CA}','{CB}')}`,ok:false,fb:'Small over big on the left, so it must be small over big on the right as well.'},
+    {h:`${FR('{CD}','{CA}')} = ${FR('{CB}','{AB}')}`,ok:false,fb:'{CD} matches {CB}, not {CA}.'}],
+    '{CD} =','cm',v,`{CD} = ${FR(tr[0]+' × '+tr[0],tr[1])} = ${nf(v)} cm`)}}
+ return q};
+SIM.rev=d=>{
+ let u,v,r,s;for(;;){u=ri(3,6);v=ri(3,6);if(u===v)continue;[r,s]=pick([[1,3],[2,5],[1,2],[3,5],[2,3]]);if(r/s<.8*Math.min(u/v,v/u))break}
+ const sc=40,AB=s*u,AC=s*v,ang=rf(48,66),base0=rf(100,112);
+ const q=base({id:'rev',kind:'sim',names:'ABCDE',T1:'ADE',T2:'ACB',title:'Common angle, not parallel',rot:[-6,6],
+  pts:{A:[0,0],B:polar(AB*sc,base0),C:polar(AC*sc,base0-ang),D:polar(r*v*sc,base0),E:polar(r*u*sc,base0-ang)},
+  segs:[['A','D','B'],['A','E','C'],['B','C'],['D','E']],arcs:[['A','E','D',1],['A','B','C',1]],
+  pool:['common_angle','given','corr|DE|BC','alt|DE|BC','vert_opp','sum_tri','base_isos']});
+ q.text=['{D} lies on {AB} and {E} lies on {AC} such that ∠{AED} = ∠{ABC}.'];
+ q.facts=[fA('DAE','CAB','common_angle'),fA('AED','ABC','given'),fA('ADE','ACB','sum_tri')];
+ q.dis=[dA('ADE','ABC','false','{DE} is not parallel to {BC}, so these are not corresponding angles.'),dA('AED','ACB','false','{DE} is not parallel to {BC}, so these are not corresponding angles.')];
+ if(d==='hard'){const ad=r*v,db=s*u-r*v,ae=r*u,ac=s*v;q.lens={AD:nf(ad)+' cm',DB:nf(db)+' cm',AE:nf(ae)+' cm'};
+  q.follow=ratioFollow(`(b) Given that {AD} = ${nf(ad)} cm, {DB} = ${nf(db)} cm and {AE} = ${nf(ae)} cm, find the length of {AC}.`,'{AC}','',[
+   {h:`${FR('{AC}','{AD}')} = ${FR('{AB}','{AE}')}`,ok:true,fb:'From △{ADE} ∼ △{ACB}: {AD} ↔ {AC} and {AE} ↔ {AB}.'},
+   {h:`${FR('{AC}','{AE}')} = ${FR('{AB}','{AD}')}`,ok:false,fb:'This treats {DE} as parallel to {BC}. Here {AD} matches {AC} and {AE} matches {AB}.'},
+   {h:`${FR('{AC}','{AD}')} = ${FR('{AE}','{AB}')}`,ok:false,fb:'This ratio is upside down.'}],
+   '{AC} =','cm',ac,`{AC} = ${nf(ad)} × ${FR(s*u,nf(ae))} = ${nf(ac)} cm`,{t:'num',q:'First find the full side {AB}.',pre:'{AB} =',unit:'cm',val:s*u,ok:`{AB} = ${nf(ad)} + ${nf(db)} = ${s*u} cm`})}
+ return q};
+SIM.sas=d=>{
+ const[s,r]=pick([[5,2],[3,1],[5,3],[2,1],[4,3],[7,3],[3,2]]);let u=ri(2,5),v=ri(2,5);while(v===u||Math.max(u,v)/Math.min(u,v)>1.7)v=ri(2,5);
+ const W=rf(250,300),H=rf(180,220),ax=W*pick([rf(.22,.4),rf(.6,.78)]);
+ const rev=d==='hard';
+ const q=base({id:'sas',kind:'sim',names:'ABCDE',T1:'ADE',T2:rev?'ACB':'ABC',title:'Sides in proportion',rot:[-8,8],
+  pts:{A:[ax,0],B:[0,H],C:[W,H]},segs:[['A','D','B'],['A','E','C'],['B','C'],['D','E']],pool:['common_angle','given','vert_opp','corr|DE|BC','sum_tri']});
+ if(!rev){q.pts.D=ptOn(q.pts.A,q.pts.B,r/s);q.pts.E=ptOn(q.pts.A,q.pts.C,r/s);
+  const AD=r*u,AB=s*u,AE=r*v,AC=s*v;q.nums={AD,AB,AE,AC};q.lens={AD:AD+' cm',DB:(AB-AD)+' cm',AE:AE+' cm',EC:(AC-AE)+' cm'};
+  q.text=[`{D} lies on {AB} and {E} lies on {AC}. {AD} = ${AD} cm, {DB} = ${AB-AD} cm, {AE} = ${AE} cm and {EC} = ${AC-AE} cm.`];
+  q.facts=[fR('AD','AB'),fA('DAE','BAC','common_angle'),fR('AE','AC')];
+  q.dis=[dR('AD','DB','{DB} is not a side of △{ABC}. The side that matches {AD} is the whole of {AB} = {AD} + {DB}.'),dR('AD','AC','{AD} matches {AB}, not {AC}.'),dA('ADE','ABC','unproven','This is true once you know the triangles are similar, but it is not given.')];
+  const e=r*ri(1,3);q.follow=ratioFollow(`(b) Given that {DE} = ${e} cm, find the length of {BC}.`,'{BC}','',[
+   {h:`${FR('{BC}','{DE}')} = ${FR('{AB}','{AD}')}`,ok:true,fb:'All matching sides are in the same ratio.'},
+   {h:`${FR('{BC}','{DE}')} = ${FR('{DB}','{AD}')}`,ok:false,fb:'{DB} is not a side of either triangle.'},
+   {h:`${FR('{BC}','{DE}')} = ${FR('{AD}','{AB}')}`,ok:false,fb:'This ratio is upside down.'}],'{BC} =','cm',e*s/r,`{BC} = ${e} × ${FR(s,r)} = ${nf(e*s/r)} cm`)}
+ else{const AB=s*u*1,AC=s*v,AD=r*v,AE=r*u;// △ADE ∼ △ACB, AD/AC = AE/AB = r/s
+  q.pts.D=ptOn(q.pts.A,q.pts.B,AD/AB);q.pts.E=ptOn(q.pts.A,q.pts.C,AE/AC);
+  if(AD>=AB*.85||AE>=AC*.85)return SIM.sas('medium');
+  q.nums={AD,AC,AE,AB};q.lens={AD:AD+' cm',DB:(AB-AD)+' cm',AE:AE+' cm',EC:(AC-AE)+' cm'};
+  q.text=[`{D} lies on {AB} and {E} lies on {AC}. {AD} = ${AD} cm, {DB} = ${AB-AD} cm, {AE} = ${AE} cm and {EC} = ${AC-AE} cm.`];
+  q.facts=[fR('AD','AC'),fA('DAE','CAB','common_angle'),fR('AE','AB')];
+  q.dis=[dR('AD','AB',`Try it: these two do not give the same ratio as the other pair. In this diagram {AD} matches {AC}.`),dR('AE','AC','In this diagram {AE} matches {AB}, not {AC}.'),dR('AD','DB','{DB} is not a side of △{ABC}.')]}
+ return q};
+SIM.pgram=d=>{
+ const[x,y]=pick([[3,2],[2,1],[5,3],[5,4],[7,4]]),L=rf(190,230),H=rf(95,120),s=rf(45,75),t=x/(x+y);
+ const q=base({id:'pgram',kind:'sim',names:'ABCDEF',T1:'ADE',T2:'FCE',title:'Parallelogram, line produced',src:'O-Level style',mirror:true,rot:[-5,5],
+  pts:{A:[s,0],B:[s+L,0],C:[L,H],D:[0,H],E:[t*L,H],F:[s+L-s/t,H/t]},segs:[['A','B','C','F'],['D','E','C'],['D','A'],['A','E','F']],
+  par:[['A','B',1],['D','E',1],['A','D',2],['B','C',2]],pool:['alt|AD|BF','corr|AD|BF','vert_opp','common_angle','alt|AB|DC','corr|AB|DC','sum_tri','pg_angles']});
+ q.text=['{ABCD} is a parallelogram. {E} is a point on {DC}.','{AE} produced meets {BC} produced at {F}.'];
+ q.facts=[fA('DAE','CFE','alt|AD|BF'),fA('ADE','FCE','alt|AD|BF'),fA('AED','FEC','vert_opp')];
+ q.dis=[dA('DAE','FCE','false','The angle at {A} pairs with the angle at {F} (Z shape across {AD} and {BF}).'),dA('ADE','AED','false','These two angles of △{ADE} are not equal.')];
+ q.alt=['ABF'];
+ if(d==='hard'){const z=x*ri(1,3);q.lens={DE:x+' cm',EC:y+' cm',AD:z+' cm'};const cf=z*y/x;
+  q.follow=ratioFollow(`(b) Given that {DE} = ${x} cm, {EC} = ${y} cm and {AD} = ${z} cm, find the length of {CF}.`,'{CF}','',[
+   {h:`${FR('{CF}','{AD}')} = ${FR('{CE}','{DE}')}`,ok:true,fb:'From △{ADE} ∼ △{FCE}: {AD} ↔ {FC} and {DE} ↔ {CE}.'},
+   {h:`${FR('{CF}','{AD}')} = ${FR('{DE}','{CE}')}`,ok:false,fb:'This ratio is upside down.'},
+   {h:`${FR('{CF}','{AD}')} = ${FR('{CE}','{DC}')}`,ok:false,fb:'{DC} is not a side of △{ADE}. Use {DE}.'}],'{CF} =','cm',cf,`{CF} = ${z} × ${FR(y,x)} = ${nf(cf)} cm`)}
+ return q};
+SIM.sep=d=>{
+ const test=d==='medium'?'AA':pick(['SSS','SAS','AA']);const t=triPts(test==='AA'?'AAS':test);const[kn,kd]=pick([[3,2],[2,1],[5,2],[3,1],[4,3],[5,3]]);const k=kn/kd;
+ const q=base({id:'sep',kind:'sim',names:'ABCPQR',groups:[['A','B','C'],['P','Q','R']],shuffleGroup:[false,true],T1:'ABC',T2:'PQR',title:'Two separate triangles',mirror:false,rot:[0,0],forceRandom:true,
+  segs:[['A','B','C','A'],['P','Q','R','P']],pool:['given','sum_tri','common_angle','vert_opp','base_isos']});
+ const vis=clamp(k,1.3,1.8);const th=rf(150,230)*Math.PI/180,mir=RNG()<.5;const tr=p=>{let[x,y]=p;if(mir)y=-y;return[(x*Math.cos(th)-y*Math.sin(th))*vis,(x*Math.sin(th)+y*Math.cos(th))*vis]};
+ const P1={A:t.A,B:t.B,C:t.C},P2={P:tr(t.A),Q:tr(t.B),R:tr(t.C)};
+ const bx=o=>{const xs=Object.values(o).map(p=>p[0]),ys=Object.values(o).map(p=>p[1]);return[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]};
+ const b1=bx(P1),b2=bx(P2);const off=b1[1]-b2[0]+5,oy=(b1[2]+b1[3])/2-(b2[2]+b2[3])/2;
+ q.pts={};Object.entries(P1).forEach(([kk,p])=>q.pts[kk]=[p[0]*16,p[1]*16]);Object.entries(P2).forEach(([kk,p])=>q.pts[kk]=[(p[0]+off)*16,(p[1]+oy)*16]);
+ const deg=x=>Math.round(x)+'°';const ln=x=>nf(x)+' cm';
+ if(test==='SSS'){const a=t.a,b=t.b,c=t.c;q.nums={AB:c,PQ:c*k,BC:a,QR:a*k,AC:b,PR:b*k};
+  q.lens={AB:ln(c),BC:ln(a),CA:ln(b),PQ:ln(c*k),QR:ln(a*k),RP:ln(b*k)};
+  q.facts=[fR('AB','PQ'),fR('BC','QR'),fR('AC','PR')];
+  q.dis=[dR('AB','QR','Pair the sides by size: shortest with shortest, longest with longest.'),dR('BC','PR','Pair the sides by size: shortest with shortest, longest with longest.')]}
+ else if(test==='SAS'){const b=t.b,c=t.c;q.nums={AB:c,PQ:c*k,AC:b,PR:b*k};q.lens={AB:ln(c),CA:ln(b),PQ:ln(c*k),RP:ln(b*k)};q.angs={BAC:deg(t.An),QPR:deg(t.An)};
+  q.facts=[fR('AB','PQ'),fA('BAC','QPR','given',{num:deg(t.An)}),fR('AC','PR')];
+  q.dis=[dR('AB','PR','Pair the shorter given side with the shorter given side.')]}
+ else{const Cn=180-t.An-t.Bn;q.angs={BAC:deg(t.An),ABC:deg(t.Bn)};
+  if(d==='medium'){q.angs.QPR=deg(t.An);q.angs.PRQ=deg(Cn);
+   q.facts=[fA('BAC','QPR','given',{num:deg(t.An)}),fA('ABC','PQR','sum_tri',{num:deg(t.Bn)}),fA('ACB','PRQ','sum_tri',{num:deg(Cn)})];
+   q.dis=[dA('ABC','PRQ','false',`∠{ABC} = ${deg(t.Bn)} but ∠{PRQ} = ${deg(Cn)}.`)]}
+  else{q.angs.QPR=deg(t.An);q.angs.PQR=deg(t.Bn);
+   q.facts=[fA('BAC','QPR','given',{num:deg(t.An)}),fA('ABC','PQR','given',{num:deg(t.Bn)})];
+   q.dis=[dA('BAC','PQR','false',`∠{BAC} = ${deg(t.An)} but ∠{PQR} = ${deg(t.Bn)}.`)]}}
+ q.text=['The two triangles below are not drawn to scale.'];return q};
+/* ---------- harder figures ---------- */
+/* two altitudes of a triangle meet at H */
+SIM.alts=d=>{
+ const[cs,m,n]=pick([[.6,3,4],[.6,4,3],[.6,2,3],[.6,3,2],[.6,4,5],[.6,5,4]]);const A0=Math.acos(cs),sc=55,AB=5*m,AC=5*n;
+ const P={A:[0,0],B:polar(AB*sc/5,0),C:polar(AC*sc/5,-A0*180/Math.PI)};
+ const foot=(p,a,b)=>{const u=nrm(V(P[a],P[b])),t=(P[p][0]-P[a][0])*u[0]+(P[p][1]-P[a][1])*u[1];return ADD(P[a],u,t)};
+ P.E=foot('B','A','C');P.F=foot('C','A','B');P.H=isect(P.B,P.E,P.C,P.F);
+ const v1=RNG()<.65;
+ const q=base({id:'alts',kind:'sim',names:'ABCEF',specials:'H',T1:v1?'ABE':'BHF',T2:v1?'ACF':'CHE',title:'Two altitudes of a triangle',rot:[-10,10],
+  pts:P,segs:[['A','F','B','C','E','A'],['B','H','E'],['C','H','F']],right:[['B','E','A'],['C','F','A']],
+  pool:['common_angle','given','perp|BE|AC','perp|CF|AB','vert_opp','sum_tri','base_isos','alt|BE|CF','corr|BE|CF']});
+ q.text=['In △{ABC}, {E} lies on {AC} and {F} lies on {AB}.','{BE} is perpendicular to {AC} and {CF} is perpendicular to {AB}. {BE} and {CF} meet at {H}.'];
+ if(v1){q.facts=[fA('BAE','CAF','common_angle'),fA('AEB','AFC',['given','perp|BE|AC'],{right:true}),fA('ABE','ACF','sum_tri')];
+  q.dis=[IRR('BHF','CHE','True (vert. opp. ∠s), but these angles are not angles of △{ABE} or △{ACF}.'),IRR('AEB','BEC','True (both 90°), but ∠{BEC} is not an angle of △{ACF}.'),
+   IRR('BFH','CEH','True (both 90°), but ∠{BFH} is not an angle of △{ABE}.'),dA('ABE','ACB','false','∠{ABE} is only part of the angle at {B}; it is not equal to ∠{ACB}.'),dA('BAE','ACF','false','These are different angles of the triangles.'),dA('ABE','AFC','false','∠{AFC} is 90°, ∠{ABE} is not.')];
+  const ae=3*m,af=3*n;q.lens={AB:AB+' cm',AE:ae+' cm',AF:af+' cm'};q.lensIn=['AF','AE'];
+  q.follow=ratioFollow(`(b) Given that {AB} = ${AB} cm, {AE} = ${ae} cm and {AF} = ${af} cm, find the length of {AC}.`,'{AC}','',[
+   {h:`${FR('{AC}','{AB}')} = ${FR('{AF}','{AE}')}`,ok:true,fb:'From △{ABE} ∼ △{ACF}: {AB} ↔ {AC} and {AE} ↔ {AF}.'},
+   {h:`${FR('{AC}','{AB}')} = ${FR('{AE}','{AF}')}`,ok:false,fb:'This ratio is upside down. {AC} is in △{ACF}, so it goes over a side of △{ACF} on the other side too.'},
+   {h:`${FR('{AC}','{AF}')} = ${FR('{AB}','{AE}')}`,ok:false,fb:'This pairs {AC} with {AF}, which are in the same triangle. Pair matching sides: {AB} ↔ {AC}, {AE} ↔ {AF}.'}],
+   '{AC} =','cm',AB*af/ae,`{AC} = ${AB} × ${FR(af,ae)} = ${nf(AB*af/ae)} cm`)}
+ else{q.facts=[fA('BHF','CHE','vert_opp'),fA('BFH','CEH',['given','perp|CF|AB'],{right:true}),fA('HBF','HCE','sum_tri')];
+  q.pool.push('perp|CF|AB');
+  q.dis=[IRR('BAE','CAF','True (common ∠), but ∠{BAC} is not an angle of △{BHF} or △{CHE}.'),IRR('BHC','EHF','True (vert. opp. ∠s), but these angles are not in △{BHF} or △{CHE}.'),
+   dA('HBF','HCB','false','These are different angles.'),dA('BHF','HCE','false','These are different angles.'),dA('HBF','CHE','false','These angles are not equal.')]}
+ return q};
+/* parallelogram with a line from a vertex crossing the diagonal */
+SIM.pgX=d=>{
+ const[m,n]=pick([[2,1],[3,1],[3,2],[1,1],[2,3],[1,2]]),L=rf(200,240),H=rf(120,150),s=rf(50,80),t=m/(m+n);
+ const P={A:[0,0],B:[L,0],C:[L+s,-H],D:[s,-H]};P.E=ptOn(P.B,P.C,t);P.X=isect(P.A,P.E,P.B,P.D);
+ const q=base({id:'pgX',kind:'sim',names:'ABCDE',specials:'X',T1:'AXD',T2:'EXB',title:'Parallelogram and a crossing line',src:'O-Level style',rot:[-6,6],
+  pts:P,segs:[['A','B','E','C','D','A'],['A','X','E'],['B','X','D'],['D','E']],par:[['A','B',1],['D','C',1],['A','D',2],['B','E',2]],
+  pool:['alt|AD|BC','corr|AD|BC','vert_opp','common_angle','alt|AB|DC','sum_tri','pg_angles','given']});
+ q.text=['{ABCD} is a parallelogram. {E} is a point on {BC} such that {BE} : {EC} = '+m+' : '+n+'.','{AE} meets the diagonal {BD} at {X}.'];
+ q.facts=[fA('XAD','XEB','alt|AD|BC'),fA('XDA','XBE','alt|AD|BC'),fA('AXD','EXB','vert_opp')];
+ q.dis=[IRR('ABX','CDX','True (alt. ∠s, {AB} // {DC}), but ∠{ABX} is not an angle of △{EXB} and ∠{CDX} is not an angle of △{AXD}.'),
+  IRR('ADE','DEC','True (alt. ∠s, {AD} // {BC}), but these angles are not angles of △{AXD} or △{EXB}.'),
+  IRR('DAB','BCD','True (opp. ∠s of //gram), but these are not angles of the two triangles.'),
+  dA('XAD','XBE','false','The angle at {A} pairs with the angle at {E} (Z shape across {AD} and {BC}), not the angle at {B}.'),
+  dA('AXD','AXB','false','These angles are next to each other on the straight line {BD}. They add up to 180°.'),dA('XDA','XEB','false','These are not alternate angles.')];
+ const be=m*ri(1,3),ec=n*be/m,xe=m*ri(1,3),ad=be+ec,ax=xe*ad/be;q.lens={BE:nf(be)+' cm',EC:nf(ec)+' cm',XE:nf(xe)+' cm'};
+ q.follow=ratioFollow(`(b) Given that {BE} = ${nf(be)} cm, {EC} = ${nf(ec)} cm and {XE} = ${nf(xe)} cm, find the length of {AX}.`,'{AX}','',[
+  {h:`${FR('{AX}','{EX}')} = ${FR('{AD}','{EB}')}`,ok:true,fb:'From △{AXD} ∼ △{EXB}: {AX} ↔ {EX} and {AD} ↔ {EB}.'},
+  {h:`${FR('{AX}','{EX}')} = ${FR('{EB}','{AD}')}`,ok:false,fb:'This ratio is upside down.'},
+  {h:`${FR('{AX}','{EX}')} = ${FR('{AD}','{EC}')}`,ok:false,fb:'{EC} is not a side of △{EXB}. The side that matches {AD} is {EB}.'}],
+  '{AX} =','cm',ax,`{AX} = ${nf(xe)} × ${FR(nf(ad),nf(be))} = ${nf(ax)} cm`,{t:'num',q:'First find {AD}. Opposite sides of a parallelogram are equal, so {AD} = {BC}.',pre:'{AD} =',unit:'cm',val:ad,ok:`{AD} = {BC} = ${nf(be)} + ${nf(ec)} = ${nf(ad)} cm`});
+ return q};
+/* common angle with a point on the base (CGS prelim / O-Level 2021) */
+SIM.cgs=d=>{
+ const[c,dd]=pick([[8,16],[10,20],[9,15],[15,25],[6,12],[12,20]]),bc=c*c/dd,th=rf(52,68),sc=300/dd;
+ const P={B:[0,0],D:[dd*sc,0],A:polar(c*sc,-th),C:[bc*sc,0]};P.E=ptOn(P.A,P.D,.5);
+ const q=base({id:'cgs',kind:'sim',names:'ABCDE',T1:'ABC',T2:'DBA',title:'Common angle with a point on the base',src:'school prelim style',rot:[-8,8],
+  pts:P,segs:[['B','C','D'],['A','B'],['A','E','D'],['A','C'],['C','E']],arcs:[['A','C','B',1],['D','A','B',1]],eq:[['A','E',1],['E','D',1]],
+  pool:['common_angle','given','sum_tri','vert_opp','base_isos','alt|AB|CE','corr|AB|CE','midpt|E|AD']});
+ q.text=['{C} lies on {BD} such that ∠{ACB} = ∠{DAB}.','{E} is the midpoint of {AD}.'];
+ q.facts=[fA('ABC','DBA','common_angle'),fA('ACB','DAB','given'),fA('BAC','BDA','sum_tri')];
+ q.dis=[dA('ACB','ACD','false','These angles are next to each other on the straight line {BD}. They add up to 180°.'),
+  dA('BAC','CAD','false','{AC} does not bisect ∠{BAD}.'),dA('ABC','ACB','false','These two angles of △{ABC} are not equal.'),
+  dA('AEC','DEC','false','These angles are next to each other on the straight line {AD}. They add up to 180°, and they are not angles of △{ABC} or △{DBA} anyway.'),
+  dA('ACB','BDA','false','∠{ACB} matches ∠{DAB}, the angle at {A}, not the angle at {D}.')];
+ q.lens={AB:c+' cm',BD:dd+' cm'};
+ q.follow=ratioFollow(`(b) Given that {AB} = ${c} cm and {BD} = ${dd} cm, find the length of {CD}.`,'{BC}','',[
+  {h:`${FR('{BC}','{BA}')} = ${FR('{BA}','{BD}')}`,ok:true,fb:'From △{ABC} ∼ △{DBA}: {BC} ↔ {BA} and {AB} ↔ {DB}.'},
+  {h:`${FR('{BC}','{BA}')} = ${FR('{BD}','{BA}')}`,ok:false,fb:'Small over big on the left, so it must be small over big on the right as well.'},
+  {h:`${FR('{BC}','{BD}')} = ${FR('{AB}','{AD}')}`,ok:false,fb:'{BC} matches {BA}, not {BD}. Use the vertex order △{ABC} ∼ △{DBA}.'}],
+  '{BC} =','cm',bc,`{BC} = ${FR(c+' × '+c,dd)} = ${nf(bc)} cm`);
+ q.follow.steps.push({t:'num',q:'Now use {CD} = {BD} − {BC}.',pre:'{CD} =',unit:'cm',val:dd-bc,ok:`{CD} = ${dd} − ${nf(bc)} = ${nf(dd-bc)} cm`});
+ return q};
+/* ---------- more textbook / paper figures ---------- */
+/* X on AB, XP // BC and XQ // AC (textbook Practise Now) */
+SIM.twoPar=d=>{
+ const[m,n]=pick([[3,4],[2,3],[3,2],[1,2],[2,1],[4,3],[3,5]]),t=m/(m+n),W=rf(260,300),H=rf(190,220),ax=W*rf(.3,.6);
+ const P={A:[ax,0],B:[0,H],C:[W,H]};P.X=ptOn(P.A,P.B,t);P.P=ptOn(P.A,P.C,t);P.Q=ptOn(P.B,P.C,1-t);
+ const q=base({id:'twoPar',kind:'sim',names:'ABCPQX',T1:'AXP',T2:'XBQ',title:'Two lines parallel to the sides',src:'Sec 3 textbook style',rot:[-8,8],
+  pts:P,segs:[['A','X','B'],['A','P','C'],['B','Q','C'],['X','P'],['X','Q']],par:[['X','P',1],['B','Q',1],['X','Q',2],['P','C',2]],
+  pool:['corr|XQ|AC','corr|XP|BC','alt|XP|BC','alt|XQ|AC','common_angle','vert_opp','sum_tri','pg_angles']});
+ q.text=[`{X} lies on {AB} such that {AX} : {XB} = ${m} : ${n}.`,'{P} lies on {AC} and {Q} lies on {BC} such that {XP} is parallel to {BC} and {XQ} is parallel to {AC}.'];
+ q.facts=[fA('XAP','BXQ','corr|XQ|AC'),fA('AXP','XBQ','corr|XP|BC'),fA('APX','XQB','sum_tri')];
+ q.dis=[dA('XAP','XBQ','false','The angle at {A} matches the angle at {X} in △{XBQ} (corr. ∠s, {XQ} // {AC}), not the angle at {B}.'),
+  IRR('PXQ','PCQ','True ({XPCQ} is a parallelogram, so opposite angles are equal), but these angles are not in △{AXP} or △{XBQ}.'),
+  IRR('PXQ','XQB','True (alt. ∠s, {XP} // {BC}), but ∠{PXQ} is not an angle of △{AXP}.'),dA('AXP','APX','false','These two angles of △{AXP} are not equal.'),dA('AXP','XQB','false','∠{AXP} matches ∠{XBQ} (corr. ∠s, {XP} // {BC}).')];
+ if(d!=='easy'){const xp=m*ri(2,5),bq=xp*n/m;q.lens={XP:xp+' cm'};
+  q.follow=ratioFollow(`(b) Given that {XP} = ${xp} cm, find the length of {BC}.`,'{BQ}','',[
+   {h:`${FR('{BQ}','{XP}')} = ${FR('{XB}','{AX}')}`,ok:true,fb:'From △{AXP} ∼ △{XBQ}: {XP} ↔ {BQ} and {AX} ↔ {XB}.'},
+   {h:`${FR('{BQ}','{XP}')} = ${FR('{AX}','{XB}')}`,ok:false,fb:'This ratio is upside down.'},
+   {h:`${FR('{BQ}','{XP}')} = ${FR('{XB}','{AB}')}`,ok:false,fb:'{AB} is not a side of △{AXP}. Use {AX}.'}],'{BQ} =','cm',bq,`{BQ} = ${xp} × ${FR(n,m)} = ${nf(bq)} cm`);
+  q.follow.steps.push({t:'num',q:'{XPCQ} is a parallelogram, so {QC} = {XP}.',pre:'{BC} =',unit:'cm',val:bq+xp,ok:`{BC} = {BQ} + {QC} = ${nf(bq)} + ${xp} = ${nf(bq+xp)} cm`})}
+ return q};
+/* SSS similarity in a quadrilateral split by a diagonal (textbook exercise) */
+SIM.sss2=d=>{
+ let a,k,c;for(;;){a=ri(3,6);k=pick([2,1.5,1.5]);c=ri(Math.ceil((k-1)*a+.6),Math.floor((k+1)*a-.6));if(Math.abs(c-k*a)>.9&&c!==a&&Number.isInteger(k*c)&&Number.isInteger(k*k*a)){const sd=[a,k*a,c].sort((x,y)=>x-y);if(sd[0]+sd[1]>sd[2]*1.18)break}}
+ const sc=300/(k*k*a+0.0),AD=a,DB=k*a,AB=c,BC=k*k*a,DC=k*c;
+ const angAt=(x,y,z)=>Math.acos((x*x+y*y-z*z)/(2*x*y));// angle between sides x,y opposite z
+ const tD=angAt(AD,DB,AB),tB=angAt(DB,BC,DC);
+ const P={D:[0,0],B:[DB*sc,0]};P.A=polar(AD*sc,-tD*180/Math.PI);P.C=ADD(P.B,polar(BC*sc,180-tB*180/Math.PI));
+ const q=base({id:'sss2',kind:'sim',names:'ABCD',T1:'ADB',T2:'DBC',title:'Quadrilateral split by a diagonal',src:'Sec 3 textbook style',rot:[-10,10],
+  pts:P,segs:[['A','B','C','D','A'],['B','D']],pool:['given','common_side','alt|AD|BC','vert_opp','sum_tri','common_angle']});
+ q.nums={AD,DB,AB,BC,DC};q.lens={AD:nf(AD)+' cm',DB:nf(DB)+' cm',AB:nf(AB)+' cm',BC:nf(BC)+' cm',DC:nf(DC)+' cm'};
+ q.text=[`In the quadrilateral {ABCD}, {AD} = ${nf(AD)} cm, {AB} = ${nf(AB)} cm, {BD} = ${nf(DB)} cm, {CD} = ${nf(DC)} cm and {BC} = ${nf(BC)} cm.`];
+ q.facts=[fR('AD','DB'),fR('DB','BC'),fR('AB','DC')];
+ q.dis=[dR('AB','BC','{AB} is the longest side of △{ADB} but {BC} is the longest side of △{DBC}… check: pair shortest with shortest and longest with longest.'),dR('AD','DC','{AD} is the shortest side of △{ADB}; it matches the shortest side of △{DBC}, which is {DB}.'),
+  dR('DB','DB','{DB} is a side of both triangles, but it is not a matching pair: in △{ADB} it is the middle side, in △{DBC} it is the shortest side.'),dA('ADB','DBC','unproven','This is true, but you only find it out after proving the triangles similar.')];
+ q.dis[0].why='Pair the sides by size: the longest side of △{ADB} with the longest side of △{DBC}, and so on.';
+ if(AB>DB){q.dis[0].why='Pair the sides by size. Work out each ratio and check they are all the same.'}
+ if(d!=='easy'){const x=ri(100,125);q.angs={BDC:x+'°'};
+  q.follow={intro:`(b) Given that ∠{BDC} = ${x}°, find ∠{DAB} and explain why {AD} is parallel to {BC}.`,steps:[
+   {w:{t:'With △{ADB} ∼ △{DBC}, ∠{DAB} matches ∠{BDC}.'},t:'chips',q:'Which angle of △{ADB} matches ∠{BDC}?',opts:shuffle([{h:'∠{DAB}',ok:true,fb:'With △{ADB} ∼ △{DBC}, the vertex {A} matches {D}.'},{h:'∠{ADB}',ok:false,fb:'∠{ADB} matches ∠{DBC}, the angle at {B}.'},{h:'∠{ABD}',ok:false,fb:'∠{ABD} matches ∠{DCB}, the angle at {C}.'}])},
+   {t:'num',q:'Matching angles of similar triangles are equal.',pre:'∠{DAB} =',unit:'°',val:x,ok:`∠{DAB} = ∠{BDC} = ${x}°`},
+   {w:{eq:'∠{ADB} = ∠{DBC}',n:'corr. ∠s of similar △s, so {AD} // {BC} (alt. ∠s are equal)'},t:'chips',q:'∠{ADB} = ∠{DBC} (matching angles). What does this tell you?',opts:shuffle([{h:'{AD} // {BC}, alt. ∠s are equal',ok:true,fb:'∠{ADB} and ∠{DBC} are alternate angles on the line {BD}, and they are equal.'},{h:'{AB} // {DC}, alt. ∠s are equal',ok:false,fb:'The equal angles sit on {AD} and {BC}, not on {AB} and {DC}.'},{h:'{AD} = {BC}',ok:false,fb:'Equal angles do not make these sides equal.'}])}]}}
+ return q};
+/* trapezium with crossing diagonals and a find-the-length follow-up (PHS prelim) */
+SIM.trapX=d=>{
+ const[kn,kd]=pick([[3,2],[2,1],[5,3],[4,3],[5,2],[7,4]]),k=kn/kd,a=rf(70,110),b=rf(80,130),h=rf(45,65),ab=rf(150,200);
+ const A=[-a,-h],B=[ab-a,-h];
+ const q=base({id:'trapX',kind:'sim',names:'ABCD',specials:'X',T1:'ABX',T2:'CDX',title:'Trapezium with crossing diagonals',src:'school prelim style',rot:[-14,14],
+  pts:{X:[0,0],A,B,C:[-A[0]*k,-A[1]*k],D:[-B[0]*k,-B[1]*k]},segs:[['A','B','C','D'],['A','X','C'],['B','X','D']],par:[['A','B',1],['D','C',1]],
+  pool:['alt|AB|DC','corr|AB|DC','vert_opp','common_angle','sum_tri','base_isos','given']});
+ q.text=['In the diagram, {AB} is parallel to {DC}. {AC} and {BD} meet at {X}.'];
+ q.facts=[fA('XAB','XCD','alt|AB|DC'),fA('XBA','XDC','alt|AB|DC'),fA('AXB','CXD','vert_opp')];
+ q.dis=[dA('XAB','XDC','false','Follow the Z shape: the angle at {A} pairs with the angle at {C}, not {D}.'),dA('AXB','BXC','false','These angles are next to each other on the straight line {AC}. They add up to 180°.'),
+  dA('ABC','BCD','false','These are interior angles between the parallel lines. They add up to 180°, they are not equal.'),dA('XBA','XAB','false','These two angles of △{ABX} are not equal.')];
+ if(d!=='easy'){const j=ri(2,5),l=ri(2,4),ax=kd*j,xc=kn*j,bd=(kd+kn)*l*2,bx=kd*l*2;q.lens={AX:ax+' cm',XC:xc+' cm'};
+  q.follow=ratioFollow(`(b) Given that {AX} = ${ax} cm, {XC} = ${xc} cm and {BD} = ${bd} cm, find {BX}.`,'{BX}','',[
+   {h:`${FR('{BX}','{DX}')} = ${FR('{AX}','{CX}')}`,ok:true,fb:'From △{ABX} ∼ △{CDX}: {BX} ↔ {DX} and {AX} ↔ {CX}.'},
+   {h:`${FR('{BX}','{BD}')} = ${FR('{AX}','{CX}')}`,ok:false,fb:'{BD} is not a side of △{CDX}. Compare {BX} with its matching side {DX}.'},
+   {h:`${FR('{BX}','{DX}')} = ${FR('{CX}','{AX}')}`,ok:false,fb:'This ratio is upside down.'}],
+   '{BX} =','cm',bx,`{BX} : {XD} = {AX} : {XC} = ${ax} : ${xc} = ${kd} : ${kn}; {BX} = ${FR(kd,kd+kn)} × {BD} = ${FR(kd,kd+kn)} × ${bd} = ${bx} cm`)}
+ return q};
+const SIM_BY_MODE={easy:['sep','sep','A','bowtie','twoPar','trapX'],medium:['A','bowtie','sas','sep','rev','twoPar','trapX','sss2'],hard:['alts','pgX','cgs','alts','pgX','cgs','rt','rev','sas','pgram','twoPar','sss2','trapX']};
+/* ---------- similar areas & volumes ---------- */
+const SOLIDS={
+ cone:{n:'cone',pl:'cones',dims:{h:'height',r:'base radius'},w:.9,hh:1},
+ cylinder:{n:'cylinder',pl:'cylinders',dims:{h:'height',r:'radius'},w:.8,hh:1},
+ cuboid:{n:'cuboid',pl:'cuboids',dims:{h:'height',l:'length'},w:1.25,hh:1},
+ pyramid:{n:'pyramid',pl:'pyramids',dims:{h:'height',l:'base length'},w:1.2,hh:1},
+ sphere:{n:'sphere',pl:'spheres',dims:{r:'radius'},w:1,hh:1},
+ bottle:{n:'bottle',pl:'bottles',dims:{h:'height'},w:.55,hh:1},
+ statue:{n:'statue',pl:'statues',dims:{h:'height'},w:.55,hh:1},
+ tri:{n:'triangle',pl:'triangles',dims:{l:'base',h:'height'},w:1.2,hh:1,flat:true},
+ rect:{n:'rectangle',pl:'rectangles',dims:{l:'length',h:'width'},w:1.5,hh:1,flat:true},
+ hex:{n:'hexagon',pl:'hexagons',dims:{l:'side'},w:1.1,hh:1,flat:true}};
+const Z=(x,y)=>f1(x)+' '+f1(y);
+function dimV(x,y0,y1,t,side=1){const tx=x+side*10;return`<path class="so-dim" d="M${Z(x,y0)}L${Z(x,y1)}M${Z(x-4,y0)}L${Z(x+4,y0)}M${Z(x-4,y1)}L${Z(x+4,y1)}"/><text class="so-dimt" x="${f1(tx)}" y="${f1((y0+y1)/2)}" text-anchor="${side>0?'start':'end'}" dominant-baseline="central">${esc(t)}</text>`}
+function dimH(x0,x1,y,t){return`<path class="so-dim" d="M${Z(x0,y)}L${Z(x1,y)}M${Z(x0,y-4)}L${Z(x0,y+4)}M${Z(x1,y-4)}L${Z(x1,y+4)}"/><text class="so-dimt" x="${f1((x0+x1)/2)}" y="${f1(y+14)}" text-anchor="middle" dominant-baseline="central">${esc(t)}</text>`}
+/* draw a solid with its base centred at (cx,by) and height H px; lab = {h:'6 cm'} etc. */
+function drawSolid(type,cx,by,H,lab,cls='so-fill'){
+ let s='';const L=lab||{};
+ if(type==='cone'){const r=H*.45,e=r*.28,top=by-H;
+  s+=`<path class="${cls}" d="M${Z(cx-r,by)}L${Z(cx,top)}L${Z(cx+r,by)}A${f1(r)} ${f1(e)} 0 0 1 ${Z(cx-r,by)}Z"/><path class="so-hid" d="M${Z(cx-r,by)}A${f1(r)} ${f1(e)} 0 0 1 ${Z(cx+r,by)}"/>`;
+  if(L.h)s+=`<path class="so-hid" d="M${Z(cx,by)}L${Z(cx,top)}"/>`+dimV(cx-r-14,by,top,L.h,-1);
+  if(L.r)s+=`<path class="so-dim" d="M${Z(cx,by)}L${Z(cx+r,by)}"/><text class="so-dimt" x="${f1(cx+r/2)}" y="${f1(by+e+12)}" text-anchor="middle">${esc(L.r)}</text>`}
+ else if(type==='cylinder'){const r=H*.4,e=r*.3,top=by-H;
+  s+=`<path class="${cls}" d="M${Z(cx-r,top)}L${Z(cx-r,by)}A${f1(r)} ${f1(e)} 0 0 0 ${Z(cx+r,by)}L${Z(cx+r,top)}"/><ellipse class="${cls}" cx="${f1(cx)}" cy="${f1(top)}" rx="${f1(r)}" ry="${f1(e)}"/><path class="so-hid" d="M${Z(cx-r,by)}A${f1(r)} ${f1(e)} 0 0 1 ${Z(cx+r,by)}"/>`;
+  if(L.h)s+=dimV(cx-r-14,by,top,L.h,-1);
+  if(L.r)s+=`<path class="so-dim" d="M${Z(cx,top)}L${Z(cx+r,top)}"/><text class="so-dimt" x="${f1(cx+r/2)}" y="${f1(top-e-8)}" text-anchor="middle">${esc(L.r)}</text>`}
+ else if(type==='cuboid'){const h=H*.75,l=H*1.05,dx=H*.32,dy=H*.22,x0=cx-l/2-dx/2,top=by-h;
+  s+=`<path class="${cls}" d="M${Z(x0,by)}L${Z(x0+l,by)}L${Z(x0+l+dx,by-dy)}L${Z(x0+l+dx,top-dy)}L${Z(x0+dx,top-dy)}L${Z(x0,top)}Z"/><path class="so-line" d="M${Z(x0,top)}L${Z(x0+l,top)}L${Z(x0+l,by)}M${Z(x0+l,top)}L${Z(x0+l+dx,top-dy)}"/><path class="so-hid" d="M${Z(x0,by)}L${Z(x0+dx,by-dy)}L${Z(x0+l+dx,by-dy)}M${Z(x0+dx,by-dy)}L${Z(x0+dx,top-dy)}"/>`;
+  if(L.h)s+=dimV(x0-12,by,top,L.h,-1);if(L.l)s+=dimH(x0,x0+l,by+12,L.l)}
+ else if(type==='pyramid'){const b=H*.95,dx=H*.35,dy=H*.22,x0=cx-b/2-dx/2,ax=x0+b/2+dx/2,ay=by-H;
+  s+=`<path class="${cls}" d="M${Z(x0,by)}L${Z(x0+b,by)}L${Z(x0+b+dx,by-dy)}L${Z(ax,ay)}Z"/><path class="so-line" d="M${Z(x0+b,by)}L${Z(ax,ay)}"/><path class="so-hid" d="M${Z(x0,by)}L${Z(x0+dx,by-dy)}L${Z(x0+b+dx,by-dy)}M${Z(x0+dx,by-dy)}L${Z(ax,ay)}"/>`;
+  if(L.h)s+=`<path class="so-hid" d="M${Z(ax,by-dy/2)}L${Z(ax,ay)}"/>`+dimV(x0-12,by,ay,L.h,-1);if(L.l)s+=dimH(x0,x0+b,by+12,L.l)}
+ else if(type==='sphere'){const r=H/2,cy=by-r;
+  s+=`<circle class="${cls}" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}"/><path class="so-line" d="M${Z(cx-r,cy)}A${f1(r)} ${f1(r*.3)} 0 0 0 ${Z(cx+r,cy)}"/><path class="so-hid" d="M${Z(cx-r,cy)}A${f1(r)} ${f1(r*.3)} 0 0 1 ${Z(cx+r,cy)}"/>`;
+  if(L.r)s+=`<path class="so-dim" d="M${Z(cx,cy)}L${Z(cx+r,cy)}"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="2.5" fill="var(--acc)"/><text class="so-dimt" x="${f1(cx+r/2)}" y="${f1(cy-10)}" text-anchor="middle">${esc(L.r)}</text>`}
+ else if(type==='bottle'||type==='statue'){const k=H/100,X=x=>f1(cx+x*k),Y=y=>f1(by-y*k);
+  const d=type==='bottle'?`M${X(-22)} ${Y(0)}L${X(22)} ${Y(0)}L${X(24)} ${Y(55)}C${X(24)} ${Y(70)} ${X(9)} ${Y(74)} ${X(8)} ${Y(84)}L${X(8)} ${Y(100)}L${X(-8)} ${Y(100)}L${X(-8)} ${Y(84)}C${X(-9)} ${Y(74)} ${X(-24)} ${Y(70)} ${X(-24)} ${Y(55)}Z`
+   :`M${X(-24)} ${Y(0)}L${X(24)} ${Y(0)}L${X(24)} ${Y(8)}L${X(13)} ${Y(8)}L${X(15)} ${Y(55)}L${X(22)} ${Y(66)}L${X(12)} ${Y(72)}C${X(16)} ${Y(86)} ${X(10)} ${Y(100)} ${X(0)} ${Y(100)}C${X(-10)} ${Y(100)} ${X(-16)} ${Y(86)} ${X(-12)} ${Y(72)}L${X(-22)} ${Y(66)}L${X(-15)} ${Y(55)}L${X(-13)} ${Y(8)}L${X(-24)} ${Y(8)}Z`;
+  s+=`<path class="${cls}" d="${d}"/>`;if(L.h)s+=dimV(cx-28*k-10,by,by-H,L.h,-1)}
+ else if(type==='tri'){const b=H*1.15,x0=cx-b/2,ax=x0+b*.32;s+=`<path class="${cls}" d="M${Z(x0,by)}L${Z(x0+b,by)}L${Z(ax,by-H)}Z"/>`;
+  if(L.h)s+=`<path class="so-hid" d="M${Z(ax,by)}L${Z(ax,by-H)}"/><text class="so-dimt" x="${f1(ax+6)}" y="${f1(by-H/2)}" dominant-baseline="central">${esc(L.h)}</text>`;if(L.l)s+=dimH(x0,x0+b,by+12,L.l)}
+ else if(type==='rect'){const l=H*1.5,x0=cx-l/2;s+=`<rect class="${cls}" x="${f1(x0)}" y="${f1(by-H)}" width="${f1(l)}" height="${f1(H)}"/>`;if(L.l)s+=dimH(x0,x0+l,by+12,L.l);if(L.h)s+=dimV(x0-12,by,by-H,L.h,-1)}
+ else if(type==='hex'){const r=H/Math.sqrt(3),cy=by-H/2;let d='';for(let i=0;i<6;i++){const a=Math.PI/3*i;d+=(i?'L':'M')+Z(cx+r*Math.cos(a),cy+r*Math.sin(a))}s+=`<path class="${cls}" d="${d}Z"/>`;if(L.l)s+=dimH(cx-r/2,cx+r/2,by+12,L.l)}
+ return s}
+/* two similar shapes side by side; v = {shape, k:[shape2/shape1 linear], lab1, lab2, cap1, cap2, name1, name2} */
+function drawPair(v){
+ const W=540,Hh=300,by=238;const k=v.k,vis=clamp(k,.5,2);const S=SOLIDS[v.shape];
+ let H1=150,H2=150*vis;const mx=Math.max(H1,H2);if(mx>175){H1*=175/mx;H2*=175/mx}
+ const wmax=Math.max(H1,H2)*S.w;if(wmax>200){H1*=200/wmax;H2*=200/wmax}
+ let s=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Two similar shapes">`;
+ s+=drawSolid(v.shape,150,by,H1,v.lab1,'so-fill')+drawSolid(v.shape,395,by,H2,v.lab2,'so-fill2');
+ s+=`<text class="so-cap" x="150" y="${by+42}" text-anchor="middle">${v.cap1}</text><text class="so-cap" x="395" y="${by+42}" text-anchor="middle">${v.cap2}</text>`;
+ s+=`<text class="so-name" x="150" y="18" text-anchor="middle">${esc(v.name1)}</text><text class="so-name" x="395" y="18" text-anchor="middle">${esc(v.name2)}</text>`;
+ return s+'</svg>'}
+function drawFrustum(v){const W=540,cx=270,by=262,H=230,r=H*.5,e=r*.25,top=by-H,hs=H*v.t,ys=top+hs,rs=r*v.t;
+ let s=`<svg viewBox="0 0 ${W} 300" role="img" aria-label="Cone with a small cone cut off">`;
+ s+=`<path class="so-fill" d="M${Z(cx-r,by)}L${Z(cx-rs,ys)}A${f1(rs)} ${f1(e*v.t)} 0 0 0 ${Z(cx+rs,ys)}L${Z(cx+r,by)}A${f1(r)} ${f1(e)} 0 0 1 ${Z(cx-r,by)}Z"/>`;
+ s+=`<path class="so-fill2" d="M${Z(cx-rs,ys)}L${Z(cx,top)}L${Z(cx+rs,ys)}A${f1(rs)} ${f1(e*v.t)} 0 0 1 ${Z(cx-rs,ys)}Z"/><path class="so-hid" d="M${Z(cx-rs,ys)}A${f1(rs)} ${f1(e*v.t)} 0 0 1 ${Z(cx+rs,ys)}M${Z(cx-r,by)}A${f1(r)} ${f1(e)} 0 0 1 ${Z(cx+r,by)}M${Z(cx,by)}L${Z(cx,top)}"/>`;
+ s+=dimV(cx+r+16,by,top,v.labH,1)+dimV(cx-r*.6-26,ys,top,v.labh,-1);
+ s+=`<text class="so-cap" x="${cx+r+16}" y="${top-14}" text-anchor="middle">${v.cap}</text>`;return s+'</svg>'}
+/* water in a cone: left held vertex-down, right turned over (vertex up) */
+function drawConeTurn(v){const W=540,r=78,Hd=200,e=r*.25,top=48,by=top+Hd;let s=`<svg viewBox="0 0 ${W} 300" role="img" aria-label="Cone of water before and after turning over">`;
+ const L=150,R=395;
+ {const vy=by,ys=vy-Hd*v.t,rw=r*v.t,ew=e*v.t;
+  s+=`<path class="so-water" d="M${Z(L,vy)}L${Z(L-rw,ys)}A${f1(rw)} ${f1(ew)} 0 0 0 ${Z(L+rw,ys)}Z"/><ellipse class="so-water" cx="${L}" cy="${f1(ys)}" rx="${f1(rw)}" ry="${f1(ew)}"/>`;
+  s+=`<path class="so-line" d="M${Z(L-r,top)}L${Z(L,vy)}L${Z(L+r,top)}"/><ellipse class="so-line" cx="${L}" cy="${top}" rx="${r}" ry="${f1(e)}"/>`;
+  s+=dimV(L-r-22,top,vy,v.labH,-1)+dimV(L+r*v.t+30,ys,vy,v.labh,1);
+  s+=`<text class="so-name" x="${L}" y="${by+32}" text-anchor="middle">(a) vertex down</text>`}
+ {const ys=top+Hd*v.a,rs=r*v.a,es=e*v.a;
+  s+=`<path class="so-water" d="M${Z(R-r,by)}L${Z(R-rs,ys)}A${f1(rs)} ${f1(es)} 0 0 0 ${Z(R+rs,ys)}L${Z(R+r,by)}A${f1(r)} ${f1(e)} 0 0 1 ${Z(R-r,by)}Z"/><path class="so-hid" d="M${Z(R-rs,ys)}A${f1(rs)} ${f1(es)} 0 0 1 ${Z(R+rs,ys)}M${Z(R-r,by)}A${f1(r)} ${f1(e)} 0 0 1 ${Z(R+r,by)}"/>`;
+  s+=`<path class="so-line" d="M${Z(R-r,by)}L${Z(R,top)}L${Z(R+r,by)}A${f1(r)} ${f1(e)} 0 0 1 ${Z(R-r,by)}"/>`;
+  s+=dimV(R+r+20,ys,by,'?',1)+`<text class="so-dimt" x="${R}" y="${f1(top+Hd*v.a*.62)}" text-anchor="middle">air</text>`;
+  s+=`<text class="so-name" x="${R}" y="${by+32}" text-anchor="middle">(b) turned over</text>`}
+ return s+'</svg>'}
+function drawMap(v){let s=`<svg viewBox="0 0 540 280" role="img" aria-label="Map">`;
+ s+=`<rect x="70" y="20" width="400" height="230" rx="10" fill="var(--paper)" stroke="var(--line)"/>`;for(let i=1;i<10;i++)s+=`<path d="M${70+i*40} 20V250" stroke="var(--grid)"/>`;for(let i=1;i<6;i++)s+=`<path d="M70 ${20+i*40}H470" stroke="var(--grid)"/>`;
+ s+=`<path class="so-fill" d="M150 90 C190 50 270 60 300 80 C350 70 400 110 380 160 C360 210 280 200 240 215 C190 230 130 190 140 150 Z"/><text class="so-cap" x="265" y="145" text-anchor="middle">${esc(v.name)}</text>`;
+ s+=`<rect x="300" y="222" width="160" height="22" rx="5" fill="var(--card)" stroke="var(--line)"/><text class="so-dimt" x="380" y="234" text-anchor="middle" dominant-baseline="central">Scale ${esc(v.scale)}</text>`;
+ s+=`<text class="so-dimt" x="265" y="168" text-anchor="middle">${esc(v.cap)}</text>`;return s+'</svg>'}
+/* steps */
+const EXP={L:1,A:2,V:3,M:3};
+const QS={L:'l',A:'A',V:'V',M:'m'};
+function qname(K){return{L:'length',A:'area',V:'volume',M:'mass'}[K]}
+function ratioStr(n,d,e){return ratH(Math.pow(n,e),Math.pow(d,e))}
+function formulaChip(X){const e=EXP[X],sym=QS[X];const opts=[1,2,3].filter(x=>x!==e||X==='L').map(x=>({e:x}));
+ const mk=x=>`${FR(sym+'₂',sym+'₁')} = ${x===1?FR('l₂','l₁'):PR(FR('l₂','l₁'))+(x===2?'²':'³')}`;
+ const all=[{h:mk(e),ok:true,fb:X==='M'?'Mass is proportional to volume (same material), so it scales with the cube of the length ratio.':X==='V'?'Volume scales with the cube of the length ratio.':'Area scales with the square of the length ratio.'}];
+ [1,2,3].filter(x=>x!==e).forEach(x=>all.push({h:mk(x),ok:false,fb:x===1?`${qname(X)[0].toUpperCase()+qname(X).slice(1)} does not scale in the same ratio as length.`:x===2?'Squaring the length ratio is for areas (2 dimensions).':'Cubing the length ratio is for volumes and masses (3 dimensions).'}));
+ return{t:'chips',q:`Which formula links the ${qname(X)}s to the lengths?`,opts:shuffle(all)}}
+/* known K for both shapes, target T for shape 2; p:q is shape1:shape2 linear */
+function chain(K,T,p,q,o){
+ const st=[];const g=gcd(p,q);p/=g;q/=g;
+ const sym=X=>FR(QS[X]+'₂',QS[X]+'₁'),pw=X=>EXP[X]===2?'²':'³',lr=ratH(q,p);
+ const tgt=(o.pre||'').replace(/\s*=\s*$/,''),work=[];
+ const rad=(e,inner)=>`<span class="rad">${e===2?'√':'∛'}<span class="rv">${inner}</span></span>`;
+ if(K!=='L'){st.push(formulaChip(K));
+  st.push({t:'num',q:`Write the ${qname(K)} ratio (shape 2 over shape 1) as a fraction.`,pre:`${sym(K)} =`,val:Math.pow(q/p,EXP[K]),ok:`${sym(K)} = ${o.kw} = ${ratioStr(q,p,EXP[K])}`});
+  st.push({t:'num',q:`Undo the ${EXP[K]===2?'square: take the square root':'cube: take the cube root'}.`,pre:`${FR('l₂','l₁')} = ${rad(EXP[K],ratioStr(q,p,EXP[K]))} =`,val:q/p,ok:`${FR('l₂','l₁')} = ${rad(EXP[K],ratioStr(q,p,EXP[K]))} = ${lr}`});
+  work.push({t:`Find the ${qname(K)} ratio, then turn it into the length ratio.`},{l:sym(K),r:[o.kw].concat(o.kw===ratioStr(q,p,EXP[K])?[]:[ratioStr(q,p,EXP[K])])},
+   {l:`${PR(FR('l₂','l₁'))}${pw(K)}`,r:[ratioStr(q,p,EXP[K])],n:`${qname(K)} ratio = (length ratio)${pw(K)}`},{l:FR('l₂','l₁'),r:[rad(EXP[K],ratioStr(q,p,EXP[K])),lr]})}
+ else{st.push({t:'num',q:'Write the length ratio (shape 2 over shape 1) as a fraction.',pre:`${FR('l₂','l₁')} =`,val:q/p,ok:`${FR('l₂','l₁')} = ${o.kw} = ${lr}`});
+  work.push({t:'Find the length ratio.'},{l:FR('l₂','l₁'),r:[o.kw].concat(o.kw===lr?[]:[lr])})}
+ if(T!=='L'){st.push(formulaChip(T));
+  st.push({t:'num',q:`Now find the ${qname(T)} ratio.`,pre:`${sym(T)} = ${PR(lr)}${pw(T)} =`,val:Math.pow(q/p,EXP[T]),ok:`${sym(T)} = ${PR(lr)}${pw(T)} = ${ratioStr(q,p,EXP[T])}`});
+  const v=o.t1*Math.pow(q/p,EXP[T]);
+  st.push({t:'num',q:o.finalQ||'',pre:o.pre,unit:o.unit,val:v,ok:`${tgt} = ${ratioStr(q,p,EXP[T])} × ${o.tw} = ${nf(v)} ${o.unit}`});
+  work.push({t:`Use the ${qname(T)} formula.`},{l:sym(T),r:[`${PR(FR('l₂','l₁'))}${pw(T)}`,`${PR(lr)}${pw(T)}`,ratioStr(q,p,EXP[T])]},
+   {l:tgt,r:[`${ratioStr(q,p,EXP[T])} × ${o.tw}`,`${nf(v)} ${o.unit}`]})}
+ else{const v=o.t1*q/p;st.push({t:'num',q:o.finalQ||'',pre:o.pre,unit:o.unit,val:v,ok:`${tgt} = ${lr} × ${o.tw} = ${nf(v)} ${o.unit}`});
+  work.push({t:'Multiply by the length ratio.'},{l:tgt,r:[`${lr} × ${o.tw}`,`${nf(v)} ${o.unit}`]})}
+ st.forEach(x=>x.ch=true);st[st.length-1].work=work;
+ return st}
+const RATIOS=[[2,3],[3,4],[2,5],[3,5],[4,5],[1,2],[1,3],[3,2],[4,3],[5,2],[5,3],[2,1],[5,4]];
+const SOLID_KEYS=['cone','cylinder','cuboid','pyramid','sphere'];
+function pairNames(p,q,S){return p<q?['smaller '+S.n,'larger '+S.n]:['larger '+S.n,'smaller '+S.n]}
+const sup={2:'²',3:'³'};
+const VOL={};
+VOL.lenArea=d=>{const shape=pick(['tri','rect','hex','cone','cylinder','cuboid']);const S=SOLIDS[shape];const[p,q]=pick(RATIOS);const m=ri(1,3),c=ri(2,6);
+ const dim=Object.keys(S.dims)[0],l1=p*m,l2=q*m,A1=c*p*p;const solid=!S.flat;const an=solid?'total surface area':'area';
+ const[n1,n2]=pairNames(p,q,S);
+ return{kind:'vol',title:'Length ratio → area',text:[`The two ${S.pl} are similar. The ${S.dims[dim]} of the ${n1} is ${l1} cm and the ${S.dims[dim]} of the ${n2} is ${l2} cm.`,`The ${an} of the ${n1} is ${A1} cm².`],ask:`Find the ${an} of the ${n2}.`,
+  draw:{shape,k:q/p,lab1:{[dim]:l1+' cm'},lab2:{[dim]:l2+' cm'},cap1:`A = ${A1} cm²`,cap2:'A = ?',name1:'Shape 1',name2:'Shape 2'},
+  steps:chain('L','A',p,q,{kw:FR(l2,l1),t1:A1,tw:A1,pre:'A₂ =',unit:'cm²'})}};
+VOL.lenVol=d=>{const shape=pick(SOLID_KEYS.concat(['bottle']));const S=SOLIDS[shape];const[p,q]=pick(RATIOS);const m=ri(1,3),c=ri(2,5);
+ const dim=Object.keys(S.dims)[0],l1=p*m,l2=q*m,V1=c*p*p*p;const[n1,n2]=pairNames(p,q,S);const cap=shape==='bottle';
+ return{kind:'vol',title:'Length ratio → volume',text:[`The two ${S.pl} are similar. The ${S.dims[dim]} of the ${n1} is ${l1} cm and the ${S.dims[dim]} of the ${n2} is ${l2} cm.`,`The ${cap?'capacity':'volume'} of the ${n1} is ${V1} cm³.`],ask:`Find the ${cap?'capacity':'volume'} of the ${n2}.`,
+  draw:{shape,k:q/p,lab1:{[dim]:l1+' cm'},lab2:{[dim]:l2+' cm'},cap1:`V = ${V1} cm³`,cap2:'V = ?',name1:'Shape 1',name2:'Shape 2'},
+  steps:chain('L','V',p,q,{kw:FR(l2,l1),t1:V1,tw:V1,pre:'V₂ =',unit:'cm³'})}};
+VOL.areaLen=d=>{const shape=pick(['tri','rect','hex','cylinder','cone','cuboid']);const S=SOLIDS[shape];const[p,q]=pick(RATIOS);const m=ri(1,4),c=ri(2,6);
+ const dim=Object.keys(S.dims)[0],l1=p*m,A1=c*p*p,A2=c*q*q;const an=S.flat?'area':'total surface area';const[n1,n2]=pairNames(p,q,S);
+ return{kind:'vol',title:'Area ratio → length',text:[`The two ${S.pl} are similar, with ${an}s ${A1} cm² and ${A2} cm².`,`The ${S.dims[dim]} of the ${n1} is ${l1} cm.`],ask:`Find the ${S.dims[dim]} of the ${n2}.`,
+  draw:{shape,k:q/p,lab1:{[dim]:l1+' cm'},lab2:{[dim]:'?'},cap1:`A = ${A1} cm²`,cap2:`A = ${A2} cm²`,name1:'Shape 1',name2:'Shape 2'},
+  steps:chain('A','L',p,q,{kw:FR(A2,A1),t1:l1,tw:l1,pre:'l₂ =',unit:'cm'})}};
+VOL.volLen=d=>{const shape=pick(SOLID_KEYS);const S=SOLIDS[shape];const[p,q]=pick(RATIOS);const m=ri(1,4),c=ri(2,4);
+ const dim=Object.keys(S.dims)[0],l1=p*m,V1=c*p*p*p,V2=c*q*q*q;const[n1,n2]=pairNames(p,q,S);
+ return{kind:'vol',title:'Volume ratio → length',text:[`The two ${S.pl} are similar, with volumes ${V1} cm³ and ${V2} cm³.`,`The ${S.dims[dim]} of the ${n1} is ${l1} cm.`],ask:`Find the ${S.dims[dim]} of the ${n2}.`,
+  draw:{shape,k:q/p,lab1:{[dim]:l1+' cm'},lab2:{[dim]:'?'},cap1:`V = ${V1} cm³`,cap2:`V = ${V2} cm³`,name1:'Shape 1',name2:'Shape 2'},
+  steps:chain('V','L',p,q,{kw:FR(V2,V1),t1:l1,tw:l1,pre:'l₂ =',unit:'cm'})}};
+VOL.mass=d=>{const shape=pick(['statue','bottle','cone','cylinder']);const S=SOLIDS[shape];const[p,q]=pick(RATIOS);const m=ri(2,5)*5,c=ri(2,8)*5;
+ const l1=p*m,l2=q*m,M1=c*p*p*p;const[n1,n2]=pairNames(p,q,S);const dim=Object.keys(S.dims)[0];
+ return{kind:'vol',title:'Mass of similar solids',text:[`Two similar ${S.pl} are made of the same material. The ${n1} has ${S.dims[dim]} ${l1} cm and the ${n2} has ${S.dims[dim]} ${l2} cm.`,`The mass of the ${n1} is ${M1} g.`],ask:`Find the mass of the ${n2}.`,
+  draw:{shape,k:q/p,lab1:{[dim]:l1+' cm'},lab2:{[dim]:l2+' cm'},cap1:`mass = ${M1} g`,cap2:'mass = ?',name1:'Shape 1',name2:'Shape 2'},
+  steps:chain('L','M',p,q,{kw:FR(l2,l1),t1:M1,tw:M1,pre:'m₂ =',unit:'g'})}};
+VOL.areaVol=d=>{const shape=pick(SOLID_KEYS.concat(['bottle']));const S=SOLIDS[shape];const[p,q]=pick(RATIOS);const c=ri(2,6)*2,e=ri(2,5);
+ const A1=c*p*p,A2=c*q*q,V1=e*p*p*p;const[n1,n2]=pairNames(p,q,S);
+ return{kind:'vol',title:'Area ratio → volume',text:[`Two similar ${S.pl} have total surface areas ${A1} cm² and ${A2} cm².`,`The volume of the ${n1} is ${V1} cm³.`],ask:`Find the volume of the ${n2}.`,
+  draw:{shape,k:q/p,cap1:`A = ${A1} cm², V = ${V1} cm³`,cap2:`A = ${A2} cm², V = ?`,name1:'Shape 1',name2:'Shape 2'},
+  steps:chain('A','V',p,q,{kw:FR(A2,A1),t1:V1,tw:V1,pre:'V₂ =',unit:'cm³'})}};
+VOL.volArea=d=>{const shape=pick(SOLID_KEYS);const S=SOLIDS[shape];const[p,q]=pick(RATIOS);const c=ri(2,5),e=ri(2,6);
+ const V1=c*p*p*p,V2=c*q*q*q,A1=e*p*p;const[n1,n2]=pairNames(p,q,S);
+ return{kind:'vol',title:'Volume ratio → area',text:[`Two similar ${S.pl} have volumes ${V1} cm³ and ${V2} cm³.`,`The total surface area of the ${n1} is ${A1} cm².`],ask:`Find the total surface area of the ${n2}.`,
+  draw:{shape,k:q/p,cap1:`V = ${V1} cm³, A = ${A1} cm²`,cap2:`V = ${V2} cm³, A = ?`,name1:'Shape 1',name2:'Shape 2'},
+  steps:chain('V','A',p,q,{kw:FR(V2,V1),t1:A1,tw:A1,pre:'A₂ =',unit:'cm²'})}};
+VOL.frustum=d=>{const[p,q]=pick([[1,2],[1,3],[2,3],[2,5],[3,5],[3,4]]);const m=ri(2,5),c=ri(1,4);const H=q*m,h=p*m,Vb=c*q*q*q*2,Vs=Vb*Math.pow(p/q,3);
+ const st=chain('L','V',q,p,{kw:FR(h,H),t1:Vb,tw:Vb,pre:'V(small cone) =',unit:'cm³'});
+ st.push({t:'num',q:'The frustum is what is left of the big cone.',pre:'V(frustum) =',unit:'cm³',val:Vb-Vs,ok:`${Vb} − ${nf(Vs)} = ${nf(Vb-Vs)} cm³`});
+ return{kind:'vol',title:'Frustum of a cone',text:[`A solid cone has height ${H} cm and volume ${Vb} cm³.`,`A small cone of height ${h} cm is cut off the top, leaving a frustum. The small cone is similar to the original cone.`],ask:'Find the volume of the frustum.',
+  note:'Shape 1 = original cone, shape 2 = small cone.',frustum:{t:p/q,labH:H+' cm',labh:h+' cm',cap:`V = ${Vb} cm³`},steps:st}};
+VOL.trapArea=d=>{const[m,n]=pick([[2,1],[2,3],[3,2],[1,2],[3,1],[4,1],[2,5],[3,4]]);const g=gcd(m,m+n),p=m/g,q=(m+n)/g;const c=ri(1,4);const A1=c*p*p*ri(1,2)*1;const a1=A1,AB=m+n;
+ const big=a1*Math.pow(q/p,2);
+ const st=[{t:'num',q:'First find the full side of the big triangle.',pre:'{AB} =',unit:'cm',val:AB,ok:`{AB} = ${m} + ${n} = ${AB} cm`}].concat(chain('L','A',m,AB,{kw:FR(AB,m),t1:a1,tw:a1,pre:'Area △{ABC} =',unit:'cm²'}));
+ st.push({t:'num',q:'The trapezium is the big triangle minus the small one.',pre:'Area {DBCE} =',unit:'cm²',val:big-a1,ok:`${nf(big)} − ${a1} = ${nf(big-a1)} cm²`});
+ const W=300,H=200,ax=W*.38,t=m/(m+n);const qq=base({kind:'tri',names:'ABCDE',pts:{A:[ax,0],B:[0,H],C:[W,H]},segs:[['A','D','B'],['A','E','C'],['B','C'],['D','E']],par:[['D','E',1],['B','C',1]],lens:{AD:m+' cm',DB:n+' cm'}});
+ qq.pts.D=ptOn(qq.pts.A,qq.pts.B,t);qq.pts.E=ptOn(qq.pts.A,qq.pts.C,t);qq.map={A:'A',B:'B',C:'C',D:'D',E:'E'};fitPts(qq,{maxH:300});
+ return{kind:'vol',title:'Area of a trapezium cut off',text:[`In △{ABC}, {D} lies on {AB} and {E} lies on {AC} such that {DE} is parallel to {BC}. △{ADE} is similar to △{ABC}.`,`{AD} = ${m} cm, {DB} = ${n} cm and the area of △{ADE} is ${a1} cm².`],ask:'Find the area of the trapezium {DBCE}.',
+  note:'Shape 1 = △ADE, shape 2 = △ABC.',fig:qq,steps:st}};
+VOL.map=d=>{const[n,km]=pick([[20000,.2],[25000,.25],[50000,.5],[40000,.4],[10000,.1],[200000,2]]);const a=ri(2,12)*(km<.3?4:1);const real=a*km*km;
+ const st=[{t:'num',q:`On the map, 1 cm represents ${n.toLocaleString('en')} cm. Convert that to km (1 km = 100,000 cm).`,pre:'1 cm represents',unit:'km',val:km,ok:`${n.toLocaleString('en')} cm = ${nf(km)} km`,w:{t:`1 cm on the map represents ${n.toLocaleString('en')} cm = ${nf(km)} km.`,m:1}},
+  {w:{t:'Area scale = (length scale)², so'},t:'chips',q:'So what does 1 cm² on the map represent?',opts:shuffle([{h:`(${nf(km)})² km²`,ok:true,fb:'Area scales with the square of the length scale.'},{h:`${nf(km)} km²`,ok:false,fb:'Area does not scale like length. A 1 cm by 1 cm square becomes a square with both sides scaled.'},{h:`(${nf(km)})³ km²`,ok:false,fb:'Cubing is for volume. A map area is 2-dimensional.'}])},
+  {t:'num',q:'',pre:'1 cm² represents',unit:'km²',val:km*km,ok:`${nf(km)}² = ${nf(km*km)} km²`,w:{t:`1 cm² represents (${nf(km)})² km² = ${nf(km*km)} km².`,m:1}},
+  {t:'num',q:'',pre:'Actual area =',unit:'km²',val:real,ok:`${a} × ${nf(km*km)} = ${nf(real)} km²`,w:{eq:`Actual area = ${a} × ${nf(km*km)} = ${nf(real)} km²`}}];
+ const name=pick(['Nature park','Reservoir','Golf course','Wetland reserve']);
+ return{kind:'vol',title:'Map scale and area',text:[`A map is drawn to a scale of 1 : ${n.toLocaleString('en')}.`,`The ${name.toLowerCase()} has an area of ${a} cm² on the map.`],ask:'Find the actual area, in km².',mapd:{scale:'1 : '+n.toLocaleString('en'),name,cap:`${a} cm² on map`},steps:st}};
+const sf3=x=>Number(x.toPrecision(3));
+const radH=(e,inner)=>`<span class="rad">${e===2?'√':'∛'}<span class="rv">${inner}</span></span>`;
+VOL.coneTurn=d=>{
+ let H,p,q;for(;;){H=pick([12,15,16,18,20,24,30]);[p,q]=pick([[1,2],[2,3],[3,4],[3,5],[2,5],[4,5],[1,3]]);if(H*p%q===0)break}
+ const h=H*p/q,c=ri(2,6),Vc=c*q*q*q*(q<=3?4:1),Vw=Vc*Math.pow(p/q,3),Va=Vc-Vw,ha=H*Math.cbrt(Va/Vc),dep=H-ha;
+ const g=gcd(Va,Vc),an=Va/g,ad=Vc/g;
+ const fc=formulaChip('V');fc.w={eq:`${FR('V₂','V₁')} = ${PR(FR('l₂','l₁'))}³`,n:'volume ratio = (length ratio)³'};
+ const st=[
+  {t:'num',q:'(a) The water forms a cone that is similar to the container. Shape 1 = container, shape 2 = water.',pre:`${FR('l₂','l₁')} =`,val:p/q,ok:`${FR('l₂','l₁')} = ${FR(nf(h),H)} = ${ratH(p,q)}`},
+  fc,
+  {t:'num',q:'',pre:'V(water) =',unit:'cm³',val:Vw,ok:`V(water) = ${PR(ratH(p,q))}³ × ${Vc} = ${ratioStr(p,q,3)} × ${Vc} = ${nf(Vw)} cm³`},
+  {t:'num',q:'(b) After turning it over, the water sits at the bottom and the air forms a small cone at the top. The air cone is similar to the container.',pre:'V(air) =',unit:'cm³',val:Va,ok:`V(air) = ${Vc} − ${nf(Vw)} = ${nf(Va)} cm³`},
+  {w:{eq:`${PR(FR('h','H'))}³ = ${FR('V(air)','V(container)')}`,n:'h = height of the air cone'},t:'chips',q:'Which equation gives h, the height of the air cone?',opts:shuffle([
+   {h:`${PR(FR('h',H))}³ = ${FR(nf(Va),Vc)}`,ok:true,fb:'Volume ratio = (length ratio)³, comparing the air cone with the whole container.'},
+   {h:`${FR('h',H)} = ${FR(nf(Va),Vc)}`,ok:false,fb:'Volumes do not scale like lengths. The volume ratio is the cube of the length ratio.'},
+   {h:`${PR(FR('h',H))}³ = ${FR(nf(Vw),Vc)}`,ok:false,fb:'The water no longer forms a cone. It is the air at the top that makes a cone similar to the container.'}])},
+  {t:'num',q:'Take the cube root. Give your answer correct to 3 significant figures.',pre:'h =',unit:'cm',val:ha,tol:.004,ok:`h = ${H} × ${radH(3,FR(an,ad))} = ${sf3(ha)} cm`},
+  {t:'num',q:'The water fills the rest of the height.',pre:'Depth of water =',unit:'cm',val:dep,tol:.02,ok:`Depth of water = ${H} − ${sf3(ha)} = ${sf3(dep)} cm`}];
+ return{kind:'vol',title:'Water in a cone, turned over',src:'O-Level style',text:[`A container is a right circular cone of height ${H} cm and volume ${Vc} cm³. It is held with its vertex pointing downwards and its axis vertical.`,`Water is poured in until the depth of the water is ${nf(h)} cm.`],
+  ask:'(a) Find the volume of water in the container.<br>(b) The container is sealed and turned upside down so that its vertex points upwards. Find the new depth of the water, correct to 3 significant figures.',
+  coneTurn:{t:p/q,a:ha/H,labH:H+' cm',labh:nf(h)+' cm'},steps:st}};
+const VOL_BY_MODE={easy:['lenArea','lenVol','lenArea','lenVol'],medium:['areaLen','volLen','mass','map'],hard:['areaVol','volArea','frustum','trapArea','coneTurn','coneTurn']};
+/* ================= tapping on the diagram =================
+   Sides: tap a line, or tap its two end points (for a side that passes through another point).
+   Angles: tap three points with the vertex in the middle, like the plane-geometry proof builder.
+   Two picks make a statement, which is matched against the question's facts and distractors. */
+const triC=(s,q,n)=>`<span class="tc${n}">${tri(s,q)}</span>`;
+function rayEq(q,v,a,b){const u=nrm(V(q.pts[v],q.pts[a])),w=nrm(V(q.pts[v],q.pts[b]));return u[0]*w[0]+u[1]*w[1]>.9995}
+function sameAngle(q,x,y){if(x[1]!==y[1])return false;const v=x[1];return(rayEq(q,v,x[0],y[0])&&rayEq(q,v,x[2],y[2]))||(rayEq(q,v,x[0],y[2])&&rayEq(q,v,x[2],y[0]))}
+const sameSide=(x,y)=>x.split('').sort().join('')===y.split('').sort().join('');
+const sameEl=(q,k,x,y)=>k==='angle'?sameAngle(q,x,y):sameSide(x,y);
+function matchPair(q,k,x,y,f){const fk=f.k==='ratio'?'side':f.k;if(fk!==k)return false;return(sameEl(q,k,x,f.a)&&sameEl(q,k,y,f.b))||(sameEl(q,k,x,f.b)&&sameEl(q,k,y,f.a))}
+function inTri(q,k,x,T){if(k==='side')return x.split('').every(c=>T.includes(c));if(!T.includes(x[1]))return false;const o=T.split('').filter(c=>c!==x[1]);return sameAngle(q,x,o[0]+x[1]+o[1])}
+function elIn(q,k,x,T){if(k==='side')return's'+[T.indexOf(x[0]),T.indexOf(x[1])].sort().join('');return'a'+T.indexOf(x[1])}
+const canTap=()=>{const ps=ST.ps;return ST.tab!=='vol'&&ps&&ps.test&&!ps.done&&ps.sel==null};
+const itemHTML=(it,q)=>it.k==='angle'?fmt(`∠{${it.x}}`,q):fmt(`{${it.x}}`,q);
+function tapAct(el){const q=ST.q,ps=ST.ps;if(!canTap())return;ps.peek=null;ps.msg=null;
+ if(el.dataset.seg){ps.cur=[];addItem({k:'side',x:el.dataset.seg})}
+ else{const p=el.dataset.pt;if(ps.cur[ps.cur.length-1]===p){ps.cur.pop()}else ps.cur.push(p);
+  const need=ps.tool==='side'?2:3;
+  if(ps.cur.length===need){const c=ps.cur;ps.cur=[];
+   if(need===2)addItem({k:'side',x:c.join('')});
+   else if(new Set(c).size<3)ps.msg={w:'build',c:'bad',h:'An angle needs three different points.'};
+   else{const a=geoAng(q,c.join(''));if(a<3||a>177)ps.msg={w:'build',c:'bad',h:fmt(`{${c.join('')}} is a straight line, not an angle. Tap a point on one arm, then the vertex, then a point on the other arm.`,q)};else addItem({k:'angle',x:c.join('')})}}}
+ render()}
+function addItem(it){const ps=ST.ps;ps.pick.push(it);if(ps.pick.length===2)resolvePick()}
+function resolvePick(){const q=ST.q,ps=ST.ps;const[x,y]=ps.pick;ps.pick=[];
+ if(x.k!==y.k){ps.msg={w:'build',c:'bad',h:'Compare a side with a side, or an angle with an angle. Start this statement again.'};return}
+ const k=x.k,f0={k,a:x.x,b:y.x};
+ const fi=q.facts.findIndex(f=>matchPair(q,k,x.x,y.x,f));
+ if(fi>=0){const si=q.stmts.findIndex(s=>s.src==='f'&&s.i===fi);act('stmt',{dataset:{i:si}});return}
+ const d=q.dis.find(f=>matchPair(q,k,x.x,y.x,f));
+ if(d){ps.msg={w:'build',c:'bad',h:fmt(d.why||(d.bad==='unproven'?UNPROVEN:'This statement is not true.'),q)};ps.peek={f:d};return}
+ ps.peek={f:f0};
+ const i1=s=>inTri(q,k,s,q.T1),i2=s=>inTri(q,k,s,q.T2);
+ const pair=(i1(x.x)&&i2(y.x))?[x.x,y.x]:(i2(x.x)&&i1(y.x))?[y.x,x.x]:null;
+ if(!pair){const part=k==='side'&&[x.x,y.x].find(s=>!i1(s)&&!i2(s));
+  ps.msg={w:'build',c:'bad',h:part?fmt(`{${part}} is not a whole side of ${tri(q.T1,q)} or ${tri(q.T2,q)}. To pick a side that runs through another point, choose <b>Side</b> and tap its two end points.`,q)
+   :fmt(`Each statement compares one part of ${triC(q.T1,q,1)} with the matching part of ${triC(q.T2,q,2)}.`,q)};return}
+ const corr=elIn(q,k,pair[0],q.T1)===elIn(q,k,pair[1],q.T2);
+ const eq=k==='angle'?Math.abs(geoAng(q,x.x)-geoAng(q,y.x))<1.5:Math.abs(geoLen(q,x.x)-geoLen(q,y.x))<.03*Math.max(geoLen(q,x.x),geoLen(q,y.x));
+ if(!corr)ps.msg={w:'build',c:'bad',h:fmt(`These are not matching parts. With ${tri(q.T1,q)} ${q.kind==='cong'?'≡':'∼'} ${tri(q.T2,q)}, ${k==='angle'?`the angle at {${pair[0][1]}} matches the angle at {${q.T2[q.T1.indexOf(pair[0][1])]}}`:`{${pair[0]}} matches {${q.T2[q.T1.indexOf(pair[0][0])]+q.T2[q.T1.indexOf(pair[0][1])]}}`}.`,q)};
+ else if(q.kind==='sim'&&k==='side')ps.msg={w:'build',c:'info',h:'These sides do match, but you do not know both of their lengths, so you cannot work out their ratio.'};
+ else if(!eq)ps.msg={w:'build',c:'bad',h:'These are not equal.'};
+ else ps.msg={w:'build',c:'info',h:UNPROVEN}}
+/* diagram with triangle shading, taps in progress and hit targets */
+function diagramHTML(q,hl){const ps=ST.ps;const P=q.pts;let under='',over='';
+ const poly=(T,c)=>`<path class="${c}" d="M${T.split('').map(n=>f1(P[n][0])+' '+f1(P[n][1])).join('L')}Z"/>`;
+ if(LS.get('tpl-shade',true))under=poly(q.T1,'tri1')+poly(q.T2,'tri2');
+ hl=(hl||[]).slice();
+ if(ps&&ps.pick&&ps.pick[0]){const it=ps.pick[0];hl.push({f:{k:it.k,a:it.x,b:it.x},col:'var(--sel)'})}
+ if(ps&&ps.cur)ps.cur.forEach((n,i)=>{over+=`<circle class="tap-ring" cx="${f1(P[n][0])}" cy="${f1(P[n][1])}" r="11"/><text class="tap-n" x="${f1(P[n][0])}" y="${f1(P[n][1])}">${i+1}</text>`});
+ if(canTap()){q.segs.forEach(g=>{for(let i=1;i<g.length;i++){const a=P[g[i-1]],b=P[g[i]];over+=`<line class="hit-s" data-act="tap" data-seg="${g[i-1]+g[i]}" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}"><title>Side ${nm(g[i-1]+g[i],q)}</title></line>`}});
+  Object.keys(P).forEach(n=>{over+=`<circle class="hit-p" data-act="tap" data-pt="${n}" cx="${f1(P[n][0])}" cy="${f1(P[n][1])}" r="16"><title>Point ${nm(n,q)}</title></circle>`})}
+ return renderDiagram(q,hl,{under,over})}
+function tapPanel(){const q=ST.q,ps=ST.ps;const join=q.kind==='sim'&&ps.test!=='AA'?'↔':'=';
+ const first=ps.pick[0],cur=ps.cur.length?fmt(`{${ps.cur.join('')}}`,q)+'…':'';
+ const box=(it,i)=>it?`<span class="it">${itemHTML(it,q)}</span>`:`<span class="it${(i===0&&!first&&cur)||(i===1&&first&&cur)?'':' empty'}">${(i===0&&!first&&cur)||(i===1&&first&&cur)?cur:'?'}</span>`;
+ return`<p class="sub">Tap the diagram</p><div class="row"><div class="tools" role="group" aria-label="Pick"><button type="button" data-act="tool" data-t="side" aria-pressed="${ps.tool==='side'}">Side</button><button type="button" data-act="tool" data-t="angle" aria-pressed="${ps.tool==='angle'}">Angle</button></div>${first||ps.cur.length?'<button class="btn small soft" type="button" data-act="clearpick">Clear</button>':''}</div>
+ <p class="help">${ps.tool==='side'?'Tap a line, or tap its two end points.':'Tap 3 points with the vertex in the middle: for ∠ABC tap A, then B, then C.'} Pick one part from each triangle${q.kind==='sim'&&ps.test!=='AA'?' (sides make a ratio)':''}.</p>
+ <div class="diagram dg-inline">${diagramHTML(q,ps.lines.map((i,k)=>({f:q.facts[i],col:COLS[k%4]})))}</div>
+ <div class="stmtbar">${box(first,0)}<span>${join}</span>${box(null,1)}</div>`}
+/* ================= state ================= */
+const $=s=>document.querySelector(s);
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let PROG=LS.get('tpl-progress',{});
+const UI=LS.get('tpl-ui',{tab:'cong',mode:'easy'});
+const ST={tab:['cong','sim','vol'].includes(UI.tab)?UI.tab:'cong',mode:['easy','medium','hard'].includes(UI.mode)?UI.mode:'easy',q:null,ps:null,last:{}};
+const COLS=['var(--p1)','var(--p2)','var(--p3)','var(--p4)'];
+const TABN={cong:'Congruency',sim:'Similarity',vol:'Similar areas & volumes'};
+const MODEN={easy:'Easy',medium:'Medium',hard:'Hard'};
+const BLURB={
+ cong:{easy:'Easy: the triangles are matched for you. Every fact comes from the markings, the question, a common side or vertically opposite angles.',
+  medium:'Medium: use angle properties such as alternate, corresponding and vertically opposite angles.',
+  hard:'Hard: prelim and O-Level style figures with extra lines and points. Many statements are true but not needed, so pick only the parts that belong to the two triangles. Ends with a follow-up part.'},
+ sim:{easy:'Easy: two separate triangles or a line parallel to a side. Work out ratios or spot the equal angles.',
+  medium:'Medium: use sides in proportion, then use the similar triangles to find a length.',
+  hard:'Hard: prelim and O-Level style figures (altitudes, parallelograms with crossing lines, common angles without parallels) with extra lines and true-but-unneeded statements. Ends with a ratio calculation.'},
+ vol:{easy:'Easy: you know two matching lengths. Use the length ratio to find an area or a volume.',
+  medium:'Medium: work backwards from areas or volumes to a length, find masses, and use map scales.',
+  hard:'Hard: go from area to volume (or back) through the length ratio, and handle frustums, trapeziums and water in a cone that is turned over.'}};
+const permute=s=>{if(s.length<=1)return[s];const o=[];s.split('').forEach((c,i)=>permute(s.slice(0,i)+s.slice(i+1)).forEach(p=>o.push(c+p)));return o};
+function ratApprox(x){for(let d=1;d<=24;d++){const n=Math.round(x*d);if(Math.abs(n/d-x)<1e-9)return ratH(n,d)}return nf(x)}
+
+/* ================= question setup ================= */
+const geoLen=(q,s)=>Math.hypot(q.pts[s[0]][0]-q.pts[s[1]][0],q.pts[s[0]][1]-q.pts[s[1]][1]);
+function geoAng(q,s){const a=q.pts[s[0]],v=q.pts[s[1]],b=q.pts[s[2]];const u=nrm(V(v,a)),w=nrm(V(v,b));return Math.acos(clamp(u[0]*w[0]+u[1]*w[1],-1,1))*180/Math.PI}
+function prepare(q,mode){
+ q.mode=mode;q.map=makeMap(q);fitPts(q,{rot:rf(q.rot[0],q.rot[1]),mirror:q.mirror&&RNG()<.5});
+ q.facts.forEach(f=>{f.el=elOf(f,q.T1);if(f.k==='ratio')f.val=q.nums[f.b]/q.nums[f.a]});
+ q.dis=q.dis.filter(f=>f.bad!=='false'||(f.k==='side'?Math.abs(geoLen(q,f.a)-geoLen(q,f.b))>.06*Math.max(geoLen(q,f.a),geoLen(q,f.b)):f.k==='angle'?Math.abs(geoAng(q,f.a)-geoAng(q,f.b))>4:true));
+ const nd={easy:1,medium:2,hard:7}[mode];
+ q.stmts=shuffle(q.facts.map((f,i)=>({src:'f',i})).concat(shuffle(q.dis.map((f,i)=>({src:'d',i}))).slice(0,nd)));
+ const word=q.kind==='cong'?'congruent':'similar';
+ if(mode==='easy'){q.ask=`Prove that ${triC(q.T1,q,1)} ${q.kind==='cong'?'is congruent to':'is similar to'} ${triC(q.T2,q,2)}.`}
+ else{q.ask=`Prove that ${triC(q.T1,q,1)} and ${triC(q.T2,q,2)} are ${word}.`}
+ const perms=shuffle(permute(q.T2).filter(p=>p!==q.T2));q.corrOpts=shuffle([q.T2].concat(perms.slice(0,mode==='medium'?2:3)));
+ return q}
+function newQuestion(){
+ const tab=ST.tab,mode=ST.mode;let q,id;
+ const list=(tab==='cong'?CONG_BY_MODE:tab==='sim'?SIM_BY_MODE:VOL_BY_MODE)[mode];
+ for(let k=0;k<6;k++){id=pick(list);if(id!==ST.last[tab+mode])break}ST.last[tab+mode]=id;
+ if(tab==='vol'){q=VOL[id](mode);q.map={};q.id=id;ST.ps={g:{i:0,wrong:{},done:false},sol:false,counted:false}}
+ else{q=prepare((tab==='cong'?CONG:SIM)[id](mode),mode);
+  ST.ps={corr:true,corrBad:[],test:null,testBad:{},lines:[],sel:null,selBad:[],rBad:{},rOpts:{},msg:null,done:false,g:{i:0,wrong:{},done:false},sol:false,counted:false,rvals:{},tool:'side',pick:[],cur:[]}}
+ ST.q=q;render()}
+
+/* ================= proof logic ================= */
+const testDef=t=>TESTS[ST.q.kind].find(x=>x.id===t);
+function canAdd(fi){const q=ST.q,ps=ST.ps;return validSets(q,ps.test).some(s=>s.includes(fi)&&ps.lines.every(l=>s.includes(l)))}
+function notAchievableMsg(t){const k=ST.q.kind;return k==='cong'?{
+ SSS:'From the information you have, you cannot show that all three pairs of sides are equal.',
+ SAS:'You cannot get two pairs of equal sides <b>and</b> the angle between them from what is given.',
+ AAS:'You cannot get two pairs of equal angles plus a pair of equal sides from what is given.',
+ RHS:'RHS needs a right angle in both triangles, the hypotenuses equal, and one more pair of equal sides.'}[t]:{
+ AA:'You do not have enough information about the angles here.',
+ SSS:'You do not know all three pairs of sides, so you cannot compare three ratios.',
+ SAS:'You need two pairs of sides in the same ratio <b>and</b> the angle between them.'}[t]}
+function reasonOptions(f){
+ const q=ST.q,n={easy:3,medium:4,hard:5}[q.mode];
+ const all=[...new Set(['given','common_side','common_angle','vert_opp','sum_tri','base_isos'].concat(q.pool))].filter(k=>REASONS[rid(k)]&&REASONS[rid(k)].kind.includes(f.k));
+ const wrong=all.filter(k=>!f.r.includes(k));const c=f.r[0];
+ const conf=wrong.filter(k=>(rid(c)==='alt'&&rid(k)==='corr'&&k.slice(4)===c.slice(3))||(rid(c)==='corr'&&rid(k)==='alt'&&k.slice(3)===c.slice(4))||(c==='common_side'&&k==='given')||(c==='vert_opp'&&k==='common_angle')||(c==='common_angle'&&k==='vert_opp')||(c!=='given'&&k==='given'));
+ const rest=shuffle(wrong.filter(k=>!conf.includes(k)));
+ return shuffle([c].concat(conf.slice(0,n-1),rest).slice(0,n))}
+function act(a,el){
+ const q=ST.q,ps=ST.ps;
+ if(a==='corr'){const o=el.dataset.o;if(o===q.T2){ps.corr=true;ps.msg=null}else{ps.corrBad.push(o);const i=[0,1,2].find(j=>o[j]!==q.T2[j]);
+   ps.msg={w:'corr',c:'bad',h:fmt(`Not quite: {${q.T1[i]}} does not match {${o[i]}}. Matching vertices have equal angles. Look at which angles are equal (or which sides are in the same position) in the diagram.`,q)}}}
+ else if(a==='test'){const t=el.dataset.t;if(!achievable(q,t)){ps.testBad[t]=1;ps.msg={w:'test',c:'bad',h:notAchievableMsg(t)}}else{if(ps.test!==t){ps.lines=[];ps.sel=null;ps.rvals={};ps.pick=[];ps.cur=[]}ps.test=t;ps.msg={w:'test',c:'good',h:`Good choice. Now prove the ${testDef(t).slots.length} parts that ${t} needs.`}}}
+ else if(a==='stmt'){const si=+el.dataset.i,it=q.stmts[si];ps.sel=null;
+  if(it.src==='d'){const d=q.dis[it.i];if(!ps.selBad.includes(si))ps.selBad.push(si);ps.msg={w:'build',c:'bad',h:fmt(d.why||(d.bad==='unproven'?UNPROVEN:'This statement is not true.'),q)};ps.peek={f:d}}
+  else{const f=q.facts[it.i];
+   if(!testKinds(q,ps.test).includes(f.k)){ps.msg={w:'build',c:'info',h:`True, but the ${ps.test} test only uses ${q.kind==='sim'?(ps.test==='AA'?'angles':ps.test==='SSS'?'ratios of sides':'ratios of sides and the included angle'):'the parts named in the test'}.`};ps.peek={f}}
+   else if(ps.lines.some(l=>q.facts[l].el===f.el)){ps.msg={w:'build',c:'info',h:'You have already used this pair in your proof.'}}
+   else if(!canAdd(it.i)){let h=`True, but it does not fit a ${ps.test} proof together with the lines you already have.`;
+    if(ps.test==='SAS'&&f.k==='angle')h='True, but this is not the <b>included</b> angle: SAS needs the angle between the two pairs of sides.';
+    else if(ps.test==='SAS')h='True, but this side is not next to the angle you are using. SAS needs the two sides that make the included angle.';
+    else if(ps.test==='AAS'&&f.k==='angle')h='True, but you already have two pairs of angles. AAS now needs one pair of equal sides.';
+    else if(ps.test==='RHS'&&f.k==='angle')h='RHS only needs the right angles; the other angles are not part of the test.';
+    ps.msg={w:'build',c:'info',h};ps.peek={f}}
+   else{ps.sel=si;ps.msg=null;if(!ps.rOpts[si]&&f.k!=='ratio')ps.rOpts[si]=reasonOptions(f)}}}
+ else if(a==='reason'){const si=ps.sel,f=q.facts[q.stmts[si].i],k=el.dataset.k;
+  if(f.r.includes(k)){ps.lines.push(q.stmts[si].i);ps.sel=null;ps.msg={w:'build',c:'good',h:'Correct. Line added to your proof.'};checkDone()}
+  else{(ps.rBad[si]=ps.rBad[si]||[]).push(k);const c=f.r[0];let h=REASONS[rid(c)]?'':'';
+   if(k==='given')h='This is not stated in the question or marked on the diagram. Which property makes it true?';
+   else if(rid(k)==='alt'&&rid(c)==='corr')h='Look at the shape the two angles make with the parallel lines: an F shape means corresponding angles.';
+   else if(rid(k)==='corr'&&rid(c)==='alt')h='Look at the shape the two angles make with the parallel lines: a Z shape means alternate angles.';
+   else if(k==='corr_parts')h=REASONS.corr_parts.hint;
+   else h=`That reason does not fit. ${REASONS[rid(k)].hint}`;
+   ps.msg={w:'build',c:'bad',h}}}
+ else if(a==='ratio'){const si=ps.sel,f=q.facts[q.stmts[si].i],inp=$('#rin'),v=evalExpr(inp.value);
+  if(!isFinite(v)){ps.msg={w:'build',c:'bad',h:'Type a number or a fraction such as 3/2.'}}
+  else if(close(v,f.val,1e-6)){ps.lines.push(q.stmts[si].i);ps.rvals[q.stmts[si].i]=v;ps.sel=null;ps.msg={w:'build',c:'good',h:'Correct. Ratio added to your proof.'};checkDone()}
+  else if(close(v,1/f.val,1e-6))ps.msg={w:'build',c:'bad',h:'That ratio is upside down. Put the side from the second triangle on top, as shown.'};
+  else ps.msg={w:'build',c:'bad',h:fmt(`Not quite. Find {${f.b}} and {${f.a}} from the diagram (you may need to add two lengths), then divide.`,q)}}
+ else if(a==='hint')ps.msg=hintMsg();
+ else if(a==='sol'){ps.sol=!ps.sol}
+ else if(a==='next'){newQuestion();return}
+ else if(a==='unsel'){ps.sel=null;ps.pick=[];ps.cur=[]}
+ else if(a==='tap'){tapAct(el);return}
+ else if(a==='tool'){ps.tool=el.dataset.t;ps.cur=[]}
+ else if(a==='clearpick'){ps.pick=[];ps.cur=[];ps.msg=null}
+ else if(a==='shade'){LS.set('tpl-shade',!LS.get('tpl-shade',true))}
+ else if(a==='gchip'||a==='gnum'){gAct(a,el);return}
+ render()}
+function checkDone(){const q=ST.q,ps=ST.ps;if(satisfies(ps.test,ps.lines.map(i=>q.facts[i]))){ps.done=true;if(!q.follow)complete()}}
+function complete(){const ps=ST.ps;if(ps.counted)return;ps.counted=true;const t=PROG[ST.tab]=PROG[ST.tab]||{};t[ST.mode]=(t[ST.mode]||0)+1;LS.set('tpl-progress',PROG)}
+function hintMsg(){const q=ST.q,ps=ST.ps;
+ if(ps.done){const s=q.follow&&!ps.g.done?q.follow.steps[ps.g.i]:null;if(!s)return null;
+  const vo=q.T1.split('').map((c,k)=>`{${c}} ↔ {${q.T2[k]}}`).join(', ');
+  let h;if(s.t==='chips')h=/reason/i.test(s.q)?`The proof in part (a) is finished, so you can now use matching parts of ${tri(q.T1,q)} and ${tri(q.T2,q)}. Matching vertices: ${fmt(vo,q)}.`
+   :/equation/i.test(s.q)?`Pair each side with its matching side using the vertex order ${fmt(vo,q)}. Keep the same triangle on top in both ratios.`
+   :`Use the vertex order ${fmt(vo,q)}.`;
+  else{const parts=String(s.ok).split(' = ');h='Set it up like this: '+fmt(parts.length>2?parts.slice(0,-1).join(' = ')+' = …':(s.pre||'')+' …',q)}
+  return{w:'follow',c:'hint',h}}
+ if(!ps.test){const ok=TESTS[q.kind].filter(t=>achievable(q,t.id)).map(t=>t.id);return{w:'test',c:'hint',h:`List what you know first: equal sides, equal angles, ${q.kind==='sim'?'ratios, ':''}right angles. One test that works here: <b>${pick(ok)}</b>.`}}
+ const set=validSets(q,ps.test).find(s=>ps.lines.every(l=>s.includes(l)));const fi=set.find(i=>!ps.lines.includes(i)),f=q.facts[fi];
+ ps.peek={f};
+ if(f.k==='ratio')return{w:'build',c:'hint',h:fmt(`Try the ratio of {${f.b}} to {${f.a}}.`,q)};
+ return{w:'build',c:'hint',h:fmt(f.k==='angle'?`Look at the angles at {${f.a[1]}} and {${f.b[1]}} (shaded on the diagram). `:`Look at the sides {${f.a}} and {${f.b}} (shaded on the diagram). `,q)+(REASONS[rid(f.r[0])].hint)}}
+
+/* ================= generic numeric / choice steps ================= */
+function gRender(steps,g,label){
+ let h='<div class="gsteps" style="display:grid;gap:12px">';
+ steps.slice(0,g.i+1).forEach((s,si)=>{const done=si<g.i||g.done;const W=g.wrong[si]||[];
+  h+=`<div class="gstep" style="display:grid;gap:8px">${s.q?`<p class="help" style="color:var(--ink)">${fmt(s.q,ST.q)}</p>`:''}`;
+  if(s.t==='chips'){h+='<div class="chips">'+s.opts.map((o,oi)=>{const bad=W.includes(oi),good=done&&o.ok;return`<button type="button" class="chip${o.h.length>40||/[a-z]{4}/.test(o.h.replace(/<[^>]+>/g,''))?' txt':''}${bad?' bad':''}${good?' good':''}" data-act="gchip" data-s="${si}" data-o="${oi}" ${done||bad?'disabled':''}>${fmt(o.h,ST.q)}</button>`}).join('')+'</div>';
+   if(done){const o=s.opts.find(x=>x.ok);h+=`<p class="fb good">${fmt(o.fb,ST.q)}</p>`}else if(W.length){h+=`<p class="fb bad">${fmt(s.opts[W[W.length-1]].fb,ST.q)}</p>`}}
+  else{if(done)h+=`<div class="doneline">${fmt(s.ok,ST.q)}</div>`;
+   else{h+=`<div class="eqrow"><span>${fmt(s.pre,ST.q)}</span><input class="box${W.length?' bad':''}" id="gin-${si}" inputmode="decimal" autocomplete="off" aria-label="Answer" value="${esc(g.val||'')}"><span class="unit">${esc(s.unit||'')}</span><button type="button" class="btn primary" data-act="gnum" data-s="${si}">Check</button></div>`;
+    if(W.length)h+=`<p class="fb bad">${W[W.length-1]}</p>`}}
+  h+='</div>'});
+ return h+'</div>'}
+function gAct(a,el){const ps=ST.ps,steps=ST.tab==='vol'?ST.q.steps:ST.q.follow.steps,g=ps.g,si=+el.dataset.s,s=steps[si];
+ if(ps.msg&&ps.msg.w==='follow')ps.msg=null;
+ if(a==='gchip'){const oi=+el.dataset.o;if(s.opts[oi].ok)gNext(steps);else{(g.wrong[si]=g.wrong[si]||[]).push(oi)}}
+ else{const inp=$('#gin-'+si),v=evalExpr(inp.value);g.val=inp.value;const W=g.wrong[si]=g.wrong[si]||[];
+  if(!isFinite(v))W.push('Type a number, a fraction such as 27/8, or a calculation such as 48*27/8.');
+  else if(close(v,s.val,s.tol||0.004))gNext(steps);
+  else if(s.val!==1&&close(v,1/s.val))W.push('That is upside down. Keep shape 2 on top and shape 1 underneath.');
+  else if(close(v,s.val*s.val)||close(v,Math.sqrt(s.val))||close(v,Math.cbrt(s.val))||close(v,s.val**3))W.push('Check the power. Lengths, areas and volumes scale with power 1, 2 and 3.');
+  else W.push('Not quite. Check your working and try again.')}
+ render();const nx=document.querySelector('.gstep:last-child input');if(nx&&a!=='gchip'&&ST.ps.g.i>si)nx.focus()}
+function gNext(steps){const g=ST.ps.g;g.val='';if(g.i<steps.length-1)g.i++;else{g.done=true;complete()}}
+
+/* ================= rendering ================= */
+const iconX='<svg viewBox="0 0 120 70"><path class="ic" d="M10 10L110 60M10 60L110 10"/><path class="ia" d="M60 35L36 23A27 27 0 0 0 36 47Z"/><path class="ia" d="M60 35L84 47A27 27 0 0 0 84 23Z"/></svg>';
+const iconZ='<svg viewBox="0 0 120 70"><path class="ic" d="M5 12H115M5 58H115M30 12L90 58"/><path class="ia" d="M30 12L52 12A22 22 0 0 1 47.5 25.4Z"/><path class="ia" d="M90 58L68 58A22 22 0 0 1 72.5 44.6Z"/></svg>';
+const iconF='<svg viewBox="0 0 120 70"><path class="ic" d="M5 14H115M5 56H115M40 2L76 68"/><path class="ia" d="M46.5 14L68 14A22 22 0 0 0 57 33Z"/><path class="ia" d="M69.5 56L91 56A22 22 0 0 0 80 75Z" transform="translate(0,-0)"/></svg>';
+function ideasHTML(){
+ if(ST.tab==='vol')return`<div class="idea"><b>Similar figures</b><span class="mth">${FR('A₂','A₁')} = (${FR('l₂','l₁')})²</span><b>Similar solids</b><span class="mth">${FR('V₂','V₁')} = (${FR('l₂','l₁')})³</span><b>Same material</b><span>Mass is proportional to volume, so ${FR('m₂','m₁')} = (${FR('l₂','l₁')})³</span><b>Going backwards</b><span>Square-root an area ratio, cube-root a volume ratio, to get the length ratio.</span><b>Map scales</b><span>1 : n on a map means 1 cm² represents n² cm².</span></div>`;
+ const tests=ST.tab==='cong'?`<b>SSS</b><span>3 pairs of equal sides</span><b>SAS</b><span>2 pairs of equal sides and the <i>included</i> angle (the angle between them)</span><b>AAS</b><span>2 pairs of equal angles and 1 pair of equal sides (any side)</span><b>RHS</b><span>Right angle, equal hypotenuses, 1 more pair of equal sides</span>`
+  :`<b>AA</b><span>2 pairs of equal angles</span><b>SSS</b><span>3 pairs of sides in the same ratio</span><b>SAS</b><span>2 pairs of sides in the same ratio and the included angle equal</span>`;
+ return`<div class="idea">${tests}${iconX}<span><b>Vert. opp. ∠s</b> face each other where two straight lines cross.</span>${iconZ}<span><b>Alt. ∠s</b> make a Z shape between parallel lines.</span>${iconF}<span><b>Corr. ∠s</b> make an F shape on parallel lines.</span><b>Vertex order</b><span>Write the triangles so matching vertices are in the same position: △ABC ≡ △PQR means A ↔ P, B ↔ Q, C ↔ R.</span></div>`}
+function renderHeader(){
+ document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===ST.mode));
+ document.querySelectorAll('#tabs .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===ST.tab));
+ ['cong','sim','vol'].forEach(t=>{const p=PROG[t]||{};$('#tc-'+t).textContent=(p.easy||0)+(p.medium||0)+(p.hard||0)});
+ const n=((PROG[ST.tab]||{})[ST.mode])||0;$('#overallText').textContent=`${MODEN[ST.mode]} ${TABN[ST.tab].toLowerCase()}: ${n} solved`;
+ $('#overallSub').textContent=n>=10?'Mastered':`Goal 10`;$('#overallBar').style.width=Math.min(100,n*10)+'%';
+ $('#modeblurb').textContent=BLURB[ST.tab][ST.mode]}
+function renderPaper(){const q=ST.q,ps=ST.ps;let h=`<p class="eyebrow"><span>${TABN[ST.tab]} · ${MODEN[ST.mode]}${q.src?' · '+esc(q.src):''}</span><button class="btn small" type="button" data-act="next">New question</button></p><h2>${esc(q.title)}</h2>`;
+ if(ST.tab==='vol'){h+=`<div class="qtext">${q.text.map(t=>`<p>${fmt(t,q)}</p>`).join('')}<p class="ask">${fmt(q.ask,q)}</p></div>`;
+  const dg=q.coneTurn?drawConeTurn(q.coneTurn):q.frustum?drawFrustum(q.frustum):q.mapd?drawMap(q.mapd):q.fig?renderDiagram(q.fig,[]):drawPair(q.draw);
+  h+=`<div class="diagram">${dg}<span class="nts">Not drawn to scale</span></div>`;
+  if(!q.mapd)h+=`<p class="help">${q.note?esc(q.note)+' ':''}Subscript 1 means shape 1 (the one you know most about), 2 means shape 2.</p>`}
+ else{h+=`<div class="qtext">${q.text.map(t=>`<p>${fmt(t,q)}</p>`).join('')}<p class="ask">(a) ${q.ask}</p>${q.follow&&ps.done?`<p class="ask">${fmt(q.follow.intro,q)}</p>`:''}</div>`;
+  const hl=ps.lines.map((i,k)=>({f:q.facts[i],col:COLS[k%4]}));
+  if(ps.sel!=null){const it=q.stmts[ps.sel];hl.push({f:q.facts[it.i],col:'var(--sel)',pre:true})}else if(ps.peek){hl.push({f:ps.peek.f,col:'var(--sel)',pre:true})}
+  h+=`<div class="diagram">${diagramHTML(q,hl)}<span class="nts">Not drawn to scale</span></div>`;
+  h+=`<div class="legend"><span class="lt"><span class="sw" style="background:var(--t1)"></span>${tri(q.T1,q)}</span><span class="lt"><span class="sw" style="background:var(--t2)"></span>${tri(q.T2,q)}</span><span><i style="background:var(--p1)"></i>Proof lines, matched by colour</span><span><i style="background:var(--sel)"></i>Your current pick</span><button class="link" type="button" data-act="shade">${LS.get('tpl-shade',true)?'Hide':'Show'} shading</button></div>`}
+ h+=`<details class="ideas"${LS.get('tpl-ideas',false)?' open':''}><summary>Key ideas</summary>${ideasHTML()}</details>`;
+ $('#paper').innerHTML=h;$('#paper').classList.toggle('tapping',canTap());$('#paper details').addEventListener('toggle',e=>LS.set('tpl-ideas',e.target.open))}
+function stepCard(n,title,state,pill,body){return`<div class="step ${state}"><div class="step-h"><span class="num">${state==='done'?'✓':n}</span><h3>${title}</h3>${pill?`<span class="pill">${pill}</span>`:''}</div>${state==='locked'?'':`<div class="step-b">${body}</div>`}</div>`}
+const msgFor=w=>{const m=ST.ps.msg;return m&&m.w===w?`<p class="fb ${m.c} pop">${m.h}</p>`:''};
+function lineHTML(q,fi,k){const f=q.facts[fi];
+ if(f.k==='ratio')return`<div class="pl"><span class="dot" style="background:${COLS[k%4]}"></span><span class="st">${factHTML(f,q)} = ${FR(nf(q.nums[f.b]),nf(q.nums[f.a]))} = ${ratApprox(f.val)}</span><span class="rs"></span></div>`;
+ return`<div class="pl"><span class="dot" style="background:${COLS[k%4]}"></span><span class="st">${factHTML(f,q)}</span><span class="rs">(${reasonText(f.r[0],q)})</span></div>`}
+function conclusion(q,t){return q.kind==='cong'?`∴ ${triC(q.T1,q,1)} ≡ ${triC(q.T2,q,2)} (${testDef(t).full})`:`∴ ${triC(q.T1,q,1)} is similar to ${triC(q.T2,q,2)} (${testDef(t).full})`}
+/* ================= worked solutions: aligned equation rows ================= */
+function eqRows(str,pre,note){const eqs=String(str).split(/, so |; | and /).map(e=>e.split(' = '));
+ if(pre){const pl=pre.replace(/\s*=\s*$/,'').split(' = ')[0];if(!eqs.some(e=>e.length>1&&e[0]===pl))eqs[0]=[pl].concat(eqs[0])}
+ return eqs.map((e,i)=>e.length>1?{l:e[0],r:e.slice(1),n:i===eqs.length-1?note:null}:{t:e[0],m:1})}
+function workRows(steps){const rows=[];
+ steps.forEach(s=>{if(s.ch){if(s.work)rows.push(...s.work);return}
+  if(s.w){if(s.w.eq)rows.push(...eqRows(s.w.eq,null,s.w.n));else rows.push({t:s.w.t,m:s.w.m});return}
+  if(s.t==='num'){if(s.q)rows.push({t:s.q});rows.push(...eqRows(s.ok,s.pre))}});
+ return rows}
+function workHTML(rows,q){return`<div class="mw">${rows.map(r=>{
+ if(r.h)return`<div class="mh">${fmt(r.h,q)}</div>`;
+ if(r.t!=null)return`<div class="mt${r.m?' m':''}">${fmt(r.t,q)}</div>`;
+ return r.r.map((v,i)=>`<span class="ml">${i?'':fmt(r.l,q)}</span><span>=</span><span class="mv">${fmt(v,q)}</span>`).join('')+(r.n?`<span class="mn">(${fmt(r.n,q)})</span>`:'')}).join('')}</div>`}
+function solutionHTML(){const q=ST.q,ps=ST.ps;
+ if(ST.tab==='vol')return`<div class="solbox"><h4>Full working</h4>${q.note?`<p class="help">${fmt(q.note,q)}</p>`:''}${workHTML(workRows(q.steps),q)}</div>`;
+ const t=ps.test&&achievable(q,ps.test)?ps.test:TESTS[q.kind].find(x=>achievable(q,x.id)).id;const set=validSets(q,t)[0];
+ let h=`<div class="solbox"><h4>Model proof using ${t}</h4><div class="work">`+set.map((fi,k)=>lineHTML(q,fi,k)).join('')+`<div class="pl fin"><span class="st">${conclusion(q,t)}</span></div></div>`;
+ const others=TESTS[q.kind].filter(x=>x.id!==t&&achievable(q,x.id)).map(x=>x.id);if(others.length)h+=`<p class="help">${others.join(' and ')} would also work here.</p>`;
+ if(q.follow)h+=`<h4 style="margin-top:14px">Part (b)</h4>`+workHTML(workRows(q.follow.steps),q);
+ return h+'</div>'}
+function renderProof(){const q=ST.q,ps=ST.ps;let h='';
+ const sym=q.kind==='cong'?'≡':'∼';
+ /* step 2: test */
+ const tState=!ps.corr?'locked':ps.done?'done':ps.test?'done':'now';
+ h+=stepCard(1,'Choose your test',tState,ps.test||'',`<div class="chips">${TESTS[q.kind].map(t=>`<button type="button" class="chip test${ps.testBad[t.id]?' bad':''}" data-act="test" data-t="${t.id}" aria-pressed="${ps.test===t.id}" ${ps.testBad[t.id]||ps.done?'disabled':''}><span class="tn">${t.id}</span><span class="td">${t.d}</span></button>`).join('')}</div>${msgFor('test')}`);
+ /* step 3: build */
+ let b='';if(ps.test){const slots=fillSlots(q,ps.test,ps.lines);
+  b+=`<div class="slots">${slots.map(s=>`<div class="slot${s.f?' full':''}"><b>${SLOTNAME[s.s]}</b><span>${s.f?(s.f.k==='angle'?fmt('∠{'+s.f.a+'}',q):fmt('{'+s.f.a+'}',q)):'?'}</span></div>`).join('')}</div>`;
+  b+=`<div class="work">${ps.lines.length?ps.lines.map((fi,k)=>lineHTML(q,fi,k)).join(''):'<div class="pl ph">Your proof lines appear here.</div>'}${ps.done?`<div class="pl fin pop"><span class="st">${conclusion(q,ps.test)}</span></div>`:''}</div>`;
+  if(!ps.done){
+   if(ps.sel!=null){const f=q.facts[q.stmts[ps.sel].i];
+    b+=`<div class="picked pop"><div class="row" style="justify-content:space-between"><span class="ps">${factHTML(f,q)}${f.k==='ratio'?' =':''}</span><button class="btn small soft" type="button" data-act="unsel">Back</button></div>`;
+    if(f.k==='ratio')b+=`<div class="eqrow"><input class="box" id="rin" inputmode="decimal" autocomplete="off" aria-label="Ratio value"><button type="button" class="btn primary" data-act="ratio">Check</button></div><p class="help">Use the lengths in the diagram. Fractions such as 5/2 are fine.</p>`;
+    else{const bad=ps.rBad[ps.sel]||[];b+=`<p class="sub">Reason</p><div class="chips">${ps.rOpts[ps.sel].map(k=>`<button type="button" class="chip txt${bad.includes(k)?' bad':''}" data-act="reason" data-k="${k}" ${bad.includes(k)?'disabled':''}>${reasonText(k,q)}</button>`).join('')}</div>`}
+    b+='</div>'}
+   else{b+=tapPanel()+`<details class="list"${LS.get('tpl-list',false)?' open':''}><summary>Or pick a statement from a list</summary><div class="chips">${q.stmts.map((it,si)=>{const f=it.src==='f'?q.facts[it.i]:q.dis[it.i];const used=it.src==='f'&&ps.lines.includes(it.i),bad=ps.selBad.includes(si);
+     return`<button type="button" class="chip${used?' used':''}${bad?' bad':''}" data-act="stmt" data-i="${si}" ${used||bad?'disabled':''}>${factHTML(f,q)}</button>`}).join('')}</div></details>`}
+   b+=msgFor('build')}
+  else b+=`<p class="fb good pop">Proof complete.${q.follow?' Now use it for part (b).':''}</p>`}
+ h+=stepCard(2,'Build the proof',!ps.test?'locked':ps.done?'done':'now',ps.test?`${ps.lines.length} / ${testDef(ps.test).n}`:'',b);
+ if(q.follow){h+=stepCard(3,'Part (b)',!ps.done?'locked':ps.g.done?'done':'now','',`<p class="help" style="color:var(--ink)">${fmt(q.follow.intro.replace(/^\(b\)\s*/,''),q)}</p>${gRender(q.follow.steps,ps.g)}${msgFor('follow')}`)}
+ h+=toolsHTML();return h}
+function toolsHTML(){const ps=ST.ps,fin=ST.tab==='vol'?ps.g.done:(ps.done&&(!ST.q.follow||ps.g.done));let h='';
+ if(fin)h+=`<div class="finish pop"><div><h3>Well done!</h3><p>${MODEN[ST.mode]} ${TABN[ST.tab].toLowerCase()}: ${((PROG[ST.tab]||{})[ST.mode])||0} solved.</p></div><button class="btn primary" type="button" data-act="next">Next question</button></div>`;
+ h+=`<div class="row">${!fin&&ST.tab!=='vol'?'<button class="btn" type="button" data-act="hint">Hint</button>':''}<button class="btn soft" type="button" data-act="sol">${ps.sol?'Hide':'Show'} ${ST.tab==='vol'?'full working':'model proof'}</button></div>`;
+ if(ps.sol)h+=solutionHTML();return h}
+function renderVol(){const q=ST.q,ps=ST.ps;return stepCard(1,'Work it out step by step',ps.g.done?'done':'now','',gRender(q.steps,ps.g))+toolsHTML()}
+function render(){renderHeader();renderPaper();$('#steps').innerHTML=ST.tab==='vol'?renderVol():renderProof();const dl=$('#steps details.list');if(dl)dl.addEventListener('toggle',e=>LS.set('tpl-list',e.target.open));if(ST.ps)ST.ps.peek=ST.ps.peek&&ST.ps.msg?ST.ps.peek:null;
+ const ri_=$('#rin');if(ri_)ri_.focus()}
+
+/* ================= events ================= */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;if(ST.ps)ST.ps.peek=null;act(b.dataset.act,b)});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;if(t.id==='rin'){act('ratio',t)}else if(t.id&&t.id.startsWith('gin-')){gAct('gnum',{dataset:{s:t.id.slice(4)}})}});
+document.addEventListener('mouseover',e=>{const b=e.target.closest('[data-act="stmt"]');if(!b||!ST.ps||ST.ps.sel!=null)return;const it=ST.q.stmts[+b.dataset.i];const f=it.src==='f'?ST.q.facts[it.i]:ST.q.dis[it.i];
+ const svg=$('#paper .diagram');if(!svg)return;const q=ST.q,ps=ST.ps;const hl=ps.lines.map((i,k)=>({f:q.facts[i],col:COLS[k%4]}));hl.push({f,col:'var(--sel)',pre:true});svg.innerHTML=diagramHTML(q,hl)+'<span class="nts">Not drawn to scale</span>'});
+$('#modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ST.mode=b.dataset.mode;LS.set('tpl-ui',{tab:ST.tab,mode:ST.mode});newQuestion()});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;ST.tab=b.dataset.tab;LS.set('tpl-ui',{tab:ST.tab,mode:ST.mode});newQuestion()});
+$('#reset').addEventListener('click',()=>{PROG={};LS.set('tpl-progress',PROG);render()});
+
+/* ================= self-check (run checkBank() in the console) ================= */
+function checkBank(n=60){const errs=[];
+ const len=(q,s)=>dist(q.pts[s[0]],q.pts[s[1]]),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ const ang=(q,s)=>{const a=q.pts[s[0]],v=q.pts[s[1]],b=q.pts[s[2]];const u=nrm(V(v,a)),w=nrm(V(v,b));return Math.acos(clamp(u[0]*w[0]+u[1]*w[1],-1,1))*180/Math.PI};
+ [['cong',CONG,CONG_BY_MODE],['sim',SIM,SIM_BY_MODE]].forEach(([kind,T,BY])=>Object.entries(BY).forEach(([mode,ids])=>[...new Set(ids)].forEach(id=>{for(let k=0;k<n;k++){
+  let q;try{q=prepare(T[id](mode),mode)}catch(e){errs.push(`${kind}/${id}/${mode}: ${e}`);return}
+  const tag=`${kind}/${id}/${mode}`;
+  q.facts.forEach(f=>{
+   const okT=f.a.split('').every(c=>q.T1.includes(c))&&f.b.split('').every(c=>q.T2.includes(c));if(!okT){errs.push(`${tag}: ${f.a}/${f.b} not in triangles`);return}
+   if(elOf(f,q.T1)!==elOf(f,q.T2).replace(/./g,x=>x)){const e2=f.k==='angle'?'a'+q.T2.indexOf(f.b[1]):'s'+[q.T2.indexOf(f.b[0]),q.T2.indexOf(f.b[1])].sort().join('');if(f.el!==e2)errs.push(`${tag}: ${f.a}~${f.b} wrong correspondence`)}
+   if(f.k==='side'&&!f.num&&Math.abs(len(q,f.a)-len(q,f.b))>.5)errs.push(`${tag}: side ${f.a}≠${f.b}`);
+   if(f.k==='angle'&&Math.abs(ang(q,f.a)-ang(q,f.b))>.6)errs.push(`${tag}: angle ${f.a}≠${f.b} (${ang(q,f.a).toFixed(1)} vs ${ang(q,f.b).toFixed(1)})`);
+   if(f.right&&Math.abs(ang(q,f.a)-90)>.6)errs.push(`${tag}: ${f.a} not right`);
+   f.r.forEach(r=>{if(!REASONS[rid(r)])errs.push(`${tag}: no reason ${r}`)})});
+  q.dis.forEach(f=>{if(f.bad==='false'){if(f.k==='side'&&Math.abs(len(q,f.a)-len(q,f.b))<2)errs.push(`${tag}: false side ${f.a}=${f.b}`);if(f.k==='angle'&&Math.abs(ang(q,f.a)-ang(q,f.b))<2)errs.push(`${tag}: false angle ${f.a}=${f.b}`)}
+   if(f.bad==='unproven'&&f.k!=='ratio'){if(f.k==='side'&&Math.abs(len(q,f.a)-len(q,f.b))>.5&&q.id!=='sep')errs.push(`${tag}: unproven side not true ${f.a}`);if(f.k==='angle'&&Math.abs(ang(q,f.a)-ang(q,f.b))>.6&&q.id!=='sas')errs.push(`${tag}: unproven angle not true ${f.a}`)}});
+  if(!TESTS[kind].some(t=>achievable(q,t.id)))errs.push(`${tag}: no test achievable`);
+  if(q.kind==='sim'){const vals=q.facts.filter(f=>f.k==='ratio').map(f=>f.val);if(vals.some(v=>Math.abs(v-vals[0])>1e-9))errs.push(`${tag}: ratios differ`)}
+  if(q.follow)q.follow.steps.forEach(s=>{if(s.t==='num'&&!isFinite(s.val))errs.push(`${tag}: bad follow value`)});
+ }})));
+ Object.entries(VOL_BY_MODE).forEach(([mode,ids])=>[...new Set(ids)].forEach(id=>{for(let k=0;k<n;k++){try{const q=VOL[id](mode);q.steps.forEach(s=>{if(s.t==='num'&&!(isFinite(s.val)&&s.val>0))errs.push(`vol/${id}: bad value`)})}catch(e){errs.push(`vol/${id}: ${e}`)}}}));
+ return errs}
+newQuestion();
+</script>
+</body></html>

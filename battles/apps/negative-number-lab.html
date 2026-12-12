@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<script src="battle-bridge.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Negative Number Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout: the question and its block board on the left (sticky on wide screens), the steps to answer on the right. */
+:root{
+ --bg:#F2F3F8;--paper:#F9FAFD;--card:#FFFFFF;--ink:#1C2140;--ink-soft:#5B6183;--line:#D7DAE8;--grid:#E6E8F2;
+ --acc:#4338CA;--acc-ink:#FFFFFF;--acc-soft:#E4E3FA;--sel:#D97706;--sel-soft:#FDEFD3;
+ --ok:#15803D;--ok-soft:#E1F3E7;--bad:#C42842;--bad-soft:#FBE5E9;--slot:#FFF8E6;--focus:#4338CA;
+ --sh:#C9C5F6;--shl:#4338CA;--ov:#FDE3B0;--hov:rgba(217,119,6,.16);
+ --f-display:'Fraunces',Georgia,serif;--f-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;--f-math:'STIX Two Text','Cambria','Times New Roman',serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11131F;--paper:#161927;--card:#1B1F31;--ink:#E7E9F6;--ink-soft:#A3A8C6;--line:#30354F;--grid:#22263A;
+ --acc:#A5B4FC;--acc-ink:#15183A;--acc-soft:rgba(165,180,252,.16);--sel:#FBBF24;--sel-soft:rgba(251,191,36,.15);
+ --ok:#4ADE80;--ok-soft:rgba(74,222,128,.13);--bad:#FF7088;--bad-soft:rgba(255,112,136,.14);--slot:#2A2414;--focus:#A5B4FC;
+ --sh:rgba(165,180,252,.30);--shl:#A5B4FC;--ov:rgba(251,191,36,.28);--hov:rgba(251,191,36,.16);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11131F;--paper:#161927;--card:#1B1F31;--ink:#E7E9F6;--ink-soft:#A3A8C6;--line:#30354F;--grid:#22263A;
+ --acc:#A5B4FC;--acc-ink:#15183A;--acc-soft:rgba(165,180,252,.16);--sel:#FBBF24;--sel-soft:rgba(251,191,36,.15);
+ --ok:#4ADE80;--ok-soft:rgba(74,222,128,.13);--bad:#FF7088;--bad-soft:rgba(255,112,136,.14);--slot:#2A2414;--focus:#A5B4FC;
+ --sh:rgba(165,180,252,.30);--shl:#A5B4FC;--ov:rgba(251,191,36,.28);--hov:rgba(251,191,36,.16);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.page{width:100%;max-width:1320px;margin-inline:auto;padding-block:22px 44px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:20px}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-start;justify-content:space-between}
+.brand{min-width:0;flex:1 1 320px}
+.brand h1{margin:0;font:700 clamp(28px,4.2vw,42px)/1.05 var(--f-display);letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+.brand h1 svg{width:46px;height:30px;flex:none}
+.brand p{margin:6px 0 0;color:var(--ink-soft);max-width:66ch}
+.topR{display:grid;gap:12px;min-width:min(100%,300px);justify-items:end}
+.overall{width:100%;display:grid;gap:6px}
+.overall .t{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.overall .t span:last-child{color:var(--ink-soft);font-weight:500}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--sel));transition:width .4s}
+.modes{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);padding:3px;gap:2px}
+.modes button{border:0;background:transparent;padding:8px 18px;font-weight:600;font-size:14px;cursor:pointer;border-radius:9px}
+.modes button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-top:-6px}
+.tabs button{border:0;background:transparent;padding:10px 16px 9px;font-weight:600;font-size:15px;cursor:pointer;color:var(--ink-soft);border-bottom:3px solid transparent;margin-bottom:-2px;display:inline-flex;align-items:center;gap:8px}
+.tabs button svg{width:22px;height:20px;flex:none}
+.tabs button[aria-selected="true"]{color:var(--acc);border-bottom-color:var(--acc)}
+.tabs button:hover{color:var(--ink)}
+.tabs .tc{font-size:12px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--acc-soft);color:var(--acc)}
+@media(max-width:560px){.tabs{flex-wrap:nowrap;overflow-x:auto}.tabs button{padding:9px 10px;font-size:14px;white-space:nowrap}}
+.modeblurb{margin:-8px 0 0;color:var(--ink-soft);font-size:14px}
+/* prime block colours: one hue per prime, same in the ladder, the stacks and the index notation */
+:root{--newb:#2B2F45;--newt:#FFFFFF;--p2:#4F46E5;--p3:#D97706;--p5:#15803D;--p7:#DB2759;--p11:#7C3AED;--p13:#0E7490;--bt:#FFFFFF}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--p2:#8B8EF7;--p3:#FBBF24;--p5:#4ADE80;--p7:#FB7194;--p11:#C4A1FF;--p13:#4FD6EE;--bt:#10121F;--newb:#F4F4F8;--newt:#10121F}}
+:root[data-theme="dark"]{--newb:#F4F4F8;--newt:#10121F;--p2:#8B8EF7;--p3:#FBBF24;--p5:#4ADE80;--p7:#FB7194;--p11:#C4A1FF;--p13:#4FD6EE;--bt:#10121F}
+.diagram{border-radius:14px;background-color:var(--paper);background-image:radial-gradient(var(--grid) 1.2px,transparent 1.3px);background-size:16px 16px;border:1px solid var(--line);padding:12px 10px;display:grid;gap:10px;min-width:0}
+.board{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:flex-end;justify-content:center;min-width:0}
+.cap{margin:0;font-size:13px;color:var(--ink-soft);text-align:center}
+.blk{width:40px;height:24px;border-radius:5px;background:var(--pc);color:var(--bt);font:600 14px/1 var(--f-math);display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2);flex:none}
+.blk.new{background:var(--newb);color:var(--newt);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 2px var(--newb)}
+.blk.gone{background:transparent;border:2px dashed var(--pc);color:var(--pc);box-shadow:none;opacity:.75;text-decoration:line-through}
+.blk.ghost{background:transparent;border:2px dashed var(--ink-soft);color:var(--ink-soft);box-shadow:none;opacity:.6}
+.blk.pop{animation:pop .25s}
+@keyframes pop{from{transform:translateY(-10px);opacity:0}}
+.stk{display:flex;flex-direction:column-reverse;gap:3px;align-items:center}
+.grp{display:flex;flex-direction:column-reverse;gap:3px;padding:3px;border-radius:8px;border:1.5px solid var(--line);background:var(--card)}
+.grp.part{border:2px dashed var(--bad);background:var(--bad-soft)}
+.grp.gonegrp{border:0;background:transparent;padding:0 3px}
+.stk.grouped{gap:5px}
+.zero{width:40px;height:24px;border:2px dashed var(--line);border-radius:5px;display:grid;place-items:center;color:var(--ink-soft);font:12px var(--f-body)}
+.tw{display:grid;justify-items:center;align-content:end;gap:4px;padding:5px;border-radius:10px;border:2px solid transparent;min-width:54px}
+.tw .lb{font:17px/1.2 var(--f-math);white-space:nowrap}
+.tw .who{font:600 12px var(--f-body);color:var(--ink-soft);white-space:nowrap}
+.tw.pk{cursor:pointer;background:var(--card)}
+.tw.pk:hover{border-color:var(--line)}
+.tw.on{border-color:var(--sel);background:var(--sel-soft)}
+.tw.on:hover{border-color:var(--sel)}
+.tw.bad{border-color:var(--bad);background:var(--bad-soft)}
+.tw.okc .lb{color:var(--ok);font-weight:600}
+.tw .badge{font:600 13px var(--f-math);padding:0 7px;border-radius:999px;min-height:20px;white-space:nowrap}
+.badge.up{background:var(--ok-soft);color:var(--ok)}.badge.dn{background:var(--bad-soft);color:var(--bad)}
+.pg{display:grid;gap:6px;justify-items:center;padding:8px 8px 6px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.pg .pt{display:flex;gap:4px;align-items:flex-end}
+.pg .pn{font:600 12px var(--f-body);color:var(--ink-soft)}
+.pg .pn i{font-style:normal;font-family:var(--f-math);font-size:14px;color:var(--ink)}
+.pm{display:flex;gap:4px}
+.pm button{width:32px;height:30px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);font:600 17px/1 var(--f-body);cursor:pointer;padding:0}
+.pm button:hover:not(:disabled){border-color:var(--acc);background:var(--acc-soft)}
+.pm button:disabled{opacity:.35;cursor:default}
+.pm button.put{color:var(--ok)}.pm button.take{color:var(--bad)}
+.resrow{display:grid;gap:8px;padding-top:10px;border-top:1.5px dashed var(--line)}
+.resrow .rt{font:600 13px var(--f-body);color:var(--ink-soft);text-align:center;text-transform:uppercase;letter-spacing:.08em}
+.readout{margin:0;font-size:14px;color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;align-items:baseline;text-align:center}
+.readout b{font:600 18px var(--f-math);color:var(--ink)}
+.readout .m{color:var(--ink)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft);justify-content:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .blk{width:22px;height:14px;font-size:0}
+/* ladder */
+.lad{display:inline-grid;grid-template-columns:auto auto;font:22px/1 var(--f-math);align-self:start}
+.lad .ld{padding:7px 10px 7px 4px;text-align:right;border-right:2px solid var(--ink);display:flex;justify-content:flex-end;align-items:center}
+.lad .lq{padding:7px 18px 7px 12px;border-bottom:2px solid var(--ink);display:flex;align-items:center;min-height:44px}
+.lad .lq.end{border-bottom:0}
+.lad .ld.end{border-right:0}
+.dv{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 6px;border-radius:7px;background:var(--pc);color:var(--bt);font:600 18px var(--f-math)}
+.lad .slot{min-width:38px;height:34px}
+.lad .box{width:120px}
+.ladwrap{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.chip.pr{min-width:52px;justify-content:center;font:20px var(--f-math)}
+/* index notation builder */
+.ifb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 6px;font:24px var(--f-math);padding:14px 12px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;min-height:62px}
+.ifb .tx{color:var(--ink-soft)}
+.term{display:inline-flex;align-items:flex-start;gap:1px}
+.term .b{font-weight:600;line-height:1.3}
+.exp{width:38px;height:28px;font:16px var(--f-math);margin-top:-12px;border:2px dashed var(--acc);background:var(--slot);border-radius:6px;text-align:center;padding:0;color:var(--ink)}
+.exp:focus{border-style:solid;outline:none;box-shadow:0 0 0 3px var(--acc-soft);background:var(--card)}
+.exp.bad{border-color:var(--bad);background:var(--bad-soft)}
+.term .rm{border:0;background:none;color:var(--ink-soft);font:600 14px var(--f-body);cursor:pointer;padding:0 2px;margin-left:1px;align-self:center}
+.term .rm:hover{color:var(--bad)}
+.ifb .help{font:14px var(--f-body)}
+.big{font:22px/1.4 var(--f-math);padding:10px 14px;border-left:3px solid var(--acc);background:var(--paper);border-radius:0 10px 10px 0;margin:0;overflow-x:auto;white-space:nowrap}
+.defs .k{color:var(--ink-soft)}
+@media(max-width:560px){.blk,.zero{width:32px;height:22px;font-size:13px}.zero{font-size:10px}.tw .lb{font-size:14px}.tw{min-width:42px;padding:2px}.pg{padding:6px 2px 4px}.pg .pt{gap:2px}.diagram{padding:10px 6px}.board{gap:8px}.pm button{width:26px;height:28px}.pm{gap:3px}.tw .lb{font-size:15px}.lad .box{width:96px}}
+.nps{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:stretch}
+.np{display:flex;flex-direction:column;gap:8px;padding:10px 10px 8px;border-radius:12px;background:var(--card);border:1px solid var(--line);min-width:0}
+.npt{font:600 20px var(--f-math);text-align:center}
+.np .board{flex:1;align-content:flex-end}
+@media(max-width:560px){.np{padding:8px 4px 6px}}
+/* HCF and LCM: the question and board take the full width so the numbers sit side by side; the steps go underneath */
+@media(min-width:900px){.grid.wide{grid-template-columns:minmax(0,1fr)}.grid.wide .paper{position:static;max-height:none;overflow:visible}.grid.wide .steps{max-width:860px;width:100%;justify-self:center}}
+.grid.wide .nps{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center}
+.grid.wide .np .board{flex-wrap:nowrap}
+.rad{display:inline-flex;align-items:stretch;font-family:var(--f-math);white-space:nowrap;vertical-align:middle;position:relative}
+.rad .rs{width:.6em;flex:none;overflow:visible;margin-right:-1px}
+.rad .rc{border-top:1.6px solid currentColor;padding:.12em .2em 0 .15em;display:inline-flex;align-items:center}
+.rad .ri{position:absolute;left:-.1em;top:.15em;font-size:.55em;line-height:1}
+.rad:has(.ri){padding-left:.25em}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .1em;line-height:1.15}
+.fr .fn{border-bottom:1.5px solid currentColor;padding:0 .2em .05em}
+.fr .fd{padding:.05em .2em 0}
+.step-h h3 .rad,.step-h h3 .fr{font-size:1.05em}
+.grid.wide .nps.nps2{flex-wrap:wrap;overflow-x:visible}.nps2 .np{max-width:100%}.nps2 .np .board{flex-wrap:wrap}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.paper{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain}}
+.paper{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;gap:12px;min-width:0;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(30,30,90,.35)}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center}
+.eyebrow .src{display:inline-flex;align-items:center;gap:6px}.eyebrow .src::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--acc);transform:rotate(45deg)}
+.eyebrow .btn{text-transform:none;letter-spacing:0}
+.paper h2{margin:0;font:700 clamp(21px,2.6vw,26px)/1.15 var(--f-display)}
+.qtext{font-size:16px;line-height:1.65}
+.qtext p{margin:0 0 6px}
+.m{font-family:var(--f-math);font-size:1.12em;white-space:nowrap}
+.defs{display:grid;gap:2px;font:18px/1.6 var(--f-math);padding:8px 14px;border-left:3px solid var(--acc);background:var(--paper);border-radius:0 10px 10px 0;margin:0 0 8px}
+.defs div{overflow-x:auto;white-space:nowrap}
+/* steps */
+.steps{display:grid;gap:12px;min-width:0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;min-width:0}
+.step.locked{opacity:.55}
+.step.now{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.step-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 18px}
+.num{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;font:600 14px var(--f-body);background:var(--paper);border:1px solid var(--line)}
+.step.now .num{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.step.done .num{background:var(--ok);color:var(--card);border-color:var(--ok)}
+.step-h h3{margin:0;font:600 16.5px/1.45 var(--f-body);flex:1;min-width:0}
+.pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft);white-space:nowrap}
+.step.done .pill{color:var(--ok);border-color:var(--ok)}
+.step-b{padding:0 18px 18px;display:grid;gap:12px;min-width:0}
+.help{font-size:13.5px;color:var(--ink-soft);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.eqrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:20px var(--f-math)}
+.box{width:110px;font:19px var(--f-math);padding:6px 8px;border-radius:8px;border:2px dashed var(--acc);background:var(--slot);color:var(--ink);text-align:center;min-height:42px}
+.box.sm{width:64px}
+.box.wide{flex:1;min-width:120px;width:auto;text-align:left;letter-spacing:.02em}
+.box.expr{width:100%;text-align:left;font-size:22px;letter-spacing:.06em;padding:6px 12px;min-height:48px}
+.box:focus{border-style:solid;background:var(--card);outline:none;box-shadow:0 0 0 3px var(--acc-soft)}
+.box.bad{border-color:var(--bad);background:var(--bad-soft)}.box.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+.setin{display:flex;align-items:center;gap:6px;font:30px var(--f-math);flex-wrap:nowrap;min-width:0}
+.setin .br{line-height:1;color:var(--ink)}
+.setin.isEmpty .br{visibility:hidden}
+.setin .btn{font:20px var(--f-math);min-width:46px}
+.frin{display:inline-grid;justify-items:center;gap:4px}.frin .box{width:84px}.frin i{display:block;width:96px;height:2px;background:var(--ink);border-radius:1px}
+.keypad{display:flex;flex-wrap:wrap;gap:6px}
+.keypad button{min-width:48px;height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font:22px var(--f-math);cursor:pointer;padding:0 10px}
+.keypad button:hover{border-color:var(--acc);background:var(--acc-soft)}
+.keypad button.k-set{font-style:italic;color:var(--acc);font-weight:600}
+.keypad button.k-fn{font:600 13px var(--f-body);color:var(--ink-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips.col{flex-direction:column;align-items:stretch}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:4px;font:15px/1.45 var(--f-body);max-width:100%;text-align:left}
+.chip.mth{font:19px var(--f-math)}
+.chip:hover:not(:disabled){border-color:var(--acc)}
+.chip.on{border-color:var(--sel);background:var(--sel-soft);border-width:2px}
+.chip.good{border-color:var(--ok);background:var(--ok-soft)}
+.chip.bad{border-color:var(--bad);background:var(--bad-soft);opacity:.75;cursor:not-allowed}
+.symrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--paper);border:1px solid var(--line)}
+.symrow .st{font:21px var(--f-math);display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.slot{display:inline-grid;place-items:center;min-width:48px;height:42px;border-radius:9px;border:2px dashed var(--acc);background:var(--slot);font:22px var(--f-math);color:var(--ink)}
+.slot.good{border:2px solid var(--ok);background:var(--ok-soft)}.slot.bad{border:2px solid var(--bad);background:var(--bad-soft)}
+.symrow .chips{margin-left:auto}
+.chips.dgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.chips.dgs .chip{justify-content:center;padding:6px}.chips.dgs .venn{max-width:220px}.doneline .venn{max-width:220px}
+.tfw{font:600 15px var(--f-body);color:var(--ok);margin-left:8px}
+.symrow .chip{min-width:46px;justify-content:center;padding:4px 10px}
+.fb{font-size:14.5px;border-radius:8px;padding:9px 12px;margin:0}
+.fb:empty{display:none}
+.fb.bad{background:var(--bad-soft);border:1px solid var(--bad)}
+.fb.good{background:var(--ok-soft);border:1px solid var(--ok)}
+.fb.hint{background:var(--sel-soft);border:1px solid var(--sel)}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.work{display:grid;gap:2px;padding:10px 12px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
+.ln{font:18px/1.75 var(--f-math);overflow-x:auto;white-space:nowrap}
+.ln .lbl{font:12.5px var(--f-body);color:var(--ink-soft);margin-left:10px}
+.ln.fin{color:var(--acc);font-weight:600}
+.doneline{font:19px/1.6 var(--f-math);padding:6px 12px;border-radius:8px;background:var(--ok-soft);overflow-x:auto}
+.doneline.txt{font:15px/1.55 var(--f-body)}
+.ticks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tick{display:grid;gap:4px;justify-items:center;padding:8px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.tick .m{font-size:17px}
+.tick .venn{max-width:180px}
+.tick .ar{font-size:12px;color:var(--ink-soft)}
+.mini-fb{display:grid;gap:6px;justify-items:start}.mini-fb .venn{max-width:220px}
+.btn{font-family:var(--f-body);padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--ink-soft)}
+.btn.primary{background:var(--acc);border-color:transparent;color:var(--acc-ink);padding-inline:20px}
+.btn.soft{background:transparent;color:var(--ink-soft)}
+.btn.small{padding:5px 11px;font-size:13px;min-height:32px}
+.btn[disabled]{opacity:.45;cursor:default}
+.why{font-size:14px;padding:10px 12px;border-radius:10px;background:var(--acc-soft);border:1px solid var(--acc);margin:0}
+.why b{color:var(--acc)}
+.finish{border:1.5px solid var(--ok);border-radius:14px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;background:var(--ok-soft)}
+.finish h3{margin:0;font:700 19px var(--f-display)}
+.finish p{margin:2px 0 0;font-size:14px}
+details.ideas{border-top:1px solid var(--line);padding-top:10px}
+details.ideas summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--ink-soft)}
+.ideas ul{margin:8px 0 0;padding-left:20px;font-size:14px;display:grid;gap:6px}
+.credit{margin:12px 0 0;text-align:center;font-size:13px;color:var(--ink-soft);letter-spacing:.04em}
+.foot{display:flex;justify-content:flex-end}.link{background:none;border:0;padding:4px 0;color:var(--ink-soft);text-decoration:underline;cursor:pointer;font-size:13px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---------- Negative Number Lab additions ---------- */
+.cbx{display:grid;gap:12px;justify-items:center}
+.cbx .bond{max-width:460px}
+.cneg{display:flex;align-items:center;gap:10px;max-width:360px;width:100%}.cneg .bp{flex:1}
+.cplus{font:600 28px var(--f-math);align-self:center}
+.bpk{all:unset;display:grid;cursor:pointer;border-radius:14px;min-width:0}
+.bpk:hover .bp,.bpk:focus-visible .bp{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.bpk:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.zpin{display:inline-flex;align-items:center;gap:4px}.zpin .box.sm{width:70px}
+.bond{display:grid;justify-items:center;gap:0;max-width:560px;margin:0 auto;width:100%}
+.bw{display:grid;justify-items:center;gap:2px;padding:8px 16px;border-radius:14px;border:2px solid var(--acc);background:var(--card);min-width:110px}
+.bw .bv,.bp .bv{font:600 22px var(--f-math)}
+.bl{font:600 12px var(--f-body);color:var(--ink-soft);text-align:center}
+.bln{width:100%;height:30px;display:block}
+.bps{display:grid;gap:10px;width:100%}
+.bp{display:grid;justify-items:center;gap:5px;padding:8px 6px;border-radius:12px;border:2px solid var(--line);background:var(--card);min-width:0}
+.bp .ds{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
+.bp.zp{border-style:dashed;border-color:var(--sel)}
+.bp.zp .bl{color:var(--sel)}
+.bp.gone{opacity:.45;text-decoration:line-through;border-color:var(--bad)}
+.bp.gone .bl{color:var(--bad);text-decoration:none}
+.bp .dc{width:24px;height:24px;font-size:10px}
+.eqf.live{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.eqmx{white-space:nowrap}.eqeq{margin:0 6px}
+.bfr{display:inline-grid;justify-items:center;gap:3px;margin-left:2px}.bfr .box{width:58px;min-height:36px;padding:3px 4px;font-size:18px}.bfr i{width:100%;min-width:58px}.bfr .fdv{font:20px var(--f-math)}
+.eqk .box.sm{width:50px;min-height:32px;padding:2px 4px;font-size:16px}
+.eqk .kt{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;font-size:17px}.eqk .kb{font:500 11px var(--f-body);color:var(--ink-soft);text-align:center;max-width:96px}
+.box.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+.eqb{display:grid;grid-template-columns:auto auto auto auto;gap:10px 12px;justify-content:center;align-items:center;overflow-x:auto;padding:4px 2px}
+.eqr{display:contents;font:24px var(--f-math)}
+.eqn{font:600 12px var(--f-body);color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;text-align:right}
+.eqf>*{flex:none}.eqf{font:24px var(--f-math);display:inline-flex;flex-wrap:nowrap;align-items:center;justify-self:stretch;gap:4px;padding:6px 12px;border-radius:10px;background:var(--card);border:1.5px solid var(--line);min-width:64px;justify-content:center}
+.eqf.ok{border-color:var(--ok);background:var(--ok-soft)}
+.eqs{color:var(--neg);font-weight:600}
+.eqk{display:grid;justify-items:center;line-height:1.1;font:600 14px var(--f-body);color:var(--acc)}
+.eqk .ka{font-size:22px;color:var(--ink-soft)}
+.eqsum{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:center;font-size:14px;color:var(--ink-soft);padding-top:8px;border-top:1.5px dashed var(--line)}
+.eqsum .m{font-size:22px;color:var(--ink)}
+@media(max-width:560px){.eqb{grid-template-columns:auto auto auto;gap:8px}.eqf{font-size:20px}.eqn{display:none}.bfr .box{width:50px}.eqf{padding:4px 6px;min-width:0}}
+:root{--pos:#2563EB;--pos-soft:#DCE7FD;--neg:#DC2F45;--neg-soft:#FBE1E5;--pa:#4338CA;--pb:#D97706;--pc:#15803D}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--pos:#7AA7FF;--pos-soft:rgba(122,167,255,.17);--neg:#FF7A8C;--neg-soft:rgba(255,122,140,.16);--pa:#A5B4FC;--pb:#FBBF24;--pc:#4ADE80}}
+:root[data-theme="dark"]{--pos:#7AA7FF;--pos-soft:rgba(122,167,255,.17);--neg:#FF7A8C;--neg-soft:rgba(255,122,140,.16);--pa:#A5B4FC;--pb:#FBBF24;--pc:#4ADE80}
+svg.nl{display:block;width:100%;height:auto;overflow:visible;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+svg.nl text{font-family:var(--f-math);fill:var(--ink)}
+svg.nl .tl{font-size:14px;fill:var(--ink-soft)}
+svg.nl .pl{font-size:17px;font-weight:600;paint-order:stroke;stroke:var(--paper);stroke-width:5px}
+svg.nl .al{font:600 13.5px var(--f-body);paint-order:stroke;stroke:var(--paper);stroke-width:4px}
+svg.nl .rl{font:600 12px var(--f-body);fill:var(--ink-soft)}
+svg.nl.pick{cursor:pointer;touch-action:none}
+svg.nl.pick .hit:hover{fill:var(--hov)}
+.nlwrap{display:grid;gap:4px}
+.plotrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.plotrow .slot{min-width:64px}
+.nud{min-width:46px;font-size:16px}
+.big{white-space:normal}
+.qbig{font:26px/1.5 var(--f-math);margin:2px 0 4px;overflow-x:auto;white-space:nowrap}
+.qbig .fr{font-size:.9em}
+.tag{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+/* discs */
+.dc{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font:600 12.5px/1 var(--f-body);color:#fff;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.dc.p{background:var(--pos)}.dc.n{background:var(--neg)}
+:root[data-theme="dark"] .dc{color:#10121F}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .dc{color:#10121F}}
+.dc.fl{animation:flip .6s}
+@keyframes flip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+.dc.pop{animation:pop .25s}
+.gps{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:flex-start}
+.gp{display:grid;gap:6px;justify-items:center;padding:8px 8px 6px;border-radius:14px;border:2px solid var(--line);background:var(--card);min-width:56px}
+.gp .ds{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:140px;min-height:30px}
+.gp .gl{font:600 12px var(--f-body);color:var(--ink-soft)}
+.gp.empty{border-style:dashed}
+.pool{display:grid;gap:6px;justify-items:center;padding:8px;border-radius:12px;border:1.5px dashed var(--ink-soft)}
+.pool .ds{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:330px}
+.pool .gl{font:600 12px var(--f-body);color:var(--ink-soft);text-transform:uppercase;letter-spacing:.07em}
+.dleg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--ink-soft)}
+.dleg>span{display:inline-flex;gap:6px;align-items:center}
+.dleg .dc{width:22px;height:22px;font-size:10px}
+.tot{text-align:center;font:600 15px var(--f-body);color:var(--ink-soft)}
+.tot b{font:600 20px var(--f-math);color:var(--ink)}
+/* factor cards */
+.cards{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:flex-start;justify-content:center;font:20px var(--f-math)}
+.cd{display:grid;justify-items:center;gap:3px}
+.cd .cv{min-width:44px;height:40px;padding:0 8px;border-radius:9px;display:grid;place-items:center;font:600 19px var(--f-math);border:2px solid var(--line);background:var(--card)}
+.cd.n .cv{border-color:var(--neg);background:var(--neg-soft);color:var(--neg)}
+.cd.p .cv{border-color:var(--pos);background:var(--pos-soft);color:var(--pos)}
+.cd .ct{font:600 11px var(--f-body);padding:0 6px;border-radius:999px;white-space:nowrap;min-height:16px}
+.ct.pr{background:var(--ok-soft);color:var(--ok)}.ct.lo{background:var(--neg-soft);color:var(--neg)}
+.cards .op{align-self:flex-start;line-height:40px;padding:0 2px;color:var(--ink-soft)}
+.wrapneg{display:flex;align-items:flex-start;gap:4px;padding:6px 8px;border-radius:12px;border:2px dashed var(--neg)}
+.wrapneg>.lbl{font:600 12px var(--f-body);color:var(--neg);align-self:center;writing-mode:horizontal-tb;max-width:70px;line-height:1.2;text-align:center}
+.sumline{text-align:center;font-size:14px;color:var(--ink-soft)}
+.sumline b{font:600 18px var(--f-math);color:var(--ink)}
+/* order of operations ladder */
+.bod{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.bod div{border:1.5px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;font:600 12.5px/1.3 var(--f-body);color:var(--ink-soft);background:var(--card)}
+.bod div b{display:block;font:600 17px var(--f-math);color:var(--ink)}
+.bod div.on{border-color:var(--sel);background:var(--sel-soft);color:var(--ink)}
+.bod div.past{opacity:.55}
+.hist{display:grid;gap:2px;font:19px/1.6 var(--f-math);padding:8px 12px;background:var(--card);border-radius:10px;border:1px solid var(--line)}
+.hist div{overflow-x:auto;white-space:nowrap}
+.hist .eq{color:var(--ink-soft)}
+.hl{background:var(--sel-soft);border-radius:5px;padding:0 3px;box-shadow:inset 0 -2px 0 var(--sel)}
+/* fractions */
+.frow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font:21px var(--f-math)}
+.frin .box{width:74px}.frin i{width:84px}
+.frin.fix .fdv{font:19px var(--f-math);min-height:30px;display:grid;place-items:center}
+.mixin{display:inline-flex;align-items:center;gap:6px}
+.mixin .box.w{width:62px}
+.cx{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font:24px var(--f-math);justify-content:center}
+.strk{text-decoration:line-through;text-decoration-color:var(--bad);text-decoration-thickness:2px;opacity:.6;margin-right:2px}
+.newv{color:var(--acc);font-weight:600;font-size:.8em;vertical-align:super}
+.posneg{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:12.5px;color:var(--ink-soft)}
+.posneg span{display:inline-flex;align-items:center;gap:6px}
+.posneg i{display:inline-block;width:18px;height:8px;border-radius:3px}
+@media(max-width:560px){.qbig{font-size:22px}.dc{width:26px;height:26px;font-size:11px}.bod div{font-size:11px}.bod div b{font-size:15px}.cd .cv{min-width:38px;height:36px;font-size:17px}.cards .op{line-height:36px}}
+</style></head><body>
+<div class="page">
+  <header class="top">
+    <div class="brand">
+      <h1>Negative Number Lab<svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 18h40" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/><path d="M23 13v10" stroke="var(--ink)" stroke-width="2"/><path d="M33 12 Q23 0 13 12" fill="none" stroke="var(--neg)" stroke-width="2.4" stroke-linecap="round"/><path d="M13 12l1-5M13 12l5-1" stroke="var(--neg)" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="18" r="3.6" fill="var(--neg)"/><circle cx="33" cy="18" r="3.6" fill="var(--pos)"/></svg></h1>
+      <p>Sec 1 E-Math integers, following the textbook chapter: adding and subtracting on the number line, multiplying and dividing with groups of number discs, powers and brackets, and negative fractions. Every question is freshly generated and worked out one step at a time.</p>
+    </div>
+    <div class="topR">
+      <div class="modes" role="group" aria-label="Difficulty">
+        <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
+        <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
+        <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+      </div>
+      <div class="overall" aria-live="polite">
+        <div class="t"><span id="overallText"></span><span id="overallSub"></span></div>
+        <div class="bar"><i id="overallBar"></i></div>
+      </div>
+    </div>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
+  <p class="modeblurb" id="modeblurb"></p>
+  <div class="grid">
+    <section class="paper" id="paper" aria-label="Question"></section>
+    <section class="steps" id="steps" aria-label="Working"></section>
+  </div>
+  <div class="foot"><button class="link" id="reset" type="button">Reset my progress</button></div>
+  <p class="credit">Made By WONJON</p>
+</div>
+<script>
+/* ================= helpers ================= */
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=A=>A[Math.floor(Math.random()*A.length)];
+const shuffle=A=>{A=A.slice();for(let i=A.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[A[i],A[j]]=[A[j],A[i]]}return A};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const M=s=>`<span class="m">${s}</span>`;
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const sgn=()=>Math.random()<.5?-1:1;
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a};
+const lcm=(a,b)=>a/gcd(a,b)*b;
+/* numbers: a true minus sign, and brackets round a negative that follows an operation */
+const fm=n=>n<0?'−'+(-n):String(n);
+const fb_=n=>n<0?'('+fm(n)+')':fm(n);
+const SUP={0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹'};
+const sup=n=>String(n).split('').map(c=>SUP[c]).join('');
+const pInt=s=>{s=String(s).replace(/[−–—]/g,'-').replace(/\s/g,'');return /^[+-]?\d+$/.test(s)?parseInt(s,10):null};
+const strip=h=>String(h).replace(/<[^>]+>/g,'');
+/* fractions */
+const fr=(n,d)=>`<span class="fr"><span class="fn">${n}</span><span class="fd">${d}</span></span>`;
+const sfr=(n,d)=>n<0?'−'+fr(-n,d):fr(n,d);
+const bfr=(n,d)=>n<0?'('+sfr(n,d)+')':sfr(n,d);
+const mx=(w,n,d,neg)=>`${neg?'−':''}${w}${fr(n,d)}`;
+const red=(n,d)=>{const g=gcd(n,d)||1;return[n/g,d/g]};
+const ftxt=(n,d)=>d===1?fm(n):`${n<0?'−':''}${Math.abs(n)}/${d}`;
+
+/* ================= number line (drawn at true pixel size so labels stay readable on phones) ================= */
+function boardW(){const p=$('paper');const w=p?p.clientWidth-46:700;return Math.max(290,Math.min(860,w||700))}
+function nl(o){const W=boardW(),pad=24,y=o.y||96,H=o.H||134,min=o.min,max=o.max;const unit=(W-2*pad)/(max-min);const X=v=>pad+(v-min)*unit;
+ const tick=o.tick||1;const lab=[1,2,5,10,20,25,50,100,200,500].map(k=>k*tick).find(k=>k*unit>=30)||1000;
+ const ptX=(o.pts||[]).map(p=>X(p.v));let s='';
+ s+=`<rect x="${X(min)}" y="${y-4}" width="${X(0)-X(min)}" height="8" rx="3" fill="var(--neg-soft)"/><rect x="${X(0)}" y="${y-4}" width="${X(max)-X(0)}" height="8" rx="3" fill="var(--pos-soft)"/>`;
+ s+=`<line x1="${pad-14}" y1="${y}" x2="${W-pad+14}" y2="${y}" stroke="var(--ink)" stroke-width="2"/><path d="M${pad-14} ${y}l9 -6v12z M${W-pad+14} ${y}l-9 -6v12z" fill="var(--ink)"/>`;
+ for(let v=Math.ceil(min/tick)*tick;v<=max+1e-9;v+=tick){const x=X(v),big=v%lab===0,z=v===0;s+=`<line x1="${x}" y1="${y-(z?11:big?7:4)}" x2="${x}" y2="${y+(z?11:big?7:4)}" stroke="var(--ink)" stroke-width="${z?2.4:big?1.6:1}"/>`;
+  if((big||z)&&!ptX.some(px=>Math.abs(px-x)<24))s+=`<text class="tl" x="${x}" y="${y+27}" text-anchor="middle">${fm(v)}</text>`}
+ (o.arcs||[]).forEach(a=>{const x1=X(a.f),x2=X(a.t),h=Math.min(y-26,24+(a.lvl||0)*22+Math.min(26,Math.abs(x2-x1)*.08)),yb=y-7,cy=yb-2*h,mx_=(x1+x2)/2;
+  s+=`<path d="M${x1} ${yb} Q${mx_} ${cy} ${x2} ${yb}" fill="none" stroke="var(${a.c})" stroke-width="2.6" ${a.dash?'stroke-dasharray="5 4"':''} stroke-linecap="round"/>`;
+  if(a.arrow){const ang=Math.atan2(yb-cy,x2-mx_),L=11;s+=`<path d="M${x2} ${yb}L${x2-L*Math.cos(ang-.45)} ${yb-L*Math.sin(ang-.45)}L${x2-L*Math.cos(ang+.45)} ${yb-L*Math.sin(ang+.45)}z" fill="var(${a.c})"/>`}
+  if(a.lb)s+=`<text class="al" x="${mx_}" y="${yb-h-6}" text-anchor="middle" style="fill:var(${a.c})">${a.lb}</text>`});
+ (o.vecs||[]).forEach(v=>{const x1=X(v.f),x2=X(v.t),yy=y-24-(v.lvl||0)*26,dir=Math.sign(x2-x1)||1;
+  if(v.guide)s+=`<line x1="${x1}" y1="${yy+26}" x2="${x1}" y2="${yy}" stroke="var(--ink-soft)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  s+=`<g opacity="${v.ghost?.5:1}"><line x1="${x1}" y1="${yy}" x2="${x2-dir*10}" y2="${yy}" stroke="var(${v.c})" stroke-width="${v.ghost?7:4.5}" stroke-linecap="round"/><path d="M${x2} ${yy}L${x2-dir*13} ${yy-8}L${x2-dir*13} ${yy+8}z" fill="var(${v.c})"/></g>`;
+  if(v.lb)s+=`<text class="al" x="${(x1+x2)/2}" y="${yy-9}" text-anchor="middle" style="fill:var(${v.c})">${v.lb}</text>`});
+ (o.pts||[]).forEach(p=>{const x=X(p.v);s+=`<circle cx="${x}" cy="${y}" r="${p.ghost?7:8.5}" fill="${p.ghost?'none':`var(${p.c})`}" stroke="${p.ghost?`var(${p.c})`:'var(--paper)'}" stroke-width="${p.ghost?2.4:2.5}" ${p.ghost?'stroke-dasharray="3 3"':''}/><text class="pl" x="${x}" y="${y+29}" text-anchor="middle" style="fill:var(${p.c})">${p.lb!=null?p.lb:fm(p.v)}</text>`});
+ const hit=o.pick?`<rect class="hit" x="0" y="${y-34}" width="${W}" height="60" rx="8" fill="transparent"/>`:'';
+ return`<svg class="nl${o.pick?' pick':''}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" ${o.pick?`data-min="${min}" data-max="${max}" data-pad="${pad}" data-w="${W}"`:''} role="img" aria-label="${esc(o.aria||'Number line')}">${hit}${s}</svg>`}
+const NEGPOS='<div class="posneg"><span><i style="background:var(--neg-soft);border:1px solid var(--neg)"></i>negative side</span><span><i style="background:var(--pos-soft);border:1px solid var(--pos)"></i>positive side</span></div>';
+
+/* ================= state ================= */
+const IC={
+ add:'<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M1.5 15h19M11 12v6"/><path d="M16 12 Q11 3 6 12"/><path d="M6 12l.4-3.2M6 12l3-1"/></svg>',
+ mul:'<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="3" width="9" height="14" rx="3"/><rect x="11.5" y="3" width="9" height="14" rx="3"/><circle cx="6" cy="7.5" r="1.8" fill="currentColor"/><circle cx="6" cy="12.5" r="1.8" fill="currentColor"/><circle cx="16" cy="7.5" r="1.8" fill="currentColor"/><circle cx="16" cy="12.5" r="1.8" fill="currentColor"/></svg>',
+ pow:'<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 4 Q1.5 10 4 16M12 4 Q14.5 10 12 16M6 10h4"/><path d="M15.5 3.5h3.5l-3.5 4h3.5"/></svg>',
+ frac:'<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 10h4M10 10h10M15 3v4M13 3h4M13 13h4l-4 4h4"/></svg>'};
+const TABS=[{id:'add',name:'Add & subtract'},{id:'mul',name:'Multiply & divide'},{id:'pow',name:'Brackets & powers'},{id:'frac',name:'Fractions'}];
+const BLURB={
+ add:{easy:'Easy: numbers from −10 to 10. For a subtraction, plot both numbers and find the gap between them, then decide the sign from the direction. For an addition, start at the first number and make the jump.',medium:'Medium: numbers up to ±15, more subtractions of negatives like −2 − (−5), and a check against the sign rules at the end.',hard:'Hard: bigger numbers and word problems (temperatures, heights above and below sea level) where you split the gap at 0, and chains of three operations.'},
+ mul:{easy:'Easy: build groups of number discs. 2 × (−3) is 2 groups of −3. (−2) × 3 is the negative of 2 groups of 3, so you flip the discs. Then share negative discs into equal groups.',medium:'Medium: negative × negative with flipping, dividing by a negative by making groups, and products of three numbers where you count the negative signs.',hard:'Hard: mixed × and ÷ worked left to right, missing numbers, and word problems on marks, temperatures and depths.'},
+ pow:{easy:'Easy: (−3)² against −3², one factor at a time, and simple brackets like −(−4) and 5 − (2 − 7).',medium:'Medium: both forms side by side, powers of −1, cube roots of negatives, and short expressions with a power and one more operation.',hard:'Hard: full combined operations with brackets, square brackets and powers. Choose which part to work out next, then work it out.'},
+ frac:{easy:'Easy: two fractions, one negative. Find the LCM of the denominators, rename both fractions, combine the numerators, then simplify using the HCF.',medium:'Medium: three fractions, including subtracting a negative fraction, and answers given as mixed numbers.',hard:'Hard: negative mixed numbers, and multiplying or dividing negative fractions by cancelling with the HCF first.'}};
+const IDEAS={
+ add:['Numbers to the <b>right</b> are greater. Numbers to the <b>left</b> are smaller, so −7 &lt; −2.',`<b>a − b</b> asks: starting at b, how do you get to a? Find the gap between them. Moving right means the answer is positive; moving left means it is negative.`,`Example: ${M('−2 − 5')}: from 5 to −2 is 7 to the left, so ${M('−2 − 5 = −7')}.`,`Example: ${M('−2 − (−5)')}: from −5 to −2 is 3 to the right, so ${M('−2 − (−5) = 3')}.`,`<b>a + b</b>: start at a and move b to the right. Adding a negative moves you left: ${M('4 + (−7) = 4 − 7 = −3')}.`,`Rules: ${M('+ (−b) = − b')} and ${M('− (−b) = + b')}.`,'When the two points are on opposite sides of 0, the gap is the two distances to 0 added together.'],
+ mul:[`A <b>blue disc</b> is +1 and a <b>red disc</b> is −1. Flipping a disc gives its negative.`,`${M('2 × (−3)')} means 2 groups of −3, which is −6.`,`${M('(−2) × 3')} means the negative of 2 groups of 3: make the groups, then flip every disc. It is −6.`,`${M('(−2) × (−3)')} means the negative of 2 groups of −3: flip the red discs to blue. It is +6.`,'Same signs give a positive answer. Different signs give a negative answer. Division follows the same rule.','With many factors, pair up the negatives: each pair makes a positive. An odd number of negatives leaves one over, so the answer is negative.'],
+ pow:[`The power only applies to what is directly in front of it. In ${M('(−3)²')} the brackets hold the sign, so it is ${M('(−3) × (−3) = 9')}.`,`In ${M('−3²')} only the 3 is squared, then we take the negative: ${M('−(3 × 3) = −9')}.`,`An <b>even</b> power of a negative number is positive; an <b>odd</b> power is negative. ${M('(−1)')} to an even power is 1, to an odd power is −1.`,`${M('∛(−64) = −4')} because ${M('(−4)³ = −64')}. A negative number has no square root.`,'Order of operations: <b>1.</b> brackets (innermost first) <b>2.</b> powers and roots <b>3.</b> × and ÷ from left to right <b>4.</b> + and − from left to right.',`${M('−(−4) = 4')}: the negative of a negative is positive.`],
+ frac:['To add or subtract fractions, they must have the <b>same denominator</b>. Use the <b>LCM</b> of the denominators.',`Rename each fraction: multiply the top and bottom by the same number. ${M('−')}${fr(3,4)}${M(' = −')}${fr(9,12)}.`,'Keep the negative sign with the numerator, then combine the numerators using the integer rules.','Simplify the answer by dividing the numerator and denominator by their <b>HCF</b>.',`A negative mixed number like ${M(mx(2,1,3,true))} means ${M('−(2 + ')}${fr(1,3)}${M(')')} ${M('= −')}${fr(7,3)}.`,'For × and ÷: decide the sign first, turn ÷ into × by the reciprocal, then cancel with the HCF before multiplying.']};
+let mode='easy',tab='add';
+const STK='neglab-v1';let ST={done:{}};
+try{const s=JSON.parse(localStorage.getItem(STK)||'null');if(s&&s.done)ST=s;const md=localStorage.getItem('neglab-mode');if(['easy','medium','hard'].includes(md))mode=md;const tb=localStorage.getItem('neglab-tab');if(TABS.some(t=>t.id===tb))tab=tb}catch(e){}
+function saveST(){try{localStorage.setItem(STK,JSON.stringify(ST));localStorage.setItem('neglab-mode',mode);localStorage.setItem('neglab-tab',tab)}catch(e){}showST()}
+function tabCount(t,m){return ST.done[t+'-'+m]||0}
+function showST(){let d=0;for(const t of TABS)for(const m of['easy','medium','hard'])d+=tabCount(t.id,m);
+ $('overallText').textContent=`${d} question${d===1?'':'s'} completed`;$('overallSub').textContent=`${cap(mode)} · ${TABS.find(t=>t.id===tab).name}: ${tabCount(tab,mode)}`;
+ $('overallBar').style.width=Math.min(100,100*(d%10)/10+(d&&d%10===0?100:0))+'%';renderTabs()}
+function renderTabs(){$('tabs').innerHTML=TABS.map(t=>`<button type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id===tab}">${IC[t.id]}${t.name}<span class="tc">${tabCount(t.id,mode)}</span></button>`).join('')}
+
+let G=null;
+function fb(html,kind='bad'){const el=document.querySelector('.step.now [data-fb]');if(!el)return;el.className='fb '+kind;el.innerHTML=html;if(kind==='bad'||kind==='hint'){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}}
+function stepHTML(s,ix){const st=ix<G.cur?'done':ix===G.cur?'now':'locked';const body=st==='now'?s.body():st==='done'?s.done():'';
+ return`<article class="step ${st}" data-ix="${ix}"><div class="step-h"><span class="num">${ix+1}</span><h3>${s.title}</h3><span class="pill">${st==='done'?'Done':st==='now'?'Now':'Later'}</span></div>${body?`<div class="step-b">${body}</div>`:''}</article>`}
+function renderSteps(scroll){$('steps').innerHTML=G.steps.map(stepHTML).join('')+(G.cur>=G.steps.length?finishCard():'');
+ if(scroll){const el=document.querySelector('.step.now')||document.querySelector('.finish');if(el){const r=el.getBoundingClientRect();if(r.top<0||r.top>innerHeight-120)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}}}
+function renderStepsKeep(){const vals=[...document.querySelectorAll('.step.now input')].map(i=>[i.value,i.className]);renderSteps();document.querySelectorAll('.step.now input').forEach((i,k)=>{if(vals[k]){i.value=vals[k][0];i.className=vals[k][1]}})}
+function advance(){G.cur++;if(G.cur>=G.steps.length&&!G.counted){G.counted=true;countDone()}const s=G.steps[G.cur];if(s&&s.enter)s.enter();renderPaper();renderSteps(true)}
+function completePart(){const s=G.steps[G.cur];if(s.complete)s.complete();advance()}
+let ideasOpen=false;
+function renderPaper(){$('paper').innerHTML=G.paper()+ideasHTML();const d=$('paper').querySelector('details.ideas');if(d)d.addEventListener('toggle',()=>ideasOpen=d.open)}
+function updBoard(){const b=$('board');if(!b)return;const kept=[...b.querySelectorAll('[data-bi]')].map(i=>[i.dataset.bi,i.value,i.className]);b.innerHTML=G.board();kept.forEach(([k,v,c])=>{const i=b.querySelector(`[data-bi="${k}"]`);if(i){i.value=v;i.className=c}})}
+const MAKERS={add:makeAdd,mul:makeMul,pow:makePow,frac:makeFrac};
+function newQ(){G=MAKERS[tab]();G.cur=0;const s=G.steps[0];if(s.enter)s.enter();renderPaper();renderSteps();$('modeblurb').textContent=BLURB[tab][mode];showST()}
+function countDone(){ST.done[tab+'-'+mode]=(ST.done[tab+'-'+mode]||0)+1;saveST()}
+function finishCard(){return`<div class="finish"><div><h3>Question complete</h3><p>${G.finishText||'Nice work. Ready for another one?'}</p></div><button class="btn primary" type="button" data-act="next">Next question</button></div>`}
+function eyebrow(topic){return`<p class="eyebrow"><span class="src">${topic} · ${cap(mode)}</span><button class="btn small" type="button" data-act="new">New question</button></p>`}
+function ideasHTML(){return`<details class="ideas"${ideasOpen?' open':''}><summary>Key ideas</summary><ul>${IDEAS[tab].map(x=>`<li>${x}</li>`).join('')}</ul></details>`}
+/* a standard question card: heading, question text, then the live diagram */
+function card(o){return()=>`${eyebrow(o.topic)}<h2>${o.h}</h2><div class="qtext">${typeof o.q==='function'?o.q():o.q}</div>${o.noBoard?'':`<div class="diagram" id="board">${G.board()}</div>`}`}
+
+/* ================= common part controls ================= */
+function ctrls(s,o={}){const st=s.st;return`<div class="row">${o.noCheck?'':`<button class="btn primary" type="button" data-act="chk">${o.checkLabel||'Check'}</button>`}${o.extra||''}${(st.tries>=1||o.hintNow)&&s.hint?'<button class="btn small" type="button" data-act="hint">Hint</button>':''}${st.tries>=2?'<button class="btn small soft" type="button" data-act="show">Show answer</button>':''}</div>${st.hint&&s.hint?`<div class="fb hint">${typeof s.hint==='function'?s.hint():s.hint}</div>`:''}<p class="fb" data-fb aria-live="polite"></p>`}
+const tryHint=s=>s.hint&&s.st.tries===1?' Try the hint.':'';
+/* one integer, which may be negative; the ± button helps on phone keypads without a minus key */
+function partInt(o){const s={ans:o.ans,st:{tries:0},title:o.title,hint:o.hint,enter:o.enter,complete:o.onDone,
+ body:()=>`${o.help?`<p class="help">${o.help}</p>`:''}<div class="eqrow"><span>${o.lhs} =</span><input class="box" data-in inputmode="${o.pos?'numeric':'text'}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer">${o.pos?'':'<button type="button" class="btn small" data-act="neg" title="Change the sign" aria-label="Change the sign">±</button>'}${o.unit?`<span>${o.unit}</span>`:''}</div>${ctrls(s,{hintNow:o.hintNow})}`,
+ check(){const inp=document.querySelector('.step.now [data-in]');const v=pInt(inp.value);if(!inp.value.trim())return fb('Type your answer first.','hint');
+  if(v===null)return fb('Type a whole number, for example −7.','hint');
+  if(v===o.ans){completePart();return}s.st.tries++;renderStepsKeep();document.querySelector('.step.now [data-in]').classList.add('bad');
+  fb(((o.wrong&&o.wrong(v))||(v===-o.ans&&o.ans!==0?'The size is right, but check the sign.':'Not quite.'))+tryHint(s))},
+ done:()=>`<div class="doneline">${o.lhs} = ${fm(o.ans)}${o.unit?' '+o.unit:''}</div>${o.work?(typeof o.work==='function'?o.work():o.work):''}`};return s}
+/* choose one option */
+function partMC(o){const opts=o.keep?o.opts:shuffle(o.opts);const s={okI:opts.findIndex(t=>t.ok),st:{tries:0,out:new Set()},title:o.title,hint:o.hint,enter:o.enter,complete:o.onDone,
+ body:()=>`${o.help?`<p class="help">${o.help}</p>`:''}<div class="chips ${o.cls||'col'}">${opts.map((t,i)=>`<button type="button" class="chip${o.mth?' mth':''}${s.st.out.has(i)?' bad':''}" data-act="mc" data-i="${i}" ${s.st.out.has(i)?'disabled':''}><span>${t.h}</span></button>`).join('')}</div>${ctrls(s,{noCheck:true})}`,
+ pick(i){if(opts[i].ok){completePart();return}s.st.out.add(i);s.st.tries++;renderSteps();fb(opts[i].why||'Not this one.')},
+ done:()=>`<div class="doneline txt">${opts.find(t=>t.ok).h}</div>${o.after||''}`};return s}
+/* tap the number line to plot a point */
+function partPlot(o){const s={key:o.key,target:o.target,st:{tries:0},title:o.title,hint:o.hint,plot:true,complete:o.onDone,cur:()=>G.S.pts[o.key],
+ set(v){G.S.pts[o.key]=v;updBoard();const el=document.querySelector('.step.now [data-pv]');if(el)el.textContent=fm(v);const f=document.querySelector('.step.now [data-fb]');if(f){f.className='fb';f.innerHTML=''}},
+ body:()=>{const v=G.S.pts[o.key];return`${o.help?`<p class="help">${o.help}</p>`:''}<div class="plotrow"><button type="button" class="btn nud" data-act="nud" data-d="-1" aria-label="Move the point left">◀</button><span class="slot" data-pv>${v==null?'?':fm(v)}</span><button type="button" class="btn nud" data-act="nud" data-d="1" aria-label="Move the point right">▶</button></div><p class="help">${o.drag?'Drag along the number line to draw the arrow (or tap where its tip goes), then fine-tune with the arrows.':'Tap the number line to place the point, then use the arrows to fine-tune it.'}</p>${ctrls(s)}`},
+ check(){const v=G.S.pts[o.key];if(v==null)return fb('Tap the number line to place your point first.','hint');
+  if(v===o.target){completePart();return}s.st.tries++;renderStepsKeep();
+  fb((v===-o.target?`You plotted ${fm(v)}. ${o.target<0?'Negative numbers go to the <b>left</b> of 0.':'Positive numbers go to the <b>right</b> of 0.'}`:o.wrong&&o.wrong(v)||`You plotted ${fm(v)}. Count the ticks from 0 again.`)+tryHint(s))},
+ reveal(){G.S.pts[o.key]=o.target},
+ done:()=>`<div class="doneline">${o.doneTxt||'Plotted '+fm(o.target)}</div>`};return s}
+/* an action step: buttons that change the board, then Check (or it completes itself) */
+function partDo(o){const s={st:{tries:0},title:o.title,hint:o.hint,complete:o.onDone,
+ body:()=>`${o.help?`<p class="help">${typeof o.help==='function'?o.help():o.help}</p>`:''}<div class="row">${o.btns().map(b=>`<button type="button" class="btn${b.pri?' primary':''}" data-act="do" data-k="${b.k}" ${b.off?'disabled':''}>${b.t}</button>`).join('')}</div>${o.status?`<p class="tot">${o.status()}</p>`:''}${ctrls(s,{noCheck:!o.check})}`,
+ act(k){const r=o.act(k);updBoard();if(r==='done'){setTimeout(()=>{if(G.steps[G.cur]===s)completePart()},o.wait||450);renderStepsKeep();return}renderStepsKeep()},
+ check(){const r=o.check();if(r===true){completePart();return}s.st.tries++;renderStepsKeep();fb(r+tryHint(s))},
+ reveal:o.reveal,done:()=>`<div class="doneline txt">${typeof o.doneTxt==='function'?o.doneTxt():o.doneTxt}</div>`};return s}
+
+/* ================= tab 1: adding and subtracting on the number line ================= */
+function makeAdd(){const lvl=mode;const k=pick({easy:['diff','diff','diff','move','move'],medium:['diff','dneg','dneg','move'],hard:['big','big','word','chain','chain']}[lvl]);
+ return k==='move'?mkMove(lvl):k==='chain'?mkChain():k==='big'||k==='word'?mkBig(k==='word'):mkDiff(lvl,k)}
+const LIM={easy:10,medium:15};
+/* subtracting a positive: two arrows joined tip to tail on the number line */
+function arrowQ(a,b,o){/* a − b with b > 0 */
+ const r=a-b,ex=`${fm(a)} − ${b}`,S=o.S,typed=o.typed;
+ const board=()=>{const vecs=[],pts=[];const t1=typed?(S.v1?a:null):S.pts.a;
+  const cs=G.steps[G.cur],drawing=k=>cs&&cs.plot&&cs.key===k;
+  if(t1!=null&&t1!==0)vecs.push({f:0,t:t1,c:t1<0?'--neg':'--pos',lb:drawing('a')?`${Math.abs(t1)} ${t1<0?'left':'right'}`:fm(t1),ghost:drawing('a')});if(t1!=null)pts.push({v:t1,c:'--pa'});
+  const t2=typed?(S.v2?r:null):S.pts.e;if(S.dir&&t2!=null&&t2!==a){vecs.push({f:a,t:t2,c:'--pb',lb:drawing('e')?`${Math.abs(t2-a)} ${t2<a?'left':'right'}`:`− ${Math.abs(t2-a)}`,lvl:1,guide:true,ghost:drawing('e')});pts.push({v:t2,c:'--pc'})}
+  return nl({min:o.min,max:o.max,tick:o.tick||1,pts:pts.length?pts:[{v:0,c:'--ink-soft',ghost:true,lb:'0'}],vecs,pick:G.steps[G.cur]&&G.steps[G.cur].plot,H:150,y:118})+`<p class="cap">Start at 0. Each number is an arrow. Join the arrows tip to tail: the answer is where the last tip lands.</p>`};
+ const steps=[];
+ if(typed)steps.push(partMC({title:`Draw ${M(fm(a))} as an arrow from 0. Which way does it point?`,keep:true,onDone:()=>S.v1=true,opts:[{h:`${Math.abs(a)} to the <b>left</b>`,ok:a<0,why:'A positive number points right.'},{h:`${Math.abs(a)} to the <b>right</b>`,ok:a>0,why:'A negative number points left.'}]}));
+ else steps.push(partPlot({key:'a',drag:true,target:a,title:`Draw ${M(fm(a))} as an arrow from 0. Where is its tip?`,help:`${a<0?'Negative, so the arrow points left':'Positive, so the arrow points right'}, ${Math.abs(a)} units long.`,doneTxt:`The first arrow goes from 0 to ${fm(a)}.`}));
+ steps.push(partMC({title:`${M(o.opLb||'− '+b)} is an arrow ${b} long. Which way does it point?`,keep:true,onDone:()=>S.dir=true,opts:[{h:'Left',ok:true},{h:'Right',why:o.opLb?'Adding a negative number points left.':`Taking away ${b} makes the number smaller, so the arrow points left.`}]}));
+ if(typed)steps.push(partInt({title:'Join it tip to tail. Where does the second arrow end?',lhs:'Tip',ans:r,onDone:()=>S.v2=true,hint:`Start at ${fm(a)} and go ${b} further to the left. ${a<0?`Both arrows point left, so the lengths add: ${-a} + ${b} = ${b-a}.`:`From ${a}, going ${a} left reaches 0, then ${b-a} more.`}`}));
+ else steps.push(partPlot({key:'e',drag:true,target:r,title:'Join the second arrow tip to tail. Where does it end?',help:`Start at the tip of the first arrow, ${fm(a)}, and go ${b} to the left.`,doneTxt:`The second arrow ends at ${fm(r)}.`,wrong:v=>Math.abs(v-a)!==b?`From ${fm(a)} the arrow should be ${b} long. Yours is ${Math.abs(v-a)}.`:'Right length, wrong way: − '+b+' points left.'}));
+ steps.push(partInt({title:'Write down the answer',lhs:o.lhs||ex,ans:r,unit:o.unit,help:'The answer is where the last arrow tip lands.'}));
+ return{board,steps,fin:`${ex} = ${fm(r)}: an arrow of ${fm(a)} followed by an arrow ${b} to the left ends at ${fm(r)}.`}}
+/* subtracting a negative: a number bond, then a zero pair, then take the negative part away */
+const discRow=(v,show)=>show?`<div class="ds">${Array.from({length:Math.abs(v)},()=>disc(Math.sign(v))).join('')}</div>`:'';
+function bondQ(a,n,o){/* a − (−n) with n > 0 */
+ const S=o.S,r=a+n,ex=`${fm(a)} − (${fm(-n)})`,show=o.discs&&Math.abs(a)<=15&&n<=12;
+ const part=(v,lb,cls='')=>`<div class="bp ${cls}"><span class="bv">${v>0&&lb!=='whole'?'+':''}${fm(v)}</span>${discRow(v,show)}${lb&&lb!=='whole'?`<span class="bl">${lb}</span>`:''}</div>`;
+ const board=()=>{const pk=G.steps[G.cur]&&G.steps[G.cur].bpick;let parts=S.zp?[part(a,''),part(n,'zero pair','zp'),part(-n,S.rm?'taken away':'zero pair','zp'+(S.rm?' gone':''))]:[part(a,'')];
+  if(pk)parts=parts.map((h,i)=>`<button type="button" class="bpk" data-act="do" data-k="p${i}" aria-label="Take away this part">${h}</button>`);
+  const k=parts.length,lines=parts.map((_,i)=>`<line x1="50" y1="0" x2="${(i+.5)*100/k}" y2="30" stroke="var(--ink-soft)" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join('');
+  const whole=S.rm?`<span class="bv">${ex}</span><span class="bl">= what is left</span>`:`<span class="bv">${fm(a)}</span>${S.zp?'<span class="bl">still the same: a zero pair adds 0</span>':''}`;
+  const tail=S.rm?`<p class="tot">Left: <b>${fm(a)}</b> and <b>+${n}</b>${show&&a<0?` → pair up the red and blue discs, each pair makes 0`:''}</p>`:'';
+  return`<div class="bond"><div class="bw">${whole}</div><svg class="bln" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">${lines}</svg><div class="bps" style="grid-template-columns:repeat(${k},minmax(0,1fr))">${parts.join('')}</div></div>${tail}${show?DLEG:''}`};
+ const zpBox=k=>`<input class="box sm" data-zp="${k}" inputmode="text" autocomplete="off" aria-label="Zero pair number ${k+1}">`;
+ const zs={st:{tries:0},title:`We need to take away ${M('('+fm(-n)+')')}. Which zero pair do you add to ${M(fm(a))}?`,hint:`A zero pair is a number and its negative, so it adds up to 0. We want to take away ${fm(-n)}, so the pair must contain ${fm(-n)}.`,complete:()=>{S.zp=true},
+  body:()=>`<p class="help">Adding a zero pair does not change the value, because it adds 0. Type a minus sign with your keyboard for the negative number.</p><div class="eqrow"><span>${fm(a)} + </span>${zpBox(0)}<span>+</span>${zpBox(1)}</div>${ctrls(zs)}`,
+  check(){const ins=[...document.querySelectorAll('.step.now [data-zp]')];const v=ins.map(x=>pInt(x.value));if(v.some(x=>x===null))return fb('Type a whole number in both boxes, for example 4 and −4.','hint');
+   if(v.includes(n)&&v.includes(-n)){completePart();return}zs.st.tries++;renderStepsKeep();document.querySelectorAll('.step.now [data-zp]').forEach(x=>x.classList.add('bad'));
+   fb((v[0]+v[1]!==0?`${fm(v[0])} and ${fm(v[1])} add up to ${fm(v[0]+v[1])}, not 0, so the value would change.`:`That is a zero pair, but it has no ${fm(-n)} to take away. Use ${n} and ${fm(-n)}.`)+tryHint(zs))},
+  reveal:()=>{},done:()=>`<div class="doneline">${fm(a)} = ${fm(a)} + ${n} + (${fm(-n)})</div>`};
+ const rs={st:{tries:0},bpick:true,title:`Click the part of the number bond you need to take away`,hint:`The question says − (${fm(-n)}). Find the ${fm(-n)} part.`,complete:()=>{S.rm=true},
+  body:()=>`<p class="help">We are working out ${ex}, so remove ${fm(-n)}. Click that part in the number bond.</p>${ctrls(rs,{noCheck:true})}`,
+  act(k){if(k==='p2'){completePart();return}rs.st.tries++;renderStepsKeep();fb((k==='p0'?`That is the ${fm(a)} we started with. Keep it.`:`That is +${n}. We are taking away ${fm(-n)}, not ${n}.`)+tryHint(rs))},
+  reveal:()=>{},done:()=>`<div class="doneline txt">Took away ${fm(-n)}. The +${n} is left behind.</div>`};
+ const steps=[zs,rs,
+  partInt({title:'What is left? That is the answer.',lhs:o.lhs||ex,ans:r,unit:o.unit,help:`What is left is ${fm(a)} + ${n}.`,hint:a<0?`${fm(a)} + ${n}: the ${Math.min(-a,n)} red and blue disc${Math.min(-a,n)===1?'':'s'} pair up to make 0. Count what is left.`:`${a} + ${n}.`})];
+ return{board,steps,fin:`${ex} = ${fm(a)} + ${n} = ${fm(r)}. Adding a zero pair then taking away ${fm(-n)} leaves +${n}: subtracting a negative is the same as adding.`}}
+function mkDiff(lvl,k){let a,b;const L=LIM[lvl]-1;
+ for(;;){if(lvl==='easy'){a=rnd(-8,8);b=Math.random()<.6?rnd(1,8):-rnd(1,8)}else if(k==='dneg'){a=rnd(-L,L);b=-rnd(1,L>12?9:8)}else{a=rnd(-L,L);b=rnd(-L,L)}
+  if(a===b||b===0||a===0)continue;if(b>0&&(a>=b||a-b<-L))continue;if(b<0&&(a-b>L||a<0&&-a>=-b||a<0&&Math.random()<.4))continue;break}
+ const S={pts:{}},ex=`${fm(a)} − ${fb_(b)}`;
+ const Q=b>0?arrowQ(a,b,{S,min:-LIM[lvl],max:LIM[lvl]}):bondQ(a,-b,{S,discs:true});
+ const G_={S,steps:Q.steps,finishText:Q.fin,board:Q.board};
+ G_.paper=card({topic:'Subtraction',h:'Work out',q:`<p class="qbig">${ex}</p><p class="help">${b>0?'Think of each number as an arrow on the number line.':'Use a number bond and a zero pair.'}</p>`});
+ if(b<0&&lvl!=='easy')G_.steps.push(partMC({title:'Check with the rule. Subtracting a negative is the same as…',mth:true,cls:'',
+  opts:[{h:`${fm(a)} + ${-b}`,ok:true},{h:`${fm(a)} − ${-b}`,why:`${fm(a)} − ${-b} = ${fm(a+b)}, which is not ${fm(a-b)}. Two minus signs together make a plus.`},{h:`${fm(-a)} + ${-b}`,why:`The first number stays as ${fm(a)}. Only the − (−${-b}) part changes.`}]}));
+ return G_}
+function mkMove(lvl){if(Math.random()<.6)return mkAddNeg(lvl);return mkJump(lvl)}
+function mkAddNeg(lvl){let a,n;const L=LIM[lvl]-1;for(;;){a=sgn()*rnd(2,lvl==='easy'?8:12);n=rnd(2,lvl==='easy'?8:12);if(a===n||Math.abs(a-n)>L)continue;break}
+ const S={pts:{}},ex=`${fm(a)} + (${fm(-n)})`;
+ const Q=a>0?cancelQ(a,n,{S}):arrowQ(a,n,{S,min:-LIM[lvl],max:LIM[lvl],lhs:ex,opLb:`+ (${fm(-n)})`});
+ const G_={S,steps:Q.steps,finishText:Q.fin,board:Q.board};
+ G_.paper=card({topic:'Adding a negative',h:'Work out',q:`<p class="qbig">${ex}</p><p class="help">${a>0?'Use a number bond: split the first number so part of it cancels the negative.':'Both numbers are negative: two arrows pointing left, joined tip to tail.'}</p>`});
+ if(lvl!=='easy')G_.steps.push(partMC({title:'Adding a negative is the same as…',mth:true,cls:'',opts:[{h:`${fm(a)} − ${n}`,ok:true},{h:`${fm(a)} + ${n}`,why:`That gives ${fm(a+n)}, not ${fm(a-n)}.`},{h:`${fm(-a)} − ${n}`,why:'The first number does not change.'}]}));
+ return G_}
+function mkJump(lvl){let a,b;const L=LIM[lvl]-1;for(;;){a=-rnd(1,8);b=rnd(2,lvl==='easy'?8:12);if(Math.abs(a+b)>L)continue;break}
+ const r=a+b,ex=`${fm(a)} + ${fb_(b)}`,S={pts:{}};
+ const G_={S,steps:[],finishText:`${ex} = ${fm(r)}. Start at ${fm(a)} and move ${Math.abs(b)} to the ${b>0?'right':'left'}.`};
+ G_.paper=card({topic:'Adding and subtracting',h:'Work out',q:`<p class="qbig">${ex}</p><p class="help">Start at the first number, then make the jump.</p>`});
+ G_.board=()=>{const pts=[];if(S.pts.a!=null)pts.push({v:S.pts.a,c:'--pa'});const arcs=[];
+  if(S.pts.e!=null&&S.pts.e!==a){arcs.push({f:a,t:S.pts.e,c:S.pts.e>a?'--pos':'--neg',arrow:true,lb:`${S.pts.e>a?'+':'−'}${Math.abs(S.pts.e-a)}`});pts.push({v:S.pts.e,c:'--pc'})}
+  return nl({min:-LIM[lvl],max:LIM[lvl],pts,arcs,pick:G.steps[G.cur]&&G.steps[G.cur].plot})+NEGPOS};
+ G_.steps=[partPlot({key:'a',target:a,title:`Plot the starting number, ${M(fm(a))}`}),
+  partMC({title:`Which way does ${M('+ '+fb_(b))} move you?`,keep:true,opts:[{h:`${Math.abs(b)} to the <b>right</b>`,ok:b>0,why:`Adding a negative number moves you to the left. ${M('+ '+fb_(b))} is the same as ${M('− '+(-b))}.`},{h:`${Math.abs(b)} to the <b>left</b>`,ok:b<0,why:'Adding a positive number moves you to the right.'}]}),
+  partPlot({key:'e',target:r,title:'Make the jump. Plot where you land.',help:`Start at ${fm(a)} and count ${Math.abs(b)} ticks to the ${b>0?'right':'left'}.`,doneTxt:`${ex} = ${fm(r)}`,
+   wrong:v=>Math.abs(v-a)!==Math.abs(b)?`Your jump is ${Math.abs(v-a)} long. It should be ${Math.abs(b)}.`:`Your jump has the right length but goes the wrong way.`})];
+ if(b<0&&lvl!=='easy')G_.steps.push(partMC({title:'Adding a negative is the same as…',mth:true,cls:'',opts:[{h:`${fm(a)} − ${-b}`,ok:true},{h:`${fm(a)} + ${-b}`,why:`That would move you right. ${M('+ (−'+(-b)+')')} moves left.`},{h:`${fm(-a)} − ${-b}`,why:'The first number does not change.'}]}));
+ return G_}
+/* adding a negative to a positive: split the first number so one part cancels the negative (a zero pair) */
+function cancelQ(a,n,o){const S=o.S,r=a-n,ex=`${a} + (${fm(-n)})`;
+ const part=(v,lb,cls='')=>`<div class="bp ${cls}"><span class="bv">${v>0?'+':''}${fm(v)}</span>${discRow(v,true)}${lb?`<span class="bl">${lb}</span>`:''}</div>`;
+ const board=()=>{const pk=G.steps[G.cur]&&G.steps[G.cur].bpick;
+  let parts=S.sp?[part(n,S.cx?'cancelled':'',S.cx?'zp gone':''),part(r,S.cx?'left over':'')]:[part(a,'')];
+  if(pk)parts=parts.map((h,i)=>`<button type="button" class="bpk" data-act="do" data-k="p${i}" aria-label="Choose this part">${h}</button>`);
+  const k=parts.length,lines=parts.map((_,i)=>`<line x1="50" y1="0" x2="${(i+.5)*100/k}" y2="30" stroke="var(--ink-soft)" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join('');
+  const negBox=`<div class="bp ${S.cx?'zp gone':''}"><span class="bv">${fm(-n)}</span>${discRow(-n,true)}<span class="bl">${S.cx?'cancelled':'being added'}</span></div>`;
+  return`<div class="cbx"><div class="bond"><div class="bw"><span class="bv">${a}</span></div><svg class="bln" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">${lines}</svg><div class="bps" style="grid-template-columns:repeat(${k},minmax(0,1fr))">${parts.join('')}</div></div><div class="cneg"><span class="cplus">+</span>${negBox}</div></div>${S.cx?`<p class="tot">+${n} and ${fm(-n)} make a zero pair, so they cancel. Left: <b>${fm(r)}</b></p>`:''}${DLEG}`};
+ const sp={st:{tries:0},title:`Split ${M(a)} into two parts, so that one part cancels the ${M(fm(-n))}`,hint:`To cancel ${fm(-n)} you need +${n}. Then ${a} = ${n} + ?, so the other part is ${a} − ${n}.`,complete:()=>{S.sp=true},
+  body:()=>`<p class="help">Type the two parts of the number bond. They must add up to ${a}. Type a minus sign with your keyboard if a part is negative.</p><div class="eqrow"><span>${a} =</span><input class="box sm" data-zp="0" inputmode="text" autocomplete="off" aria-label="First part"><span>+</span><input class="box sm" data-zp="1" inputmode="text" autocomplete="off" aria-label="Second part"></div>${ctrls(sp)}`,
+  check(){const v=[...document.querySelectorAll('.step.now [data-zp]')].map(x=>pInt(x.value));if(v.some(x=>x===null))return fb('Type a whole number in both boxes.','hint');
+   if(v.includes(n)&&v[0]+v[1]===a){completePart();return}sp.st.tries++;renderStepsKeep();document.querySelectorAll('.step.now [data-zp]').forEach(x=>x.classList.add('bad'));
+   fb((v[0]+v[1]!==a?`${fm(v[0])} + (${fm(v[1])}) = ${fm(v[0]+v[1])}, not ${a}.`:`Those add up to ${a}, but neither part cancels ${fm(-n)}. One part needs to be ${n}.`)+tryHint(sp))},
+  reveal:()=>{},done:()=>`<div class="doneline">${a} = ${n} + (${fm(r)})</div>`};
+ const cx={st:{tries:0},bpick:true,title:`Click the part of the bond that cancels with ${M(fm(-n))}`,hint:`A number and its negative make a zero pair. What cancels ${fm(-n)}?`,complete:()=>{S.cx=true},
+  body:()=>`<p class="help">Click that part in the number bond.</p>${ctrls(cx,{noCheck:true})}`,
+  act(k){if(k==='p0'){completePart();return}cx.st.tries++;renderStepsKeep();fb(`${fm(r)} and ${fm(-n)} do not add up to 0.`+tryHint(cx))},reveal:()=>{},done:()=>`<div class="doneline">+${n} + (${fm(-n)}) = 0</div>`};
+ return{board,steps:[sp,cx,partInt({title:'What is left? That is the answer.',lhs:ex,ans:r})],fin:`${ex} = ${fm(r)}. Split ${a} into ${n} and ${fm(r)}; the ${n} cancels the ${fm(-n)}, leaving ${fm(r)}.`}}
+/* hard: bigger numbers and word problems */
+function mkBig(word){let a,b,ctx=null,unit='';
+ if(word){const t=pick(['temp','sea','temp2']);
+  if(t==='temp'){const lo=-rnd(6,28),hi=rnd(5,34);a=hi;b=lo;unit='°C';ctx={q:`The lowest temperature in a city one night was ${M(fm(lo)+' °C')}. By the afternoon it had risen to ${M(hi+' °C')}. Find the rise in temperature.`,ok:`${hi} − (${fm(lo)})`,w:[[`${hi} − ${-lo}`,`That treats ${fm(lo)} as ${-lo}. Keep the negative sign: the subtraction is ${hi} − (${fm(lo)}).`],[`${fm(lo)} − ${hi}`,'Rise = final − starting. The afternoon temperature comes first.']]}}
+  else if(t==='sea'){const dp=rnd(4,32)*5,ht=rnd(3,40)*5;a=ht;b=-dp;unit='m';ctx={q:`A diver is ${dp} m below sea level, at ${M(fm(-dp)+' m')}. A seagull flies ${ht} m above sea level, at ${M(ht+' m')}. Find the vertical distance between them.`,ok:`${ht} − (${fm(-dp)})`,w:[[`${ht} − ${dp}`,`Below sea level is negative. The diver is at ${fm(-dp)} m, so the subtraction is ${ht} − (${fm(-dp)}).`],[`${fm(-dp)} + ${ht}`,`That gives ${fm(ht-dp)}, which is not a distance. Subtract the lower height from the higher one.`]]}}
+  else{const lo=-rnd(12,40),hi=rnd(3,25);a=lo;b=hi;unit='°C';ctx={q:`At the foot of a mountain the temperature is ${M(hi+' °C')}. At the summit it is ${M(fm(lo)+' °C')}. A climber goes from the foot to the summit. Find the change in temperature.`,ok:`${fm(lo)} − ${hi}`,w:[[`${hi} − (${fm(lo)})`,'Change = final − start. The climber finishes at the summit, so the summit temperature comes first.'],[`${fm(lo)} + ${hi}`,'A change is a difference, so subtract: final − start.']]}}}
+ else{for(;;){a=sgn()*rnd(12,60);b=sgn()*rnd(12,60);if(a!==b&&(b<0&&a>0||b>0&&a<b))break}}
+ const ex=`${fm(a)} − ${fb_(b)}`,S={pts:{}};
+ const lo=Math.floor((Math.min(a,a-b,0)-4)/10)*10,hi=Math.ceil((Math.max(a,a-b,0)+4)/10)*10;
+ const Q=b>0?arrowQ(a,b,{S,typed:true,min:lo,max:hi,tick:hi-lo>80?5:2,unit,lhs:ex}):bondQ(a,-b,{S,discs:false,unit,lhs:ex});
+ const G_={S,steps:[],finishText:Q.fin,board:Q.board};
+ G_.paper=card({topic:word?'Word problem':'Bigger numbers',h:word?'Read the question':'Work out',q:word?`<p>${ctx.q}</p>`:`<p class="qbig">${ex}</p>`});
+ if(word)G_.steps.push(partMC({title:'Which subtraction answers the question?',mth:true,cls:'',opts:[{h:ctx.ok,ok:true},...ctx.w.map(([h,why])=>({h,why}))]}));
+ G_.steps.push(...Q.steps);return G_}
+/* hard: a chain of three operations */
+function mkChain(){let a,ops;
+ for(;;){a=rnd(-9,9);ops=[0,1,2].map(()=>({s:pick(['+','−']),v:sgn()*rnd(2,9)}));if(!ops.some(o=>o.v<0))continue;let x=a,ok=true;for(const o of ops){x+=o.s==='+'?o.v:-o.v;if(Math.abs(x)>18)ok=false}if(ok&&x!==0)break}
+ const eff=o=>o.s==='+'?o.v:-o.v,ex=fm(a)+ops.map(o=>` ${o.s} ${fb_(o.v)}`).join(''),simp=fm(a)+ops.map(o=>` ${eff(o)>0?'+':'−'} ${Math.abs(o.v)}`).join('');
+ const pos=[a];ops.forEach(o=>pos.push(pos[pos.length-1]+eff(o)));const S={pts:{},h:0};
+ const wrongA=fm(a)+ops.map(o=>` ${o.v<0?o.s:(eff(o)>0?'+':'−')} ${Math.abs(o.v)}`).join(''),wrongB=fm(a)+ops.map(o=>` ${o.s==='−'&&o.v<0?'−':(eff(o)>0?'+':'−')} ${Math.abs(o.v)}`).join('');
+ const G_={S,steps:[],finishText:`${ex} = ${simp} = ${fm(pos[3])}.`};
+ G_.paper=card({topic:'Chains',h:'Work out',q:`<p class="qbig">${ex}</p><p class="help">First get rid of the double signs, then hop along the number line from left to right.</p>`});
+ G_.board=()=>{const arcs=[];for(let i=0;i<S.h;i++){const e=pos[i+1]-pos[i];arcs.push({f:pos[i],t:pos[i+1],c:e>0?'--pos':'--neg',arrow:true,lb:(e>0?'+':'−')+Math.abs(e),lvl:i%2})}
+  const pts=[{v:a,c:'--pa'}];if(S.h)pts.push({v:pos[S.h],c:'--pc'});return nl({min:-20,max:20,pts,arcs,H:160,y:122})+NEGPOS};
+ const opts=[{h:simp,ok:true}];if(wrongA!==simp)opts.push({h:wrongA,why:'Look at each pair of signs: + (−) becomes −, and − (−) becomes +.'});if(wrongB!==simp&&wrongB!==wrongA)opts.push({h:wrongB,why:'Check the − (−) part: two minus signs make a plus.'});
+ const flip=fm(a)+ops.map(o=>` ${eff(o)>0?'−':'+'} ${Math.abs(o.v)}`).join('');if(opts.every(o=>o.h!==flip))opts.push({h:flip,why:'Only the double signs change. A plain + or − stays as it is.'});
+ G_.steps.push(partMC({title:'Rewrite without double signs',mth:true,opts}));
+ ops.forEach((o,i)=>{const e=eff(o);G_.steps.push(partInt({title:`Hop ${i+1}: ${M((e>0?'+ ':'− ')+Math.abs(e))}`,lhs:`${fm(pos[i])} ${e>0?'+':'−'} ${Math.abs(e)}`,ans:pos[i+1],onDone:()=>S.h=i+1,
+  hint:`Start at ${fm(pos[i])} and move ${Math.abs(e)} to the ${e>0?'right':'left'}.`}))});
+ return G_}
+
+/* ================= tab 2: multiplying and dividing with groups of discs ================= */
+const disc=(v,cls='')=>`<span class="dc ${v>0?'p':'n'}${cls?' '+cls:''}">${v>0?'1':'−1'}</span>`;
+const DLEG=`<div class="dleg"><span>${disc(1)} = +1</span><span>${disc(-1)} = −1</span></div>`;
+function discBoard(S){const an=S.anim?'fl':'';let h='';
+ if(S.pool&&(S.pool.length||S.showPool))h+=`<div class="pool"><span class="gl">${S.poolLb||'Discs'}</span><div class="ds">${S.pool.map(v=>disc(v,an)).join('')||'<span class="help">empty</span>'}</div></div>`;
+ if(S.groups&&S.groups.length)h+=`<div class="gps">${S.groups.map((g,i)=>`<div class="gp${g.length?'':' empty'}"><div class="ds">${g.map(v=>disc(v,an)).join('')}</div><span class="gl">${S.glb?S.glb(i,g):'group '+(i+1)}</span></div>`).join('')}</div>`;
+ else if(!S.pool||!S.pool.length)h+='<p class="cap">No discs yet. Use the buttons in the step.</p>';
+ const all=[...(S.pool||[]),...(S.groups||[]).flat()];const pz=all.filter(v=>v>0).length,nz=all.length-pz;
+ if(S.showTot&&all.length)h+=`<p class="tot">${pz?pz+' blue':''}${pz&&nz?' and ':''}${nz?nz+' red':''} → total <b>${fm(pz-nz)}</b></p>`;
+ return h+DLEG}
+const RULES=[['positive × negative = negative',1,-1],['negative × positive = negative',-1,1],['negative × negative = positive',-1,-1],['positive × positive = positive',1,1]];
+function ruleMC(a,b,op){const sa=Math.sign(a),sb=Math.sign(b);const nm=x=>x>0?'positive':'negative';const res=nm(sa*sb);
+ const opts=[[sa,sb],[-sa,sb],[sa,-sb],[-sa,-sb]].map(([x,y])=>{const h=`${nm(x)} ${op} ${nm(y)} = ${nm(x*y)}`;return{h,ok:x===sa&&y===sb,why:`Look at the signs in the question: ${nm(sa)} ${op} ${nm(sb)}.`}});
+ return partMC({title:'Which sign rule does this show?',opts,after:`<p class="help">Same signs give a positive answer; different signs give a negative answer.</p>`})}
+function makeMul(){const lvl=mode;const k=pick({easy:['mul','mul','mul','share','share'],medium:['mul','mul','share','group','groupflip','three'],hard:['chain','chain','missing','word','word']}[lvl]);
+ return k==='mul'?mkMul(lvl):k==='share'?mkShare():k==='group'?mkGroup(false):k==='groupflip'?mkGroup(true):k==='three'?mkThree():k==='chain'?mkMDChain():k==='missing'?mkMissing():mkMDWord()}
+function mkMul(lvl){let a,b;do{a=sgn()*rnd(2,lvl==='easy'?4:5);b=sgn()*rnd(2,lvl==='easy'?5:6)}while(a>0&&b>0||lvl==='medium'&&!(a<0)&&Math.random()<.6);
+ const A=Math.abs(a),ex=`${fb_(a)} × ${fb_(b)}`,S={groups:[]};
+ const mean=a>0?`${A} groups of ${fb_(b)}`:`the negative of ${A} groups of ${fb_(b)}`;
+ const G_={S,steps:[],finishText:`${ex} = ${fm(a*b)}. ${a<0?`We made ${A} groups of ${fb_(b)}, then flipped every disc because the first number is negative.`:`${A} groups of ${fb_(b)} make ${fm(a*b)}.`}`};
+ G_.paper=card({topic:'Multiplication',h:'Work out',q:`<p class="qbig">${ex}</p><p class="help">Think of ${M('a × b')} as ${M('a')} groups of ${M('b')}. A negative number of groups means: make the groups, then take the negative by flipping every disc.</p>`});
+ G_.board=()=>discBoard(S);
+ const opts=[{h:mean,ok:true},{h:`${fb_(b)} groups of ${fb_(a)}`,why:b<0?`You cannot have ${fm(b)} groups. Read the first number as the number of groups.`:'Read the first number as the number of groups.'}];
+ if(a<0)opts.push({h:`${fm(a)} groups of ${fb_(b)}`,why:`You cannot make ${fm(a)} groups. Make ${A} groups and then take the negative.`},{h:`${A} groups of ${fb_(b)}`,why:`That is ${A} × ${fb_(b)}. The first number is ${fm(a)}, so we also need to take the negative.`});
+ else opts.push({h:`${A} groups of ${Math.abs(b)}`,why:`Each group is ${fm(b)}, so the discs are red.`});
+ G_.steps.push(partMC({title:`What does ${M(ex)} mean?`,opts}));
+ G_.steps.push(partDo({title:`Build ${A} groups of ${M(fb_(b))}`,help:`Each group holds ${Math.abs(b)} ${b<0?'red (−1)':'blue (+1)'} discs.`,
+  btns:()=>[{k:'add',t:'Add a group',pri:true,off:S.groups.length>=8},{k:'rm',t:'Remove a group',off:!S.groups.length}],status:()=>`Groups: <b>${S.groups.length}</b>`,
+  act:k=>{if(k==='add')S.groups.push(Array(Math.abs(b)).fill(Math.sign(b)));else S.groups.pop()},check:()=>S.groups.length===A?true:S.groups.length<A?`You have ${S.groups.length} group${S.groups.length===1?'':'s'}. You need ${A}.`:`Too many groups. You need ${A}.`,
+  reveal:()=>{S.groups=Array.from({length:A},()=>Array(Math.abs(b)).fill(Math.sign(b)))},doneTxt:`${A} groups of ${fb_(b)}`}));
+ if(a<0)G_.steps.push(partDo({title:`The first number is negative: flip every disc`,help:`Flipping turns each disc into its negative. ${b<0?'Red −1 discs become blue +1 discs.':'Blue +1 discs become red −1 discs.'}`,
+  btns:()=>[{k:'flip',t:'Flip every disc',pri:true,off:S.flipped}],act:()=>{if(S.flipped)return;S.flipped=true;S.groups=S.groups.map(g=>g.map(v=>-v));S.anim=true;setTimeout(()=>{S.anim=false},700);return'done'},wait:700,
+  reveal:()=>{if(!S.flipped){S.flipped=true;S.groups=S.groups.map(g=>g.map(v=>-v))}},doneTxt:`The negative of ${A} groups of ${fb_(b)}: every disc changed sign.`}));
+ G_.steps.push(partInt({title:'Count the discs',lhs:ex,ans:a*b,help:'Each blue disc is +1 and each red disc is −1.',enter:()=>{},onDone:()=>S.showTot=true}));
+ G_.steps.push(ruleMC(a,b,'×'));return G_}
+function mkShare(){const b=rnd(2,4),q=-rnd(2,lvlMax()),a=b*q,S={pool:Array(-a).fill(-1),groups:Array.from({length:b},()=>[]),poolLb:'To share'};
+ const ex=`${fb_(a)} ÷ ${b}`;const G_={S,steps:[],finishText:`${ex} = ${fm(q)}. Sharing ${fm(a)} into ${b} equal groups gives ${fm(q)} in each group.`};
+ G_.paper=card({topic:'Division',h:'Work out',q:`<p class="qbig">${ex}</p><p class="help">Dividing by a positive number: share the discs equally into that many groups.</p>`});
+ G_.board=()=>discBoard(S);
+ G_.steps.push(partMC({title:`What does ${M(ex)} mean?`,opts:[{h:`Share ${fm(a)} equally into ${b} groups`,ok:true},{h:`Share ${b} into ${-a} groups`,why:'The first number is what you share.'},{h:`Make ${fm(a)} groups of ${b}`,why:`You cannot make ${fm(a)} groups.`}]}));
+ G_.steps.push(partDo({title:`Deal the ${-a} red discs into ${b} groups`,help:'Each press gives one disc to every group.',btns:()=>[{k:'deal',t:'Deal one round',pri:true,off:!S.pool.length}],status:()=>`Discs left to share: <b>${S.pool.length}</b>`,
+  act:()=>{S.groups.forEach(g=>{if(S.pool.length){S.pool.pop();g.push(-1)}});if(!S.pool.length)return'done'},reveal:()=>{S.pool=[];S.groups=S.groups.map(()=>Array(-q).fill(-1))},doneTxt:'All shared out equally.'}));
+ G_.steps.push(partInt({title:'How much is in each group?',lhs:ex,ans:q,help:'Count the discs in one group. Red discs are −1.'}));
+ G_.steps.push(ruleMC(a,b,'÷'));return G_}
+function lvlMax(){return mode==='easy'?5:6}
+function mkGroup(flip){const b=-rnd(2,4),n=rnd(2,mode==='easy'?4:5),q=flip?-n:n,a=b*q;/* flip: a > 0 */
+ const S={pool:Array(Math.abs(a)).fill(Math.sign(a)),groups:[],poolLb:'Discs',glb:()=>`${fm(b)}`};const ex=`${fb_(a)} ÷ ${fb_(b)}`;
+ const G_={S,steps:[],finishText:flip?`${ex} = ${fm(q)}. ${fm(-a)} ÷ ${fb_(b)} = ${n} groups, and we flipped at the start, so the answer is the negative: ${fm(q)}.`:`${ex} = ${q}. There are ${q} groups of ${fb_(b)} in ${fm(a)}.`};
+ G_.paper=card({topic:'Division',h:'Work out',q:`<p class="qbig">${ex}</p><p class="help">Dividing by a negative number: ask how many groups of ${M(fb_(b))} you can make.</p>`});
+ G_.board=()=>discBoard(S);
+ const take=partDo({title:`Take out groups of ${M(fb_(b))}`,help:`Each group is ${-b} red discs.`,btns:()=>[{k:'take',t:`Take a group of ${fb_(b)}`,pri:true,off:S.pool.length<-b||S.pool[0]>0}],status:()=>`Groups made: <b>${S.groups.length}</b>`,
+  act:()=>{S.pool.splice(0,-b);S.groups.push(Array(-b).fill(-1));if(!S.pool.length)return'done'},reveal:()=>{if(S.pool[0]>0)S.pool=S.pool.map(v=>-v);S.groups=Array.from({length:n},()=>Array(-b).fill(-1));S.pool=[]},doneTxt:`${n} groups of ${fb_(b)}.`});
+ if(!flip){G_.steps.push(partMC({title:`What does ${M(ex)} mean?`,opts:[{h:`How many groups of ${fb_(b)} make ${fm(a)}?`,ok:true},{h:`Share ${fm(a)} into ${fm(b)} groups`,why:`You cannot share into ${fm(b)} groups. With a negative divisor, make groups of ${fb_(b)} instead.`},{h:`How many groups of ${-b} make ${fm(a)}?`,why:`The discs are red (−1), so each group should be ${fb_(b)}.`}]}),take,
+  partInt({title:'How many groups did you make?',lhs:ex,ans:q,help:'The number of groups is the answer.'}),ruleMC(a,b,'÷'));return G_}
+ G_.steps.push(partMC({title:`Can you take groups of ${M(fb_(b))} straight from ${M('+'+a)}?`,opts:[{h:`No. The discs are blue (+1). Flip them to get ${fm(-a)}, divide, then take the negative of the answer.`,ok:true},{h:`Yes, there are ${n} groups of ${fb_(b)} in ${a}.`,why:`A group of ${fb_(b)} is ${-b} red discs, but every disc here is blue.`}]}),
+  partDo({title:'Flip every disc',help:`Now the pile is ${fm(-a)}. Remember you flipped once.`,btns:()=>[{k:'flip',t:'Flip every disc',pri:true,off:S.pool[0]<0}],act:()=>{S.pool=S.pool.map(v=>-v);S.anim=true;setTimeout(()=>{S.anim=false},700);return'done'},wait:700,reveal:()=>{if(S.pool[0]>0)S.pool=S.pool.map(v=>-v)},doneTxt:`Flipped: the pile is now ${fm(-a)}.`}),
+  take,partInt({title:'How many groups?',lhs:`${fm(-a)} ÷ ${fb_(b)}`,ans:n}),
+  partInt({title:'You flipped at the start, so take the negative',lhs:ex,ans:q,help:`${ex} is the negative of ${fm(-a)} ÷ ${fb_(b)}.`}),ruleMC(a,b,'÷'));return G_}
+/* sign cards: pair up the negatives */
+function cardsHTML(nums,ops,o={}){let k=0;const negIx=nums.map((v,i)=>v<0?i:-1).filter(i=>i>=0);const nN=negIx.length;
+ return`<div class="cards">${nums.map((v,i)=>{let tag='';if(v<0){const j=negIx.indexOf(i);tag=j===nN-1&&nN%2?'<span class="ct lo">left over</span>':`<span class="ct pr">pair ${Math.floor(j/2)+1}</span>`}else tag='<span class="ct"></span>';
+  return`${i?`<span class="op">${ops[i-1]}</span>`:''}<span class="cd ${v<0?'n':'p'}"><span class="cv">${o.txt?o.txt[i]:fm(v)}</span>${o.noTag?'':tag}</span>`}).join('')}</div>${o.noTag?'':`<p class="sumline">${nN} negative sign${nN===1?'':'s'}: ${Math.floor(nN/2)} pair${Math.floor(nN/2)===1?'':'s'}${nN%2?', one left over → <b>negative</b>':' → <b>positive</b>'}</p>`}`}
+function mkThree(){let f;do f=[0,1,2].map(()=>sgn()*rnd(2,6));while(!f.some(v=>v<0)||Math.abs(f[0]*f[1]*f[2])>150);
+ const nN=f.filter(v=>v<0).length,size=Math.abs(f[0]*f[1]*f[2]),res=f[0]*f[1]*f[2],ex=f.map(fb_).join(' × '),S={c:0};
+ const G_={S,steps:[],finishText:`${ex} = ${fm(res)}. ${nN} negative sign${nN===1?'':'s'} → ${res>0?'positive':'negative'}, and ${f.map(Math.abs).join(' × ')} = ${size}.`};
+ G_.paper=card({topic:'Three numbers',h:'Work out',q:`<p class="qbig">${ex}</p><p class="help">Sort out the sign first by pairing up the negatives, then multiply the sizes.</p>`});
+ G_.board=()=>S.c?cardsHTML(f,['×','×']):cardsHTML(f,['×','×'],{noTag:true});
+ G_.steps.push(partInt({title:'How many negative numbers are being multiplied?',lhs:'Number of negatives',ans:nN,pos:true,onDone:()=>S.c=1}),
+  partMC({title:'So the answer is…',keep:true,opts:[{h:'Positive: the negatives pair up exactly',ok:nN%2===0,why:`${nN} is odd, so one negative is left over.`},{h:'Negative: one negative is left over',ok:nN%2===1,why:`${nN} is even, so every negative has a partner.`}]}),
+  partInt({title:'Multiply the sizes, ignoring the signs',lhs:f.map(Math.abs).join(' × '),ans:size,pos:true}),
+  partInt({title:'Write down the answer',lhs:ex,ans:res}));return G_}
+function mkMDChain(){let a,b,c,ops,res,mid;
+ for(;;){if(Math.random()<.5){ops=['÷','×'];b=sgn()*rnd(2,9);mid=sgn()*rnd(2,9);a=b*mid;c=sgn()*rnd(2,6);res=mid*c}else{ops=['×','÷'];a=sgn()*rnd(2,12);b=sgn()*rnd(2,9);mid=a*b;const ds=[2,3,4,5,6,7,8,9].filter(d=>mid%d===0);if(!ds.length)continue;c=sgn()*pick(ds);res=mid/c}
+  if([a,b,c].filter(v=>v<0).length>=2&&Math.abs(res)<=200)break}
+ const nums=[a,b,c],nN=nums.filter(v=>v<0).length,ex=`${fb_(a)} ${ops[0]} ${fb_(b)} ${ops[1]} ${fb_(c)}`,S={c:0};
+ const G_={S,steps:[],finishText:`${ex} = ${fm(mid)} ${ops[1]} ${fb_(c)} = ${fm(res)}.`};
+ G_.paper=card({topic:'Mixed × and ÷',h:'Work out',q:`<p class="qbig">${ex}</p><p class="help">× and ÷ have equal priority, so work from left to right. You can predict the sign first: × and ÷ follow the same sign rules.</p>`});
+ G_.board=()=>cardsHTML(nums,ops,S.c?{}:{noTag:true});
+ G_.steps.push(partMC({title:'Predict the sign of the answer',keep:true,onDone:()=>S.c=1,opts:[{h:'Positive',ok:res>0,why:`Count the negatives: there are ${nN}.`},{h:'Negative',ok:res<0,why:`Count the negatives: there are ${nN}.`}]}),
+  partInt({title:'Work from left to right: first operation',lhs:`${fb_(a)} ${ops[0]} ${fb_(b)}`,ans:mid}),
+  partInt({title:'Then the second operation',lhs:`${fb_(mid)} ${ops[1]} ${fb_(c)}`,ans:res,wrong:v=>v===-res?'Check against your prediction of the sign.':null}));return G_}
+function mkMissing(){const t=pick(['m1','m2','d1','d2']);let x,b,c,ex,lhs;
+ for(;;){x=sgn()*rnd(2,12);b=sgn()*rnd(2,9);if(x<0||b<0)break}
+ if(t==='m1'){c=x*b;ex=`? × ${fb_(b)} = ${fm(c)}`}else if(t==='m2'){c=b*x;ex=`${fb_(b)} × ? = ${fm(c)}`}else if(t==='d1'){c=x;const a=x*b;x=a;ex=`? ÷ ${fb_(b)} = ${fm(c)}`}else{const a=x*b;c=b;ex=`${fb_(a)} ÷ ? = ${fm(c)}`}
+ const S={};const G_={S,steps:[],finishText:`The missing number is ${fm(x)}.`};
+ const chk=t==='m1'?`${fb_(x)} × ${fb_(b)} = ${fm(x*b)}`:t==='m2'?`${fb_(b)} × ${fb_(x)} = ${fm(b*x)}`:t==='d1'?`${fb_(x)} ÷ ${fb_(b)} = ${fm(x/b)}`:`${fb_(x*c)} ÷ ${fb_(x)} = ${fm(c)}`;
+ G_.paper=card({topic:'Missing number',h:'Find the missing number',q:`<p class="qbig">${ex}</p><p class="help">Decide the sign with the sign rules, then find the size.</p>`,noBoard:true});
+ G_.board=()=>'';
+ G_.steps.push(partMC({title:'Is the missing number positive or negative?',keep:true,opts:[{h:'Positive',ok:x>0,why:'Use the rule: same signs give a positive, different signs give a negative. Work backwards from the answer.'},{h:'Negative',ok:x<0,why:'Use the rule: same signs give a positive, different signs give a negative. Work backwards from the answer.'}]}),
+  partInt({title:'Find the missing number',lhs:'?',ans:x,work:`<div class="work"><div class="ln">Check: ${chk} ✓</div></div>`}));return G_}
+function mkMDWord(){const t=pick(['quiz','temp','sub']);const S={};let G_;
+ if(t==='quiz'){const p=rnd(2,4),m=rnd(1,2),c=rnd(3,8),w=rnd(c+1,c+7),tot=c*p+w*(-m);
+  G_={S,steps:[],finishText:`Score = ${c} × ${p} + ${w} × (${fm(-m)}) = ${c*p} + (${fm(-w*m)}) = ${fm(tot)}.`};
+  G_.paper=card({topic:'Word problem',h:'Read the question',q:`<p>In a quiz, each correct answer scores ${M(p)} marks and each wrong answer scores ${M(fm(-m))} mark${m>1?'s':''}. Sam got ${c} questions correct and ${w} wrong. Find Sam's total score.</p>`,noBoard:true});
+  G_.steps.push(partInt({title:'Marks from the correct answers',lhs:`${c} × ${p}`,ans:c*p}),partInt({title:'Marks from the wrong answers',lhs:`${w} × (${fm(-m)})`,ans:-w*m,hint:`${w} groups of ${fm(-m)}.`}),
+   partInt({title:'Total score',lhs:`${c*p} + (${fm(-w*m)})`,ans:tot,unit:'marks',hint:'Adding a negative moves you left on the number line.'}))}
+ else if(t==='temp'){const r=rnd(2,5),h=rnd(3,8),s0=rnd(2,12),ch=-r*h,end=s0+ch;
+  G_={S,steps:[],finishText:`Change = ${h} × (${fm(-r)}) = ${fm(ch)} °C, so the temperature is ${s0} + (${fm(ch)}) = ${fm(end)} °C.`};
+  G_.paper=card({topic:'Word problem',h:'Read the question',q:`<p>At 8 pm the temperature on a mountain is ${M(s0+' °C')}. It falls by ${M(r+' °C')} every hour. Find the temperature ${h} hours later.</p>`,noBoard:true});
+  G_.steps.push(partMC({title:'Which calculation gives the change in temperature?',mth:true,cls:'',opts:[{h:`${h} × (${fm(-r)})`,ok:true},{h:`${h} × ${r}`,why:'The temperature falls, so the change each hour is negative.'},{h:`${h} − ${r}`,why:'It falls by the same amount every hour, for several hours: that is a multiplication.'}]}),
+   partInt({title:'Change in temperature',lhs:`${h} × (${fm(-r)})`,ans:ch,unit:'°C'}),partInt({title:'Temperature after the change',lhs:`${s0} + (${fm(ch)})`,ans:end,unit:'°C'}))}
+ else{const m=rnd(3,9),q=rnd(12,45),d=-q*m;
+  G_={S,steps:[],finishText:`${fm(d)} ÷ ${m} = ${fm(-q)} m per minute: the submarine goes down ${q} m each minute.`};
+  G_.paper=card({topic:'Word problem',h:'Read the question',q:`<p>A submarine dives at a steady rate from the surface to ${M(fm(d)+' m')} in ${m} minutes. Find the change in its height every minute.</p>`,noBoard:true});
+  G_.steps.push(partMC({title:'Which calculation do you need?',mth:true,cls:'',opts:[{h:`${fb_(d)} ÷ ${m}`,ok:true},{h:`${m} ÷ ${fb_(d)}`,why:'Share the total change over the minutes.'},{h:`${fb_(d)} × ${m}`,why:'The change is shared equally over the minutes, so divide.'}]}),
+   partInt({title:'Change every minute',lhs:`${fb_(d)} ÷ ${m}`,ans:-q,unit:'m'}))}
+ G_.board=()=>'';return G_}
+
+/* ================= tab 3: brackets and powers ================= */
+function makePow(){const lvl=mode;const k=pick({easy:['pow','pow','pow','brk'],medium:['pair','pair','one','root','mix','brk'],hard:['combo']}[lvl]);
+ return k==='pow'?mkPow():k==='brk'?mkBrk(lvl):k==='pair'?mkPair():k==='one'?mkOne():k==='root'?mkRoot():k==='mix'?mkMix():mkCombo()}
+function powCards(a,n,br){/* (−a)^n: n cards of −a ; −a^n: negative of n cards of a */
+ if(br)return cardsHTML(Array(n).fill(-a),Array(n-1).fill('×'));
+ return`<div class="cards"><div class="wrapneg"><span class="lbl">the negative of</span>${cardsHTML(Array(n).fill(a),Array(n-1).fill('×'),{noTag:true})}</div></div><p class="sumline">${a}${sup(n)} = ${a**n} is positive, then the negative of it → <b>${fm(-(a**n))}</b></p>`}
+function mkPow(){const n=rnd(2,4),a=n===4?rnd(2,3):rnd(2,5),br=Math.random()<.5,ex=br?`(−${a})${sup(n)}`:`−${a}${sup(n)}`,v=br?(-a)**n:-(a**n),S={c:0};
+ const G_={S,steps:[],finishText:br?`${ex} = ${Array(n).fill(`(−${a})`).join(' × ')} = ${fm(v)}.`:`${ex} = −(${Array(n).fill(a).join(' × ')}) = ${fm(v)}. Only the ${a} is raised to the power.`};
+ G_.paper=card({topic:'Powers of negatives',h:'Work out',q:`<p class="qbig">${ex}</p>`});
+ G_.board=()=>S.c?powCards(a,n,br):`<p class="cap">The factors appear here once you write ${M(ex)} as a multiplication.</p>`;
+ const rep=br?Array(n).fill(`(−${a})`).join(' × '):`−(${Array(n).fill(a).join(' × ')})`,alt=br?`−(${Array(n).fill(a).join(' × ')})`:Array(n).fill(`(−${a})`).join(' × ');
+ G_.steps.push(partMC({title:`What is being raised to the power ${n}?`,keep:true,opts:[{h:`${M('−'+a)}: the brackets hold the minus sign`,ok:br,why:`There are no brackets, so the power belongs to the ${a} only.`},{h:`${M(a)} only: the minus sign is outside`,ok:!br,why:`The brackets hold the minus sign, so the whole of −${a} is raised to the power.`}]}),
+  partMC({title:'Write it as a multiplication',mth:true,cls:'',onDone:()=>S.c=1,opts:[{h:rep,ok:true},{h:alt,why:br?'With the brackets, every factor is −'+a+'.':'Without brackets, only '+a+' is repeated. The minus sign is applied once at the end.'},{h:`${br?'(−'+a+')':'−'+a} × ${n}`,why:'A power means repeated <b>multiplication</b> of the base, not multiplying by the power.'}]}),
+  partMC({title:'Is the answer positive or negative?',keep:true,opts:[{h:'Positive',ok:v>0,why:br?`There are ${n} negative factors: ${n%2?'one is left over after pairing':'they pair up'}.`:`${a}${sup(n)} is positive, and then we take its negative.`},{h:'Negative',ok:v<0,why:br?`There are ${n} negative factors, which pair up exactly.`:''}]}),
+  partInt({title:'Write down the value',lhs:ex,ans:v,wrong:x=>x===-v?(br?'Count the negative factors again: an even number of negatives gives a positive.':`Only the ${a} is raised to the power, so the answer keeps the minus sign.`):x===(br?-a:-a)*n||x===a*n?'A power is repeated multiplication, not multiplication by the power.':null}));return G_}
+function mkPair(){const n=pick([2,2,4]),a=n===4?rnd(2,3):rnd(2,9),e1=`(−${a})${sup(n)}`,e2=`−${a}${sup(n)}`,v1=(-a)**n,v2=-(a**n),S={c:0};
+ const G_={S,steps:[],finishText:`${e1} = ${v1} but ${e2} = ${fm(v2)}. The brackets change the answer.`};
+ G_.paper=card({topic:'Powers of negatives',h:'Work out both',q:`<p class="qbig">${e1} &nbsp; and &nbsp; ${e2}</p>`});
+ G_.board=()=>`${powCards(a,n,true)}${S.c?`<div style="height:6px"></div>${powCards(a,n,false)}`:''}`;
+ G_.steps.push(partInt({title:`Work out ${M(e1)}`,lhs:e1,ans:v1,onDone:()=>S.c=1,hint:`The brackets hold the sign: ${Array(n).fill(`(−${a})`).join(' × ')}.`}),
+  partInt({title:`Work out ${M(e2)}`,lhs:e2,ans:v2,hint:`No brackets: only ${a} is raised to the power, then take the negative. −(${Array(n).fill(a).join(' × ')}).`,wrong:x=>x===-v2?`Without brackets the power does not touch the minus sign. ${e2} = −(${a**n}).`:null}),
+  partMC({title:'So what is true?',opts:[{h:`${e1} ≠ ${e2}: the brackets decide what is raised to the power`,ok:true},{h:`${e1} = ${e2}: the brackets make no difference`,why:`You found ${v1} and ${fm(v2)}. They are different.`},{h:'An even power always gives a positive answer',why:`${e2} has an even power but is negative, because the power only applies to ${a}.`}]}));return G_}
+function mkOne(){const k=rnd(11,99),out=Math.random()<.4,v=(k%2?-1:1)*(out?-1:1),ex=`${out?'−':''}(−1)${sup(k)}`,S={};
+ const G_={S,steps:[],finishText:`${k} is ${k%2?'odd':'even'}, so (−1)${sup(k)} = ${fm(k%2?-1:1)}${out?`, and the negative of that is ${fm(v)}`:''}.`};
+ G_.paper=card({topic:'Powers of −1',h:'Work out',q:`<p class="qbig">${ex}</p>`});
+ G_.board=()=>`${cardsHTML([-1,-1,-1,-1],['×','×','×'],{noTag:false})}<p class="cap">Every two (−1)s pair up to make +1. With ${k} factors there ${k%2?'is one left over':'is nothing left over'}${out?', then the minus sign outside the bracket flips the answer':''}.</p>`;
+ G_.steps.push(partMC({title:`Is ${k} odd or even?`,keep:true,opts:[{h:'Even',ok:k%2===0,why:`${k} ends in ${k%10}.`},{h:'Odd',ok:k%2===1,why:`${k} ends in ${k%10}.`}]}),
+  partInt({title:`So ${M(`(−1)${sup(k)}`)} =`,lhs:`(−1)${sup(k)}`,ans:k%2?-1:1}));
+ if(out)G_.steps.push(partInt({title:'Now apply the minus sign outside the bracket',lhs:ex,ans:v}));return G_}
+function mkRoot(){const t=Math.random()<.75;const a=rnd(2,6),S={};let G_;
+ if(t){const ex=`∛(−${a**3})`;G_={S,steps:[],finishText:`${ex} = −${a} because (−${a})³ = −${a**3}.`};
+  G_.paper=card({topic:'Roots',h:'Work out',q:`<p class="qbig">${ex}</p>`});G_.board=()=>cardsHTML([-a,-a,-a],['×','×']);
+  G_.steps.push(partMC({title:'Which number cubed gives a negative answer?',keep:true,opts:[{h:'A negative number',ok:true},{h:'A positive number',why:'A positive number cubed is positive.'}]}),partInt({title:'Find the cube root',lhs:ex,ans:-a,hint:`Which number is ${a**3} the cube of? Then make it negative.`}))}
+ else{const ex=`√(−${a*a})`;G_={S,steps:[],finishText:`${ex} is not a real number: any number squared is positive or zero.`};
+  G_.paper=card({topic:'Roots',h:'Can you find it?',q:`<p class="qbig">${ex}</p>`});G_.board=()=>`${cardsHTML([a,a],['×'],{noTag:true})}${cardsHTML([-a,-a],['×'])}`;
+  G_.steps.push(partMC({title:'Is there a number whose square is '+M('−'+a*a)+'?',opts:[{h:`No. ${a}² = ${a*a} and (−${a})² = ${a*a} too: a square is never negative.`,ok:true},{h:`Yes, −${a}`,why:`(−${a})² = (−${a}) × (−${a}) = +${a*a}, not −${a*a}.`},{h:`Yes, ${a}`,why:`${a}² = ${a*a}, not −${a*a}.`}]}))}
+ return G_}
+/* staged expressions: Brackets → Powers → × ÷ → + − */
+const LV=['Brackets','Powers & roots','× and ÷','+ and −'];
+function partStage(st,S){const s={ans:st.val,st:{tries:0,chosen:!st.opts},title:st.title||'What do you work out next?',hint:st.hint,complete:()=>{S.k++},
+ body:()=>`<p class="big">${st.cur}</p>${s.st.chosen?`${st.opts?`<p class="help">Yes. ${st.why||''}</p>`:''}<div class="eqrow"><span>${st.ask} =</span><input class="box" data-in autocomplete="off" aria-label="Value"><button type="button" class="btn small" data-act="neg" aria-label="Change the sign">±</button></div>${ctrls(s)}`:
+  `<div class="chips">${st.opts.map((o,i)=>`<button type="button" class="chip mth${s.st.out&&s.st.out.has(i)?' bad':''}" data-act="mc" data-i="${i}" ${s.st.out&&s.st.out.has(i)?'disabled':''}>${o.h}</button>`).join('')}</div><p class="fb" data-fb aria-live="polite"></p>`}`,
+ pick(i){const o=st.opts[i];if(o.ok){s.st.chosen=true;S.lvNow=st.lv;renderSteps();updBoard();const inp=document.querySelector('.step.now [data-in]');if(inp&&matchMedia('(pointer:fine)').matches)inp.focus();return}s.st.out=s.st.out||new Set();s.st.out.add(i);renderSteps();fb(o.why)},
+ check(){const inp=document.querySelector('.step.now [data-in]');const v=pInt(inp.value);if(v===null)return fb('Type a whole number, for example −7.','hint');if(v===st.val){completePart();return}
+  s.st.tries++;renderStepsKeep();document.querySelector('.step.now [data-in]').classList.add('bad');fb(((st.wrong&&st.wrong(v))||(v===-st.val?'The size is right, but check the sign.':'Not quite.'))+tryHint(s))},
+ reveal(){s.st.chosen=true},
+ done:()=>`<div class="doneline">${st.ask} = ${fm(st.val)}</div>`};return s}
+function stagedQ(o){const S={k:0};const stg=o.stages;
+ const G_={S,steps:stg.map(st=>partStage(st,S)),finishText:o.fin};
+ G_.paper=card({topic:o.topic,h:'Work out',q:`<p class="qbig">${stg[0].cur}</p>`});
+ G_.board=()=>{const lv=S.k<stg.length?stg[S.k].lv:-1;const past=new Set(stg.slice(0,S.k).map(x=>x.lv));
+  return`<div class="bod">${LV.map((t,i)=>`<div class="${i===lv?'on':''}${past.has(i)&&i!==lv?' past':''}"><b>${i+1}</b>${t}</div>`).join('')}</div><div class="hist">${stg.slice(0,S.k+1).map((x,i)=>`<div>${i?'<span class="eq">= </span>':''}${i===S.k&&S.k<stg.length?x.curHL||x.cur:x.cur}</div>`).join('')}${S.k>=stg.length?`<div><span class="eq">= </span><b>${fm(stg[stg.length-1].val)}</b></div>`:''}</div>`};
+ return G_}
+const H=s=>`<span class="hl">${s}</span>`;
+function mkBrk(lvl){const t=pick(lvl==='easy'?['nn','abc','abc']:['abc','neg','nnn']);let stages,fin;
+ if(t==='nn'){const a=rnd(2,15),b=sgn()*rnd(1,9),ex=`${fm(b)} − (−${a})`;stages=[{lv:3,title:'Work it out',cur:ex,curHL:H(ex),ask:ex,val:b+a,hint:`− (−${a}) is the same as + ${a}.`,wrong:v=>v===b-a?'Two minus signs together make a plus: − (−'+a+') = + '+a+'.':null}];fin=`${ex} = ${fm(b)} + ${a} = ${fm(b+a)}.`}
+ else if(t==='abc'){let a,b,c;do{a=sgn()*rnd(1,12);b=rnd(1,9);c=rnd(b+1,b+9)}while(a===0);const inner=b-c,ex=`${fm(a)} − (${b} − ${c})`;
+  stages=[{lv:0,cur:ex,curHL:`${fm(a)} − ${H(`(${b} − ${c})`)}`,opts:[{h:`(${b} − ${c})`,ok:true},{h:`${fm(a)} − ${b}`,why:'The bracket must be worked out first.'}],why:'Brackets first.',ask:`${b} − ${c}`,val:inner},
+   {lv:3,title:'Now finish it',cur:`${fm(a)} − (${fm(inner)})`,curHL:H(`${fm(a)} − (${fm(inner)})`),ask:`${fm(a)} − (${fm(inner)})`,val:a-inner,hint:`Subtracting a negative: − (${fm(inner)}) = + ${-inner}.`,wrong:v=>v===a+inner?`− (${fm(inner)}) means + ${-inner}.`:null}];fin=`${ex} = ${fm(a)} − (${fm(inner)}) = ${fm(a-inner)}.`}
+ else if(t==='neg'){const a=rnd(2,9),b=rnd(a+1,a+9),ex=`−(${a} − ${b})`;stages=[{lv:0,cur:ex,curHL:`−${H(`(${a} − ${b})`)}`,ask:`${a} − ${b}`,val:a-b,title:'Work out the bracket first'},{lv:3,title:'Take the negative of it',cur:`−(${fm(a-b)})`,curHL:H(`−(${fm(a-b)})`),ask:`−(${fm(a-b)})`,val:b-a}];fin=`${ex} = −(${fm(a-b)}) = ${b-a}.`}
+ else{const a=rnd(2,20),ex=`−[−(−${a})]`;stages=[{lv:0,title:'Inner bracket first',cur:ex,curHL:`−[${H(`−(−${a})`)}]`,ask:`−(−${a})`,val:a},{lv:0,title:'Now the outer bracket',cur:`−[${a}]`,curHL:H(`−[${a}]`),ask:`−[${a}]`,val:-a}];fin=`Three negatives: two pair up and one is left over, so ${ex} = −${a}.`}
+ return stagedQ({topic:'Brackets',stages,fin})}
+function mkMix(){const t=pick(['cmp','cube','sqm']);let stages,fin;
+ if(t==='cmp'){const a=rnd(2,6),c=sgn()*rnd(2,15),ex=`${fm(c)} − (−${a})²`;stages=[{lv:1,cur:ex,curHL:`${fm(c)} − ${H(`(−${a})²`)}`,ask:`(−${a})²`,val:a*a,title:'Power first',wrong:v=>v===-a*a?'The brackets hold the sign: (−'+a+') × (−'+a+') is positive.':null},{lv:3,title:'Now subtract',cur:`${fm(c)} − ${a*a}`,curHL:H(`${fm(c)} − ${a*a}`),ask:`${fm(c)} − ${a*a}`,val:c-a*a}];fin=`${ex} = ${fm(c)} − ${a*a} = ${fm(c-a*a)}.`}
+ else if(t==='cube'){const a=rnd(2,4),b=sgn()*rnd(2,6),ex=`(−${a})³ × ${fb_(b)}`;stages=[{lv:1,title:'Power first',cur:ex,curHL:`${H(`(−${a})³`)} × ${fb_(b)}`,ask:`(−${a})³`,val:-(a**3),wrong:v=>v===a**3?'Three negative factors: one is left over, so it is negative.':null},{lv:2,title:'Now multiply',cur:`${fb_(-(a**3))} × ${fb_(b)}`,curHL:H(`${fb_(-(a**3))} × ${fb_(b)}`),ask:`${fb_(-(a**3))} × ${fb_(b)}`,val:-(a**3)*b}];fin=`${ex} = ${fm(-(a**3))} × ${fb_(b)} = ${fm(-(a**3)*b)}.`}
+ else{const a=rnd(2,6),b=sgn()*rnd(2,20),ex=`−${a}² + ${fb_(b)}`;stages=[{lv:1,title:'Power first',cur:ex,curHL:`${H(`−${a}²`)} + ${fb_(b)}`,ask:`−${a}²`,val:-a*a,wrong:v=>v===a*a?`No brackets, so only the ${a} is squared: −${a}² = −${a*a}.`:null},{lv:3,title:'Now add',cur:`${fm(-a*a)} + ${fb_(b)}`,curHL:H(`${fm(-a*a)} + ${fb_(b)}`),ask:`${fm(-a*a)} + ${fb_(b)}`,val:b-a*a}];fin=`${ex} = ${fm(-a*a)} + ${fb_(b)} = ${fm(b-a*a)}.`}
+ return stagedQ({topic:'Powers in expressions',stages,fin})}
+function mkCombo(){const t=pick(['T1','T2','T3','T4','T5']);let st=[],fin;
+ if(t==='T1'){const r=rnd(1,6),s=r+rnd(2,7),q=rnd(2,6),p=sgn()*rnd(1,9),v1=r-s,v2=q*v1,ex=`${fm(p)} − ${q} × (${r} − ${s})`;
+  st=[{lv:0,cur:ex,curHL:`${fm(p)} − ${q} × ${H(`(${r} − ${s})`)}`,opts:[{h:`(${r} − ${s})`,ok:true},{h:`${fm(p)} − ${q}`,why:'Subtraction comes last. Brackets come first.'},{h:`${q} × ${r}`,why:`The ${r} is inside a bracket, so the whole bracket is worked out first.`}],why:'Brackets first.',ask:`${r} − ${s}`,val:v1},
+   {lv:2,cur:`${fm(p)} − ${q} × (${fm(v1)})`,curHL:`${fm(p)} − ${H(`${q} × (${fm(v1)})`)}`,opts:[{h:`${q} × (${fm(v1)})`,ok:true},{h:`${fm(p)} − ${q}`,why:'× comes before −, even though − is further left.'}],why:'× before −.',ask:`${q} × (${fm(v1)})`,val:v2},
+   {lv:3,title:'Finish it',cur:`${fm(p)} − (${fm(v2)})`,curHL:H(`${fm(p)} − (${fm(v2)})`),ask:`${fm(p)} − (${fm(v2)})`,val:p-v2,wrong:v=>v===p+v2?`− (${fm(v2)}) is + ${-v2}.`:null}];fin=`${ex} = ${fm(p-v2)}.`}
+ else if(t==='T2'){const a=rnd(2,3),d=rnd(1,5),e=rnd(1,5),k=sgn()*rnd(1,4),c=k+d+e,m=rnd(2,5),b=Math.abs(k)*m,P=-(a**3),Q=b/k,ex=`(−${a})³ − ${b} ÷ [${fm(c)} − (${d} + ${e})]`;
+  st=[{lv:0,cur:ex,curHL:`(−${a})³ − ${b} ÷ [${fm(c)} − ${H(`(${d} + ${e})`)}]`,opts:[{h:`(${d} + ${e})`,ok:true},{h:`(−${a})³`,why:'Brackets come before powers. Start with the innermost bracket.'},{h:`${b} ÷ ${fm(c)}`,why:`${fm(c)} is inside the square bracket, so the bracket must be finished first.`}],why:'Innermost bracket first.',ask:`${d} + ${e}`,val:d+e},
+   {lv:0,cur:`(−${a})³ − ${b} ÷ [${fm(c)} − ${d+e}]`,curHL:`(−${a})³ − ${b} ÷ ${H(`[${fm(c)} − ${d+e}]`)}`,opts:[{h:`[${fm(c)} − ${d+e}]`,ok:true},{h:`(−${a})³`,why:'Finish all the brackets before the powers.'}],why:'Then the square bracket.',ask:`${fm(c)} − ${d+e}`,val:k},
+   {lv:1,cur:`(−${a})³ − ${b} ÷ (${fm(k)})`,curHL:`${H(`(−${a})³`)} − ${b} ÷ (${fm(k)})`,opts:[{h:`(−${a})³`,ok:true},{h:`${b} ÷ (${fm(k)})`,why:'Powers come before division.'}],why:'Powers next.',ask:`(−${a})³`,val:P,wrong:v=>v===-P?'Three negative factors: one is left over, so it is negative.':null},
+   {lv:2,cur:`${fm(P)} − ${b} ÷ (${fm(k)})`,curHL:`${fm(P)} − ${H(`${b} ÷ (${fm(k)})`)}`,opts:[{h:`${b} ÷ (${fm(k)})`,ok:true},{h:`${fm(P)} − ${b}`,why:'÷ comes before −.'}],why:'÷ before −.',ask:`${b} ÷ (${fm(k)})`,val:Q},
+   {lv:3,title:'Finish it',cur:`${fm(P)} − ${fb_(Q)}`,curHL:H(`${fm(P)} − ${fb_(Q)}`),ask:`${fm(P)} − ${fb_(Q)}`,val:P-Q}];fin=`${ex} = ${fm(P-Q)}.`}
+ else if(t==='T3'){const a=rnd(2,6),b=rnd(2,5),c=sgn()*rnd(2,4),ex=`−${a}² + (−${b})² × ${fb_(c)}`,A=-a*a,B=b*b;
+  st=[{lv:1,title:`Powers first. Start with ${M('−'+a+'²')}`,cur:ex,curHL:`${H(`−${a}²`)} + (−${b})² × ${fb_(c)}`,ask:`−${a}²`,val:A,wrong:v=>v===a*a?`No brackets: only ${a} is squared, then take the negative.`:null},
+   {lv:1,title:`Now ${M(`(−${b})²`)}`,cur:`${fm(A)} + (−${b})² × ${fb_(c)}`,curHL:`${fm(A)} + ${H(`(−${b})²`)} × ${fb_(c)}`,ask:`(−${b})²`,val:B,wrong:v=>v===-B?'The brackets hold the sign: negative × negative is positive.':null},
+   {lv:2,cur:`${fm(A)} + ${B} × ${fb_(c)}`,curHL:`${fm(A)} + ${H(`${B} × ${fb_(c)}`)}`,opts:[{h:`${B} × ${fb_(c)}`,ok:true},{h:`${fm(A)} + ${B}`,why:'× comes before +.'}],why:'× before +.',ask:`${B} × ${fb_(c)}`,val:B*c},
+   {lv:3,title:'Finish it',cur:`${fm(A)} + ${fb_(B*c)}`,curHL:H(`${fm(A)} + ${fb_(B*c)}`),ask:`${fm(A)} + ${fb_(B*c)}`,val:A+B*c}];fin=`${ex} = ${fm(A+B*c)}.`}
+ else if(t==='T4'){const q=rnd(2,5),r=rnd(2,5),m=sgn()*rnd(1,6),p=q*q-r*m,ex=`[${fm(p)} − (−${q})²] ÷ (−${r})`,in_=p-q*q;
+  st=[{lv:1,cur:ex,curHL:`[${fm(p)} − ${H(`(−${q})²`)}] ÷ (−${r})`,opts:[{h:`(−${q})²`,ok:true},{h:`${fm(p)} − (−${q})`,why:'Inside the square bracket, the power comes before the subtraction.'},{h:`(−${q})² ÷ (−${r})`,why:'The square bracket must be finished before dividing.'}],why:'Inside the bracket, the power comes first.',ask:`(−${q})²`,val:q*q,wrong:v=>v===-q*q?'(−'+q+') × (−'+q+') is positive.':null},
+   {lv:0,title:'Finish the square bracket',cur:`[${fm(p)} − ${q*q}] ÷ (−${r})`,curHL:`${H(`[${fm(p)} − ${q*q}]`)} ÷ (−${r})`,ask:`${fm(p)} − ${q*q}`,val:in_},
+   {lv:2,title:'Finish it',cur:`${fb_(in_)} ÷ (−${r})`,curHL:H(`${fb_(in_)} ÷ (−${r})`),ask:`${fb_(in_)} ÷ (−${r})`,val:m}];fin=`${ex} = ${fm(m)}.`}
+ else{const a=rnd(2,3),b=rnd(2,9),c=rnd(2,9),P=-(a**3),ex=`−(−${a})³ + ${b} × (−${c})`;
+  st=[{lv:1,cur:ex,curHL:`−${H(`(−${a})³`)} + ${b} × (−${c})`,opts:[{h:`(−${a})³`,ok:true},{h:`${b} × (−${c})`,why:'Powers come before multiplication.'},{h:`−(−${a})`,why:'The power applies to the bracket first. The outer minus sign is applied after.'}],why:'Powers first.',ask:`(−${a})³`,val:P},
+   {lv:1,title:'Apply the minus sign in front',cur:`−(${fm(P)}) + ${b} × (−${c})`,curHL:`${H(`−(${fm(P)})`)} + ${b} × (−${c})`,ask:`−(${fm(P)})`,val:-P},
+   {lv:2,cur:`${-P} + ${b} × (−${c})`,curHL:`${-P} + ${H(`${b} × (−${c})`)}`,opts:[{h:`${b} × (−${c})`,ok:true},{h:`${-P} + ${b}`,why:'× comes before +.'}],why:'× before +.',ask:`${b} × (−${c})`,val:-b*c},
+   {lv:3,title:'Finish it',cur:`${-P} + (${fm(-b*c)})`,curHL:H(`${-P} + (${fm(-b*c)})`),ask:`${-P} + (${fm(-b*c)})`,val:-P-b*c}];fin=`${ex} = ${fm(-P-b*c)}.`}
+ return stagedQ({topic:'Combined operations',stages:st,fin})}
+
+/* ================= tab 4: fractions ================= */
+function rf(d){let n;do n=rnd(1,d-1);while(gcd(n,d)!==1);return n}
+const PAIRS=[[2,4],[3,6],[4,8],[2,3],[3,4],[2,5],[4,6],[3,5],[6,9],[4,10],[5,10],[6,8],[3,8],[2,7]];
+const TRIPS=[[2,3,4],[3,4,6],[2,5,10],[4,6,8],[2,3,6],[3,6,9],[4,5,10],[6,8,12],[2,4,5],[3,4,12],[2,6,9]];
+/* the fraction number lines: one row per denominator, then the LCM row and the answer */
+const DN=d=>({2:'halves',3:'thirds'}[d]||d+'ths');
+function equivBoard(S,F){const L=F.L,cs=G&&G.steps&&G.steps[G.cur],bm=cs&&cs.bmode;
+ const bx=(k,lab,cls='')=>`<input class="box ${cls}" data-bi="${k}" inputmode="numeric" autocomplete="off" aria-label="${lab}">`;
+ const fbx=(k,den,lab)=>`<span class="frin bfr">${bx(k,lab)}<i></i><span class="fdv">${den}</span></span>`;
+ const rows=F.terms.map((t,i)=>{const k=L/t.d,an=Math.abs(t.n),neg=t.n<0,ms=neg?'<span class="eqs">−</span>':'';
+  let left;if(t.mixed&&!S.imp)left=bm==='imp'?`<span class="eqmx">${mx(t.w,t.mn,t.d,neg)}</span><span class="eqeq">=</span>${ms}${fbx('n'+i,t.d,'Numerator of the improper fraction')}`:`<span class="eqmx">${mx(t.w,t.mn,t.d,neg)}</span>`;
+  else left=`${ms}${fr(an,t.d)}`;
+  const mid=bm==='conv'?`<span class="eqk"><span class="kt">× ${bx('k'+i,'Multiply by','sm')}</span><span class="ka">→</span><span class="kb">same × on top and bottom</span></span>`:S.cv?`<span class="eqk"><span class="kt">× ${k}</span><span class="ka">→</span><span class="kb">× ${k}</span></span>`:`<span class="eqk"><span class="kt">× ?</span><span class="ka">→</span><span class="kb">× ?</span></span>`;
+  const right=bm==='conv'?`${ms}${fbx('c'+i,L,'New numerator')}`:S.cv?`${ms}${fr(an*k,L)}`:`${ms}${fr('?',S.L?L:'?')}`;
+  return`<div class="eqr"><span class="eqn">${i?(t.op==='−'?'subtract':'add'):'start with'}</span><span class="eqf${bm==='imp'&&t.mixed&&!S.imp?' live':''}">${left}</span>${mid}<span class="eqf${S.cv?' ok':bm==='conv'?' live':''}">${right}</span></div>`}).join('');
+ const nums=F.terms.map(t=>t.n*L/t.d),numEx=nums.map((n,i)=>i?` ${F.terms[i].op} ${fb_(n)}`:fm(n)).join('');
+ const tail=S.res?`<div class="eqsum"><span>Same denominator, so combine the tops:</span><span class="m">${fr(numEx,L)} = ${sfr(F.sum,L)}</span></div>`:'';
+ const cap=bm==='imp'?'Fill in the boxes: whole number × denominator + numerator gives the new top. The minus sign belongs to the whole mixed number.':!S.L?`The denominators ${[...new Set(F.terms.map(t=>t.d))].join(', ')} are different, so the pieces are different sizes. We cannot add or subtract the tops yet.`:bm==='conv'?`Fill in the boxes. What do you multiply each denominator by to get ${L}? Multiply the top by the same number, so the fraction keeps its value (it is equivalent).`:!S.cv?`Make every denominator ${L}.`:`Every fraction is now in ${L}ths. Same-sized pieces can be added and subtracted.`;
+ return`<div class="eqb">${rows}</div>${tail}<p class="cap">${cap}</p>`}
+function termHTML(t,i){const body=t.mixed?mx(t.w,t.mn,t.d,t.n<0):sfr(t.n,t.d);if(!i)return body;const br=t.n<0;return` ${t.op} ${br?'(':''}${body}${br?')':''}`}
+function partConv(o){/* rename each fraction over the LCM: type the new numerators */
+ const s={conv:o.items.map(t=>Math.abs(t.n)*o.D/t.d),st:{tries:0},title:o.title,hint:o.hint,complete:o.onDone,
+ body:()=>`<div class="chips col">${o.items.map((t,i)=>`<div class="frow">${o.lhs(t)} <span>=</span> ${t.n<0?'<span>−</span>':''}<span class="frin fix"><input class="box" data-cv="${i}" inputmode="numeric" autocomplete="off" aria-label="New numerator"><i></i><span class="fdv">${o.D}</span></span></div>`).join('')}</div><p class="help">${o.help}</p>${ctrls(s)}`,
+ check(){const ins=[...document.querySelectorAll('.step.now [data-cv]')];if(ins.some(x=>!x.value.trim()))return fb('Fill in every box.','hint');let bad=[];
+  ins.forEach((x,i)=>{const v=pInt(x.value),t=o.items[i];if(v===null||Math.abs(v)!==Math.abs(t.n)*o.D/t.d)bad.push(i)});if(!bad.length){completePart();return}
+  s.st.tries++;renderStepsKeep();bad.forEach(i=>ins[i]&&document.querySelectorAll('.step.now [data-cv]')[i].classList.add('bad'));
+  const t=o.items[bad[0]];fb(`For ${ftxt(t.n,t.d)}: ${t.d} × ${o.D/t.d} = ${o.D}, so multiply the top by ${o.D/t.d} as well.`+tryHint(s))},
+ done:()=>`<div class="doneline">${o.items.map(t=>`<span style="display:inline-block;white-space:nowrap;margin-right:18px">${o.lhs(t)} = ${sfr(t.n*o.D/t.d,o.D)}</span>`).join('')}</div>`};return s}
+function partBoard(o){const s={bmode:o.bmode,st:{tries:0},title:o.title,hint:o.hint,complete:o.onDone,
+ body:()=>`<p class="help">${o.help}</p>${ctrls(s)}`,
+ check(){const b=$('board');const ins=[...b.querySelectorAll('[data-bi]')];if(ins.some(x=>!x.value.trim()))return fb('Fill in every box in the diagram.','hint');
+  const val=k=>pInt(b.querySelector(`[data-bi="${k}"]`).value);const r=o.test(val);ins.forEach(x=>x.classList.toggle('bad',r.bad.includes(x.dataset.bi)));
+  if(!r.bad.length){ins.forEach(x=>x.classList.add('good'));completePart();return}s.st.tries++;renderStepsKeep();fb(r.msg+tryHint(s))},
+ reveal:o.reveal,done:()=>`<div class="doneline">${o.doneTxt()}</div>`};return s}
+function partFrac(o){/* a fraction in its simplest form, or a mixed number */
+ const s={fans:o.ans,mixed:o.mixed,st:{tries:0},title:o.title,hint:o.hint,complete:o.onDone,
+ body:()=>`${o.help?`<p class="help">${o.help}</p>`:''}<div class="frow"><span>${o.lhs} =</span>${o.mixed?'<input class="box w" data-w inputmode="text" autocomplete="off" aria-label="Whole number part">':''}<span class="frin"><input class="box" data-n inputmode="${o.mixed?'numeric':'text'}" autocomplete="off" aria-label="Numerator"><i></i><input class="box" data-d inputmode="numeric" autocomplete="off" aria-label="Denominator"></span>${o.mixed?'':'<button type="button" class="btn small" data-act="negf" aria-label="Change the sign">±</button>'}</div><p class="help">${o.mixed?'Put the minus sign on the whole number, for example −1 and 5 over 12.':'Put a minus sign in front of the numerator for a negative fraction.'}</p>${ctrls(s)}`,
+ check(){const q=x=>document.querySelector('.step.now '+x);const n=pInt(q('[data-n]').value),d=pInt(q('[data-d]').value);const w=o.mixed?pInt(q('[data-w]').value):0;
+  if(n===null||d===null||(o.mixed&&w===null))return fb('Fill in every box with a whole number.','hint');if(d<=0)return fb('The denominator should be a positive whole number. Keep the minus sign at the top.','hint');
+  const [tn,td]=o.ans;let gn,gd;if(o.mixed){if(n<0)return fb('Put the minus sign on the whole number only.','hint');if(n>=d)return fb('In a mixed number the fraction part must be less than 1.','hint');gn=(Math.abs(w)*d+n)*(w<0||(w===0&&tn<0)?-1:1);gd=d}else{gn=n;gd=d}
+  const ok=gn*td===tn*gd;if(ok&&gcd(gn,gd)===1){completePart();return}s.st.tries++;renderStepsKeep();
+  fb((ok?'That is equal to the answer, but it is not in its simplest form. Divide the top and bottom by their HCF.':gn*td===-tn*gd?'The size is right, but check the sign.':'Not quite.')+tryHint(s))},
+ done:()=>`<div class="doneline">${o.lhs} = ${o.mixed?mx(Math.floor(Math.abs(o.ans[0])/o.ans[1]),Math.abs(o.ans[0])%o.ans[1],o.ans[1],o.ans[0]<0):sfr(o.ans[0],o.ans[1])}</div>`};return s}
+function makeFrac(){const lvl=mode;const k=pick({easy:['add'],medium:['add3'],hard:['mixed','mixed','muldiv']}[lvl]);return k==='muldiv'?mkFMul():mkFAdd(lvl,k)}
+function mkFAdd(lvl,k){let terms,L,sum;
+ for(let tries=0;;tries++){const ds=shuffle(k==='add'?pick(PAIRS):pick(TRIPS));
+  terms=ds.map((d,i)=>{const t={d,n:rf(d),op:i?pick(['+','−']):''};if(k==='mixed'&&i<2){t.mixed=true;t.w=rnd(1,2);t.mn=t.n;t.n=t.w*d+t.mn}if(Math.random()<.5)t.n=-t.n;return t});
+  if(k==='add'&&!terms.some(t=>t.n<0))terms[pick([0,1])].n*=-1;
+  if(k!=='add'&&!terms.slice(1).some(t=>t.n<0&&t.op==='−'))continue;
+  L=terms.reduce((a,t)=>lcm(a,t.d),1);sum=terms.reduce((a,t)=>a+(t.op==='−'?-1:1)*t.n*L/t.d,0);
+  if(sum===0)continue;if(L>(k==='mixed'?30:24))continue;if(k==='add'&&Math.abs(sum)>=L)continue;if(k==='add3'&&Math.abs(sum)<L&&Math.random()<.6)continue;if(Math.abs(sum/L)>4)continue;break}
+ const g=gcd(sum,L),res=[sum/g,L/g],F={terms,L,res,sum},S={};const ex=terms.map(termHTML).join('');
+ const improper=Math.abs(res[0])>res[1]&&res[1]!==1;const whole=res[1]===1;
+ const G_={S,steps:[],finishText:'Rename with the LCM, combine the numerators, then simplify with the HCF.'};
+ G_.paper=card({topic:k==='mixed'?'Mixed numbers':'Fractions',h:'Work out',q:`<p class="qbig">${ex}</p>`});
+ G_.board=()=>equivBoard(S,F);
+ if(k==='mixed'){const mix=terms.map((t,i)=>[t,i]).filter(([t])=>t.mixed);G_.steps.push(partBoard({bmode:'imp',title:'Write the mixed numbers as improper fractions',help:'Type the new numerators in the boxes in the diagram, then press Check.',onDone:()=>S.imp=true,
+  hint:mix.map(([t])=>`${mx(t.w,t.mn,t.d,t.n<0)}: ${t.w} × ${t.d} + ${t.mn} = ${Math.abs(t.n)}`).join('<br>'),
+  test:v=>{const bad=mix.filter(([t,i])=>v('n'+i)===null||Math.abs(v('n'+i))!==Math.abs(t.n)).map(([t,i])=>'n'+i);return{bad,msg:bad.length?'Check the red box. Multiply the whole number by the denominator, then add the numerator.':''}},
+  reveal:()=>{},doneTxt:()=>mix.map(([t])=>`<span style="display:inline-block;white-space:nowrap;margin-right:18px">${mx(t.w,t.mn,t.d,t.n<0)} = ${sfr(t.n,t.d)}</span>`).join('')}))}
+ const ds=[...new Set(terms.map(t=>t.d))];
+ G_.steps.push(partInt({title:`Find the LCM of the denominators ${ds.join(', ')}`,lhs:'LCM',ans:L,pos:true,onDone:()=>S.L=true,
+  hint:`List the multiples of ${Math.max(...ds)}: ${[1,2,3,4,5,6].map(i=>i*Math.max(...ds)).join(', ')}, … The first one that every denominator divides into is the LCM.`,
+  wrong:v=>ds.every(d=>v%d===0)?`${v} is a common multiple, but not the lowest one.`:`${ds.find(d=>v%d!==0)} does not divide into ${v}.`}));
+ const lhsT=t=>sfr(t.n,t.d);
+ G_.steps.push(partBoard({bmode:'conv',title:`Rename each fraction with denominator ${L}`,help:`In the diagram, type what each denominator is multiplied by to make ${L}, and the new numerator. The negative signs are already in place.`,onDone:()=>S.cv=true,
+  hint:terms.map(t=>`${t.d} × ${L/t.d} = ${L}`).join(', ')+'. Multiply each top by the same number.',
+  test:v=>{const bad=[];terms.forEach((t,i)=>{const kk=L/t.d;if(v('k'+i)!==kk)bad.push('k'+i);if(v('c'+i)===null||Math.abs(v('c'+i))!==Math.abs(t.n)*kk)bad.push('c'+i)});
+   const t0=terms.find((t,i)=>bad.includes('k'+i));return{bad,msg:t0?`${t0.d} × ? = ${L}. Check the multiplier in the red box.`:'The multiplier is right, but the top must be multiplied by the same number.'}},
+  reveal:()=>{},doneTxt:()=>terms.map(t=>`<span style="display:inline-block;white-space:nowrap;margin-right:18px">${lhsT(t)} = ${sfr(t.n*L/t.d,L)}</span>`).join('')}));
+ const nums=terms.map(t=>t.n*L/t.d),numEx=nums.map((n,i)=>i?` ${terms[i].op} ${fb_(n)}`:fm(n)).join('');
+ G_.steps.push(partInt({title:`Combine the numerators over ${L}`,lhs:numEx,ans:sum,onDone:()=>S.res=true,
+  help:`Everything is now in ${L}ths, so just work out the top using the integer rules.`,hint:`Use the Add &amp; subtract rules: + (−n) is − n, and − (−n) is + n. Rewrite: ${nums.map((n,i)=>{const e=(terms[i].op==='−'?-1:1)*n;return i?` ${e<0?'−':'+'} ${Math.abs(e)}`:fm(e)}).join('')}.`}));
+ G_.steps.push(partInt({title:`Find the HCF of ${Math.abs(sum)} and ${L}`,lhs:'HCF',ans:g,pos:true,hint:`List the factors of ${Math.abs(sum)} and of ${L}. The HCF is the greatest one in both lists.${g===1?' If nothing but 1 is shared, the fraction is already in its simplest form.':''}`,
+  wrong:v=>sum%v===0&&L%v===0?`${v} is a common factor, but not the highest.`:`${v} is not a factor of both.`}));
+ if(whole)G_.steps.push(partInt({title:'Simplify',lhs:sfr(sum,L),ans:res[0]}));
+ else{G_.steps.push(partFrac({title:'Write the answer in its simplest form',help:'Divide the top and bottom by the HCF.',lhs:sfr(sum,L),ans:res}));
+  if(improper)G_.steps.push(partFrac({title:'Write it as a mixed number',lhs:sfr(res[0],res[1]),ans:res,mixed:true,hint:`${Math.abs(res[0])} ÷ ${res[1]} = ${Math.floor(Math.abs(res[0])/res[1])} remainder ${Math.abs(res[0])%res[1]}.`}))}
+ G_.finishText=`The answer is ${improper?mx(Math.floor(Math.abs(res[0])/res[1]),Math.abs(res[0])%res[1],res[1],res[0]<0):whole?fm(res[0]):sfr(res[0],res[1])}.`;
+ return G_}
+function mkFMul(){let a,b,c,d,div,p,q,r,s_,g1,g2;
+ for(;;){div=Math.random()<.5;b=rnd(2,12);a=rf(b);d=rnd(2,12);c=rf(d);if(Math.random()<.6)a=-a;if(Math.random()<.6||a>0)c=-c;
+  [p,q]=[a,b];[r,s_]=div?[d*Math.sign(c),Math.abs(c)]:[c,d];g1=gcd(p,s_);g2=gcd(r,q);if(g1>1&&g2>1||(g1>1||g2>1)&&Math.random()<.3)break}
+ const op=div?'÷':'×',ex=`${sfr(a,b)} ${op} ${bfr(c,d)}`,num=(p/g1)*(r/g2),den=(q/g2)*(s_/g1),res=red(num,den),S={c1:0,c2:0},neg=num<0;
+ const improper=Math.abs(res[0])>res[1]&&res[1]!==1;
+ const G_={S,steps:[],finishText:`${ex} = ${improper?mx(Math.floor(Math.abs(res[0])/res[1]),Math.abs(res[0])%res[1],res[1],res[0]<0):res[1]===1?fm(res[0]):sfr(res[0],res[1])}.`};
+ G_.paper=card({topic:'Multiplying and dividing',h:'Work out',q:`<p class="qbig">${ex}</p>`});
+ const nv=(v,g,done)=>done&&g>1?`<span class="strk">${Math.abs(v)}</span><span class="newv">${Math.abs(v)/g}</span>`:String(Math.abs(v));
+ G_.board=()=>`<div class="cx">${S.sign?`<span style="color:var(${neg?'--neg':'--pos'})">${neg?'−':'+'}</span>`:''}<span class="fr"><span class="fn">${nv(p,g1,S.c1)}</span><span class="fd">${nv(q,g2,S.c2)}</span></span><span>×</span><span class="fr"><span class="fn">${nv(r,g2,S.c2)}</span><span class="fd">${nv(s_,g1,S.c1)}</span></span></div><p class="cap">${S.sign?'The sign is decided, so we work with sizes only. ':''}Cancel a numerator with the denominator of the <b>other</b> fraction using their HCF.</p>`;
+ if(div)G_.steps.push(partMC({title:'Dividing by a fraction is the same as…',mth:true,cls:'',opts:[{h:`${sfr(a,b)} × ${bfr(r,s_)}`,ok:true},{h:`${sfr(b*Math.sign(a),Math.abs(a))} × ${bfr(c,d)}`,why:'Flip the second fraction (the divisor), not the first.'},{h:`${sfr(a,b)} × ${bfr(-r,s_)}`,why:'The reciprocal keeps the same sign.'}]}));
+ const nN=[a,c].filter(v=>v<0).length;
+ G_.steps.push(partMC({title:'Decide the sign of the answer',keep:true,onDone:()=>S.sign=true,opts:[{h:'Positive',ok:!neg,why:`There ${nN===1?'is 1 negative':'are '+nN+' negatives'}.`},{h:'Negative',ok:neg,why:`There ${nN===1?'is 1 negative':'are '+nN+' negatives'}: ${nN===2?'they pair up':'none'}.`}]}));
+ G_.steps.push(partInt({title:`Cancel: HCF of ${Math.abs(p)} and ${s_}`,lhs:'HCF',ans:g1,pos:true,onDone:()=>S.c1=1,hint:'The greatest number that divides both. If it is 1, nothing cancels.'}));
+ G_.steps.push(partInt({title:`Cancel: HCF of ${Math.abs(r)} and ${q}`,lhs:'HCF',ans:g2,pos:true,onDone:()=>S.c2=1,hint:'The greatest number that divides both. If it is 1, nothing cancels.'}));
+ if(res[1]===1)G_.steps.push(partInt({title:'Multiply what is left and attach the sign',lhs:ex,ans:res[0]}));
+ else{G_.steps.push(partFrac({title:'Multiply what is left and attach the sign',lhs:ex,ans:res,hint:`Top: ${Math.abs(p)/g1} × ${Math.abs(r)/g2}. Bottom: ${q/g2} × ${s_/g1}.`}));
+  if(improper)G_.steps.push(partFrac({title:'Write it as a mixed number',lhs:sfr(res[0],res[1]),ans:res,mixed:true}))}
+ return G_}
+
+/* ================= events ================= */
+document.addEventListener('input',e=>{const t=e.target;if(t.matches('input.box'))t.classList.remove('bad')});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.step.now input,#board input')){e.preventDefault();const s=G.steps[G.cur];if(s&&s.check)s.check()}});
+document.addEventListener('click',e=>{const sv=e.target.closest('svg.nl.pick');if(sv){const r=sv.getBoundingClientRect(),W=+sv.dataset.w,pad=+sv.dataset.pad,mn=+sv.dataset.min,mxv=+sv.dataset.max;
+  const x=(e.clientX-r.left)*W/r.width;let v=Math.round(mn+(x-pad)/(W-2*pad)*(mxv-mn));v=Math.max(mn,Math.min(mxv,v));const s=G.steps[G.cur];if(s&&s.plot)s.set(v);return}
+ const t=e.target.closest('[data-tab],[data-mode],[data-act]');if(!t)return;
+ if(t.dataset.tab){if(t.dataset.tab!==tab){tab=t.dataset.tab;saveST();newQ()}return}
+ if(t.dataset.mode){mode=t.dataset.mode;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));saveST();newQ();return}
+ const a=t.dataset.act,s=G.steps[G.cur];
+ if(a==='next'||a==='new'){newQ();if(a==='next')window.scrollTo({top:0,behavior:'smooth'});return}
+ if(!s)return;
+ if(a==='chk')return s.check();
+ if(a==='hint'){s.st.hint=true;renderStepsKeep();return}
+ if(a==='show'){s.st.shown=true;if(s.reveal)s.reveal();completePart();return}
+ if(a==='mc')return s.pick(+t.dataset.i);
+ if(a==='do')return s.act(t.dataset.k);
+ if(a==='nud'){const sv2=document.querySelector('svg.nl.pick');const mn=sv2?+sv2.dataset.min:-99,mxv=sv2?+sv2.dataset.max:99;const now=s.cur();s.set(Math.max(mn,Math.min(mxv,(now==null?0:now)+ +t.dataset.d)));return}
+ if(a==='neg'||a==='negf'){const inp=t.parentElement.querySelector(a==='neg'?'input.box':'[data-n]');if(!inp)return;const v=inp.value.trim().replace(/^[-−–]/,m=>'\u0000');inp.value=v.startsWith('\u0000')?v.slice(1):'−'+v;inp.classList.remove('bad');if(matchMedia('(pointer:fine)').matches)inp.focus();return}});
+let DRG=null;const nlVal=(e,g)=>{const x=(e.clientX-g.r.left)*g.W/g.r.width;return Math.max(g.mn,Math.min(g.mx,Math.round(g.mn+(x-g.pad)/(g.W-2*g.pad)*(g.mx-g.mn))))};
+document.addEventListener('pointerdown',e=>{const sv=e.target.closest('svg.nl.pick');if(!sv)return;const s=G.steps[G.cur];if(!s||!s.plot)return;e.preventDefault();
+ DRG={r:sv.getBoundingClientRect(),W:+sv.dataset.w,pad:+sv.dataset.pad,mn:+sv.dataset.min,mx:+sv.dataset.max,s};s.set(nlVal(e,DRG))});
+document.addEventListener('pointermove',e=>{if(!DRG)return;const v=nlVal(e,DRG);if(v!==DRG.s.cur())DRG.s.set(v)});
+document.addEventListener('pointerup',()=>{DRG=null});document.addEventListener('pointercancel',()=>{DRG=null});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(G)updBoard()},120)});
+$('reset').onclick=()=>{ST={done:{}};saveST();newQ()};
+document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+newQ();
+</script>
+</body></html>

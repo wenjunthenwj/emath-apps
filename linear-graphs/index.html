@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../progress.js"></script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coordinate Quest: Coordinates and Linear Graphs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout: the question and its graph on the left (sticky on wide screens), the steps to answer on the right. */
+:root{
+ --bg:#F1F4F7;--paper:#F8FAFC;--card:#FFFFFF;--ink:#14243A;--ink-soft:#56657D;--line:#D5DDE8;--grid:#E3E9F1;
+ --acc:#0B6E99;--acc-ink:#FFFFFF;--acc-soft:#DDF0F8;--sel:#D97706;--sel-soft:#FDEFD3;
+ --ok:#15803D;--ok-soft:#E1F3E7;--bad:#C42842;--bad-soft:#FBE5E9;--focus:#0B6E99;
+ --gmin:#E2E9F1;--gmaj:#BFCCDC;--axis:#14243A;--gline:#0891B2;--user:#1D4ED8;--given:#7C3AED;
+ --f-display:'Fraunces',Georgia,serif;--f-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;--f-math:'STIX Two Text','Cambria','Times New Roman',serif}
+@media(prefers-color-scheme: dark) and (max-width: 0px){:root{--bg:#0F1620;--paper:#141D29;--card:#192433;--ink:#E6EDF6;--ink-soft:#9FB0C6;--line:#2C3B50;--grid:#1E2A3A;
+ --acc:#7DD3FC;--acc-ink:#0B2030;--acc-soft:rgba(125,211,252,.15);--sel:#FBBF24;--sel-soft:rgba(251,191,36,.15);
+ --ok:#4ADE80;--ok-soft:rgba(74,222,128,.13);--bad:#FF7088;--bad-soft:rgba(255,112,136,.14);--focus:#7DD3FC;
+ --gmin:#1F2B3B;--gmaj:#34465E;--axis:#E6EDF6;--gline:#22D3EE;--user:#93B4FF;--given:#C4B5FD;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.page{width:100%;max-width:1320px;margin-inline:auto;padding-block:22px 44px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:20px}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-start;justify-content:space-between}
+.brand{min-width:0;flex:1 1 320px}
+.brand h1{margin:0;font:700 clamp(28px,4.2vw,42px)/1.05 var(--f-display);letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+.brand h1 svg{width:46px;height:40px;flex:none}
+.brand p{margin:6px 0 0;color:var(--ink-soft)}
+.topR{display:grid;gap:12px;min-width:min(100%,300px);justify-items:end}
+.toprow{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;justify-content:flex-end}
+.tbtn{min-height:44px;background:var(--acc-soft);border-color:var(--acc);color:var(--acc)}
+.overall{font-weight:600;color:var(--ink-soft);font-size:14px}
+.modes{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);padding:3px;gap:2px}
+.modes button{border:0;background:transparent;padding:8px 18px;font-weight:600;font-size:14px;cursor:pointer;border-radius:9px}
+.modes button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+@media(max-width:560px){.toprow .tbtn{padding:6px 10px;font-size:13px}.levelrow .modes button{padding:8px 14px;font-size:13px}}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-top:-6px}
+.tabs button{border:0;background:transparent;padding:10px 16px 9px;font-weight:600;font-size:15px;cursor:pointer;color:var(--ink-soft);border-bottom:3px solid transparent;margin-bottom:-2px;display:inline-flex;align-items:center;gap:8px}
+.tabs .ic{font:italic 600 15px/1 var(--f-math);min-width:26px;height:22px;display:inline-grid;place-items:center;border:1.5px solid currentColor;border-radius:6px;padding:0 5px;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--acc);border-bottom-color:var(--acc)}
+.tabs button:hover{color:var(--ink)}
+.tabs .tc{font-size:12px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--acc-soft);color:var(--acc)}
+@media(max-width:560px){.tabs{flex-wrap:nowrap;overflow-x:auto}.tabs button{padding:9px 10px;font-size:14px;white-space:nowrap}}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}.paper{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain}}
+.paper{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;gap:12px;min-width:0;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(20,40,80,.35)}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center}
+.eyebrow .src{display:inline-flex;align-items:center;gap:6px}.eyebrow .src::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--acc);transform:rotate(45deg)}
+.eyebrow .btn{text-transform:none;letter-spacing:0}
+.paper h2{margin:0;font:700 clamp(21px,2.6vw,26px)/1.2 var(--f-display)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .08em;line-height:1.05;font-size:.82em}
+.fr .fn{border-bottom:1.4px solid currentColor;padding:0 .12em .04em;white-space:nowrap}
+.fr .fd{padding:.04em .12em 0;white-space:nowrap}
+i.v{font-family:var(--f-math);font-style:italic}
+.problem{font-size:16px;line-height:1.6;color:var(--ink);margin:0;padding:12px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line)}
+.mth{font-family:var(--f-math);font-size:1.12em}
+/* the graph */
+.gwrap{border-radius:14px;background:var(--paper);border:1px solid var(--line);padding:6px;min-width:0;position:relative}
+.gwrap svg{width:100%;height:auto;max-height:74vh;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.gwrap.live svg{cursor:crosshair}
+.gr .gn{stroke:var(--gmin);stroke-width:1}
+.gr .gj{stroke:var(--gmaj);stroke-width:1.2}
+.gr .ax{stroke:var(--axis);stroke-width:1.8}
+.gr .axh{fill:var(--axis)}
+.gr .tk{font:13px var(--f-body);fill:var(--ink-soft);paint-order:stroke;stroke:var(--paper);stroke-width:3px;stroke-linejoin:round}
+.gr .tm{stroke:var(--axis);stroke-width:1.4}
+.gr .at{font:600 13px var(--f-body);fill:var(--ink)}
+.gr .av{font:italic 18px var(--f-math);fill:var(--ink)}
+.gr .pt{stroke:var(--user);stroke-width:2.6;stroke-linecap:round;fill:none}
+.gr .pt.given{stroke:var(--given)}.gr .pt.ok{stroke:var(--ok)}.gr .pt.bad{stroke:var(--bad)}
+.gr .pl{font:italic 600 17px var(--f-math);fill:var(--user);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.gr .pl.given{fill:var(--given)}.gr .pl.ok{fill:var(--ok)}.gr .pl.bad{fill:var(--bad);font-style:normal;font-size:14px;font-family:var(--f-body)}
+.gr .ln{stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.gr .ln.given{stroke:var(--gline)}.gr .ln.user{stroke:var(--user)}.gr .ln.bad{stroke:var(--bad);stroke-dasharray:8 6}.gr .ln.ghost{stroke:var(--user);opacity:.4;stroke-dasharray:6 6}
+.gr .ln.alt{stroke:var(--sel)}
+.gr .ln.faint{stroke:var(--user);opacity:.55;stroke-width:2}
+.gr .ll{font:italic 600 16px var(--f-math);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.gr .ll.given{fill:var(--gline)}.gr .ll.user{fill:var(--user)}.gr .ll.alt{fill:var(--sel)}.gr .ll.bad{fill:var(--bad)}
+.gr .ll.word{font:600 14px var(--f-body)}
+.gr .vl{font:italic 600 16px var(--f-math);fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.gr .gd{stroke:var(--sel);stroke-width:2;stroke-dasharray:6 5;fill:none}
+.gr .dot{fill:var(--user)}.gr .dot.ok{fill:var(--ok)}.gr .dot.bad{fill:var(--bad)}.gr .dot.hl{fill:var(--sel)}
+.gr .tri{stroke:var(--sel);stroke-width:2.2;stroke-dasharray:6 4;fill:none}
+.gr .ra{stroke:var(--sel);stroke-width:1.6;fill:none}
+.gr .arw{fill:var(--sel)}
+.gr .tl{font:600 14px var(--f-body);fill:var(--sel);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.gr .ghost{stroke:var(--user);stroke-width:2;opacity:.45;fill:none;pointer-events:none}
+.gr .poly{fill:var(--acc-soft);stroke:var(--user);stroke-width:2}
+.gcap{margin:0;font-size:14px;color:var(--ink-soft)}
+.gcap b{color:var(--acc)}
+/* steps (right) */
+.steps{display:grid;gap:12px;min-width:0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;min-width:0}
+.step.now{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.step.locked{opacity:.55}
+.step-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 18px}
+.step-h h3{margin:0;font:600 16.5px/1.45 var(--f-body);flex:1;min-width:0}
+.num{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;font:600 14px var(--f-body);background:var(--paper);border:1px solid var(--line)}
+.step.now .num{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.step.done .num{background:var(--ok);color:var(--card);border-color:var(--ok)}
+.pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft);white-space:nowrap}
+.step.done .pill{color:var(--ok);border-color:var(--ok)}
+.step-b{padding:0 18px 18px;display:grid;gap:12px;min-width:0}
+.help{font-size:13.5px;color:var(--ink-soft);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools{justify-content:flex-end;border-top:1px dashed var(--line);padding-top:10px}
+.prompt{margin:0;font-size:15.5px}
+.ansrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:16px}
+.amt{width:120px;font:21px var(--f-math);padding:6px 10px;border-radius:10px;border:2px dashed var(--acc);background:var(--card);text-align:center;min-height:46px}
+.amt.sm{width:76px}
+.amt:focus{border-style:solid;outline:none;box-shadow:0 0 0 3px var(--acc-soft)}
+.amt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.amt:disabled{border-style:solid;border-color:var(--ok);background:var(--ok-soft);color:var(--ink);opacity:1}
+.br{font:24px var(--f-math)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer;min-height:44px;font-size:15.5px;max-width:100%;text-align:left;line-height:1.4}
+.chip.m{font:19px/1.5 var(--f-math)}
+.chip:hover:not(:disabled){border-color:var(--acc)}
+.chip.good{border-color:var(--ok);background:var(--ok-soft);border-width:2px}
+.chip.bad{border-color:var(--bad);background:var(--bad-soft);opacity:.75}
+.chip:disabled{cursor:default}
+.note{margin:0;font:17px/1.55 var(--f-math);padding:6px 12px;border-radius:8px;background:var(--ok-soft)}
+.tg{display:flex;flex-wrap:wrap;gap:6px}
+.tgi{font:18px var(--f-math);padding:3px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper)}
+.tgi.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-soft)}
+.tgi.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.prog{margin:0;font-size:14px;color:var(--ink-soft)}
+table.tv{border-collapse:collapse;font:19px var(--f-math);margin:2px 0}
+table.tv th,table.tv td{border:1.5px solid var(--gmaj);padding:4px 10px;text-align:center;min-width:48px}
+table.tv th{background:var(--acc-soft);font-style:italic;font-weight:600}
+table.tv td.in{padding:3px}
+table.tv .amt{width:64px;min-height:38px;font-size:18px;padding:3px 4px}
+.tvw{overflow-x:auto}
+.fb{font-size:14.5px;border-radius:8px;padding:9px 12px;margin:0}
+.fb:empty{display:none}
+.fb.bad{background:var(--bad-soft);border:1px solid var(--bad)}
+.fb.good{background:var(--ok-soft);border:1px solid var(--ok)}
+.fb.hint{background:var(--sel-soft);border:1px solid var(--sel)}
+.fb.info{background:var(--acc-soft);border:1px solid var(--acc)}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.btn{font-family:var(--f-body);padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--ink-soft)}
+.btn.primary{background:var(--acc);border-color:transparent;color:var(--acc-ink);padding-inline:20px}
+.btn.soft{background:transparent;color:var(--ink-soft)}
+.btn.small{padding:5px 11px;font-size:13px;min-height:32px}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn.hintb{background:var(--sel-soft);border-color:var(--sel)}
+.btn.showb{background:var(--bad-soft);border-color:var(--bad)}
+.finish{border:1.5px solid var(--ok);border-radius:14px;padding:16px 18px;display:grid;gap:10px;background:var(--ok-soft)}
+.finish .fh{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.finish h3{margin:0;font:700 19px var(--f-display)}
+.finish p{margin:0;font-size:14.5px}
+details.ideas{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 18px}
+details.ideas summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--ink-soft)}
+details.ideas ul{margin:10px 0 0;padding-left:20px;display:grid;gap:6px;font-size:14.5px}
+/* test */
+.tpanel,.tbar{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 20px;display:grid;gap:10px}
+.tpanel h2{margin:0;font:700 24px var(--f-display)}.tpanel p{margin:0}
+.tbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 16px;position:sticky;top:8px;z-index:6;box-shadow:0 8px 20px -14px rgba(20,40,80,.4)}
+.tqn{font-weight:700}
+.tdots{display:flex;gap:6px;flex-wrap:wrap}
+.tdots span{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:600 11px var(--f-body);cursor:pointer;background:var(--card)}
+.tdots span.now{box-shadow:0 0 0 3px var(--acc)}
+.tdots span.c{background:var(--ok);border-color:var(--ok);color:#fff}.tdots span.p{background:var(--sel);border-color:var(--sel);color:#fff}.tdots span.x{background:var(--bad);border-color:var(--bad);color:#fff}
+.tdots span.hp{border-color:var(--sel)}.tdots span.sp{border-color:var(--bad)}
+.ttab{border-collapse:collapse;font-size:14px;width:100%}.ttab th,.ttab td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}
+.tscore{font:700 30px var(--f-display)}
+.rc{font-weight:700}.rc.c{color:var(--ok)}.rc.p{color:var(--sel)}.rc.x{color:var(--bad)}
+body.testing .prac{display:none!important}
+body.intest .tabs,body.intest .levelrow{display:none!important}
+.levelrow{display:flex;align-items:center;gap:10px;margin-top:-8px}
+.lvlab{font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:600;color:var(--ink-soft)}
+body.intest:not(.testing) .grid{display:none}
+.credit{margin:12px 0 0;text-align:center;font-size:13px;color:var(--ink-soft);letter-spacing:.04em}
+@media(max-width:560px){.paper{padding:14px 10px}.gwrap{padding:2px}.step-h{padding:12px 14px}.step-b{padding:0 14px 14px}.amt{width:104px}.amt.sm{width:64px}}
+@media(max-width:560px){.gr .tk{font-size:18px;stroke-width:4px}.gr .at{font-size:17px}.gr .av{font-size:24px}.gr .pl,.gr .ll,.gr .vl{font-size:22px}.gr .pl.bad{font-size:18px}.gr .tl{font-size:18px}.gr .ll.word{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="page">
+  <header class="top">
+    <div class="brand">
+      <h1>Coordinate Quest<svg viewBox="0 0 46 40" aria-hidden="true"><path d="M8 37V4M3 32H44" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M8 2l-3 5h6zM46 32l-5-3v6z" fill="var(--ink)"/><path d="M5 36L40 8" stroke="var(--gline)" stroke-width="2.6" stroke-linecap="round"/><path d="M18 28H28V20" stroke="var(--sel)" stroke-width="2" stroke-dasharray="3 2" fill="none"/><path d="M25 9l6 6M25 15l6-6" stroke="var(--user)" stroke-width="2.4" stroke-linecap="round"/></svg></h1>
+      <p>Sec 1 · Chapter 6 Linear functions and graphs. Plot points, draw lines, read graphs and find gradients.</p>
+    </div>
+    <div class="topR">
+      <div class="toprow"><button class="btn tbtn" id="tOpen" type="button">Test yourself</button></div>
+      <div class="overall" id="overall" aria-live="polite"></div>
+    </div>
+  </header>
+
+  <section class="tpanel" id="tIntro" hidden><h2>Test yourself</h2>
+   <p>8 questions covering the whole chapter: plotting and reading points, the lines <i class="v">x</i> = <i class="v">a</i> and <i class="v">y</i> = <i class="v">b</i>, a table of values, reading values from a line, a positive and a negative gradient (each with the equation y = mx + c), a cost graph and a distance-time graph.</p>
+   <p>Wrong tries are not penalised. No help = <b>1 mark</b>. Using a hint = <b>½ mark</b>. Using “Show me” = <b>0 marks</b> for that question.</p>
+   <p>You can move between questions with Prev, Next or the numbered dots. Your work on each question is kept.</p>
+   <p class="help" id="tLast"></p>
+   <div class="row"><button class="btn primary" id="tStart" type="button">Start</button><button class="btn" id="tCancel" type="button">Back to practice</button></div></section>
+  <section class="tpanel" id="tResult" hidden><h2>Your results</h2><p class="tscore" id="tScore"></p><p id="tCounts"></p><div style="overflow-x:auto"><table class="ttab" id="tTable"></table></div>
+   <div class="row"><button class="btn primary" id="tRetry" type="button">Try again</button><button class="btn" id="tBack" type="button">Back to practice</button></div></section>
+  <section class="tbar" id="tBar" hidden><span class="tqn" id="tQn"></span>
+   <button class="btn small" id="tPrev" type="button">‹ Prev</button><div class="tdots" id="tDots"></div><button class="btn small" id="tNextB" type="button">Next ›</button>
+   <div class="row" style="margin-left:auto"><button class="btn small hintb" id="tHint" type="button">Hint</button><button class="btn small showb" id="tShow" type="button">Show me</button><button class="btn small soft" id="tQuit" type="button">Quit test</button></div></section>
+
+  <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
+  <div class="levelrow"><span class="lvlab">Level</span>
+    <div class="modes" role="group" aria-label="Difficulty" id="modes">
+      <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
+      <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
+      <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+    </div></div>
+
+  <main class="grid">
+    <section class="paper" aria-label="Question and graph">
+      <p class="eyebrow"><span class="src" id="eyebrow"></span><button class="btn small prac" id="newQ" type="button">New question</button></p>
+      <h2 id="qTitle"></h2>
+      <div id="qText"></div>
+      <div class="gwrap" id="gwrap"></div>
+      <p class="gcap" id="gcap"></p>
+      <p class="fb" id="gfb" aria-live="polite"></p>
+    </section>
+
+    <section aria-label="Steps" style="display:grid;gap:12px;min-width:0">
+      <div class="steps" id="steps"></div>
+      <div class="finish" id="finish" hidden></div>
+      <details class="ideas" open><summary>Key ideas</summary><ul id="ideas"></ul></details>
+    </section>
+  </main>
+  <p class="credit">Made By WONJON</p>
+</div>
+<script>
+/* ================= helpers ================= */
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const MINUS='−';
+const near=(a,b,t=1e-6)=>Math.abs(a-b)<=t;
+const r6=v=>Math.round(v*1e6)/1e6;
+const isMul=(v,s)=>near(v/s,Math.round(v/s),1e-6);
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const strip=h=>String(h).replace(/<span class="fr"><span class="fn">(.*?)<\/span><span class="fd">(.*?)<\/span><\/span>/g,'$1/$2').replace(/<[^>]+>/g,'');
+function fmt(v){ v=r6(v); if(v===0) return '0'; const a=Math.abs(v); return (v<0?MINUS:'')+(Number.isInteger(a)?a:String(+a.toFixed(2))); }
+function money(v){ v=r6(v); return '$'+(Number.isInteger(v)?v:v.toFixed(2)); }
+function fracParts(v){ for(let d=1;d<=12;d++){ const n=v*d; if(near(n,Math.round(n),1e-7)) return [Math.round(n),d]; } return null; }
+const frH=(n,d)=>`<span class="fr"><span class="fn">${n}</span><span class="fd">${d}</span></span>`;
+function fracH(v){ const p=fracParts(v); if(!p||p[1]===1) return fmt(v); return (p[0]<0?MINUS:'')+frH(Math.abs(p[0]),p[1]); }
+function fracT(v){ const p=fracParts(v); if(!p||p[1]===1) return fmt(v).replace(MINUS,'-'); return (p[0]<0?'-':'')+Math.abs(p[0])+'/'+p[1]; }
+const iv=s=>`<i class="v">${s}</i>`; const X=iv('x'), Y=iv('y');
+const P=(x,y)=>`(${typeof x==='number'?fmt(x):x}, ${typeof y==='number'?fmt(y):y})`;
+const nm=(l,p)=>`${iv(l)}${P(p.x,p.y)}`;
+function coefH(m,vx=X){ if(near(m,1)) return vx; if(near(m,-1)) return MINUS+vx; return fracH(m)+vx; }
+function eqH(m,c,vy=Y,vx=X){ let s=`${vy} = `; if(near(m,0)) return s+fmt(c); s+=coefH(m,vx); if(!near(c,0)) s+=c<0?` ${MINUS} ${fmt(-c)}`:` + ${fmt(c)}`; return s; }
+function subH(m,c,x){ // working for y = mx + c at a given x, e.g. 2(−1) + 3
+  const mh=near(m,1)?'':near(m,-1)?MINUS:fracH(m); let s=`${mh}(${fmt(x)})`; if(!near(c,0)) s+=c<0?` ${MINUS} ${fmt(-c)}`:` + ${fmt(c)}`; return s; }
+function parseVal(raw){
+  let s=String(raw==null?'':raw).trim().replace(/[−–—]/g,'-').replace(/,/g,'').replace(/\s+/g,' ');
+  s=s.replace(/^(-?)\s*\$/,'$1').replace(/\s*(units?²?|units\^2|km\/h|kmh|km|kg|gb|litres?|liters?|l|min(ute)?s?|h(ou)?rs?|h|cm|m|\$)\s*$/i,'').trim();
+  let m=s.match(/^([+-]?)(\d+) (\d+)\/(\d+)$/); if(m){ const v=+m[2]+ +m[3]/+m[4]; return m[1]==='-'?-v:v; }
+  m=s.match(/^([+-]?)\s*(\d*\.?\d+)\s*\/\s*([+-]?)\s*(\d*\.?\d+)$/); if(m){ const d=+m[4]; if(!d) return NaN; let v=+m[2]/d; if(m[1]==='-') v=-v; if(m[3]==='-') v=-v; return v; }
+  m=s.match(/^([+-]?)\s*(\d+\.?\d*|\.\d+)$/); if(m) return (m[1]==='-'?-1:1)*+m[2];
+  return NaN;
+}
+const fmtTime=mins=>{ mins=Math.round(mins); return String(Math.floor(mins/60)).padStart(2,'0')+String(mins%60).padStart(2,'0'); };
+function parseTime(raw){
+  let s=String(raw||'').toLowerCase().replace(/\s+/g,''); const pm=/pm/.test(s); s=s.replace(/a\.?m\.?|p\.?m\.?|hours|hrs|hr|h$/g,'');
+  let m=s.match(/^(\d{1,2})[:.]?(\d{2})$/), h, mm;
+  if(m){ h=+m[1]; mm=+m[2]; } else if((m=s.match(/^(\d{1,2})$/))){ h=+m[1]; mm=0; } else return NaN;
+  if(mm>59||h>24) return NaN; if(pm&&h<12) h+=12; return h*60+mm;
+}
+
+/* ================= the graph ================= */
+const GW=600;
+const grid=(x0,x1,y0,y1,o={})=>Object.assign({x0,x1,y0,y1,xs:1,ys:1,xm:1,ym:1},o);
+const axV=c=>(c.x0<=0&&c.x1>=0)?0:c.x0; // the x-value where the y-axis is drawn
+const axH=c=>(c.y0<=0&&c.y1>=0)?0:c.y0; // the y-value where the x-axis is drawn
+function geo(c){
+  const L=c.yl?62:36, Rr=c.xl?24:30, T=c.yl?42:24, B=c.xl?56:32;
+  const nx=(c.x1-c.x0)/c.xs, ny=(c.y1-c.y0)/c.ys, PW=GW-L-Rr;
+  const cw=PW/nx, ch=Math.min(cw*(c.ar||1),(c.maxH||560)/ny), PH=ch*ny;
+  return {L,Rr,T,B,PW,PH,H:T+PH+B,cw,ch,
+    X:x=>L+(x-c.x0)/c.xs*cw, Y:y=>T+(c.y1-y)/c.ys*ch,
+    ix:px=>c.x0+(px-L)/cw*c.xs, iy:py=>c.y1-(py-T)/ch*c.ys};
+}
+function clip(p,q,c){ // ends of the infinite line through p and q, inside the grid
+  const dx=q[0]-p[0], dy=q[1]-p[1], ts=[], e=1e-9;
+  if(Math.abs(dx)>e) for(const xb of [c.x0,c.x1]){ const t=(xb-p[0])/dx, y=p[1]+t*dy; if(y>=c.y0-e&&y<=c.y1+e) ts.push(t); }
+  if(Math.abs(dy)>e) for(const yb of [c.y0,c.y1]){ const t=(yb-p[1])/dy, x=p[0]+t*dx; if(x>=c.x0-e&&x<=c.x1+e) ts.push(t); }
+  if(ts.length<2) return null; const a=Math.min(...ts), b=Math.max(...ts); if(b-a<e) return null;
+  return [[p[0]+a*dx,p[1]+a*dy],[p[0]+b*dx,p[1]+b*dy]];
+}
+const f1=v=>Math.round(v*10)/10;
+// labels inside the SVG: HTML italics and fractions become SVG tspans (HTML tags would break the SVG)
+const sv=h=>String(h).replace(/<span class="fr"><span class="fn">(.*?)<\/span><span class="fd">(.*?)<\/span><\/span>/g,'$1/$2').replace(/<i class="v">(.*?)<\/i>/g,'<tspan font-style="italic" font-family="STIX Two Text,Cambria,Times New Roman,serif">$1</tspan>').replace(/<(?!\/?tspan)[^>]+>/g,'');
+function itemSvg(it,c,g){
+  const X=g.X,Y=g.Y; const cls=it.cls||'';
+  switch(it.k){
+    case 'pt':{ const x=X(it.x),y=Y(it.y); let s=`<path class="pt ${cls}" d="M${f1(x-6)} ${f1(y-6)}L${f1(x+6)} ${f1(y+6)}M${f1(x-6)} ${f1(y+6)}L${f1(x+6)} ${f1(y-6)}"/>`;
+      if(it.lab) s+=`<text class="pl ${cls}" x="${f1(x+(it.dx??9))}" y="${f1(y+(it.dy??-9))}" text-anchor="${it.anc||'start'}">${sv(it.lab)}</text>`; return s; }
+    case 'dot': return `<circle class="dot ${cls}" cx="${f1(X(it.x))}" cy="${f1(Y(it.y))}" r="${it.r||5}"/>`;
+    case 'inf':{ const e=clip(it.p,it.q,c); if(!e) return ''; let [a,b]=e.map(p=>[X(p[0]),Y(p[1])]);
+      let s=`<line class="ln ${cls}" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}"/>`;
+      if(it.lab) s+=lineLabel(it,a,b,g,cls); return s; }
+    case 'seg':{ const pts=it.pts.map(p=>[X(p[0]),Y(p[1])]); let s=`<polyline class="ln ${cls}" points="${pts.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}"/>`;
+      if(it.lab){ const a=pts[pts.length-2], b=pts[pts.length-1]; s+=lineLabel(it,a,b,g,cls,true); }
+      (it.vl||[]).forEach(v=>{ const p=pts[v.i]; s+=`<text class="vl" x="${f1(p[0]+(v.dx??-4))}" y="${f1(p[1]+(v.dy??-10))}" text-anchor="${v.anc||'middle'}">${sv(v.t)}</text>`; });
+      return s; }
+    case 'poly':{ const pts=it.pts.map(p=>[X(p[0]),Y(p[1])]); return `<polygon class="poly" points="${pts.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill-opacity=".55"/>`; }
+    case 'guide':{ const pts=it.pts.map(p=>[X(p[0]),Y(p[1])]); return `<polyline class="gd" points="${pts.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}"/>`; }
+    case 'tri':{ const [p,q]=it.p[0]<=it.q[0]?[it.p,it.q]:[it.q,it.p]; const px=X(p[0]),py=Y(p[1]),qx=X(q[0]),qy=Y(q[1]);
+      // run: left to right (always positive). rise: up (positive) or down (negative). Arrows show the direction.
+      let s=`<path class="tri" d="M${f1(px)} ${f1(py)}H${f1(qx-2)}" marker-end="url(#arw)"/>`;
+      if(!near(py,qy)) s+=`<path class="tri" d="M${f1(qx)} ${f1(py)}V${f1(qy+(qy<py?2:-2))}" marker-end="url(#arw)"/>`;
+      if(!near(py,qy)){ const sy=qy<py?-9:9; s+=`<path class="ra" d="M${f1(qx-9)} ${f1(py)}v${sy}h9"/>`; }
+      let ry=qy>py?py-9:py+19; if(qy<py&&py+19>g.T+g.PH-6) ry=py-9;
+      if(it.ul){ const wide=sv(it.ul).replace(/<[^>]+>/g,'').length*7.6>qx-px-8; s+=`<text class="tl" x="${f1(wide?px+8:(px+qx)/2)}" y="${f1(ry)}" text-anchor="${wide?'start':'middle'}">${sv(it.ul)}</text>`; }
+      if(it.rl){ const right=qx<g.L+g.PW-90, axY=g.Y(axH(c)); let ty=near(py,qy)?qy-12:(py+qy)/2+5; if(Math.abs(ty-5-axY)<12) ty=axY-9;
+        s+=`<text class="tl" x="${f1(qx+(right?9:-9))}" y="${f1(ty)}" text-anchor="${right?'start':'end'}">${sv(it.rl)}</text>`; }
+      return s; }
+    case 'txt': return `<text class="${it.cls||'tl'}" x="${f1(X(it.x)+(it.dx||0))}" y="${f1(Y(it.y)+(it.dy||0))}" text-anchor="${it.anc||'start'}">${sv(it.t)}</text>`;
+  }
+  return '';
+}
+function lineLabel(it,a,b,g,cls,atEnd){
+  let x,y,anc='start';
+  if(it.labAt){ x=g.X(it.labAt[0]); y=g.Y(it.labAt[1]); anc=it.labAnc||'start'; }
+  else if(Math.abs(a[1]-b[1])<1){ const r=a[0]>b[0]?a:b; x=r[0]-8; y=r[1]-9; anc='end'; }
+  else { const up=atEnd?b:(a[1]<b[1]?a:b), other=up===a?b:a; const dx=other[0]-up[0], dy=other[1]-up[1], L=Math.hypot(dx,dy)||1;
+    const back=atEnd?4:30; x=up[0]+dx/L*back+(atEnd?-2:8); y=up[1]+dy/L*back+(atEnd?-12:4); if(atEnd) anc='end';
+    if(x>g.L+g.PW-70){ x-=16; anc='end'; } if(y<g.T+12) y=g.T+14; }
+  return `<text class="ll ${cls}${it.word?' word':''}" x="${f1(x)}" y="${f1(y)}" text-anchor="${anc}">${sv(it.lab)}</text>`;
+}
+function graphSvg(c,items){
+  const g=geo(c); let s=`<svg class="gr" viewBox="0 0 ${GW} ${f1(g.H)}" role="img" aria-label="Graph"><defs><marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="arw" d="M0 0L10 5L0 10z"/></marker></defs>`;
+  const nX=Math.round((c.x1-c.x0)/c.xs*c.xm), nY=Math.round((c.y1-c.y0)/c.ys*c.ym);
+  let mn='',mj='';
+  for(let k=0;k<=nX;k++){ const x=f1(g.X(c.x0+k*c.xs/c.xm)); const l=`<line x1="${x}" y1="${f1(g.T)}" x2="${x}" y2="${f1(g.T+g.PH)}"/>`; if(k%c.xm) mn+=l; else mj+=l; }
+  for(let k=0;k<=nY;k++){ const y=f1(g.Y(c.y0+k*c.ys/c.ym)); const l=`<line x1="${f1(g.L)}" y1="${y}" x2="${f1(g.L+g.PW)}" y2="${y}"/>`; if(k%c.ym) mn+=l; else mj+=l; }
+  s+=`<g class="gn">${mn}</g><g class="gj">${mj}</g>`;
+  const ax=g.Y(axH(c)), ay=g.X(axV(c)), inside=axV(c)===0&&axH(c)===0&&c.x0<0&&c.y0<0;
+  s+=`<line class="ax" x1="${f1(g.L)}" y1="${f1(ax)}" x2="${f1(g.L+g.PW+14)}" y2="${f1(ax)}"/><path class="axh" d="M${f1(g.L+g.PW+18)} ${f1(ax)}l-10 -5v10z"/>`;
+  s+=`<line class="ax" x1="${f1(ay)}" y1="${f1(g.T+g.PH)}" x2="${f1(ay)}" y2="${f1(g.T-14)}"/><path class="axh" d="M${f1(ay)} ${f1(g.T-18)}l-5 10h10z"/>`;
+  const xf=c.xf||fmt, yf=c.yf||fmt, xe=c.xe||1, ye=c.ye||1;
+  const nMX=Math.round((c.x1-c.x0)/c.xs), nMY=Math.round((c.y1-c.y0)/c.ys);
+  for(let k=0;k<=nMX;k++){ if(k%xe) continue; const v=r6(c.x0+k*c.xs), x=g.X(v); if(inside&&v===0) continue;
+    s+=`<line class="tm" x1="${f1(x)}" y1="${f1(ax-4)}" x2="${f1(x)}" y2="${f1(ax+4)}"/><text class="tk" x="${f1(x)}" y="${f1(ax+19)}" text-anchor="middle">${xf(v)}</text>`; }
+  for(let k=0;k<=nMY;k++){ if(k%ye) continue; const v=r6(c.y0+k*c.ys), y=g.Y(v); if(inside&&v===0) continue; if(!inside&&v===axH(c)&&!c.yl&&axV(c)===c.x0&&v!==0) continue;
+    s+=`<line class="tm" x1="${f1(ay-4)}" y1="${f1(y)}" x2="${f1(ay+4)}" y2="${f1(y)}"/><text class="tk" x="${f1(ay-8)}" y="${f1(y+4.5)}" text-anchor="end">${yf(v)}</text>`; }
+  if(inside) s+=`<text class="tk" x="${f1(ay-7)}" y="${f1(ax+17)}" text-anchor="end">0</text>`;
+  if(c.xl) s+=`<text class="at" x="${f1(g.L+g.PW+16)}" y="${f1(ax+42)}" text-anchor="end">${c.xl}</text>`; else s+=`<text class="av" x="${f1(g.L+g.PW+14)}" y="${f1(ax-9)}" text-anchor="middle">x</text>`;
+  if(c.yl) s+=`<text class="at" x="${f1(Math.max(4,ay-56))}" y="${f1(g.T-24)}">${c.yl}</text>`; else s+=`<text class="av" x="${f1(ay+12)}" y="${f1(g.T-10)}">y</text>`;
+  s+=items.map(it=>itemSvg(it,c,g)).join('');
+  s+=`<line id="ghl" class="ghost" x1="0" y1="0" x2="0" y2="0" style="display:none"/><path id="ghost" class="ghost" d="M-6 -6L6 6M-6 6L6 -6" style="display:none"/>`;
+  return s+'</svg>';
+}
+
+/* ================= stage helpers ================= */
+const GRAPHY=['plot','line','pick','two'];
+const isGraph=st=>!!st&&GRAPHY.includes(st.type);
+const valOf=a=>typeof a==='function'?a():a;
+function rg(c,x,y,dir='xy'){ const ax=axV(c), ay=axH(c); return [{k:'guide',pts:dir==='xy'?[[x,ay],[x,y],[ax,y]]:[[ax,y],[x,y],[x,ay]]},{k:'dot',x,y,cls:'hl'}]; }
+function chipsStage(title,prompt,list,extra={}){ const s=shuffle(list); return Object.assign({type:'chips',title,prompt,opts:s.map(o=>o.h),ok:s.findIndex(o=>o.ok),why:s.map(o=>o.why||''),m:list.every(o=>o.m)},extra); }
+const numS=(title,prompt,ans,unit,extra={})=>Object.assign({type:'num',title,prompt,ans,unit},extra);
+function walk(t){ const a=t.x===0?`stay on the ${Y}-axis`:`go ${t.x>0?'right':'left'} ${fmt(Math.abs(t.x))}`; const b=t.y===0?`stay on the ${X}-axis`:`go ${t.y>0?'up':'down'} ${fmt(Math.abs(t.y))}`; return `${a}, then ${b}`; }
+function dirTxt(p){ const a=p.x===0?`on the ${Y}-axis`:`${fmt(Math.abs(p.x))} unit${Math.abs(p.x)===1?'':'s'} to the ${p.x>0?'right':'left'} of the ${Y}-axis`;
+  const b=p.y===0?`on the ${X}-axis`:`${fmt(Math.abs(p.y))} unit${Math.abs(p.y)===1?'':'s'} ${p.y>0?'above':'below'} the ${X}-axis`; return a+' and '+b; }
+const tName=t=>t.lab?nm(t.lab,t):P(t.x,t.y);
+function coordStage(l,p,title){ return {type:'coord',title:title||`Write down the coordinates of ${iv(l)}`,lab:l,ans:p,show:l?[{k:'pt',x:p.x,y:p.y,lab:l,cls:'given'}]:[],
+  hint:()=>l?`${iv(l)} is ${dirTxt(p)}. Write the ${X}-coordinate (across) first, then the ${Y}-coordinate (up or down).`:`Every point on a vertical line ${X} = … has the same ${X}-coordinate. Every point on a horizontal line ${Y} = … has the same ${Y}-coordinate.`,
+  note:l?nm(l,p):P(p.x,p.y)}; }
+function lineStage(k,v){ const V=k==='x'?X:Y, W=k==='x'?Y:X;
+  return {type:'line',title:`Draw the line ${V} = ${fmt(v)}`,prompt:`Click two points that lie on the line ${V} = ${fmt(v)}. The line is drawn through them.`,target:{k,v},
+    hint:`Every point on ${V} = ${fmt(v)} has ${k==='x'?'x':'y'}-coordinate ${fmt(v)}, for example ${k==='x'?P(v,0):P(0,v)} and ${k==='x'?P(v,2):P(2,v)}. Click points like these.`,
+    note:`${V} = ${fmt(v)} is a ${k==='x'?'vertical':'horizontal'} line. It crosses the ${k==='x'?'x':'y'}-axis at ${fmt(v)}.`}; }
+function lineChips(vert,v){ const L=vert?X:Y, O=vert?Y:X;
+  const side=vert?`${v<0?'left':'right'} of the ${Y}-axis`:`${v<0?'below':'above'} the ${X}-axis`;
+  return chipsStage('What is the equation of the line ℓ?','',[
+    {h:`${L} = ${fmt(v)}`,ok:true,m:1},
+    {h:`${O} = ${fmt(v)}`,m:1,why:`ℓ is ${vert?'vertical':'horizontal'}, so every point on it has the same ${vert?'x':'y'}-coordinate. Its equation starts with “${vert?'x':'y'} =”.`},
+    {h:`${L} = ${fmt(-v)}`,m:1,why:`Check the sign: ℓ is ${side}.`},
+    {h:`${O} = ${fmt(-v)}`,m:1,why:`ℓ is ${vert?'vertical':'horizontal'}, so its equation starts with “${vert?'x':'y'} =”. Also check the sign.`}],
+    {show:[{k:'inf',p:vert?[v,0]:[0,v],q:vert?[v,1]:[1,v],cls:'alt',lab:'ℓ'}],note:`ℓ is the line ${L} = ${fmt(v)}.`}); }
+
+/* ================= Tab 1: coordinates ================= */
+function genCoord(lv,o={}){
+  const R=lv==='easy'?5:6, c=grid(-R,R,-R,R);
+  const used=[]; const free=(x,y)=>!used.some(u=>(u[0]===x&&u[1]===y)||(u[0]===y&&u[1]===x));
+  const quad=(qx,qy)=>{ for(let k=0;k<500;k++){ const x=qx*rnd(1,R-1), y=qy*rnd(1,R-1); if(Math.abs(x)!==Math.abs(y)&&free(x,y)){ used.push([x,y]); return {x,y}; } } return {x:qx,y:qy*2}; };
+  const nz=(lim,bad=[])=>{ for(let k=0;k<300;k++){ const v=pick([-1,1])*rnd(1,lim); if(!bad.some(b=>Math.abs(b)===Math.abs(v))) return v; } return lim; };
+  const pl=(t,l)=>({x:t.x,y:t.y,lab:l});
+  if(lv==='easy'){
+    const qs=shuffle([[1,1],[-1,1],[-1,-1],[1,-1]]);
+    const A=quad(...qs[0]),B=quad(...qs[1]),C=quad(...qs[2]),D=quad(...qs[3]),E=quad(...qs[rnd(0,2)]);
+    return {tab:0,lvl:lv,graph:c,title:'Plot and read coordinates',
+      text:`Plot the points ${nm('A',A)}, ${nm('B',B)} and ${nm('C',C)} on the Cartesian plane. Then write down the coordinates of the points ${iv('D')} and ${iv('E')}.`,
+      sum:`Plot A${P(A.x,A.y)}, B${P(B.x,B.y)}, C${P(C.x,C.y)}; read D${P(D.x,D.y)}, E${P(E.x,E.y)}`,
+      stages:[{type:'plot',title:'Plot the points',prompt:'Click on the grid to plot each point, in order.',targets:[pl(A,'A'),pl(B,'B'),pl(C,'C')]},coordStage('D',D),coordStage('E',E)]};
+  }
+  if(lv==='medium'){
+    const onX=Math.random()<.5, v0=pick([-1,1])*rnd(2,R-1); const Pp=onX?{x:v0,y:0}:{x:0,y:v0}; used.push([Pp.x,Pp.y]);
+    const Qp=quad(pick([-1,1]),pick([-1,1]));
+    const a=nz(R-2), b=nz(R-2,[a]), vert=Math.random()<.5, v=nz(R-1,[a,b]);
+    return {tab:0,lvl:lv,graph:c,title:'Points and the lines x = a, y = b',
+      text:`Plot the points ${nm('P',Pp)} and ${nm('Q',Qp)}. Then draw the lines ${X} = ${fmt(a)} and ${Y} = ${fmt(b)}, and name the line ℓ.`,
+      sum:`P${P(Pp.x,Pp.y)}, Q${P(Qp.x,Qp.y)}; lines x = ${fmt(a)}, y = ${fmt(b)}; ℓ: ${vert?'x':'y'} = ${fmt(v)}`,
+      stages:[{type:'plot',title:'Plot the points',prompt:'Click on the grid to plot each point, in order. Be careful with the point that lies on an axis.',targets:[pl(Pp,'P'),pl(Qp,'Q')]},
+        lineStage('x',a),lineStage('y',b),lineChips(vert,v)]};
+  }
+  const variant=o.v||pick(['lines','tri']);
+  if(variant==='lines'){
+    const a=nz(R-2), b=nz(R-2,[a]); let k=nz(R-1,[b,a]); const h=nz(R-1,[a,b]); const y1=nz(R-1,[h]); let y2; do{ y2=nz(R-1,[h]); }while(y2===y1);
+    const vert=Math.random()<.5, v=nz(R-1,[a,b,h]);
+    return {tab:0,lvl:lv,graph:c,title:'Horizontal and vertical lines',
+      text:`Draw the lines ${X} = ${fmt(a)} and ${Y} = ${fmt(b)} on the Cartesian plane, and find where they meet.`,
+      sum:`Lines x = ${fmt(a)} and y = ${fmt(b)}; meet at ${P(a,b)}`,
+      stages:[lineStage('x',a),lineStage('y',b),
+        coordStage('',{x:a,y:b},'Write down the coordinates of the point where the two lines meet'),
+        chipsStage(`Which point lies on the line ${Y} = ${fmt(b)}?`,'',[
+          {h:P(k,b),ok:true,m:1},{h:P(b,k),m:1,why:`${P(b,k)} has ${Y}-coordinate ${fmt(k)}, not ${fmt(b)}. Remember the order (${X}, ${Y}).`},
+          {h:P(k,-b),m:1,why:`Check the sign of the ${Y}-coordinate.`},{h:P(b,-k),m:1,why:`Its ${Y}-coordinate is ${fmt(-k)}, not ${fmt(b)}.`}],{note:`Every point on ${Y} = ${fmt(b)} has ${Y}-coordinate ${fmt(b)}, such as ${P(k,b)}.`}),
+        chipsStage(`The points ${P(h,y1)} and ${P(h,y2)} lie on the same straight line. What is its equation?`,'',[
+          {h:`${X} = ${fmt(h)}`,ok:true,m:1},{h:`${Y} = ${fmt(h)}`,m:1,why:`Both points have the same ${X}-coordinate, ${fmt(h)}. So the line is vertical, and its equation starts with “x =”.`},
+          {h:`${Y} = ${fmt(y1)}`,m:1,why:`Only one of the points has ${Y}-coordinate ${fmt(y1)}. What do the two points have in common?`},{h:`${X} = ${fmt(y2)}`,m:1,why:`The ${X}-coordinate of both points is ${fmt(h)}.`}],{note:`Both points have ${X}-coordinate ${fmt(h)}, so they lie on the vertical line ${X} = ${fmt(h)}.`})]};
+  }
+  let x1,x2,y1,y2; do{ x1=rnd(-5,5); x2=rnd(-5,5); y1=rnd(-5,5); y2=rnd(-5,5); }while(Math.abs(x2-x1)<3||Math.abs(y2-y1)<3||(Math.abs(x2-x1)*Math.abs(y2-y1))%2&&Math.random()<.6);
+  const A={x:x1,y:y1},B={x:x2,y:y1},C={x:x2,y:y2}, ab=Math.abs(x2-x1), bc=Math.abs(y2-y1);
+  const tri={k:'poly',pts:[[x1,y1],[x2,y1],[x2,y2]]};
+  return {tab:0,lvl:lv,graph:c,title:'Plot a triangle and find its area',
+    text:`The vertices of a right-angled triangle are ${nm('A',A)}, ${nm('B',B)} and ${nm('C',C)}. Plot the points, then find the area of triangle ${iv('ABC')}.`,
+    sum:`Triangle A${P(x1,y1)}, B${P(x2,y1)}, C${P(x2,y2)}; area ${fmt(ab*bc/2)}`,
+    stages:[{type:'plot',title:'Plot the vertices',prompt:'Click on the grid to plot each point, in order. The triangle is joined up when all three are plotted.',targets:[pl(A,'A'),pl(B,'B'),pl(C,'C')]},
+      numS(`Find the length of ${iv('AB')}`,`${iv('AB')} =`,ab,'units',{show:[tri],hint:`${iv('A')} and ${iv('B')} have the same ${Y}-coordinate, so ${iv('AB')} is horizontal. Count the units from ${X} = ${fmt(x1)} to ${X} = ${fmt(x2)}.`,why:v=>v<0?'A length is never negative.':'',note:`${iv('AB')} = ${ab} units`}),
+      numS(`Find the length of ${iv('BC')}`,`${iv('BC')} =`,bc,'units',{hint:`${iv('B')} and ${iv('C')} have the same ${X}-coordinate, so ${iv('BC')} is vertical. Count the units from ${Y} = ${fmt(y1)} to ${Y} = ${fmt(y2)}.`,note:`${iv('BC')} = ${bc} units`}),
+      numS(`Find the area of triangle ${iv('ABC')}`,'Area =',ab*bc/2,'units²',{hint:`Area of a triangle = ${frH(1,2)} × base × height = ${frH(1,2)} × ${iv('AB')} × ${iv('BC')}.`,why:v=>near(v,ab*bc)?`That is ${iv('AB')} × ${iv('BC')}, the area of a rectangle. A triangle is half of it.`:'',note:`Area = ${frH(1,2)} × ${ab} × ${bc} = ${fmt(ab*bc/2)} units²`})]};
+}
+
+/* ================= Tab 2: table of values ================= */
+function genTable(lv,o={}){
+  let m,c,xs,ys;
+  for(let t=0;t<800;t++){
+    if(lv==='easy'){ m=pick([1,2]); c=rnd(0,3); xs=[0,2,4]; }
+    else if(lv==='medium'){ m=pick([-2,-1,1,2,3]); c=rnd(-3,3); xs=pick([[-2,-1,0,1,2],[-1,0,1,2,3],[0,1,2,3,4]]); }
+    else { m=pick([-3,-2,2,3,0.5,-0.5]); if(Math.abs(m)===0.5){ xs=[-4,-2,0,2,4]; c=rnd(-2,2); } else { xs=pick([[-2,-1,0,1,2],[-1,0,1,2,3]]); c=rnd(-4,4); } }
+    ys=xs.map(x=>r6(m*x+c));
+    if(Math.max(...ys.map(Math.abs))<=10&&(lv==='easy'||c!==0)) break;
+  }
+  const eq=eqH(m,c);
+  let y0=Math.min(0,...ys)-1, y1=Math.max(0,...ys)+1; const o2={};
+  if(y1-y0>14){ y0=Math.floor(y0/2)*2; y1=Math.ceil(y1/2)*2; o2.ys=2; o2.ym=2; }
+  if(lv==='hard'){ o2.xm=2; o2.ym=2; }
+  const cfg=grid(Math.min(0,xs[0])-1,xs[xs.length-1]+1,y0,y1,o2);
+  const cols=xs.map((x,j)=>({x,y:ys[j],hx:false,hy:false}));
+  if(lv==='medium'){ shuffle(xs.map((_,j)=>j)).slice(0,3).forEach(j=>cols[j].hy=true); }
+  if(lv==='hard'){ const idx=shuffle(xs.map((_,j)=>j)); cols[idx[0]].hx=true; cols[idx[1]].hy=true; cols[idx[2]].hy=true; }
+  const stages=[];
+  if(lv!=='easy') stages.push({type:'table',title:'Complete the table of values',prompt:`Substitute each value of ${X} into ${eq}. Use brackets for negative numbers.`,cols,m,c,eq});
+  stages.push({type:'plot',any:true,snap:{x:1,y:1},title:'Plot the points from the table',prompt:`Each column of the table gives one point (${X}, ${Y}). Plot all ${xs.length} points, in any order.`,targets:cols.map(cl=>({x:cl.x,y:cl.y}))});
+  stages.push({type:'line',snap:{x:1,y:1},title:'Join the points with a straight line',prompt:'Use your ruler: click two of the points you plotted. A straight line is drawn through all of them.',target:{k:'fn',m,c,from:xs[0],to:xs[xs.length-1],eq},
+    hint:'Click any two of the crosses you plotted, for example the first and the last one.',note:`The points lie on a straight line: the graph of ${eq} for ${X} from ${fmt(xs[0])} to ${fmt(xs[xs.length-1])}.`});
+  let sumExtra='';
+  if(lv==='easy'){ const k=pick([1,3]), p=m*k+c;
+    stages.push(numS(`The point ${P(k,iv('p'))} lies on the line. Use your graph to find ${iv('p')}.`,`${iv('p')} =`,p,'',{gfx:rg(cfg,k,p),hgfx:[{k:'guide',pts:[[k,0],[k,p]]}],
+      hint:`Find ${X} = ${k} on the ${X}-axis. Go straight up to your line, then across to the ${Y}-axis and read the value.`,
+      why:v=>near(v,k)?`That is the ${X}-coordinate. We want the ${Y}-coordinate of the point on the line.`:'',note:`${iv('p')} = ${fmt(p)}. Check: ${subH(m,c,k)} = ${fmt(p)}`}));
+    sumExtra=`; p = ${fmt(p)}`;
+  }
+  if(lv==='hard'){
+    if(Math.abs(m)===0.5||Math.abs(m)===3){ let h; const cand=Math.abs(m)===0.5?[-3,-1,1,3]:[-1.5,-0.5,0.5,1.5,2.5].filter(x=>x>xs[0]&&x<xs[xs.length-1]); h=pick(cand); const yv=r6(m*h+c);
+      stages.push(numS(`Use your graph to find the value of ${Y} when ${X} = ${fmt(h)}.`,`${Y} =`,yv,'',{gfx:rg(cfg,h,yv),hgfx:[{k:'guide',pts:[[h,0],[h,yv]]}],
+        hint:`Find ${fmt(h)} on the ${X}-axis (each small square is 0.5). Go straight ${yv>=0?'up':'down'} to the line, then across to the ${Y}-axis.`,note:`${Y} = ${fmt(yv)}. Check: ${subH(m,c,h)} = ${fmt(yv)}`}));
+      sumExtra=`; y = ${fmt(yv)} when x = ${fmt(h)}`; }
+    else { const cand=[]; for(let x=xs[0]+0.5;x<xs[xs.length-1];x+=1){ cand.push(r6(x)); } const h=pick(cand), kv=r6(m*h+c);
+      stages.push(numS(`Use your graph to find the value of ${X} when ${Y} = ${fmt(kv)}.`,`${X} =`,h,'',{gfx:rg(cfg,h,kv,'yx'),hgfx:[{k:'guide',pts:[[0,kv],[h,kv]]}],
+        hint:`Find ${fmt(kv)} on the ${Y}-axis. Go straight across to the line, then ${kv>=0?'down':'up'} to the ${X}-axis (each small square is 0.5).`,why:v=>near(v,kv)?`That is the ${Y}-value we were given. Read the ${X}-value below the point.`:'',note:`${X} = ${fmt(h)}. Check: ${subH(m,c,h)} = ${fmt(kv)}`}));
+      sumExtra=`; x = ${fmt(h)} when y = ${fmt(kv)}`; }
+  }
+  const tbl=`<div class="tvw"><table class="tv"><tr><th>x</th>${cols.map(cl=>`<td>${fmt(cl.x)}</td>`).join('')}</tr><tr><th>y</th>${cols.map(cl=>`<td>${fmt(cl.y)}</td>`).join('')}</tr></table></div>`;
+  return {tab:1,lvl:lv,graph:cfg,title:lv==='easy'?`Draw the graph of ${eq}`:`Table of values for ${eq}`,
+    text:lv==='easy'?`The table shows some values of ${X} and ${Y} for the function ${eq}. Plot the points and join them to draw the graph.${tbl}`:`Complete the table of values for ${eq}. Then plot the points and draw the graph for ${X} from ${fmt(xs[0])} to ${fmt(xs[xs.length-1])}.`,
+    sum:`${strip(eq)} for x from ${fmt(xs[0])} to ${fmt(xs[xs.length-1])}${sumExtra}`,stages};
+}
+
+/* ================= Tab 3: reading a line ================= */
+function pickStage(m,c,cfg,dir,v){
+  const ans=dir==='x'?{x:v,y:r6(m*v+c)}:{x:r6((v-c)/m),y:v}; const ay=axH(cfg), ax=axV(cfg);
+  const fromX=ans.y>=ay?'up':'down', fromY=ans.x>=ax?'right':'left';
+  return {type:'pick',dir,ans,
+    title:dir==='x'?`Mark the point on the line where ${X} = ${fmt(v)}`:`Mark the point on the line where ${Y} = ${fmt(v)}`,
+    prompt:dir==='x'?`Start at ${fmt(v)} on the ${X}-axis, go straight ${fromX} to the line, and click that point.`:`Start at ${fmt(v)} on the ${Y}-axis, go straight across to the line, and click that point.`,
+    check:p=>{ const on=near(p.y,m*p.x+c), hit=dir==='x'?near(p.x,v):near(p.y,v);
+      if(on&&hit) return true;
+      if(dir==='x'){
+        if(on&&near(p.y,v)) return `That is where ${Y} = ${fmt(v)}. We need ${X} = ${fmt(v)}: find ${fmt(v)} on the ${X}-axis (the across axis).`;
+        if(on) return `That point is on the line, but its ${X}-coordinate is ${fmt(p.x)}. Find ${fmt(v)} on the ${X}-axis first.`;
+        if(hit) return `Right ${X}-value, but that point is not on the line. Move straight ${ans.y>p.y?'up':'down'} until you reach the line.`;
+        return `Find ${fmt(v)} on the ${X}-axis, then move straight ${fromX} to the line.`; }
+      if(on&&near(p.x,v)) return `That is where ${X} = ${fmt(v)}. We need ${Y} = ${fmt(v)}: find ${fmt(v)} on the ${Y}-axis (the up-down axis).`;
+      if(on) return `That point is on the line, but its ${Y}-coordinate is ${fmt(p.y)}. Find ${fmt(v)} on the ${Y}-axis first.`;
+      if(hit) return `Right height, but that point is not on the line. Move straight ${ans.x>p.x?'right':'left'} until you reach the line.`;
+      return `Find ${fmt(v)} on the ${Y}-axis, then move straight across to the line.`; },
+    hint:dir==='x'?`Put your finger on ${fmt(v)} on the ${X}-axis. Move straight ${fromX} along the dashed line until you touch the line, and click there.`:`Put your finger on ${fmt(v)} on the ${Y}-axis. Move straight ${fromY} along the dashed line until you touch the line, and click there.`,
+    hgfx:dir==='x'?[{k:'guide',pts:[[v,ay],[v,ans.y]]}]:[{k:'guide',pts:[[ax,v],[ans.x,v]]}],
+    gfx:rg(cfg,ans.x,ans.y,dir==='x'?'xy':'yx')};
+}
+function readNum(dir,v,ans,m,c){
+  return dir==='x'?numS(`So when ${X} = ${fmt(v)}, what is ${Y}?`,`${Y} =`,ans.y,'',{hint:`From your point, follow the dashed line across to the ${Y}-axis and read the value.${isMul(ans.y,1)?'':' It is halfway between two numbers.'}`,why:w=>near(w,v)?`${fmt(v)} is the ${X}-value we started with. Read the value on the ${Y}-axis.`:'',note:`When ${X} = ${fmt(v)}, ${Y} = ${fmt(ans.y)}.`})
+    :numS(`So when ${Y} = ${fmt(v)}, what is ${X}?`,`${X} =`,ans.x,'',{hint:`From your point, follow the dashed line down or up to the ${X}-axis and read the value.${isMul(ans.x,1)?'':' It is halfway between two numbers.'}`,why:w=>near(w,v)?`${fmt(v)} is the ${Y}-value we started with. Read the value on the ${X}-axis.`:'',note:`When ${Y} = ${fmt(v)}, ${X} = ${fmt(ans.x)}.`});
+}
+function genRead(lv,o={}){
+  let m,c,cfg,a,b;
+  for(let t=0;t<3000;t++){
+    if(lv==='easy'){ m=pick([1,2,0.5]); c=rnd(0,3); const xm=m===2?4:m===1?6:8; cfg=grid(0,xm,0,Math.ceil(m*xm+c)+1); }
+    else if(lv==='medium'){ m=pick([-2,-1,-0.5,0.5,1,2]); c=rnd(-2,2); cfg=grid(-5,5,-5,5,{xm:2,ym:2}); }
+    else { m=pick([2,3,-2,-3]); c=rnd(-4,4); cfg=grid(-3,3,-12,12,{ys:2,xm:2,ym:2}); }
+    const sy=cfg.ys/cfg.ym, sx=cfg.xs/cfg.xm, inR=(x,y)=>x>cfg.x0&&x<cfg.x1&&y>cfg.y0&&y<cfg.y1;
+    const A=[], Bc=[];
+    for(let x=Math.ceil(cfg.x0);x<=cfg.x1;x++){ const y=r6(m*x+c); if(x!==0&&inR(x,y)&&isMul(y,sy)) A.push(x); }
+    for(let y=Math.ceil(cfg.y0);y<=cfg.y1;y++){ const x=r6((y-c)/m); if(y!==0&&inR(x,y)&&isMul(x,sx)) Bc.push(y); }
+    if(!A.length||!Bc.length) continue;
+    a=pick(A); const bs=Bc.filter(y=>!near((y-c)/m,a)&&y!==a); if(!bs.length) continue; b=pick(bs);
+    if(lv==='medium'&&isMul(m*a+c,1)&&isMul((b-c)/m,1)&&Math.random()<.6) continue; // prefer one half-unit reading
+    break;
+  }
+  const ansA={x:a,y:r6(m*a+c)}, ansB={x:r6((b-c)/m),y:b};
+  const line={k:'inf',p:[0,c],q:[1,m+c],cls:'given',lab:lv==='hard'?eqH(m,c):''};
+  const stages=[pickStage(m,c,cfg,'x',a),readNum('x',a,ansA),pickStage(m,c,cfg,'y',b),readNum('y',b,ansB)];
+  let text=`The graph shows a straight line. Use the graph to find the value of ${Y} when ${X} = ${fmt(a)}, and the value of ${X} when ${Y} = ${fmt(b)}.`;
+  if(lv==='medium') text+=` Each small square is 0.5 units.`;
+  let sum=`Line ${strip(eqH(m,c))}: y = ${fmt(ansA.y)} when x = ${fmt(a)}; x = ${fmt(ansB.x)} when y = ${fmt(b)}`;
+  if(lv==='hard'){
+    const q=pick([8,10,12,15,20]), h=pick([6,7,9,11].filter(v=>v!==q)), k=r6(m*h+c);
+    text=`The graph of ${eqH(m,c)} is drawn for ${X} from ${MINUS}3 to 3. Notice the scale on the ${Y}-axis: each big square is 2 units. Use the graph, then the equation.`;
+    stages.push(numS(`The graph stops at ${X} = 3. Use the equation to find ${Y} when ${X} = ${q}.`,`${Y} =`,r6(m*q+c),'',{hint:`Substitute ${X} = ${q} into ${eqH(m,c)}: ${Y} = ${subH(m,c,q)}.`,note:`${Y} = ${subH(m,c,q)} = ${fmt(m*q+c)}`}));
+    stages.push(numS(`The point ${P(iv('h'),k)} also lies on the line. Find ${iv('h')}.`,`${iv('h')} =`,h,'',{hint:`Substitute ${Y} = ${fmt(k)} into the equation and solve: ${fmt(k)} = ${coefH(m,iv('h'))}${near(c,0)?'':c<0?` ${MINUS} ${fmt(-c)}`:` + ${fmt(c)}`}.`,note:`${fmt(k)} = ${subH(m,c,h).replace('('+fmt(h)+')',iv('h'))}, so ${iv('h')} = ${fmt(h)}`}));
+    sum+=`; y = ${fmt(m*q+c)} when x = ${q}; h = ${h}`;
+  }
+  return {tab:2,lvl:lv,graph:cfg,base:[line],title:lv==='hard'?`Read the graph of ${eqH(m,c)}`:'Read values from a straight line',text,sum,stages};
+}
+
+/* ================= Tab 4: gradient ================= */
+function lattice(m,c,cfg,sn={x:1,y:1}){ const out=[]; for(let x=cfg.x0;x<=cfg.x1+1e-9;x=r6(x+sn.x)){ const y=r6(m*x+c); if(y>=cfg.y0-1e-9&&y<=cfg.y1+1e-9&&isMul(y,sn.y)) out.push([x,y]); } return out; }
+function goodPts(line,c){ const all=lattice(line.m,line.c,c); const maj=all.filter(p=>isMul(p[0],c.xs)&&isMul(p[1],c.ys)); const L=maj.length>=2&&maj[maj.length-1][0]-maj[0][0]>=2?maj:all;
+  if(L.length<=4) return [L[0],L[L.length-1]]; return [L[1],L[L.length-2]]; }
+function twoIdx(){ return Q.stages.findIndex(s=>s.type==='two'); }
+function pq(){ const i=twoIdx(); return G.st[i].pq; }
+const riseOf=()=>{ const [p,q]=pq(); return r6(q[1]-p[1]); }, runOf=()=>{ const [p,q]=pq(); return r6(q[0]-p[0]); };
+function gradStages(m,c,cfg,hard){
+  const sy=cfg.ys, sx=cfg.xs;
+  const st=[
+    chipsStage('Which way does the line slope?','Look at the line from left to right.',[
+      {h:'Upwards from left to right, so the gradient is positive',ok:m>0,why:'Follow the line from left to right: does it go up or down?'},
+      {h:'Downwards from left to right, so the gradient is negative',ok:m<0,why:'Follow the line from left to right: does it go up or down?'}],{note:`The line slopes ${m>0?'upwards':'downwards'}, so its gradient is ${m>0?'positive':'negative'}.`}),
+    {type:'two',title:'Choose two points on the line',line:{m,c},prompt:'Click two points where the line passes exactly through a corner of the grid, so their coordinates are easy to read. Points far apart are best.'},
+    numS('Find the rise (vertical change)',`Rise =`,riseOf,'units',{role:'rise',help:'Go from P to Q. Up ↑ is positive (+), down ↓ is negative (−).',
+      hint:()=>{ const [p,q]=pq(); return `Go from ${iv('P')} up or down to the level of ${iv('Q')}: from ${Y} = ${fmt(p[1])} to ${Y} = ${fmt(q[1])}. Going down means the rise is negative.${sy!==1?` Careful: each big square on the ${Y}-axis is ${sy} units.`:''}`; },
+      why:v=>{ const r=riseOf(), u=runOf(); if(sy!==1&&near(v,r/sy)) return `You counted squares. Use the scale: each big square on the ${Y}-axis is ${sy} units.`; if(near(v,-r)) return `Check the sign. From ${iv('P')} to ${iv('Q')} the line goes ${r<0?'down':'up'}, so the rise is ${r<0?'negative':'positive'}.`; if(near(v,u)&&!near(u,r)) return 'That is the run (across). The rise is the change up or down.'; return ''; },
+      note:()=>{ const [p,q]=pq(); return `Rise = ${fmt(q[1])} ${MINUS} ${p[1]<0?'('+fmt(p[1])+')':fmt(p[1])} = ${fmt(riseOf())}`; }}),
+    numS('Find the run (horizontal change)',`Run =`,runOf,'units',{role:'run',help:'Go from P to Q, left to right. Right → is positive (+).',
+      hint:()=>{ const [p,q]=pq(); return `Go across from ${iv('P')} to ${iv('Q')}: from ${X} = ${fmt(p[0])} to ${X} = ${fmt(q[0])}. Going left to right, the run is positive.${sx!==1?` Careful: each big square on the ${X}-axis is ${sx} units.`:''}`; },
+      why:v=>{ const r=riseOf(), u=runOf(); if(sx!==1&&near(v,u/sx)) return `You counted squares. Use the scale: each big square on the ${X}-axis is ${sx} units.`; if(near(v,-u)) return 'We always go from left to right, so the run is positive.'; if(near(v,r)&&!near(u,r)) return 'That is the rise. The run is the change across.'; return ''; },
+      note:()=>{ const [p,q]=pq(); return `Run = ${fmt(q[0])} ${MINUS} ${p[0]<0?'('+fmt(p[0])+')':fmt(p[0])} = ${fmt(runOf())}`; }}),
+    numS('Find the gradient',`Gradient = ${frH('rise','run')} =`,m,'',{
+      hint:()=>`Gradient = rise ÷ run = ${fmt(riseOf())} ÷ ${fmt(runOf())}. You can type a fraction like ${m<0?'-':''}3/2.`,
+      why:v=>{ if(!near(riseOf(),0)&&near(v,runOf()/riseOf())) return 'Upside down! The gradient is rise ÷ run, not run ÷ rise.'; if(near(v,-m)) return `Check the sign: the line slopes ${m>0?'upwards':'downwards'}, so the gradient is ${m>0?'positive':'negative'}.`; return 'Divide the rise by the run.'; },
+      note:()=>`Gradient = ${frH(fmt(riseOf()),fmt(runOf()))} = ${fracH(m)}`})];
+  {
+    st.push(numS(`Read the ${Y}-intercept from the graph`,`${iv('c')} =`,c,'',{help:`The ${Y}-intercept ${iv('c')} is the ${Y}-value where the line cuts the ${Y}-axis.`,why:v=>!near(m,0)&&!near(c,0)&&near(v,-c/m)?`That is where the line cuts the ${X}-axis. The ${Y}-intercept is where it cuts the ${Y}-axis (the up-down axis).`:near(v,-c)&&!near(c,0)?'Check the sign: is the point above or below the x-axis?':'',hint:`The ${Y}-intercept is where the line cuts the ${Y}-axis (where ${X} = 0).${sy!==1?` Use the scale on the ${Y}-axis.`:''}`,hgfx:[{k:'dot',x:0,y:c,cls:'hl',r:7}],note:`The line cuts the ${Y}-axis at ${P(0,c)}, so the ${Y}-intercept is ${fmt(c)}.`}));
+    st.push({type:'eq',title:'Write down the equation of the line',prompt:`Use ${Y} = ${iv('m')}${X} + ${iv('c')}, where ${iv('m')} is the gradient and ${iv('c')} is the ${Y}-intercept.`,ans:{m,c},hint:`${iv('m')} = ${fracH(m)} (the gradient you found) and ${iv('c')} = ${fmt(c)} (the ${Y}-intercept). Type a negative number with −, and a fraction like 3/2.`,note:`${iv('m')} = ${fracH(m)}, ${iv('c')} = ${fmt(c)}, so the equation is ${eqH(m,c)}.`});
+  }
+  return st;
+}
+function genGrad(lv,o={}){
+  if(lv==='hard'&&(o.v==='special'||(!o.v&&Math.random()<.3))) return genSpecial();
+  let cfg,m,c,pts,kind='';
+  for(let t=0;t<3000;t++){
+    if(lv==='easy'){ cfg=grid(0,8,0,8); m=pick([1,2,3,0.5,1.5]); c=rnd(0,3); }
+    else if(lv==='medium'){ cfg=grid(-6,6,-6,6); m=o.neg?pick([-1,-2,-3,-0.5,-1.5,-2/3,-1/3]):pick([-1,-2,-3,-0.5,-1.5,-2/3,2/3,1.5,-1/3,3]); c=rnd(-3,3); }
+    else if((o.v||pick(['xs','ys']))==='xs'){ kind='xs'; cfg=grid(0,12,0,8,{xs:2,xm:2}); m=pick([-0.5,-1,-1.5,-2/3,0.5]); c=m<0?rnd(4,8):rnd(0,2); }
+    else { kind='ys'; cfg=grid(-4,4,-12,12,{ys:2,ym:2}); m=pick([2,3,4,-2,-3,-4]); c=rnd(-4,4); if(c===0) continue; }
+    pts=lattice(m,c,cfg);
+    if(pts.length>=2&&pts[pts.length-1][0]-pts[0][0]>=2) break;
+  }
+  const text=lv==='hard'?`Find the gradient of the line. Then read its ${Y}-intercept and write down its equation. Look carefully at the scale on ${kind==='xs'?`the ${X}-axis: each big square is 2 units`:`the ${Y}-axis: each big square is 2 units`}.`
+    :`Find the gradient of the straight line by choosing two points on it and working out ${frH('rise','run')}. Then read the ${Y}-intercept ${iv('c')} from the graph and write down the equation in the form ${Y} = ${iv('m')}${X} + ${iv('c')}.`;
+  return {tab:3,lvl:lv,graph:cfg,base:[{k:'inf',p:[0,c],q:[1,m+c],cls:'given'}],title:'Gradient and equation of a line',text,
+    sum:`Line ${strip(eqH(m,c))}: gradient ${fracT(m)}, y-intercept ${fmt(c)}`,stages:gradStages(m,c,cfg,lv==='hard')};
+}
+function genSpecial(){
+  const cfg=grid(-6,6,-6,6); const k=pick([-1,1])*rnd(1,4), h=pick([-1,1])*rnd(1,4);
+  return {tab:3,lvl:'hard',graph:cfg,base:[{k:'inf',p:[0,k],q:[1,k],cls:'given',lab:'ℓ₁'},{k:'inf',p:[h,0],q:[h,1],cls:'alt',lab:'ℓ₂'}],title:'Gradients of horizontal and vertical lines',
+    text:`ℓ₁ is a horizontal line and ℓ₂ is a vertical line. Find the gradient of each line.`,sum:`ℓ₁: y = ${fmt(k)} (gradient 0); ℓ₂: x = ${fmt(h)} (undefined)`,
+    stages:[{type:'two',title:'Choose two points on line ℓ₁',line:{m:0,c:k},prompt:'Click two points on the horizontal line ℓ₁.'},
+      numS('Find the rise (vertical change)','Rise =',riseOf,'units',{role:'rise',help:'Go from P to Q. Up ↑ is positive (+), down ↓ is negative (−).',hint:`Both points are at the same height, ${Y} = ${fmt(k)}. How far up or down do you go?`,note:'Rise = 0: a horizontal line does not go up or down.'}),
+      numS('Find the run (horizontal change)','Run =',runOf,'units',{role:'run',help:'Go from P to Q, left to right. Right → is positive (+).',hint:()=>{ const [p,q]=pq(); return `Go across from ${X} = ${fmt(p[0])} to ${X} = ${fmt(q[0])}.`; },note:()=>`Run = ${fmt(runOf())}`}),
+      numS('Find the gradient of ℓ₁',`Gradient = ${frH('rise','run')} =`,0,'',{hint:()=>`Gradient = rise ÷ run = 0 ÷ ${fmt(runOf())}.`,note:'A horizontal line has gradient 0.'}),
+      chipsStage('What is the gradient of the vertical line ℓ₂?','For a vertical line the run is 0: any two points on ℓ₂ have the same x-coordinate.',[
+        {h:'Undefined: the run is 0, and we cannot divide by 0',ok:true},{h:'0',why:'Gradient 0 is for a horizontal line. A vertical line is as steep as it can be.'},
+        {h:'1',why:'A gradient of 1 means rise = run. On ℓ₂ the run is 0.'},{h:fmt(h),why:`${fmt(h)} is where ℓ₂ crosses the ${X}-axis, not its gradient.`}],{note:'The gradient of a vertical line is undefined.'})]};
+}
+
+/* ================= Tab 5: real-world graphs ================= */
+const PEOPLE=[['Ahmad','he','his'],['Mei Ling','she','her'],['Ravi','he','his'],['Siti','she','her'],['Daniel','he','his'],['Priya','she','her']];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+function gradTri(p,q,rl,ul){ return {k:'tri',p,q,rl,ul}; }
+function genReal(lv,o={}){
+  const pool={easy:['cost','petrol','journey'],medium:['cost','journey','tank','petrol'],hard:['cost','journey','meet','compare','tank']}[lv];
+  const sc=o.sc||pick(pool);
+  return ({cost:rwCost,petrol:rwPetrol,journey:rwJourney,tank:rwTank,meet:rwMeet,compare:rwCompare})[sc](lv);
+}
+const COST=[
+  {title:'Taxi fare',intro:`A taxi company charges a flag-down fare plus a fixed amount for each kilometre travelled. The graph shows the fare, $${Y}, for a trip of ${X} km.`,xl:'Distance travelled (km)',yl:'Fare ($)',xu:'km',fixed:'flag-down fare',per:'each km travelled',what:'fare',of:a=>`a trip of ${a} km`,ask:m=>`How far can you travel for ${m}?`},
+  {title:'Delivery charges',intro:`An online shop charges a basic service fee plus a delivery fee for each kilogram. The graph shows the charge, $${Y}, for a parcel of mass ${X} kg.`,xl:'Mass of parcel (kg)',yl:'Charge ($)',xu:'kg',fixed:'basic service fee',per:'each kg',what:'charge',of:a=>`a parcel of mass ${a} kg`,ask:m=>`What is the mass of a parcel that costs ${m} to send?`},
+  {title:'Bicycle rental',intro:`A shop rents out bicycles. It charges a fixed fee plus an amount for each hour. The graph shows the cost, $${Y}, of renting a bicycle for ${X} hours.`,xl:'Time (hours)',yl:'Cost ($)',xu:'hours',fixed:'fixed fee',per:'each hour',what:'cost',of:a=>`${a} hours`,ask:m=>`For how many hours can you rent a bicycle for ${m}?`}];
+function rwCost(lv){
+  const ctx=pick(COST); let F,r,a,a2;
+  for(let t=0;t<500;t++){ F=pick([2,3,4,5,6]); r=pick([0.5,1,1.5,2]); const A=[1,2,3,4,5,6,7,8,9].filter(x=>isMul(F+r*x,1)); a=pick(A); a2=pick(A.filter(x=>Math.abs(x-a)>=2)); if(a2!==undefined) break; }
+  const ymax=F+10*r, ys=ymax<=14?2:5, y1=Math.ceil((ymax+0.01)/ys)*ys;
+  const cfg=grid(0,10,0,y1,{xs:1,xm:2,ys,ym:ys,xl:ctx.xl,yl:ctx.yl});
+  const ca=F+r*a, cb=F+r*a2, slope={k:'inf',p:[0,F],q:[1,F+r],cls:'given'};
+  const st=[
+    numS(`Find the ${ctx.what} for ${ctx.of(a)}.`,`${cap(ctx.what)} = $`,ca,'',{gfx:rg(cfg,a,ca),hgfx:[{k:'guide',pts:[[a,0],[a,ca]]}],hint:`Find ${a} on the horizontal axis, go straight up to the line, then across to the vertical axis. Each small square on the vertical axis is $1.`,note:`The ${ctx.what} for ${ctx.of(a)} is ${money(ca)}.`}),
+    numS(ctx.ask(money(cb)),'Answer:',a2,ctx.xu,{gfx:rg(cfg,a2,cb,'yx'),hgfx:[{k:'guide',pts:[[0,cb],[a2,cb]]}],hint:`Find ${money(cb)} on the vertical axis, go straight across to the line, then down to the horizontal axis.`,why:v=>near(v,cb)?`${money(cb)} is the ${ctx.what}. Read the value on the horizontal axis.`:'',note:`For ${money(cb)}: ${a2} ${ctx.xu}.`})];
+  const fixedS=numS(`What is the ${ctx.fixed}?`,`${cap(ctx.fixed)} = $`,F,'',{hgfx:[{k:'dot',x:0,y:F,cls:'hl',r:7}],hint:`The ${ctx.fixed} is charged even at 0 ${ctx.xu}. Where does the line cut the vertical axis?`,note:`The line starts at ${money(F)} on the vertical axis, so the ${ctx.fixed} is ${money(F)}.`});
+  const gradS=numS('Find the gradient of the line.','Gradient =',r,'',{hgfx:[gradTri([0,F],[10,F+10*r],`rise = ${fmt(10*r)}`,'run = 10')],hint:`Use two points that are easy to read, e.g. ${P(0,F)} and ${P(10,F+10*r)}. Gradient = rise ÷ run.`,why:v=>near(v,F+10*r)?'That is a value read from the graph. Gradient = rise ÷ run.':near(v,10/(10*r))?'Upside down! Gradient = rise ÷ run.':'',note:`Gradient = ${frH(fmt(10*r),'10')} = ${fmt(r)}`});
+  const meanS=chipsStage('What does the gradient represent?','',[{h:`The amount charged for ${ctx.per} (${money(r)})`,ok:true},{h:`The ${ctx.fixed}`,why:`The ${ctx.fixed} is the starting value, where the line cuts the vertical axis.`},{h:`The total ${ctx.what} for 10 ${ctx.xu}`,why:'The gradient is a rate: how much the cost goes up for each 1 unit across.'},{h:`The number of ${ctx.xu}`,why:'The gradient compares the change in cost with the change in the quantity across.'}],{note:`The gradient ${fmt(r)} means the ${ctx.what} goes up by ${money(r)} for ${ctx.per}.`});
+  if(lv==='easy') st.push(fixedS);
+  if(lv==='medium') st.push(fixedS,gradS,meanS);
+  if(lv==='hard'){ const q=pick([12,15,16,20,25]);
+    st.push(gradS,{type:'eq',title:'Write down the equation of the line',prompt:`Use ${Y} = ${iv('m')}${X} + ${iv('c')}, where ${iv('m')} is the gradient and ${iv('c')} is the ${Y}-intercept.`,ans:{m:r,c:F},hint:`${iv('m')} = the gradient you found. ${iv('c')} = the value where the line cuts the vertical axis.`,note:`${eqH(r,F)}`},
+      numS(`The graph only goes up to 10 ${ctx.xu}. Use your equation to find the ${ctx.what} for ${ctx.of(q)}.`,`${cap(ctx.what)} = $`,F+r*q,'',{hint:`Substitute ${X} = ${q} into ${eqH(r,F)}.`,note:`${Y} = ${subH(r,F,q)} = ${fmt(F+r*q)}, so the ${ctx.what} is ${money(F+r*q)}.`})); }
+  return {tab:4,lvl:lv,graph:cfg,base:[slope],title:ctx.title,text:ctx.intro,sum:`${ctx.title}: ${money(F)} + ${money(r)} per ${ctx.xu==='hours'?'hour':ctx.xu}`,stages:st};
+}
+function rwPetrol(lv){
+  const k=pick([8,10,12]); let a,p2;
+  const halves=[1,1.5,2,2.5,3,3.5,4,4.5,5,5.5]; a=pick(halves); p2=pick(halves.filter(v=>Math.abs(v-a)>=1));
+  const y1=Math.ceil((6*k+1)/10)*10, cfg=grid(0,6,0,y1,{xs:1,xm:2,ys:10,ym:5,xl:'Petrol used (litres)',yl:'Distance travelled (km)'});
+  const Da=k*a, Db=k*p2;
+  const st=[numS(`How far can the car travel on ${fmt(a)} litres of petrol?`,'Distance =',Da,'km',{gfx:rg(cfg,a,Da),hgfx:[{k:'guide',pts:[[a,0],[a,Da]]}],hint:`Find ${fmt(a)} litres on the horizontal axis (each small square is 0.5 litres). Go up to the line, then across. Each small square on the vertical axis is 2 km.`,note:`${fmt(a)} litres → ${Da} km`}),
+    numS(`How much petrol does the car need to travel ${Db} km?`,'Petrol =',p2,'litres',{gfx:rg(cfg,p2,Db,'yx'),hgfx:[{k:'guide',pts:[[0,Db],[p2,Db]]}],hint:`Find ${Db} km on the vertical axis (each small square is 2 km). Go across to the line, then down. Each small square on the horizontal axis is 0.5 litres.`,note:`${Db} km needs ${fmt(p2)} litres.`})];
+  if(lv==='easy') st.push(numS('How far can the car travel on 1 litre of petrol?','Distance =',k,'km',{gfx:rg(cfg,1,k),hgfx:[{k:'guide',pts:[[1,0],[1,k]]}],hint:'Find 1 litre on the horizontal axis, go up to the line, then across.',note:`1 litre → ${k} km`}));
+  else { st.push(numS('Find the gradient of the line.','Gradient =',k,'',{hgfx:[gradTri([0,0],[5,5*k],`rise = ${5*k}`,'run = 5')],hint:`Use two points that are easy to read, e.g. ${P(0,0)} and ${P(5,5*k)}. Gradient = rise ÷ run.`,note:`Gradient = ${frH(5*k,5)} = ${k}`}),
+    chipsStage('What does the gradient represent?','',[{h:`The car travels ${k} km for each litre of petrol`,ok:true},{h:`The car uses ${k} litres for each km`,why:'Check the axes: the rise is in km and the run is in litres, so the gradient is km per litre.'},{h:`The car can travel ${k} km in total`,why:'The gradient is a rate (km for each litre), not a total.'},{h:`Petrol costs $${k} per litre`,why:'There is nothing about cost on this graph.'}],{note:`Gradient = ${k} km per litre.`}));
+    if(lv==='hard'){ const D=pick([20,30,40].filter(d=>isMul(d/k,0.5))), L=D/k; if(D) st.push(numS(`Petrol costs $2 per litre. Find the cost of the petrol needed to travel ${D} km.`,'Cost = $',L*2,'',{gfx:rg(cfg,L,D,'yx'),hint:`First use the graph to find how many litres are needed for ${D} km. Then multiply by $2.`,note:`${D} km needs ${fmt(L)} litres. Cost = ${fmt(L)} × $2 = ${money(L*2)}`})); } }
+  return {tab:4,lvl:lv,graph:cfg,base:[{k:'seg',pts:[[0,0],[6,6*k]],cls:'given'}],title:'Petrol and distance',
+    text:`The graph shows the distance, ${iv('D')} km, a car can travel using ${iv('P')} litres of petrol.`,sum:`Petrol graph: ${k} km per litre`,stages:st};
+}
+function autoY(ymax){ for(const [ys,ym] of [[2,2],[4,4],[5,5],[10,5]]) if(Math.ceil(ymax/ys)<=8) return [Math.ceil((ymax+0.01)/ys)*ys,ys,ym]; return [Math.ceil(ymax/20)*20,20,5]; }
+function timeCfg(S,xmax,ymax,ys,ym,yl){ return grid(0,xmax,0,ymax,{xs:0.5,xm:3,ys,ym,xl:'Time (hours)',yl,xf:v=>fmtTime(S*60+v*60)}); }
+function rwJourney(lv){
+  const [n,he,his]=pick(PEOPLE); const S=pick([7,8,9]);
+  if(lv==='hard'){ // there and back, with two stops
+    let t1,v1,s1,t2,v2,s2,t3,v3,d1,d2,T;
+    for(let t=0;t<5000;t++){ t1=pick([1,1.5]); v1=pick([12,16,20]); d1=v1*t1; s1=pick([0.5,1]); t2=pick([0.5,1]); v2=pick([8,12,16,20]); d2=d1-v2*t2; s2=pick([0.5,1]); t3=pick([0.5,1,1.5]); v3=d2/t3;
+      T=t1+s1+t2+s2+t3; if(d1<=40&&d2>=6&&isMul(d2,2)&&Number.isInteger(v3)&&v3>=8&&v3<=24&&T<=5) break; }
+    const pts=[[0,0],[t1,d1],[t1+s1,d1],[t1+s1+t2,d2],[t1+s1+t2+s2,d2],[T,0]];
+    const [Y1,ys,ym]=autoY(d1), cfg=timeCfg(S,Math.ceil(T*2)/2+0.5,Y1,ys,ym,'Distance from home (km)');
+    const vl=['O','A','B','C','D','E'].map((t,i)=>({i,t,dx:i===0?-16:i===5?10:i===3?10:-2,dy:i===0?-12:i===5?-8:i===3?14:-10}));
+    return {tab:4,lvl:lv,graph:cfg,base:[{k:'seg',pts,cls:'given',vl}],title:'A trip there and back',
+      text:`${n} cycled from home to a post office. On the way back, ${he} stopped at a hawker centre for breakfast. The distance-time graph shows ${his} whole journey. ${cap(he)} left home at ${fmtTime(S*60)}.`,
+      sum:`Trip: post office ${d1} km away; speeds ${v1}, ${v2}, ${v3} km/h`,
+      stages:[numS('How far is the post office from home?','Distance =',d1,'km',{gfx:rg(cfg,t1,d1),hint:`The post office is the furthest point from home: the flat part ${iv('AB')}. Read its height on the vertical axis.`,note:`The post office is ${d1} km from home.`}),
+        numS(`Find the total time ${he} stopped (at the post office and the hawker centre).`,'Total time =',(s1+s2)*60,'minutes',{hgfx:[{k:'guide',pts:[[t1,d1],[t1,0]]},{k:'guide',pts:[[t1+s1,d1],[t1+s1,0]]},{k:'guide',pts:[[t1+s1+t2,d2],[t1+s1+t2,0]]},{k:'guide',pts:[[t1+s1+t2+s2,d2],[t1+s1+t2+s2,0]]}],hint:`${cap(he)} stopped where the graph is flat: ${iv('AB')} and ${iv('CD')}. Each small square on the time axis is 10 minutes.`,note:`${s1*60} min + ${s2*60} min = ${(s1+s2)*60} minutes`}),
+        numS(`Find ${his} speed from ${iv('O')} to ${iv('A')}.`,'Speed =',v1,'km/h',{hgfx:[gradTri([0,0],[t1,d1],`${d1} km`,`${fmt(t1)} h`)],hint:`Speed = gradient = distance ÷ time = ${d1} km ÷ ${fmt(t1)} h.`,why:v=>near(v,d1/(t1*60))?'That is in km per minute. Change the time to hours first.':'',note:`Speed = ${d1} ÷ ${fmt(t1)} = ${v1} km/h`}),
+        numS(`Find ${his} speed from ${iv('B')} to ${iv('C')}.`,'Speed =',v2,'km/h',{hgfx:[gradTri([t1+s1,d1],[t1+s1+t2,d2],`${d1-d2} km`,`${fmt(t2)} h`)],hint:`From ${iv('B')} to ${iv('C')}, ${he} travelled ${d1} ${MINUS} ${d2} = ${d1-d2} km in ${t2*60} minutes. Speed = distance ÷ time (in hours).`,why:v=>near(v,-v2)?`The gradient of ${iv('BC')} is ${fmt(-v2)}. The negative sign means ${he} was coming back towards home. Speed is just the size: ${v2} km/h.`:'',note:`Gradient of ${iv('BC')} = ${frH(MINUS+(d1-d2),fmt(t2))} = ${fmt(-v2)}, so the speed is ${v2} km/h.`}),
+        chipsStage(`The gradient of ${iv('DE')} is negative. What does this tell you?`,'',[{h:`${cap(he)} was travelling back towards home`,ok:true},{h:`${cap(he)} was slowing down`,why:'A straight line means a steady speed. Look at what happens to the distance from home.'},{h:`${cap(he)} was not moving`,why:'Not moving gives a flat (horizontal) line, with gradient 0.'},{h:`${cap(he)} was going faster than before`,why:'The sign of the gradient tells the direction, not how fast.'}],{note:`The distance from home was decreasing: ${he} was heading home.`}),
+        {type:'time',title:`At what time did ${he} reach home?`,prompt:'Time =',ans:S*60+T*60,hgfx:[{k:'guide',pts:[[T,0],[T,3]]}],hint:`${cap(he)} is home when the distance from home is 0 again (point ${iv('E')}). Read the time below ${iv('E')}. Each small square is 10 minutes.`,note:`${cap(he)} reached home at ${fmtTime(S*60+T*60)}.`}]};
+  }
+  let t1,v1,r,t2,v2,d1,d2,T;
+  for(let t=0;t<5000;t++){ t1=pick([1,1.5,2]); v1=pick([10,12,16,20]); r=pick([0.5,1]); t2=pick([0.5,1,1.5,2]); v2=pick([10,12,16,20,24]); d1=v1*t1; d2=v2*t2; T=t1+r+t2;
+    if(isMul(d1,2)&&isMul(d2,2)&&d1>=10&&d1+d2<=60&&d2>=8&&T<=4.5) break; }
+  const tot=d1+d2, pts=[[0,0],[t1,d1],[t1+r,d1],[T,tot]];
+  const [Y1,ys,ym]=autoY(tot), cfg=timeCfg(S,Math.ceil(T*2)/2+0.5,Y1,ys,ym,'Distance travelled (km)');
+  const vl=[{i:0,t:'O',dx:-16,dy:-12},{i:1,t:'A',dx:-6,dy:-10},{i:2,t:'B',dx:4,dy:-10},{i:3,t:'C',dx:-4,dy:-10}];
+  const st=[numS(`How far did ${n} travel before ${he} stopped?`,'Distance =',d1,'km',{gfx:rg(cfg,t1,d1),hint:`${cap(he)} stopped at ${iv('A')}, where the graph becomes flat. Read the distance at ${iv('A')} on the vertical axis (each small square is ${ys/ym} km).`,note:`${cap(he)} travelled ${d1} km before stopping.`})];
+  const restS=numS(`How long did ${he} stop for?`,'Time =',r*60,'minutes',{hgfx:[{k:'guide',pts:[[t1,d1],[t1,0]]},{k:'guide',pts:[[t1+r,d1],[t1+r,0]]}],hint:`The flat part ${iv('AB')} shows the stop. Read the times at ${iv('A')} and ${iv('B')}. Each small square on the time axis is 10 minutes.`,why:v=>near(v,r)?'That is in hours. The question asks for minutes.':'',note:`From ${fmtTime(S*60+t1*60)} to ${fmtTime(S*60+(t1+r)*60)}: ${r*60} minutes.`});
+  const arrS={type:'time',title:`At what time did ${he} reach ${his} destination?`,prompt:'Time =',ans:S*60+T*60,gfx:[{k:'guide',pts:[[T,tot],[T,0]]}],hgfx:[{k:'guide',pts:[[T,tot],[T,0]]}],hint:`The journey ends at ${iv('C')}. Read the time directly below ${iv('C')}. Each small square is 10 minutes.`,note:`${cap(he)} arrived at ${fmtTime(S*60+T*60)}.`};
+  const sp1=numS(`Find ${his} speed from ${iv('O')} to ${iv('A')}.`,'Speed =',v1,'km/h',{hgfx:[gradTri([0,0],[t1,d1],`${d1} km`,`${fmt(t1)} h`)],hint:`Speed = gradient of ${iv('OA')} = distance ÷ time = ${d1} km ÷ ${fmt(t1)} h.`,why:v=>near(v,d1/(t1*60))?'That is in km per minute. Use the time in hours.':near(v,t1/d1)?'Upside down: speed = distance ÷ time.':'',note:`Gradient of ${iv('OA')} = ${frH(d1+' km',fmt(t1)+' h')} = ${v1} km/h`});
+  const sp2=numS(`Find ${his} speed from ${iv('B')} to ${iv('C')}.`,'Speed =',v2,'km/h',{hgfx:[gradTri([t1+r,d1],[T,tot],`${d2} km`,`${fmt(t2)} h`)],hint:`From ${iv('B')} to ${iv('C')}: distance = ${tot} ${MINUS} ${d1} = ${d2} km, time = ${t2*60} minutes = ${fmt(t2)} h. Speed = distance ÷ time.`,why:v=>near(v,tot/T)?'That uses the whole journey. Only use the part from B to C.':near(v,d2/(t2*60))?'That is in km per minute. Use the time in hours.':'',note:`Gradient of ${iv('BC')} = ${frH(d2+' km',fmt(t2)+' h')} = ${v2} km/h`});
+  const flat=chipsStage(`What does the flat part ${iv('AB')} of the graph show?`,'',[{h:`${cap(he)} was resting: the distance did not change`,ok:true},{h:`${cap(he)} was cycling at a steady speed`,why:'If the distance does not change, the person is not moving.'},{h:`${cap(he)} was going back to the start`,why:'Going back would make the distance travelled… it never goes down on this graph. Here it stays the same.'},{h:`${cap(he)} was cycling very fast`,why:'Fast means a steep line. A flat line has gradient 0: speed 0.'}],{note:`The gradient of ${iv('AB')} is 0, so the speed was 0 km/h: ${he} was resting.`});
+  if(lv==='easy') st.push(restS,arrS,numS(`What is the total distance of the journey?`,'Distance =',tot,'km',{gfx:rg(cfg,T,tot),hint:`Read the distance at the end of the journey, point ${iv('C')}.`,note:`Total distance = ${tot} km`}));
+  else st.push(flat,sp1,sp2,arrS);
+  return {tab:4,lvl:lv,graph:cfg,base:[{k:'seg',pts,cls:'given',vl}],title:'Distance-time graph',
+    text:`${n} cycled from home to a park. ${cap(he)} started at ${fmtTime(S*60)} and stopped once to rest on the way. The graph shows ${his} journey.`,sum:`Journey: ${d1} km, rest ${r*60} min, ${d2} km; arrive ${fmtTime(S*60+T*60)}`,stages:st};
+}
+function rwTank(lv){
+  const combos=[[40,2],[40,4],[40,5],[60,4],[60,5],[80,4],[80,5]]; const [V0,r]=pick(combos), T=V0/r;
+  const xs=T<=10?1:2, cfg=grid(0,Math.ceil((T+1)/xs)*xs,0,V0+10,{xs,xm:xs===1?1:2,ys:10,ym:5,xl:'Time (minutes)',yl:'Volume of water (litres)'});
+  const ts=[]; for(let t=Math.ceil(T*0.2);t<=Math.floor(T*0.8);t++) if(isMul(V0-r*t,2)) ts.push(t); const a=pick(ts); const b0=pick(ts.filter(t=>Math.abs(t-a)>=2))??ts[0]; const Va=V0-r*a, Vb=V0-r*b0;
+  const st=[];
+  if(lv==='medium') st.push(numS('How much water was in the tank at the start?','Volume =',V0,'litres',{hgfx:[{k:'dot',x:0,y:V0,cls:'hl',r:7}],hint:'At the start, the time is 0 minutes. Read where the line cuts the vertical axis.',note:`At the start there were ${V0} litres.`}));
+  st.push(numS(`How much water was left after ${a} minutes?`,'Volume =',Va,'litres',{gfx:rg(cfg,a,Va),hgfx:[{k:'guide',pts:[[a,0],[a,Va]]}],hint:`Find ${a} minutes on the time axis, go up to the line, then across. Each small square on the volume axis is 2 litres.`,note:`After ${a} minutes: ${Va} litres.`}),
+    numS(`After how many minutes were there ${Vb} litres left?`,'Time =',b0,'minutes',{gfx:rg(cfg,b0,Vb,'yx'),hgfx:[{k:'guide',pts:[[0,Vb],[b0,Vb]]}],hint:`Find ${Vb} litres on the vertical axis, go across to the line, then down to the time axis.`,note:`${Vb} litres were left after ${b0} minutes.`}));
+  if(lv==='hard') st.push(numS('How long did it take to empty the tank?','Time =',T,'minutes',{gfx:[{k:'dot',x:T,y:0,cls:'hl',r:7}],hint:'The tank is empty when the volume is 0. Where does the line meet the time axis?',note:`The tank was empty after ${T} minutes.`}));
+  st.push(numS('Find the gradient of the line.','Gradient =',-r,'',{hgfx:[gradTri([0,V0],[T,0],`rise = ${MINUS}${V0}`,`run = ${T}`)],hint:`Use ${P(0,V0)} and ${P(T,0)}. The line goes down, so the rise is negative. Gradient = rise ÷ run.`,why:v=>near(v,r)?'The line slopes downwards from left to right, so the gradient is negative.':'',note:`Gradient = ${frH(MINUS+V0,T)} = ${fmt(-r)}`}),
+    chipsStage('What does the gradient tell you?','',[{h:`The volume of water goes down by ${r} litres every minute`,ok:true},{h:`The volume goes up by ${r} litres every minute`,why:'The gradient is negative, so the volume is going down.'},{h:`There are ${r} litres left in the tank`,why:'The gradient is a rate (litres per minute), not an amount.'},{h:`The tank is empty after ${r} minutes`,why:`The tank is empty after ${T} minutes. The gradient is the rate of change.`}],{note:`Gradient ${fmt(-r)}: the tank loses ${r} litres per minute.`}));
+  return {tab:4,lvl:lv,graph:cfg,base:[{k:'seg',pts:[[0,V0],[T,0]],cls:'given'}],title:'Draining a water tank',
+    text:`Water drains out of a tank at a steady rate. The graph shows the volume of water, ${iv('V')} litres, left in the tank ${iv('t')} minutes after the tap was opened.`,sum:`Tank: ${V0} litres, ${r} litres per minute`,stages:st};
+}
+function rwCompare(){
+  const [F,ra,rb]=pick([[10,2,4],[12,1,4],[8,2,4],[15,1,4],[6,1,3],[10,1,3],[9,1,4]]); const xe=F/(rb-ra), ce=F+ra*xe;
+  const ymax=Math.max(F+10*ra,10*rb), ys=ymax<=50?5:10, cfg=grid(0,10,0,Math.ceil((ymax+0.01)/ys)*ys,{ys,ym:5,xl:'Data used (GB)',yl:'Monthly cost ($)'});
+  const a=pick([2,3,4,5,6,7,8,9].filter(x=>Math.abs(x-xe)>=2&&isMul(F+ra*x,ys/5)&&isMul(rb*x,ys/5))), q=pick([8,9,10].filter(v=>v>xe+1));
+  const cA=F+ra*a, cB=rb*a, cheap=cA<cB?'A':'B';
+  return {tab:4,lvl:'hard',graph:cfg,base:[{k:'seg',pts:[[0,F],[10,F+10*ra]],cls:'given',lab:'Plan A',word:1},{k:'seg',pts:[[0,0],[10,10*rb]],cls:'alt',lab:'Plan B',word:1}],title:'Comparing two phone plans',
+    text:`Plan A charges a fixed monthly fee plus a charge for each GB of data. Plan B has no fixed fee, but charges more for each GB. The graph shows the monthly cost, $${Y}, for using ${X} GB of data.`,sum:`Plan A ${money(F)} + ${money(ra)}/GB vs Plan B ${money(rb)}/GB; same at ${xe} GB`,
+    stages:[numS(`Find the cost of Plan A for ${a} GB.`,'Cost = $',cA,'',{gfx:rg(cfg,a,cA),hgfx:[{k:'guide',pts:[[a,0],[a,cA]]}],hint:`Find ${a} GB on the horizontal axis, go up to the Plan A line, then across. Each small square is $${ys/5}.`,note:`Plan A for ${a} GB costs ${money(cA)}.`}),
+      numS(`Find the cost of Plan B for ${a} GB.`,'Cost = $',cB,'',{gfx:rg(cfg,a,cB),hgfx:[{k:'guide',pts:[[a,0],[a,cB]]}],hint:`Find ${a} GB on the horizontal axis, go up to the Plan B line, then across.`,why:v=>near(v,cA)?'That is Plan A. Use the other line.':'',note:`Plan B for ${a} GB costs ${money(cB)}.`}),
+      chipsStage(`Which plan is cheaper for ${a} GB?`,'',[{h:'Plan A',ok:cheap==='A',why:'Compare the two costs you found.'},{h:'Plan B',ok:cheap==='B',why:'Compare the two costs you found.'},{h:'They cost the same',why:'The costs are different. They are the same only where the lines cross.'}],{note:`Plan ${cheap} is cheaper for ${a} GB.`}),
+      numS('For how many GB do both plans cost the same?','Data =',xe,'GB',{gfx:[{k:'dot',x:xe,y:ce,cls:'hl',r:7},{k:'guide',pts:[[xe,ce],[xe,0]]}],hint:'Both plans cost the same where the two lines cross. Read the value on the horizontal axis below that point.',why:v=>near(v,ce)?`${money(ce)} is the cost there. The question asks for the number of GB.`:'',note:`The lines cross at ${P(xe,ce)}: both plans cost ${money(ce)} for ${xe} GB.`}),
+      chipsStage(`Wei Jie uses about ${q} GB each month. Which plan should he choose?`,'',[{h:'Plan A',ok:true},{h:'Plan B',why:`Look at the lines at ${q} GB: which one is lower?`}],{note:`After ${xe} GB the Plan A line is lower, so Plan A is cheaper for ${q} GB.`})]};
+}
+function intersect(poly,seg){
+  const [s0,s1]=seg;
+  for(let i=0;i<poly.length-1;i++){ const p0=poly[i],p1=poly[i+1];
+    const d=(p1[0]-p0[0])*(s1[1]-s0[1])-(p1[1]-p0[1])*(s1[0]-s0[0]); if(Math.abs(d)<1e-12) continue;
+    const t=((s0[0]-p0[0])*(s1[1]-s0[1])-(s0[1]-p0[1])*(s1[0]-s0[0]))/d, u=((s0[0]-p0[0])*(p1[1]-p0[1])-(s0[1]-p0[1])*(p1[0]-p0[0]))/d;
+    if(t>=-1e-9&&t<=1+1e-9&&u>=-1e-9&&u<=1+1e-9) return [r6(p0[0]+t*(p1[0]-p0[0])),r6(p0[1]+t*(p1[1]-p0[1]))]; }
+  return null;
+}
+function rwMeet(){
+  const pairs=[['Aisha','she','her','Ben','he','his'],['Kumar','he','his','Hui Min','she','her'],['Farah','she','her','Jun Kai','he','his']];
+  const [n1,h1,p1,n2]=pick(pairs); let D,v1,t1,rest,v2,s,u,nur,lim,X,T,S=pick([9,10]);
+  for(let k=0;k<20000;k++){
+    D=pick([12,16,20,24]); v1=pick([4,6,8]); t1=pick([1,1.5,2]); rest=pick([0.5,1]); v2=pick([4,6,8]);
+    const d1=v1*t1; if(d1>=D-3) continue; const t2=(D-d1)/v2; if(!isMul(t2,0.5)) continue;
+    s=pick([0,0.5,1]); u=pick([4,5,6,8]); const tL=D/u; if(!isMul(tL,0.5)) continue;
+    nur=[[0,0],[t1,d1],[t1+rest,d1],[t1+rest+t2,D]]; lim=[[s,D],[s+tL,0]]; T=Math.max(t1+rest+t2,s+tL); if(T>5) continue;
+    X=intersect(nur,lim); if(!X) continue; if(!isMul(X[0],1/6)||!isMul(X[1],1)) continue; if(nur.some(p=>near(p[0],X[0]))) continue; if(X[1]<2||X[1]>D-2) continue;
+    break;
+  }
+  const ys=D%4===0?4:2, cfg=timeCfg(S,Math.ceil(T*2)/2,D,ys,ys,'Distance from A (km)');
+  return {tab:4,lvl:'hard',graph:cfg,base:[{k:'seg',pts:nur,cls:'given',lab:n1,word:1},{k:'seg',pts:lim,cls:'alt',lab:n2,word:1,labAt:[lim[0][0]+0.15,D-ys*0.35]}],title:'Two journeys on one graph',
+    text:`Two villages, ${iv('A')} and ${iv('B')}, are ${D} km apart. ${n1} walked from ${iv('A')} to ${iv('B')} and stopped once to rest. ${n2} walked from ${iv('B')} to ${iv('A')} without stopping. The graph shows their distances from village ${iv('A')}.`,
+    sum:`${n1} & ${n2}: pass at ${fmtTime(S*60+X[0]*60)}, ${fmt(D-X[1])} km from B`,
+    stages:[numS(`Find ${n1}'s speed for the first ${t1*60} minutes.`,'Speed =',v1,'km/h',{hgfx:[gradTri([0,0],[t1,v1*t1],`${v1*t1} km`,`${fmt(t1)} h`)],hint:`In the first ${t1*60} minutes, ${h1} walked ${v1*t1} km. Speed = distance ÷ time in hours.`,why:v=>near(v,v1*t1)?'That is the distance. Divide by the time in hours.':'',note:`${v1*t1} km ÷ ${fmt(t1)} h = ${v1} km/h`}),
+      numS(`How long did ${n1} rest?`,'Time =',rest*60,'minutes',{hgfx:[{k:'guide',pts:[[t1,v1*t1],[t1,0]]},{k:'guide',pts:[[t1+rest,v1*t1],[t1+rest,0]]}],hint:`The rest is the flat part of ${n1}'s graph. Each small square on the time axis is 10 minutes.`,why:v=>near(v,rest)?'That is in hours. Give your answer in minutes.':'',note:`${n1} rested for ${rest*60} minutes.`}),
+      {type:'time',title:`At what time did ${n1} and ${n2} pass each other?`,prompt:'Time =',ans:S*60+X[0]*60,gfx:[{k:'dot',x:X[0],y:X[1],cls:'hl',r:7},{k:'guide',pts:[[X[0],X[1]],[X[0],0]]}],hint:'They pass each other where the two lines cross. Read the time directly below that point. Each small square is 10 minutes.',note:`They passed each other at ${fmtTime(S*60+X[0]*60)}.`},
+      numS('How far from village B were they when they passed each other?','Distance =',D-X[1],'km',{gfx:[{k:'guide',pts:[[X[0],X[1]],[0,X[1]]]}],hint:`Read the distance from ${iv('A')} where the lines cross. Village ${iv('B')} is ${D} km from ${iv('A')}, so subtract.`,why:v=>near(v,X[1])?`${fmt(X[1])} km is the distance from village ${iv('A')}. The question asks about village ${iv('B')}.`:'',note:`${D} ${MINUS} ${fmt(X[1])} = ${fmt(D-X[1])} km from ${iv('B')}`}),
+      numS(`Find ${n2}'s speed.`,'Speed =',u,'km/h',{hgfx:[gradTri(lim[0],lim[1],`${D} km`,`${fmt(D/u)} h`)],hint:`${n2} walked ${D} km from ${fmtTime(S*60+s*60)} to ${fmtTime(S*60+(s+D/u)*60)}. Speed = distance ÷ time in hours.`,why:v=>near(v,-u)?'The gradient is negative because the distance from A is decreasing. The speed is the size of the gradient.':'',note:`${D} km ÷ ${fmt(D/u)} h = ${u} km/h`})]};
+}
+
+/* ================= state and rendering ================= */
+const TABS=[
+  {name:'Coordinates',ic:'(x, y)',ideas:[`A point is written as (${X}, ${Y}): the ${X}-coordinate first (across), then the ${Y}-coordinate (up or down).`,`The origin ${iv('O')} is ${P(0,0)}. Left of the ${Y}-axis, ${X} is negative. Below the ${X}-axis, ${Y} is negative.`,`Every point on the line ${X} = ${iv('a')} has ${X}-coordinate ${iv('a')}: it is a vertical line.`,`Every point on the line ${Y} = ${iv('b')} has ${Y}-coordinate ${iv('b')}: it is a horizontal line.`]},
+  {name:'Table to graph',ic:'x | y',ideas:['A function gives exactly one output y for each input x.',`To draw the graph of ${Y} = ${iv('m')}${X} + ${iv('c')}: complete a table of values, plot each column as a point (${X}, ${Y}), then join the points with a straight line.`,'Use brackets when you substitute a negative number, e.g. 2(−3) + 1 = −5.','Draw the line only for the given range of x values.']},
+  {name:'Reading a graph',ic:'y = ?',ideas:[`To find ${Y} when ${X} = ${iv('a')}: start at ${iv('a')} on the ${X}-axis, go up or down to the line, then across to the ${Y}-axis.`,`To find ${X} when ${Y} = ${iv('b')}: start at ${iv('b')} on the ${Y}-axis, go across to the line, then up or down to the ${X}-axis.`,'Check what each small square stands for before you read a value.','For values beyond the graph, substitute into the equation instead.']},
+  {name:'Gradient',ic:'m',ideas:[`Gradient = ${frH('vertical change','horizontal change')} = ${frH('rise','run')}.`,'A line that slopes upwards from left to right has a positive gradient. Downwards: negative.','Choose two points where the line crosses grid corners. Count units using the scale, not squares.','A horizontal line has gradient 0. A vertical line has an undefined gradient.',`In ${Y} = ${iv('m')}${X} + ${iv('c')}, ${iv('m')} is the gradient and ${iv('c')} is the ${Y}-intercept.`]},
+  {name:'Real-world graphs',ic:'km/h',ideas:['Read the labels and units on both axes first.','In a distance-time graph, the gradient is the speed. A flat part means the person is not moving.','In a cost graph, the value where the line cuts the vertical axis is the fixed charge, and the gradient is the charge for each unit.','Change minutes to hours before you work out a speed in km/h.']}];
+let tab=0,lvl='easy',Q=null,G=null,kbd=false;
+const SKEY='graphLab.v1'; let store={solved:[0,0,0,0,0]}; try{ const s=JSON.parse(localStorage.getItem(SKEY)); if(s&&Array.isArray(s.solved)) store=s; }catch(e){}
+const save=()=>{ try{localStorage.setItem(SKEY,JSON.stringify(store))}catch(e){} };
+function gen(t,l,o={}){ return [genCoord,genTable,genRead,genGrad,genReal][t](l,o); }
+function newG(){ return {si:0,st:Q.stages.map(()=>({done:false,shown:false,hinted:false,vals:{},bad:[],badk:[],plotted:[],clicks:[],pq:null,p:null,badLine:null})),fb:{h:'',c:''},wrong:null}; }
+function loadQ(q){ Q=q; G=newG(); render(); }
+function newQuestion(){ loadQ(gen(tab,lvl)); }
+const cur=()=>G.si<Q.stages.length?Q.stages[G.si]:null;
+const complete=()=>G.si>=Q.stages.length;
+function stageItems(st,g,i){
+  const out=[];
+  if(st.show) out.push(...st.show);
+  const recent=i===G.si||i===G.si-1; // reading guides: only for the current step and the one just finished
+  if(recent&&(g.hinted||g.done)&&st.hgfx) out.push(...st.hgfx);
+  if(recent&&g.done&&st.gfx) out.push(...st.gfx);
+  if(st.type==='plot'){ if(st.any&&g.done) return out; g.plotted.forEach(j=>{ const t=st.targets[j]; out.push({k:'pt',x:t.x,y:t.y,lab:t.lab,cls:'user'}); }); }
+  if(st.type==='line'){ const tg=st.target;
+    if(g.done){ const [a,b]=g.clicks; if(tg.k==='fn') out.push({k:'seg',pts:[[tg.from,tg.m*tg.from+tg.c],[tg.to,tg.m*tg.to+tg.c]],cls:'user',lab:tg.eq}); else out.push({k:'inf',p:a,q:b,cls:'user',lab:`${tg.k==='x'?X:Y} = ${fmt(tg.v)}`}); }
+    else { if(g.badLine) out.push({k:'inf',p:g.badLine[0],q:g.badLine[1],cls:'bad'}); g.clicks.forEach(p=>out.push({k:'dot',x:p[0],y:p[1]})); } }
+  if(st.type==='pick'&&g.done) out.push({k:'pt',x:g.p[0],y:g.p[1],cls:'ok'});
+  if(st.type==='two'){ const ps=g.pq||g.clicks; ps.forEach((p,j)=>out.push({k:'pt',x:p[0],y:p[1],cls:'user',lab:g.pq?(j?'Q':'P'):'',dx:j?9:-9,anc:j?'start':'end',dy:-9}));
+    if(g.pq){ const ri=Q.stages.findIndex(s=>s.role==='rise'), ui=Q.stages.findIndex(s=>s.role==='run'); const [p,q]=g.pq;
+      const rv=r6(q[1]-p[1]), uv=r6(q[0]-p[0]), sg=v=>v>0?'+'+fmt(v):fmt(v);
+      const rl=near(rv,0)?'rise = 0 (no change)':G.st[ri]&&G.st[ri].done?`rise = ${sg(rv)} ${rv>0?'↑':'↓'}`:(rv>0?'rise: up ↑ (+)':'rise: down ↓ (−)');
+      const ul=G.st[ui]&&G.st[ui].done?`run = ${sg(uv)} →`:'run: right → (+)';
+      out.push({k:'tri',p,q,rl,ul}); } }
+  return out;
+}
+function allItems(){
+  const it=(Q.base||[]).slice(); const plotAny=[];
+  Q.stages.forEach((st,i)=>{ if(i>G.si) return; it.push(...stageItems(st,G.st[i],i)); if(st.type==='plot'&&st.any&&G.st[i].done) plotAny.push(st); });
+  plotAny.forEach(st=>st.targets.forEach(t=>it.push({k:'pt',x:t.x,y:t.y,cls:'user'})));
+  if(G.wrong) it.push({k:'pt',x:G.wrong.x,y:G.wrong.y,cls:'bad',lab:P(G.wrong.x,G.wrong.y)});
+  // draw lines first, then points on top
+  const order=k=>({poly:0,inf:1,seg:1,guide:2,tri:2,dot:3,pt:4,txt:5})[k]??3;
+  return it.map((x,j)=>[x,j]).sort((a,b)=>order(a[0].k)-order(b[0].k)||a[1]-b[1]).map(a=>a[0]);
+}
+function render(){
+  const T=TABS[Q.tab];
+  $('eyebrow').textContent=TEST?`Test question ${TEST.i+1} of ${TPLAN.length} · ${TPLAN[TEST.i].label}`:`${T.name} · ${cap(Q.lvl)}`;
+  $('qTitle').innerHTML=Q.title; $('qText').innerHTML=Q.text?`<div class="problem">${Q.text}</div>`:'';
+  renderGraph(); renderSteps(); renderFinish(); renderTabs();
+  $('ideas').innerHTML=T.ideas.map(s=>`<li>${s}</li>`).join('');
+}
+function renderGraph(){
+  const st=cur(), live=isGraph(st);
+  $('gwrap').innerHTML=graphSvg(Q.graph,allItems()); $('gwrap').classList.toggle('live',live);
+  let capH='';
+  if(live){ const g=G.st[G.si];
+    if(st.type==='plot'){ const rem=st.targets.map((t,j)=>j).filter(j=>!g.plotted.includes(j)); capH=st.any?`Plot the points from the table: <b>${g.plotted.length} of ${st.targets.length}</b> done.`:`Click on the grid to plot <b>${tName(st.targets[rem[0]])}</b>.`; }
+    if(st.type==='line') capH=g.clicks.length?'Now click a second point on the line.':`Click two points to draw ${st.target.k==='fn'?'the line':st.title.replace('Draw the line ','')}.`;
+    if(st.type==='pick') capH=st.title.replace('Mark','Click');
+    if(st.type==='two') capH=g.clicks.length?`Point ${P(g.clicks[0][0],g.clicks[0][1])} chosen. Click a second point on the line.`:'Click two points on the line where it crosses grid corners.';
+  }
+  $('gcap').innerHTML=capH; $('gcap').hidden=!capH;
+  const gf=$('gfb'); gf.className='fb '+(live?G.fb.c:''); gf.innerHTML=live?G.fb.h:'';
+}
+function renderTabs(){
+  $('tabs').innerHTML=TABS.map((t,i)=>`<button role="tab" type="button" data-tab="${i}" aria-selected="${i===tab}"><span class="ic">${t.ic}</span>${t.name}${store.solved[i]?`<span class="tc">${store.solved[i]}</span>`:''}</button>`).join('');
+  const tot=store.solved.reduce((a,b)=>a+b,0);
+  $('overall').textContent=tot?`Questions solved: ${tot}`:'Pick a part and start graphing.';
+}
+const inp=(i,k,g,ph,cls='',lab='')=>`<input class="amt ansin ${cls}${g.badk.includes(k)?' bad':''}" data-st="${i}" data-k="${k}" value="${esc(g.vals[k]??'')}" ${g.done?'disabled':''} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${ph}" aria-label="${lab||ph}">`;
+const chk=i=>`<button class="btn primary small" type="button" data-check="${i}">Check</button>`;
+function tableH(st,g,i){
+  const cell=(cl,j,r)=>{ const hid=r==='x'?cl.hx:cl.hy; if(!hid) return `<td>${fmt(cl[r])}</td>`; return `<td class="in">${inp(i,r+j,g,'?','',`${r} in column ${j+1}`)}</td>`; };
+  return `<div class="tvw"><table class="tv"><tr><th>x</th>${st.cols.map((cl,j)=>cell(cl,j,'x')).join('')}</tr><tr><th>y</th>${st.cols.map((cl,j)=>cell(cl,j,'y')).join('')}</tr></table></div>`;
+}
+function stepBody(st,g,i){
+  let h='';
+  if(st.prompt&&!['num','time'].includes(st.type)) h+=`<p class="prompt">${st.prompt}</p>`;
+  switch(st.type){
+    case 'chips': h+=`<div class="chips">`+st.opts.map((o,j)=>`<button type="button" class="chip${st.m?' m':''}${g.done&&j===st.ok?' good':''}${g.bad.includes(j)?' bad':''}" data-st="${i}" data-o="${j}" ${g.done||g.bad.includes(j)?'disabled':''}>${o}</button>`).join('')+'</div>'; break;
+    case 'num': case 'time': if(st.help) h+=`<p class="help">${valOf(st.help)}</p>`; h+=`<div class="ansrow"><span>${st.prompt||''}</span>${inp(i,'v',g,st.type==='time'?'e.g. 0930':'?','',strip(st.prompt||'answer'))}<span>${st.unit||''}</span>${g.done?'':chk(i)}</div>`; break;
+    case 'coord': h+=`<div class="ansrow"><span class="mth">${st.lab?iv(st.lab):''}</span><span class="br">(</span>${inp(i,'x',g,'x','sm','x-coordinate')}<span class="br">,</span>${inp(i,'y',g,'y','sm','y-coordinate')}<span class="br">)</span>${g.done?'':chk(i)}</div>`; break;
+    case 'eq': h+=`<div class="ansrow"><span class="mth">${Y} =</span>${inp(i,'m',g,'m','sm','gradient m')}<span class="mth">${X} +</span>${inp(i,'c',g,'c','sm','y-intercept c')}${g.done?'':chk(i)}</div>`; break;
+    case 'table': h+=tableH(st,g,i)+(g.done?'':`<div class="row">${chk(i)}</div>`); break;
+    case 'plot': { const nx=st.targets.findIndex((_,j)=>!g.plotted.includes(j)); h+=`<div class="tg">`+st.targets.map((t,j)=>{ const ok=g.plotted.includes(j)||g.done; return `<span class="tgi${ok?' ok':''}${!g.done&&!st.any&&j===nx?' cur':''}">${ok?'✓ ':''}${st.any&&!ok?'( ? , ? )':tName(t)}</span>`; }).join('')+'</div>'; break; }
+    case 'line': if(!g.done) h+=`<p class="prog">${g.clicks.length?'1 point chosen. Click a second point.':'Click on the graph.'}</p>${g.clicks.length?'<div class="row"><button class="btn small soft" type="button" data-act="clear">Clear my point</button></div>':''}`; break;
+    case 'two': if(g.pq) h+=`<p class="note">${nm('P',{x:g.pq[0][0],y:g.pq[0][1]})} and ${nm('Q',{x:g.pq[1][0],y:g.pq[1][1]})}</p>`; else h+=`<p class="prog">${g.clicks.length?'1 point chosen. Click a second point on the line.':'Click on the line in the graph.'}</p>`; break;
+    case 'pick': if(g.done) h+=`<p class="note">${P(g.p[0],g.p[1])}</p>`; break;
+  }
+  if(g.done&&st.note&&!(st.type==='pick')) h+=`<p class="note">${valOf(st.note)}</p>`;
+  return h;
+}
+function renderSteps(){
+  $('steps').innerHTML=Q.stages.map((st,i)=>{
+    const g=G.st[i], now=i===G.si, locked=i>G.si, title=valOf(st.title);
+    const pill=g.done?(g.shown?'Shown':'Done'):now?'Now':'';
+    let h=`<div class="step${now?' now':''}${g.done?' done':''}${locked?' locked':''}" data-sti="${i}"><div class="step-h"><span class="num">${g.done?'✓':i+1}</span><h3>${title}</h3>${pill?`<span class="pill">${pill}</span>`:''}</div>`;
+    if(locked) return h+'</div>';
+    h+='<div class="step-b">'+stepBody(st,g,i);
+    if(now){ if(!isGraph(st)) h+=`<p class="fb ${G.fb.c}" id="fb" aria-live="polite">${G.fb.h}</p>`;
+      h+=`<div class="row tools"><button class="btn small hintb prac" data-act="hint" type="button">Hint</button><button class="btn small showb prac" data-act="show" type="button">Show me</button></div>`; }
+    return h+'</div></div>';
+  }).join('');
+}
+function renderFinish(){
+  const f=$('finish');
+  if(!complete()){ f.hidden=true; f.innerHTML=''; return; }
+  let top;
+  if(TEST){ const r=TEST.rows[TEST.i]; const msg=!r?'':r.res==='c'?'correct. No help used.':r.res==='p'?'partly correct. A hint was used.':'incorrect. “Show me” was used.';
+    const all=TPLAN.every((_,j)=>TEST.rows[j]);
+    top=`<div class="fh"><h3>Question ${TEST.i+1} done: ${msg}</h3><button class="btn primary tNext" type="button">${all?'See my results':'Next question'}</button></div>`; }
+  else top=`<div class="fh"><h3>Well done!</h3><button class="btn primary" id="again" type="button">New question</button></div>`;
+  const used=G.st.filter(s=>s.shown).length;
+  f.innerHTML=top+(TEST?'':`<p>${used?`You used “Show me” on ${used} step${used>1?'s':''}. Try another one on your own.`:'All steps done. Try a new question or a harder level.'}</p>`); f.hidden=false;
+}
+
+/* ================= checking ================= */
+function setFb(h,c='hint'){ G.fb={h,c}; }
+function advance(){
+  const g=G.st[G.si]; g.done=true; G.si++; G.fb={h:'',c:''}; G.wrong=null;
+  if(complete()){ if(TEST) tDone(); else { store.solved[Q.tab]++; save(); } }
+  render();
+  if(kbd&&!complete()){ const e=document.querySelector(`[data-st="${G.si}"][data-k]`); if(e) e.focus({preventScroll:true}); }
+  kbd=false;
+}
+function wrong(i,msg,keys){ const g=G.st[i]; g.badk=keys||[]; setFb(msg,'bad'); render();
+  const e=document.querySelector(`[data-st="${i}"][data-k="${(keys&&keys[0])||'v'}"]`)||document.querySelector(`[data-st="${i}"][data-k]`); if(e){ e.classList.add('shake'); if(kbd) e.focus({preventScroll:true}); } kbd=false; }
+function check(i){
+  if(i!==G.si) return; const st=Q.stages[i], g=G.st[i]; g.badk=[];
+  if(st.type==='num'){ const v=parseVal(g.vals.v); if(isNaN(v)) return wrong(i,'Type a number, for example 3, −2, 1.5 or 3/2.');
+    const a=valOf(st.ans); if(near(v,a,st.tol||1e-6)) return advance();
+    return wrong(i,(st.why&&st.why(v))||'Not quite. Try again, or use a hint.'); }
+  if(st.type==='time'){ const v=parseTime(g.vals.v); if(isNaN(v)) return wrong(i,'Type a time in 24-hour form, for example 0930 or 1415.');
+    if(v===st.ans) return advance(); if(v===st.ans-12*60||v===st.ans+12*60) return advance();
+    return wrong(i,Math.abs(v-st.ans)%60===0?'Check the hour.':'Not quite. Each small square on the time axis is 10 minutes.'); }
+  if(st.type==='coord'){ const x=parseVal(g.vals.x), y=parseVal(g.vals.y), a=st.ans; if(isNaN(x)||isNaN(y)) return wrong(i,'Type a number in each box.',isNaN(x)?['x']:['y']);
+    if(near(x,a.x)&&near(y,a.y)) return advance();
+    if(near(x,a.y)&&near(y,a.x)) return wrong(i,`The numbers are swapped. The ${X}-coordinate (across) comes first, then the ${Y}-coordinate (up or down).`,['x','y']);
+    const bad=[]; if(!near(x,a.x)) bad.push('x'); if(!near(y,a.y)) bad.push('y');
+    if(near(Math.abs(x),Math.abs(a.x))&&near(Math.abs(y),Math.abs(a.y))) return wrong(i,`Check the sign${bad.length>1?'s':''}. Left of the ${Y}-axis, ${X} is negative. Below the ${X}-axis, ${Y} is negative.`,bad);
+    return wrong(i,bad.length>1?'Not quite. Count the squares from the origin again.':`The ${bad[0]}-coordinate is not right. Count again from the origin.`,bad); }
+  if(st.type==='eq'){ const m=parseVal(g.vals.m), c=parseVal(g.vals.c), a=valOf(st.ans); if(isNaN(m)||isNaN(c)) return wrong(i,'Type a number in each box (use − for a negative number).',isNaN(m)?['m']:['c']);
+    const okm=near(m,a.m), okc=near(c,a.c); if(okm&&okc) return advance();
+    if(near(m,a.c)&&near(c,a.m)) return wrong(i,`Swapped: the gradient goes in front of ${X}, the ${Y}-intercept is the number on its own.`,['m','c']);
+    return wrong(i,!okm&&!okc?'Both numbers need another look.':!okm?'The gradient (the number in front of x) is not right.':`The ${Y}-intercept (the number on its own) is not right. Check its sign.`,[!okm?'m':'',!okc?'c':''].filter(Boolean)); }
+  if(st.type==='table'){ const bad=[]; let msg='';
+    st.cols.forEach((cl,j)=>{ ['x','y'].forEach(r=>{ if(!(r==='x'?cl.hx:cl.hy)) return; const v=parseVal(g.vals[r+j]); if(isNaN(v)||!near(v,cl[r])){ bad.push(r+j); if(!msg) msg=r==='y'?`Check the column where ${X} = ${fmt(cl.x)}. Substitute carefully: ${Y} = ${subH(st.m,st.c,cl.x)}.`:`Check the column where ${Y} = ${fmt(cl.y)}: which value of ${X} gives ${Y} = ${fmt(cl.y)}?`; } }); });
+    if(!bad.length) return advance(); return wrong(i,(bad.length>1?`${bad.length} boxes are not right yet. `:'')+msg,bad); }
+}
+function chipPick(i,j){
+  if(i!==G.si) return; const st=Q.stages[i], g=G.st[i]; if(g.done||g.bad.includes(j)) return;
+  if(j===st.ok) return advance(); g.bad.push(j); setFb(st.why[j]||'Not that one. Try again.','bad'); render();
+}
+/* graph clicks */
+function snapOf(){ const st=cur(), c=Q.graph; return (st&&st.snap)||c.snap||{x:c.xs/c.xm,y:c.ys/c.ym}; }
+function evtData(e){
+  const svg=$('gwrap').querySelector('svg'); if(!svg) return null; const m=svg.getScreenCTM(); if(!m) return null;
+  const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const p=pt.matrixTransform(m.inverse());
+  const c=Q.graph, g=geo(c), sn=snapOf(); let x=g.ix(p.x), y=g.iy(p.y);
+  const tolX=sn.x*0.5, tolY=sn.y*0.5; if(x<c.x0-tolX||x>c.x1+tolX||y<c.y0-tolY||y>c.y1+tolY) return null;
+  x=r6(Math.round(x/sn.x)*sn.x); y=r6(Math.round(y/sn.y)*sn.y); x=Math.min(c.x1,Math.max(c.x0,x)); y=Math.min(c.y1,Math.max(c.y0,y));
+  return {x,y,px:g.X(x),py:g.Y(y)};
+}
+function gClick(p){
+  const st=cur(); if(!isGraph(st)) return; const g=G.st[G.si];
+  ({plot:clickPlot,line:clickLine,pick:clickPick,two:clickTwo})[st.type](st,g,p);
+}
+function plotWhy(t,p){
+  if(near(p.x,t.y)&&near(p.y,t.x)) return `You plotted ${P(p.x,p.y)}: the numbers are swapped. In ${tName(t)} the first number is the ${X}-coordinate (go across), and the second is the ${Y}-coordinate (go up or down).`;
+  if(near(Math.abs(p.x),Math.abs(t.x))&&near(Math.abs(p.y),Math.abs(t.y))) return `You plotted ${P(p.x,p.y)}. Check the signs: a negative ${X}-coordinate means go left, and a negative ${Y}-coordinate means go down.`;
+  return `You plotted ${P(p.x,p.y)}, not ${P(t.x,t.y)}. Start at the origin ${iv('O')}: ${walk(t)}.`;
+}
+function clickPlot(st,g,p){
+  const rem=st.targets.map((_,j)=>j).filter(j=>!g.plotted.includes(j)); const cand=st.any?rem:[rem[0]];
+  const hit=cand.find(j=>near(st.targets[j].x,p.x)&&near(st.targets[j].y,p.y));
+  if(hit!==undefined){ g.plotted.push(hit); G.wrong=null;
+    if(g.plotted.length===st.targets.length) return advance();
+    const nx=st.targets.findIndex((_,j)=>!g.plotted.includes(j)); setFb(`${tName(st.targets[hit])} ✓${st.any?'':` Now plot ${tName(st.targets[nx])}.`}`,'good'); return render(); }
+  if(st.targets.some((t,j)=>g.plotted.includes(j)&&near(t.x,p.x)&&near(t.y,p.y))){ setFb('That point is already plotted.','info'); return render(); }
+  let t=st.targets[cand[0]];
+  if(st.any){ t=cand.map(j=>st.targets[j]).find(t=>(near(p.x,t.y)&&near(p.y,t.x))||(near(Math.abs(p.x),Math.abs(t.x))&&near(Math.abs(p.y),Math.abs(t.y))))||cand.map(j=>st.targets[j]).find(t=>near(t.x,p.x));
+    if(!t){ G.wrong={x:p.x,y:p.y}; setFb(`${P(p.x,p.y)} is not one of the points in the table. Each column gives one point: (${X}, ${Y}).`,'bad'); return render(); } }
+  G.wrong={x:p.x,y:p.y}; setFb(plotWhy(t,p),'bad'); render();
+}
+function clickLine(st,g,p){
+  if(g.clicks.length===1&&near(g.clicks[0][0],p.x)&&near(g.clicks[0][1],p.y)) return;
+  g.badLine=null; G.wrong=null; g.clicks.push([p.x,p.y]);
+  if(g.clicks.length<2){ setFb(`${P(p.x,p.y)} chosen. Now click a second point on the line.`,'info'); return render(); }
+  const [a,b]=g.clicks, tg=st.target;
+  const on=q=>tg.k==='x'?near(q[0],tg.v):tg.k==='y'?near(q[1],tg.v):near(q[1],tg.m*q[0]+tg.c);
+  if(on(a)&&on(b)) return advance();
+  g.badLine=[a,b]; g.clicks=[]; let msg;
+  if(tg.k==='fn') msg='That line does not pass through the points from the table. Click two of the crosses you plotted.';
+  else { const V=tg.k==='x'?X:Y, j=tg.k==='x'?0:1, k=1-j;
+    if(near(a[k],b[k])) msg=`You drew a ${tg.k==='x'?'horizontal':'vertical'} line, ${tg.k==='x'?Y:X} = ${fmt(a[k])}. The line ${V} = ${fmt(tg.v)} is ${tg.k==='x'?'vertical':'horizontal'}: every point on it has ${tg.k}-coordinate ${fmt(tg.v)}.`;
+    else if(near(a[j],b[j])) msg=`That is the line ${V} = ${fmt(a[j])}. Find ${fmt(tg.v)} on the ${tg.k}-axis.`;
+    else msg=`Both points must have ${tg.k}-coordinate ${fmt(tg.v)}, for example ${tg.k==='x'?P(tg.v,1):P(1,tg.v)} and ${tg.k==='x'?P(tg.v,3):P(3,tg.v)}.`; }
+  setFb(msg+' Try again.','bad'); render();
+}
+function clickPick(st,g,p){ const r=st.check(p); if(r===true){ g.p=[p.x,p.y]; return advance(); } G.wrong={x:p.x,y:p.y}; setFb(r,'bad'); render(); }
+function clickTwo(st,g,p){
+  const L=st.line; if(!near(p.y,L.m*p.x+L.c)){ G.wrong={x:p.x,y:p.y}; setFb('That point is not exactly on the line. Choose a point where the line passes through a corner of the grid squares, so you can read its coordinates.','bad'); return render(); }
+  G.wrong=null; if(g.clicks.some(q=>near(q[0],p.x)&&near(q[1],p.y))) return;
+  g.clicks.push([p.x,p.y]);
+  if(g.clicks.length<2){ setFb(`${P(p.x,p.y)} ✓ Now choose a second point on the line, further along.`,'good'); return render(); }
+  g.pq=g.clicks.slice().sort((a,b)=>a[0]-b[0]); advance();
+}
+function clearClicks(){ const g=G.st[G.si]; if(!g) return; g.clicks=[]; g.badLine=null; setFb('',''); render(); }
+
+/* ================= hints and show me ================= */
+function hintText(st,g){
+  if(st.hint) return valOf(st.hint);
+  if(st.type==='plot'){ const j=st.targets.findIndex((_,k)=>!g.plotted.includes(k)); const t=st.targets[j]; return `For ${tName(t)}: start at the origin ${iv('O')}, ${walk(t)}.`; }
+  if(st.type==='two'){ const [a,b]=goodPts(st.line,Q.graph); return `For example, the line passes exactly through ${P(a[0],a[1])} and ${P(b[0],b[1])}. Look for grid corners like these.`; }
+  if(st.type==='chips') return 'Read each option carefully and think about what the graph shows.';
+  return 'Look carefully at the graph and the scale on each axis.';
+}
+function hint(){ const st=cur(); if(!st) return; const g=G.st[G.si]; g.hinted=true; setFb(hintText(st,g),'hint'); render(); }
+function showMe(){
+  const st=cur(); if(!st) return; const g=G.st[G.si]; g.shown=true; g.badk=[];
+  switch(st.type){
+    case 'num': { const a=valOf(st.ans); g.vals.v=isMul(a,1)?fmt(a).replace(MINUS,'-'):fracParts(a)&&fracParts(a)[1]>2&&!isMul(a,0.01)?fracT(a):String(r6(a)); break; }
+    case 'time': g.vals.v=fmtTime(st.ans); break;
+    case 'coord': g.vals.x=String(st.ans.x); g.vals.y=String(st.ans.y); break;
+    case 'eq': { const a=valOf(st.ans); g.vals.m=fracT(a.m); g.vals.c=String(a.c); break; }
+    case 'table': st.cols.forEach((cl,j)=>{ if(cl.hx) g.vals['x'+j]=String(cl.x); if(cl.hy) g.vals['y'+j]=String(cl.y); }); break;
+    case 'chips': break;
+    case 'plot': g.plotted=st.targets.map((_,j)=>j); break;
+    case 'line': { const tg=st.target; g.badLine=null; g.clicks=tg.k==='x'?[[tg.v,0],[tg.v,1]]:tg.k==='y'?[[0,tg.v],[1,tg.v]]:[[tg.from,tg.m*tg.from+tg.c],[tg.to,tg.m*tg.to+tg.c]]; break; }
+    case 'pick': g.p=[st.ans.x,st.ans.y]; break;
+    case 'two': g.pq=goodPts(st.line,Q.graph); break;
+  }
+  advance();
+}
+
+/* ================= events ================= */
+$('steps').addEventListener('click',e=>{
+  const c=e.target.closest('[data-check]'); if(c) return check(+c.dataset.check);
+  const o=e.target.closest('[data-o]'); if(o) return chipPick(+o.dataset.st,+o.dataset.o);
+  const a=e.target.closest('[data-act]'); if(a){ const k=a.dataset.act; if(k==='hint') hint(); else if(k==='show') showMe(); else if(k==='clear') clearClicks(); }
+});
+$('steps').addEventListener('input',e=>{ const t=e.target.closest('[data-k]'); if(t){ const g=G.st[+t.dataset.st]; g.vals[t.dataset.k]=t.value; t.classList.remove('bad','shake'); } });
+$('steps').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const t=e.target.closest('[data-k]'); if(t){ e.preventDefault(); kbd=true; check(+t.dataset.st); } } });
+$('gwrap').addEventListener('click',e=>{ const p=evtData(e); if(p) gClick(p); });
+$('gwrap').addEventListener('pointermove',e=>{
+  const gh=$('ghost'), gl=$('ghl'); if(!gh) return; const st=cur();
+  if(e.pointerType!=='mouse'||!isGraph(st)){ gh.style.display='none'; gl.style.display='none'; return; }
+  const p=evtData(e); if(!p){ gh.style.display='none'; gl.style.display='none'; return; }
+  gh.style.display=''; gh.setAttribute('transform',`translate(${f1(p.px)} ${f1(p.py)})`);
+  const g=G.st[G.si]; if((st.type==='line'||st.type==='two')&&g.clicks.length===1){ const c=geo(Q.graph); gl.style.display=''; gl.setAttribute('x1',f1(c.X(g.clicks[0][0]))); gl.setAttribute('y1',f1(c.Y(g.clicks[0][1]))); gl.setAttribute('x2',f1(p.px)); gl.setAttribute('y2',f1(p.py)); } else gl.style.display='none';
+});
+$('gwrap').addEventListener('pointerleave',()=>{ const gh=$('ghost'), gl=$('ghl'); if(gh) gh.style.display='none'; if(gl) gl.style.display='none'; });
+$('tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-tab]'); if(!b||TEST) return; tab=+b.dataset.tab; newQuestion(); });
+$('modes').addEventListener('click',e=>{ const b=e.target.closest('[data-mode]'); if(!b||TEST) return; lvl=b.dataset.mode; document.querySelectorAll('#modes button').forEach(x=>x.setAttribute('aria-pressed',x===b)); newQuestion(); });
+$('newQ').onclick=()=>newQuestion();
+$('finish').addEventListener('click',e=>{ if(e.target.id==='again') newQuestion(); if(e.target.classList.contains('tNext')) tNextUnfinished(); });
+
+/* ================= Test yourself ================= */
+let TEST=null; // { i, rows:[], slots:[], help:{hint,shown}, seen:[] }
+const TPLAN=[
+ {tab:0,lvl:'easy',label:'Plot and read points'},
+ {tab:0,lvl:'medium',label:'Lines x = a and y = b'},
+ {tab:1,lvl:'medium',label:'Table of values'},
+ {tab:2,lvl:'medium',label:'Read values from a line'},
+ {tab:3,lvl:'easy',label:'Gradient and equation (positive)'},
+ {tab:3,lvl:'medium',opt:{neg:true},label:'Gradient and equation (negative)'},
+ {tab:4,lvl:'medium',opt:{sc:'cost'},label:'Cost graph'},
+ {tab:4,lvl:'medium',opt:{sc:'journey'},label:'Distance-time graph'}
+];
+const TRES={c:'Correct',p:'Partly correct',x:'Incorrect'};
+const tResOf=h=>h.shown?'x':h.hint?'p':'c';
+const TKEY='graphLab.test.v1';
+function tView(v){
+  $('tIntro').hidden=v!=='pick'; $('tResult').hidden=v!=='result'; $('tBar').hidden=v!=='run';
+  document.body.classList.toggle('testing',v==='run'); document.body.classList.toggle('intest',v!=='none');
+  if(v!=='none') window.scrollTo({top:0});
+}
+const fmtScore=s=>Number.isInteger(s)?`${s}`:`${Math.floor(s)||''}½`;
+function tOpen(){ let last=null; try{last=JSON.parse(localStorage.getItem(TKEY))}catch(e){}
+  $('tLast').textContent=last?`Last time: ${fmtScore(last.score)} out of ${last.n} (${new Date(last.when).toLocaleDateString()})`:'Not taken yet.'; tView('pick'); }
+function tStart(){ TEST={i:0,rows:[],slots:[],help:{hint:false,shown:false},seen:[]}; tView('run'); tQuestion(); }
+function tQuestion(){
+  const p=TPLAN[TEST.i]; let q;
+  for(let k=0;k<30;k++){ q=gen(p.tab,p.lvl,p.opt||{}); if(!TEST.seen.includes(q.sum)){ TEST.seen.push(q.sum); break; } }
+  TEST.help={hint:false,shown:false}; loadQ(q); tDots();
+}
+function tSave(){ TEST.slots[TEST.i]={Q,G:JSON.parse(JSON.stringify(G)),help:TEST.help}; }
+function tGo(j){
+  if(!TEST||j===TEST.i||j<0||j>=TPLAN.length) return;
+  tSave(); TEST.i=j; const sl=TEST.slots[j];
+  if(!sl){ tQuestion(); return; }
+  Q=sl.Q; G=JSON.parse(JSON.stringify(sl.G)); TEST.help=sl.help; render(); tDots();
+}
+function tDots(){
+  if(!TEST) return;
+  $('tQn').textContent=`Question ${TEST.i+1} of ${TPLAN.length}`;
+  $('tDots').innerHTML=TPLAN.map((_,j)=>{ const r=TEST.rows[j]; const h=j===TEST.i?TEST.help:(TEST.slots[j]&&TEST.slots[j].help);
+    const c=r?r.res:(h&&h.shown?'sp':h&&h.hint?'hp':''); return `<span role="button" tabindex="0" data-j="${j}" class="${c}${j===TEST.i?' now':''}" aria-label="Question ${j+1}${r?': '+TRES[r.res]:''}">${j+1}</span>`; }).join('');
+  $('tPrev').disabled=TEST.i===0; $('tNextB').disabled=TEST.i===TPLAN.length-1;
+  const done=!!TEST.rows[TEST.i]; $('tHint').disabled=done; $('tShow').disabled=done;
+}
+function tHelp(kind){ if(!TEST||complete()) return; if(kind==='hint'){ TEST.help.hint=true; hint(); } else { TEST.help.shown=true; showMe(); } tDots(); }
+function tDone(){
+  TEST.rows[TEST.i]={res:tResOf(TEST.help),hint:TEST.help.hint,shown:TEST.help.shown,label:TPLAN[TEST.i].label,eq:Q.sum};
+  setTimeout(()=>{ if(TEST){ tSave(); tDots(); } },0);
+}
+function tNextUnfinished(){
+  if(TPLAN.every((_,j)=>TEST.rows[j])) return tFinish();
+  for(let k=1;k<=TPLAN.length;k++){ const j=(TEST.i+k)%TPLAN.length; if(!TEST.rows[j]) return tGo(j); }
+}
+function tFinish(){
+  const rows=TEST.rows; const sc=rows.reduce((s,r)=>s+(r.res==='c'?1:r.res==='p'?.5:0),0);
+  const cnt=k=>rows.filter(r=>r.res===k).length;
+  try{localStorage.setItem(TKEY,JSON.stringify({score:sc,n:TPLAN.length,when:Date.now()}))}catch(e){};try{window.HubProgress&&HubProgress.test(sc*10, TPLAN.length*10)}catch(_hp){}
+  $('tScore').textContent=`${fmtScore(sc)} out of ${TPLAN.length}`;
+  $('tCounts').textContent=`${cnt('c')} correct · ${cnt('p')} partly correct · ${cnt('x')} incorrect`;
+  $('tTable').innerHTML='<tr><th>#</th><th>Type</th><th>Question</th><th>Mark</th><th>Help used</th></tr>'+rows.map((r,j)=>`<tr><td>${j+1}</td><td>${r.label}</td><td>${esc(r.eq)}</td><td class="rc ${r.res}">${r.res==='c'?'1':r.res==='p'?'½':'0'}</td><td>${r.shown?'Show me':r.hint?'Hint':'None'}</td></tr>`).join('');
+  TEST=null; tView('result');
+}
+let quitArm=0;
+function tQuit(){ const b=$('tQuit'); if(Date.now()-quitArm<3000){ TEST=null; quitArm=0; b.textContent='Quit test'; tView('none'); newQuestion(); return; } quitArm=Date.now(); b.textContent='Click again to quit (no marks saved)'; setTimeout(()=>{ if(Date.now()-quitArm>=3000) b.textContent='Quit test'; },3100); }
+$('tOpen').onclick=()=>{ if(!TEST) tOpen(); }; $('tStart').onclick=tStart; $('tRetry').onclick=tStart;
+$('tCancel').onclick=()=>tView('none'); $('tBack').onclick=()=>{ tView('none'); newQuestion(); };
+$('tHint').onclick=()=>tHelp('hint'); $('tShow').onclick=()=>tHelp('show'); $('tQuit').onclick=tQuit;
+$('tPrev').onclick=()=>TEST&&tGo(TEST.i-1); $('tNextB').onclick=()=>TEST&&tGo(TEST.i+1);
+$('tDots').addEventListener('click',e=>{ const d=e.target.closest('[data-j]'); if(d) tGo(+d.dataset.j); });
+$('tDots').addEventListener('keydown',e=>{ const d=e.target.closest('[data-j]'); if(d&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); tGo(+d.dataset.j); } });
+
+newQuestion();
+</script>
+</body></html>

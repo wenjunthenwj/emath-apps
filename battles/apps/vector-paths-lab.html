@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<script src="battle-bridge.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vector Paths Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+/* Layout: the exam question and the clickable diagram on the left (sticky on wide screens), the parts to solve on the right. */
+:root{
+ --bg:#F3F0E8;--paper:#FBFAF6;--card:#FFFFFF;--ink:#1E2B2F;--ink-soft:#5C6B6E;--line:#D8D2C4;
+ --acc:#0F766E;--acc-ink:#FFFFFF;--acc-soft:#D5EEEA;--slot:#FFF4D9;--bad:#C42842;--bad-soft:#FBE5E9;--ok:#15803D;--ok-soft:#E0F2E6;--focus:#0F766E;
+ --rate:#7C3AED;--rate-bg:#EEE6FD;--find:#C2410C;--find-bg:#FDE8DC;--grid:#E4DED0;
+ --f-display:'Sora','Helvetica Neue',Arial,sans-serif;--f-body:'Source Sans 3',system-ui,-apple-system,'Segoe UI',sans-serif;--f-math:'STIX Two Text','Cambria','Times New Roman',serif;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1716;--paper:#13201F;--card:#172625;--ink:#E6EFEC;--ink-soft:#97ABA7;--line:#2A3D3B;--acc:#2DD4BF;--acc-ink:#062B27;--acc-soft:rgba(45,212,191,.15);--slot:#2A2614;--bad:#FF7088;--bad-soft:rgba(255,112,136,.14);--ok:#4ADE80;--ok-soft:rgba(74,222,128,.13);--focus:#2DD4BF;
+ --rate:#B794F6;--rate-bg:rgba(183,148,246,.15);--find:#FB8B5B;--find-bg:rgba(251,139,91,.15);--grid:#1C2E2C;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1716;--paper:#13201F;--card:#172625;--ink:#E6EFEC;--ink-soft:#97ABA7;--line:#2A3D3B;--acc:#2DD4BF;--acc-ink:#062B27;--acc-soft:rgba(45,212,191,.15);--slot:#2A2614;--bad:#FF7088;--bad-soft:rgba(255,112,136,.14);--ok:#4ADE80;--ok-soft:rgba(74,222,128,.13);--focus:#2DD4BF;
+ --rate:#B794F6;--rate-bg:rgba(183,148,246,.15);--find:#FB8B5B;--find-bg:rgba(251,139,91,.15);--grid:#1C2E2C;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.page{width:100%;max-width:1320px;margin-inline:auto;padding-block:22px 44px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:20px}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-start;justify-content:space-between}
+.brand{min-width:0;flex:1 1 320px}
+.brand h1{margin:0;font:700 clamp(26px,4vw,38px)/1.05 var(--f-display);letter-spacing:-.02em}.brand h1 .arrowmark{color:var(--acc)}
+.brand p{margin:6px 0 0;color:var(--ink-soft);max-width:64ch}
+.topR{display:grid;gap:12px;min-width:min(100%,300px);justify-items:end}
+.overall{width:100%;display:grid;gap:6px}
+.overall .t{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.overall .t span:last-child{color:var(--ink-soft);font-weight:500}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+.modes{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card);padding:3px;gap:2px}
+.modes button{border:0;background:transparent;padding:8px 18px;font-weight:600;font-size:14px;cursor:pointer;border-radius:999px}
+.modes button:last-child{border-right:0}
+.modes button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+.modeblurb{margin:-8px 0 0;color:var(--ink-soft);font-size:14px}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.paper{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain}}
+.paper{background:var(--card);border:1px solid var(--line);border-radius:16px;border-top:5px solid var(--acc);padding:18px 20px;display:grid;gap:12px;min-width:0}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center}
+.paper h2{margin:0;font:700 clamp(21px,2.6vw,26px)/1.15 var(--f-display)}
+.qtext{font-size:16.5px;line-height:1.85}
+.qtext i,.pl{font-family:var(--f-math);font-style:italic;font-size:1.08em}
+/* vector notation */
+.vec{display:inline-block;position:relative;font-family:var(--f-math);font-style:italic;font-size:1.06em;line-height:1.05;padding:.28em .14em 0 .04em;white-space:nowrap}
+.vec::before{content:"";position:absolute;left:.08em;right:.12em;top:.12em;border-top:1.3px solid currentColor}
+.vec::after{content:"";position:absolute;right:.1em;top:-.02em;width:.26em;height:.26em;border:solid currentColor;border-width:1.3px 1.3px 0 0;transform:rotate(45deg)}
+.bv{font-family:var(--f-math);font-weight:700;font-style:normal;font-size:1.06em}
+.sv{font-family:var(--f-math);font-style:italic;font-size:1.06em}
+.colv{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.2;padding:1px 7px;margin:0 2px;border-left:1.6px solid currentColor;border-right:1.6px solid currentColor;border-radius:9px;font-family:var(--f-math);font-style:normal}
+.colv>i{font-style:normal}.colv i.sv,.colv i i{font-style:italic}.colv.in{gap:4px;padding:4px 8px}.colv.in .mf{min-width:70px}
+.ov{text-decoration:overline}.dg-axis{stroke:var(--ink-soft);stroke-width:1;opacity:.5}.dg-pv{stroke:var(--ink);stroke-width:2;fill:none}.m-pv{fill:var(--ink)}.dg-co{font:13px var(--f-body);font-style:normal;fill:var(--ink-soft)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;font-size:.82em;margin:0 2px;font-family:var(--f-math)}
+.fr>i{font-style:normal;padding:0 3px}.fr>i:first-child{border-bottom:1.3px solid currentColor}
+/* diagram */
+.diagram{background-color:var(--paper);background-image:radial-gradient(var(--grid) 1.3px,transparent 1.4px);background-size:18px 18px;border:1px solid var(--line);border-radius:12px;padding:6px;position:relative}
+.diagram svg{display:block;width:100%;max-width:520px;margin:0 auto;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:visible}
+.dg-line{stroke:var(--ink-soft);stroke-width:1.6;fill:none}
+.dg-chev{stroke:var(--ink-soft);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.dg-garrow{fill:var(--ink);stroke:var(--paper);stroke-width:1.5px;stroke-linejoin:round;paint-order:stroke}
+.dg-vlab{fill:var(--ink);font:700 16px var(--f-math);paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+.dg-lab{fill:var(--ink);font:italic 18px var(--f-math);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.dg-pt{fill:var(--ink)}
+.dg-path{stroke:var(--acc);stroke-width:4;stroke-linecap:round;fill:none;opacity:.9}
+.dg-pend{stroke:var(--acc);stroke-width:3;stroke-dasharray:6 5;fill:none}
+.dg-num{fill:var(--acc)}.dg-numt{fill:var(--acc-ink);font:600 11px var(--f-body);text-anchor:middle;dominant-baseline:central}
+.dg-target{stroke:var(--find);stroke-width:2.6;stroke-dasharray:8 6;fill:none;opacity:.95}
+.dg-hl{stroke:var(--rate);stroke-width:8;opacity:.45;stroke-linecap:round;fill:none}
+.dg-mark{stroke:var(--ok);stroke-width:7;opacity:.4;stroke-linecap:round;fill:none}
+.dg-ring{fill:none;stroke:var(--acc);stroke-width:1.8;stroke-dasharray:3 3}
+.dg-cur{fill:none;stroke:var(--acc);stroke-width:2.5}
+.dg-start{fill:none;stroke:var(--find);stroke-width:2.5}
+.hit{fill:transparent;cursor:pointer}
+.hit:focus{outline:none}.hit:focus-visible{stroke:var(--focus);stroke-width:2}
+.m-acc{fill:var(--acc)}.m-hl{fill:var(--rate)}.dg-hlv{stroke:var(--rate);stroke-width:3.5;stroke-linecap:round;fill:none}.m-find{fill:var(--find)}
+@keyframes pulse{0%,100%{stroke-opacity:1}50%{stroke-opacity:.25}}
+.dg-cur{animation:pulse 1.4s ease-in-out infinite}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft)}
+.legend span::before{content:"";display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.l-path::before{background:var(--acc)}.l-goal::before{background:repeating-linear-gradient(90deg,var(--find) 0 5px,transparent 5px 8px)}.l-par::before{background:var(--rate)}
+.tip{font-size:13.5px;color:var(--ink-soft);margin:0}
+/* notebook */
+.nb{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:8px}
+.nb h3{margin:0;font:700 15px var(--f-display);display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+.nb h3 span{font:400 12.5px var(--f-body);color:var(--ink-soft)}
+.nbl{display:flex;flex-wrap:wrap;gap:6px}
+.nbi{border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:4px 10px;cursor:pointer;font:17px var(--f-math);min-height:40px;display:inline-flex;align-items:center;gap:4px}
+.nbi.given{border-style:dashed}
+.nbi[aria-pressed="true"]{border-color:var(--rate);background:var(--rate-bg)}
+.nbi.new{animation:pop .6s ease-out}
+@keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:none;opacity:1}}
+details.ideas{border-top:1px solid var(--line);padding-top:10px}
+details.ideas summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--ink-soft)}
+.idea{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:6px 14px;font-size:14px;margin-top:10px;align-items:center}
+.idea .m{font:17px var(--f-math)}
+/* steps */
+.steps{display:grid;gap:12px;min-width:0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;min-width:0}
+.step.locked{opacity:.55}
+.step-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 18px}
+.num{width:32px;height:32px;flex:none;border-radius:9px;display:grid;place-items:center;font:700 14px var(--f-display);background:var(--paper);border:1px solid var(--line)}
+.step.now .num{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.step.done .num{background:var(--ok);color:var(--card);border-color:var(--ok)}
+.step-h h3{margin:0;font:600 17px/1.45 var(--f-body);flex:1}
+.pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft);white-space:nowrap}
+.step.done .pill{color:var(--ok);border-color:var(--ok)}
+.step-b{padding:0 18px 18px;display:grid;gap:12px;min-width:0}
+.help{font-size:13.5px;color:var(--ink-soft);margin:0}
+.goal{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 12px;border-radius:6px;background:var(--find-bg);border:1px solid var(--find)}
+.goal .tag{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--find)}
+.goal .big{font:21px var(--f-math)}
+.side{padding:8px 12px;border-radius:6px;border:1px dashed var(--rate);background:var(--rate-bg);font-size:14px}
+.trail{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:20px var(--f-math)}
+.trail .tp{min-width:34px;text-align:center;padding:1px 10px;border-radius:6px;border:1.5px solid var(--acc);background:var(--acc-soft);font-style:italic}
+.trail .tp.wait{border-style:dashed;background:transparent;color:var(--ink-soft);font:14px var(--f-body);font-style:normal;padding:5px 10px}
+.trail .ar{color:var(--ink-soft);font-size:16px}
+.legs{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.legs li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px 10px;border-radius:6px;background:var(--paper);border:1px solid var(--line)}
+.legs .n{width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font:600 12px var(--f-body)}
+.legs .eq{font:18px/1.6 var(--f-math);overflow-x:auto;white-space:nowrap}
+.legs .why{grid-column:2;font-size:12.5px;color:var(--ink-soft);margin-top:-4px}
+.prompt{display:grid;gap:10px;padding:12px;border-radius:6px;border:1.5px solid var(--rate);background:var(--card)}
+.prompt .pq{font-size:14.5px;margin:0}
+.strip{border:1px solid var(--line);border-radius:6px;background:var(--paper);padding:6px 8px}
+.strip svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+.strip .help{text-align:center}
+.sp-base{stroke:var(--ink-soft);stroke-width:1.4}.sp-pt{fill:var(--ink)}.sp-p{fill:var(--ink);font:italic 15px var(--f-math)}
+.sp-k{stroke:var(--rate);stroke-width:4}.sp-kh{fill:var(--rate)}.sp-kt{fill:var(--rate)}
+.sp-n{stroke:var(--acc);stroke-width:4}.sp-nh{fill:var(--acc)}.sp-nt{fill:var(--acc)}
+.sp-f{stroke:var(--find);stroke-width:3;stroke-dasharray:8 6}.sp-fh{fill:var(--find)}.sp-ft{fill:var(--find)}
+.sp-l{font:italic 600 15px var(--f-math)}
+.eqrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:21px var(--f-math)}
+.box{width:92px;font:19px var(--f-math);padding:6px 8px;border-radius:6px;border:2px dashed var(--acc);background:var(--slot);color:var(--ink);text-align:center}
+.box:focus{border-style:solid;background:var(--card);outline:none;box-shadow:0 0 0 2px var(--acc-soft)}
+.box.bad{border-color:var(--bad);background:var(--bad-soft)}.box.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+.mf{position:relative;display:inline-flex;vertical-align:middle}
+.mf.wide{width:min(240px,100%)}.mf.wide .box{width:100%}
+.mf .box{min-height:46px}
+.mf .mshow{position:absolute;inset:2px;display:none;align-items:center;justify-content:center;padding:0 8px;font:20px var(--f-math);background:var(--card);border-radius:5px;pointer-events:auto;cursor:text;white-space:nowrap;overflow:hidden}
+.mf.wide .mshow{justify-content:flex-start}
+.mf.filled .box:not(:focus)+.mshow{display:flex}
+.mf.filled .box:not(:focus){border-style:solid}
+.mf .box.bad+.mshow{background:var(--bad-soft)}.mf .box.good+.mshow{background:var(--ok-soft)}
+.mf .mlive{position:absolute;left:0;top:calc(100% + 6px);z-index:6;display:none;padding:6px 12px;font:21px var(--f-math);white-space:nowrap;background:var(--card);border:1.5px solid var(--acc);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.mf .mlive::before{content:"Preview";display:block;font:600 10.5px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.mf.filled .box:focus~.mlive{display:block}
+.mf .fr{font-size:.78em}
+.sol{position:fixed;inset:0;z-index:50;background:rgba(10,20,20,.55);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px))}
+body.noscroll{overflow:hidden}
+.sol-card{background:var(--card);color:var(--ink);border-radius:16px;border-top:5px solid var(--find);width:min(1040px,100%);max-height:100%;overflow:auto;padding:16px 20px;display:grid;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.sol-h{display:flex;justify-content:space-between;align-items:center;gap:10px}.sol-h h2{margin:0;font:700 20px var(--f-display)}
+.stabs{display:flex;flex-wrap:wrap;gap:6px}
+.stab{min-width:40px;min-height:34px;border-radius:999px;border:1px solid var(--line);background:var(--paper);font:italic 600 14px var(--f-math);cursor:pointer}
+.stab[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.sol-part{margin:0;font-size:15.5px}
+.sol-body{display:grid;gap:14px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+@media(max-width:760px){.sol-body{grid-template-columns:minmax(0,1fr)}}
+.sol-text{display:grid;gap:8px;min-width:0}.sol-text h3{margin:0;font:700 18px var(--f-display)}.sol-text p{margin:0}
+.sroute{font:22px var(--f-math);color:var(--acc)}
+.sol-f{display:flex;align-items:center;gap:12px}.sol-f .sbar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.sol-f .sbar i{display:block;height:100%;background:var(--find)}
+.btn[disabled]{opacity:.45;cursor:default}
+.dg-path.focus{stroke-width:6.5}
+.isol{border:1.5px solid var(--find);background:var(--find-bg);border-radius:12px;padding:12px 14px;display:grid;gap:8px;min-width:0}
+.isol-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.isol-h .tag{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--find)}
+.isol h4{margin:0;font:700 16px var(--f-display)}.isol-b{display:grid;gap:6px;min-width:0}.isol-b p{margin:0}
+.isol-b .work{background:var(--card)}
+.isol-f{display:flex;align-items:center;gap:10px}.isol-f .sbar{flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}.isol-f .sbar i{display:block;height:100%;background:var(--find)}
+.isol-dg{background-color:var(--card)}
+@media(min-width:760px){.isol-dg{display:none}}
+.sbtn{white-space:nowrap}
+@media(max-width:560px){.step-h h3{flex:1 1 calc(100% - 50px)}.step-h .sbtn{margin-left:44px}}.sbtn.on{border-color:var(--find);color:var(--find)}
+.diagram.solmode{border:2px solid var(--find);box-shadow:0 0 0 3px var(--find-bg)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-top:-6px}
+.tab{border:0;background:transparent;padding:10px 14px 9px;font:600 15px var(--f-body);cursor:pointer;color:var(--ink-soft);border-bottom:3px solid transparent;margin-bottom:-2px;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.tab svg{width:22px;height:20px;flex:none}
+.tab[aria-selected="true"]{color:var(--acc);border-bottom-color:var(--acc)}
+.tab:hover{color:var(--ink)}
+.tab .tc{font-size:12px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--acc-soft);color:var(--acc)}
+.tab.examtab{margin-left:auto}
+@media(max-width:560px){.tabs{flex-wrap:nowrap;overflow-x:auto}.tab{padding:9px 10px;font-size:14px;white-space:nowrap}.tab.examtab{margin-left:0}}
+.box.sm{width:64px}
+.box.wide{width:min(220px,100%);text-align:left}
+.mf.eqb{width:118px}.mf.eqb .box{width:100%}.eqc{flex-wrap:nowrap;gap:8px}.eql{font:600 14px var(--f-body);color:var(--ink-soft);white-space:nowrap;min-width:92px}
+@media(max-width:480px){.mf.eqb{width:84px}.eql{min-width:0}}
+.legs .fbt{color:var(--bad)}
+.prompt code{font:13.5px ui-monospace,Menlo,monospace;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:6px;padding:6px 12px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:4px;font:17px var(--f-math);max-width:100%;text-align:left}
+.chip.txt{font:15px/1.45 var(--f-body)}
+.chip:hover:not(:disabled){border-color:var(--acc)}
+.chip[aria-pressed="true"]{border-color:var(--rate);background:var(--rate-bg)}
+.chip.good{border-color:var(--ok);background:var(--ok-soft)}
+.chip.bad{border-color:var(--bad);background:var(--bad-soft);opacity:.75;cursor:not-allowed}
+.chip:disabled{cursor:default}
+.fb{font-size:14.5px;border-radius:6px;padding:9px 12px;margin:0}
+.fb.bad{background:var(--bad-soft);border:1px solid var(--bad)}
+.fb.good{background:var(--ok-soft);border:1px solid var(--ok)}
+.fb.info{border:1px dashed var(--ink-soft)}
+.fb.hint{background:var(--find-bg);border:1px solid var(--find)}
+.work{display:grid;gap:2px;padding:10px 12px;border-radius:6px;background:var(--paper);border:1px solid var(--line)}
+.ln{font:20px/1.7 var(--f-math);overflow-x:auto;white-space:nowrap}
+.ln .lbl{font:12px var(--f-body);color:var(--ink-soft);margin-left:10px;white-space:nowrap}
+.ln.fin{color:var(--acc);font-weight:600}
+.ln.act{display:flex;flex-wrap:wrap;align-items:center;gap:6px;white-space:normal}
+.doneline{font:19px/1.6 var(--f-math);padding:6px 12px;border-radius:6px;background:var(--ok-soft);overflow-x:auto}
+.doneline.txt{font:15px/1.55 var(--f-body)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{padding:9px 16px;border-radius:6px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--ink-soft)}
+.btn.primary{background:var(--acc);border-color:transparent;color:var(--acc-ink);border-radius:999px;padding-inline:20px}
+.btn.soft{background:transparent;color:var(--ink-soft)}
+.btn.small{padding:5px 11px;font-size:13px;min-height:32px}
+.finish{border:1.5px solid var(--ok);border-radius:8px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;background:var(--ok-soft)}
+.finish h3{margin:0;font:700 19px var(--f-display)}
+.finish p{margin:2px 0 0;font-size:14px}
+.credit{margin:12px 0 0;text-align:center;font-size:13px;color:var(--ink-soft);letter-spacing:.04em}
+.foot{display:flex;justify-content:flex-end}.link{background:none;border:0;padding:4px 0;color:var(--ink-soft);text-decoration:underline;cursor:pointer;font-size:13px}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.shake{animation:shake .25s 2}
+@media(max-width:560px){.step-h,.step-b{padding-left:14px;padding-right:14px}.paper{padding:14px}.topR{justify-items:stretch;flex:1 1 100%}.modes{width:100%}.modes button{flex:1}.ln{font-size:18px}.box{width:70px}.eqrow{font-size:19px;gap:6px}.idea{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<div class="page">
+  <header class="top">
+    <div class="brand">
+      <h1>Vector Paths Lab <span class="arrowmark" aria-hidden="true">→</span></h1>
+      <p>Sec 4 E-Math vectors. Build every vector as a path from point to point, turn parallel lines into scalar multiples, then simplify.</p>
+    </div>
+    <div class="topR">
+      <div class="modes" id="modes" role="group" aria-label="Difficulty">
+        <button type="button" id="m-easy" data-mode="easy" aria-pressed="true">Easy</button>
+        <button type="button" id="m-medium" data-mode="medium" aria-pressed="false">Medium</button>
+        <button type="button" id="m-hard" data-mode="hard" aria-pressed="false">Hard</button>
+      </div>
+      <div class="overall" aria-live="polite">
+        <div class="t"><span id="overallText"></span><span id="overallSub"></span></div>
+        <div class="bar"><i id="overallBar"></i></div>
+      </div>
+    </div>
+  </header>
+  <nav class="tabs" role="tablist" id="tabs" aria-label="Skills to practise"></nav>
+  <p class="modeblurb" id="modeblurb"></p>
+  <div class="grid">
+    <section class="paper" id="paper" aria-label="Question">
+      <div id="qhead"></div>
+      <div class="diagram" id="dg" aria-label="Diagram. Tap a point to walk to it."></div>
+      <div class="legend" id="legend"><span class="l-path">Your path</span><span class="l-goal">Vector to find</span><span class="l-par">Known vector being scaled</span></div>
+      <div class="nb" id="nb"></div>
+      <details class="ideas"><summary>Key ideas for vectors</summary>
+        <div class="idea" id="ideas"></div>
+      </details>
+    </section>
+    <section class="steps" id="steps" aria-label="Working"></section>
+  </div>
+  <div class="foot"><button class="link" id="reset" type="button">Reset my progress</button></div>
+  <p class="credit">Made By WONJON</p>
+</div>
+<script>
+/* ================= rationals ================= */
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a};
+function Q(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;return{n:n/g,d:d/g}}
+const qa=(a,b)=>Q(a.n*b.d+b.n*a.d,a.d*b.d),qm=(a,b)=>Q(a.n*b.n,a.d*b.d),qneg=a=>Q(-a.n,a.d),qs=(a,b)=>qa(a,qneg(b)),qdv=(a,b)=>Q(a.n*b.d,a.d*b.n),qe=(a,b)=>a.n===b.n&&a.d===b.d,qz=a=>a.n===0,qv=a=>a.n/a.d;
+const Z=Q(0),ONE=Q(1),M1=Q(-1);
+/* linear forms c + h·h + k·k (the unknown scalars in Hard questions) */
+const SY=['h','k'];
+const Ln=(c=Z,h=Z,k=Z)=>({c,h,k});
+const LC=q=>Ln(q),LS=s=>s==='h'?Ln(Z,ONE,Z):Ln(Z,Z,ONE);
+const la=(x,y)=>Ln(qa(x.c,y.c),qa(x.h,y.h),qa(x.k,y.k));
+const lsc=(x,q)=>Ln(qm(x.c,q),qm(x.h,q),qm(x.k,q));
+const lneg=x=>lsc(x,M1);
+const lconst=x=>qz(x.h)&&qz(x.k),lz=x=>lconst(x)&&qz(x.c),le=(x,y)=>qe(x.c,y.c)&&qe(x.h,y.h)&&qe(x.k,y.k);
+function lmul(x,y){if(lconst(x))return lsc(y,x.c);if(lconst(y))return lsc(x,y.c);throw'nonlinear'}
+function ldiv(x,y){if(!lconst(y)||qz(y.c))throw'div';return lsc(x,Q(y.c.d,y.c.n))}
+/* vectors are [Lin, Lin] in the question's two base vectors */
+const va=(u,v)=>[la(u[0],v[0]),la(u[1],v[1])],vneg=u=>u.map(lneg),vsc=(u,l)=>u.map(x=>lmul(x,l)),VZ=()=>[LC(Z),LC(Z)];
+const vTerms=v=>v.filter(l=>!lz(l)).length;
+function kOf(u,v){if(!qz(qs(qm(u[0],v[1]),qm(u[1],v[0]))))return null;return!qz(v[0])?qdv(u[0],v[0]):qdv(u[1],v[1])}
+function ratInts(a,b){const L=a.d*b.d/gcd(a.d,b.d),x=a.n*L/a.d,y=b.n*L/b.d,g=gcd(x,y)||1;return[x/g,y/g]}
+
+function parseLin(str){
+ const s=String(str).replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/\s+/g,'').toLowerCase();
+ if(s==='')return LC(Z);if(s==='+')return LC(ONE);if(s==='-')return LC(M1);
+ const T=[];let i=0;
+ while(i<s.length){const c=s[i];
+  if(/[0-9.]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;const t=s.slice(i,j);if(!/^(\d+\.?\d*|\.\d+)$/.test(t))throw'num';const[a,b='']=t.split('.');T.push({k:'n',v:Q(parseInt((a||'0')+b,10),10**b.length)});i=j;continue}
+  if('+-*/()'.includes(c)){T.push({k:c});i++;continue}
+  if(c==='h'||c==='k'){T.push({k:'s',v:c});i++;continue}
+  throw'bad'}
+ let p=0;const pk=()=>T[p]&&T[p].k;
+ function expr(){let v=term();while(pk()==='+'||pk()==='-'){const o=T[p++].k,t=term();v=o==='+'?la(v,t):la(v,lneg(t))}return v}
+ function term(){let v=unary();for(;;){const k=pk();if(k==='*'){p++;v=lmul(v,unary())}else if(k==='/'){p++;v=ldiv(v,unary())}else if(k==='n'||k==='s'||k==='('){v=lmul(v,unary())}else break}return v}
+ function unary(){if(pk()==='-'){p++;return lneg(unary())}if(pk()==='+'){p++;return unary()}return atom()}
+ function atom(){const t=T[p];if(!t)throw'end';if(t.k==='n'){p++;return LC(t.v)}if(t.k==='s'){p++;return LS(t.v)}if(t.k==='('){p++;const v=expr();if(pk()!==')')throw')';p++;return v}throw'unexpected'}
+ const v=expr();if(p<T.length)throw'extra';return v}
+const tryLin=s=>{try{return parseLin(s)}catch(e){return null}};
+/* vector expressions typed by students, e.g. -c, a - c, 1/3(-a+b), h(2/3a + 1/3b) */
+function parseVec(str){const B=G.q.basis;
+ const s=String(str).replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/\s+/g,'').toLowerCase();
+ if(!s)throw'empty';const T=[];let i=0;
+ while(i<s.length){const c=s[i];
+  if(/[0-9.]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;const t=s.slice(i,j);if(!/^(\d+\.?\d*|\.\d+)$/.test(t))throw'num';const[a,b='']=t.split('.');T.push({k:'n',v:Q(parseInt((a||'0')+b,10),10**b.length)});i=j;continue}
+  if('+-*/()'.includes(c)){T.push({k:c});i++;continue}
+  const bi=B.indexOf(c);if(bi>=0){T.push({k:'b',i:bi});i++;continue}
+  if(c==='h'||c==='k'){T.push({k:'s',v:c});i++;continue}
+  throw'bad'}
+ let p=0;const pk=()=>T[p]&&T[p].k,S=l=>({s:l,v:null});
+ const add=(x,y)=>{if(!!x.v!==!!y.v){if(!x.v&&lz(x.s))return y;if(!y.v&&lz(y.s))return x;throw'mix'}return x.v?{v:va(x.v,y.v)}:S(la(x.s,y.s))};
+ const neg=x=>x.v?{v:vneg(x.v)}:S(lneg(x.s));
+ const mul=(x,y)=>{if(x.v&&y.v)throw'vv';if(x.v)return{v:vsc(x.v,y.s)};if(y.v)return{v:vsc(y.v,x.s)};return S(lmul(x.s,y.s))};
+ function expr(){let v=term();while(pk()==='+'||pk()==='-'){const o=T[p++].k,t=term();v=add(v,o==='+'?t:neg(t))}return v}
+ function term(){let v=unary();for(;;){const k=pk();if(k==='*'){p++;v=mul(v,unary())}else if(k==='/'){p++;const d=unary();if(d.v)throw'div';v=v.v?{v:v.v.map(l=>ldiv(l,d.s))}:S(ldiv(v.s,d.s))}else if(k==='n'||k==='s'||k==='b'||k==='('){v=mul(v,unary())}else break}return v}
+ function unary(){if(pk()==='-'){p++;return neg(unary())}if(pk()==='+'){p++;return unary()}return atom()}
+ function atom(){const t=T[p];if(!t)throw'end';p++;if(t.k==='n')return S(LC(t.v));if(t.k==='s')return S(LS(t.v));if(t.k==='b'){const v=VZ();v[t.i]=LC(ONE);return{v}}if(t.k==='('){const v=expr();if(pk()!==')')throw')';p++;return v}throw'unexpected'}
+ const v=expr();if(p<T.length)throw'extra';if(!v.v){if(lz(v.s))return VZ();throw'scalar'}return v.v}
+const tryVec=s=>{try{return parseVec(s)}catch(e){return null}};
+const veq=(u,v)=>le(u[0],v[0])&&le(u[1],v[1]);
+
+/* ================= maths HTML ================= */
+const fr=(a,b)=>`<span class="fr"><i>${a}</i><i>${b}</i></span>`;
+const qH=q=>(q.n<0?'−':'')+(q.d===1?Math.abs(q.n):fr(Math.abs(q.n),q.d));
+const VN=s=>`<span class="vec">${s}</span>`;
+const nH=x=>x<0?'−'+Math.abs(x):String(x);
+const cvH=(x,y)=>`<span class="colv"><i>${x}</i><i>${y}</i></span>`;
+const colN=v=>cvH(nH(v[0]),nH(v[1]));
+const surd=N=>{let a=1;for(let i=2;i*i<=N;i++)while(N%(i*i)===0){N/=i*i;a*=i}return[a,N]};
+const surdH=N=>{const[a,b]=surd(N);return b===1?String(a):`${a>1?a:''}√<span class="ov">${b}</span>`};
+const magH=N=>{const[,b]=surd(N);return b===1?surdH(N):`${surdH(N)} ≈ ${+Math.sqrt(N).toPrecision(3)}`};
+const bv=s=>`<b class="bv">${s}</b>`;
+const sv=s=>`<i class="sv">${s}</i>`;
+const P=s=>`<i>${s}</i>`;
+function linH(l){const t=[];if(!qz(l.c))t.push([l.c,'']);for(const s of SY)if(!qz(l[s]))t.push([l[s],s]);
+ if(!t.length)return'0';
+ return t.map(([q,s],i)=>{const neg=q.n<0,a=Q(Math.abs(q.n),q.d),body=s?(qe(a,ONE)?'':qH(a))+sv(s):qH(a);return i?(neg?' − ':' + ')+body:(neg?'−':'')+body}).join('')}
+const nT=l=>(!qz(l.c)?1:0)+SY.filter(s=>!qz(l[s])).length;
+function termH(l,name){if(lz(l))return'';
+ if(nT(l)===1){if(lconst(l)&&qe(l.c,ONE))return bv(name);if(lconst(l)&&qe(l.c,M1))return'−'+bv(name);return linH(l)+bv(name)}
+ return`(${linH(l)})${bv(name)}`}
+const joinT=ts=>ts.map((t,i)=>i?(t.startsWith('−')?' − '+t.slice(1):' + '+t):t).join('');
+function vecH(v,names){names=names||G.q.basis;const ts=v.map((l,i)=>termH(l,names[i])).filter(Boolean);return ts.length?joinT(ts):bv('0')}
+function coefH(l){if(lconst(l)){if(qe(l.c,ONE))return'';if(qe(l.c,M1))return'−'}return nT(l)>1?`(${linH(l)})`:linH(l)}
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+/* ================= question bank ================= */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(A){A=A.slice();for(let i=A.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[A[i],A[j]]=[A[j],A[i]]}return A}
+const pt=(x,y)=>[typeof x==='number'?Q(x):x,typeof y==='number'?Q(y):y];
+const lerp=(A,B,t)=>[qa(A[0],qm(t,qs(B[0],A[0]))),qa(A[1],qm(t,qs(B[1],A[1])))];
+const BASES=[['a','b'],['p','q'],['u','v']];
+const E=(from,to,sym)=>({t:'expr',from,to,sym});
+const ratioWords=(m,n,X,Y,Zp)=>`${P(X)}${P(Y)} : ${P(Y)}${P(Zp)} = ${m} : ${n}`;
+// Solve S1 + h(T1 − S1) = S2 + k(T2 − S2)
+function meet(pts,S1,T1,S2,T2){const s1=pts[S1],s2=pts[S2],D1=[qs(pts[T1][0],s1[0]),qs(pts[T1][1],s1[1])],D2=[qs(pts[T2][0],s2[0]),qs(pts[T2][1],s2[1])],R=[qs(s2[0],s1[0]),qs(s2[1],s1[1])];
+ const det=qa(qm(qneg(D1[0]),D2[1]),qm(D2[0],D1[1]));
+ const h=qdv(qa(qm(qneg(R[0]),D2[1]),qm(D2[0],R[1])),det),k=qdv(qs(qm(D1[0],R[1]),qm(D1[1],R[0])),det);
+ return{h,k,X:[qa(s1[0],qm(h,D1[0])),qa(s1[1],qm(h,D1[1]))]}}
+
+const BANK=[
+/* ---------------- EASY ---------------- */
+{id:'e-mid',level:'easy',src:'Textbook style',make(){const B=pick(BASES),[a,b]=B,v=pick([0,1]);
+ const pts={O:pt(0,0),A:pt(1,0),B:pt(0,1)};
+ const base={basis:B,draw:{e1:[1,.06],e2:[.28,-.86]},pts,given:[['O','A'],['O','B']]};
+ if(v===0){pts.M=pt(Q(1,2),Q(1,2));return{...base,title:'Midpoint of a side',lines:[['O','A'],['O','B'],['A','M','B'],['O','M']],
+  text:`In the diagram, ${VN('OA')} = ${bv(a)} and ${VN('OB')} = ${bv(b)}. ${P('M')} is the midpoint of ${P('AB')}.`,parts:[E('A','B'),E('A','M'),E('O','M')]}}
+ pts.N=pt(Q(1,2),0);return{...base,title:'Midpoint of the base',lines:[['O','N','A'],['O','B'],['A','B'],['B','N']],
+  text:`In the diagram, ${VN('OA')} = ${bv(a)} and ${VN('OB')} = ${bv(b)}. ${P('N')} is the midpoint of ${P('OA')}.`,parts:[E('A','B'),E('O','N'),E('B','N')]}}},
+{id:'e-para',level:'easy',src:'Textbook style',make(){const B=['a','c'];
+ const pts={O:pt(0,0),A:pt(1,0),B:pt(1,1),C:pt(0,1),M:pt(1,Q(1,2))};
+ return{title:'Parallelogram',basis:B,draw:{e1:[1.1,0],e2:[.42,-.78]},pts,given:[['O','A'],['O','C']],
+  lines:[['O','A'],['A','M','B'],['C','B'],['O','C'],['O','B'],['O','M']],par:[[['O','A'],['C','B']],[['O','C'],['A','B']]],
+  text:`${P('OABC')} is a parallelogram with ${VN('OA')} = ${bv('a')} and ${VN('OC')} = ${bv('c')}. ${P('M')} is the midpoint of ${P('AB')}.`,
+  note:`Opposite sides of a parallelogram are parallel and equal, so ${VN('AB')} is a scalar multiple of ${VN('OC')}.`,
+  parts:[E('O','B'),E('C','A'),E('O','M')]}}},
+{id:'e-scale',level:'easy',src:'O-level style',make(){const B=pick(BASES),[a,b]=B,k=pick([2,3]);
+ const pts={O:pt(0,0),A:pt(1,0),B:pt(0,1),C:pt(k,0),D:pt(0,k)};
+ return{title:'Enlarged triangle',basis:B,draw:{e1:[1,.1],e2:[.15,-.9]},pts,given:[['O','A'],['O','B']],
+  lines:[['O','A','C'],['O','B','D'],['A','B'],['C','D']],
+  text:`In the diagram, ${VN('OA')} = ${bv(a)} and ${VN('OB')} = ${bv(b)}. ${P('OA')} is produced to ${P('C')} and ${P('OB')} is produced to ${P('D')} so that ${VN('OC')} = ${k}${VN('OA')} and ${VN('OD')} = ${k}${VN('OB')}.`,
+  parts:[E('A','B'),E('C','D'),{t:'par',u:['C','D'],v:['A','B']}]}}},
+{id:'e-trap',level:'easy',src:'Prelim style',make(){const B=['a','c'],r=pick([2,3]);
+ const pts={O:pt(0,0),A:pt(1,0),C:pt(0,1),B:pt(r,1)};
+ return{title:'Trapezium',basis:B,draw:{e1:[1,0],e2:[.5,-1.05]},pts,given:[['O','A'],['O','C'],['C','B']],
+  lines:[['O','A'],['A','B'],['C','B'],['O','C'],['O','B'],['A','C']],par:[[['O','A'],['C','B']]],
+  text:`${P('OABC')} is a trapezium in which ${P('CB')} is parallel to ${P('OA')}. ${VN('OA')} = ${bv('a')}, ${VN('OC')} = ${bv('c')} and ${VN('CB')} = ${r}${bv('a')}.`,
+  parts:[E('O','B'),E('A','B'),E('A','C')]}}},
+/* ---------------- MEDIUM ---------------- */
+{id:'m-ratio',level:'medium',src:'O-level style',make(){const B=pick(BASES),[a,b]=B,[m,n]=pick([[1,2],[2,1],[1,3],[3,1],[2,3]]),t=Q(m,m+n);
+ const pts={O:pt(0,0),A:pt(1,0),B:pt(0,1)};pts.P=lerp(pts.A,pts.B,t);pts.Q=pt(Q(n,m+n),0);
+ return{title:'Point dividing a side',basis:B,draw:{e1:[1.1,.05],e2:[.3,-.9]},pts,given:[['O','A'],['O','B']],
+  lines:[['O','Q','A'],['O','B'],['A','P','B'],['Q','P'],['O','P']],
+  text:`In the diagram, ${VN('OA')} = ${bv(a)} and ${VN('OB')} = ${bv(b)}. ${P('P')} lies on ${P('AB')} such that ${P('AP')} : ${P('PB')} = ${m} : ${n}, and ${P('Q')} lies on ${P('OA')} such that ${P('OQ')} : ${P('QA')} = ${n} : ${m}.`,
+  parts:[E('A','B'),E('A','P'),E('O','P'),E('Q','P'),{t:'par',u:['Q','P'],v:['O','B']}]}}},
+{id:'m-col',level:'medium',src:'O-level style',make(){const B=pick(BASES),[a,b]=B;
+ const pts={O:pt(0,0),A:pt(1,0),B:pt(0,1),M:pt(Q(1,2),0),N:pt(Q(1,3),Q(2,3)),C:pt(0,2)};
+ return{title:'Three points in a line',basis:B,draw:{e1:[1.25,0],e2:[.12,-.62]},pts,given:[['O','A'],['O','B']],
+  lines:[['O','M','A'],['O','B','C'],['A','N','B'],['M','N','C']],
+  text:`In the diagram, ${VN('OA')} = ${bv(a)} and ${VN('OB')} = ${bv(b)}. ${P('M')} is the midpoint of ${P('OA')}, ${P('N')} lies on ${P('AB')} such that ${P('AN')} : ${P('NB')} = 2 : 1, and ${P('OB')} is produced to ${P('C')} so that ${P('OB')} = ${P('BC')}.`,
+  parts:[E('A','B'),E('M','N'),E('N','C'),{t:'col',pts:['M','N','C']},
+   {t:'ratio',h:`Find ${P('MN')} : ${P('NC')}.`,ans:[1,2],hint:`Use your answer to the last part: ${VN('NC')} is a multiple of ${VN('MN')}.`,expl:`${VN('NC')} = 2${VN('MN')}, so ${P('NC')} is twice as long as ${P('MN')}.`}]}}},
+{id:'m-median',level:'medium',src:'Prelim style',make(){const B=['a','c'];
+ const pts={O:pt(0,0),A:pt(1,0),B:pt(1,1),C:pt(0,1),D:pt(1,Q(1,2)),P:pt(Q(2,3),Q(1,3))};
+ return{title:'Parallelogram and a diagonal',basis:B,draw:{e1:[1.15,0],e2:[.38,-.82]},pts,given:[['O','A'],['O','C']],
+  lines:[['O','A'],['A','D','B'],['C','B'],['O','C'],['A','P','C'],['O','P','D']],par:[[['O','A'],['C','B']],[['O','C'],['A','B']]],
+  text:`${P('OABC')} is a parallelogram with ${VN('OA')} = ${bv('a')} and ${VN('OC')} = ${bv('c')}. ${P('D')} is the midpoint of ${P('AB')} and ${P('P')} lies on ${P('AC')} such that ${P('AP')} : ${P('PC')} = 1 : 2.`,
+  parts:[E('A','C'),E('A','P'),E('O','P'),E('O','D'),{t:'col',pts:['O','P','D']},
+   {t:'ratio',h:`Find ${P('OP')} : ${P('PD')}.`,ans:[2,1],hint:`${VN('OP')} is a fraction of ${VN('OD')}. What fraction is left over for ${P('PD')}?`,expl:`${VN('OP')} = ${fr(2,3)}${VN('OD')}, so ${P('PD')} is the remaining ${fr(1,3)} of ${P('OD')}.`}]}}},
+{id:'m-trap',level:'medium',src:'O-level style',make(){const B=['a','c'],r=pick([Q(1,2),Q(2,3),Q(3,2)]),[m,n]=pick([[1,2],[1,1],[2,1]]);
+ const pts={O:pt(0,0),A:pt(1,0),C:pt(0,1),B:pt(r,1)};pts.M=lerp(pts.A,pts.B,Q(m,m+n));
+ return{title:'Trapezium with a ratio',basis:B,draw:{e1:[1.2,0],e2:[.3,-.85]},pts,given:[['O','A'],['O','C']],
+  lines:[['O','A'],['A','M','B'],['C','B'],['O','C'],['O','M']],par:[[['O','A'],['C','B']]],
+  text:`${P('OABC')} is a trapezium with ${VN('OA')} = ${bv('a')} and ${VN('OC')} = ${bv('c')}. ${P('CB')} is parallel to ${P('OA')} and ${VN('CB')} = ${qH(r)}${VN('OA')}. ${m===n?`${P('M')} is the midpoint of ${P('AB')}.`:`${P('M')} lies on ${P('AB')} such that ${P('AM')} : ${P('MB')} = ${m} : ${n}.`}`,
+  parts:[E('O','B'),E('A','B'),E('A','M'),E('O','M')]}}},
+{id:'m-hex',level:'medium',src:'Textbook style',make(){const B=['a','b'];
+ const pts={O:pt(0,0),A:pt(1,0),B:pt(0,1),C:pt(-1,1),D:pt(-1,0),E:pt(0,-1),F:pt(1,-1)};
+ return{title:'Regular hexagon',basis:B,draw:{e1:[1,0],e2:[.5,-.866]},pts,given:[['O','A'],['O','B']],noChev:true,
+  lines:[['A','B'],['B','C'],['C','D'],['D','E'],['E','F'],['F','A'],['A','O','D'],['B','O','E'],['C','O','F']],
+  par:[[['A','B'],['E','D'],['C','F']],[['B','C'],['F','E'],['A','D']],[['C','D'],['A','F'],['B','E']]],
+  text:`${P('ABCDEF')} is a regular hexagon with centre ${P('O')}. ${VN('OA')} = ${bv('a')} and ${VN('OB')} = ${bv('b')}.`,
+  note:`In a regular hexagon, each side is parallel to one of the long diagonals through ${P('O')}, and it is half as long.`,
+  parts:[E('A','B'),E('B','C'),E('A','C'),E('C','E')]}}},
+/* ---------------- HARD ---------------- */
+{id:'h-tri',level:'hard',src:'O-level style',make(){const B=pick(BASES),[a,b]=B,[m,n]=pick([[1,2],[2,1],[1,3],[2,3]]);
+ const pts={O:pt(0,0),A:pt(1,0),B:pt(0,1),M:pt(Q(1,2),0)};pts.P=lerp(pts.A,pts.B,Q(m,m+n));
+ const s=meet(pts,'O','P','B','M');pts.X=s.X;
+ return{title:'Two lines meeting inside a triangle',basis:B,draw:{e1:[1.15,0],e2:[.35,-.9]},pts,given:[['O','A'],['O','B']],
+  lines:[['O','M','A'],['O','B'],['A','P','B'],['O','X','P'],['B','X','M']],
+  unknown:{X:{legs:{'O>X':{sym:'h',par:['O','P']},'B>X':{sym:'k',par:['B','M']}},h:s.h,k:s.k,after:['O','X']}},
+  text:`In the diagram, ${VN('OA')} = ${bv(a)} and ${VN('OB')} = ${bv(b)}. ${P('M')} is the midpoint of ${P('OA')} and ${P('P')} lies on ${P('AB')} such that ${P('AP')} : ${P('PB')} = ${m} : ${n}. The lines ${P('OP')} and ${P('BM')} meet at ${P('X')}. It is given that ${VN('OX')} = ${sv('h')}${VN('OP')} and ${VN('BX')} = ${sv('k')}${VN('BM')}.`,
+  parts:[E('O','P'),E('B','M'),E('O','X',['h']),E('O','X',['k']),{t:'solve',refs:[2,3],pt:'X'},
+   (()=>{const[x,y]=ratInts(s.h,ONE);return{t:'ratio',h:`Find area of △${P('BOX')} : area of △${P('BOP')}.`,ans:[x,y],hint:`Both triangles have the same height from ${P('B')} to the line ${P('OP')}, so their areas are in the ratio ${P('OX')} : ${P('OP')}.`,expl:`${VN('OX')} = ${qH(s.h)}${VN('OP')}, so ${P('OX')} : ${P('OP')} = ${x} : ${y}. Same height, so the areas are in the same ratio.`}})()]}}},
+{id:'h-para',level:'hard',src:'Prelim style',make(){const B=['a','c'],[m,n]=pick([[1,1],[1,2],[2,1]]);
+ const pts={O:pt(0,0),A:pt(1,0),B:pt(1,1),C:pt(0,1)};pts.M=lerp(pts.A,pts.B,Q(m,m+n));
+ const s=meet(pts,'O','M','A','C');pts.X=s.X;const r1=ratInts(s.h,qs(ONE,s.h)),hm=qs(ONE,s.h),r2=ratInts(qm(hm,hm),qm(s.h,s.h));
+ return{title:'Diagonal meets a line from O',basis:B,draw:{e1:[1.2,0],e2:[.4,-.9]},pts,given:[['O','A'],['O','C']],
+  lines:[['O','A'],['A','M','B'],['C','B'],['O','C'],['O','X','M'],['A','X','C']],par:[[['O','A'],['C','B']],[['O','C'],['A','B']]],
+  unknown:{X:{legs:{'O>X':{sym:'h',par:['O','M']},'A>X':{sym:'k',par:['A','C']}},h:s.h,k:s.k,after:['O','X']}},
+  text:`${P('OABC')} is a parallelogram with ${VN('OA')} = ${bv('a')} and ${VN('OC')} = ${bv('c')}. ${m===n?`${P('M')} is the midpoint of ${P('AB')}.`:`${P('M')} lies on ${P('AB')} such that ${P('AM')} : ${P('MB')} = ${m} : ${n}.`} The lines ${P('OM')} and ${P('AC')} meet at ${P('X')}. It is given that ${VN('OX')} = ${sv('h')}${VN('OM')} and ${VN('AX')} = ${sv('k')}${VN('AC')}.`,
+  parts:[E('O','M'),E('A','C'),E('O','X',['h']),E('O','X',['k']),{t:'solve',refs:[2,3],pt:'X'},
+   {t:'ratio',h:`Find ${P('OX')} : ${P('XM')}.`,ans:r1,hint:`${VN('OX')} = ${sv('h')}${VN('OM')}. If ${P('OX')} is that fraction of ${P('OM')}, what fraction is ${P('XM')}?`,expl:`${P('OX')} = ${qH(s.h)} of ${P('OM')}, so ${P('XM')} = ${qH(hm)} of ${P('OM')}. ${P('OX')} : ${P('XM')} = ${r1[0]} : ${r1[1]}.`},
+   {t:'ratio',h:`Find area of △${P('AXM')} : area of △${P('CXO')}.`,ans:r2,hint:`${P('AM')} is parallel to ${P('OC')}, so triangles ${P('AXM')} and ${P('CXO')} are similar. Area ratio = (ratio of lengths)², using ${P('XM')} : ${P('XO')}.`,expl:`The triangles are similar with ${P('XM')} : ${P('XO')} = ${r1[1]} : ${r1[0]}, so the areas are ${r1[1]}² : ${r1[0]}² = ${r2[0]} : ${r2[1]}.`}]}}},
+{id:'h-ext',level:'hard',src:'Textbook style',make(){const B=['a','b'],[p1,p2]=pick([[8,4],[6,3],[6,4],[9,6]]),t=pick([Q(1,4),Q(1,3),Q(1,2)]);
+ const pts={A:pt(0,0),B:pt(p1,0),D:pt(0,p2),C:pt(p1,p2)};pts.F=lerp(pts.D,pts.C,t);
+ const s=meet(pts,'A','D','B','F');pts.E=s.X;const r1=ratInts(t,ONE),r2=ratInts(qm(t,t),ONE);
+ return{title:'Lines produced to meet outside',basis:B,draw:{e1:[1/p1,0],e2:[.2/p2,-.62/p2]},pts,given:[['A','B'],['A','D']],
+  lines:[['A','B'],['B','C'],['D','F','C'],['A','D','E'],['B','F','E']],par:[[['A','B'],['D','C']],[['A','D'],['B','C']]],
+  unknown:{E:{legs:{'A>E':{sym:'h',par:['A','D']},'B>E':{sym:'k',par:['B','F']}},h:s.h,k:s.k,after:['A','E']}},
+  text:`${P('ABCD')} is a parallelogram where ${VN('AB')} = ${p1}${bv('a')} and ${VN('AD')} = ${p2}${bv('b')}. The point ${P('F')} on ${P('DC')} is such that ${VN('DF')} = ${qH(t)}${VN('DC')}. The lines ${P('AD')} and ${P('BF')}, when produced, meet at ${P('E')}. It is given that ${VN('AE')} = ${sv('h')}${VN('AD')} and ${VN('BE')} = ${sv('k')}${VN('BF')}.`,
+  parts:[E('A','C'),E('B','F'),E('A','E',['h']),E('A','E',['k']),{t:'solve',refs:[2,3],pt:'E'},
+   {t:'ratio',h:`Find ${P('ED')} : ${P('EA')}.`,ans:r1,hint:`You now know ${VN('AE')} = ${sv('h')}${VN('AD')}. Write ${P('ED')} = ${P('EA')} − ${P('AD')} as a fraction of ${P('EA')}.`,expl:`${P('EA')} = ${qH(s.h)}${P('AD')}, so ${P('ED')} = ${qH(qs(s.h,ONE))}${P('AD')}. ${P('ED')} : ${P('EA')} = ${r1[0]} : ${r1[1]}.`},
+   {t:'ratio',h:`Find area of △${P('EDF')} : area of △${P('EAB')}.`,ans:r2,hint:`${P('DF')} is parallel to ${P('AB')}, so the triangles are similar. Square the ratio of lengths from the last part.`,expl:`Similar triangles with ${P('ED')} : ${P('EA')} = ${r1[0]} : ${r1[1]}, so the areas are ${r1[0]}² : ${r1[1]}² = ${r2[0]} : ${r2[1]}.`}]}}},
+];
+
+/* ================= SKILL DRILLS (tabs 1–6) ================= */
+const IV=(x,y)=>[LC(Q(x)),LC(Q(y))];
+const ivH=v=>vecH(v);
+function chainPts(n){// a turning chain of points, so the diagram looks like an open polygon
+ const D=[[1,0],[2,0],[1,1],[0,1],[0,2],[-1,1],[-1,2],[-1,0],[-2,0],[-1,-1],[0,-1],[1,-1]],e1=[1,0],e2=[.35,-.95];
+ const ang=([x,y])=>{const sx=x*e1[0]+y*e2[0],sy=-(x*e1[1]+y*e2[1]);let a=Math.atan2(sy,sx);if(a<0)a+=2*Math.PI;return a};
+ for(let t=0;t<200;t++){const start=Math.random()*2*Math.PI,pool=shuffle(D).filter((d,i,A)=>A.findIndex(z=>Math.abs(ang(z)-ang(d))<1e-6)===i);
+  const ch=pool.map(d=>[d,(ang(d)-start+4*Math.PI)%(2*Math.PI)]).sort((a,b)=>a[1]-b[1]).slice(0,n-1);
+  if(ch[ch.length-1][1]>5)continue;const pts=[[0,0]];ch.forEach(([d])=>{const l=pts[pts.length-1];pts.push([l[0]+d[0],l[1]+d[1]])});
+  if(new Set(pts.map(String)).size===pts.length)return pts}
+ return[[0,0],[2,0],[2,1],[1,2],[0,2]].slice(0,n)}
+BANK.push(
+{id:'p-chain',tabs:['path'],w:1,src:'Skill drill',make(){const B=pick(BASES),n=mode==='easy'?4:mode==='medium'?5:6,L=pick([['A','B','C','D','E','F'],['P','Q','R','S','T','U'],['O','A','B','C','D','E'],['K','L','M','N','R','S']]).slice(0,n);
+ const raw=chainPts(n),pts={};L.forEach((x,i)=>pts[x]=pt(raw[i][0],raw[i][1]));
+ const given=[],lines=[];for(let i=0;i<n-1;i++){const e=Math.random()<.5?[L[i],L[i+1]]:[L[i+1],L[i]];given.push(e);lines.push([L[i],L[i+1]])}
+ const pairs=[];for(let i=0;i<n;i++)for(let j=i+2;j<n;j++)pairs.push(Math.random()<.5?[L[i],L[j]]:[L[j],L[i]]);
+ const parts=(mode==='easy'?pairs:mode==='medium'?shuffle(pairs):shuffle(pairs).sort((p,q)=>Math.abs(L.indexOf(q[0])-L.indexOf(q[1]))-Math.abs(L.indexOf(p[0])-L.indexOf(p[1])))).slice(0,mode==='hard'?4:3);if(mode==='easy')shuffle(parts);const partsE=parts.slice(0,3).map(([x,y])=>E(x,y));
+ const gtxt=given.map(([u,v])=>`${VN(u+v)} = ${vecH(dvec0(pts,u,v),B)}`).join(', ');
+ return{title:'Walk along the arrows',basis:B,draw:{e1:[1,0],e2:[.35,-.95]},pts,given,lines,
+  text:`The diagram shows the points ${L.map(P).join(', ')}. You are given ${gtxt}. There are no other lines, so every path must go along these.`,
+  note:`Watch the arrows: walking against an arrow makes the vector negative.`,parts:mode==='hard'?shuffle(parts).slice(0,3).map(([x,y])=>E(x,y)):partsE}}},
+{id:'s-line',tabs:['scale'],w:2,src:'Skill drill',make(){const[m,n]=pick(mode==='easy'?[[1,1],[1,2],[2,1],[1,3]]:[[1,2],[2,1],[1,3],[3,1],[2,3],[3,2],[1,1]]);
+ const pts={O:pt(0,0),A:pt(1,0),B:pt(0,1)};pts.P=lerp(pts.A,pts.B,Q(m,m+n));
+ const all=[['A','P','A','B'],['P','B','A','B'],['B','P','A','B'],['P','A','A','B'],['A','B','A','P'],['P','B','A','P'],['B','A','P','B'],['A','P','P','B']];
+ return{title:'A point on a line',basis:['a','b'],draw:{e1:[1.1,0],e2:[.3,-.9]},pts,given:[],lines:[['O','A'],['O','B'],['A','P','B']],
+  text:`${P('P')} lies on ${P('AB')} such that ${m===n?`${P('P')} is the midpoint of ${P('AB')}`:`${P('AP')} : ${P('PB')} = ${m} : ${n}`}. Find each scale factor.`,
+  note:`Split ${P('AB')} into ${m+n} equal parts. Count how many parts each vector covers, then check its direction.`,
+  parts:(mode==='easy'?shuffle(all.slice(0,4)):shuffle(all).slice(0,4)).map(([x,y,u,v])=>({t:'scale',x,y,u,v}))}}},
+{id:'s-ext',tabs:['scale'],src:'Skill drill',make(){const[p1,q1]=pick([[1,1],[2,1],[1,2],[3,1]]),[p2,q2]=pick([[1,1],[2,1],[1,2],[1,3]]);
+ const pts={O:pt(0,0),A:pt(p1,0),C:pt(p1+q1,0),B:pt(0,p2),D:pt(0,p2+q2)};
+ const all=[['A','C','O','A'],['C','O','O','A'],['O','C','O','A'],['C','A','O','C'],['B','D','O','B'],['D','O','O','B'],['O','B','O','D'],['D','B','B','D']];
+ return{title:'Lines that are produced',basis:['a','b'],draw:{e1:[1/(p1+q1),.03],e2:[.2/(p2+q2),-.85/(p2+q2)]},pts,given:[],lines:[['O','A','C'],['O','B','D'],['A','B'],['C','D']],
+  text:`${P('OA')} is produced to ${P('C')} so that ${P('OA')} : ${P('AC')} = ${p1} : ${q1}, and ${P('OB')} is produced to ${P('D')} so that ${P('OB')} : ${P('BD')} = ${p2} : ${q2}. Find each scale factor.`,
+  parts:shuffle(all).slice(0,4).map(([x,y,u,v])=>({t:'scale',x,y,u,v}))}}},
+{id:'s-para',tabs:['scale'],src:'Skill drill',make(){const r=pick([Q(1,2),Q(2,3),Q(3,4),Q(3,2)]);
+ const pts={O:pt(0,0),A:pt(1,0),C:pt(0,1),B:pt(r,1)};pts.M=lerp(pts.C,pts.B,Q(1,2));
+ const all=[['C','B','O','A'],['B','C','O','A'],['O','A','C','B'],['C','M','O','A'],['M','B','A','O'],['B','M','O','A'],['A','O','C','B']];
+ return{title:'Parallel sides of a trapezium',basis:['a','c'],draw:{e1:[1.2,0],e2:[.3,-.85]},pts,given:[],lines:[['O','A'],['A','B'],['C','M','B'],['O','C']],par:[[['O','A'],['C','B']]],
+  text:`${P('OABC')} is a trapezium. ${P('CB')} is parallel to ${P('OA')} and ${P('CB')} = ${qH(r)} × ${P('OA')} in length. ${P('M')} is the midpoint of ${P('CB')}. Find each scale factor.`,
+  note:`Parallel vectors are scalar multiples of each other even when they are on different lines.`,
+  parts:shuffle(all).slice(0,4).map(([x,y,u,v])=>({t:'scale',x,y,u,v}))}}},
+{id:'s-hex',tabs:['scale'],src:'Skill drill',make(){
+ const pts={O:pt(0,0),A:pt(1,0),B:pt(0,1),C:pt(-1,1),D:pt(-1,0),E:pt(0,-1),F:pt(1,-1)};
+ const all=[['E','D','A','B'],['C','F','A','B'],['F','C','A','B'],['A','D','B','C'],['O','D','C','B'],['F','E','B','C'],['B','E','C','D'],['O','E','A','F']];
+ return{title:'Regular hexagon',basis:['a','b'],draw:{e1:[1,0],e2:[.5,-.866]},pts,given:[],noChev:true,
+  lines:[['A','B'],['B','C'],['C','D'],['D','E'],['E','F'],['F','A'],['A','O','D'],['B','O','E'],['C','O','F']],
+  par:[[['A','B'],['E','D'],['C','F']],[['B','C'],['F','E'],['A','D']],[['C','D'],['A','F'],['B','E']]],
+  text:`${P('ABCDEF')} is a regular hexagon with centre ${P('O')}. Find each scale factor.`,
+  note:`Opposite sides are parallel and equal. Each long diagonal through ${P('O')} is parallel to two sides and twice as long.`,
+  parts:shuffle(all).slice(0,4).map(([x,y,u,v])=>({t:'scale',x,y,u,v}))}}},
+{id:'pc-drill',tabs:['par'],w:3,src:'Skill drill',make(){const B=pick(BASES),names=shuffle([['P','Q'],['R','S'],['A','B'],['C','D'],['X','Y'],['K','L'],['M','N'],['E','F']]);
+ const parts=[0,1,2,3].map(i=>{let b;do{b=[pick([-3,-2,-1,1,2,3,0]),pick([-3,-2,-1,1,2,3])]}while(gcd(b[0],b[1])!==1);
+  const[m,n]=mode==='easy'?[pick([2,3,4,-1,-2,-3]),1]:mode==='hard'?shuffle([2,3,4,5,-2,-3,-4,6]).slice(0,2):shuffle([1,2,3,4,-1,-2,-3,6]).slice(0,2),par=Math.random()<.68;
+  let u=[m*b[0],m*b[1]];const v=[n*b[0],n*b[1]];if(!par){const j=b[0]===0?0:pick([0,1]);u[j]+=pick([1,-1])*(Math.abs(m)>1?1:2)}
+  return{t:'pcheck',u:names[2*i],v:names[2*i+1],uv:IV(...u),vv:IV(...v),isPar:par}});
+ return{title:'Parallel or not?',basis:B,noDiagram:true,pts:{},lines:[],given:[],draw:{e1:[1,0],e2:[0,1]},
+  text:`For each pair, decide whether the two vectors are parallel. If they are, write the first one as a scalar multiple of the second.`,
+  note:`Two vectors are parallel when one is a number times the other: the ${bv(B[0])} parts and the ${bv(B[1])} parts must be scaled by the same number.`,parts}}},
+{id:'cc-drill',tabs:['col'],w:3,src:'Skill drill',make(){const B=pick(BASES),sets=shuffle([['A','B','C'],['P','Q','R'],['L','M','N'],['D','E','F']]);
+ const parts=[0,1].map(i=>{let d;do{d=[pick([-2,-1,1,2,3]),pick([-2,-1,1,2,3,0])]}while(gcd(d[0],d[1])!==1);
+  const a=[pick([-2,-1,0,1,2,3]),pick([-2,-1,1,2,3])],s1=mode==='easy'?1:pick([1,2,3]),s2=pick(mode==='hard'?[2,3,4,5]:[1,2,3,4]),Bp=[a[0]+s1*d[0],a[1]+s1*d[1]],Cp=[Bp[0]+s2*d[0],Bp[1]+s2*d[1]],[X,Y,Z]=sets[i];
+  return{t:'ccheck',pts:[X,Y,Z],pos:{[X]:IV(...a),[Y]:IV(...Bp),[Z]:IV(...Cp)}}});
+ return{title:'Prove three points are collinear',basis:B,noDiagram:true,pts:{},lines:[],given:[],draw:{e1:[1,0],e2:[0,1]},
+  text:`The position vectors of some points are given, relative to the origin ${P('O')}. Show that each set of three points lies on a straight line.`,
+  note:`${VN('XY')} = ${VN('XO')} + ${VN('OY')} = ${VN('OY')} − ${VN('OX')}: go back to the origin, then out to the new point.`,parts}}},
+{id:'hk-drill',tabs:['hk'],w:3,src:'Skill drill',make(){const B=pick(BASES),FR=mode==='easy'?[Q(1),Q(2),Q(3),Q(-1),Q(4)]:[Q(1,2),Q(1,3),Q(2,3),Q(1,4),Q(3,4),Q(2,5),Q(3,5),Q(4,5),Q(3,2),Q(2)];
+ const parts=[];let guard=0;while(parts.length<3&&guard++<4000){const Pv=[pick([1,2,3,4,-1,-2]),pick([1,2,3,4,-1,-2,0])],Dv=[pick([1,2,3,-1,-2,-3,0]),pick([1,2,3,-1,-2,-3])];
+  if(Pv[0]*Dv[1]-Pv[1]*Dv[0]===0)continue;const h=pick(FR),k=pick(FR);
+  const A=[qs(qm(h,Q(Pv[0])),qm(k,Q(Dv[0]))),qs(qm(h,Q(Pv[1])),qm(k,Q(Dv[1])))];
+  if(A.some(x=>x.d!==1||Math.abs(x.n)>5)||A.every(qz))continue;
+  parts.push({t:'cmp',name:pick(['OX','OR','OE','AX','OT']),P:IV(...Pv),A:[LC(A[0]),LC(A[1])],D:IV(...Dv),h,k})}
+ return{title:'Compare coefficients',basis:B,noDiagram:true,pts:{},lines:[],given:[],draw:{e1:[1,0],e2:[0,1]},
+  text:`Each vector has been written in two ways. Because both describe the same vector, the numbers in front of ${bv(B[0])} must be equal, and so must the numbers in front of ${bv(B[1])}. Use this to find ${sv('h')} and ${sv('k')}.`,
+  note:`Expand the brackets first, then write one equation for ${bv(B[0])} and one for ${bv(B[1])}.`,parts}}}
+);
+BANK.push({id:'pv-drill',w:3,exam:true,src:'O-level style',make(){
+ const R=()=>pick([-4,-3,-2,-1,1,2,3,4,5]),dif=(u,v)=>[v[0]-u[0],v[1]-u[1]],N=v=>v[0]*v[0]+v[1]*v[1];
+ let A,B;do{A=[R(),R()];B=[R(),R()]}while(dif(A,B)[0]===0||dif(A,B)[1]===0||N(dif(A,B))>80);
+ const pts={O:pt(0,0)},ptLab={},arrows=[],lines=[],parts=[],given={};
+ const add=(n,v,show=true)=>{pts[n]=pt(v[0],v[1]);if(show)ptLab[n]=`(${nH(v[0])}, ${nH(v[1])})`};
+ const pc=(n,v,how,hint)=>parts.push({t:'pcol',name:n,ans:v,sol:how,hint});
+ const pm=(n,v)=>parts.push({t:'pmag',name:n,v,sol:[{title:'Use Pythagoras',html:`<p>The length of a column vector ${cvH('<i>x</i>','<i>y</i>')} is √(<i>x</i>² + <i>y</i>²).</p><div class="work"><div class="ln">|${VN(n)}| = √((${nH(v[0])})² + (${nH(v[1])})²)</div><div class="ln">&emsp;= √${N(v)}</div><div class="ln fin">&emsp;= ${magH(N(v))}${surd(N(v))[1]===1?'':' (3 s.f.)'}</div></div>`}]});
+ const sub=(X,Y,PX,PY)=>{const d=dif(PX,PY);return[{title:'End point minus start point',html:`<p>Go back to the origin, then out to ${P(Y)}: ${VN(X+Y)} = ${VN(X+'O')} + ${VN('O'+Y)} = ${VN('O'+Y)} − ${VN('O'+X)}.</p><div class="work"><div class="ln">${VN(X+Y)} = ${colN(PY)} − ${colN(PX)}</div><div class="ln fin">&emsp;= ${colN(d)}</div></div>`}]};
+ const hintSub=(X,Y)=>`${VN(X+Y)} = ${VN('O'+Y)} − ${VN('O'+X)}: take each number of ${VN('O'+X)} away from the matching number of ${VN('O'+Y)}.`;
+ add('A',A);add('B',B);arrows.push(['O','A'],['O','B']);lines.push(['A','B']);given.A=A;given.B=B;
+ const AB=dif(A,B);pc('AB',AB,sub('A','B',A,B),hintSub('A','B'));pm('AB',AB);
+ if(mode==='easy'){const w=pick(['A','B']);pm('O'+w,given[w])}
+ else if(mode==='medium'){
+  if(Math.random()<.5){let C;do{C=[R(),R()]}while(Math.abs((B[0]-A[0])*(C[1]-A[1])-(B[1]-A[1])*(C[0]-A[0]))<2||N(dif(B,C))>80);
+   add('C',C);arrows.push(['O','C']);given.C=C;const D=[A[0]+C[0]-B[0],A[1]+C[1]-B[1]];add('D',D,false);lines.push(['B','C'],['C','D'],['D','A']);
+   pc('OD',D,[{title:'Opposite sides of a parallelogram',html:`<p>In the parallelogram ${P('ABCD')}, ${VN('AD')} = ${VN('BC')}: same length, same direction.</p><div class="work"><div class="ln">${VN('BC')} = ${colN(C)} − ${colN(B)} = ${colN(dif(B,C))}</div></div>`},{title:'Walk from O to D',html:`<div class="work"><div class="ln">${VN('OD')} = ${VN('OA')} + ${VN('AD')} = ${VN('OA')} + ${VN('BC')}</div><div class="ln">&emsp;= ${colN(A)} + ${colN(dif(B,C))}</div><div class="ln fin">&emsp;= ${colN(D)}</div></div><p>So ${P('D')} is the point (${nH(D[0])}, ${nH(D[1])}).</p>`}],`Walk ${P('O')} → ${P('A')} → ${P('D')}. In a parallelogram ${P('ABCD')}, ${VN('AD')} = ${VN('BC')}.`);
+   pm('BC',dif(B,C));
+   var txt2=`, and ${VN('OC')} = ${colN(C)}. ${P('ABCD')} is a parallelogram.`}
+  else{let C;do{C=[R(),R()]}while((A[0]+C[0])%2||(A[1]+C[1])%2||(C[0]===A[0]&&C[1]===A[1])||N(dif(A,C))>80);const M=[(A[0]+C[0])/2,(A[1]+C[1])/2];
+   add('C',C);arrows.push(['O','C']);given.C=C;add('M',M,false);lines.push(['A','M','C']);
+   pc('OM',M,[{title:'Halfway along AC',html:`<div class="work"><div class="ln">${VN('AC')} = ${colN(C)} − ${colN(A)} = ${colN(dif(A,C))}</div><div class="ln">${VN('AM')} = ${fr(1,2)}${VN('AC')} = ${colN(dif(A,M))}</div></div>`},{title:'Walk from O to M',html:`<div class="work"><div class="ln">${VN('OM')} = ${VN('OA')} + ${VN('AM')} = ${colN(A)} + ${colN(dif(A,M))}</div><div class="ln fin">&emsp;= ${colN(M)}</div></div><p>A quicker way: ${VN('OM')} = ${fr(1,2)}(${VN('OA')} + ${VN('OC')}).</p>`}],`Walk ${P('O')} → ${P('A')} → ${P('M')}, where ${VN('AM')} = ${fr(1,2)}${VN('AC')}.`);
+   pm('BM',dif(B,M));
+   var txt2=`, and ${VN('OC')} = ${colN(C)}. ${P('M')} is the midpoint of ${P('AC')}.`}}
+ else{// hard: an unknown found from a parallel vector, then from a length
+  const d0=pick([[1,2],[2,1],[1,-2],[2,-1],[1,3],[3,1],[2,3],[3,-2]]),m=pick([2,-2,3]),C=[B[0]+m*d0[0],B[1]+m*d0[1]];
+  add('C',C,false);ptLab.C=`(${nH(C[0])}, <tspan font-style="italic">k</tspan>)`;lines.push(['B','C']);
+  parts.push({t:'pnum',tg:'BC',h:`Given that ${VN('BC')} is parallel to ${colN(d0)}, find the value of ${sv('k')}.`,ans:Q(C[1]),hint:`${VN('BC')} = ${cvH(nH(C[0]-B[0]),`${sv('k')} − ${B[1]<0?'('+nH(B[1])+')':B[1]}`)}. Its top number is ${m} times ${d0[0]}, so its bottom number must be ${m} times ${nH(d0[1])} too.`,
+   sol:[{title:'Find BC in terms of k',html:`<div class="work"><div class="ln">${VN('BC')} = ${cvH(nH(C[0]),sv('k'))} − ${colN(B)} = ${cvH(nH(C[0]-B[0]),`${sv('k')} ${B[1]<0?'+ '+(-B[1]):'− '+B[1]}`)}</div></div>`},{title:'Parallel means scalar multiple',html:`<p>The top number ${nH(C[0]-B[0])} is ${nH(m)} × ${nH(d0[0])}, so ${VN('BC')} = ${nH(m)}${colN(d0)} and the bottom numbers must match too.</p><div class="work"><div class="ln">${sv('k')} ${B[1]<0?'+ '+(-B[1]):'− '+B[1]} = ${nH(m)} × ${nH(d0[1])} = ${nH(m*d0[1])}</div><div class="ln fin">${sv('k')} = ${nH(C[1])}</div></div>`}]});
+  const tr=pick([[3,4,5],[4,3,5],[6,8,10],[8,6,10],[5,12,13],[12,5,13]]),sx=pick([1,-1]);let a2=A[1];
+  const ty=tr[1],t=a2+ty;if(!(a2-ty<=0&&t>0)){A[1]=a2=pick([0,1,2].filter(z=>z<ty&&z>-ty))||1;pts.A=pt(A[0],A[1]);ptLab.A=`(${nH(A[0])}, ${nH(A[1])})`;given.A=A;
+   const AB2=dif(A,B);parts[0]={t:'pcol',name:'AB',ans:AB2,sol:sub('A','B',A,B),hint:hintSub('A','B')};parts[1].v=AB2;Object.assign(parts[1],{sol:parts.length&&undefined});}
+  const E=[A[0]+sx*tr[0],A[1]+ty];add('E',E,false);ptLab.E=`(${nH(E[0])}, <tspan font-style="italic">t</tspan>)`;lines.push(['A','E']);
+  parts.push({t:'pnum',tg:'AE',h:`Given that |${VN('AE')}| = ${tr[2]} and ${sv('t')} &gt; 0, find the value of ${sv('t')}.`,ans:Q(E[1]),hint:`${VN('AE')} = ${cvH(nH(E[0]-A[0]),`${sv('t')} ${A[1]<0?'+ '+(-A[1]):'− '+A[1]}`)}. Use Pythagoras: (${nH(E[0]-A[0])})² + (${sv('t')} ${A[1]<0?'+ '+(-A[1]):'− '+A[1]})² = ${tr[2]}².`,
+   sol:[{title:'Find AE in terms of t',html:`<div class="work"><div class="ln">${VN('AE')} = ${cvH(nH(E[0]),sv('t'))} − ${colN(A)} = ${cvH(nH(E[0]-A[0]),`${sv('t')} ${A[1]<0?'+ '+(-A[1]):A[1]===0?'':'− '+A[1]}`)}</div></div>`},{title:'Use the length',html:`<div class="work"><div class="ln">(${nH(E[0]-A[0])})² + (${sv('t')}${A[1]<0?' + '+(-A[1]):A[1]===0?'':' − '+A[1]})² = ${tr[2]}²</div><div class="ln">(${sv('t')}${A[1]<0?' + '+(-A[1]):A[1]===0?'':' − '+A[1]})² = ${tr[2]*tr[2]} − ${tr[0]*tr[0]} = ${ty*ty}</div><div class="ln">${sv('t')}${A[1]<0?' + '+(-A[1]):A[1]===0?'':' − '+A[1]} = ${ty} &nbsp;or&nbsp; −${ty}</div><div class="ln">${sv('t')} = ${A[1]+ty} &nbsp;or&nbsp; ${nH(A[1]-ty)}</div><div class="ln fin">Since ${sv('t')} &gt; 0, ${sv('t')} = ${A[1]+ty}</div></div>`}]});
+  var txt2=`, ${VN('OC')} = ${cvH(nH(C[0]),sv('k'))} and ${VN('OE')} = ${cvH(nH(E[0]),sv('t'))}.`}
+ // the length part needs its working rebuilt if AB moved
+ parts.forEach(p=>{if(p.t==='pmag'&&!p.sol){const v=p.v;p.sol=[{title:'Use Pythagoras',html:`<div class="work"><div class="ln">|${VN(p.name)}| = √((${nH(v[0])})² + (${nH(v[1])})²) = √${N(v)}</div><div class="ln fin">&emsp;= ${magH(N(v))}${surd(N(v))[1]===1?'':' (3 s.f.)'}</div></div>`}]}});
+ return{title:mode==='easy'?'From the origin':mode==='medium'?'Column vectors and lengths':'Find the unknown',basis:['a','b'],draw:{e1:[1,0],e2:[0,-1]},pts,ptLab,arrows,given:[],lines,axes:true,
+  text:`Relative to the origin ${P('O')}, ${VN('OA')} = ${colN(given.A)}${txt2||` and ${VN('OB')} = ${colN(given.B)}.`}`.replace(`${VN('OA')} = ${colN(given.A)}, and`,`${VN('OA')} = ${colN(given.A)}, ${VN('OB')} = ${colN(given.B)} and`).replace(`${VN('OA')} = ${colN(given.A)}, ${VN('OC')}`,`${VN('OA')} = ${colN(given.A)}, ${VN('OB')} = ${colN(given.B)}, ${VN('OC')}`),
+  note:`A position vector ${VN('OP')} = ${cvH('<i>x</i>','<i>y</i>')} means ${P('P')} is the point (<i>x</i>, <i>y</i>). The length of ${cvH('<i>x</i>','<i>y</i>')} is √(<i>x</i>² + <i>y</i>²).`,parts}}});
+// path drills on networks with loops, so there are several routes to every answer
+const SHAPES=[
+ {lv:['easy','medium'],title:'Quadrilateral with a diagonal',e2:[.3,-.95],P:{O:[0,0],A:[2,0],B:[3,2],C:[0,2]},L:[['O','A'],['A','B'],['B','C'],['C','O'],['O','B']],txt:'<i>OABC</i> is a quadrilateral with diagonal <i>OB</i>.'},
+ {lv:['easy','medium'],title:'Two triangles on a base',e2:[.25,-.95],P:{A:[0,0],B:[2,0],C:[1,2],D:[3,2]},L:[['A','B'],['A','C'],['B','C'],['B','D'],['C','D']],txt:'<i>ABC</i> and <i>BDC</i> are triangles that share the side <i>BC</i>.'},
+ {lv:['easy','medium','hard'],title:'A point inside a triangle',e2:[.3,-.9],P:{A:[0,0],B:[4,0],C:[1,3],X:[2,1]},L:[['A','B'],['B','C'],['C','A'],['X','A'],['X','B'],['X','C']],txt:'<i>X</i> is a point inside triangle <i>ABC</i>, joined to each vertex.'},
+ {lv:['easy','medium'],title:'Parallelogram with a diagonal',e2:[.45,-.85],P:{O:[0,0],A:[3,0],B:[3,2],C:[0,2]},L:[['O','A'],['A','B'],['B','C'],['C','O'],['A','C']],txt:'<i>OABC</i> is a parallelogram with diagonal <i>AC</i>.'},
+ {lv:['medium','hard'],title:'Pentagon with diagonals',e2:[.2,-.95],P:{O:[0,0],A:[2,0],B:[3,2],C:[1,3],D:[-1,2]},L:[['O','A'],['A','B'],['B','C'],['C','D'],['D','O'],['O','B'],['O','C']],txt:'<i>OABCD</i> is a pentagon. The diagonals <i>OB</i> and <i>OC</i> are drawn.'},
+ {lv:['medium','hard'],title:'A grid of parallelograms',e2:[.4,-.9],P:{O:[0,0],P:[1,0],Q:[2,0],R:[0,1],S:[1,1],T:[2,1]},L:[['O','P','Q'],['R','S','T'],['O','R'],['P','S'],['Q','T'],['P','T']],txt:'The diagram is made of two identical parallelograms, <i>OPSR</i> and <i>PQTS</i>, with the diagonal <i>PT</i>.'},
+ {lv:['medium','hard'],title:'House shape',e2:[0,-1],P:{O:[0,0],A:[2,0],B:[2,2],C:[1,3],D:[0,2]},L:[['O','A'],['A','B'],['B','C'],['C','D'],['D','O'],['D','B'],['O','B']],txt:'<i>OABD</i> is a rectangle with diagonal <i>OB</i>, and <i>BCD</i> is a triangle on top of it.'},
+ {lv:['medium','hard'],title:'Trapezium with diagonals',e2:[.35,-.9],P:{O:[0,0],A:[4,0],B:[3,2],C:[1,2]},L:[['O','A'],['A','B'],['B','C'],['C','O'],['O','B'],['A','C']],txt:'<i>OABC</i> is a trapezium with <i>CB</i> parallel to <i>OA</i>. Both diagonals are drawn.'},
+ {lv:['hard'],title:'Hexagon with a centre',e2:[.5,-.866],P:{O:[0,0],A:[1,0],B:[0,1],C:[-1,1],D:[-1,0],E:[0,-1],F:[1,-1]},L:[['A','B'],['B','C'],['C','D'],['D','E'],['E','F'],['F','A'],['O','A'],['O','C'],['O','E']],txt:'<i>ABCDEF</i> is a hexagon with centre <i>O</i>. <i>O</i> is joined to <i>A</i>, <i>C</i> and <i>E</i>.'},
+ {lv:['hard'],title:'Two quadrilaterals side by side',e2:[.3,-.95],P:{A:[0,0],B:[2,0],C:[4,1],D:[3,3],E:[1,3],F:[-1,2]},L:[['A','B'],['B','C'],['C','D'],['D','E'],['E','F'],['F','A'],['B','E']],txt:'<i>ABCDEF</i> is a hexagon split into two quadrilaterals by the line <i>BE</i>.'}];
+BANK.push({id:'p-net',w:4,src:'Skill drill',make(){const sh=pick(SHAPES.filter(x=>x.lv.includes(mode))),B=pick(BASES),pts={};
+ for(const[n,[x,y]]of Object.entries(sh.P))pts[n]=pt(x,y);
+ const edges=[];sh.L.forEach(L=>{for(let i=0;i+1<L.length;i++)edges.push([L[i],L[i+1]])});
+ const given=edges.map(([u,v])=>Math.random()<.5?[u,v]:[v,u]),names=Object.keys(pts);
+ const adj=new Set(edges.flatMap(([u,v])=>[u+v,v+u]));
+ // distance in steps, so targets need a walk of two or more legs
+ const dist=(a,z)=>{const D={[a]:0},Qu=[a];while(Qu.length){const x=Qu.shift();for(const[u,v]of edges)for(const[p,q]of[[u,v],[v,u]])if(p===x&&!(q in D)){D[q]=D[x]+1;Qu.push(q)}}return D[z]};
+ const pairs=[];for(const x of names)for(const y of names)if(x<y&&!adj.has(x+y))pairs.push(Math.random()<.5?[x,y]:[y,x]);
+ let pool=shuffle(pairs);if(mode==='hard')pool.sort((p,q)=>dist(q[0],q[1])-dist(p[0],p[1]));
+ let tg=pool.slice(0,mode==='hard'?3:mode==='medium'?3:2);
+ // at most one target is a side; it must sit on a loop so there is another way round
+ const conn=skip=>{const D=new Set([names[0]]),Qu=[names[0]];while(Qu.length){const x=Qu.shift();for(const[u,v]of edges){if(u+v===skip||v+u===skip)continue;for(const[p,q]of[[u,v],[v,u]])if(p===x&&!D.has(q)){D.add(q);Qu.push(q)}}}return D.size===names.length};
+ if(mode==='easy'||tg.length<3){const g=shuffle(given).find(([u,v])=>conn(u+v));if(g)tg.push([g[1],g[0]])}
+ if(tg.length<2)tg.push(...pool.slice(tg.length,2));
+ // a target that is itself a side loses its label, so it has to be reached the long way round
+ const hidden=tg.filter(([x,y])=>adj.has(x+y)).map(([x,y])=>x+y),shown=given.filter(([u,v])=>!hidden.includes(u+v)&&!hidden.includes(v+u));
+ const gtxt=shown.map(([u,v])=>`${VN(u+v)} = ${vecH(dvec0(pts,u,v),B)}`).join(', ');
+ return{title:sh.title,basis:B,draw:{e1:[1,0],e2:sh.e2},pts,given:shown,hidden,lines:sh.L.map(l=>[...l]),noChev:true,pad:62,
+  text:`${sh.txt} ${gtxt}.`,
+  note:`There is more than one route to each answer. Any route along the lines works, and every correct route gives the same vector.`,parts:shuffle(tg).map(([x,y])=>E(x,y))}}});
+const dvec0=(pts,x,y)=>[LC(qs(pts[y][0],pts[x][0])),LC(qs(pts[y][1],pts[x][1]))];
+// existing exam templates also appear in the skill tabs that they practise
+const TL={path:{easy:['p-net','p-chain'],medium:['p-net','p-chain'],hard:['p-net','p-chain']},
+ scale:{easy:['s-line','s-hex','e-mid','e-para','e-trap'],medium:['s-line','s-para','s-ext','m-ratio','m-trap','m-hex'],hard:['s-ext','s-para','s-hex','m-ratio','m-trap','m-hex']},
+ parcol:{easy:['pc-drill','cc-drill','e-scale'],medium:['pc-drill','cc-drill','m-ratio','m-col'],hard:['pc-drill','m-col','m-median']},
+ posv:{easy:['pv-drill'],medium:['pv-drill'],hard:['pv-drill']},
+ hk:{easy:['hk-drill'],medium:['hk-drill'],hard:['h-tri','h-para']}};
+BANK.forEach(t=>{t.tabs=Object.keys(TL).filter(k=>Object.values(TL[k]).some(l=>l.includes(t.id)));if(t.level||t.exam)t.tabs.push('exam')});
+const inTab=(t,tb,md)=>tb==='exam'?t.level===md||!!t.exam:TL[tb][md].includes(t.id);
+
+/* ================= state ================= */
+const $=id=>document.getElementById(id);
+const BLURB={easy:'Easy: short paths in triangles, parallelograms and trapeziums. The diagram rings every point you can step to next, and like terms are collected for you.',
+ medium:'Medium: points that split lines in a ratio, trapeziums and hexagons, and "show that" parts for parallel lines and collinear points. You collect like terms yourself.',
+ hard:'Hard: two lines meet at an unknown point. Write the vector two ways using h and k, compare coefficients, then find ratios of lengths and areas.'};
+const ROMAN=['i','ii','iii','iv','v','vi','vii','viii'];
+const TABS=[
+ {id:'path',n:'Walk a path',blurb:{easy:'Skill 1, Easy: small diagrams with loops. The diagram rings every point you can step to, and like terms are collected for you.',medium:'Skill 1, Medium: pentagons, grids, trapeziums and more. No rings to guide you, and you collect like terms yourself.',hard:'Skill 1, Hard: bigger diagrams and the longest walks. If the vector you need is a side with no label, go the long way round.'}},
+ {id:'scale',n:'Scale factors & ratios',blurb:{easy:'Skill 2, Easy: find scale factors from midpoints and simple ratios, then walk paths where one step is a fraction of a known vector.',medium:'Skill 2, Medium: ratios in both directions, parallel sides, produced lines, and paths through points that split a line in a ratio.',hard:'Skill 2, Hard: negative and fractional scale factors, and ratio paths with no hints until you slip.'}},
+ {id:'parcol',n:'Parallel & collinear',blurb:{easy:'Skill 3, Easy: is one vector a whole number times the other? Prove lines parallel and points collinear with whole-number scale factors.',medium:'Skill 3, Medium: fractional scale factors, full "show that" parallel proofs, and collinear points inside a diagram.',hard:'Skill 3, Hard: bigger numbers, and full collinear proofs in triangles with medians and ratios.'}},
+ {id:'posv',n:'Position vectors',blurb:{easy:'Skill 4, Easy: position vectors from the origin O as column vectors. Find AB = OB − OA, then its length with Pythagoras.',medium:'Skill 4, Medium: column vectors, lengths as surds or to 3 significant figures, and finding a fourth point of a parallelogram or a midpoint.',hard:'Skill 4, Hard: an unknown in a column vector. Use parallel vectors or a given length to find it.'}},
+ {id:'hk',n:'Two routes (h and k)',blurb:{easy:'Skill 5, Easy: compare coefficients when h and k are whole numbers.',medium:'Skill 5, Medium: compare coefficients when h and k are fractions.',hard:'Skill 5, Hard: write the vector two ways yourself using h and k, then solve. Full O-level questions.'}},
+ {id:'exam',n:'Exam style',lv:null,blurb:null}];
+const TABI=Object.fromEntries(TABS.map(t=>[t.id,t]));
+let mode='easy',tab='path',bags={},G=null,ST={done:0,steps:0,first:0,tabs:{}};
+const lv=()=>mode;
+const STK='vpl-progress';
+try{Object.assign(ST,JSON.parse(localStorage.getItem(STK)||'{}'));const md=localStorage.getItem('vpl-mode');if(BLURB[md])mode=md;const tb=localStorage.getItem('vpl-tab');if(TABI[tb])tab=tb}catch(e){}ST.tabs=ST.tabs||{};
+function saveST(){try{localStorage.setItem(STK,JSON.stringify(ST));localStorage.setItem('vpl-mode',mode);localStorage.setItem('vpl-tab',tab)}catch(e){}showST()}
+function showST(){$('overallText').textContent=`${ST.done} question${ST.done===1?'':'s'} solved`;$('overallSub').textContent=ST.steps?`${ST.first}/${ST.steps} steps right first time`:'Right first time';$('overallBar').style.width=(ST.steps?ST.first/ST.steps*100:0)+'%'}
+function award(first){ST.steps++;if(first)ST.first++;saveST()}
+function nextTemplate(){const key=tab+'-'+mode;if(!bags[key]||!bags[key].length){const pool=BANK.filter(t=>inTab(t,tab,mode)).flatMap(t=>Array(tab==='exam'?1:t.w||1).fill(t));const b=shuffle(pool);if(G&&b.length>1&&b[0].id===G.tid)b.push(b.shift());bags[key]=b}return bags[key].shift()}
+
+function newQuestion(){const t=nextTemplate(),q=t.make();q.level=t.level||'skill';q.src=t.src;q.par=q.par||[];q.unknown=q.unknown||{};
+ const famOf={};
+ G={tid:t.id,q,nb:[],unknown:new Set(Object.keys(q.unknown)),parts:q.parts.map(p=>({...p,done:false,stack:[],tries:0})),cur:0,hl:null,marks:[],famOf,complete:false,fresh:null,solSteps:null,solOpen:null};
+ q.par.forEach((fam,fi)=>fam.forEach(([u,v])=>{const li=lineOf(u,v);if(li>=0)famOf[li]=fi}));
+ q.given.forEach(([u,v])=>nbAdd(u,v,dvec(u,v),true));
+ initPart(0);renderAll(true)}
+
+/* geometry helpers */
+const lineOf=(x,y)=>G.q.lines.findIndex(L=>L.includes(x)&&L.includes(y));
+const dnum=(x,y)=>{const p=G.q.pts;return[qs(p[y][0],p[x][0]),qs(p[y][1],p[x][1])]};
+const dvec=(x,y)=>dnum(x,y).map(LC);
+function nbGet(x,y){for(const e of G.nb){if(e.from===x&&e.to===y)return{e,v:e.v,rev:false};if(e.from===y&&e.to===x)return{e,v:vneg(e.v),rev:true}}return null}
+function nbAdd(x,y,v,given){if(nbGet(x,y))return;G.nb.push({from:x,to:y,v,given:!!given});if(!given)G.fresh=x+y}
+function sameOrPar(li,u,v){const lj=lineOf(u,v);if(lj<0)return false;return lj===li||(G.famOf[li]!=null&&G.famOf[li]===G.famOf[lj])}
+function unknownList(U){const d=G.q.unknown[U].legs;return Object.entries(d).map(([k,L])=>{const[x,y]=k.split('>');return`${VN(x+y)} = ${sv(L.sym)}${VN(L.par.join(''))}`}).join(' and ')}
+
+/* a builder walks one path from `from` to `to` */
+const newB=(from,to,o={})=>({from,to,sym:o.sym||null,main:!!o.main,path:[from],legs:[],pending:null,stage:'build',msg:null,tries:0,showAns:false,sum:null});
+function activePart(){return G.complete?null:G.parts[G.cur]}
+function activeB(){const p=activePart();return p&&p.stack.length?p.stack[p.stack.length-1]:null}
+
+function legInfo(x,y,b){
+ for(const U of G.unknown){if(x!==U&&y!==U)continue;
+  const Y=x===U?y:x,d=G.q.unknown[U].legs;
+  // X can be reached from any point on a line whose position along it is given (OX = hOP gives XP, PX, OX ...)
+  const ents=Object.entries(d).map(([key,L])=>({S:key.split('>')[0],L})).filter(e=>{const li=lineOf(e.L.par[0],e.L.par[1]);return li>=0&&G.q.lines[li].includes(Y)&&G.q.lines[li].includes(U)});
+  if(!ents.length)return{ok:false,msg:`${P(U)} is where two lines meet, so its position is not known yet. You can only reach ${P(U)} along the lines ${Object.values(d).map(L=>P(G.q.lines[lineOf(L.par[0],L.par[1])].join(''))).join(' and ')}, using ${unknownList(U)}.`};
+  const ok=ents.filter(e=>b.sym&&b.sym.includes(e.L.sym));
+  if(!ok.length){const other=Object.entries(d).find(([k,M])=>b.sym&&b.sym.includes(M.sym));
+   return{ok:false,msg:b.sym?`That step would bring in ${sv(ents[0].L.sym)}, but this part wants the answer in terms of ${sv(b.sym[0])} only. Use ${other?`${VN(other[0].replace('>',''))} = ${sv(other[1].sym)}${VN(other[1].par.join(''))}`:'the other given fact'} instead.`:`${P(U)} is not known yet, so walk around it through other points.`}}
+  const{S,L}=ok[0],T=L.par[1],pv=nbGet(S,T);
+  if(!pv)return{ok:false,msg:`You need ${VN(S+T)} before you can use ${VN(S+U)} = ${sv(L.sym)}${VN(S+T)}.`,sub:[S,T]};
+  const t=Y===S?Z:kOf(dnum(S,Y),dnum(S,T)),toU=la(LS(L.sym),LC(qneg(t))),coef=y===U?toU:lneg(toU);
+  if(qz(t))return{ok:true,kind:'sym',sym:L.sym,parent:[S,T],parentV:pv.v,coef,vec:vsc(pv.v,coef)};
+  return{ok:'scalar',cands:[{from:S,to:T,v:pv.v,sym:L.sym,coef,S,U}]}}
+ const n=nbGet(x,y);if(n)return{ok:true,kind:n.rev?'rev':'known',vec:n.v,base:n.e};
+ if(G.q.hidden&&G.q.hidden.some(h=>h===x+y||h===y+x))return{ok:false,msg:`${VN(x+y)} is not given, so you cannot walk straight along ${P(x+y)}. Go the long way round through other points.`};
+ const li=lineOf(x,y);
+ if(li<0)return{ok:false,msg:`There is no straight line from ${P(x)} to ${P(y)} in the diagram, and ${VN(x+y)} is not in your notebook. Walk through another point instead.`};
+ const proof=G.parts.find(q=>q.t==='col'&&!q.done&&q.pts.every(z=>G.q.lines[li].includes(z)));
+ if(proof)return{ok:false,msg:`We cannot use the line ${P(G.q.lines[li].join(''))} as a straight line yet, because showing that ${proof.pts.map(P).join(', ')} are collinear is part of the question. Walk through another point instead.`};
+ const cands=G.nb.filter(e=>sameOrPar(li,e.from,e.to));
+ if(!cands.length){const L=G.q.lines[li].filter(p=>!G.unknown.has(p)),e1=L[0],e2=L[L.length-1];
+  const isGoal=(e1===b.from&&e2===b.to)||(e1===b.to&&e2===b.from)||(e1===x&&e2===y)||(e1===y&&e2===x);
+  if(isGoal)return{ok:false,msg:`${VN(x+y)} lies along the line ${P(G.q.lines[li].join(''))}, but nothing along this line is known yet, so there is nothing to scale. Walk through another point instead.`};
+  // allowed: scale the whole line now, and find that vector straight after
+  return{ok:'scalar',cands:[{from:e1,to:e2,v:null}]}}
+ return{ok:'scalar',cands}}
+
+function pushLeg(b,x,y,info){b.legs.push({x,y,...info});b.path.push(y);b.msg=null;b.pending=null;if(y===b.to)arrive(b)}
+function arrive(b){b.sum=b.legs.reduce((s,l)=>va(s,l.vec),VZ());b.stage='legs';b.legs.forEach(l=>{l.typed=false;l.tries=0;l.fb=null})}
+function legsDone(b){if(lv()==='easy'){b.stage='done';finishB(b)}else b.stage='simp'}
+function finishB(b){const p=activePart();b.stage='done';
+ if(b.main){p.result=b.sum;p.work=b;if(!b.sym)nbAdd(b.from,b.to,b.sum);completePart(p)}
+ else{nbAdd(b.from,b.to,b.sum);p.stack.pop();const top=activeB();const m={kind:'good',html:`${VN(b.from+b.to)} = ${vecH(b.sum)} is now in your notebook. Carry on.`};
+  if(top&&top.pending&&top.pending.awaitK){const pd=top.pending,c=pd.cands[pd.parent??0],v=nbGet(c.from,c.to).v;pushLeg(top,pd.x,pd.y,{kind:'scal',k:pd.awaitK,parent:[c.from,c.to],parentV:v,vec:vsc(v,LC(pd.awaitK))});m.html=`${VN(b.from+b.to)} = ${vecH(b.sum)} is now in your notebook, so ${VN(pd.x+pd.y)} = ${coefH(LC(pd.awaitK))||''}${VN(c.from+c.to)} is added to your path. Carry on.`}
+  if(top)top.msg=m;else p.msg=m}}
+function completePart(p){p.done=true;G.solOpen=null;let i=G.cur+1;G.cur=i;if(i>=G.parts.length){G.complete=true;ST.done++;ST.tabs[tab]=(ST.tabs[tab]||0)+1;saveST();return}initPart(i)}
+function initPart(i){const p=G.parts[i];if(!p)return;
+ if(p.t==='expr'){const have=!p.sym&&G.nb.find(e=>e.from===p.from&&e.to===p.to);
+  if(have){p.result=have.v;p.auto=true;completePart(p);return}
+  p.stack=[newB(p.from,p.to,{sym:p.sym,main:true})]}
+ if(p.t==='col'||p.t==='par'){p.stage=p.t==='col'?'pick':'k';p.picks=[]}
+ if(p.t==='pcheck'){p.stage='decide';nbAdd(p.u[0],p.u[1],p.uv,true);nbAdd(p.v[0],p.v[1],p.vv,true)}
+ if(p.t==='ccheck'){p.stage='ab';const[X,Y,Z]=p.pts;p.v=[X,Y];p.u=[Y,Z]}
+ if(p.t==='cmp'){p.stage='eq';p.r1=vsc(p.P,LS('h'));p.r2=va(p.A,vsc(p.D,LS('k')))}}
+
+/* ================= rendering ================= */
+const TIC={'path': '<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16l6-11 10 4"/><path d="M15.5 6.5L19 9l-3.6 2"/><circle cx="3" cy="16" r="1.4" fill="currentColor"/></svg>', 'scale': '<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h8M9 5l2 2-2 2"/><path d="M3 14h16M17 12l2 2-2 2"/></svg>', 'parcol': '<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15L15 4M12.5 4H15v2.5"/><path d="M8 18L19 8M16.5 8H19v2.5"/></svg>', 'posv': '<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v15h17"/><path d="M3 17L15 6"/><path d="M11.5 6H15v3.5"/></svg>', 'ratio': '<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10h18"/><path d="M2 7v6M20 7v6M9 6v8"/></svg>', 'par': '<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15L15 4M12.5 4H15v2.5"/><path d="M8 18L19 8M16.5 8H19v2.5"/></svg>', 'col': '<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16L20 4" stroke-dasharray="2.5 2.5"/><circle cx="4" cy="14.7" r="2" fill="currentColor"/><circle cx="11" cy="10" r="2" fill="currentColor"/><circle cx="18" cy="5.3" r="2" fill="currentColor"/></svg>', 'hk': '<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16L18 5"/><path d="M3 16h9l6-11" stroke-dasharray="2.5 2"/><circle cx="18" cy="5" r="1.5" fill="currentColor"/></svg>', 'exam': '<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="14" height="16" rx="2"/><path d="M7.5 7h7M7.5 10.5h7M7.5 14h4"/></svg>'};
+function renderTabs(){$('tabs').innerHTML=TABS.map(t=>`<button type="button" role="tab" class="tab${t.id==='exam'?' examtab':''}" data-tab="${t.id}" aria-selected="${t.id===tab}">${TIC[t.id]}${t.n}<span class="tc" title="questions solved">${ST.tabs[t.id]||0}</span></button>`).join('');const nv=$('tabs'),on=nv.querySelector('[aria-selected="true"]');if(on&&nv.scrollWidth>nv.clientWidth){const l=on.offsetLeft-nv.offsetLeft;if(l<nv.scrollLeft||l+on.offsetWidth>nv.scrollLeft+nv.clientWidth)nv.scrollLeft=l-16}}
+function renderAll(full){showST();renderTabs();['easy','medium','hard'].forEach(md=>$('m-'+md).setAttribute('aria-pressed',String(md===mode)));$('modeblurb').textContent=tab==='exam'?BLURB[mode]:TABI[tab].blurb[mode];
+ const nd=!!G.q.noDiagram;$('dg').hidden=nd;$('legend').hidden=nd||!!G.q.axes;$('nb').hidden=!G.nb.length;
+ if(full)renderHead();renderDiagram();renderNB();renderSteps()}
+function renderHead(){const q=G.q;
+ $('qhead').innerHTML=`<p class="eyebrow"><span>${esc(q.src)} · ${tab==='exam'?'':esc(TABI[tab].n)+' · '}${mode[0].toUpperCase()+mode.slice(1)}</span><button class="btn small soft" type="button" id="newq">New question</button></p>
+ <h2>${esc(q.title)}</h2><div class="qtext">${q.text}</div>${q.note?`<p class="tip">${q.note}</p>`:''}`;
+ $('newq').onclick=()=>newQuestion();
+ $('ideas').innerHTML=`<span>Go via any point (triangle law)</span><span class="m">${VN('XY')} = ${VN('XZ')} + ${VN('ZY')}</span>
+  <span>Going backwards changes the sign</span><span class="m">${VN('YX')} = −${VN('XY')}</span>
+  <span>Parallel means scalar multiple</span><span class="m">${VN('XY')} ∥ ${VN('UV')} ⇔ ${VN('XY')} = ${sv('k')}${VN('UV')}</span>
+  <span>A point that splits a line in a ratio</span><span class="m">${P('AP')} : ${P('PB')} = 1 : 2 ⇒ ${VN('AP')} = ${fr(1,3)}${VN('AB')}</span>
+  <span>Collinear: parallel and a common point</span><span class="m">${VN('XZ')} = ${sv('k')}${VN('XY')}, common point ${P('X')}</span>
+  <span>Two expressions for the same vector</span><span class="m">compare the coefficients of each base vector</span>
+  <span>Similar triangles</span><span class="m">area ratio = (length ratio)²</span>`}
+
+function renderNB(){const ks=G.nb.map(e=>{const on=G.hl&&G.hl[0]===e.from&&G.hl[1]===e.to;const fresh=G.fresh===e.from+e.to;
+  return`<button type="button" class="nbi${e.given?' given':''}${fresh?' new':''}" data-nb="${e.from}${e.to}" aria-pressed="${on}">${VN(e.from+e.to)} = ${vecH(e.v)}</button>`}).join('');
+ G.fresh=null;
+ $('nb').innerHTML=`<h3>Your notebook <span>Known vectors. Dashed = given. Tap one to see it.</span></h3><div class="nbl">${ks}</div>`}
+
+/* ---------- diagram ---------- */
+const pvTarget=p=>p.t==='pcol'||p.t==='pmag'?p.name:p.t==='pnum'?p.tg:null;
+const pvView=p=>{const n=pvTarget(p);return{b:{from:n[0],to:n[1],legs:[],stage:'view'},target:true}};
+function renderDiagram(V){if(G.q.noDiagram){if(V)return'';$('dg').innerHTML='';return}{const ap=activePart();if(!V&&ap&&pvTarget(ap)&&(!G.solOpen||G.parts[G.solOpen.pi]===ap)){$('dg').classList.toggle('solmode',!!G.solOpen);$('dg').innerHTML=renderDiagram(pvView(ap));return}if(!V&&!G.solOpen&&ap&&ap.t==='scale'){$('dg').classList.remove('solmode');$('dg').innerHTML=renderDiagram({hl:[ap.u,ap.v],b:{from:ap.x,to:ap.y,legs:[],stage:'view'},target:true,marks:G.marks});return}}if(!V&&G.solOpen){$('dg').innerHTML=renderDiagram(solStep().view);$('dg').classList.add('solmode');return}if(!V)$('dg').classList.remove('solmode');const q=G.q,S={},W=420,pad=q.ptLab?64:q.pad||34,maxH=360;
+ for(const[n,p]of Object.entries(q.pts)){const x=qv(p[0]),y=qv(p[1]);S[n]=[x*q.draw.e1[0]+y*q.draw.e2[0],x*q.draw.e1[1]+y*q.draw.e2[1]]}
+ const xs=Object.values(S).map(p=>p[0]),ys=Object.values(S).map(p=>p[1]);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ let s=(W-2*pad)/Math.max(x1-x0,1e-6);if((y1-y0)*s>maxH-2*pad)s=(maxH-2*pad)/Math.max(y1-y0,1e-6);
+ const H=Math.max((y1-y0)*s+2*pad,180),ox=(W-(x1-x0)*s)/2-x0*s,oy=(H-(y1-y0)*s)/2-y0*s;
+ for(const n in S)S[n]=[S[n][0]*s+ox,S[n][1]*s+oy];
+ const cx=xs.reduce((a,b)=>a+b,0)/xs.length*s+ox,cy=ys.reduce((a,b)=>a+b,0)/ys.length*s+oy;
+ const f=v=>v.toFixed(1);
+ const seg=(a,b,cls,sh=0)=>{let[xa,ya]=S[a],[xb,yb]=S[b];if(sh){const dx=xb-xa,dy=yb-ya,L=Math.hypot(dx,dy)||1;xa+=dx/L*sh;ya+=dy/L*sh;xb-=dx/L*sh;yb-=dy/L*sh}return`<line class="${cls}" x1="${f(xa)}" y1="${f(ya)}" x2="${f(xb)}" y2="${f(yb)}"/>`};
+ let o='';
+ o+=`<defs><marker id="mk-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="m-acc" d="M0,0L10,5L0,10z"/></marker><marker id="mk-hl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path class="m-hl" d="M0,0L10,5L0,10z"/></marker><marker id="mk-pv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="m-pv" d="M0,0L10,5L0,10z"/></marker><marker id="mk-find" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="m-find" d="M0,0L10,5L0,10z"/></marker></defs>`;
+ // highlights under everything
+ const hl=V?V.hl:G.hl,marks=V?V.marks||[]:G.marks;
+ // known vector being used: a band plus a solid arrow along the line
+ const hlv=(a,c)=>{let[xa,ya]=S[a],[xb,yb]=S[c];const dx=xb-xa,dy=yb-ya,L=Math.hypot(dx,dy)||1;let ox=0,oy=0;
+  const sh=10;return`<line class="dg-hl" x1="${f(xa)}" y1="${f(ya)}" x2="${f(xb)}" y2="${f(yb)}"/><line class="dg-hlv" marker-end="url(#mk-hl)" x1="${f(xa+ox+dx/L*sh)}" y1="${f(ya+oy+dy/L*sh)}" x2="${f(xb+ox-dx/L*sh)}" y2="${f(yb+oy-dy/L*sh)}"/>`};
+ marks.forEach(([a,b])=>o+=seg(a,b,'dg-mark'));
+ const b=V?V.b:activeB();
+ const pcv=b&&b.pending&&b.pending.parent!=null?b.pending.cands[b.pending.parent]:null;
+ if(q.axes){const xs=Object.values(S).map(p=>p[0]),ys=Object.values(S).map(p=>p[1]),[ox,oy]=S.O;o+=`<line class="dg-axis" x1="${f(Math.min(...xs)-20)}" y1="${f(oy)}" x2="${f(Math.max(...xs)+20)}" y2="${f(oy)}"/><line class="dg-axis" x1="${f(ox)}" y1="${f(Math.min(...ys)-20)}" x2="${f(ox)}" y2="${f(Math.max(...ys)+20)}"/>`}
+ q.lines.forEach(L=>{o+=seg(L[0],L[L.length-1],'dg-line')});
+ (q.arrows||[]).forEach(([u,v])=>{o+=seg(u,v,'dg-pv" marker-end="url(#mk-pv)',5)});
+ // parallel chevrons
+ if(!q.noChev)q.par.forEach((fam,fi)=>fam.forEach(([u,v])=>{const[xa,ya]=S[u],[xb,yb]=S[v],dx=xb-xa,dy=yb-ya,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
+  for(let j=0;j<=fi;j++){const t=.7,mx=xa+dx*t+ux*j*7,my=ya+dy*t+uy*j*7;o+=`<polyline class="dg-chev" points="${f(mx-ux*6+nx*5)},${f(my-uy*6+ny*5)} ${f(mx)},${f(my)} ${f(mx-ux*6-nx*5)},${f(my-uy*6-ny*5)}"/>`}}));
+ // given vectors: arrowhead at midpoint and a bold label
+ let ga='';
+ const plab=Object.entries(S).map(([n,[x,y]])=>{let dx=x-cx,dy=y-cy,L=Math.hypot(dx,dy);if(L<8){dx=.75;dy=.85;L=1.13}return[[x,y],[x+dx/L*17,y+dy/L*17]]}).flat();
+ q.given.forEach(([u,v])=>{const[xa,ya]=S[u],[xb,yb]=S[v],dx=xb-xa,dy=yb-ya,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+  let nx=-uy,ny=ux;if(nx*((xa+xb)/2-cx)+ny*((ya+yb)/2-cy)<0){nx=-nx;ny=-ny}
+  let best=.5,bd=-1;for(const t of [.5,.42,.58,.36,.64,.3,.7]){const lx=xa+dx*t+nx*17,ly=ya+dy*t+ny*17,d=Math.min(...plab.map(([px,py])=>Math.hypot(px-lx,py-ly)),...plab.map(([px,py])=>Math.hypot(px-xa-dx*t,py-ya-dy*t)+6));if(d>bd){bd=d;best=t}if(d>26)break}
+  const tx=xa+dx*best,ty=ya+dy*best,mx=tx+ux*9,my=ty+uy*9;
+  ga+=`<path class="dg-garrow" d="M${f(mx)},${f(my)} L${f(mx-ux*17+(-uy)*8)},${f(my-uy*17+ux*8)} L${f(mx-ux*12)},${f(my-uy*12)} L${f(mx-ux*17-(-uy)*8)},${f(my-uy*17-ux*8)}z"/>`;
+  const e=nbGet(u,v),lab=vecH(e.v).replace(/<[^>]+>/g,'');
+  const anc=nx>.45?'start':nx<-.45?'end':'middle',off=anc==='middle'?17:11;
+  o+=`<text class="dg-vlab" x="${f(tx+nx*off)}" y="${f(ty+ny*off)}" text-anchor="${anc}" dominant-baseline="central">${esc(lab)}</text>`});
+ // goal arrow
+ if(hl)o+=hlv(hl[0],hl[1]);
+ if(pcv)o+=hlv(pcv.from,pcv.to);
+ if(b&&(b.stage==='build'||(V&&V.target)))o+=seg(b.from,b.to,'dg-target" marker-end="url(#mk-find)',10);
+ // path
+ if(b)b.legs.forEach((l,i)=>{o+=seg(l.x,l.y,'dg-path'+(V&&V.focus===i?' focus':'')+'" marker-end="url(#mk-acc)',9);const[xa,ya]=S[l.x],[xb,yb]=S[l.y],L=Math.hypot(xb-xa,yb-ya)||1;let nx=-(yb-ya)/L,ny=(xb-xa)/L;if(nx*((xa+xb)/2-cx)+ny*((ya+yb)/2-cy)>0){nx=-nx;ny=-ny}const tb=Math.min(.4,Math.max(18,.25*L)/L),bx=xa+(xb-xa)*tb,by=ya+(yb-ya)*tb;o+=`<circle class="dg-num" cx="${f(bx)}" cy="${f(by)}" r="8"/><text class="dg-numt" x="${f(bx)}" y="${f(by)}">${i+1}</text>`});
+ if(b&&b.pending)o+=seg(b.pending.x,b.pending.y,'dg-pend" marker-end="url(#mk-acc)',9);
+ o+=ga;
+ // points
+ const cur=V?V.cur:b&&b.stage==='build'?b.path[b.path.length-1]:null;
+ for(const[n,[x,y]]of Object.entries(S)){let dx=x-cx,dy=y-cy,L=Math.hypot(dx,dy);if(L<8){dx=.75;dy=.85;L=1.13}
+  const lx=x+dx/L*17,ly=y+dy/L*17,anc=q.ptLab&&q.ptLab[n]?(dx/L>.35?'start':dx/L<-.35?'end':'middle'):'middle',lx2=anc==='start'?lx-6:anc==='end'?lx+6:lx;
+  if(b&&b.stage==='build'&&!b.pending&&lv()==='easy'&&n!==cur){const inf=legInfo(cur,n,b);if(inf.ok)o+=`<circle class="dg-ring" cx="${f(x)}" cy="${f(y)}" r="11"/>`}
+  if(n===cur)o+=`<circle class="dg-cur" cx="${f(x)}" cy="${f(y)}" r="12"/>`;
+  if(b&&(b.stage==='build'||(V&&V.target))&&n===b.to)o+=`<circle class="dg-start" cx="${f(x)}" cy="${f(y)}" r="8"/>`;
+  o+=`<circle class="dg-pt" cx="${f(x)}" cy="${f(y)}" r="4"/><text class="dg-lab" x="${f(lx2)}" y="${f(ly)}" text-anchor="${anc}" dominant-baseline="central">${n}${q.ptLab&&q.ptLab[n]?`<tspan class="dg-co">${q.ptLab[n]}</tspan>`:''}</text>`;
+  if(!V)o+=`<circle class="hit" data-pt="${n}" cx="${f(x)}" cy="${f(y)}" r="20" tabindex="${b&&b.stage==='build'?0:-1}" role="button" aria-label="Point ${n}"/>`}
+ const svg=`<svg viewBox="0 0 ${W} ${f(H)}" role="img" aria-label="Diagram for the question">${o}</svg>`;if(V)return svg;$('dg').innerHTML=svg}
+
+/* ---------- parts ---------- */
+function partTitle(p){const B=G.q.basis.map(bv);
+ if(p.t==='expr')return`Express ${VN(p.from+p.to)} in terms of ${p.sym?`${sv(p.sym[0])}, ${B[0]} and ${B[1]}`:`${B[0]} and/or ${B[1]}`}.`;
+ if(p.t==='par')return`Show that ${P(p.u.join(''))} is parallel to ${P(p.v.join(''))}.`;
+ if(p.t==='col')return`Show that ${P(p.pts[0])}, ${P(p.pts[1])} and ${P(p.pts[2])} are collinear.`;
+ if(p.t==='solve')return`Find the values of ${sv('h')} and ${sv('k')}.`;
+ if(p.t==='ratio')return p.h;
+ if(p.t==='scale')return`Find the scale factor: ${VN(p.x+p.y)} = ? × ${VN(p.u+p.v)}`;
+ if(p.t==='pcheck')return`Is ${VN(p.u.join(''))} parallel to ${VN(p.v.join(''))}?`;
+ if(p.t==='ccheck'){const[X,Y,Z]=p.pts;return`${VN('O'+X)} = ${vecH(p.pos[X])}, &nbsp;${VN('O'+Y)} = ${vecH(p.pos[Y])}, &nbsp;${VN('O'+Z)} = ${vecH(p.pos[Z])}. Show that ${P(X)}, ${P(Y)} and ${P(Z)} are collinear.`}
+ if(p.t==='pcol')return`Find ${VN(p.name)} as a column vector.`;
+ if(p.t==='pmag')return`Find |${VN(p.name)}|, the length of ${VN(p.name)}. Leave a surd, or give 3 significant figures.`;
+ if(p.t==='pnum')return p.h;
+ if(p.t==='cmp')return`${VN(p.name)} = ${sv('h')}(${vecH(p.P)}) and ${VN(p.name)} = ${vecH(p.A)} + ${sv('k')}(${vecH(p.D)}). Find ${sv('h')} and ${sv('k')}.`}
+function solSteps(i){if(!G.solSteps)G.solSteps=buildSolution();return G.solSteps.filter(x=>x.pi===i)}
+function solStep(){const o=G.solOpen;return o?solSteps(o.pi)[o.i]:null}
+function solPanelH(i){const st=solSteps(i),k=G.solOpen.i,cur=st[k];
+ return`<div class="isol" aria-live="polite"><div class="isol-h"><span class="tag">Worked solution</span><span class="help">Step ${k+1} of ${st.length}</span></div>
+  ${G.q.noDiagram?'':`<div class="isol-dg diagram">${renderDiagram(cur.view)}</div>`}
+  <h4>${cur.title}</h4><div class="isol-b">${cur.html}</div>
+  <div class="isol-f"><button class="btn small" type="button" data-act="solprev" ${k===0?'disabled':''}>← Back</button><div class="sbar"><i style="width:${(k+1)/st.length*100}%"></i></div>${k<st.length-1?`<button class="btn small primary" type="button" data-act="solnext">Next →</button>`:`<button class="btn small" type="button" data-act="psol" data-i="${i}">Hide solution</button>`}</div>
+  <p class="help">The diagram shows the solution while this is open. Hide it to carry on with your own working.</p></div>`}
+function renderSteps(){const out=G.parts.map((p,i)=>{const now=i===G.cur&&!G.complete,cls=p.done?'done':now?'now':'locked',open=G.solOpen&&G.solOpen.pi===i;
+  const sb=p.done||now?`<button class="btn small sbtn${open?' on':''}" type="button" data-act="psol" data-i="${i}" aria-expanded="${!!open}">${open?'Hide solution':'Solution'}</button>`:'';
+  return`<article class="step ${cls}${open?' solopen':''}"><div class="step-h"><span class="num">${ROMAN[i]}</span><h3>${partTitle(p)}</h3>${sb}<span class="pill">${p.done?'Done':now?'Now':'Later'}</span></div>${p.done||now?`<div class="step-b">${open?solPanelH(i):''}${p.done?doneH(p):bodyH(p)}</div>`:''}</article>`}).join('');
+ const fin=G.complete?`<div class="finish"><div><h3>Question complete</h3><p>Every part is done. Try another one, or pick a different skill tab at the top.</p></div><button class="btn primary" type="button" data-act="next">Next question</button></div>`:'';
+ $('steps').innerHTML=out+fin;enhanceInputs($('steps'));
+ const f=$('steps').querySelector('.step.now input.box:not([disabled])');if(f&&document.activeElement&&document.activeElement.tagName!=='INPUT'&&!matchMedia('(pointer:coarse)').matches)f.focus({preventScroll:true})}
+function doneH(p){
+ if(p.t==='expr'){if(p.auto)return`<div class="doneline">${VN(p.from+p.to)} = ${vecH(p.result)}</div><p class="help">You already found this one earlier, so it came straight from your notebook.</p>`;return workH(p.work,true)}
+ if(p.t==='par'||p.t==='col')return`<div class="doneline">${p.concl}</div>`;
+ if(p.t==='solve')return`<div class="doneline">${sv('h')} = ${qH(G.q.unknown[p.pt].h)}, &nbsp; ${sv('k')} = ${qH(G.q.unknown[p.pt].k)}</div>`;
+ if(p.t==='ratio')return`<div class="doneline">${p.ans[0]} : ${p.ans[1]}</div><p class="help">${p.expl}</p>`;
+ if(p.t==='scale')return`<div class="doneline">${VN(p.x+p.y)} = ${coefH(LC(scaleK(p)))||''}${VN(p.u+p.v)}</div>`;
+ if(p.t==='pcheck'||p.t==='ccheck')return`<div class="doneline txt">${p.concl}</div>`;
+ if(p.t==='pcol')return`<div class="doneline">${VN(p.name)} = ${colN(p.ans)}</div>`;
+ if(p.t==='pmag'){const n=p.v[0]**2+p.v[1]**2;return`<div class="doneline">|${VN(p.name)}| = √${n} = ${magH(n)}</div>`}
+ if(p.t==='pnum')return`<div class="doneline">${qH(p.ans)}</div>`;
+ if(p.t==='cmp')return`<div class="work">${cmpEqs(p)}<div class="ln fin">${sv('h')} = ${qH(p.h)}, &nbsp; ${sv('k')} = ${qH(p.k)}</div></div>`}
+function msgH(m){if(!m)return'';return`<p class="fb ${m.kind}">${m.html}</p>${m.sub?`<div class="row"><button class="btn small" type="button" data-act="sub" data-a="${m.sub[0]}" data-b="${m.sub[1]}">Find ${VN(m.sub.join(''))} first</button></div>`:''}`}
+function bodyH(p){const b=activeB();
+ if(b)return builderH(b,p);
+ if(p.t==='par')return parH(p);
+ if(p.t==='col')return colH(p);
+ if(p.t==='solve')return solveH(p);
+ if(p.t==='ratio')return ratioH(p);
+ if(p.t==='scale')return scaleH(p);
+ if(p.t==='pcheck')return p.stage==='decide'?pcheckH(p):p.stage==='reason'?reasonH(p):kRow(p,p.u,p.v);
+ if(p.t==='ccheck')return p.stage==='ab'||p.stage==='bc'?ccheckH(p):p.stage==='reason'?reasonH(p):kRow(p,p.u,p.v);
+ if(p.t==='cmp')return cmpH(p);
+ if(p.t==='pcol')return`<div class="prompt"><div class="eqrow">${VN(p.name)} = <span class="colv in"><input class="box" id="pct" aria-label="top number" autocomplete="off" spellcheck="false"><input class="box" id="pcb" aria-label="bottom number" autocomplete="off" spellcheck="false"></span></div>
+  ${p.tries>0?`<p class="fb hint">${p.hint}</p>`:''}<div class="row"><button class="btn primary" type="button" data-act="pcol">Check</button>${p.tries>=2?`<button class="btn" type="button" data-act="pshow">Show me</button>`:''}</div>${msgH(p.msg)}</div>`;
+ if(p.t==='pmag')return`<div class="prompt"><div class="eqrow">|${VN(p.name)}| = <input class="box" id="pmg" aria-label="length" autocomplete="off" spellcheck="false" placeholder="?"></div><p class="help">Type a surd like <code>sqrt(13)</code> or <code>2sqrt(5)</code>, a whole number, or a decimal to 3 s.f.</p>
+  ${p.tries>0?`<p class="fb hint">${VN(p.name)} = ${colN(p.v)}, so |${VN(p.name)}| = √((${nH(p.v[0])})² + (${nH(p.v[1])})²). A negative number squared is positive.</p>`:''}<div class="row"><button class="btn primary" type="button" data-act="pmag">Check</button>${p.tries>=2?`<button class="btn" type="button" data-act="pshow">Show me</button>`:''}</div>${msgH(p.msg)}</div>`;
+ if(p.t==='pnum')return`<div class="prompt"><div class="eqrow">${p.h.match(/value of (<i class="sv">\w<\/i>)/)[1]} = <input class="box" id="pnm" aria-label="value" autocomplete="off" spellcheck="false" placeholder="?"></div>
+  ${p.tries>0?`<p class="fb hint">${p.hint}</p>`:''}<div class="row"><button class="btn primary" type="button" data-act="pnum">Check</button>${p.tries>=2?`<button class="btn" type="button" data-act="pshow">Show me</button>`:''}</div>${msgH(p.msg)}</div>`;
+ return''}
+function pvNum(id){const raw=$(id).value.trim(),v=tryLin(raw);return raw&&v&&lconst(v)?qv(v.c):null}
+function pcolCheck(){const p=activePart(),x=pvNum('pct'),y=pvNum('pcb');
+ if(x===null||y===null){p.msg={kind:'bad',html:'Type a number in each box.'};renderAll();return}
+ if(x===p.ans[0]&&y===p.ans[1]){award(p.tries===0);completePart(p);renderAll();return}
+ p.tries++;p.msg={kind:'bad',html:x===-p.ans[0]&&y===-p.ans[1]?`That is ${VN(p.name.split('').reverse().join(''))}, the wrong way round. It is the end point minus the start point.`:x===p.ans[0]||y===p.ans[1]?`One number is right. Check the ${x===p.ans[0]?'bottom':'top'} one.`:'Not quite. Use the hint below.'};
+ const keep=[$('pct').value,$('pcb').value];renderAll();[['pct',0],['pcb',1]].forEach(([d,i])=>{$(d).value=keep[i];$(d).dispatchEvent(new Event('input'))});shakeEl('pct')}
+function magVal(raw){const s=raw.replace(/\s+/g,'').replace(/sqrt|root/gi,'√').replace(/[()]/g,'');const m=s.match(/^(\d+(?:\.\d+)?)?(?:\*?√(\d+(?:\.\d+)?))?$/);if(!m||(!m[1]&&!m[2]))return null;return{v:(m[1]?+m[1]:1)*(m[2]?Math.sqrt(+m[2]):1),root:!!m[2]}}
+function pmagCheck(){const p=activePart(),n=p.v[0]**2+p.v[1]**2,t=Math.sqrt(n),r=magVal($('pmg').value);
+ if(!r){p.msg={kind:'bad',html:'Type a length like <code>sqrt(13)</code>, <code>2sqrt(5)</code>, <code>5</code> or <code>3.61</code>.'};renderAll();return}
+ const exact=Math.abs(r.v-t)<1e-9,sf=!r.root&&+t.toPrecision(3)===r.v;
+ if(exact||sf){award(p.tries===0);completePart(p);renderAll();return}
+ p.tries++;const near=!r.root&&Math.abs(r.v-t)<.06;p.msg={kind:'bad',html:near?'Nearly. Give your answer to 3 significant figures, or leave it as a surd.':Math.abs(r.v-Math.sqrt(Math.abs(p.v[0])+Math.abs(p.v[1])))<1e-9||Math.abs(r.v-(Math.abs(p.v[0])+Math.abs(p.v[1])))<1e-9?'Square each number first, add the squares, then take the square root.':'Not quite. Use the hint below.'};
+ const keep=$('pmg').value;renderAll();$('pmg').value=keep;$('pmg').dispatchEvent(new Event('input'));shakeEl('pmg')}
+function pnumCheck(){const p=activePart(),raw=$('pnm').value.trim(),v=tryLin(raw);
+ if(!raw||!v||!lconst(v)){p.msg={kind:'bad',html:'Type a number.'};renderAll();return}
+ if(qe(v.c,p.ans)){award(p.tries===0);completePart(p);renderAll();return}
+ p.tries++;p.msg={kind:'bad',html:'Not quite. Use the hint below.'};renderAll();shakeEl('pnm')}
+/* ---------- skill drill parts ---------- */
+const scaleK=p=>kOf(dnum(p.x,p.y),dnum(p.u,p.v));
+function scaleH(p){const xy=VN(p.x+p.y),uv=VN(p.u+p.v),same=lineOf(p.x,p.y)===lineOf(p.u,p.v)&&lineOf(p.x,p.y)>=0;
+ return`<div class="prompt"><p class="pq"><b>${xy} ${same?'lies on the same straight line as':'is parallel to'} ${uv}.</b> What scale factor turns ${uv} into ${xy}?</p>${stripH({x:p.x,y:p.y},{from:p.u,to:p.v},'sp-f')}
+ <div class="eqrow">${xy} = <input class="box" id="sk" aria-label="scale factor" autocomplete="off" spellcheck="false" placeholder="?"> × ${uv}</div>
+ ${p.tries>0?`<p class="fb hint">Count the equal parts: how long is ${P(p.x+p.y)} compared with ${P(p.u+p.v)}? Same direction gives a positive number, opposite direction gives a negative one.</p>`:''}
+ <div class="row"><button class="btn primary" type="button" data-act="sk">Check</button>${p.tries>=2?`<button class="btn" type="button" data-act="skshow">Show me</button>`:''}</div>${msgH(p.msg)}</div>`}
+function scaleCheck(){const p=activePart(),raw=$('sk').value,v=tryLin(raw);
+ if(!raw.trim()||!v||!lconst(v)){p.msg={kind:'bad',html:'Type a number, like 2, −1 or 1/3.'};renderAll();return}
+ const k=scaleK(p);if(qe(v.c,k)){award(p.tries===0);completePart(p);renderAll();return}
+ p.tries++;p.msg={kind:'bad',html:qe(v.c,qneg(k))?`The size is right. Now check the direction: does ${VN(p.x+p.y)} point the same way as ${VN(p.u+p.v)}?`:qe(v.c,qdv(ONE,k))?`That is the other way round. You want the number that turns ${VN(p.u+p.v)} into ${VN(p.x+p.y)}.`:'Not quite. Use the picture: compare the two lengths.'};renderAll();shakeEl('sk')}
+function pcheckH(p){const B=G.q.basis;
+ return`<div class="work"><div class="ln">${VN(p.u.join(''))} = ${vecH(p.uv)}</div><div class="ln">${VN(p.v.join(''))} = ${vecH(p.vv)}</div></div>
+ <p class="pq">Is one of them a number times the other?</p>
+ <div class="chips"><button class="chip txt" type="button" data-act="pc" data-v="1">Yes, parallel</button><button class="chip txt" type="button" data-act="pc" data-v="0">No, not parallel</button></div>
+ ${p.tries>0?`<p class="fb hint">Divide the ${bv(B[0])} numbers, then divide the ${bv(B[1])} numbers. If both divisions give the same answer, the vectors are parallel.</p>`:''}${msgH(p.msg)}`}
+function nonParWhy(p){const B=G.q.basis,u=p.uv.map(l=>l.c),v=p.vv.map(l=>l.c),r=[0,1].map(i=>qz(v[i])?(qz(u[i])?'any':null):qdv(u[i],v[i]));
+ const say=i=>r[i]==='any'?`anything`:r[i]===null?`impossible (${VN(p.v.join(''))} has no ${bv(B[i])} part)`:qH(r[i]);
+ return`${VN(p.u.join(''))} is not parallel to ${VN(p.v.join(''))}: to scale the ${bv(B[0])} part you would need ${say(0)}, but for the ${bv(B[1])} part you would need ${say(1)}. No single scale factor works.`}
+function pcPick(v){const p=activePart(),ok=(v===1)===p.isPar;
+ if(ok){award(p.tries===0);p.tries=0;p.msg=null;if(p.isPar){p.stage='k'}else{p.concl=nonParWhy(p);completePart(p)}renderAll();return}
+ p.tries++;p.msg={kind:'bad',html:p.isPar?'Look again: try dividing each number in the first vector by the matching number in the second.':'Check both parts: does the same number scale the first part and the second part?'};renderAll()}
+function ccheckH(p){const[X,Y,Z]=p.pts,[S,T]=p.stage==='ab'?[X,Y]:[Y,Z];
+ return`${p.stage==='bc'?`<div class="work"><div class="ln">${VN(X+Y)} = ${vecH(nbGet(X,Y).v)}</div></div>`:''}
+ <div class="prompt"><p class="pq">${p.stage==='ab'?'First':'Next'}, find ${VN(S+T)}. Go back to the origin, then out to ${P(T)}: ${VN(S+T)} = ${VN(S+'O')} + ${VN('O'+T)} = ${VN('O'+T)} − ${VN('O'+S)}.</p>
+ <div class="eqrow">${VN(S+T)} = <input class="box wide" id="cv" aria-label="vector" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+ ${p.tries>0?`<p class="fb hint">Work out (${vecH(p.pos[T])}) − (${vecH(p.pos[S])}). The minus sign applies to every term in the second bracket.</p>`:''}
+ <div class="row"><button class="btn primary" type="button" data-act="cv">Check</button>${p.tries>=2?`<button class="btn" type="button" data-act="cvshow">Show me</button>`:''}</div>${msgH(p.msg)}</div>`}
+function ccNext(p,first){const[X,Y,Z]=p.pts,[S,T]=p.stage==='ab'?[X,Y]:[Y,Z];award(first);nbAdd(S,T,va(p.pos[T],vneg(p.pos[S])));p.tries=0;p.msg=null;p.stage=p.stage==='ab'?'bc':'k'}
+function ccCheck(){const p=activePart(),[X,Y,Z]=p.pts,[S,T]=p.stage==='ab'?[X,Y]:[Y,Z],v=tryVec($('cv').value),want=va(p.pos[T],vneg(p.pos[S]));
+ if(!v){p.msg={kind:'bad',html:`Type a vector using ${G.q.basis.map(bv).join(' and ')}.`};renderAll();return}
+ if(veq(v,want)){ccNext(p,p.tries===0);renderAll();return}
+ p.tries++;p.msg={kind:'bad',html:veq(v,vneg(want))?`That is ${VN(T+S)}, the wrong way round. ${VN(S+T)} is the end point minus the start point: ${VN('O'+T)} − ${VN('O'+S)}.`:veq(v,va(p.pos[T],p.pos[S]))?'You added the two position vectors. Subtract instead.':'Not quite. Subtract each part separately.'};renderAll();shakeEl('cv')}
+function lprop(S,E){const cs=['c','h','k'],j=cs.find(c=>!qz(E[c]));if(!j||qz(S[j]))return false;const lam=qdv(S[j],E[j]);return cs.every(c=>qe(S[c],qm(E[c],lam)))}
+function cmpEqs(p){const B=G.q.basis;return[0,1].map(i=>`<div class="ln">Compare ${bv(B[i])}: &nbsp;${linH(p.r1[i])} = ${linH(p.r2[i])}</div>`).join('')}
+function cmpH(p){const B=G.q.basis,nm=VN(p.name);
+ let o=`<div class="work"><div class="ln">${nm} = ${sv('h')}(${vecH(p.P)}) = ${vecH(p.r1)}</div><div class="ln">${nm} = ${vecH(p.A)} + ${sv('k')}(${vecH(p.D)})${p.stage==='hk'?` = ${vecH(p.r2)}`:''}</div></div>`;
+ if(p.stage==='eq'){const ins=i=>`<input class="box eqb" id="e${i}l" aria-label="left side" autocomplete="off" spellcheck="false"> = <input class="box eqb" id="e${i}r" aria-label="right side" autocomplete="off" spellcheck="false">`;
+  return o+`<div class="prompt"><p class="pq"><b>Write one equation for each base vector.</b> Expand the brackets, then match the numbers in front of ${bv(B[0])}, and the numbers in front of ${bv(B[1])}.</p>
+  <div class="eqrow eqc"><span class="eql">Compare ${bv(B[0])}:</span>${ins(0)}</div><div class="eqrow eqc"><span class="eql">Compare ${bv(B[1])}:</span>${ins(1)}</div>
+  ${p.tries>0?`<p class="fb hint">${sv('h')}(${vecH(p.P)}) = ${vecH(p.r1)}. The second expression expands to ${vecH(p.r2)}. Now set the ${bv(B[0])} numbers equal.</p>`:''}
+  <div class="row"><button class="btn primary" type="button" data-act="eqc">Check</button>${p.tries>=2?`<button class="btn" type="button" data-act="eqshow2">Show me</button>`:''}</div>${msgH(p.msg)}</div>`}
+ return o+`<div class="work">${cmpEqs(p)}</div><div class="prompt"><p class="pq"><b>Solve the two equations together.</b> Make one letter the subject of one equation and substitute into the other.</p>
+  <div class="eqrow">${sv('h')} = <input class="box" id="hin" aria-label="h" autocomplete="off" spellcheck="false"> &nbsp; ${sv('k')} = <input class="box" id="kin2" aria-label="k" autocomplete="off" spellcheck="false"></div>
+  <div class="row"><button class="btn primary" type="button" data-act="cmpk">Check</button>${p.tries>=2?`<button class="btn" type="button" data-act="cmpkshow">Show me</button>`:''}</div>${msgH(p.msg)}</div>`}
+function eqCheck(){const p=activePart(),res=[0,1].map(i=>{const l=tryLin($(`e${i}l`).value),r=tryLin($(`e${i}r`).value);if(!l||!r||!$(`e${i}l`).value.trim()||!$(`e${i}r`).value.trim())return null;return lprop(la(l,lneg(r)),la(p.r1[i],lneg(p.r2[i])))});
+ if(res.some(x=>x===null)){p.msg={kind:'bad',html:`Fill in both sides of both equations, using ${sv('h')} and ${sv('k')}.`};renderAll();return}
+ if(res[0]&&res[1]){award(p.tries===0);p.tries=0;p.msg=null;p.stage='hk';renderAll();return}
+ const B=G.q.basis;p.tries++;p.msg={kind:'bad',html:`${res[0]?`The ${bv(B[0])} equation is right. `:`Check the ${bv(B[0])} equation. `}${res[1]?`The ${bv(B[1])} equation is right.`:`Check the ${bv(B[1])} equation.`}`};
+ const keep=['e0l','e0r','e1l','e1r'].map(x=>$(x).value);renderAll();['e0l','e0r','e1l','e1r'].forEach((x,i)=>{$(x).value=keep[i];$(x).dispatchEvent(new Event('input'))})}
+function cmpkCheck(){const p=activePart(),h=tryLin($('hin').value),k=tryLin($('kin2').value);
+ if(!h||!k||!lconst(h)||!lconst(k)||!$('hin').value.trim()||!$('kin2').value.trim()){p.msg={kind:'bad',html:'Type a number in each box, like 3/5.'};renderAll();return}
+ const oh=qe(h.c,p.h),ok=qe(k.c,p.k);if(oh&&ok){award(p.tries===0);completePart(p);renderAll();return}
+ p.tries++;p.msg={kind:'bad',html:`${oh?`${sv('h')} is right. `:''}${ok?`${sv('k')} is right. `:''}Check by putting your values back into both equations.`};renderAll()}
+
+/* ---------- builder ---------- */
+function legEq(l){const xy=VN(l.x+l.y);
+ if(l.kind==='known')return{eq:`${xy} = ${vecH(l.vec)}`,why:l.base.given?'Given in the question.':'From your notebook.'};
+ if(l.kind==='rev')return{eq:`${xy} = −${VN(l.base.from+l.base.to)} = ${legRaw(l)}${vTerms(l.base.v)>1?` = ${vecH(l.vec)}`:''}`,why:'Walking backwards along a known vector, so the sign flips.'};
+ if(l.kind==='scal')return{eq:`${xy} = ${coefH(LC(l.k))}${VN(l.parent.join(''))} = ${legRaw(l)}`,why:`Same line or parallel to ${VN(l.parent.join(''))}, so it is a scalar multiple of it.`};
+ if(l.kind==='sym')return{eq:`${xy} = ${coefH(l.coef)}${VN(l.parent.join(''))} = ${legRaw(l)}`,why:l.derived?'Worked out from the fact given about this line.':'Given in the question.'}}
+function legRaw(l){
+ if(l.kind==='known')return vecH(l.vec);
+ if(l.kind==='rev')return vTerms(l.base.v)>1?`−(${vecH(l.base.v)})`:vecH(l.vec);
+ const c=l.kind==='scal'?LC(l.k):l.coef,pv=l.parentV;
+ return vTerms(pv)>1&&!(lconst(c)&&qe(c.c,ONE))?`${coefH(c)}(${vecH(pv)})`:vecH(vsc(pv,c))}
+function workH(b,done){const names=b.legs.map(l=>VN(l.x+l.y)).join(' + '),raw=joinT(b.legs.map(legRaw)),fin=vecH(b.sum);
+ let o=`<div class="work"><div class="ln">${VN(b.from+b.to)} = ${names}</div>`;
+ if(raw!==fin||b.legs.length>1)o+=`<div class="ln">${'&emsp;'}= ${raw}</div>`;
+ if(done||b.stage==='done')o+=`<div class="ln fin">${'&emsp;'}= ${fin}</div>`;
+ return o+'</div>'}
+function builderH(b,p){let o='';
+ if(!b.main)o+=`<div class="side">Side step: find ${VN(b.from+b.to)} first. It goes into your notebook, then you carry on where you left off. <button class="btn small soft" type="button" data-act="cancelsub">Cancel side step</button></div>`;
+ o+=`<div class="goal"><span class="tag">Find</span><span class="big">${VN(b.from+b.to)}</span><span class="help">Start at ${P(b.from)}. Tap points on the diagram to walk to ${P(b.to)}.</span></div>`;
+ o+=`<div class="trail" aria-label="Your path">${b.path.map((x,i)=>`${i?'<span class="ar">→</span>':''}<span class="tp">${x}</span>`).join('')}${b.stage==='build'?`<span class="ar">→</span><span class="tp wait">${b.pending?'enter the scale factor below':'tap the next point'}</span>`:''}</div>`;
+ if(b.legs.length&&b.stage==='build')o+=`<ol class="legs">${b.legs.map((l,i)=>`<li><span class="n">${i+1}</span><span class="eq">${legPre(l)}</span><span class="why">${l.kind==='known'||l.kind==='rev'?'You will write this vector when the path is finished.':'Scale factor found. You will write the vector when the path is finished.'}</span></li>`).join('')}</ol>`;
+ if(b.stage==='legs')o+=legsH(b);
+ else if(b.legs.length&&b.stage!=='build')o+=`<ol class="legs">${b.legs.map((l,i)=>{const e=legEq(l);return`<li><span class="n">${i+1}</span><span class="eq">${e.eq}</span><span class="why">${e.why}</span></li>`}).join('')}</ol>`;
+ if(b.pending)o+=pendH(b);
+ o+=msgH(b.msg);
+ if(b.stage==='simp'){o+=workH(b,false);
+  const B=G.q.basis;o+=`<div class="prompt"><p class="pq">Collect like terms. Type the number in front of each vector${b.sym?` (it can include ${sv(b.sym[0])}, e.g. 2h/3 or 1 − k)`:''}. Use 0 if a vector does not appear.</p>
+   <div class="eqrow">${VN(b.from+b.to)} = <input class="box" id="c0" aria-label="number in front of ${B[0]}" autocomplete="off" autocapitalize="off" spellcheck="false">${bv(B[0])} + <input class="box" id="c1" aria-label="number in front of ${B[1]}" autocomplete="off" autocapitalize="off" spellcheck="false">${bv(B[1])}</div>
+   <div class="row"><button class="btn primary" type="button" data-act="simp">Check</button>${b.tries>=2?`<button class="btn" type="button" data-act="simpShow">Show me</button>`:''}</div>${msgH(b.smsg)}</div>`}
+ if(b.stage==='build'&&b.legs.length)o+=`<div class="row"><button class="btn small" type="button" data-act="undo">Undo last step</button><button class="btn small soft" type="button" data-act="clear">Start again</button></div>`;
+ else if(b.stage==='build'&&b.pending)o+=`<div class="row"><button class="btn small" type="button" data-act="undo">Cancel this step</button></div>`;
+ return o}
+function legPre(l){const xy=VN(l.x+l.y);if(l.kind==='scal')return`${xy} = ${coefH(LC(l.k))||''}${VN(l.parent.join(''))}`;if(l.kind==='sym')return`${xy} = ${coefH(l.coef)}${VN(l.parent.join(''))}`;return xy}
+function legsH(b){const B=G.q.basis;
+ let o=`<div class="prompt"><p class="pq"><b>Path done. Now write each step as a vector.</b> Use your notebook. Type it like <code>-${B[1]}</code>, <code>${B[0]}-${B[1]}</code> or <code>1/3(${B[0]}+${B[1]})</code>, which shows as ${fmtMath('-'+B[1])}, ${fmtMath(B[0]+'-'+B[1])} or ${fmtMath('1/3('+B[0]+'+'+B[1]+')')}.</p><ol class="legs">`;
+ b.legs.forEach((l,i)=>{const pre=legPre(l),xy=VN(l.x+l.y);
+  if(l.typed){const e=legEq(l);o+=`<li><span class="n">${i+1}</span><span class="eq">${e.eq}</span><span class="why">${e.why}</span></li>`;return}
+  o+=`<li><span class="n">${i+1}</span><span class="eqrow" style="font-size:19px">${pre}${l.kind==='scal'||l.kind==='sym'?' =':' ='} <input class="box wide${l.fb?' bad':''}" id="leg${i}" aria-label="vector for step ${i+1}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(l.last||'')}"></span>${l.fb?`<span class="why fbt">${l.fb}</span>`:''}${l.tries>=2?`<span class="why"><button class="btn small" type="button" data-act="legshow" data-i="${i}">Show me</button></span>`:''}</li>`});
+ o+=`</ol><div class="row"><button class="btn primary" type="button" data-act="legs">Check</button><button class="btn small soft" type="button" data-act="repath">Change my path</button></div>${msgH(b.lmsg)}</div>`;
+ return o}
+function legFb(l,v){const xy=VN(l.x+l.y);
+ if(veq(v,vneg(l.vec)))return l.kind==='rev'?`Check the direction. You are going from ${P(l.x)} to ${P(l.y)}, which is the opposite way to ${VN(l.base.from+l.base.to)}. Going backwards flips the sign.`:`Check the sign: the direction is the wrong way round.`;
+ if(l.kind==='known')return`${xy} is in your notebook (or given in the question). Copy it exactly.`;
+ if(l.kind==='rev')return`Find ${VN(l.base.from+l.base.to)} in your notebook. ${xy} goes the opposite way, so it is the negative of that.`;
+ if(l.kind==='scal')return`Multiply: ${VN(l.parent.join(''))} = ${vecH(l.parentV)}, so ${xy} = ${coefH(LC(l.k))||''}(${vecH(l.parentV)}). Remember to multiply every term.`;
+ return`Put ${VN(l.parent.join(''))} = ${vecH(l.parentV)} in brackets and multiply by ${linH(l.coef)}.`}
+function legsCheck(){const b=activeB();let all=true,any=false;
+ b.legs.forEach((l,i)=>{if(l.typed)return;const el=$('leg'+i),raw=el?el.value:'';l.last=raw;if(!raw.trim()){all=false;return}any=true;
+  const v=tryVec(raw);if(!v){l.fb=`That could not be read. Use the letters ${G.q.basis.map(bv).join(' and ')}, like ${bv('−'+G.q.basis[0])}.`;all=false;return}
+  if(veq(v,l.vec)){award(l.tries===0);l.typed=true;l.fb=null}else{l.tries++;l.fb=legFb(l,v);all=false}});
+ b.lmsg=any?null:{kind:'info',html:'Type a vector in each box first.'};
+ if(b.legs.every(l=>l.typed)){b.lmsg=null;legsDone(b)}
+ renderAll()}
+/* picture of the two vectors side by side, so the scale factor can be seen */
+function stripH(pd,c,nc='sp-n'){const W=340,x0=24,x1=W-24,ar=(xa,xb,y,cls,lab)=>{const d=xb>xa?1:-1;return`<line class="${cls}" x1="${xa}" y1="${y}" x2="${xb-d*2}" y2="${y}"/><path class="${cls}h" d="M${xb},${y}l${-d*9},-5v10z"/><text class="sp-l ${cls}t" x="${(xa+xb)/2}" y="${y-8}" text-anchor="middle">${lab}</text>`};
+ const same=lineOf(pd.x,pd.y)===lineOf(c.from,c.to);let o='',ts;
+ if(same){const L=G.q.lines[lineOf(c.from,c.to)].filter(q=>!G.unknown.has(q)),d=dnum(c.from,c.to),tt=Object.fromEntries(L.map(q=>[q,q===c.from?0:qv(kOf(dnum(c.from,q),d))]));
+  const lo=Math.min(...Object.values(tt)),hi=Math.max(...Object.values(tt)),X=t=>x0+(t-lo)/(hi-lo||1)*(x1-x0);
+  o+=`<line class="sp-base" x1="${x0}" y1="74" x2="${x1}" y2="74"/>`+L.map(q=>`<circle class="sp-pt" cx="${X(tt[q])}" cy="74" r="3.5"/><text class="sp-p" x="${X(tt[q])}" y="94" text-anchor="middle">${q}</text>`).join('');
+  o+=ar(X(tt[c.from]),X(tt[c.to]),22,'sp-k',c.from+c.to)+ar(X(tt[pd.x]),X(tt[pd.y]),52,'sp-n',pd.x+pd.y).replace(/sp-n/g,nc)}
+ else{const k=qv(kOf(dnum(pd.x,pd.y),dnum(c.from,c.to))),lo=Math.min(0,k),hi=Math.max(1,k),X=t=>x0+(t-lo)/(hi-lo)*(x1-x0);
+  o+=ar(X(0),X(1),26,'sp-k',c.from+c.to)+ar(X(0),X(k),66,nc,pd.x+pd.y)+`<line class="sp-base" x1="${X(0)}" y1="14" x2="${X(0)}" y2="80" stroke-dasharray="3 3"/>`}
+ return`<div class="strip"><svg viewBox="0 0 ${W} ${same?104:86}" role="img" aria-label="${c.from+c.to} and ${pd.x+pd.y} drawn side by side">${o}</svg><p class="help">${same?`Both vectors lie on the line ${P(G.q.lines[lineOf(c.from,c.to)].join(''))}, drawn flat here.`:'The two parallel vectors, moved so they start at the same place.'}</p></div>`}
+function pendH(b){const pd=b.pending,xy=VN(pd.x+pd.y);let o=`<div class="prompt">`;
+ if(pd.cands.length>1&&pd.parent==null){o+=`<p class="pq"><b>${xy} is parallel to more than one vector you know.</b> Which one do you want to compare it with?</p><div class="chips">${pd.cands.map((c,i)=>`<button class="chip" type="button" data-act="parent" data-i="${i}">${VN(c.from+c.to)} = ${vecH(c.v)}</button>`).join('')}</div>`}
+ else{const c=pd.cands[pd.parent??0],uv=VN(c.from+c.to),same=lineOf(pd.x,pd.y)===lineOf(c.from,c.to);
+  if(c.coef){const SU=VN(c.S+c.U),ST=VN(c.from+c.to);
+   o+=`<p class="pq"><b>${xy} lies on the line ${P(G.q.lines[lineOf(c.from,c.to)].join(''))}.</b> You are told ${SU} = ${sv(c.sym)}${ST}.</p>
+   <p class="pq">What do you multiply ${ST} by to get ${xy}? Your answer will have ${sv(c.sym)} in it.</p>
+   <div class="eqrow">${xy} = <input class="box" id="kin" aria-label="multiplier" autocomplete="off" spellcheck="false" placeholder="?"> × ${ST}</div>
+   ${lv()!=='hard'||pd.tries>0?`<p class="fb hint">Go via ${P(c.S)}: ${xy} = ${VN(pd.x+c.S)} + ${VN(c.S+pd.y)}. Write each part as a multiple of ${ST}, then add. For example, if ${SU} = ${sv(c.sym)}${ST}, then ${VN(c.U+c.to)} = (1 − ${sv(c.sym)})${ST}.</p>`:''}`}
+  else{
+   o+=`<p class="pq"><b>${xy} is parallel to ${uv}</b> ${same?'(they lie on the same straight line)':'(the lines are parallel in the diagram)'}${c.v?`, and ${uv} = ${vecH(c.v)}`:`. You have not found ${uv} yet, and that is fine`}.</p>
+   ${lv()!=='hard'||pd.tries>0?stripH(pd,c):''}
+   <p class="pq"><b>What scale factor turns ${uv} into ${xy}?</b></p>
+   <div class="eqrow">${xy} = <input class="box" id="kin" aria-label="scale factor" autocomplete="off" spellcheck="false" placeholder="?"> × ${uv}</div>
+   <p class="fb hint">Compare the lengths: if ${xy} is a third as long as ${uv}, the scale factor is 1/3. If it is twice as long, it is 2. If ${xy} points the opposite way, make it negative.</p>
+   ${c.v?'':`<p class="help">After this you will find ${uv} as a side step, then your path carries on.</p>`}`}
+  o+=`<div class="row"><button class="btn primary" type="button" data-act="kcheck">Check</button>${pd.cands.length>1?`<button class="btn small soft" type="button" data-act="reparent">Compare with a different vector</button>`:''}${pd.tries>=2?`<button class="btn" type="button" data-act="kshow">Show me</button>`:''}</div>${msgH(pd.msg)}`}
+ return o+'</div>'}
+
+/* ---------- show that parallel / collinear ---------- */
+function needH(p,vs){const miss=vs.filter(v=>!nbGet(v[0],v[1]));if(!miss.length)return null;
+ return`<p class="help">First get ${vs.map(v=>VN(v.join(''))).join(' and ')} into your notebook.</p><div class="row">${miss.map(v=>`<button class="btn" type="button" data-act="sub" data-a="${v[0]}" data-b="${v[1]}">Find ${VN(v.join(''))}</button>`).join('')}</div>${msgH(p.msg)}`}
+function kRow(p,u,v){const U=nbGet(u[0],u[1]),V=nbGet(v[0],v[1]);
+ return`<div class="work"><div class="ln">${VN(u.join(''))} = ${vecH(U.v)}</div><div class="ln">${VN(v.join(''))} = ${vecH(V.v)}</div></div>
+ <div class="prompt"><p class="pq"><b>What scale factor turns ${VN(v.join(''))} into ${VN(u.join(''))}?</b> Take out a common factor from ${VN(u.join(''))} so the bracket matches ${VN(v.join(''))}.</p>
+ <div class="eqrow">${VN(u.join(''))} = <input class="box" id="pk" aria-label="scalar" autocomplete="off" spellcheck="false" placeholder="k">${VN(v.join(''))}</div>
+ <div class="row"><button class="btn primary" type="button" data-act="pk">Check</button><button class="btn small soft" type="button" data-act="swap">Compare them the other way round</button>${p.tries>=2?`<button class="btn" type="button" data-act="pkshow">Show me</button>`:''}</div>${msgH(p.msg)}</div>`}
+function reasonH(p){return`<div class="work"><div class="ln">${VN(p.u.join(''))} = ${coefH(LC(p.k))}${VN(p.v.join(''))}</div></div><p class="pq">Which statement finishes the proof?</p><div class="chips">${p.reasons.map((r,i)=>`<button class="chip txt${p.bad&&p.bad.includes(i)?' bad':''}" type="button" data-act="reason" data-i="${i}" ${p.bad&&p.bad.includes(i)?'disabled':''}>${r.h}</button>`).join('')}</div>${msgH(p.msg)}`}
+function parH(p){const n=needH(p,[p.u,p.v]);if(n)return n;if(p.stage==='reason')return reasonH(p);return kRow(p,p.u,p.v)}
+function colH(p){const[A,B,C]=p.pts,opts=[[A,B],[B,C],[A,C]];
+ if(p.stage==='pick'){return`<p class="pq">To show three points are collinear, pick <b>two</b> vectors between them that share a point.</p>
+  <div class="chips">${opts.map((v,i)=>`<button class="chip" type="button" data-act="cpick" data-i="${i}" aria-pressed="${p.picks.includes(i)}">${VN(v.join(''))}</button>`).join('')}</div>
+  <div class="row"><button class="btn primary" type="button" data-act="cgo" ${p.picks.length===2?'':'disabled'}>Use these two</button></div>${msgH(p.msg)}`}
+ const n=needH(p,[p.u,p.v]);if(n)return n;if(p.stage==='reason')return reasonH(p);return kRow(p,p.u,p.v)}
+
+/* ---------- solve h, k ---------- */
+function solveH(p){const[r1,r2]=p.refs.map(i=>G.parts[i].result),B=G.q.basis,U=G.q.unknown[p.pt],tgt=G.parts[p.refs[0]];
+ const eqs=[0,1].map(i=>`<div class="ln">Compare ${bv(B[i])}: &nbsp;${linH(r1[i])} = ${linH(r2[i])}</div>`).join('');
+ return`<div class="work"><div class="ln">${VN(tgt.from+tgt.to)} = ${vecH(r1)}</div><div class="ln">${VN(tgt.from+tgt.to)} = ${vecH(r2)}</div></div>
+ <p class="pq">Both are the same vector, so the numbers in front of ${bv(B[0])} must match, and so must the numbers in front of ${bv(B[1])}.</p>
+ ${p.showEq||p.tries>0?`<div class="work"><p class="help">Comparing coefficients:</p>${eqs}</div>`:`<div class="row"><button class="btn small" type="button" data-act="eqshow">Show the two equations</button></div>`}
+ <div class="eqrow">${sv('h')} = <input class="box" id="hin" aria-label="h" autocomplete="off" spellcheck="false"> &nbsp; ${sv('k')} = <input class="box" id="kin2" aria-label="k" autocomplete="off" spellcheck="false"></div>
+ <div class="row"><button class="btn primary" type="button" data-act="solve">Check</button>${p.tries>=2?`<button class="btn" type="button" data-act="solveshow">Show me</button>`:''}</div>${msgH(p.msg)}`}
+function ratioH(p){return`<div class="eqrow"><input class="box sm" id="r0" aria-label="first number" autocomplete="off"> : <input class="box sm" id="r1" aria-label="second number" autocomplete="off"></div>
+ ${p.tries>0?`<p class="fb hint">${p.hint}</p>`:''}
+ <div class="row"><button class="btn primary" type="button" data-act="ratio">Check</button>${p.tries>=2?`<button class="btn" type="button" data-act="ratioshow">Show me</button>`:''}</div>${msgH(p.msg)}`}
+
+
+/* ---------- typed answers shown as proper maths ---------- */
+function fmtMath(raw){const B=G.q.basis,s=String(raw).replace(/[−–—]/g,'-').replace(/\s+/g,'').replace(/sqrt|root/gi,'√');const T=[];let i=0;
+ while(i<s.length){const c=s[i];
+  if(c==='√'){let j=i+1,inner;if(s[j]==='('){const e=s.indexOf(')',j);inner=e<0?s.slice(j+1):s.slice(j+1,e);j=e<0?s.length:e+1}else{let k=j;while(k<s.length&&/[0-9.]/.test(s[k]))k++;inner=s.slice(j,k);j=k}
+   T.push({k:'a',h:`√<span class="ov">${esc(inner)||'&nbsp;'}</span>`});i=j;continue}if(/[0-9.]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;T.push({k:'n',h:s.slice(i,j)});i=j;continue}
+  if(B.includes(c.toLowerCase())){T.push({k:'a',h:bv(c.toLowerCase())});i++;continue}
+  if(c==='h'||c==='k'){T.push({k:'a',h:sv(c)});i++;continue}
+  T.push({k:c,h:esc(c)});i++}
+ // a/b with simple tops and bottoms becomes a stacked fraction; the top can be a run like 2h
+ const out=[];for(let j=0;j<T.length;j++){const t=T[j];
+  if(t.k==='/'&&out.length&&T[j+1]&&(T[j+1].k==='n'||T[j+1].k==='a')){let top=[];while(out.length&&(out[out.length-1].k==='n'||out[out.length-1].k==='a'))top.unshift(out.pop());
+   if(!top.length){out.push(t);continue}
+   let bot=[T[++j]];while(T[j+1]&&T[j+1].k==='n'&&bot[bot.length-1].k==='n')bot.push(T[++j]);
+   out.push({k:'a',h:fr(top.map(x=>x.h).join(''),bot.map(x=>x.h).join(''))});continue}
+  out.push(t)}
+ return out.map((t,j)=>{if(t.k==='-')return j===0||out[j-1].k==='('?'−':' − ';if(t.k==='+')return' + ';if(t.k==='*')return' × ';return t.h}).join('')}
+function enhanceInputs(root){root.querySelectorAll('input.box').forEach(inp=>{if(inp.parentElement.classList.contains('mf'))return;
+ const w=document.createElement('span');w.className='mf'+(inp.classList.contains('wide')?' wide':'')+(inp.classList.contains('eqb')?' eqb':'');inp.replaceWith(w);w.appendChild(inp);
+ const shown=document.createElement('span');shown.className='mshow';shown.setAttribute('aria-hidden','true');const live=document.createElement('span');live.className='mlive';live.setAttribute('aria-hidden','true');w.append(shown,live);
+ const up=()=>{const v=inp.value.trim(),h=v?fmtMath(v):'';shown.innerHTML=h?`<span>${h}</span>`:"";live.innerHTML=h;w.classList.toggle('filled',!!v)};
+ inp.addEventListener('input',up);up();
+ shown.addEventListener('mousedown',e=>{e.preventDefault();inp.focus()})})}
+
+
+/* ================= worked solution ================= */
+// a model route for one vector, using only what is known at that point of the solution
+function modelLegs(from,to,sym,steps,pi){
+ for(let tries=0;tries<4;tries++){const b=newB(from,to,{sym}),pts=Object.keys(G.q.pts),prev={[from]:null},how={},Qu=[from];let need=null;
+  while(Qu.length){const x=Qu.shift();if(x===to)break;
+   const opts=pts.filter(y=>!(y in prev)).map(y=>[y,legInfo(x,y,b)]).filter(([y,i])=>i.ok);
+   opts.sort((a,c)=>(a[1].ok===true?0:1)-(c[1].ok===true?0:1));
+   for(const[y,inf]of opts){const c=inf.ok==='scalar'?inf.cands[0]:null;if(c&&!c.v){need=need||[c.from,c.to];continue}prev[y]=x;how[y]=inf;Qu.push(y)}}
+  if(to in prev){const seq=[];let y=to;while(prev[y]!=null){seq.unshift([prev[y],y,how[y]]);y=prev[y]}
+   return seq.map(([x,y,inf])=>{if(inf.ok===true)return{x,y,...inf};const c=inf.cands[0];
+    if(c.coef)return{x,y,kind:'sym',derived:true,sym:c.sym,parent:[c.from,c.to],parentV:c.v,coef:c.coef,vec:vsc(c.v,c.coef)};
+    const k=kOf(dnum(x,y),dnum(c.from,c.to));return{x,y,kind:'scal',k,parent:[c.from,c.to],parentV:c.v,vec:vsc(c.v,LC(k))}})}
+  if(!need)return null;
+  exprSteps(need[0],need[1],null,steps,pi,true)}
+ return null}
+function exprSteps(from,to,sym,steps,pi,side){const legs=modelLegs(from,to,sym,steps,pi);if(!legs)return null;
+ const sum=legs.reduce((a,l)=>va(a,l.vec),VZ()),b={from,to,legs:[],path:[from],stage:'view'},ft=VN(from+to);
+ const route=[from,...legs.map(l=>l.y)].map(P).join(' → ');
+ steps.push({pi,title:side?`Side step: find ${ft} first`:`Plan a path for ${ft}`,html:`<p>${side?`To finish this part we need ${ft}, so work it out first.`:`Start at ${P(from)} and finish at ${P(to)}.`} Go via points whose vectors you know, or along lines where you can use a scale factor.</p><p class="sroute">${route}</p><p>${ft} = ${legs.map(l=>VN(l.x+l.y)).join(' + ')}</p>`,view:{b:{...b,legs},target:true,cur:from}});
+ legs.forEach((l,j)=>{const e=legEq(l);let note=e.why;
+  if(l.kind==='rev')note=`We walk from ${P(l.x)} to ${P(l.y)}, the opposite way to ${VN(l.base.from+l.base.to)}, so the sign flips.`;
+  if(l.kind==='scal'){const same=lineOf(l.x,l.y)===lineOf(l.parent[0],l.parent[1]);note=`${VN(l.x+l.y)} ${same?'lies on the same line as':'is parallel to'} ${VN(l.parent.join(''))}. Comparing lengths and direction, the scale factor is ${qH(l.k)}.`}
+  if(l.kind==='known')note=l.base.given?'This vector is given in the question.':'We found this vector earlier.';
+  steps.push({pi,title:`Step ${j+1}: ${P(l.x)} to ${P(l.y)}`,html:`<p>${note}</p><div class="ln">${e.eq}</div>`,view:{b:{...b,legs:legs.slice(0,j+1)},target:true,cur:l.y,focus:j}})});
+ const raw=joinT(legs.map(legRaw)),fin=vecH(sum);
+ steps.push({pi,title:`Add up the steps`,html:`<p>Put each step into the path and collect like terms.</p><div class="work"><div class="ln">${ft} = ${legs.map(l=>VN(l.x+l.y)).join(' + ')}</div>${raw!==fin?`<div class="ln">&emsp;= ${raw}</div>`:''}<div class="ln fin">&emsp;= ${fin}</div></div>${side?`<p class="help">${ft} goes into the notebook. Back to the part.</p>`:''}`,view:{b:{...b,legs},cur:to}});
+ if(!sym)nbAdd(from,to,sum,false);
+ return sum}
+function buildSolution(){const save={nb:G.nb,unknown:G.unknown,fresh:G.fresh,done:G.parts.map(q=>q.done)};G.parts.forEach(q=>q.done=false);
+ G.nb=[];G.unknown=new Set(Object.keys(G.q.unknown));G.q.given.forEach(([u,v])=>G.nb.push({from:u,to:v,v:dvec(u,v),given:true}));
+ const steps=[],res=[],marks=[];
+ try{G.parts.forEach((p,i)=>{
+  if(p.t==='expr'){const have=!p.sym&&nbGet(p.from,p.to);
+   if(have&&!have.rev){res[i]=have.v;steps.push({pi:i,title:'Already found',html:`<p>We found this earlier: ${VN(p.from+p.to)} = ${vecH(have.v)}.</p>`,view:{}});return}
+   res[i]=exprSteps(p.from,p.to,p.sym,steps,i);return}
+  if(p.t==='par'||p.t==='col'){p.done=true;let u=p.u,v=p.v;if(p.t==='col'){const[A,B,C]=p.pts;v=[A,B];u=[B,C]}
+   [v,u].forEach(w=>{if(!nbGet(w[0],w[1]))exprSteps(w[0],w[1],null,steps,i,true)});
+   const U=nbGet(u[0],u[1]).v,Vv=nbGet(v[0],v[1]).v,k=kOf(U.map(l=>l.c),Vv.map(l=>l.c)),uh=VN(u.join('')),vh=VN(v.join(''));
+   const concl=p.t==='par'?`So ${uh} is a scalar multiple of ${vh}, which means ${P(u.join(''))} is parallel to ${P(v.join(''))}.`:`So ${uh} is parallel to ${vh}, and they share the point ${P(u[0])}. Hence ${P(p.pts[0])}, ${P(p.pts[1])} and ${P(p.pts[2])} are collinear.`;
+   steps.push({pi:i,title:p.t==='par'?'Compare the two vectors':'Pick two vectors that share a point',html:`<div class="work"><div class="ln">${vh} = ${vecH(Vv)}</div><div class="ln">${uh} = ${vecH(U)}</div><div class="ln">&emsp;= ${qH(k)}(${vecH(Vv)})</div><div class="ln fin">&emsp;= ${coefH(LC(k))||''}${vh}</div></div><p>${concl}</p>`,view:{hl:v,marks:[u]}});return}
+  if(p.t==='solve'){const[r1,r2]=p.refs.map(j=>res[j]),U=G.q.unknown[p.pt],B=G.q.basis,tgt=G.parts[p.refs[0]];
+   steps.push({pi:i,title:'Compare coefficients',html:`<p>Both answers describe the same vector ${VN(tgt.from+tgt.to)}, so the numbers in front of ${bv(B[0])} match, and so do the numbers in front of ${bv(B[1])}.</p><div class="work"><div class="ln">${vecH(r1)} = ${vecH(r2)}</div><div class="ln">Compare ${bv(B[0])}: &nbsp;${linH(r1[0])} = ${linH(r2[0])}</div><div class="ln">Compare ${bv(B[1])}: &nbsp;${linH(r1[1])} = ${linH(r2[1])}</div></div><p>Solve these two equations together (substitute one into the other).</p><div class="ln fin">${sv('h')} = ${qH(U.h)}, &nbsp; ${sv('k')} = ${qH(U.k)}</div>`,view:{marks:Object.values(U.legs).map(L=>L.par)}});
+   G.unknown.delete(p.pt);nbAdd(U.after[0],U.after[1],dvec(U.after[0],U.after[1]));return}
+  if(p.t==='scale'){const k=scaleK(p),same=lineOf(p.x,p.y)===lineOf(p.u,p.v);
+   steps.push({pi:i,title:'Compare length and direction',html:`<p>${VN(p.x+p.y)} ${same?'lies on the same line as':'is parallel to'} ${VN(p.u+p.v)}. It is ${qH(Q(Math.abs(k.n),k.d))} times as long, and it points ${k.n<0?'the <b>opposite</b> way, so the scale factor is negative':'the <b>same</b> way'}.</p><div class="ln fin">${VN(p.x+p.y)} = ${coefH(LC(k))||''}${VN(p.u+p.v)}</div>`,view:{hl:[p.u,p.v],b:{from:p.x,to:p.y,legs:[],stage:'view'},target:true}});return}
+  if(p.t==='pcheck'){const u=VN(p.u.join('')),v=VN(p.v.join(''));
+   if(p.isPar){const k=kOf(p.uv.map(l=>l.c),p.vv.map(l=>l.c));steps.push({pi:i,title:'Look for a common factor',html:`<div class="work"><div class="ln">${u} = ${vecH(p.uv)}</div><div class="ln">&emsp;= ${qH(k)}(${vecH(p.vv)})</div><div class="ln fin">&emsp;= ${coefH(LC(k))||''}${v}</div></div><p>${u} is a scalar multiple of ${v}, so ${P(p.u.join(''))} is parallel to ${P(p.v.join(''))}.</p>`,view:{}})}
+   else steps.push({pi:i,title:'Try to find one scale factor',html:`<div class="work"><div class="ln">${u} = ${vecH(p.uv)}</div><div class="ln">${v} = ${vecH(p.vv)}</div></div><p>${nonParWhy(p)}</p>`,view:{}});return}
+  if(p.t==='ccheck'){const[X,Y,Z]=p.pts,ab=va(p.pos[Y],vneg(p.pos[X])),bc=va(p.pos[Z],vneg(p.pos[Y])),k=kOf(bc.map(l=>l.c),ab.map(l=>l.c));
+   steps.push({pi:i,title:`Find ${VN(X+Y)} and ${VN(Y+Z)}`,html:`<p>End point minus start point.</p><div class="work"><div class="ln">${VN(X+Y)} = ${VN('O'+Y)} − ${VN('O'+X)} = (${vecH(p.pos[Y])}) − (${vecH(p.pos[X])}) = ${vecH(ab)}</div><div class="ln">${VN(Y+Z)} = ${VN('O'+Z)} − ${VN('O'+Y)} = (${vecH(p.pos[Z])}) − (${vecH(p.pos[Y])}) = ${vecH(bc)}</div></div>`,view:{}});
+   steps.push({pi:i,title:'Scalar multiple and a common point',html:`<div class="work"><div class="ln">${VN(Y+Z)} = ${vecH(bc)} = ${qH(k)}(${vecH(ab)}) = ${coefH(LC(k))||''}${VN(X+Y)}</div></div><p>So ${VN(Y+Z)} is parallel to ${VN(X+Y)}. They share the point ${P(Y)}, so ${P(X)}, ${P(Y)} and ${P(Z)} are collinear.</p>`,view:{}});return}
+  if(p.t==='cmp'){const pp={...p,r1:vsc(p.P,LS('h')),r2:va(p.A,vsc(p.D,LS('k')))};
+   steps.push({pi:i,title:'Expand and compare',html:`<div class="work"><div class="ln">${sv('h')}(${vecH(p.P)}) = ${vecH(pp.r1)}</div><div class="ln">${vecH(p.A)} + ${sv('k')}(${vecH(p.D)}) = ${vecH(pp.r2)}</div></div><p>Match the coefficients:</p><div class="work">${cmpEqs(pp)}</div>`,view:{}});
+   steps.push({pi:i,title:'Solve together',html:`<p>Rearrange one equation for one letter, substitute into the other, then back-substitute.</p><div class="ln fin">${sv('h')} = ${qH(p.h)}, &nbsp; ${sv('k')} = ${qH(p.k)}</div>`,view:{}});return}
+  if(p.sol){p.sol.forEach(x=>steps.push({pi:i,title:x.title,html:x.html,view:pvTarget(p)?pvView(p):{}}));return}
+  if(p.t==='ratio')steps.push({pi:i,title:'Find the ratio',html:`<p>${p.expl}</p><div class="ln fin">${p.ans[0]} : ${p.ans[1]}</div>`,view:{}})})}
+ finally{G.nb=save.nb;G.unknown=save.unknown;G.fresh=save.fresh;G.parts.forEach((q,i)=>q.done=save.done[i])}
+ return steps}
+let SOL=null;
+function openSolution(){const steps=buildSolution(),start=Math.max(0,steps.findIndex(st=>st.pi===Math.min(G.cur,G.parts.length-1)));SOL={steps,i:start};
+ let el=$('sol');if(!el){el=document.createElement('div');el.id='sol';el.className='sol';document.body.appendChild(el)}
+ el.hidden=false;document.body.classList.add('noscroll');renderSolution();el.querySelector('.sol-next')?.focus()}
+function closeSolution(){$('sol').hidden=true;document.body.classList.remove('noscroll');SOL=null}
+function renderSolution(){const st=SOL.steps[SOL.i],p=G.parts[st.pi],n=SOL.steps.length;
+ const tabs=G.parts.map((q,i)=>{const j=SOL.steps.findIndex(x=>x.pi===i);return`<button type="button" class="stab" data-sol="${j}" aria-pressed="${i===st.pi}">${ROMAN[i]}</button>`}).join('');
+ $('sol').innerHTML=`<div class="sol-card" role="dialog" aria-modal="true" aria-label="Step-by-step solution">
+  <div class="sol-h"><h2>Step-by-step solution</h2><button class="btn small" type="button" data-sol-act="close">Close</button></div>
+  <div class="stabs" aria-label="Jump to a part">${tabs}</div>
+  <p class="sol-part"><b>(${ROMAN[st.pi]})</b> ${partTitle(p)}</p>
+  <div class="sol-body"><div class="diagram">${renderDiagram(st.view)}</div>
+   <div class="sol-text"><p class="eyebrow"><span>Step ${SOL.i+1} of ${n}</span></p><h3>${st.title}</h3>${st.html}</div></div>
+  <div class="sol-f"><button class="btn" type="button" data-sol-act="prev" ${SOL.i===0?'disabled':''}>← Back</button><div class="sbar"><i style="width:${(SOL.i+1)/n*100}%"></i></div><button class="btn primary sol-next" type="button" data-sol-act="${SOL.i===n-1?'close':'next'}">${SOL.i===n-1?'Done':'Next →'}</button></div></div>`}
+document.addEventListener('click',e=>{if(!SOL)return;const t=e.target.closest('[data-sol],[data-sol-act]');if(e.target.id==='sol'){closeSolution();return}if(!t)return;
+ if(t.dataset.sol!=null){SOL.i=+t.dataset.sol;renderSolution();return}
+ const a=t.dataset.solAct;if(a==='close'){closeSolution();return}if(a==='next')SOL.i=Math.min(SOL.i+1,SOL.steps.length-1);if(a==='prev')SOL.i=Math.max(SOL.i-1,0);renderSolution();$('sol').querySelector(a==='prev'?'[data-sol-act="prev"]':'.sol-next')?.focus()},true);
+document.addEventListener('keydown',e=>{if(!SOL)return;if(e.key==='Escape')closeSolution();else if(e.key==='ArrowRight'){SOL.i=Math.min(SOL.i+1,SOL.steps.length-1);renderSolution()}else if(e.key==='ArrowLeft'){SOL.i=Math.max(SOL.i-1,0);renderSolution()}});
+
+/* ================= actions ================= */
+function shakeEl(id){const e=$(id);if(e){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}}
+function onPoint(n){const b=activeB();if(!b||b.stage!=='build')return;
+ if(b.pending){b.pending.msg={kind:'info',html:'Finish this step first: type the scale factor, or press Cancel this step.'};renderAll();return}
+ const cur=b.path[b.path.length-1];if(n===cur)return;
+ const info=legInfo(cur,n,b);
+ if(info.ok===true)pushLeg(b,cur,n,info);
+ else if(info.ok==='scalar'){b.pending={x:cur,y:n,cands:info.cands,parent:info.cands.length===1?0:null,tries:0,msg:null};b.msg=null}
+ else b.msg={kind:'bad',html:info.msg,sub:info.sub};
+ renderAll()}
+function acceptPending(b,pd,c){
+ if(c.coef){pushLeg(b,pd.x,pd.y,{kind:'sym',derived:true,sym:c.sym,parent:[c.from,c.to],parentV:c.v,coef:c.coef,vec:vsc(c.v,c.coef)});return}
+ const k=kOf(dnum(pd.x,pd.y),dnum(c.from,c.to));
+ if(!c.v){pd.awaitK=k;pd.msg=null;startSub(c.from,c.to,true);return}
+ pushLeg(b,pd.x,pd.y,{kind:'scal',k,parent:[c.from,c.to],parentV:c.v,vec:vsc(c.v,LC(k))})}
+function kCheck(){const b=activeB(),pd=b.pending,c=pd.cands[pd.parent??0],raw=$('kin').value;
+ const v=tryLin(raw);if(!raw.trim()||!v||(!c.coef&&!lconst(v))){pd.msg={kind:'bad',html:c.coef?`Type an expression like 1 − ${c.sym} or ${c.sym} − 1.`:'Type a number, like 2, −1 or 1/3.'};renderAll();return}
+ if(c.coef){if(le(v,c.coef)){award(pd.tries===0);acceptPending(b,pd,c);renderAll();return}
+  pd.tries++;pd.msg={kind:'bad',html:le(v,lneg(c.coef))?`Nearly: check the direction. Is ${VN(pd.x+pd.y)} pointing the same way as ${VN(c.from+c.to)} or the opposite way?`:`Not quite. Split ${VN(pd.x+pd.y)} at ${P(c.S)} and write both pieces as multiples of ${VN(c.from+c.to)}.`};renderAll();shakeEl('kin');return}
+ const k=kOf(dnum(pd.x,pd.y),dnum(c.from,c.to));
+ if(qe(v.c,k)){award(pd.tries===0);acceptPending(b,pd,c);renderAll();return}
+ pd.tries++;
+ const sgnWrong=qe(v.c,qneg(k));
+ pd.msg={kind:'bad',html:sgnWrong?`The size is right, but check the direction. Does ${VN(pd.x+pd.y)} point the same way as ${VN(c.from+c.to)}, or the opposite way?`:`Not quite. Look at the picture: how many copies of ${P(c.from+c.to)} fit into ${P(pd.x+pd.y)}? It can be a fraction.`};
+ renderAll();shakeEl('kin')}
+function kShow(){const b=activeB(),pd=b.pending,c=pd.cands[pd.parent??0];award(false);
+ const cf=c.coef||LC(kOf(dnum(pd.x,pd.y),dnum(c.from,c.to))),txt=`${VN(pd.x+pd.y)} = ${coefH(cf)||''}${VN(c.from+c.to)}`;
+ acceptPending(b,pd,c);const t=activeB();if(t===b)b.msg={kind:'info',html:`The answer was ${txt}.`};renderAll()}
+function simpCheck(){const b=activeB(),c=[$('c0').value,$('c1').value].map(tryLin);
+ if(c.some(x=>!x)){b.smsg={kind:'bad',html:'One of the boxes could not be read. Use numbers like −1, 1/3 or 2h/3.'};renderAll();return}
+ const ok=c.map((x,i)=>le(x,b.sum[i]));
+ if(ok[0]&&ok[1]){award(b.tries===0);b.smsg=null;finishB(b);renderAll();return}
+ b.tries++;const B=G.q.basis;
+ b.smsg={kind:'bad',html:`${ok[0]?`The ${bv(B[0])} part is right. `:`Check the ${bv(B[0])} part. `}${ok[1]?`The ${bv(B[1])} part is right.`:`Check the ${bv(B[1])} part.`} Expand any brackets, then add the numbers in front of each vector.`};
+ const keep=[$('c0').value,$('c1').value];renderAll();if($('c0')){$('c0').value=keep[0];$('c1').value=keep[1];['c0','c1'].forEach(x=>$(x).dispatchEvent(new Event('input')));[0,1].forEach(i=>$('c'+i).classList.add(ok[i]?'good':'bad'))}}
+function startSub(a,b,keep){const p=activePart();const top=activeB();if(top){top.msg=null;if(top.pending&&!keep)top.pending=null}p.msg=null;p.stack.push(newB(a,b));renderAll()}
+function setupPK(p){const U=nbGet(p.u[0],p.u[1]).v.map(l=>l.c),V=nbGet(p.v[0],p.v[1]).v.map(l=>l.c);p.k=kOf(U,V)}
+function pkCheck(){const p=activePart();setupPK(p);const raw=$('pk').value,v=tryLin(raw);
+ if(!raw.trim()||!v||!lconst(v)){p.msg={kind:'bad',html:'Type a number, like 2, −3 or 2/3.'};renderAll();return}
+ if(qe(v.c,p.k)){award(p.tries===0);p.tries=0;toReason(p);renderAll();return}
+ p.tries++;p.msg={kind:'bad',html:`Not quite. Take out a common factor from ${VN(p.u.join(''))} so that what is left in the bracket is exactly ${VN(p.v.join(''))}.`};renderAll();shakeEl('pk')}
+function toReason(p){p.stage='reason';p.msg=null;p.bad=[];const u=VN(p.u.join('')),v=VN(p.v.join('')),kk=coefH(LC(p.k));
+ if(p.t==='par'||p.t==='pcheck'){p.reasons=shuffle([
+  {ok:true,h:`${u} is a scalar multiple of ${v}, so ${P(p.u.join(''))} is parallel to ${P(p.v.join(''))}.`},
+  {ok:false,h:`${u} and ${v} have the same length, so they are parallel.`,why:`Their lengths are not the same here (the scalar is ${qH(p.k)}). Parallel comes from being a scalar multiple, whatever the length.`},
+  {ok:false,h:`${u} is a scalar multiple of ${v}, so ${P(p.u[0])}, ${P(p.u[1])}, ${P(p.v[0])} and ${P(p.v[1])} lie on one straight line.`,why:`That would need a common point too. These two lines are parallel but separate.`}]);
+  p.concl=`${u} = ${kk}${v}, so ${P(p.u.join(''))} is parallel to ${P(p.v.join(''))}.`}
+ else{const com=p.u.find(x=>p.v.includes(x)),[A,B,C]=p.pts;
+  p.reasons=shuffle([
+  {ok:true,h:`${u} is a scalar multiple of ${v}, so they are parallel. They share the point ${P(com)}, so ${P(A)}, ${P(B)} and ${P(C)} are collinear.`},
+  {ok:false,h:`${u} is a scalar multiple of ${v}, so they are parallel. So ${P(A)}, ${P(B)} and ${P(C)} are collinear.`,why:'Parallel alone is not enough: two parallel lines can be side by side. You must also say they have a common point.'},
+  {ok:false,h:`${u} and ${v} have the same length, so ${P(A)}, ${P(B)} and ${P(C)} are collinear.`,why:'Length does not decide this. Direction (scalar multiple) and a shared point do.'}]);
+  p.concl=`${u} = ${kk}${v}, so ${P(p.u.join(''))} ∥ ${P(p.v.join(''))}. With the common point ${P(com)}, ${P(A)}, ${P(B)} and ${P(C)} are collinear.`}}
+function reason(i){const p=activePart(),r=p.reasons[i];
+ if(r.ok){award(p.bad.length===0);G.marks.push(p.u,p.v);completePart(p);renderAll();return}
+ p.bad.push(i);p.msg={kind:'bad',html:r.why};renderAll()}
+function solveCheck(){const p=activePart(),U=G.q.unknown[p.pt],h=tryLin($('hin').value),k=tryLin($('kin2').value);
+ if(!h||!k||!lconst(h)||!lconst(k)||!$('hin').value.trim()||!$('kin2').value.trim()){p.msg={kind:'bad',html:'Type a number in each box, like 3/5.'};renderAll();return}
+ const okh=qe(h.c,U.h),okk=qe(k.c,U.k);
+ if(okh&&okk){award(p.tries===0);solveDone(p);renderAll();return}
+ p.tries++;p.msg={kind:'bad',html:`${okh?`${sv('h')} is right. `:''}${okk?`${sv('k')} is right. `:''}Use one equation to write ${sv('k')} in terms of ${sv('h')} (or the other way round), then substitute into the other equation.`};
+ const keep=[$('hin').value,$('kin2').value];renderAll();$('hin').value=keep[0];$('kin2').value=keep[1];['hin','kin2'].forEach(x=>$(x).dispatchEvent(new Event('input')));$('hin').classList.add(okh?'good':'bad');$('kin2').classList.add(okk?'good':'bad')}
+function solveDone(p){const U=G.q.unknown[p.pt];G.unknown.delete(p.pt);nbAdd(U.after[0],U.after[1],dvec(U.after[0],U.after[1]));completePart(p)}
+function ratioCheck(){const p=activePart(),a=tryLin($('r0').value),b=tryLin($('r1').value);
+ if(!a||!b||!lconst(a)||!lconst(b)||qz(b.c)||!$('r0').value.trim()){p.msg={kind:'bad',html:'Type a number in each box.'};renderAll();return}
+ if(qe(qm(a.c,Q(p.ans[1])),qm(b.c,Q(p.ans[0])))&&a.c.n>0){award(p.tries===0);completePart(p);renderAll();return}
+ p.tries++;const swapped=qe(qm(a.c,Q(p.ans[0])),qm(b.c,Q(p.ans[1])));p.msg={kind:'bad',html:swapped?'Check the order: the ratio is written in the same order as the question.':'Not quite. Use the hint below.'};renderAll();shakeEl('r0')}
+
+document.addEventListener('click',e=>{
+ const pt=e.target.closest('[data-pt]');if(pt){onPoint(pt.dataset.pt);return}
+ const nb=e.target.closest('[data-nb]');if(nb){const e2=G.nb.find(x=>x.from+x.to===nb.dataset.nb);G.hl=G.hl&&G.hl[0]===e2.from&&G.hl[1]===e2.to?null:[e2.from,e2.to];renderAll();return}
+ const tb=e.target.closest('[data-tab]');if(tb){if(tb.dataset.tab!==tab){tab=tb.dataset.tab;saveST();newQuestion()}return}
+ const m=e.target.closest('[data-mode]');if(m){if(m.dataset.mode!==mode){mode=m.dataset.mode;saveST();newQuestion()}return}
+ const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act,p=activePart(),b=activeB();
+ switch(act){
+  case'next':newQuestion();return;
+  case'sk':scaleCheck();return;
+  case'skshow':award(false);completePart(p);break;
+  case'pc':pcPick(+a.dataset.v);return;
+  case'cv':ccCheck();return;
+  case'cvshow':ccNext(p,false);break;
+  case'eqc':eqCheck();return;
+  case'eqshow2':award(false);p.tries=0;p.msg=null;p.stage='hk';break;
+  case'cmpk':cmpkCheck();return;
+  case'pcol':pcolCheck();return;
+  case'pmag':pmagCheck();return;
+  case'pnum':pnumCheck();return;
+  case'pshow':award(false);completePart(p);break;
+  case'cmpkshow':award(false);completePart(p);break;
+  case'psol':{const i=+a.dataset.i;G.solOpen=G.solOpen&&G.solOpen.pi===i?null:{pi:i,i:0};break}
+  case'solnext':G.solOpen.i=Math.min(G.solOpen.i+1,solSteps(G.solOpen.pi).length-1);break;
+  case'solprev':G.solOpen.i=Math.max(G.solOpen.i-1,0);break;
+  case'legs':legsCheck();return;
+  case'legshow':{const l=b.legs[+a.dataset.i];award(false);l.typed=true;l.fb=null;if(b.legs.every(x=>x.typed))legsDone(b);break}
+  case'repath':b.stage='build';b.lmsg=null;b.legs.forEach(l=>{l.typed=false;l.fb=null;l.last=''});if(b.legs.length){b.legs.pop();b.path.pop()}break;
+  case'cancelsub':{p.stack.pop();const t=activeB();if(t&&t.pending&&t.pending.awaitK)t.pending=null;break}
+  case'swap':{[p.u,p.v]=[p.v,p.u];p.tries=0;p.msg=null;break}
+  case'undo':if(b.pending)b.pending=null;else if(b.legs.length){b.legs.pop();b.path.pop()}b.msg=null;break;
+  case'clear':b.legs=[];b.path=[b.from];b.pending=null;b.msg=null;break;
+  case'parent':b.pending.parent=+a.dataset.i;break;
+  case'reparent':b.pending.parent=null;b.pending.msg=null;break;
+  case'kcheck':kCheck();return;
+  case'kshow':kShow();return;
+  case'simp':simpCheck();return;
+  case'simpShow':{const B=G.q.basis;award(false);b.msg={kind:'info',html:`Collecting like terms gives ${VN(b.from+b.to)} = ${vecH(b.sum)}.`};finishB(b);break}
+  case'sub':startSub(a.dataset.a,a.dataset.b);return;
+  case'pk':pkCheck();return;
+  case'pkshow':setupPK(p);award(false);toReason(p);break;
+  case'reason':reason(+a.dataset.i);return;
+  case'cpick':{const i=+a.dataset.i;p.picks=p.picks.includes(i)?p.picks.filter(x=>x!==i):[...p.picks,i].slice(-2);p.msg=null;break}
+  case'cgo':{const[A,B,C]=p.pts,opts=[[A,B],[B,C],[A,C]],[v1,v2]=p.picks.slice().sort().map(i=>opts[i]);p.v=v1;p.u=v2;p.stage='k';p.tries=0;break}
+  case'eqshow':p.showEq=true;break;
+  case'solve':solveCheck();return;
+  case'solveshow':award(false);solveDone(p);break;
+  case'ratio':ratioCheck();return;
+  case'ratioshow':award(false);completePart(p);break;
+ }
+ renderAll()});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&e.target.matches('input.box')){const btn=e.target.closest('.step-b').querySelector('.btn.primary');if(btn)btn.click()}
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-pt]')){e.preventDefault();onPoint(e.target.dataset.pt)}});
+$('reset').onclick=()=>{ST={done:0,steps:0,first:0,tabs:{}};saveST();renderTabs()};
+newQuestion();
+</script>
+</body></html>

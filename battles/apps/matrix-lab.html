@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<script src="battle-bridge.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Matrix Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout: the question and its matrices on the left (sticky on wide screens), the steps to solve on the right. */
+:root{
+ --bg:#F1F5F4;--paper:#F8FBFA;--card:#FFFFFF;--ink:#16302B;--ink-soft:#56706A;--line:#D3E0DC;--grid:#E3ECE9;
+ --acc:#0F766E;--acc-ink:#FFFFFF;--acc-soft:#DDF2EE;--sel:#D97706;--sel-soft:#FDEFD3;--sum:#BE185D;--sum-soft:#FCE7F1;
+ --ok:#15803D;--ok-soft:#E1F3E7;--bad:#C42842;--bad-soft:#FBE5E9;--slot:#FFF8E6;--focus:#0F766E;
+ --p0:#2563EB;--p0s:#DCE8FD;--p1:#BE185D;--p1s:#FCE7F1;--p2:#7C3AED;--p2s:#EDE6FB;
+ --f-display:'Fraunces',Georgia,serif;--f-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;--f-math:'STIX Two Text','Cambria','Times New Roman',serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1817;--paper:#13201E;--card:#182826;--ink:#E4F0ED;--ink-soft:#9DB5AF;--line:#2B403C;--grid:#1D2F2C;
+ --acc:#2DD4BF;--acc-ink:#062420;--acc-soft:rgba(45,212,191,.15);--sel:#FBBF24;--sel-soft:rgba(251,191,36,.15);--sum:#F472B6;--sum-soft:rgba(244,114,182,.15);
+ --ok:#4ADE80;--ok-soft:rgba(74,222,128,.13);--bad:#FF7088;--bad-soft:rgba(255,112,136,.14);--slot:#2A2414;--focus:#2DD4BF;
+ --p0:#60A5FA;--p0s:rgba(96,165,250,.18);--p1:#F472B6;--p1s:rgba(244,114,182,.18);--p2:#A78BFA;--p2s:rgba(167,139,250,.2);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1817;--paper:#13201E;--card:#182826;--ink:#E4F0ED;--ink-soft:#9DB5AF;--line:#2B403C;--grid:#1D2F2C;
+ --acc:#2DD4BF;--acc-ink:#062420;--acc-soft:rgba(45,212,191,.15);--sel:#FBBF24;--sel-soft:rgba(251,191,36,.15);--sum:#F472B6;--sum-soft:rgba(244,114,182,.15);
+ --ok:#4ADE80;--ok-soft:rgba(74,222,128,.13);--bad:#FF7088;--bad-soft:rgba(255,112,136,.14);--slot:#2A2414;--focus:#2DD4BF;
+ --p0:#60A5FA;--p0s:rgba(96,165,250,.18);--p1:#F472B6;--p1s:rgba(244,114,182,.18);--p2:#A78BFA;--p2s:rgba(167,139,250,.2);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.page{width:100%;max-width:1320px;margin-inline:auto;padding-block:22px 44px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:20px}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-start;justify-content:space-between}
+.brand{min-width:0;flex:1 1 320px}
+.brand h1{margin:0;font:700 clamp(28px,4.2vw,42px)/1.05 var(--f-display);letter-spacing:-.01em}
+.brand h1 .mark{display:inline-grid;grid-template-columns:repeat(2,10px);gap:3px;vertical-align:4px;margin-left:10px}.brand h1 .mark i{width:10px;height:10px;border-radius:2px;display:block}
+.brand p{margin:6px 0 0;color:var(--ink-soft);max-width:66ch}
+.topR{display:grid;gap:12px;min-width:min(100%,300px);justify-items:end}
+.overall{width:100%;display:grid;gap:6px}
+.overall .t{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.overall .t span:last-child{color:var(--ink-soft);font-weight:500}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--p0));transition:width .4s}
+.modes{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);padding:3px;gap:2px}
+.modes button{border:0;background:transparent;padding:8px 18px;font-weight:600;font-size:14px;cursor:pointer;border-radius:9px}
+.modes button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-top:-6px}
+.tabs button{border:0;background:transparent;padding:10px 16px 9px;font-weight:600;font-size:15px;cursor:pointer;color:var(--ink-soft);border-bottom:3px solid transparent;margin-bottom:-2px;display:inline-flex;align-items:center;gap:8px}
+.tabs button svg{width:20px;height:20px;flex:none}
+.tabs button[aria-selected="true"]{color:var(--acc);border-bottom-color:var(--acc)}
+.tabs button:hover{color:var(--ink)}
+.tabs .tc{font-size:12px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--acc-soft);color:var(--acc)}
+@media(max-width:560px){.tabs{flex-wrap:nowrap;overflow-x:auto}.tabs button{padding:9px 10px;font-size:14px;white-space:nowrap}}
+.modeblurb{margin:-8px 0 0;color:var(--ink-soft);font-size:14px}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}.paper{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain}}
+.paper{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;gap:12px;min-width:0;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(15,60,50,.35)}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center}
+.eyebrow .src{display:inline-flex;align-items:center;gap:6px}.eyebrow .src::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--acc);transform:rotate(45deg)}
+.paper h2{margin:0;font:700 clamp(21px,2.6vw,26px)/1.15 var(--f-display)}
+.qtext{font-size:16px;line-height:1.7}
+.qtext p{margin:0 0 8px}
+.m,.qtext i,.mi{font-family:var(--f-math);font-style:italic;font-size:1.06em}
+b.mn,.mn{font-family:var(--f-math);font-weight:700;font-style:normal}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;font-size:.84em;margin:0 2px;font-family:var(--f-math)}
+.fr>i{font-style:normal;padding:0 3px}.fr>i:first-child{border-bottom:1.3px solid currentColor}
+.qpick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.qpick button{min-width:36px;height:34px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;padding:0 8px}
+.qpick button.on{border-color:var(--acc);background:var(--acc);color:var(--acc-ink)}
+.qpick button.dn:not(.on){border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.qpick .lbl{font-size:13px;color:var(--ink-soft);margin-right:4px}
+/* matrices */
+.mats{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;justify-content:center;padding:14px 10px;border-radius:14px;background-color:var(--paper);background-image:radial-gradient(var(--grid) 1.2px,transparent 1.3px);background-size:16px 16px;border:1px solid var(--line);overflow-x:auto}
+.mats.left{justify-content:flex-start}
+.mxw{display:inline-flex;align-items:center;gap:8px;flex:none}
+.mxn{font:700 20px var(--f-math);white-space:nowrap}
+.mxg{display:grid;column-gap:4px;row-gap:4px;position:relative;align-items:center}
+.mxbr{position:relative;align-self:stretch;margin:-4px -7px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:14px/45%;pointer-events:none}
+.mxe{display:flex;justify-content:center;align-items:center;min-height:38px;padding:0 3px}
+.mxcl{font:600 12px var(--f-body);color:var(--ink-soft);text-align:center;padding:0 2px 4px;white-space:nowrap}
+.mxrl{font:600 12px var(--f-body);color:var(--ink-soft);padding-left:14px;white-space:nowrap}
+.cv{display:inline-block;text-align:center;line-height:32px;white-space:nowrap;min-width:38px;height:36px;padding:0 6px;border-radius:8px;font:19px var(--f-math);border:2px solid transparent;transition:background .15s,border-color .15s}
+.cv.hl{background:var(--sel-soft);border-color:var(--sel);font-weight:600}
+.cv.hl2{background:var(--p0s);border-color:var(--p0);font-weight:600}
+.cv.stA{background:var(--acc-soft)}.cv.stB{background:var(--p0s)}
+.cv.dim{opacity:.35}
+.opx{font:22px var(--f-math);color:var(--ink-soft)}
+.mlab{font:600 12px var(--f-body);color:var(--ink-soft);text-align:center;margin-top:4px}
+.mbox{display:inline-grid;justify-items:center}
+/* steps */
+.steps{display:grid;gap:12px;min-width:0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;min-width:0}
+.step.locked{opacity:.55}
+.step.now{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.step-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 18px}
+.num{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;font:600 14px var(--f-body);background:var(--paper);border:1px solid var(--line)}
+.step.now .num{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.step.done .num{background:var(--ok);color:var(--card);border-color:var(--ok)}
+.step-h h3{margin:0;font:600 16.5px/1.45 var(--f-body);flex:1;min-width:0}
+.pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft);white-space:nowrap}
+.step.done .pill{color:var(--ok);border-color:var(--ok)}
+.step-b{padding:0 18px 18px;display:grid;gap:12px;min-width:0}
+.help{font-size:13.5px;color:var(--ink-soft);margin:0}
+.goal{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 12px;border-radius:10px;background:var(--sel-soft);border:1px solid var(--sel)}
+.goal .tag{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--sel)}
+.goal .big{font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.eqrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:20px var(--f-math)}
+.box{width:110px;font:19px var(--f-math);padding:6px 8px;border-radius:8px;border:2px dashed var(--acc);background:var(--slot);color:var(--ink);text-align:center;min-height:42px}
+.box.sm{width:56px}
+.box.md{width:84px}
+.box.wide{width:170px}
+.box:focus{border-style:solid;background:var(--card);outline:none;box-shadow:0 0 0 3px var(--acc-soft)}
+.box.bad{border-color:var(--bad);background:var(--bad-soft)}.box.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+.box.hlf{border-color:var(--sel);border-style:solid;box-shadow:0 0 0 4px var(--sel-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:4px;font:15px/1.45 var(--f-body);max-width:100%;text-align:left}
+.chip.mth{font:18px var(--f-math)}
+.chip:hover:not(:disabled){border-color:var(--acc)}
+.chip.good{border-color:var(--ok);background:var(--ok-soft)}
+.chip.bad{border-color:var(--bad);background:var(--bad-soft);opacity:.75;cursor:not-allowed}
+.chips.col{flex-direction:column;align-items:stretch}
+.fb{font-size:14.5px;border-radius:8px;padding:9px 12px;margin:0}
+.fb:empty{display:none}
+.fb.bad{background:var(--bad-soft);border:1px solid var(--bad)}
+.fb.good{background:var(--ok-soft);border:1px solid var(--ok)}
+.fb.info{border:1px dashed var(--ink-soft)}
+.fb.hint{background:var(--sel-soft);border:1px solid var(--sel)}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.work{display:grid;gap:2px;padding:10px 12px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
+.ln{font:18px/1.75 var(--f-math);overflow-x:auto;white-space:nowrap}
+.ln .lbl{font:12.5px var(--f-body);color:var(--ink-soft);margin-left:10px}
+.ln.fin{color:var(--acc);font-weight:600}
+.doneline{font:18px/1.6 var(--f-math);padding:6px 12px;border-radius:8px;background:var(--ok-soft);overflow-x:auto}
+.doneline.txt{font:15px/1.55 var(--f-body)}
+.btn{font-family:var(--f-body);padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--ink-soft)}
+.btn.primary{background:var(--acc);border-color:transparent;color:var(--acc-ink);padding-inline:20px}
+.btn.soft{background:transparent;color:var(--ink-soft)}
+.btn.small{padding:5px 11px;font-size:13px;min-height:32px}
+.btn[disabled]{opacity:.45;cursor:default}
+/* order check visual */
+.ordviz{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font:22px var(--f-math);padding:12px;border-radius:12px;background:var(--paper);border:1px solid var(--line)}
+.ordviz .ob{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.ordviz .nn{display:inline-block;text-align:center;line-height:32px;min-width:30px;height:32px;border-radius:8px;padding:0 4px}
+.ordviz .in{background:var(--sel-soft);outline:2px solid var(--sel)}
+.ordviz .in.no{background:var(--bad-soft);outline-color:var(--bad)}
+.ordviz .out{background:var(--acc-soft);outline:2px solid var(--acc)}
+.ordviz small{display:block;font:600 12px var(--f-body);color:var(--ink-soft);text-align:center}
+/* multiplication board */
+.board{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;padding:14px 8px;border-radius:14px;background-color:var(--paper);background-image:radial-gradient(var(--grid) 1.2px,transparent 1.3px);background-size:16px 16px;border:1px solid var(--line);overflow-x:auto}
+.el{position:relative;display:inline-block;text-align:center;line-height:38px;white-space:nowrap;vertical-align:middle;min-width:44px;height:42px;padding:0 6px;border-radius:9px;font:19px var(--f-math);border:2px solid var(--line);background:var(--card);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.el:hover{border-color:var(--ink-soft)}
+.el.rowhl{background:var(--sel-soft);border-color:var(--sel)}
+.el.colhl{background:var(--sel-soft);border-color:var(--sel)}
+.el.used{border-color:var(--pc);background:var(--pcs);border-width:2.5px}
+.el .bd{position:absolute;top:-8px;right:-8px;width:18px;height:18px;border-radius:50%;background:var(--pc);color:#fff;font:700 11px/18px var(--f-body);text-align:center}
+.el.lift{opacity:.35}
+.ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-60%) scale(1.12);box-shadow:0 10px 24px rgba(0,0,0,.25);border-color:var(--acc);background:var(--card);cursor:grabbing}
+.oc{display:inline-block;text-align:center;line-height:42px;white-space:nowrap;vertical-align:middle;min-width:64px;height:46px;padding:0 6px;border-radius:9px;font:19px var(--f-math);border:2px dashed var(--line);background:var(--card);cursor:pointer}
+.oc:hover{border-color:var(--sel)}
+.oc.on{border:3px solid var(--sel);background:var(--sel-soft);box-shadow:0 0 0 4px var(--sel-soft);font-weight:700}
+.oc.fill{border:2px solid var(--ok);background:var(--ok-soft);border-style:solid}
+.oc.fill.on{border-color:var(--sel)}
+.oc .q{color:var(--sel);font:700 13px var(--f-body)}
+.builder{display:grid;gap:10px;padding:12px;border-radius:12px;border:1.5px solid var(--sel);background:var(--paper)}
+.bexpr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;font:22px var(--f-math)}
+.pair{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border-radius:12px;background:var(--pcs);border:1.5px solid var(--pc)}
+.slot{display:inline-block;text-align:center;line-height:40px;white-space:nowrap;vertical-align:middle;min-width:52px;height:44px;padding:0 6px;border-radius:9px;border:2px dashed var(--pc);background:var(--card);font:19px var(--f-math);cursor:pointer;transition:transform .1s}
+.slot .sl{font:600 11px var(--f-body);color:var(--ink-soft);letter-spacing:.04em}
+.slot.full{border-style:solid;font-weight:600}
+.slot.over{transform:scale(1.12);box-shadow:0 0 0 4px var(--pcs);border-style:solid}
+.slot.bad{border-color:var(--bad);background:var(--bad-soft)}
+.p0{--pc:var(--p0);--pcs:var(--p0s)}.p1{--pc:var(--p1);--pcs:var(--p1s)}.p2{--pc:var(--p2);--pcs:var(--p2s)}
+.cij{font:italic 22px var(--f-math)}.cij sub{font-size:.6em}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft)}
+.legend span::before{content:"";display:inline-block;width:14px;height:8px;border-radius:3px;margin-right:6px;vertical-align:1px}
+.l-sel::before{background:var(--sel)}.l-p::before{background:linear-gradient(90deg,var(--p0) 33%,var(--p1) 33% 66%,var(--p2) 66%)}.l-ok::before{background:var(--ok)}
+/* exam inputs */
+.mxin{width:76px;font:18px var(--f-math);padding:5px 6px;border-radius:8px;border:2px dashed var(--acc);background:var(--slot);text-align:center;min-height:40px}
+.mxin.w{width:118px}
+.mxin:focus{border-style:solid;background:var(--card);outline:none;border-color:var(--sel);box-shadow:0 0 0 4px var(--sel-soft)}
+.mxin.bad{border-color:var(--bad);background:var(--bad-soft)}.mxin.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+.helper{font:17px var(--f-math);padding:8px 12px;border-radius:10px;background:var(--sel-soft);border:1px solid var(--sel);overflow-x:auto;white-space:nowrap;min-height:44px;display:flex;align-items:center;gap:8px}
+.helper .tg{font:700 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--sel);white-space:nowrap}
+.why{font-size:14px;padding:10px 12px;border-radius:10px;background:var(--acc-soft);border:1px solid var(--acc)}
+.why b{color:var(--acc)}
+.qpart{font-size:15.5px;line-height:1.6;margin:0}
+.scaf{display:grid;gap:10px;padding:12px;border-radius:12px;border:1.5px solid var(--sel);background:var(--paper)}
+.scaf .tag{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--sel)}
+.scd{display:flex;gap:8px;align-items:baseline;font-size:15px;padding:6px 10px;border-radius:8px;background:var(--ok-soft)}
+.scd .n,.scn .n{flex:none;width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font:700 12px var(--f-body);background:var(--ok);color:var(--card)}
+.scn{display:grid;gap:8px}.scn .h{display:flex;gap:8px;align-items:baseline;font-weight:600}.scn .n{background:var(--sel)}
+.eqs{font-family:var(--f-math);font-size:18px}
+.blank{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+/* finish */
+.finish{border:1.5px solid var(--ok);border-radius:14px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;background:var(--ok-soft)}
+.finish h3{margin:0;font:700 19px var(--f-display)}
+.finish p{margin:2px 0 0;font-size:14px}
+details.ideas{border-top:1px solid var(--line);padding-top:10px}
+details.ideas summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--ink-soft)}
+.ideas ul{margin:8px 0 0;padding-left:20px;font-size:14px;display:grid;gap:6px}
+.credit{margin:12px 0 0;text-align:center;font-size:13px;color:var(--ink-soft);letter-spacing:.04em}
+.foot{display:flex;justify-content:flex-end}.link{background:none;border:0;padding:4px 0;color:var(--ink-soft);text-decoration:underline;cursor:pointer;font-size:13px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="page">
+  <header class="top">
+    <div class="brand">
+      <h1>Matrix Lab<span class="mark" aria-hidden="true"><i style="background:var(--p0)"></i><i style="background:var(--p1)"></i><i style="background:var(--sel)"></i><i style="background:var(--acc)"></i></span></h1>
+      <p>Sec 4 E-Math matrices. Find the order, decide if it can be done, then build each element yourself. Finish with exam-style questions, freshly generated from real O Level and school prelim questions.</p>
+    </div>
+    <div class="topR">
+      <div class="modes" role="group" aria-label="Difficulty">
+        <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
+        <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
+        <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+      </div>
+      <div class="overall" aria-live="polite">
+        <div class="t"><span id="overallText"></span><span id="overallSub"></span></div>
+        <div class="bar"><i id="overallBar"></i></div>
+      </div>
+    </div>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
+  <p class="modeblurb" id="modeblurb"></p>
+  <div class="grid">
+    <section class="paper" id="paper" aria-label="Question"></section>
+    <section class="steps" id="steps" aria-label="Working"></section>
+  </div>
+  <div class="foot"><button class="link" id="reset" type="button">Reset my progress</button></div>
+  <p class="credit">Made By WONJON</p>
+</div>
+<script>
+/* ================= rationals ================= */
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a};
+function Q(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;return{n:n/g,d:d/g}}
+const qa=(a,b)=>Q(a.n*b.d+b.n*a.d,a.d*b.d),qm=(a,b)=>Q(a.n*b.n,a.d*b.d),qs=(a,b)=>Q(a.n*b.d-b.n*a.d,a.d*b.d),qdv=(a,b)=>Q(a.n*b.d,a.d*b.n),qe=(a,b)=>a.n===b.n&&a.d===b.d,qz=a=>a.n===0,qv=a=>a.n/a.d;
+const Z=Q(0),ONE=Q(1);
+const D=s=>{s=String(s);const neg=s.startsWith('-');if(neg)s=s.slice(1);const[a,b='']=s.split('.');const q=Q(parseInt((a||'0')+b,10),10**b.length);return neg?Q(-q.n,q.d):q};
+
+/* ================= linear expressions in x and y ================= */
+const VS=['x','y',''];
+const L=(c=Z,x=Z,y=Z)=>({'':c,x,y});
+const la=(a,b)=>L(qa(a[''],b['']),qa(a.x,b.x),qa(a.y,b.y));
+const ls=(a,b)=>L(qs(a[''],b['']),qs(a.x,b.x),qs(a.y,b.y));
+const lk=(k,a)=>L(qm(k,a['']),qm(k,a.x),qm(k,a.y));
+const lc=a=>qz(a.x)&&qz(a.y);
+const lm=(a,b)=>{if(lc(a))return lk(a[''],b);if(lc(b))return lk(b[''],a);throw'nonlin'};
+const le=(a,b)=>VS.every(v=>qe(a[v],b[v]));
+const LZ=L();
+function parseLin(str,vars){let s=String(str).replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/[\s$,%]/g,'');
+ if(!vars)s=s.replace(/(?<=[\d)])[xX](?=[\d(.])/g,'*');else s=s.replace(/X/g,'x').replace(/Y/g,'y');
+ if(!s)throw'empty';const T=[];let i=0;
+ while(i<s.length){const c=s[i];
+  if(/[0-9.]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;const t=s.slice(i,j);if(!/^(\d+\.?\d*|\.\d+)$/.test(t))throw'num';T.push({k:'n',v:L(D(t))});i=j;continue}
+  if(vars&&vars.includes(c)){T.push({k:'n',v:c==='x'?L(Z,ONE,Z):L(Z,Z,ONE)});i++;continue}
+  if('+-*/()'.includes(c)){T.push({k:c});i++;continue}
+  throw'bad'}
+ let p=0;const pk=()=>T[p]&&T[p].k;
+ function expr(){let v=term();while(pk()==='+'||pk()==='-'){const o=T[p++].k,t=term();v=o==='+'?la(v,t):ls(v,t)}return v}
+ function term(){let v=unary();for(;;){const k=pk();if(k==='*'){p++;v=lm(v,unary())}else if(k==='/'){p++;const d=unary();if(!lc(d)||qz(d['']))throw'div';v=lk(qdv(ONE,d['']),v)}else if(k==='('||k==='n'){v=lm(v,unary())}else break}return v}
+ function unary(){if(pk()==='-'){p++;return lk(Q(-1),unary())}if(pk()==='+'){p++;return unary()}return atom()}
+ function atom(){const t=T[p];if(!t)throw'end';p++;if(t.k==='n')return t.v;if(t.k==='('){const v=expr();if(pk()!==')')throw')';p++;return v}throw'unexpected'}
+ const v=expr();if(p<T.length)throw'extra';return v}
+const tryLin=(s,vars)=>{try{return parseLin(s,vars)}catch(e){return null}};
+const toL=v=>typeof v==='number'?L(D(v)):typeof v==='string'?parseLin(v,'xy'):v;
+/* judge a typed answer against a linear expression; tol for rounded answers */
+function judge(str,ans,o={}){const s=String(str||'').trim();if(!s)return{empty:true};const v=tryLin(s,o.vars);if(!v)return{bad:true,parse:true};
+ if(le(v,ans))return{ok:true,v};
+ if(o.tol&&lc(v)&&lc(ans)&&Math.abs(qv(v[''])-qv(ans['']))<=o.tol+1e-9)return{ok:true,v};
+ return{wrong:true,v}}
+
+/* ================= formatting ================= */
+const isTerm=d=>{while(d%2===0)d/=2;while(d%5===0)d/=5;return d===1};
+const neg=s=>s.replace(/^-/,'−');
+function qt(q){if(q.d===1)return neg(String(q.n));if(isTerm(q.d))return neg(String(+(q.n/q.d).toFixed(6)));return neg(q.n+'/'+q.d)}
+function qh(q){if(q.d===1||isTerm(q.d))return qt(q);return`${q.n<0?'−':''}<span class="fr"><i>${Math.abs(q.n)}</i><i>${q.d}</i></span>`}
+function lh(l){let out='';for(const v of VS){const c=l[v];if(qz(c))continue;const ng=c.n<0,a=Q(Math.abs(c.n),c.d);const t=v?((a.n===1&&a.d===1)?'':qh(a))+`<i class="mi">${v}</i>`:qh(a);out+=out?(ng?' − ':' + ')+t:(ng?'−':'')+t}return out||'0'}
+const par=h=>h.startsWith('−')||/[+−] /.test(h)?`(${h})`:h;
+const money=x=>{const r=Math.round(x*100)/100;return r.toLocaleString('en-SG',{minimumFractionDigits:Number.isInteger(r)?0:2,maximumFractionDigits:2})};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=A=>A[Math.floor(Math.random()*A.length)];
+const shuffle=A=>{A=A.slice();for(let i=A.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[A[i],A[j]]=[A[j],A[i]]}return A};
+const ord=n=>['first','second','third','fourth'][n-1]||n+'th';
+const mul=(A,B)=>A.map(r=>B[0].map((_,j)=>r.reduce((s,a,k)=>la(s,lm(a,B[k][j])),LZ)));
+const scal=(k,A)=>A.map(r=>r.map(a=>lk(k,a)));
+const dims=A=>[A.length,A[0].length];
+
+/* matrix display. v: 2D array of html; o: {name,r,c,cell(i,j,h),attr} */
+function mx(v,o={}){const m=v.length,n=v[0].length,hc=o.c&&o.c.length,hr=o.r&&o.r.length,r0=hc?2:1;
+ let h=`<div class="mxw" ${o.attr||''}>`;if(o.name&&o.eq!==false)h+=`<div class="mxn">${o.name} =</div>`;
+ h+=`<div class="mxg" style="grid-template-columns:repeat(${n},auto)${hr?' auto':''}">`;
+ if(hc)o.c.forEach((t,j)=>h+=`<div class="mxcl" style="grid-column:${j+1};grid-row:1">${t}</div>`);
+ h+=`<div class="mxbr" style="grid-column:1/${n+1};grid-row:${r0}/${r0+m}"></div>`;
+ for(let i=0;i<m;i++)for(let j=0;j<n;j++)h+=`<div class="mxe" style="grid-column:${j+1};grid-row:${r0+i}">${o.cell?o.cell(i,j,v[i][j]):v[i][j]}</div>`;
+ if(hr)o.r.forEach((t,i)=>h+=`<div class="mxrl" style="grid-column:${n+1};grid-row:${r0+i}">${t}</div>`);
+ return h+'</div></div>'}
+const cvCell=name=>(i,j,h)=>`<span class="cv" data-m="${name}" data-i="${i}" data-j="${j}">${h}</span>`;
+const mxL=(A,name,o={})=>mx(A.map(r=>r.map(lh)),Object.assign({name,cell:cvCell(o.key||name)},o));
+const plainMx=(A,o={})=>mx(A.map(r=>r.map(lh)),Object.assign({cell:(i,j,h)=>`<span class="cv">${h}</span>`},o));
+
+/* ================= state ================= */
+const TABS=[
+ {id:'sa',name:'Scalar & addition',ic:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 3c-1.5 2-1.5 12 0 14M16 3c1.5 2 1.5 12 0 14"/><path d="M10 6v8M6 10h8"/></svg>'},
+ {id:'mul',name:'Multiplication lab',ic:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="3" width="7" height="3" rx="1.2"/><rect x="11.5" y="3" width="3" height="10" rx="1.2"/><path d="M5 11l4 4M9 11l-4 4"/></svg>'},
+ {id:'exam',name:'Exam questions',ic:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 2.5h7l3.5 3.5v11.5H5z"/><path d="M8 9h5M8 12h5M8 15h3"/></svg>'}];
+const BLURB={
+ sa:{easy:'Easy: 2 × 2 matrices with whole numbers. The matching elements light up as you fill each box.',medium:'Medium: different orders, negative numbers and subtraction. Some pairs of matrices cannot be added at all.',hard:'Hard: combinations like 2A − 3B and halving a matrix. Spot the ones that cannot be done.'},
+ mul:{easy:'Easy: small matrices and small numbers. The row and column you need light up, and you drag every pair.',medium:'Medium: 2 × 3 and 3 × 2 matrices with negatives. Drag to build the first two elements, then you may type the rest.',hard:'Hard: up to 3 × 3, and sometimes BA instead of AB. Build one element by dragging, then type the rest. Rows and columns only light up after a mistake.'},
+ exam:{easy:'Easy: scalar multiples, writing a column matrix, evaluating a product and saying what it represents.',medium:'Medium: subtracting matrices, negative elements, row matrices and more labels to keep track of.',hard:'Hard: elements in terms of x, forming and solving equations, and profit or percentage follow-ups.'}};
+let tab='sa',mode='easy';
+const STK='mlab-v1';let ST={done:{}};
+try{const s=JSON.parse(localStorage.getItem(STK)||'null');if(s&&s.done)ST=s;const md=localStorage.getItem('mlab-mode');if(['easy','medium','hard'].includes(md))mode=md;const tb=localStorage.getItem('mlab-tab');if(TABS.some(t=>t.id===tb))tab=tb}catch(e){}
+function saveST(){try{localStorage.setItem(STK,JSON.stringify(ST));localStorage.setItem('mlab-mode',mode);localStorage.setItem('mlab-tab',tab)}catch(e){}showST()}
+function tabCount(t,m){return ST.done[t+'-'+m]||0}
+function showST(){let d=0;for(const t of TABS)for(const m of['easy','medium','hard'])d+=tabCount(t.id,m);
+ $('overallText').textContent=`${d} question${d===1?'':'s'} completed`;$('overallSub').textContent=`${mode[0].toUpperCase()+mode.slice(1)} · ${TABS.find(t=>t.id===tab).name}: ${tabCount(tab,mode)}`;
+ $('overallBar').style.width=Math.min(100,100*(d%10)/10+(d&&d%10===0?100:0))+'%';renderTabs()}
+function renderTabs(){$('tabs').innerHTML=TABS.map(t=>`<button type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id===tab}">${t.ic}${t.name}<span class="tc">${tabCount(t.id,mode)}</span></button>`).join('')}
+
+let G=null;
+function fb(html,kind='bad'){const el=document.querySelector('.step.now .fb');if(!el)return;el.className='fb '+kind;el.innerHTML=html;if(kind==='bad'||kind==='hint'){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}}
+function stepHTML(s,ix){const st=ix<G.cur?'done':ix===G.cur?'now':'locked';const body=st==='now'?s.body():st==='done'?s.done():'';
+ return`<article class="step ${st}" data-ix="${ix}"><div class="step-h"><span class="num">${ix+1}</span><h3>${s.title}</h3><span class="pill">${st==='done'?'Done':st==='now'?'Now':'Later'}</span></div>${body?`<div class="step-b">${body}</div>`:''}</article>`}
+function renderSteps(scroll){$('steps').innerHTML=G.steps.map(stepHTML).join('')+(G.cur>=G.steps.length?G.finish():'');
+ const s=G.steps[G.cur];if(s&&s.bind)s.bind();
+ if(scroll){const el=document.querySelector('.step.now')||document.querySelector('.finish');if(el){const r=el.getBoundingClientRect();if(r.top<0||r.top>innerHeight-120)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}}}
+function advance(){G.cur++;if(G.cur>=G.steps.length&&!G.counted){G.counted=true;G.onDone&&G.onDone()}renderPaper();renderSteps(true)}
+function renderPaper(){$('paper').innerHTML=G.paper()}
+function newQ(){G=tab==='sa'?makeSA():tab==='mul'?makeMul():makeExam();renderPaper();renderSteps();$('modeblurb').textContent=BLURB[tab][mode];showST()}
+function countDone(){ST.done[tab+'-'+mode]=(ST.done[tab+'-'+mode]||0)+1;saveST()}
+function finishCard(title,text){return`<div class="finish"><div><h3>${title}</h3><p>${text}</p></div><button class="btn primary" type="button" data-act="next">Next question</button></div>`}
+function hl(list,cls='hl'){document.querySelectorAll('.cv.'+cls).forEach(e=>e.classList.remove(cls));for(const[m,i,j]of list)document.querySelectorAll(`.cv[data-m="${m}"][data-i="${i}"][data-j="${j}"]`).forEach(e=>e.classList.add(cls))}
+function stripes(name,what){document.querySelectorAll(`.cv[data-m="${name}"]`).forEach(e=>{e.classList.remove('stA','stB');if(what){const k=what==='r'?+e.dataset.i:+e.dataset.j;e.classList.add(k%2?'stB':'stA')}})}
+const ideas=items=>`<details class="ideas"><summary>Key ideas for matrices</summary><ul>${items.map(t=>`<li>${t}</li>`).join('')}</ul></details>`;
+const IDEAS=['The <b>order</b> of a matrix is <i>rows</i> × <i>columns</i>. Rows go across, columns go down.',
+ '<b>Scalar multiplication</b>: multiply every element by the number.',
+ '<b>Adding or subtracting</b>: only for matrices of the <b>same order</b>. Add or subtract matching elements.',
+ '<b>AB exists</b> only when the number of columns of A equals the number of rows of B: (<i>m</i> × <b>n</b>)(<b>n</b> × <i>p</i>).',
+ 'The answer has order <i>m</i> × <i>p</i>: the outside numbers.',
+ 'The element in row <i>i</i>, column <i>j</i> of AB = row <i>i</i> of A times column <i>j</i> of B: first × first + second × second + …',
+ 'In general AB ≠ BA, and one can exist when the other does not.',
+ 'In word problems, the answer keeps the <b>row labels of the left matrix</b> and the <b>column labels of the right matrix</b>. The matching labels in the middle get "used up".'];
+
+/* order step shared by both generated tabs */
+function orderStep(names,mats){return{title:`Write down the order of ${names.length>1?'each matrix':'matrix '+names[0]}`,
+ body:()=>`<p class="help">Order = number of <b>rows</b> × number of <b>columns</b>. Tap a box and the rows or columns light up on the matrix.</p>
+ ${names.map(n=>`<div class="eqrow"><span><b class="mn">${n}</b> is</span><input class="box sm" inputmode="numeric" data-o="${n}-r" aria-label="rows of ${n}"><span>×</span><input class="box sm" inputmode="numeric" data-o="${n}-c" aria-label="columns of ${n}"><span class="help" style="font:13px var(--f-body)">rows × columns</span></div>`).join('')}
+ <div class="row"><button class="btn primary" type="button" data-act="ord">Check</button></div><p class="fb"></p>`,
+ done:()=>`<div class="doneline">${names.map(n=>`<b class="mn">${n}</b> is ${dims(mats[n]).join(' × ')}`).join(', &nbsp; ')}</div>`,
+ bind:()=>{document.querySelectorAll('[data-o]').forEach(inp=>{inp.addEventListener('focus',()=>{const[n,w]=inp.dataset.o.split('-');names.forEach(x=>stripes(x,null));stripes(n,w)});inp.addEventListener('blur',()=>stripes(inp.dataset.o.split('-')[0],null));inp.addEventListener('keydown',e=>{if(e.key==='Enter')checkOrder(names,mats)})})},
+ check:()=>checkOrder(names,mats)}}
+function checkOrder(names,mats){let ok=true,msg='';
+ for(const n of names){const[r,c]=dims(mats[n]);const ir=document.querySelector(`[data-o="${n}-r"]`),ic=document.querySelector(`[data-o="${n}-c"]`);const vr=+ir.value,vc=+ic.value;
+  ir.classList.toggle('good',vr===r);ir.classList.toggle('bad',vr!==r);ic.classList.toggle('good',vc===c);ic.classList.toggle('bad',vc!==c);
+  if(vr!==r||vc!==c){ok=false;if(!msg)msg=(vr===c&&vc===r)?`You have ${n} the wrong way round. Rows come first: count how many rows go <b>across</b>.`:`Count again for ${n}. Tap the box to see its ${vr!==r?'rows':'columns'} light up.`}}
+ if(ok)advance();else fb(msg)}
+
+/* ================= TAB 1: scalar and addition ================= */
+function randM(r,c,lo,hi,even){return Array.from({length:r},()=>Array.from({length:c},()=>{let v=rnd(lo,hi);if(even)v*=2;return L(Q(v))}))}
+function makeSA(){
+ const SH=[[1,2],[2,1],[2,2],[2,3],[3,2],[1,3],[3,1]];let q;
+ if(mode==='easy'){const t=pick(['k','add','sub']);
+  if(t==='k')q={op:'k',k:Q(rnd(2,5)),A:randM(2,2,0,9)};
+  else{const A=randM(2,2,1,9),B=randM(2,2,0,9);if(t==='sub')for(let i=0;i<2;i++)for(let j=0;j<2;j++)if(qv(B[i][j][''])>qv(A[i][j]['']))[A[i][j],B[i][j]]=[B[i][j],A[i][j]];q={op:t,A,B}}}
+ else if(mode==='medium'){const t=pick(['k','add','sub','sub']);const[r,c]=pick(SH);
+  if(t==='k')q={op:'k',k:Q(pick([-5,-4,-3,-2,2,3,4,5])),A:randM(r,c,-9,9)};
+  else{let rb=r,cb=c;if(Math.random()<.28){const o=SH.filter(s=>s[0]!==r||s[1]!==c);[rb,cb]=pick(o)}q={op:t,A:randM(r,c,-9,9),B:randM(rb,cb,-9,9)}}}
+ else{const t=pick(['combo','combo','half']);const[r,c]=pick([[2,2],[2,3],[3,2],[3,3],[1,3]]);
+  if(t==='half')q={op:'k',k:Q(pick([1,-1]),2),A:randM(r,c,-6,6,true)};
+  else{let rb=r,cb=c;if(Math.random()<.25){[rb,cb]=[c,r];if(rb===r&&cb===c)rb=r===3?2:3}
+   q={op:'combo',k:Q(pick([2,3,4,-2])),m:Q(pick([2,3,-2,-3,-1])),A:randM(r,c,-6,8),B:randM(rb,cb,-6,8)}}}
+ const k=q.k,m=q.m;
+ q.expr=q.op==='k'?`${qh(k)}<b class="mn">A</b>`:q.op==='add'?'<b class="mn">A</b> + <b class="mn">B</b>':q.op==='sub'?'<b class="mn">A</b> − <b class="mn">B</b>':`${qe(k,ONE)?'':qh(k)}<b class="mn">A</b> ${m.n<0?'−':'+'} ${Math.abs(m.n)===1?'':Math.abs(m.n)}<b class="mn">B</b>`;
+ if(q.op==='k'&&k.d===2)q.expr=`${k.n<0?'−':''}<span class="fr"><i>1</i><i>2</i></span><b class="mn">A</b>`;
+ const names=q.B?['A','B']:['A'];const mats={A:q.A};if(q.B)mats.B=q.B;
+ q.possible=!q.B||(dims(q.A)[0]===dims(q.B)[0]&&dims(q.A)[1]===dims(q.B)[1]);
+ const[r,c]=dims(q.A);
+ if(q.possible)q.R=q.A.map((row,i)=>row.map((a,j)=>q.op==='k'?lk(k,a):q.op==='add'?la(a,q.B[i][j]):q.op==='sub'?ls(a,q.B[i][j]):la(lk(k,a),lk(m,q.B[i][j]))));
+ const g={q,cur:0,cells:q.possible?q.R.map(r=>r.map(()=>null)):null,tries:0};
+ const verb=q.op==='k'?'Multiply every element of A by '+qh(k):q.op==='add'?'Add matching elements':q.op==='sub'?'Subtract matching elements':'Multiply first, then add matching elements';
+ g.steps=[orderStep(names,mats)];
+ if(q.B)g.steps.push({title:`Can ${q.expr} be found?`,
+  body:()=>`<p class="help">Matrices can only be added or subtracted when every element has a partner in the same position.</p>${ordViz(q,'add')}<div class="chips"><button class="chip" type="button" data-yn="1">Yes, it can be found</button><button class="chip" type="button" data-yn="0">No, it cannot be found</button></div><p class="fb"></p>`,
+  done:()=>`<div class="doneline txt">${q.possible?`Yes. Both matrices are ${r} × ${c}, so every element has a partner.`:`No. A is ${dims(q.A).join(' × ')} but B is ${dims(q.B).join(' × ')}. Different orders cannot be added or subtracted.`}</div>`,
+  bind:()=>{document.querySelectorAll('[data-yn]').forEach(b=>b.onclick=()=>{const yes=b.dataset.yn==='1';if(yes===q.possible){if(!q.possible){g.cur=g.steps.length;g.counted=true;countDone();renderPaper();renderSteps(true)}else advance()}else{b.classList.add('bad');b.disabled=true;fb(yes?`Look at the orders: A is ${dims(q.A).join(' × ')} and B is ${dims(q.B).join(' × ')}. Some elements of one matrix have no partner in the other.`:`Both are ${r} × ${c}. When the orders are the same, every element has a partner, so it can be done.`)}})}});
+ if(q.possible)g.steps.push({title:`Find ${q.expr}`,
+  body:()=>`<p class="help">${verb}. Tap a box in the answer and its partner element${q.B?'s':''} light up.${mode==='easy'?' The working appears below.':''}</p>
+   <div class="board">${q.op==='k'?`<span class="opx">${qh(k)} ×</span>`:''}${mxL(q.A,'A',{eq:false})}${q.B?`<span class="opx">${q.op==='add'?'+':q.op==='sub'?'−':''}</span>${q.op==='combo'?`<span class="opx">${qh(m)} ×</span>`:''}${mxL(q.B,'B',{eq:false})}`:''}<span class="opx">=</span>
+   ${mx(q.R.map(r=>r.map(()=>'')),{cell:(i,j)=>`<input class="mxin" inputmode="text" data-i="${i}" data-j="${j}" aria-label="row ${i+1} column ${j+1}" autocomplete="off">`})}</div>
+   <div class="helper" id="hp"><span class="tg">Working</span><span id="hpt">Tap a box in the answer.</span></div>
+   <div class="row"><button class="btn primary" type="button" data-act="chk">Check</button></div><p class="fb"></p>`,
+  done:()=>`<div class="doneline">${q.expr} = &nbsp;</div><div class="mats left">${plainMx(q.R)}</div>`,
+  bind:()=>{document.querySelectorAll('.mxin').forEach(inp=>{inp.addEventListener('focus',()=>{const i=+inp.dataset.i,j=+inp.dataset.j;const L1=[['A',i,j]];if(q.B)L1.push(['B',i,j]);hl(L1);
+   const a=lh(q.A[i][j]),b=q.B?lh(q.B[i][j]):'';let t;
+   if(mode==='easy'||(mode==='medium'&&g.tries>0))t=q.op==='k'?`${qh(k)} × ${par(a)} = ?`:q.op==='add'?`${a} + ${par(b)} = ?`:q.op==='sub'?`${a} − ${par(b)} = ?`:`${qh(k)} × ${par(a)} ${m.n<0?'−':'+'} ${qh(Q(Math.abs(m.n),m.d))} × ${par(b)} = ?`;
+   else t=`Row ${i+1}, column ${j+1}: use the highlighted element${q.B?'s':''}.`;
+   $('hpt').innerHTML=t});inp.addEventListener('keydown',e=>{if(e.key==='Enter')$('steps').querySelector('[data-act="chk"]').click()})})}});
+ g.paper=()=>`<p class="eyebrow"><span class="src">Scalar & addition</span><span>${mode}</span></p><h2>Find ${q.expr}${q.B?', if possible':''}</h2>
+  <div class="mats">${mxL(q.A,'A')}${q.B?mxL(q.B,'B'):''}</div>
+  <div class="legend"><span class="l-sel">Elements used for the box you are filling</span></div>${ideas(IDEAS.slice(0,3))}`;
+ g.finish=()=>q.possible?finishCard('Done!',`${q.expr} has the same order as A: ${r} × ${c}.`):finishCard('Spotted it!','Matrices of different orders cannot be added or subtracted.');
+ g.onDone=countDone;
+ g.check=()=>{let all=true;document.querySelectorAll('.mxin').forEach(inp=>{const i=+inp.dataset.i,j=+inp.dataset.j;const r=judge(inp.value,q.R[i][j]);inp.classList.toggle('good',!!r.ok);inp.classList.toggle('bad',!r.ok);if(!r.ok)all=false});
+  if(all){advance();return}g.tries++;fb(mode==='hard'?'The red boxes are not right yet. Tap one to see which elements it uses. Remember to multiply first, and watch the signs.':'The red boxes are not right yet. Tap one to see the working for that box.')};
+ return g}
+function ordViz(q,kind){const[a,b]=dims(q.A),[c,d]=dims(q.B);
+ if(kind==='add')return`<div class="ordviz"><span class="ob"><b class="mn">A</b>: ${a} × ${b}</span><span class="ob"><b class="mn">B</b>: ${c} × ${d}</span></div>`}
+
+/* ================= TAB 2: multiplication lab ================= */
+function makeMul(){
+ const P={easy:{yes:[[2,2,2,2],[1,2,2,1],[2,2,2,1],[1,2,2,2],[2,1,1,2]],no:[[2,1,2,2],[2,2,1,2],[1,2,1,2]],pNo:.15,lo:0,hi:5,need:99},
+  medium:{yes:[[2,3,3,1],[2,3,3,2],[1,3,3,2],[3,2,2,2],[2,2,2,3],[3,1,1,3]],no:[[2,3,2,3],[3,2,3,2],[2,2,3,1],[1,3,1,3]],pNo:.25,lo:-5,hi:6,need:2},
+  hard:{yes:[[3,2,2,3],[2,3,3,3],[3,3,3,1],[3,3,3,2],[1,3,3,3],[2,3,3,2]],no:[[2,3,2,3],[3,2,3,3],[3,1,3,2]],pNo:.25,lo:-9,hi:9,need:1}}[mode];
+ const no=Math.random()<P.pNo;const sh=pick(no?P.no:P.yes);
+ let A=randM(sh[0],sh[1],P.lo,P.hi),B=randM(sh[2],sh[3],P.lo,P.hi);
+ let ln='A',rn='B';
+ if(mode==='hard'&&Math.random()<.4){[A,B]=[B,A];ln='B';rn='A'} // asking for BA: the left matrix is called B
+ const mats={};mats[ln]=A;mats[rn]=B;const names=['A','B'];
+ const[m,n]=dims(A),[p,qq]=dims(B);const possible=n===p;
+ const g={cur:0,ln,rn,A,B,possible,need:P.need,built:0,sel:null,slots:null,showHL:mode==='easy',typed:false};
+ const prod=`<b class="mn">${ln}${rn}</b>`;
+ if(possible){g.R=mul(A,B);g.cells=g.R.map(r=>r.map(()=>null))}
+ g.steps=[orderStep(names,mats),
+  {title:`Can ${prod} be found?`,body:()=>`<p class="help">Write the orders next to each other in the same order as ${prod}. Look at the two numbers in the middle.</p>${mulViz(g,false)}<div class="chips"><button class="chip" type="button" data-yn="1">Yes, ${prod} can be found</button><button class="chip" type="button" data-yn="0">No, ${prod} cannot be found</button></div><p class="fb"></p>`,
+   done:()=>`${mulViz(g,true)}<div class="doneline txt">${possible?`Yes. ${ln} has ${n} column${n>1?'s':''} and ${rn} has ${p} row${p>1?'s':''}: the middle numbers match.`:`No. ${ln} has ${n} column${n>1?'s':''} but ${rn} has ${p} row${p>1?'s':''}. Each row of ${ln} cannot pair up with each column of ${rn}.`}</div>`,
+   bind:()=>{document.querySelectorAll('[data-yn]').forEach(b=>b.onclick=()=>{const yes=b.dataset.yn==='1';if(yes===possible){if(!possible){g.cur=g.steps.length;g.counted=true;countDone();renderPaper();renderSteps(true)}else advance()}else{b.classList.add('bad');b.disabled=true;fb(yes?`Check the middle numbers: ${m} × <b>${n}</b> and <b>${p}</b> × ${qq}. They must be equal, and here they are not.`:`The middle numbers are ${n} and ${p}. They are equal, so every row of ${ln} pairs up with every column of ${rn}.`)}})}}];
+ if(possible){
+  g.steps.push({title:`What is the order of ${prod}?`,body:()=>`<p class="help">The answer takes its order from the two outside numbers.</p>${mulViz(g,true,false)}<div class="eqrow"><span>${prod} is</span><input class="box sm" inputmode="numeric" data-po="r" aria-label="rows"><span>×</span><input class="box sm" inputmode="numeric" data-po="c" aria-label="columns"></div><div class="row"><button class="btn primary" type="button" data-act="po">Check</button></div><p class="fb"></p>`,
+   done:()=>`${mulViz(g,true,true)}<div class="doneline txt">${prod} is ${m} × ${qq}, so it has ${m*qq} element${m*qq>1?'s':''} to find.</div>`,
+   bind:()=>document.querySelectorAll('[data-po]').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')g.steps[2].check()})),
+   check:()=>{const ir=document.querySelector('[data-po="r"]'),ic=document.querySelector('[data-po="c"]');const ok1=+ir.value===m,ok2=+ic.value===qq;ir.classList.toggle('good',ok1);ir.classList.toggle('bad',!ok1);ic.classList.toggle('good',ok2);ic.classList.toggle('bad',!ok2);
+    if(ok1&&ok2)advance();else fb(+ir.value===n||+ic.value===p?'You used a middle number. The middle numbers only tell you whether it can be done. Use the outside numbers.':`Rows of the answer = rows of ${ln}. Columns of the answer = columns of ${rn}.`)}});
+  g.steps.push({title:`Build each element of ${prod}`,body:()=>buildBody(g),done:()=>`<div class="mats left">${plainMx(g.R,{name:prod})}</div>`,bind:()=>bindBuild(g)});
+ }
+ g.paper=()=>`<p class="eyebrow"><span class="src">Multiplication lab</span><span>${mode}</span></p><h2>Find ${prod}, if possible</h2>
+  <div class="mats">${mxL(mats.A,'A')}${mxL(mats.B,'B')}</div>
+  ${possible&&g.cur>=3?`<div class="legend"><span class="l-sel">Row and column for the selected element</span><span class="l-p">Pairs you have matched</span><span class="l-ok">Elements found</span></div>`:''}
+  ${ideas(IDEAS.slice(3))}`;
+ g.finish=()=>possible?finishCard('Matrix built!',`${prod} = row × column for every element. You found all ${m*qq}.`):finishCard('Spotted it!',`${prod} cannot be found because the middle numbers do not match.${dims(B)[1]===m?` (${rn}${ln} could be found, though. Order matters!)`:''}`);
+ g.onDone=countDone;
+ return g}
+function mulViz(g,showIn,showOut){const[m,n]=dims(g.A),[p,q]=dims(g.B);const ok=n===p;
+ return`<div class="ordviz"><span class="ob"><b class="mn">${g.ln}</b>&nbsp;<span class="nn ${showOut?'out':''}">${m}</span>×<span class="nn ${showIn?'in'+(ok?'':' no'):''}">${n}</span></span><span class="ob"><b class="mn">${g.rn}</b>&nbsp;<span class="nn ${showIn?'in'+(ok?'':' no'):''}">${p}</span>×<span class="nn ${showOut?'out':''}">${q}</span></span>${showIn?`<span style="font:600 13px var(--f-body);color:${ok?'var(--sel)':'var(--bad)'}">${ok?'middle numbers match ✓':'middle numbers differ ✗'}</span>`:''}${showOut?`<span style="font:600 13px var(--f-body);color:var(--acc)">answer is ${m} × ${q}</span>`:''}</div>`}
+const PC=['p0','p1','p2'];
+function cij(g,i,j){return`<span class="cij">${g.ln.toLowerCase()==='a'?'':''}<b class="mn" style="font-style:normal">${g.ln}${g.rn}</b><sub>${i+1}${j+1}</sub></span>`}
+function buildBody(g){const[m,n]=dims(g.A),[,q]=dims(g.B);const s=g.sel;
+ const usedA={},usedB={};if(s&&g.slots)g.slots.forEach((sl,k)=>{if(sl.a!=null)usedA[sl.a]=k;if(sl.b!=null)usedB[sl.b]=k});
+ const elA=(i,j,h)=>{let c='el dr';let bd='';if(s&&i===s.i){if(usedA[j]!=null){c+=' used '+PC[usedA[j]];bd=`<span class="bd">${usedA[j]+1}</span>`}else if(g.showHL)c+=' rowhl'}return`<button type="button" class="${c}" data-side="a" data-i="${i}" data-j="${j}" aria-label="${g.ln} row ${i+1} column ${j+1}">${h}${bd}</button>`};
+ const elB=(i,j,h)=>{let c='el dr';let bd='';if(s&&j===s.j){if(usedB[i]!=null){c+=' used '+PC[usedB[i]];bd=`<span class="bd">${usedB[i]+1}</span>`}else if(g.showHL)c+=' colhl'}return`<button type="button" class="${c}" data-side="b" data-i="${i}" data-j="${j}" aria-label="${g.rn} row ${i+1} column ${j+1}">${h}${bd}</button>`};
+ const oc=(i,j)=>{const v=g.cells[i][j];const on=s&&s.i===i&&s.j===j;return`<button type="button" class="oc ${v?'fill':''} ${on?'on':''}" data-oi="${i}" data-oj="${j}" aria-label="row ${i+1} column ${j+1} of the answer">${v?lh(v):on?'<span class="q">?</span>':''}</button>`};
+ const board=`<div class="board">${mx(g.A.map(r=>r.map(lh)),{name:g.ln,eq:false,cell:elA})}<span class="opx">×</span>${mx(g.B.map(r=>r.map(lh)),{name:g.rn,eq:false,cell:elB})}<span class="opx">=</span>${mx(g.cells.map(r=>r.map(()=>'')),{cell:oc})}</div>`;
+ let b;
+ if(!s){b=`<div class="fb info">Tap a box in the answer matrix to choose which element to build.</div>`}
+ else{const full=g.slots.every(x=>x.a!=null&&x.b!=null);const canType=g.built>=g.need;
+  const pairs=g.slots.map((sl,k)=>`<span class="pair ${PC[k]}">(<button type="button" class="slot ${sl.a!=null?'full':''}" data-k="${k}" data-side="a" aria-label="pair ${k+1}, number from ${g.ln}">${sl.a!=null?lh(g.A[s.i][sl.a]):`<span class="sl">${g.ln}</span>`}</button>×<button type="button" class="slot ${sl.b!=null?'full':''}" data-k="${k}" data-side="b" aria-label="pair ${k+1}, number from ${g.rn}">${sl.b!=null?lh(g.B[sl.b][s.j]):`<span class="sl">${g.rn}</span>`}</button>)</span>`).join('<span>+</span>');
+  let tot='';
+  if(full){const terms=g.slots.map(sl=>lm(g.A[s.i][sl.a],g.B[sl.b][s.j]));
+   tot=`<div class="eqrow">${mode==='easy'?`<span>= ${terms.map((t,k)=>k?par(lh(t)):lh(t)).join(' + ')}</span>`:''}<span>=</span><input class="box md" id="tot" inputmode="text" autocomplete="off" aria-label="value of the element"><button class="btn primary" type="button" data-act="tot">Check</button></div>`}
+  b=`<div class="builder"><div class="goal"><span class="tag">Building</span><span class="big">${cij(g,s.i,s.j)} = row ${s.i+1} of ${g.ln} × column ${s.j+1} of ${g.rn}</span></div>
+   <p class="help">Drag a number from ${g.ln} into a first box and its partner from ${g.rn} into the second box of the same bracket. You can also tap a number to drop it into the next empty box, and tap a filled box to empty it.</p>
+   <div class="bexpr">${cij(g,s.i,s.j)}<span>=</span>${pairs}</div>${tot}
+   ${canType&&!full?`<div class="eqrow" style="font-size:16px"><span style="font:14px var(--f-body);color:var(--ink-soft)">Got the pattern? Type it straight in:</span><input class="box md" id="direct" inputmode="text" autocomplete="off" aria-label="value of the element"><button class="btn small" type="button" data-act="direct">Check</button></div>`:''}
+   <p class="fb"></p></div>`}
+ const left=g.cells.flat().filter(v=>!v).length;
+ return`<p class="help">${g.built<g.need?(g.need>50?'Build every element by dragging.':`Build ${g.need-g.built>1?`${g.need-g.built} more elements`:'1 more element'} by dragging, then you may type the rest.`):'You may type the rest straight in, or keep building.'} ${left} left to find.</p>${board}${b}`}
+function startCell(g,i,j){const n=dims(g.A)[1];g.sel={i,j};g.slots=Array.from({length:n},()=>({a:null,b:null}));if(mode!=='easy')g.showHL=g.forceHL||false;rerenderBuild(g)}
+function rerenderBuild(g){const st=document.querySelector('.step.now .step-b');if(!st)return;st.innerHTML=buildBody(g);bindBuild(g);renderPaperLight(g)}
+function renderPaperLight(g){const s=g.sel;hl([]);if(s&&g.showHL){const n=dims(g.A)[1];const list=[];for(let k=0;k<n;k++){list.push([g.ln,s.i,k]);list.push([g.rn,k,s.j])}hl(list)}}
+function bindBuild(g){const st=document.querySelector('.step.now');if(!st)return;
+ st.querySelectorAll('.oc').forEach(b=>b.onclick=()=>startCell(g,+b.dataset.oi,+b.dataset.oj));
+ st.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;g.slots[k][b.dataset.side]=null;rerenderBuild(g)});
+ const t=$('tot');if(t){t.focus({preventScroll:true});t.onkeydown=e=>{if(e.key==='Enter')checkTot(g)}}
+ const d=$('direct');if(d)d.onkeydown=e=>{if(e.key==='Enter')checkDirect(g)};
+ if(!g.sel){const f=firstEmpty(g);if(f){startCell(g,f[0],f[1]);return}}
+ renderPaperLight(g)}
+function firstEmpty(g){for(let i=0;i<g.cells.length;i++)for(let j=0;j<g.cells[0].length;j++)if(!g.cells[i][j])return[i,j];return null}
+function placeEl(g,side,i,j,k){const s=g.sel;if(!s)return fb('Tap a box in the answer matrix first.');
+ const nm=side==='a'?g.ln:g.rn;
+ if(k==null){ // tap: choose the best empty slot
+  const sl=g.slots;let c=-1;
+  if(side==='a'){c=sl.findIndex(x=>x.a==null&&x.b===j);if(c<0)c=sl.findIndex(x=>x.a==null&&x.b==null)}
+  else{c=sl.findIndex(x=>x.b==null&&x.a===i);if(c<0)c=sl.findIndex(x=>x.b==null&&x.a==null)}
+  if(c<0)c=sl.findIndex(x=>x[side]==null);if(c<0)return fb('All the boxes for that matrix are full. Tap a filled box to empty it.','hint');k=c}
+ const sl=g.slots[k];
+ const err=m=>{if(mode!=='easy'){g.showHL=true;g.forceHL=true;renderPaperLight(g);rerenderBuild(g)}fb(m);const sb=document.querySelector(`.slot[data-k="${k}"][data-side="${side}"]`);if(sb){sb.classList.add('bad','shake');setTimeout(()=>sb.classList.remove('bad','shake'),600)}};
+ if(side==='a'){
+  if(i!==s.i)return err(`That number is in row ${i+1} of ${g.ln}. For ${cij(g,s.i,s.j)} you need <b>row ${s.i+1}</b> of ${g.ln}.`);
+  if(g.slots.some((x,kk)=>kk!==k&&x.a===j))return err('You have already used that number. Each number in the row is used once.');
+  if(sl.b!=null&&sl.b!==j)return err(`This bracket already has the ${ord(sl.b+1)} number of the column. It must be multiplied by the <b>${ord(sl.b+1)}</b> number of the row.`);
+  sl.a=j}
+ else{
+  if(j!==s.j)return err(`That number is in column ${j+1} of ${g.rn}. For ${cij(g,s.i,s.j)} you need <b>column ${s.j+1}</b> of ${g.rn}.`);
+  if(g.slots.some((x,kk)=>kk!==k&&x.b===i))return err('You have already used that number. Each number in the column is used once.');
+  if(sl.a!=null&&sl.a!==i)return err(`This bracket already has the ${ord(sl.a+1)} number of the row. It must be multiplied by the <b>${ord(sl.a+1)}</b> number of the column.`);
+  sl.b=i}
+ rerenderBuild(g)}
+function cellDone(g,v){const s=g.sel;g.cells[s.i][s.j]=v;g.sel=null;const f=firstEmpty(g);if(!f){advance();return}startCell(g,f[0],f[1])}
+function checkTot(g){const s=g.sel;const ans=g.R[s.i][s.j];const inp=$('tot');const r=judge(inp.value,ans);
+ if(r.ok){g.built++;cellDone(g,ans)}else if(r.empty)fb('Type the value of the element.','hint');else{inp.classList.add('bad');fb(mode==='easy'?'Not quite. Work out each product, then add them. Watch any negative signs.':`Not quite. The products are ${g.slots.map(sl=>par(lh(lm(g.A[s.i][sl.a],g.B[sl.b][s.j])))).join(', ')}. Now add them.`)}}
+function checkDirect(g){const s=g.sel;const ans=g.R[s.i][s.j];const inp=$('direct');const r=judge(inp.value,ans);
+ if(r.ok){g.typed=true;cellDone(g,ans)}else if(r.empty)fb('Type the value, or build it with the brackets above.','hint');else{inp.classList.add('bad');g.showHL=true;g.forceHL=true;renderPaperLight(g);fb(`Not quite. Use row ${s.i+1} of ${g.ln} and column ${s.j+1} of ${g.rn}, now highlighted. Building it with the brackets may help.`)}}
+
+/* drag and drop with pointer events (works for mouse, pen and touch) */
+let drag=null;
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('.el.dr');if(!el||e.button>0)return;drag={el,x:e.clientX,y:e.clientY,moved:false,ghost:null,over:null};e.preventDefault()});
+document.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.moved){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;drag.moved=true;const gh=drag.el.cloneNode(true);gh.classList.add('ghost');gh.querySelector('.bd')?.remove();document.body.appendChild(gh);drag.ghost=gh;drag.el.classList.add('lift')}
+ drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';
+ const t=document.elementFromPoint(e.clientX,e.clientY);const sl=t&&t.closest('.slot');if(drag.over&&drag.over!==sl)drag.over.classList.remove('over');if(sl&&sl.dataset.side===drag.el.dataset.side){sl.classList.add('over');drag.over=sl}else drag.over=null});
+function endDrag(e,cancel){if(!drag)return;const d=drag;drag=null;if(d.ghost)d.ghost.remove();d.el.classList.remove('lift');if(d.over)d.over.classList.remove('over');if(cancel||!G||!G.slots)return;
+ const side=d.el.dataset.side,i=+d.el.dataset.i,j=+d.el.dataset.j;
+ if(!d.moved){placeEl(G,side,i,j,null);return}
+ const t=document.elementFromPoint(e.clientX,e.clientY);const sl=t&&t.closest('.slot');
+ if(!sl)return;if(sl.dataset.side!==side)return fb(side==='a'?`Numbers from ${G.ln} go in the <b>first</b> box of each bracket.`:`Numbers from ${G.rn} go in the <b>second</b> box of each bracket.`);
+ placeEl(G,side,i,j,+sl.dataset.k)}
+document.addEventListener('pointerup',e=>endDrag(e,false));
+document.addEventListener('pointercancel',e=>endDrag(e,true));
+document.addEventListener('click',e=>{const el=e.target.closest('.el.dr');if(el&&e.detail===0&&G&&G.slots)placeEl(G,el.dataset.side,+el.dataset.i,+el.dataset.j,null)});
+
+/* ================= TAB 3: exam questions ================= */
+/* Exam questions are generated fresh each time from templates modelled on O Level and school prelim questions. */
+const R2=x=>Math.round(x*100)/100;
+const ri=(a,b,s=1)=>a+s*Math.floor(Math.random()*(Math.floor((b-a)/s)+1));
+const pickN=(A,n)=>shuffle(A).slice(0,n);
+const andL=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const $m=x=>'$'+money(x);
+const cnt=(r,c,lo,hi,s=1)=>Array.from({length:r},()=>Array.from({length:c},()=>ri(lo,hi,s)));
+const mulN=(A,B)=>A.map(r=>B[0].map((_,j)=>R2(r.reduce((s,a,k)=>s+a*B[k][j],0))));
+const col=a=>a.map(x=>[x]);
+const MN=n=>`<b class="mn">${n}</b>`;
+const FRAC=[[6,7],[4,5],[3,4],[5,6],[2,3],[9,10]];
+const frH=f=>`<span class="fr"><i>${f[0]}</i><i>${f[1]}</i></span>`;
+const mc=(q,right,wrong,why)=>({k:'mc',q,opts:[right,...wrong],why});
+const eqf=t=>String(t).replace(/(\d|^| |\()x/g,(m,a)=>a+'<i>x</i>');const uniqO=a=>a.filter((v,i)=>a.indexOf(v)===i);const sgn=(d,f)=>d===0?'':` ${(d>0)===f?'+':'−'} ${money(Math.abs(d))}`;
+
+
+/* ---------- A: made/sold per day, scale up, multiply by costs or prices ---------- */
+const CTX_A=[
+ {src:'O Level 2018 Paper 2 Q3',title:'Fruit pies',rows:['Apple','Cherry'],cols:['Small','Medium','Large'],days:7,qty:[20,80,5],cost:true,
+  prices:[0.6,0.75,0.8,1,1.2,1.5,1.75,2,2.25,2.5],
+  stem:'<p>A bakery makes fruit pies. The bakery operates for 7 days a week.</p><p>The matrix '+MN('M')+' shows the number of pies of different types that are made each day.</p>',
+  pLine:(c,p)=>c.map((x,i)=>`${x} pies cost $${p[i].toFixed(2)} each to make.`).join(' '),
+  mean:{right:'The total cost of making all the apple pies and all the cherry pies in one week.',wrong:['The total cost of making the small, medium and large pies in one week.','The total number of apple pies and cherry pies made in one week.','The total cost of making all the apple pies and all the cherry pies in one day.']},what:'pies'},
+ {src:'Cedar Girls\' Prelim 2025 Paper 2 Q3',title:'Assorted tarts',rows:['Egg','Fruit'],cols:['Small','Large'],days:7,qty:[25,75,5],cost:true,
+  prices:[0.5,0.8,0.9,1.2,1.5,1.75,2],
+  stem:'<p>A bakery selling tarts operates 7 days a week. The matrix '+MN('M')+' shows the number of tarts of each type made each day.</p>',
+  pLine:(c,p)=>c.map((x,i)=>`A ${x.toLowerCase()} tart costs $${p[i].toFixed(2)} to make.`).join(' '),
+  mean:{right:'The total cost of making all the egg tarts and all the fruit tarts in one week.',wrong:['The total cost of making all the small tarts and all the large tarts in one week.','The total number of egg tarts and fruit tarts made in one week.','The cost of making one egg tart and one fruit tart.']},what:'tarts'},
+ {src:'O Level 2016 Paper 2 Q2',title:'Tuition centre',rows:['Weekday','Weekend'],cols:['Basic','Advanced'],days:12,dayWord:'12-week block',qty:[2,12,1],
+  prices:[30,35,40,45,50,55,60,65,70],
+  stem:'<p>A tutor runs basic and advanced sessions on weekdays and at weekends. Each student attends one session per week for a 12-week block.</p><p>The matrix '+MN('M')+' shows the number of students she tutors each week.</p>',
+  pLine:(c,p)=>`She charges $${p[0]} for each basic session and $${p[1]} for each advanced session.`,
+  mean:{right:'The total amount of money earned from weekday sessions and from weekend sessions in the 12-week block.',wrong:['The total amount of money earned from basic sessions and from advanced sessions in the 12-week block.','The number of students tutored on weekdays and at weekends.','The amount of money earned from weekday and weekend sessions in one week.']},what:'sessions'},
+ {src:'Fairfield Methodist (Sec) Prelim 2025 Paper 2 Q4',title:'Production lines',rows:['Line X','Line Y'],colsPool:[['CClean','EFresh'],['Soap','Shampoo'],['Bolts','Nuts'],['Cola','Lemonade']],days:5,qty:[20,90,10],
+  prices:[6,8,10,12,15,18,20,24,25],
+  stem:'<p>A factory has two production lines, Line X and Line Y, which operate 5 days a week.</p><p>The matrix '+MN('M')+' shows the average number of units of each product made per day on each line.</p>',
+  pLine:(c,p)=>`The selling prices per unit of ${c[0]} and ${c[1]} are $${p[0]} and $${p[1]} respectively.`,
+  mean:{right:'The total earnings of Line X and of Line Y in one week.',wrong:['The total earnings from each product in one week.','The total number of units made by Line X and by Line Y in one week.','The earnings of Line X and of Line Y on one day.']},what:'units'},
+ {src:'Chung Cheng High (Yishun) Prelim 2025 Paper 2 Q5',title:'Cafe sales',rows:['Cafe A','Cafe B','Cafe C'],colsPool:[['Burger','Salad'],['Coffee','Cake'],['Pasta','Soup']],days:6,dayNote:'The cafes open 7 days a week, and sales on each weekend day are half of a weekday, so a week is worth 6 weekdays of sales.',qty:[10,140,1],
+  prices:[4,5,6,7,8,9,10,12],
+  stem:'<p>A company owns three cafes. The matrix '+MN('M')+' shows the average number of items sold at each cafe on a weekday.</p>',
+  pLine:(c,p)=>`At all three cafes, each ${c[0].toLowerCase()} costs $${p[0]} and each ${c[1].toLowerCase()} costs $${p[1]}.`,
+  mean:{right:'The amount of money collected at Cafe A, Cafe B and Cafe C in one week.',wrong:['The amount of money collected from each type of item in one week.','The number of items sold at each cafe in one week.','The amount of money collected at each cafe on one weekday.']},what:'items'}];
+function genA(lvl){const c=pick(CTX_A);const cols=c.cols||pick(c.colsPool);const r=c.rows.length,n=cols.length;
+ const M=cnt(r,n,...c.qty),k=c.days,P=M.map(x=>x.map(v=>v*k));
+ const pr=pickN(c.prices,n).sort((a,b)=>a-b);if(c.cost)pr.sort((a,b)=>a-b);
+ const T=mulN(P,col(pr));const parts=[
+  {k:'mat',q:`Evaluate the matrix ${MN('P')} = ${k}${MN('M')}.`,name:'P',scal:[k,'M'],hint:c.dayNote||`Multiply every element of M by ${k}. P is for one ${c.dayWord||'week'}.`},
+  {k:'mat',q:`${c.pLine(cols,pr)} Represent these amounts in a ${n} × 1 column matrix ${MN('N')}.`,name:'N',ans:col(pr),r:cols,c:['$'],hint:`The columns of P go ${andL(cols)}. N must list the amounts in the same order from top to bottom.`},
+  {k:'mat',q:`Evaluate the matrix ${MN('T')} = ${MN('PN')}.`,name:'T',prod:['P','N'],c:['$']},
+  mc(`State what each of the elements of ${MN('T')} represents.`,c.mean.right,c.mean.wrong,`T = PN is (${r} × ${n})(${n} × 1). T keeps the <b>row labels of P</b>: ${andL(c.rows)}. ${andL(cols)} are used up in the multiplication. P covers a whole ${c.dayWord||'week'}.`)];
+ const f=Math.random();
+ if(c.cost){const p=pick([20,25,40,50]);const fr=c.rows.map(()=>pick(FRAC));const sold=R2(T.reduce((s,t,i)=>s+t[0]*fr[i][0]/fr[i][1],0));const rev=R2(sold*(1+p/100)),tot=R2(T.reduce((s,t)=>s+t[0],0));const prof=R2(rev-tot);
+  parts.push({k:'num',scaf:[{k:'num',q:`Cost of the ${c.what} that were sold (use T and the fractions):`,pre:'$',ans:sold,tol:0.01,hint:`${c.rows.map((x,i)=>`${fr[i][0]}/${fr[i][1]} × ${money(T[i][0])}`).join(' + ')}`},{k:'num',q:`Money taken = ${1+p/100} × ${money(sold)} =`,pre:'$',ans:rev,tol:0.01,hint:`Selling price is ${p}% more than cost, so multiply by ${1+p/100}.`},{k:'mc',q:'Profit = money taken − …',opts:['the cost of ALL the '+c.what+' made (including those given away)','the cost of only the '+c.what+' sold','the number of '+c.what+' given away'],why:`The ${c.what} given away still cost money to make, so subtract the cost of everything made: ${money(tot)}.`}],q:`The ${c.what} are sold for ${p}% more than they cost to make. One week they sold ${c.rows.map((x,i)=>`${frH(fr[i])} of each size of the ${x.toLowerCase()} ${c.what}`).join(' and ')} made that week. The unsold ${c.what} were given away. Calculate the total amount of profit made that week.`,blanks:[{pre:'$',ans:prof,tol:0.01}],hint:`Money taken = ${1+p/100} × (cost of the ${c.what} sold). Profit = money taken − cost of <b>all</b> the ${c.what} made, including those given away.`,sol:[`Cost of ${c.what} sold = ${c.rows.map((x,i)=>`${fr[i][0]}/${fr[i][1]} × ${money(T[i][0])}`).join(' + ')} = ${money(sold)}`,`Money taken = ${1+p/100} × ${money(sold)} = ${money(rev)}`,`Cost of all ${c.what} made = ${money(tot)}`,`Profit = ${money(rev)} − ${money(tot)} = $${money(prof)}`]})}
+ else if(f<.5){const q=pick([10,20,25]),p=pick([5,10,-5,-10]);const m=R2((1+q/100)*(1+p/100));
+  parts.push({k:'num',scaf:[{k:'mc',q:`Quantities are × ${1+q/100} and prices are × ${R2(1+p/100)}. Every element of T is multiplied by:`,opts:uniqO([`${m}`,`${R2(1+q/100+p/100)}`,`${R2(1+q/100)}`,`${R2(1+p/100)}`]),why:`Earnings = quantity × price, so the multipliers multiply: ${1+q/100} × ${R2(1+p/100)} = ${m}.`}],q:`The next ${c.dayWord||'week'}, the number of ${c.what} increased by ${q}% and all prices ${p>0?'increased':'decreased'} by ${Math.abs(p)}%. Calculate the new earnings for ${andL(c.rows)}.`,blanks:c.rows.map((x,i)=>({pre:x+': $',ans:R2(T[i][0]*(1+q/100)*(1+p/100)),tol:0.01})),hint:`Every quantity is × ${1+q/100} and every price is × ${1+p/100}, so every element of T is × ${1+q/100} × ${1+p/100} = ${m}.`,sol:[`New earnings = ${1+q/100} × ${1+p/100} × T = ${m}T`,...c.rows.map((x,i)=>`${x}: ${m} × ${money(T[i][0])} = $${money(T[i][0]*m)}`)]})}
+ else{const ones=c.rows.map(()=>1);parts.push({k:'mat',q:`Write down a matrix ${MN('Q')} such that ${MN('QT')} gives the total amount for all of ${andL(c.rows)} together.`,name:'Q',ans:[ones],pick:[`1 × ${r}`,`${r} × 1`,`${r} × ${r}`],hint:`T is ${r} × 1. To add its elements, multiply by a row of 1s: (1 × ${r})(${r} × 1) gives 1 × 1.`},
+  {k:'num',q:`Hence find ${MN('QT')}.`,blanks:[{pre:'$',ans:R2(T.reduce((s,t)=>s+t[0],0)),tol:0.01}],hint:'A row of 1s times T adds up the elements of T.',sol:[`QT = ${T.map(t=>money(t[0])).join(' + ')} = $${money(T.reduce((s,t)=>s+t[0],0))}`]})}
+ return{src:'Based on '+c.src,title:c.title,stem:c.stem,mats:{M:{v:M,r:c.rows,c:cols}},parts}}
+
+/* ---------- B: groups buying or selling items, price column, totals, row matrix ---------- */
+const CTX_B=[
+ {src:'Dunman Secondary Prelim 2025 Paper 1 Q25',title:'Carnival fundraiser',rows:['Class A','Class B'],colsPool:[['Almond','Blueberry','Chocolate'],['Popcorn','Candy floss','Nachos'],['Lemon tea','Bubble tea','Milo']],qty:[30,95,5],prices:[1.2,1.5,1.8,2,2.5,3],
+  stem:(rw,cl)=>`<p>At a school carnival, two classes sold ${andL(cl.map(x=>x.toLowerCase()))}. The number of each item sold by each class is shown in the matrix ${MN('P')}.</p>`,
+  mean:{right:'The total amount of money raised by Class A and by Class B.',wrong:['The total amount of money raised from each item.','The total number of items sold by Class A and by Class B.','The price of one item sold by each class.']},grp:'class'},
+ {src:'Catholic High Prelim 2025 Paper 2 Q9',title:'Snack deliveries',rows:['Store A','Store B','Store C'],colsPool:[['Granola','Juice','Shake','Yoghurt'],['Bread','Milk','Eggs']],qty:[15,60,5],prices:[1.5,1.8,2,2.4,3.2,3.5],
+  stem:(rw,cl)=>`<p>A company delivers ${andL(cl.map(x=>x.toLowerCase()))} to three stores every day. The quantities delivered daily are shown in the matrix ${MN('P')}.</p>`,
+  mean:{right:'The total cost of the items delivered daily to Store A, Store B and Store C.',wrong:['The total cost of each type of item delivered daily.','The total number of items delivered daily to each store.','The cost of one of each item at each store.']},grp:'store'},
+ {src:'O Level 2020 Paper 2 Q2',title:'Holiday club fees',rows:['Morning','Afternoon'],cols:['Group P','Group Q','Group R'],qty:[8,24,1],prices:[20,22,24,26,28,30],
+  stem:()=>`<p>A holiday club runs a morning and an afternoon session each day. The children are in three groups. The matrix ${MN('P')} shows the number of children in each group at each session.</p>`,
+  mean:{right:'The total fees collected from the morning session and from the afternoon session on one day.',wrong:['The total fees collected from each group on one day.','The number of children at the morning and afternoon sessions.','The total fees collected from each session in one week.']},grp:'session'}];
+function genB(lvl){const c=pick(CTX_B);const cols=c.cols||pick(c.colsPool);const r=c.rows.length,n=cols.length;
+ const P=cnt(r,n,...c.qty),pr=pickN(c.prices,n),T=mulN(P,col(pr));
+ const parts=[
+  {k:'mat',q:`The ${c.grp==='session'?'fee per child':'price of each item'} is ${cols.map((x,i)=>`$${money(pr[i])} for ${x.toLowerCase().startsWith('group')?x:x.toLowerCase()}`).join(', ')}. Represent these in a ${n} × 1 column matrix ${MN('Q')}.`,name:'Q',ans:col(pr),r:cols,c:['$'],hint:`Follow the column order of P: ${andL(cols)}.`},
+  {k:'mat',q:`Evaluate the matrix ${MN('T')} = ${MN('PQ')}.`,name:'T',prod:['P','Q'],c:['$']},
+  mc(`State what each of the elements of ${MN('T')} represents.`,c.mean.right,c.mean.wrong,`T = PQ is (${r} × ${n})(${n} × 1). T keeps the <b>row labels of P</b>: ${andL(c.rows)}. The column labels are used up.`)];
+ if(lvl==='medium'){const ones=c.rows.map(()=>1);parts.push({k:'mat',q:`Find the matrix (${ones.join(' ')})${MN('P')}.`,name:'S',prod:[{name:`(${ones.join(' ')})`,v:[ones]},'P'],r:['Total']},
+  mc(`Explain what each element in (${ones.join(' ')})${MN('P')} represents.`,`The total number of each ${c.grp==='session'?'group of children across both sessions':'type of item across all the '+c.grp+'s'}.`,[`The total number of ${c.grp==='session'?'children at each session':'items for each '+c.grp}.`,`The total cost of each ${c.grp==='session'?'group':'type of item'}.`,`The number of ${c.grp}s.`],`(${ones.join(' ')}) adds the rows of P together. The answer keeps the <b>column labels of P</b>: ${andL(cols)}.`))}
+ if(r===2){const d=pickN([60,70,75,80,90],2);const tot=R2(T[0][0]*d[0]/100+T[1][0]*d[1]/100);
+  parts.push({k:'mat',q:`${c.rows[0]} ${c.grp==='session'?'gives':'donates'} ${d[0]}% of its amount to charity and ${c.rows[1]} ${c.grp==='session'?'gives':'donates'} ${d[1]}%. Write down a matrix ${MN('D')} such that ${MN('DT')} gives the total amount donated.`,name:'D',ans:[[d[0]/100,d[1]/100]],pick:['1 × 2','2 × 1','2 × 2'],hint:`T is 2 × 1 (${c.rows[0]} on top). D must be 1 × 2 with ${c.rows[0]}'s percentage first, written as a decimal.`},
+   {k:'num',q:`Hence find the total amount donated.`,blanks:[{pre:'$',ans:tot,tol:0.01}],hint:`DT = ${d[0]/100} × ${money(T[0][0])} + ${d[1]/100} × ${money(T[1][0])}.`,sol:[`DT = ${d[0]/100} × ${money(T[0][0])} + ${d[1]/100} × ${money(T[1][0])} = $${money(tot)}`]})}
+ return{src:'Based on '+c.src,title:c.title,stem:c.stem(c.rows,cols),mats:{P:{v:P,r:c.rows,c:cols}},parts}}
+
+/* ---------- C: compare two shops ---------- */
+const CTX_C=[
+ {items:['Water','Milk','Cola'],unit:'litre',shops:['Supermarket A','Supermarket B'],pr:[[1.2,1.6],[2,2.6],[1.1,1.5]]},
+ {items:['Soil','Trough','Pot'],unit:'item',shops:['Centre A','Centre B'],pr:[[30,40],[35,45],[55,70]]},
+ {items:['Pen','File','Notebook'],unit:'item',shops:['Shop A','Shop B'],pr:[[1.5,2.5],[2,3.5],[3,4.5]]}];
+const PEOPLE=[['Natalie','Hadi'],['Tom','Lim'],['Aisha','Ben'],['Mei','Ravi']];
+function genC(){const c=pick(CTX_C),pp=pick(PEOPLE);const s=[...c.shops];const step=c.pr[0][1]>10?1:0.1;
+ const N=c.pr.map(([lo,hi])=>[0,1].map(()=>R2(lo+step*Math.floor(Math.random()*((hi-lo)/step+1)))));
+ const M=[c.items.map(()=>ri(1,6)),c.items.map(()=>ri(0,6))];if(M[1].every(v=>v===0))M[1][0]=2;
+ const P=mulN(M,N);const i=ri(0,1),j=ri(0,1);const d=ri(1,2)===1?10:pick([5,15,20]);
+ const who=ri(0,1),diff=R2(P[who][0]-P[who][1]),cheap=diff>0?1:0;
+ const parts=[
+  {k:'mat',q:`${pp.map((x,k)=>`${x} buys ${c.items.map((t,q)=>(c.unit==='litre'?`${M[k][q]} litre${M[k][q]===1?'':'s'} of ${t.toLowerCase()}`:`${M[k][q]} ${t.toLowerCase()}${M[k][q]===1?'':'s'}`)).join(', ')}.`).join(' ')} Represent their purchases in a 2 × 3 matrix ${MN('M')}.`,name:'M',ans:M,r:pp,c:c.items,hint:'One row per person. Use the order '+andL(c.items)+' to match the rows of N. An item not bought is 0.'},
+  {k:'mat',q:`Evaluate the matrix ${MN('P')} = ${MN('MN')}.`,name:'P',prod:['M','N']},
+  mc(`What does the element ${money(P[i][j])} in ${MN('P')} represent?`,`The total cost of ${pp[i]}'s items at ${s[j]}.`,[`The total cost of ${pp[i]}'s items at ${s[1-j]}.`,`The total cost of ${pp[1-i]}'s items at ${s[j]}.`,`The cost of one ${c.items[0].toLowerCase()} at ${s[j]}.`],`P = MN keeps the <b>row labels of M</b> (${andL(pp)}) and the <b>column labels of N</b> (${andL(s)}). This element is in row ${pp[i]}, column ${s[j]}.`,),
+  {k:'num',scaf:[{k:'num',q:`${pp[who]}'s total cost at ${s[0]} (from P):`,pre:'$',ans:P[who][0],tol:0.01,hint:`Row ${pp[who]}, column ${s[0]}.`},{k:'num',q:`${pp[who]}'s total cost at ${s[1]}:`,pre:'$',ans:P[who][1],tol:0.01,hint:`Row ${pp[who]}, column ${s[1]}.`}],q:`How much money would ${pp[who]} save by buying all the items at the cheaper place?`,blanks:[{pre:'$',ans:Math.abs(diff),tol:0.01}],hint:`Compare the two elements in ${pp[who]}'s row of P and subtract.`,sol:[`${pp[who]}: ${money(P[who][0])} at ${s[0]}, ${money(P[who][1])} at ${s[1]}`,`Saving = $${money(Math.abs(diff))} at ${s[cheap]}`]},
+  {k:'num',q:`${pp[1-who]} shops at ${s[1]} with a voucher for ${d}% off. How much does ${pp[1-who]} pay?`,blanks:[{pre:'$',ans:R2(P[1-who][1]*(1-d/100)),tol:0.01}],hint:`Take ${pp[1-who]}'s ${s[1]} element of P and multiply by ${1-d/100}.`,sol:[`${R2(1-d/100)} × ${money(P[1-who][1])} = $${money(P[1-who][1]*(1-d/100))}`]}];
+ parts[2].hl=[['P',i,j]];
+ return{src:'Based on O Level 2015 Paper 1 Q22 and 2021 Paper 1 Q22',title:'Comparing prices',stem:`<p>The prices of ${andL(c.items.map(x=>x.toLowerCase()))} at ${andL(s)} are shown in the matrix ${MN('N')}, in dollars per ${c.unit}.</p>`,mats:{N:{v:N,r:c.items,c:s}},parts}}
+
+/* ---------- D: stock, selling and cost prices, profit ---------- */
+function genD(){const items=pick([['Chocolate','Strawberry','Marble'],['Shirt','Jeans','Jacket'],['Rose','Lily','Orchid']]);const st=pick([['Store M','Store N'],['Branch 1','Branch 2']]);
+ const S=cnt(2,3,10,40),cost=items.map(()=>ri(10,40)),sell=cost.map(x=>x+ri(3,12));const A=mulN(S,col(sell)),B=mulN(S,col(cost));const C=R2(A[0][0]-B[0][0]+A[1][0]-B[1][0]);
+ return{src:'Based on Ahmad Ibrahim Sec Prelim 2025 Paper 2 Q4',title:'Stock and profit',stem:`<p>A shop has two outlets. The matrix ${MN('S')} shows the quantities of each item in stock.</p><p>The selling prices are ${items.map((x,i)=>`$${sell[i]} for a ${x.toLowerCase()}`).join(', ')}. The cost prices are ${items.map((x,i)=>`$${cost[i]}`).join(', ')} respectively.</p>`,
+  mats:{S:{v:S,r:st,c:items}},parts:[
+  {k:'mat',q:`Evaluate the matrix ${MN('A')} = ${MN('S')}(${sell.join(', ')} as a column).`,name:'A',prod:['S',{name:'',v:col(sell)}],c:['$']},
+  mc(`State what ${MN('A')} represents.`,`The total amount received from selling all the items in ${st[0]} and in ${st[1]}.`,[`The total profit from selling all the items in ${st[0]} and in ${st[1]}.`,`The total amount received from each type of item.`,`The total number of items in each outlet.`],`Quantities × selling prices = money received. A keeps the <b>row labels of S</b>. It is not profit yet, because costs have not been taken away.`),
+  {k:'mat',q:`Using matrix multiplication, find a matrix ${MN('B')} whose elements give the total cost of the items in each outlet.`,name:'B',prod:['S',{name:'',v:col(cost)}],c:['$'],hint:'Same as A, but multiply S by the column of cost prices.'},
+  {k:'mat',q:`Evaluate the matrix ${MN('C')} = (1 1)(${MN('A')} − ${MN('B')}).`,name:'C',ans:[[C]],hint:'Find A − B first (a 2 × 1 matrix), then (1 1) adds the two elements.'},
+  mc(`State what ${MN('C')} represents.`,'The total profit made from selling all the items in both outlets.',['The total cost of all the items in both outlets.','The difference in profit between the two outlets.','The total amount received from both outlets.'],'A − B is money received minus cost: the profit for each outlet. (1 1) adds the two outlets together.')]}}
+
+/* ---------- E: totals and boys, girls by subtraction ---------- */
+function genE(){const H=cnt(2,3,10,24),Bm=H.map(r=>r.map(v=>ri(Math.ceil(v/3),v-2)));const fee=pickN([20,22,24,26,28,30],3);const M=mulN(H,col(fee));const i=ri(0,1),j=ri(0,2);const g=['P','Q','R'],ss=['morning','afternoon'];
+ const days=5,wk=days*(M[0][0]+M[1][0]);
+ return{src:'Based on O Level 2020 Paper 2 Q2',title:'Holiday club',stem:`<p>A holiday club runs a morning and an afternoon session for 5 days each week. Each child attends one session every day. The children are in groups P, Q and R.</p><p>${MN('H')} shows the number of children in each group. ${MN('B')} shows the number of boys.</p>`,
+  mats:{H:{v:H,r:['Morning','Afternoon'],c:g},B:{v:Bm,r:['Morning','Afternoon'],c:g}},parts:[
+  {k:'num',q:`Find the number of girls in the ${ss[i]} session of group ${g[j]}.`,blanks:[{ans:H[i][j]-Bm[i][j],post:'girls'}],hint:`Girls = children − boys: look at H − B, row ${ss[i]}, column ${g[j]}.`,sol:[`${H[i][j]} − ${Bm[i][j]} = ${H[i][j]-Bm[i][j]}`],hl:[['H',i,j],['B',i,j]]},
+  {k:'mat',q:`The fee per session is ${g.map((x,k)=>`$${fee[k]} for group ${x}`).join(', ')}. Represent the fees in a 3 × 1 column matrix ${MN('F')}.`,name:'F',ans:col(fee),r:g,c:['$'],hint:'Follow the column order of H.'},
+  {k:'mat',q:`Evaluate ${MN('M')} = ${MN('HF')}.`,name:'M',prod:['H','F'],c:['$']},
+  mc(`State what each element of ${MN('M')} represents.`,'The total fees collected from the morning session and from the afternoon session on one day.',['The total fees collected from groups P, Q and R on one day.','The total fees collected from each session in one week.','The number of children at each session.'],'M = HF keeps the <b>row labels of H</b>: Morning and Afternoon. H is for one day.'),
+  {k:'num',scaf:[{k:'num',q:'Fees for one day (add the two elements of M):',pre:'$',ans:M[0][0]+M[1][0],hint:'Morning + afternoon.'}],q:'Calculate the total fees taken by the club in one week.',blanks:[{pre:'$',ans:wk}],hint:'Add the two elements of M, then multiply by 5 days.',sol:[`5 × (${M[0][0]} + ${M[1][0]}) = $${money(wk)}`]}]}}
+
+/* ---------- F: unknown quantity x, two periods ---------- */
+const CTX_F=[
+ {src:'O Level 2017 Paper 1 Q19',title:'Court hire',rows:['Week 1','Week 2'],cols:['Children','Adults','Seniors'],q:[20,180],ch:[[2,4],[5,8],[3,5]],
+  stem:(Q,xc)=>`<p>A club charges by the hour for hiring its courts. In week 1, courts are hired for ${Q[0].map((v,k)=>`${v} hours by ${['children','adults','senior citizens'][k]}`).join(', ')}. In week 2, they are hired for ${Q[1].map((v,k)=>`${k===xc?'<i>x</i>':v} hours by ${['children','adults','senior citizens'][k]}`).join(', ')}.</p>`,
+  cLine:ch=>`The charge per hour is $${ch[0]} for children, $${ch[1]} for adults and $${ch[2]} for senior citizens.`,mean:['The total amount collected for court hire in week 1 and in week 2.','The total amount collected from children, adults and seniors.','The total number of hours hired each week.','The charge per hour in each week.'],per:'week'},
+ {src:'O Level Specimen Paper (2023) Paper 1 Q18',title:'Flight tickets',rows:['Outward','Return'],cols:['Business','Premium','Economy'],q:[10,160],ch:[[250,320],[110,150],[80,95]],
+  stem:(Q,xc)=>`<p>On an outward flight there are ${Q[0].map((v,k)=>`${v} ${['Business','Premium','Economy'][k]}`).join(', ')} passengers. On the return flight there are ${Q[1].map((v,k)=>`${k===xc?'<i>x</i>':v} ${['Business','Premium','Economy'][k]}`).join(', ')} passengers.</p>`,
+  cLine:ch=>`Tickets cost $${ch[0]} for Business, $${ch[1]} for Premium and $${ch[2]} for Economy.`,mean:['The total ticket sales for the outward flight and for the return flight.','The total ticket sales for Business, Premium and Economy.','The number of passengers on each flight.','The cost of one ticket on each flight.'],per:'flight'},
+ {src:'CGS Prelim 2025 Paper 1 Q20',title:'Bicycle rental',rows:['Saturday','Sunday'],cols:['Normal','Children','Family'],q:[20,320],ch:[[10,14],[6,9],[30,45]],
+  stem:(Q,xc)=>`<p>A bicycle rental station charges by the hour. On Saturday, normal, children and family bicycles were rented for ${Q[0].map((v,k)=>k===xc?'<i>x</i>':v).join(', ')} hours. On Sunday, they were rented for ${Q[1].join(', ')} hours.</p>`,
+  cLine:ch=>`The charge per hour is $${ch[0]} for a normal bicycle, $${ch[1]} for a children bicycle and $${ch[2]} for a family bicycle.`,mean:['The total rental revenue on Saturday and on Sunday.','The total revenue from normal, children and family bicycles.','The total number of hours rented on each day.','The charge per hour on each day.'],per:'day',xRow:0}];
+function genF(){const c=pick(CTX_F);const Q=cnt(2,3,c.q[0],c.q[1]);const xr=c.xRow!=null?c.xRow:1,xc=ri(0,2);const x=Q[xr][xc];const ch=c.ch.map(([a,b])=>ri(a,b));
+ const T=mulN(Q,col(ch));const d=R2(T[1][0]-T[0][0]);const Pv=Q.map((r,i)=>r.map((v,j)=>i===xr&&j===xc?'x':v));
+ const known=R2(T[xr][0]-ch[xc]*x);const other=T[1-xr][0];
+ const kx=ch[xc],lhs=`${kx}x + ${money(known)}`,eq=f=>xr===1?`${lhs} = ${money(other)}${sgn(d,f)}`:`${money(other)} = ${lhs}${sgn(d,f)}`;
+ const SCF=[{k:'num',q:`From R, the total for ${c.rows[1-xr]} is`,pre:'$',ans:other,hint:`It is the element of R that has no x in it.`},
+  {k:'mc',q:`The total for ${c.rows[xr]} is ${eqf(lhs)}. Which equation matches the question?`,opts:uniqO([eq(true),eq(false),`${kx}x = ${money(other)}`,`${kx}x + ${money(other)} = ${money(known)}`]).map(eqf),why:d===0?'The two totals are equal, so put the two elements of R equal to each other.':`${c.rows[1]} total = ${c.rows[0]} total ${d>0?'+':'−'} ${money(Math.abs(d))}, because ${c.rows[1]} was ${d>0?'more':'less'}.`},
+  {k:'num',q:'Rearrange so the x term is alone on one side:',pre:`${kx}<i>x</i> =`,ans:kx*x,hint:`Move ${money(known)} to the other side of your equation.`}];
+ return{src:'Based on '+c.src,title:c.title,stem:c.stem(Q,xc),mats:{},parts:[
+  {k:'mat',q:`Represent this information in a 2 × 3 matrix ${MN('P')}.`,name:'P',ans:Pv,r:c.rows,c:c.cols,vars:'x',hint:`Row 1 is ${c.rows[0]}, row 2 is ${c.rows[1]}. Type x for the unknown.`},
+  {k:'mat',q:`${c.cLine(ch)} Find, in terms of <i>x</i>, the matrix ${MN('R')} = ${MN('P')}(${ch.join(', ')} as a column).`,name:'R',prod:['P',{name:'',v:col(ch)}],vars:'x',c:['$']},
+  mc(`Explain what each element in ${MN('R')} represents.`,c.mean[0],c.mean.slice(1),`R keeps the <b>row labels of P</b>: ${andL(c.rows)}. ${andL(c.cols)} are used up.`),
+  {k:'num',q:d===0?`The total amount was the same for ${c.rows[0]} and ${c.rows[1]}. Find <i>x</i>.`:`The total for ${c.rows[1]} was $${money(Math.abs(d))} ${d>0?'more':'less'} than for ${c.rows[0]}. Find <i>x</i>.`,scaf:SCF,blanks:[{pre:'<i>x</i> =',ans:x}],hint:'Write an equation using the two elements of R.',
+   sol:[xr===1?`${ch[xc]}x + ${money(known)} = ${money(other)} ${d>=0?'+':'−'} ${money(Math.abs(d))}`:`${money(other)} = ${ch[xc]}x + ${money(known)} ${d>=0?'+':'−'} ${money(Math.abs(d))}`,`${ch[xc]}x = ${money(ch[xc]*x)}`,`x = ${x}`]}]}}
+
+/* ---------- G: printers, unknown copies ---------- */
+function genG(){const pp=pick([['Koh','Min','Suman'],['Ali','Bala','Chen']]);const Pm=[[ri(5,12),ri(5,12)],[ri(30,45),ri(30,45)]];const Q=[[ri(15,40),ri(5,20)],[ri(15,40),ri(5,20)],[ri(15,40),ri(5,20)]];const x=Q[1][1];
+ const T=mulN(Q,Pm);const d=T[0][0]-T[1][0];const Qv=Q.map((r,i)=>r.map((v,j)=>i===1&&j===1?'x':v));
+ const a0=Pm[0][0]*Q[1][0],c0=Pm[1][0],lh0=`${c0}x + ${a0}`,eqG=f=>`${lh0} = ${T[0][0]}${sgn(-d,f)}`;
+ const SCG=[{k:'num',q:`From T, ${pp[0]}'s cost on printer A is`,ans:T[0][0],post:'cents',hint:`Row ${pp[0]}, column A.`},
+  {k:'mc',q:`${pp[1]}'s cost on printer A is ${eqf(lh0)} cents. Which equation matches the question?`,opts:uniqO([eqG(true),eqG(false),`${c0}x = ${T[0][0]}`,`${lh0} = ${Math.abs(d)||T[0][0]+c0}`]).map(eqf),why:d===0?'They pay the same, so the two costs are equal.':`${pp[1]} pays ${Math.abs(d)} cents ${d>0?'less':'more'}, so ${pp[1]}'s cost = ${pp[0]}'s cost ${d>0?'−':'+'} ${Math.abs(d)}.`},
+  {k:'num',q:'Rearrange so the x term is alone on one side:',pre:`${c0}<i>x</i> =`,ans:c0*x,hint:`Move ${a0} to the other side.`}];
+ return{src:'Based on O Level 2019 Paper 1 Q21',title:'Printing costs',stem:`<p>The cost, in cents, of black and white (B/W) and colour (C) copies on printers A and B is given by the matrix ${MN('P')}.</p><p>${pp[0]} needs ${Q[0][0]} B/W and ${Q[0][1]} colour copies. ${pp[1]} needs ${Q[1][0]} B/W and <i>x</i> colour copies. ${pp[2]} needs ${Q[2][0]} B/W and ${Q[2][1]} colour copies.</p>`,
+  mats:{P:{v:Pm,r:['B/W','C'],c:['A','B']}},parts:[
+  {k:'mat',q:`Represent this information in a 3 × 2 matrix ${MN('Q')}.`,name:'Q',ans:Qv,r:pp,c:['B/W','C'],vars:'x',hint:'One row per person, columns B/W then C, to match the rows of P.'},
+  {k:'mat',q:`Find, in terms of <i>x</i>, the matrix ${MN('T')} = ${MN('QP')}.`,name:'T',prod:['Q','P'],vars:'x'},
+  Object.assign(mc(`What does the element ${T[0][1]} in ${MN('T')} represent?`,`The cost, in cents, for ${pp[0]} to print all the copies on printer B.`,[`The cost, in cents, for ${pp[0]} to print all the copies on printer A.`,`The cost, in cents, of all the colour copies on printer B.`,`The number of copies ${pp[0]} prints on printer B.`],`T = QP keeps the <b>row labels of Q</b> (people) and the <b>column labels of P</b> (printers).`),{hl:[['T',0,1]]}),
+  {k:'num',q:d===0?`If ${pp[0]} and ${pp[1]} both use printer A, they pay the same. Find <i>x</i>.`:`If ${pp[0]} and ${pp[1]} both use printer A, ${pp[1]} pays ${Math.abs(d)} cents ${d>0?'less':'more'} than ${pp[0]}. Find <i>x</i>.`,scaf:SCG,blanks:[{pre:'<i>x</i> =',ans:x}],hint:'Printer A is column 1 of T. Write an equation with the two people\'s elements.',sol:[`${Pm[0][0]*Q[1][0]} + ${Pm[1][0]}x = ${T[0][0]} ${d===0?'':(d>0?'− ':'+ ')+Math.abs(d)}`,`${Pm[1][0]}x = ${Pm[1][0]*x}`,`x = ${x}`]}]}}
+
+/* ---------- H: prices in terms of x, total given ---------- */
+function genH(){const items=pick([['Cheese','Fruit','Red velvet'],['Chicken','Fish','Beef']]);const G=cnt(2,3,10,24);const a=ri(3,9),b=ri(2,8);const x=ri(20,70);const pr=[x,x-a,x-b];const K=mulN(G,col(pr));const tot=K[0][0]+K[1][0];
+ const s0=G[0][0]+G[0][1]+G[0][2],s1=G[1][0]+G[1][1]+G[1][2],c0=a*G[0][1]+b*G[0][2],c1=a*G[1][1]+b*G[1][2],K0=`${s0}x − ${c0}`,K1=`${s1}x − ${c1}`;
+ const SCH=[{k:'mc',q:'Which equation uses the information correctly?',opts:[`(${K0}) + (${K1}) = ${tot}`,`(${K0}) − (${K1}) = ${tot}`,`${K0} = ${tot}`,`(${K0}) × (${K1}) = ${tot}`].map(eqf),why:'The weekend total is Saturday + Sunday, so add the two elements of K.'},
+  {k:'num',q:'Collect like terms. The left side simplifies to',vars:'x',ans:`${s0+s1}x-${c0+c1}`,hint:`Add the x terms (${s0}x + ${s1}x) and the numbers (−${c0} − ${c1}).`,show:`${s0+s1}x − ${c0+c1}`},
+  {k:'num',q:'Rearrange so the x term is alone on one side:',pre:`${s0+s1}<i>x</i> =`,ans:(s0+s1)*x,hint:`Add ${c0+c1} to both sides.`}];
+ return{src:'Based on Presbyterian High Prelim 2025 Paper 1 Q21',title:'Weekend sales',stem:`<p>The number of ${andL(items.map(t=>t.toLowerCase()))} ${items[0]==='Chicken'?'meals':'cakes'} sold on a weekend is given by the matrix ${MN('G')}.</p><p>A ${items[0].toLowerCase()} one is sold for $<i>x</i>, a ${items[1].toLowerCase()} one for $(<i>x</i> − ${a}) and a ${items[2].toLowerCase()} one for $(<i>x</i> − ${b}).</p>`,
+  mats:{G:{v:G,r:['Saturday','Sunday'],c:items}},parts:[
+  {k:'mat',q:`Represent the prices in a 3 × 1 matrix ${MN('J')}.`,name:'J',ans:[['x'],['x-'+a],['x-'+b]],r:items,c:['$'],vars:'x',hint:`Follow the column order of G. Type expressions like x-${a}.`},
+  {k:'mat',q:`Find, in terms of <i>x</i>, the matrix ${MN('K')} = ${MN('GJ')}.`,name:'K',prod:['G','J'],vars:'x',c:['$']},
+  mc(`State what the elements of ${MN('K')} represent.`,'The total amount collected from all sales on Saturday and on Sunday.',['The total amount collected from each type of item.','The total number of items sold on Saturday and on Sunday.','The price of each item on Saturday and Sunday.'],'K = GJ keeps the <b>row labels of G</b>: Saturday and Sunday.'),
+  {k:'num',q:`The total collected over the weekend is $${money(tot)}. Find the value of <i>x</i>.`,scaf:SCH,blanks:[{pre:'<i>x</i> =',ans:x}],hint:'Add the two elements of K and set equal to the total.',sol:[`Add both elements and set equal to ${money(tot)}`,`${G[0].reduce((s,v)=>s+v,0)+G[1].reduce((s,v)=>s+v,0)}x = ${tot+a*(G[0][1]+G[1][1])+b*(G[0][2]+G[1][2])}`,`x = ${x}`]}]}}
+
+/* ---------- I: two suppliers, quantity x and x + a ---------- */
+function genI(){const pp=pick([['Cheng','Xin'],['Siti','Wei']]);const a=ri(1,4),x=ri(2,8);const P=[[ri(3,8),ri(6,12),ri(2,5),ri(1,3)],['x','x+'+a,ri(1,3),ri(1,2)]];
+ let Q;do{Q=[[ri(120,160),0],[ri(90,120),0],[ri(10,16),0],[ri(6,10),0]];Q.forEach(r=>r[1]=r[0]+ri(-12,12))}while(Q[0][1]+Q[1][1]===Q[0][0]+Q[1][0]);
+ const Pn=P.map(r=>r.map(v=>typeof v==='string'?(v==='x'?x:x+a):v));const T=mulN(Pn,Q);const d=T[1][1]-T[1][0];
+ const cs=Q[0][0]+Q[1][0],ks=a*Q[1][0]+P[1][2]*Q[2][0]+P[1][3]*Q[3][0],co=Q[0][1]+Q[1][1],ko=a*Q[1][1]+P[1][2]*Q[2][1]+P[1][3]*Q[3][1],eS=`${cs}x + ${ks}`,eO=`${co}x + ${ko}`,eqI=f=>`${eO} = ${eS}${sgn(d,f)}`,dd=co-cs;
+ const SCI=[{k:'mc',q:'Which elements of T do you need?',opts:[`Both elements in ${pp[1]}'s row`,`Both elements in ${pp[0]}'s row`,'Both elements in the Store column',`Only ${pp[1]}'s Online element`],why:`The question compares ${pp[1]}'s store price with ${pp[1]}'s online price: row ${pp[1]}.`},
+  {k:'mc',q:`Store: ${eqf(eS)}. Online: ${eqf(eO)}. Which equation matches the question?`,opts:uniqO([eqI(true),eqI(false),`${eO} + ${eS} = ${Math.abs(d)||ks+ko}`,`${co}x = ${cs}x`]).map(eqf),why:d===0?'The prices are the same, so set them equal.':`Online is $${Math.abs(d)} ${d>0?'more':'less'}, so online = store ${d>0?'+':'−'} ${Math.abs(d)}.`},
+  {k:'num',q:'Collect the x terms on one side and the numbers on the other:',pre:`${Math.abs(dd)}<i>x</i> =`,ans:Math.abs(dd)*x,hint:`Subtract the smaller x term from both sides, then move the numbers across.`}];
+ return{src:'Based on O Level 2022 Paper 1 Q18',title:'Tiling a bathroom',stem:`<p>${pp[0]} needs ${P[0][0]} packs of floor tiles, ${P[0][1]} packs of wall tiles, ${P[0][2]} bags of adhesive and ${P[0][3]} bags of grout. ${pp[1]} needs <i>x</i> packs of floor tiles, (<i>x</i> + ${a}) packs of wall tiles, ${P[1][2]} bags of adhesive and ${P[1][3]} bag${P[1][3]>1?'s':''} of grout. This is the matrix ${MN('P')}.</p><p>Prices in a store and from an online supplier are given by ${MN('Q')}.</p>`,
+  mats:{P:{v:P,r:pp,c:['Floor','Wall','Adhesive','Grout']},Q:{v:Q,r:['Floor','Wall','Adhesive','Grout'],c:['Store','Online']}},parts:[
+  {k:'mat',q:`Find, in terms of <i>x</i>, the matrix ${MN('T')} = ${MN('PQ')}.`,name:'T',prod:['P','Q'],vars:'x'},
+  Object.assign(mc(`Explain what the elements of the first row of ${MN('T')} represent.`,`The total cost of ${pp[0]}'s items from the store and from the online supplier.`,['The cost of floor tiles from the store and from the online supplier.',`The total cost of ${pp[0]}'s and ${pp[1]}'s items from the store.`,`The total number of items ${pp[0]} needs.`],`T keeps the <b>row labels of P</b> (${andL(pp)}) and the <b>column labels of Q</b> (Store, Online).`),{hl:[['T',0,0],['T',0,1]]}),
+  {k:'num',q:d===0?`The online price for ${pp[1]}'s order is the same as the store price. Find <i>x</i>.`:`The online price for ${pp[1]}'s order is $${Math.abs(d)} ${d>0?'more':'less'} than the store price. Find <i>x</i>.`,scaf:SCI,blanks:[{pre:'<i>x</i> =',ans:x}],hint:`Use ${pp[1]}'s row of T: online = store ${d>=0?'+':'−'} ${Math.abs(d)}.`,sol:[`${pp[1]}'s row: set online − store = ${d}`,`x = ${x}`]},
+  {k:'num',q:`Find the lowest price ${pp[1]} could pay by ordering everything from one place.`,blanks:[{pre:'$',ans:Math.min(T[1][0],T[1][1])}],hint:`Put x = ${x} into both of ${pp[1]}'s elements and pick the smaller.`,sol:[`Store: ${T[1][0]}, online: ${T[1][1]}`,`Lowest = $${Math.min(T[1][0],T[1][1])}`]}]}}
+
+/* ---------- K: profit as a fraction of takings, row matrix ---------- */
+function genK(){const pr=pick([[25,'1/5'],[40,'2/7'],[50,'1/3'],[20,'1/6'],[60,'3/8']]);const cols=pick([['Burger','Salad'],['Coffee','Cake']]);const rows=['Cafe A','Cafe B','Cafe C'];
+ const F=cnt(3,2,10,140),W=F.map(r=>r.map(v=>v*6)),C=[ri(5,12),ri(4,9)],R=mulN(W,col(C));const sum=R.reduce((s,r)=>s+r[0],0);const fr=pr[1].split('/').map(Number);const ans=R2(sum*fr[0]/fr[1]);
+ return{src:'Based on Chung Cheng High (Yishun) Prelim 2025 Paper 2 Q5',title:'Cafe profit',stem:`<p>Three cafes open 7 days a week. Sales on a weekend day are half of a weekday, so a week is worth 6 weekdays of sales. ${MN('F')} shows the average number of items sold on a weekday.</p>`,
+  mats:{F:{v:F,r:rows,c:cols}},parts:[
+  {k:'mat',q:`Evaluate ${MN('W')} = 6${MN('F')}.`,name:'W',scal:[6,'F'],hint:'Multiply every element by 6.'},
+  {k:'mat',q:`Each ${cols[0].toLowerCase()} costs $${C[0]} and each ${cols[1].toLowerCase()} costs $${C[1]}. Represent this in a 2 × 1 column matrix ${MN('C')}.`,name:'C',ans:col(C),r:cols,c:['$'],hint:`Follow the column order of W.`},
+  {k:'mat',q:`Evaluate ${MN('R')} = ${MN('WC')}.`,name:'R',prod:['W','C'],c:['$']},
+  mc(`State what each element of ${MN('R')} represents.`,'The amount of money collected at Cafe A, Cafe B and Cafe C in one week.',['The amount collected from each type of item in one week.','The number of items sold at each cafe in one week.','The amount collected at each cafe on one weekday.'],'R keeps the <b>row labels of W</b>: the three cafes. W covers a week.'),
+  {k:'mat',q:`All items are sold at ${pr[0]}% profit on cost. Write down a row matrix ${MN('T')} such that ${MN('TR')} gives the total profit of all three cafes in a week.`,name:'T',ans:[[pr[1],pr[1],pr[1]]],pick:['1 × 3','3 × 1','1 × 2'],hint:`Money collected = ${1+pr[0]/100} × cost and profit = ${pr[0]/100} × cost, so profit = ${pr[0]/100}/${1+pr[0]/100} = ${pr[1]} of the money collected. Type ${pr[1]}.`},
+  {k:'num',scaf:[{k:'num',q:'Add up the elements of R:',pre:'$',ans:sum,hint:'T has the same number in every place, so TR = that number × (sum of R).'}],q:`Hence find ${MN('TR')}, correct to 2 decimal places.`,blanks:[{pre:'$',ans:ans,tol:0.006}],hint:`TR = ${pr[1]} × (sum of the elements of R).`,sol:[`TR = ${pr[1]} × ${sum} = $${money(ans)}`]}]}}
+
+const GENS={easy:[genA,genA,genB],medium:[genB,genC,genD,genE],hard:[genF,genF,genG,genH,genI,genK]};
+let lastGen=null;
+function genExam(lvl){let f;do{f=pick(GENS[lvl])}while(GENS[lvl].length>1&&f===lastGen&&new Set(GENS[lvl]).size>1);lastGen=f;const q=f(lvl);
+ for(const k in q.mats){const m=q.mats[k];m.v=m.v.map(r=>r.map(toL))}return q}
+
+
+function makeExam(){const q=genExam(mode);
+ const g={q,cur:0,mats:{},parts:[],examMode:mode};
+ for(const k in q.mats)g.mats[k]=Object.assign({},q.mats[k]);
+ const getM=ref=>typeof ref==='string'?g.mats[ref]:{v:ref.v.map(r=>r.map(toL)),name:ref.name,r:ref.r,c:ref.c};
+ q.parts.forEach((p,pi)=>{const st={tries:0,hint:false,shown:false};g.parts.push(st);
+  const letter=String.fromCharCode(97+pi);
+  if(p.k==='mat'){
+   const ansOf=()=>{if(p.ans)return p.ans.map(r=>r.map(toL));if(p.scal){const M=getM(p.scal[1]);return scal(D(p.scal[0]),M.v)}const A=getM(p.prod[0]),B=getM(p.prod[1]);let R=mul(A.v,B.v);if(p.ks)R=scal(D(p.ks),R);return R};
+   const labs=()=>{if(p.prod){const A=getM(p.prod[0]),B=getM(p.prod[1]);return{r:p.r||A.r,c:p.c||B.c}}if(p.scal){const M=getM(p.scal[1]);return{r:p.r||M.r,c:p.c||M.c}}return{r:p.r,c:p.c}};
+   g.steps=g.steps||[];
+   (g.steps).push({title:`(${letter}) ${p.q}`,part:p,st,
+    body:()=>{const R=ansOf();st.R=R;const lb=labs();const[r,c]=dims(R);const wide=!!p.vars;
+     let h='';
+     if(p.pick&&!st.picked){return`<p class="help">First decide the order of <b class="mn">${p.name}</b>.</p><div class="chips">${p.pick.map(o=>`<button class="chip mth" type="button" data-pk="${o}">${o}</button>`).join('')}</div>${hintBlock(p,st)}<p class="fb"></p>`}
+     if(p.prod){const A=getM(p.prod[0]),B=getM(p.prod[1]);
+      h+=`<div class="board">${p.ks?`<span class="opx">${p.ks} ×</span>`:''}${mxL(A.v,A.name!==undefined?A.name:p.prod[0],{eq:false,key:'fa',r:A.r,c:A.c})}<span class="opx">×</span>${mxL(B.v,B.name!==undefined?B.name:p.prod[1],{eq:false,key:'fb',r:B.r,c:B.c})}</div>`;
+      h+=`<div class="helper" id="hp"><span class="tg">Row × column</span><span id="hpt">Tap a box in your answer to see which row and column it uses.</span></div>`}
+     if(p.scal){const M=getM(p.scal[1]);h+=`<div class="board"><span class="opx">${p.scal[0]} ×</span>${mxL(M.v,p.scal[1],{eq:false,key:'fa',r:M.r,c:M.c})}</div><div class="helper" id="hp"><span class="tg">Working</span><span id="hpt">Tap a box in your answer.</span></div>`}
+     h+=`<div class="mats left">${mx(R.map(rw=>rw.map(()=>'')),{name:`<b class="mn">${p.name}</b>`,r:lb.r,c:lb.c,cell:(i,j)=>`<input class="mxin ${wide?'w':''}" data-i="${i}" data-j="${j}" autocomplete="off" aria-label="row ${i+1} column ${j+1}">`})}</div>`;
+     if(p.vars)h+=`<p class="help">Type expressions like ${p.vars.includes('y')?'5x + 286 or 336 + 68y':'3x + 1236'}.</p>`;
+     h+=`<div class="row"><button class="btn primary" type="button" data-act="exchk">Check</button><button class="btn soft" type="button" data-act="hint">Hint</button>${st.tries>=2?'<button class="btn soft" type="button" data-act="show">Show answer</button>':''}</div>${hintBlock(p,st)}<p class="fb"></p>`;
+     return h},
+    done:()=>{const R=st.R||ansOf();const lb=labs();return`<div class="mats left">${mx(R.map(r=>r.map(lh)),{name:`<b class="mn">${p.name}</b>`,r:lb.r,c:lb.c,cell:(i,j,h)=>`<span class="cv" data-m="${p.name}" data-i="${i}" data-j="${j}">${h}</span>`})}</div>${st.shown?'<p class="help">Answer shown. Try this question again later.</p>':''}${p.prod?prodWork(getM(p.prod[0]),getM(p.prod[1]),p.ks,R):''}`},
+    bind:()=>{document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const[r,c]=dims(ansOf());const want=`${r} × ${c}`;if(b.dataset.pk===want){st.picked=true;renderSteps()}else{b.classList.add('bad');b.disabled=true;st.tries++;fb(`Not ${b.dataset.pk}. ${p.hint||''}`)}});
+     document.querySelectorAll('.step.now .mxin').forEach(inp=>{inp.addEventListener('focus',()=>examFocus(p,+inp.dataset.i,+inp.dataset.j,st,getM));inp.addEventListener('keydown',e=>{if(e.key==='Enter')examCheckMat(p,st)})})},
+    check:()=>examCheckMat(p,st),
+    complete:()=>{const R=st.R||ansOf();const lb=labs();g.mats[p.name]={v:R,r:lb.r,c:lb.c}}});
+  }else if(p.k==='mc'){st.order=shuffle(p.opts.map((_,i)=>i));
+   (g.steps=g.steps||[]).push({title:`(${letter}) ${p.q}`,part:p,st,
+    body:()=>`<p class="help">Use the labels: the answer keeps the row labels of the left matrix and the column labels of the right matrix.</p><div class="chips col">${st.order.map(i=>`<button class="chip" type="button" data-mc="${i}" ${st.bad&&st.bad.includes(i)?'disabled':''}><span>${p.opts[i]}</span></button>`).join('')}</div><p class="fb"></p>`,
+    done:()=>`<div class="doneline txt">${p.opts[0]}</div><div class="why">${p.why}</div>`,
+    bind:()=>{if(p.hl)hl(p.hl);document.querySelectorAll('[data-mc]').forEach(b=>{if(st.bad&&st.bad.includes(+b.dataset.mc))b.classList.add('bad');b.onclick=()=>{const i=+b.dataset.mc;if(i===0){advance()}else{(st.bad=st.bad||[]).push(i);b.classList.add('bad');b.disabled=true;fb(mcWhy(p,i))}}})}});
+  }else{
+   (g.steps=g.steps||[]).push({title:`(${letter}) ${p.q}`,part:p,st,
+    body:()=>scafBody(p,st)+(scafOn(p,st)?'':`<div class="row">${p.blanks.map((b,bi)=>`<label class="blank">${b.pre||''}<input class="box ${b.ans>9999?'':'md'}" data-b="${bi}" inputmode="decimal" autocomplete="off">${b.post?`<span style="font-weight:500">${b.post}</span>`:''}</label>`).join('')}</div>
+     <div class="row"><button class="btn primary" type="button" data-act="exnum">Check</button><button class="btn soft" type="button" data-act="hint">Hint</button>${st.tries>=2?'<button class="btn soft" type="button" data-act="show">Show answer</button>':''}</div>${hintBlock(p,st)}<p class="fb"></p>`),
+    done:()=>(p.scaf&&!st.skip?scafDoneList(p,st):'')+`<div class="doneline">${p.blanks.map(b=>`${b.pre||''} ${money(b.ans)} ${b.post||''}`).join(' &nbsp; ')}</div>${p.sol?`<div class="work">${p.sol.map(s=>`<div class="ln">${esc(s)}</div>`).join('')}</div>`:''}${st.shown?'<p class="help">Answer shown. Try this question again later.</p>':''}`,
+    bind:()=>{if(p.hl)hl(p.hl);document.querySelectorAll('.step.now [data-b]').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')examCheckNum(p,st)}));const sc=$('scin');if(sc)sc.addEventListener('keydown',e=>{if(e.key==='Enter')scafNum(p,st)})},
+    check:()=>examCheckNum(p,st)});
+  }});
+ g.paper=()=>{const done=g.cur>=g.steps.length;const shown=Object.keys(g.mats);
+  return`<p class="eyebrow"><span class="src">${q.src}</span><span>${mode}</span></p>
+  <h2>${q.title}</h2><div class="qtext">${q.stem}</div>${q.note?`<p class="fb hint">${q.note}</p>`:''}
+  ${shown.length?`<div class="mats">${shown.map(k=>{const m=g.mats[k];return mx(m.v.map(r=>r.map(lh)),{name:`<b class="mn">${k}</b>`,r:m.r,c:m.c,cell:(i,j,h)=>`<span class="cv" data-m="${k}" data-i="${i}" data-j="${j}">${h}</span>`})}).join('')}</div>`:''}
+  <p class="help">Matrices you find are added here as you go.</p>${ideas(IDEAS.slice(3))}`};
+ g.finish=()=>finishCard('Question complete!',`${q.src}. The next one has new numbers and a new context.`);
+ g.onDone=countDone;
+ return g}
+
+/* step-by-step scaffolding for multi-step parts: each stage is a choice or a small calculation */
+const scafOn=(p,st)=>!!(p.scaf&&!st.skip&&(st.si||0)<p.scaf.length);
+const scVal=s=>s.k==='mc'?s.opts[0]:(s.show||((s.pre&&!/<i>/.test(s.pre)?s.pre:'')+(typeof s.ans==='number'?money(s.ans):s.ans)+(s.post?' '+s.post:'')));
+function scafDoneList(p,st){return p.scaf.slice(0,st.si||0).map((s,k)=>`<div class="scd"><span class="n">✓</span><span>${s.q} <b class="${s.k==='mc'&&/<i>|=/.test(s.opts[0])?'eqs':''}">${s.k==='num'&&/<i>/.test(s.pre||'')?s.pre+' ':''}${scVal(s)}</b></span></div>`).join('')}
+function scafBody(p,st){if(!p.scaf||st.skip)return'';st.si=st.si||0;const done=scafDoneList(p,st);
+ if(st.si>=p.scaf.length)return`<div class="scaf"><span class="tag">Step by step</span>${done}<p class="help" style="margin:0">Now finish it off.</p></div>`;
+ const s=p.scaf[st.si];st.so=st.so||{};st.sb=st.sb||{};
+ let now=`<div class="scn"><div class="h"><span class="n">${st.si+1}</span><span>${s.q}</span></div>`;
+ if(s.k==='mc'){const ord=st.so[st.si]=st.so[st.si]||shuffle(s.opts.map((_,i)=>i));const bad=st.sb[st.si]||[];
+  now+=`<div class="chips col">${ord.map(i=>`<button class="chip ${bad.includes(i)?'bad':''} ${/<i>|=/.test(s.opts[i])?'eqs':''}" type="button" data-act="scmc" data-o="${i}" ${bad.includes(i)?'disabled':''}><span>${s.opts[i]}</span></button>`).join('')}</div>`}
+ else now+=`<div class="eqrow">${s.pre?`<span>${s.pre}</span>`:''}<input class="box ${s.vars?'wide':'md'}" id="scin" inputmode="${s.vars?'text':'decimal'}" autocomplete="off" aria-label="answer for this step">${s.post?`<span style="font:15px var(--f-body)">${s.post}</span>`:''}<button class="btn primary small" type="button" data-act="scnum">Check</button></div>`;
+ now+='</div>';
+ return`<div class="scaf"><span class="tag">Step by step · ${st.si+1} of ${p.scaf.length+1}</span>${done}${now}<div class="row"><button class="btn soft small" type="button" data-act="scskip">I can do it without the steps</button></div></div><p class="fb"></p>`}
+function scafNum(p,st){const s=p.scaf[st.si];const inp=$('scin');const r=judge(inp.value,toL(s.ans),{vars:s.vars,tol:s.tol});
+ if(r.ok){st.si++;renderSteps();const nx=$('scin')||document.querySelector('.step.now [data-b]');if(nx)nx.focus({preventScroll:true})}
+ else if(r.empty)fb('Type your answer for this step.','hint');else{inp.classList.add('bad');fb(s.hint?'Not quite. '+s.hint:'Not quite. Try again.')}}
+function scafMC(p,st,i){const s=p.scaf[st.si];if(i===0){st.si++;renderSteps();const nx=$('scin')||document.querySelector('.step.now [data-b]');if(nx)nx.focus({preventScroll:true});if(s.why)fb(s.why,'good')}
+ else{(st.sb[st.si]=st.sb[st.si]||[]).push(i);renderSteps();fb('Not that one. '+(s.why||''))}}
+function hintBlock(p,st){return st.hint&&p.hint?`<p class="fb hint">${p.hint}</p>`:''}
+function mcWhy(p,i){const t=p.opts[i];return`Not quite. Look at which labels the answer keeps. ${/one day|one week|in one|each day/i.test(t)&&!/one day|one week/i.test(p.opts[0])?'Check the time period too.':''}`.trim()}
+function prodWork(A,B,k,R){const[m]=dims(A.v),[,q]=dims(B.v);const n=dims(A.v)[1];if(m*q>6)return'';let lines=[];
+ for(let i=0;i<m;i++)for(let j=0;j<q;j++){const t=[];for(let s=0;s<n;s++)t.push(`(${lh(A.v[i][s])})(${lh(B.v[s][j])})`);lines.push(`<div class="ln">Row ${i+1} × column ${j+1}: ${t.join(' + ')}${k?`, then × ${k}`:''} = ${lh(R[i][j])}</div>`)}
+ return`<div class="work">${lines.join('')}</div>`}
+function examFocus(p,i,j,st,getM){if(p.prod){const A=getM(p.prod[0]),B=getM(p.prod[1]);const n=dims(A.v)[1];const list=[];for(let s=0;s<n;s++){list.push(['fa',i,s]);list.push(['fb',s,j])}
+  const show=mode!=='hard'||st.tries>0||st.hint;hl(show?list:[]);
+  const rl=A.r?A.r[i]:'row '+(i+1),cl=B.c&&dims(B.v)[1]>1?B.c[j]:'the column';
+  let t=show?`Row "${rl}" × ${cl==='the column'?'the column':'column "'+cl+'"'}`:'Row ? × column ? (tap Hint if you need the highlight)';
+  if(mode==='easy'||st.tries>0){t+=': '+Array.from({length:n},(_,s)=>`(${lh(A.v[i][s])})(${lh(B.v[s][j])})`).join(' + ')+(p.ks?` then × ${p.ks}`:'')}
+  $('hpt').innerHTML=t}
+ else if(p.scal){hl([['fa',i,j]]);const M=getM(p.scal[1]);$('hpt').innerHTML=`${p.scal[0]} × ${par(lh(M.v[i][j]))} = ?`}}
+function examCheckMat(p,st){const R=st.R;let all=true;document.querySelectorAll('.step.now .mxin').forEach(inp=>{const i=+inp.dataset.i,j=+inp.dataset.j;const r=judge(inp.value,R[i][j],{vars:p.vars});inp.classList.toggle('good',!!r.ok);inp.classList.toggle('bad',!r.ok);if(!r.ok)all=false});
+ if(all){completePart();return}st.tries++;renderStepsKeep();fb(st.tries>=2?'Some boxes are still red. Use the hint, or show the answer and study it.':p.prod?'The red boxes are not right yet. Tap one to see the row and column it uses.':'The red boxes are not right yet. '+(p.hint||''))}
+function examCheckNum(p,st){let all=true,empty=false;document.querySelectorAll('.step.now [data-b]').forEach(inp=>{const b=p.blanks[+inp.dataset.b];const r=judge(inp.value,toL(b.ans),{tol:b.tol});if(r.empty)empty=true;inp.classList.toggle('good',!!r.ok);inp.classList.toggle('bad',!r.ok);if(!r.ok)all=false});
+ if(all){completePart();return}if(empty&&!document.querySelector('.step.now .box.bad:not(:placeholder-shown)')){fb('Fill in every box.','hint');return}st.tries++;renderStepsKeep();fb(st.tries>=2?'Still not right. Use the hint, or show the answer and the working.':'Not quite. Try the hint if you are stuck.')}
+function renderStepsKeep(){const vals=[...document.querySelectorAll('.step.now input')].map(i=>[i.value,i.className]);renderSteps();document.querySelectorAll('.step.now input').forEach((i,k)=>{if(vals[k]){i.value=vals[k][0];i.className=vals[k][1]}})}
+function completePart(){const s=G.steps[G.cur];if(s.complete)s.complete();advance()}
+
+/* ================= events ================= */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-mode],[data-act],[data-qp]');if(!t)return;
+ if(t.dataset.tab){if(t.dataset.tab!==tab){tab=t.dataset.tab;saveST();newQ()}return}
+ if(t.dataset.mode){mode=t.dataset.mode;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));saveST();newQ();return}
+ const a=t.dataset.act,s=G.steps[G.cur];
+ if(a==='next'){newQ();window.scrollTo({top:0,behavior:'smooth'});return}
+ if(a==='ord'||a==='po'||a==='exchk'||a==='exnum')return s.check();
+ if(a==='chk')return G.check();
+ if(a==='tot')return checkTot(G);
+ if(a==='direct')return checkDirect(G);
+ if(a==='hint'){s.st.hint=true;renderStepsKeep();return}
+ if(a==='show'){s.st.shown=true;completePart();return}
+ if(a==='scnum')return scafNum(s.part,s.st);
+ if(a==='scmc')return scafMC(s.part,s.st,+t.dataset.o);
+ if(a==='scskip'){s.st.skip=true;renderSteps();return}});
+$('reset').onclick=()=>{ST={done:{}};saveST();newQ()};
+document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+newQ();
+</script>
+</body></html>

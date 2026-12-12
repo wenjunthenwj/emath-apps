@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../progress.js"></script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Percentage Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout: the question and its picture on the left (sticky on wide screens), the steps to answer on the right. */
+:root{
+ --bg:#F1F4F7;--paper:#F8FAFC;--card:#FFFFFF;--ink:#14243A;--ink-soft:#56657D;--line:#D5DDE8;--grid:#E3E9F1;
+ --acc:#0B6E99;--acc-ink:#FFFFFF;--acc-soft:#DDF0F8;--sel:#D97706;--sel-soft:#FDEFD3;
+ --ok:#15803D;--ok-soft:#E1F3E7;--bad:#C42842;--bad-soft:#FBE5E9;--slot:#FFF8E6;--focus:#0B6E99;
+ --num:#B45309;--num-soft:#FCEBCF;--let:#1D4ED8;--let-soft:#DCE6FD;--teal:#0E8F6A;--teal-soft:#D9F2EA;--wood:#8A6A3D;--wood-soft:#F1E3CC;
+ --f-display:'Fraunces',Georgia,serif;--f-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;--f-math:'STIX Two Text','Cambria','Times New Roman',serif}
+@media(prefers-color-scheme: dark) and (max-width: 0px){:root:not([data-theme="light"]){--bg:#0F1620;--paper:#141D29;--card:#192433;--ink:#E6EDF6;--ink-soft:#9FB0C6;--line:#2C3B50;--grid:#1E2A3A;
+ --acc:#7DD3FC;--acc-ink:#0B2030;--acc-soft:rgba(125,211,252,.15);--sel:#FBBF24;--sel-soft:rgba(251,191,36,.15);
+ --ok:#4ADE80;--ok-soft:rgba(74,222,128,.13);--bad:#FF7088;--bad-soft:rgba(255,112,136,.14);--slot:#2A2414;--focus:#7DD3FC;
+ --num:#FBBF24;--num-soft:rgba(251,191,36,.16);--let:#93B4FF;--let-soft:rgba(147,180,255,.16);--teal:#34D399;--teal-soft:rgba(52,211,153,.15);--wood:#D4A15A;--wood-soft:rgba(212,161,90,.18);color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.page{width:100%;max-width:1320px;margin-inline:auto;padding-block:22px 44px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:20px}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-start;justify-content:space-between}
+.brand{min-width:0;flex:1 1 320px}
+.brand h1{margin:0;font:700 clamp(28px,4.2vw,42px)/1.05 var(--f-display);letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+.brand h1 svg{width:58px;height:34px;flex:none}
+.brand p{margin:6px 0 0;color:var(--ink-soft);font-size:14px}
+.topR{display:grid;gap:12px;min-width:min(100%,300px);justify-items:end}
+.toprow{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;justify-content:flex-end}
+.tbtn{min-height:44px;background:var(--acc-soft);border-color:var(--acc);color:var(--acc)}
+.overall{width:100%;display:grid;gap:6px}
+.overall .t{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.overall .t span:last-child{color:var(--ink-soft);font-weight:500}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--sel));transition:width .4s}
+.modes{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);padding:3px;gap:2px}
+.modes button{border:0;background:transparent;padding:8px 18px;font-weight:600;font-size:14px;cursor:pointer;border-radius:9px}
+.modes button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+@media(max-width:560px){.toprow .tbtn{padding:6px 10px;font-size:13px}.toprow .modes button{padding:8px 11px;font-size:13px}}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-top:-6px}
+.tabs button{border:0;background:transparent;padding:10px 16px 9px;font-weight:600;font-size:15px;cursor:pointer;color:var(--ink-soft);border-bottom:3px solid transparent;margin-bottom:-2px;display:inline-flex;align-items:center;gap:8px}
+.tabs .ic{font:italic 600 14px/1 var(--f-math);min-width:26px;height:22px;display:inline-grid;place-items:center;border:1.5px solid currentColor;border-radius:6px;padding:0 4px}
+.tabs button[aria-selected="true"]{color:var(--acc);border-bottom-color:var(--acc)}
+.tabs button:hover{color:var(--ink)}
+.tabs .tc{font-size:12px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--acc-soft);color:var(--acc)}
+@media(max-width:560px){.tabs{flex-wrap:nowrap;overflow-x:auto}.tabs button{padding:9px 10px;font-size:14px;white-space:nowrap}}
+.modeblurb{margin:-8px 0 0;color:var(--ink-soft);font-size:14px}
+body.intest .tabs,body.intest .modeblurb{display:none}
+body.intest .topR{display:none}
+body.intest:not(.testing) .grid{display:none}
+body.testing .prac{display:none!important}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}.paper{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain}body.testing .paper{top:84px;max-height:calc(100vh - 96px)}}
+.paper{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;gap:12px;min-width:0;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(20,40,80,.35)}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center}
+.eyebrow .src{display:inline-flex;align-items:center;gap:6px}.eyebrow .src::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--acc);transform:rotate(45deg)}
+.eyebrow .btn{text-transform:none;letter-spacing:0}
+.paper h2{margin:0;font:700 clamp(21px,2.6vw,26px)/1.2 var(--f-display)}
+.qtext{font-size:16px;line-height:1.6}
+.qtext p{margin:0 0 6px}
+.qtext.sm{font-size:15px}
+i{font-family:var(--f-math)}
+sub{font-size:.7em;line-height:0}sup{font-size:.62em;line-height:0}
+.m{font-family:var(--f-math);font-size:1.12em;white-space:nowrap}
+.big{font:26px/1.5 var(--f-math);padding:8px 14px;border-left:3px solid var(--acc);background:var(--paper);border-radius:0 10px 10px 0;margin:0;overflow-x:auto;white-space:nowrap}
+.diagram{border-radius:14px;background-color:var(--paper);background-image:radial-gradient(var(--grid) 1.2px,transparent 1.3px);background-size:16px 16px;border:1px solid var(--line);padding:14px 12px;display:grid;gap:14px;min-width:0;justify-items:center}
+.lab{margin:0;font:600 12px var(--f-body);color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;text-align:center}
+.cap{margin:0;font-size:13.5px;color:var(--ink-soft);text-align:center;max-width:62ch}
+/* steps */
+.steps{display:grid;gap:12px;min-width:0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;min-width:0}
+.step.locked{opacity:.55}
+.step.now{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.step-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 18px}
+.num{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;font:600 14px var(--f-body);background:var(--paper);border:1px solid var(--line)}
+.step.now .num{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.step.done .num{background:var(--ok);color:var(--card);border-color:var(--ok)}
+.step-h h3{margin:0;font:600 16.5px/1.45 var(--f-body);flex:1;min-width:0}
+.pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft);white-space:nowrap}
+.step.done .pill{color:var(--ok);border-color:var(--ok)}
+.step-b{padding:0 18px 18px;display:grid;gap:12px;min-width:0}
+.sb{display:grid;gap:12px;min-width:0}
+.help{font-size:14px;color:var(--ink-soft);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools{justify-content:flex-end;border-top:1px dashed var(--line);padding-top:10px}
+.eqrows{display:block;font:20px/2.15 var(--f-math);min-width:0;overflow-x:auto}
+.eqrows .t{font:15px/1.6 var(--f-body)}
+.eqrows .box{vertical-align:middle;margin:0 4px}
+.box{width:96px;font:19px var(--f-math);padding:5px 8px;border-radius:8px;border:2px dashed var(--acc);background:var(--slot);color:var(--ink);text-align:center;min-height:40px}
+.box.sm{width:70px}.box.wide{width:min(260px,100%);text-align:left}
+.box:focus{border-style:solid;background:var(--card);outline:none;box-shadow:0 0 0 3px var(--acc-soft)}
+.box.bad{border-color:var(--bad);background:var(--bad-soft)}.box.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+.fillseq{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px 2px;font:22px var(--f-math)}
+.fillseq .kv{padding:0 4px 6px}.fillseq .cm{padding:0 2px 6px;color:var(--ink-soft)}
+.fillseq .bx{display:inline-grid;justify-items:center;gap:0}.fillseq .bx .pos{font:12px var(--f-body);color:var(--ink-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips.col{flex-direction:column;align-items:stretch}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:4px;font:15px/1.45 var(--f-body);max-width:100%;text-align:left}
+.chip.mth{font:20px/1.5 var(--f-math);display:inline-block;padding:8px 18px}
+.chips.col .chip.mth{text-align:left}
+.chip:hover:not(:disabled){border-color:var(--acc)}
+.chip.good{border-color:var(--ok);background:var(--ok-soft);opacity:1}
+.chip.bad{border-color:var(--bad);background:var(--bad-soft);opacity:.8}
+.chip:disabled{cursor:default}
+.fb{font-size:14.5px;border-radius:8px;padding:9px 12px;margin:0}
+.fb:empty{display:none}
+.fb.bad{background:var(--bad-soft);border:1px solid var(--bad)}
+.fb.good{background:var(--ok-soft);border:1px solid var(--ok)}
+.fb.hint{background:var(--sel-soft);border:1px solid var(--sel)}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.doneline{font:15px/1.6 var(--f-body);padding:7px 12px;border-radius:8px;background:var(--ok-soft);overflow-x:auto}
+.doneline .mm{font:18px/1.7 var(--f-math)}
+.btn{font-family:var(--f-body);padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--ink-soft)}
+.btn.primary{background:var(--acc);border-color:transparent;color:var(--acc-ink);padding-inline:20px}
+.btn.soft{background:transparent;color:var(--ink-soft)}
+.btn.small{padding:5px 11px;font-size:13px;min-height:32px}
+.btn[disabled]{opacity:.45;cursor:default}
+.why{font-size:14px;padding:10px 12px;border-radius:10px;background:var(--acc-soft);border:1px solid var(--acc);margin:0}
+.why b{color:var(--acc)}
+.finish{border:1.5px solid var(--ok);border-radius:14px;padding:16px 18px;display:grid;gap:12px;background:var(--ok-soft)}
+.finish.p{border-color:var(--sel);background:var(--sel-soft)}.finish.x{border-color:var(--bad);background:var(--bad-soft)}
+.finish .fh{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.finish h3{margin:0;font:700 19px var(--f-display)}
+.finish p{margin:2px 0 0;font-size:14px}
+details.ideas{border-top:1px solid var(--line);padding-top:10px}
+details.ideas summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--ink-soft)}
+.ideas ul{margin:8px 0 0;padding-left:20px;font-size:14px;display:grid;gap:6px}
+.credit{margin:12px 0 0;text-align:center;font-size:13px;color:var(--ink-soft);letter-spacing:.04em}
+.foot{display:flex;justify-content:flex-end}.link{background:none;border:0;padding:4px 0;color:var(--ink-soft);text-decoration:underline;cursor:pointer;font-size:13px}
+/* test */
+.tpanel,.tbar{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 20px;display:grid;gap:10px}
+.tpanel h2{margin:0;font:700 24px var(--f-display)}.tpanel p{margin:0}
+.tpanel ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.tbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 16px;position:sticky;top:8px;z-index:6;box-shadow:0 8px 20px -14px rgba(20,40,80,.4)}
+.tqn{font-weight:700}
+.tdots{display:flex;gap:6px;flex-wrap:wrap}
+.tdots span{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:var(--card);font:600 13px/26px var(--f-body);text-align:center;cursor:pointer;color:var(--ink);user-select:none}
+.tdots span.seen{border-color:var(--ink-soft)}.tdots span.now{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft);color:var(--acc)}
+.tdots span.c{background:var(--ok);border-color:var(--ok);color:var(--card)}.tdots span.p{background:var(--sel);border-color:var(--sel);color:var(--card)}.tdots span.x{background:var(--bad);border-color:var(--bad);color:var(--card)}
+.tdots span.now.c,.tdots span.now.p,.tdots span.now.x{box-shadow:0 0 0 3px var(--acc)}
+.hintb{background:var(--sel-soft);border-color:var(--sel)}.showb{background:var(--bad-soft);border-color:var(--bad)}
+.ttab{border-collapse:collapse;font-size:14px;width:100%}.ttab th,.ttab td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.ttab td.r-c{color:var(--ok);font-weight:700}.ttab td.r-p{color:var(--sel);font-weight:700}.ttab td.r-x{color:var(--bad);font-weight:700}
+.tscore{font:700 30px var(--f-display)}
+@media(max-width:560px){.tbar{gap:8px 10px;padding:10px 12px}.tbar .row.nav{flex-wrap:nowrap;gap:4px}.tdots{gap:4px;flex-wrap:nowrap}.tdots span{width:27px;height:27px;line-height:23px;font-size:12px}.tbar .nav .btn{padding:4px 9px}.tbar .nav .wd{display:none}}
+/* ---------- bar models ---------- */
+.bm{width:100%;max-width:620px;display:grid;gap:8px;padding-right:22px}
+.bmr{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 10px;align-items:start}
+.bmn{font:600 13px/1.3 var(--f-body);color:var(--ink-soft);padding-top:22px;text-align:right}
+.bmw{position:relative;min-width:0}
+.bml{position:relative;height:20px}
+.bml span{position:absolute;transform:translateX(-50%);white-space:nowrap;font:600 13px/20px var(--f-body);color:var(--ink)}
+.bml span.q{color:var(--sel)}
+.bmtrack{position:relative;height:38px;border-radius:6px}
+.bmtrack .sg{position:absolute;top:0;bottom:0;border:1.5px solid var(--acc);background:var(--acc-soft);border-radius:4px;display:grid;place-items:center;font:600 13px var(--f-body);color:var(--acc);overflow:hidden;transition:left .4s,width .4s}
+.sg.part{background:var(--sel-soft);border-color:var(--sel);color:var(--sel)}
+.sg.inc{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.sg.dec{background:repeating-linear-gradient(135deg,var(--bad-soft) 0 6px,transparent 6px 11px);border:1.5px dashed var(--bad);color:var(--bad)}
+.sg.rest{background:var(--grid);border-color:var(--ink-soft);color:var(--ink-soft)}
+.sg.q{background:var(--slot);border:1.5px dashed var(--sel);color:var(--sel)}
+.sg.teal{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}
+.sg.let{background:var(--let-soft);border-color:var(--let);color:var(--let)}
+.sg.ghost{background:transparent;border:1.5px dashed var(--line)}
+.sg.new{animation:grow .45s ease-out}
+@keyframes grow{from{opacity:0;transform:scaleX(.6);transform-origin:left}}
+.bmtrack .mk{position:absolute;top:-6px;bottom:-6px;border-left:2px dashed var(--ink-soft);opacity:.6}
+.bmb{position:relative;height:34px}
+.bmb .br{position:absolute;top:2px;height:8px;border:1.5px solid var(--ink-soft);border-top:0;border-radius:0 0 4px 4px}
+.bmb .br b{position:absolute;top:9px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 13.5px/20px var(--f-body);color:var(--ink)}
+.bmb .br.q{border-color:var(--sel)}.bmb .br.q b{color:var(--sel)}
+.bmb .br.ok{border-color:var(--ok)}.bmb .br.ok b{color:var(--ok)}
+.bmb .br.bad{border-color:var(--bad)}.bmb .br.bad b{color:var(--bad)}
+.bmb .br.inc{border-color:var(--ok)}.bmb .br.inc b{color:var(--ok)}
+.bmb .br.part{border-color:var(--sel)}.bmb .br.part b{color:var(--sel)}
+.bmb.two{height:62px}
+.bmb .br.lo{top:30px}
+.bmlegend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft);justify-content:center}
+.bmlegend span{display:inline-flex;align-items:center;gap:6px}
+.bmlegend i{width:16px;height:12px;border-radius:3px;display:inline-block;border:1.5px solid}
+@media(max-width:560px){.bmr{grid-template-columns:minmax(0,1fr)}.bmn{text-align:left;padding-top:0}.bml span,.bmb .br b{font-size:12px}.bmtrack .sg{font-size:11.5px}}
+/* fractions */
+.frc{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 2px;font-family:var(--f-math)}
+.frc>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.frc>span{padding:0 3px}
+.frc.in{gap:0}.frc.in .frl{display:block;align-self:stretch;height:2px;background:var(--ink);margin:3px 0}
+.frc.in .fd{font:19px var(--f-math);padding:0}
+.mix{white-space:nowrap;font-family:var(--f-math)}
+/* conversion cards */
+.cvs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:560px}
+.cv{border:2px solid var(--acc);background:var(--card);border-radius:12px;padding:8px 6px;display:grid;justify-items:center;gap:2px;min-height:86px;align-content:center}
+.cv .cl{font:600 11.5px var(--f-body);text-transform:uppercase;letter-spacing:.07em;color:var(--ink-soft)}
+.cv .cvv{font:24px/1.3 var(--f-math);color:var(--ink)}
+.cv.q{border-style:dashed;border-color:var(--sel);background:var(--slot)}.cv.q .cvv{color:var(--sel)}
+.cv.got{border-color:var(--ok);background:var(--ok-soft);animation:pop .3s}
+@keyframes pop{from{transform:translateY(-6px);opacity:0}}
+/* hundred grids */
+.hgs{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.hg{display:grid;grid-template-columns:repeat(10,13px);grid-template-rows:repeat(10,13px);gap:2px;padding:4px;border:1.5px solid var(--line);border-radius:6px;background:var(--card)}
+.hg i{background:var(--paper);border:1px solid var(--line);border-radius:2px}
+.hg i.on{background:var(--acc);border-color:var(--acc)}
+.hg i.pt{border-color:var(--acc)}
+.hgcap{font-size:12px;color:var(--ink-soft);text-align:center;margin-top:2px}
+@media(max-width:560px){.hg{grid-template-columns:repeat(10,10px);grid-template-rows:repeat(10,10px);gap:1.5px}}
+/* fraction strip */
+.fs{width:100%;max-width:560px;display:grid;gap:6px}
+.fsr{display:flex;height:34px;border:1.5px solid var(--ink-soft);border-radius:6px;overflow:hidden}
+.fsr i{flex:1;border-right:1px solid var(--ink-soft);background:var(--card);display:grid;place-items:center;font:12px var(--f-body);color:var(--ink-soft)}
+.fsr i:last-child{border-right:0}
+.fsr i.on{background:var(--sel);color:#fff;font-weight:600}
+.fs{padding:0 16px}
+.fsax{position:relative;height:18px;font:12px var(--f-body);color:var(--ink-soft)}
+.fsax span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.examtag{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:999px;background:var(--let-soft);color:var(--let);border:1px solid var(--let)}
+.ptable{border-collapse:collapse;font-size:15px;margin:4px 0 8px}.ptable td,.ptable th{border:1px solid var(--line);padding:4px 10px;text-align:center}.ptable th{background:var(--paper);font-weight:600}
+.qtext .parts{margin:6px 0 0;padding-left:0;list-style:none;display:grid;gap:4px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font:16px var(--f-math)}
+.flow .fb2{padding:4px 10px;border-radius:9px;border:2px solid var(--acc);background:var(--acc-soft);color:var(--acc);font-weight:600}
+.flow .fq{border-style:dashed;border-color:var(--sel);background:var(--slot);color:var(--sel)}
+.flow .ar{color:var(--ink-soft)}
+</style></head><body>
+<div class="page">
+  <header class="top">
+    <div class="brand">
+      <h1>Percentage Lab<svg viewBox="0 0 58 34" aria-hidden="true"><rect x="2" y="6" width="54" height="10" rx="3" fill="none" stroke="var(--acc)" stroke-width="2"/><rect x="2" y="6" width="34" height="10" rx="3" fill="var(--acc)"/><rect x="2" y="21" width="54" height="10" rx="3" fill="none" stroke="var(--sel)" stroke-width="2"/><rect x="2" y="21" width="46" height="10" rx="3" fill="var(--sel)"/></svg></h1>
+      <p>Sec 1 · Chapter 8: percentages, percentage change, and percentages with money. Every question has a bar model that builds up as you work.</p>
+    </div>
+    <div class="topR">
+      <div class="toprow"><button class="btn tbtn" id="tOpen" type="button">Test yourself</button>
+      <div class="modes" role="group" aria-label="Difficulty" id="modes">
+        <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
+        <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
+        <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+      </div></div>
+      <div class="overall" aria-live="polite">
+        <div class="t"><span id="overallText"></span><span id="overallSub"></span></div>
+        <div class="bar"><i id="overallBar"></i></div>
+      </div>
+    </div>
+  </header>
+  <section class="tpanel" id="tIntro" hidden><h2>Test yourself</h2>
+   <p>7 questions covering the whole chapter:</p>
+   <ul><li>Fractions, decimals and percentages (1)</li><li>Percentage of a quantity and comparing (2)</li><li>Percentage change (2)</li><li>Money: discount, profit, loss, GST (2)</li></ul>
+   <p>They are numbered 1 to 7 and you can move between them in any order. The test bar has the only <b>Hint</b> and <b>Show me</b> buttons, and they help with the step you are on.</p>
+   <p>Wrong attempts are not penalised. No help = <b>1 mark</b> (green). A hint = <b>½ mark</b> (yellow). “Show me” = <b>0 marks</b> (red) for that question.</p>
+   <p class="help" id="tLast"></p>
+   <div class="row"><button class="btn primary" id="tStart" type="button">Start</button><button class="btn" id="tCancel" type="button">Back to practice</button></div></section>
+  <section class="tpanel" id="tResult" hidden><h2>Your results</h2><p class="tscore" id="tScore"></p><p id="tCounts"></p><div style="overflow-x:auto"><table class="ttab" id="tTable"></table></div>
+   <div class="row"><button class="btn primary" id="tRetry" type="button">Try again</button><button class="btn" id="tBack" type="button">Back to practice</button></div></section>
+  <section class="tbar" id="tBar" hidden><span class="tqn" id="tQn"></span>
+   <div class="row nav"><button class="btn small" id="tPrev" type="button" aria-label="Previous question">‹<span class="wd"> Prev</span></button><div class="tdots" id="tDots"></div><button class="btn small" id="tNextQ" type="button" aria-label="Next question"><span class="wd">Next </span>›</button></div>
+   <div class="row" style="margin-left:auto"><button class="btn small hintb" id="tHint" type="button">Hint</button><button class="btn small showb" id="tShow" type="button">Show me</button><button class="btn small" id="tEnd" type="button">Finish test</button><button class="btn small soft" id="tQuit" type="button">Quit test</button></div></section>
+  <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
+  <p class="modeblurb" id="modeblurb"></p>
+  <div class="grid" id="main">
+    <section class="paper" id="paper" aria-label="Question"></section>
+    <section class="steps" id="steps" aria-label="Working"></section>
+  </div>
+  <div class="foot"><button class="link" id="reset" type="button">Reset my progress</button></div>
+  <p class="credit">Made By WONJON</p>
+</div>
+<script>
+'use strict';
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const MINUS='−';
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const val=(x,...a)=>typeof x==='function'?x(...a):x;
+function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function shake(e){if(!e)return;e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
+function onEnter(inputs,fn){inputs.forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fn()}}))}
+/* numbers */
+const r2=v=>Math.round(v*100)/100;
+const sig3=v=>v===0?0:+(+v).toPrecision(3);
+const clean=v=>Math.abs(v-Math.round(v*1e4)/1e4)<1e-9;   // has at most 4 decimal places
+function grp(s){return s.replace(/^(\d+)/,m=>m.length>4?m.replace(/\B(?=(\d{3})+(?!\d))/g,' '):m)}
+function nf(v){if(!isFinite(v))return '?';const a=Math.abs(v);const s=grp(String(+a.toFixed(6)));return (v<0&&a>1e-12?MINUS:'')+s}
+const dp=v=>(Math.abs(v-r2(v))<1e-9||Math.abs(v-sig3(v))<1e-9)?nf(+v.toFixed(4)):nf(sig3(v));          // display: exact if short, else 3 s.f.
+const pc=v=>dp(v)+'%';
+function M(v){const x=r2(v);return '$'+(Number.isInteger(x)?grp(String(x)):grp(x.toFixed(2)))}
+const fmt=nf;
+function frH(n,d){return `<span class="frc"><span>${n}</span><span>${d}</span></span>`}
+function mixH(w,n,d){return `<span class="mix">${w}${frH(n,d)}</span>`}
+function simp(n,d){const g=gcd(n,d)||1;return [n/g,d/g]}
+/* turn a terminating decimal n/100 (n may have decimals) into a fraction in lowest terms */
+function pctFrac(p){let n=p,d=100;while(!Number.isInteger(+n.toFixed(9))||Math.abs(n-Math.round(n))>1e-9){n*=10;d*=10}n=Math.round(n);return simp(n,d)}
+/* answers: exact number, money, or 3 s.f. */
+const am=v=>{const x=r2(v);return {v:x,tol:.006,txt:Number.isInteger(x)?String(x):x.toFixed(2)}};
+const a3=v=>{if(v===0)return 0;const u=0.5*Math.pow(10,Math.floor(Math.log10(Math.abs(v)))-2);return {v,tol:u+1e-9,txt:clean(v)?String(+v.toFixed(4)):String(sig3(v))}};
+function parseNum(s){s=String(s).replace(/[−–—]/g,'-').replace(/[$%,]/g,'').replace(/ /g,' ').trim();let m=s.match(/^([+-])?\s*(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+ if(m){const v=+m[2]+ +m[3]/+m[4];return m[1]==='-'?-v:v}
+ s=s.replace(/\s+/g,'');for(let k=0;k<2;k++)s=s.replace(/^\((.*)\)$/,'$1');
+ m=s.match(/^([+-])?(\d*\.?\d+)(?:\/([+-])?(\d*\.?\d+))?$/);if(!m)return null;let v=parseFloat(m[2]);
+ if(m[4]!=null){const d=parseFloat(m[4]);if(!d)return null;v/=d;if(m[3]==='-')v=-v}return m[1]==='-'?-v:v}
+const near=(g,a)=>{const v=typeof a==='object'?a.v:a,tol=typeof a==='object'&&a.tol?a.tol:1e-6;return g!=null&&Math.abs(g-v)<=tol};
+const ansTxt=a=>{if(a&&a.txt)return a.txt;const v=typeof a==='object'?a.v:a;return Number.isInteger(v)?String(v):String(+v.toFixed(6))};
+const aval=a=>typeof a==='object'?a.v:a;
+
+/* ================= state, progress ================= */
+const MODES={easy:'Easy',medium:'Medium',hard:'Hard'};
+const KEY='percentageLab.v1';
+let P=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{c:{}}}catch(e){return{c:{}}}})();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+const G={tab:'conv',mode:'easy',q:null,cur:0,last:{}};
+let TABS=[];
+let TEST=null;
+
+/* ================= the step engine ================= */
+function makeQ(tab,mode){const tb=TABS.find(t=>t.id===tab);let q,g=0;do{q=tb.gen(mode)}while(q.key&&q.key===G.last[tab+mode]&&g++<10);G.last[tab+mode]=q.key;
+ q.flags={hint:0,show:0};q.tab=tab;q.mode=mode;q.st=q.st||{};q.st.k=0;return q}
+function newQ(){G.q=makeQ(G.tab,G.mode);G.cur=0;renderAll();window.scrollTo({top:Math.min(window.scrollY,($('#tabs').offsetTop||0)-10)})}
+function renderAll(){renderTop();renderPaper();renderSteps()}
+function renderTop(){const tabs=$('#tabs');tabs.innerHTML='';
+ TABS.forEach(t=>{const b=el('button',null,`<span class="ic">${t.ic}</span>${t.name}<span class="tc">${count(t.id,G.mode)}</span>`);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',t.id===G.tab);b.onclick=()=>{if(TEST)return;G.tab=t.id;newQ()};tabs.appendChild(b)});
+ $('#modes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===G.mode));
+ const tb=TABS.find(t=>t.id===G.tab);$('#modeblurb').innerHTML=`${MODES[G.mode]}: ${tb.blurb[G.mode]}`;
+ let tot=0;for(const k in P.c)for(const m in P.c[k])tot+=P.c[k][m];
+ $('#overallText').textContent=`${tot} question${tot===1?'':'s'} completed`;$('#overallSub').textContent=`${MODES[G.mode]} · ${tb.name}: ${count(G.tab,G.mode)}`;
+ $('#overallBar').style.width=Math.min(100,tot/40*100)+'%'}
+function count(t,m){return (P.c[t]&&P.c[t][m])||0}
+function renderPaper(){const q=G.q,p=$('#paper');const tb=TABS.find(t=>t.id===q.tab);
+ const eb=TEST?`Test question ${TEST.i+1} of ${TPLAN.length} · ${TPLAN[TEST.i].label}`:`${tb.name} · ${MODES[q.mode]}`;
+ p.innerHTML=`<p class="eyebrow"><span class="src">${eb}</span>${q.exam?'<span class="examtag">Exam question</span>':''}${TEST?'':'<button class="btn small" id="newQ" type="button">New question</button>'}</p><h2>${q.title}</h2>${q.prompt?`<div class="qtext">${q.prompt}</div>`:''}<div class="diagram" id="board"></div><details class="ideas"><summary>Key ideas</summary>${tb.ideas}</details>`;
+ const nb=$('#newQ');if(nb)nb.onclick=newQ;drawBoard()}
+function drawBoard(){const b=$('#board');if(!b||!G.q)return;b.innerHTML=G.q.board(G.q)}
+function renderSteps(){const q=G.q,box=$('#steps');box.innerHTML='';
+ q.steps.forEach((s,i)=>{const st=el('section','step '+(i<G.cur?'done':i===G.cur?'now':'locked'));
+  st.innerHTML=`<div class="step-h"><span class="num">${i<G.cur?'✓':i+1}</span><h3>${val(s.title,q)}</h3><span class="pill">${i<G.cur?'Done':i===G.cur?'Now':'Later'}</span></div>`;
+  if(i<G.cur&&s.doneH){st.appendChild(el('div','step-b',`<div class="doneline">${s.doneH}</div>`))}
+  else if(i===G.cur){const b=el('div','step-b');st.appendChild(b);box.appendChild(st);mountStep(s,b);return}
+  box.appendChild(st)});
+ if(G.cur>=q.steps.length)box.appendChild(finishCard());drawBoard()}
+function mountStep(s,b){const body=el('div','sb'),fb=el('p','fb');fb.setAttribute('aria-live','polite');b.appendChild(body);b.appendChild(fb);
+ const c={q:G.q,el:body,step:s,tries:0,
+  fb(msg,kind){fb.className='fb'+(msg?' '+(kind||'bad'):'');fb.innerHTML=msg||'';if(msg&&kind!=='good'&&kind!=='hint')shake(fb)},
+  done(h){if(s.doneOnce)return;s.doneOnce=true;s.doneH=h;G.cur++;G.q.st.k=G.cur;renderSteps();if(G.cur>=G.q.steps.length)onFinish();else{const n=$('.step.now');if(n&&n.getBoundingClientRect().top>window.innerHeight-80)n.scrollIntoView({behavior:'smooth',block:'center'})}},
+  redraw:drawBoard};
+ s.ctx=c;s.mount(c);
+ const tools=el('div','row tools prac');
+ const h=el('button','btn small','Hint');h.type='button';h.onclick=()=>{G.q.flags.hint++;c.fb(val(s.hint,G.q),'hint')};tools.appendChild(h);
+ const sh=el('button','btn small soft','Show me');sh.type='button';sh.onclick=()=>{G.q.flags.show++;s.solve(c)};tools.appendChild(sh);
+ b.appendChild(tools);const f=body.querySelector('input');if(f&&window.matchMedia('(min-width:900px)').matches)setTimeout(()=>f.focus({preventScroll:true}),30)}
+function onFinish(){const q=G.q;if(TEST){tDone();return}
+ P.c[q.tab]=P.c[q.tab]||{};P.c[q.tab][q.mode]=(P.c[q.tab][q.mode]||0)+1;save();renderTop()}
+function finishCard(){const q=G.q;
+ if(TEST){const r=tResOf(q.flags);const f=el('div','finish'+(r==='c'?'':' '+r));
+  f.innerHTML=`<div class="fh"><div><h3>Question ${TEST.i+1} done: ${TRES[r].toLowerCase()}</h3><p>${r==='c'?'No help used.':r==='p'?'A hint was used.':'“Show me” was used.'}</p></div><button class="btn primary tNext" type="button">${tAllDone(true)?'See my results':'Next question'}</button></div>`;
+  f.querySelector('.tNext').onclick=()=>{if(!TEST)return;if(tAllDone())tFinish();else tGo(tNextOpen())};return f}
+ const f=el('div','finish');
+ f.innerHTML=`<div class="fh"><div><h3>Well done!</h3><p>${q.finishMsg||'You have finished this question.'}</p></div><button class="btn primary" type="button">New question</button></div>`;
+ f.querySelector('button').onclick=newQ;return f}
+
+/* ================= step builders ================= */
+function boxH(i,cls){return `<input class="box${cls?' '+cls:''}" data-i="${i}" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="answer box ${+i+1}">`}
+const marks=h=>h.replace(/\[\[(\d+)(?::(\w+))?\]\]/g,(_,i,c)=>boxH(i,c));
+/* fraction made of two boxes, or a box over a fixed number */
+const FRB=(i,j)=>`<span class="frc in">[[${i}:sm]]<i class="frl"></i>[[${j}:sm]]</span>`;
+const FRB100=(i,den=100)=>`<span class="frc in">[[${i}:sm]]<i class="frl"></i><span class="fd">${den}</span></span>`;
+/* number boxes. o: title, pre, body (with [[i]] boxes), ans[], wrong(bad,got,tries,q), hint, doneH, onOk */
+function S_num(o){
+ const finish=(c,shown)=>{o.onOk&&o.onOk(c.q,shown);c.done(val(o.doneH,c.q,shown))};
+ return {title:o.title,hint:o.hint,
+ mount(c){c.el.innerHTML=(o.pre?`<p class="help">${val(o.pre,c.q)}</p>`:'')+`<div class="eqrows">${marks(val(o.body,c.q))}</div><div class="row"><button type="button" class="btn primary chk">Check</button></div>`;
+  const ins=[...c.el.querySelectorAll('input.box')];const ans=val(o.ans,c.q);
+  const check=()=>{const empty=ins.find(x=>!x.value.trim());if(empty){shake(empty);empty.focus();c.fb(ins.length>1?'Fill in every box first.':'Type your answer in the box first.','hint');return}
+   const bad=[],got=[];ins.forEach(x=>{const i=+x.dataset.i;const g=parseNum(x.value);got[i]=g;const ok=near(g,ans[i]);x.classList.toggle('good',ok);x.classList.toggle('bad',!ok);if(!ok)bad.push(i)});
+   if(!bad.length){c.fb('');ins.forEach(x=>x.disabled=true);c.el.querySelector('.chk').disabled=true;finish(c,false);return}
+   c.tries++;if(bad.some(i=>got[i]==null)){c.fb('I could not read that. Type a number such as 12, 2.5, 3/4 or 33 1/3.','bad');return}
+   c.fb(o.wrong?o.wrong(bad,got,c.tries,c.q):(c.tries>=2&&o.hint?val(o.hint,c.q):'Not quite. Check the red box.'),'bad')};
+  c.el.querySelector('.chk').onclick=check;onEnter(ins,check);c.check=check;
+  c.auto=()=>{ins.forEach(x=>{x.value=ansTxt(ans[+x.dataset.i])});check()}},
+ solve(c){const ans=val(o.ans,c.q);c.el.querySelectorAll('input.box').forEach(x=>{x.value=ansTxt(ans[+x.dataset.i]);x.classList.add('good');x.disabled=true});finish(c,true)}}}
+/* choose one. o: title, pre, opts [{h, ok, why}], hint, doneH, onOk */
+function S_chips(o){const opts=o.keep?o.opts:shuffle(o.opts);
+ const finish=(c,shown)=>{o.onOk&&o.onOk(c.q,shown);c.done(val(o.doneH,c.q,shown))};
+ return {title:o.title,hint:o.hint,
+ mount(c){c.el.innerHTML=(o.pre?`<div class="qtext sm">${val(o.pre,c.q)}</div>`:'')+`<div class="chips${o.row?'':' col'}">${opts.map((x,i)=>`<button type="button" class="chip${o.math?' mth':''}" data-i="${i}">${x.h}</button>`).join('')}</div>`;
+  const bs=[...c.el.querySelectorAll('.chip')];
+  bs.forEach(b=>b.onclick=()=>{const x=opts[+b.dataset.i];if(x.ok){b.classList.add('good');bs.forEach(z=>z.disabled=true);c.fb('');finish(c,false)}else{b.classList.add('bad');b.disabled=true;c.fb(x.why||'Not quite. Try another one.','bad')}});
+  c.auto=()=>{bs[opts.findIndex(x=>x.ok)].click()}},
+ solve(c){const i=opts.findIndex(x=>x.ok);const b=c.el.querySelector(`.chip[data-i="${i}"]`);if(b)b.classList.add('good');c.el.querySelectorAll('.chip').forEach(z=>z.disabled=true);finish(c,true)}}}
+const N=S_num,C=S_chips;
+/* a fraction answer in its simplest form, with a kind message when it is equal but not simplified */
+function fracWrong(n,d,{i=0,j=1,extra,hint}={}){return (b,g,t)=>{
+  if(g[i]!=null&&g[j]&&Math.abs(g[i]/g[j]-n/d)<1e-9&&!(g[i]===n&&g[j]===d))return 'That fraction is equal, but it is not in its simplest form yet. Divide the numerator and the denominator by a common factor again.';
+  if(extra){const m=extra(b,g,t);if(m)return m}
+  return t>=2&&hint?hint:'Not quite. Check the red box.'}}
+
+/* ================= bar model ================= */
+/* rows: [{n:name, segs:[{a,b,c,t,v,vc}], tot:{a,b,t,c}}]; a,b are percentages of the base. */
+function barsH(rows,{max=100,mark=100,legend=''}={}){const X=x=>(x/max*100).toFixed(3)+'%';let h='<div class="bm">';
+ rows.forEach(r=>{if(!r)return;const segs=r.segs.filter(Boolean);
+  h+=`<div class="bmr"><div class="bmn">${r.n||''}</div><div class="bmw">`;
+  h+='<div class="bml">'+segs.filter(s=>s.t!=null&&s.t!=='').map(s=>`<span class="${s.tq?'q':''}" style="left:${X((s.a+s.b)/2)}">${s.t}</span>`).join('')+'</div>';
+  h+='<div class="bmtrack">'+segs.map(s=>`<i class="sg ${s.c||''}${s.nw?' new':''}" style="left:${X(s.a)};width:${X(s.b-s.a)}${s.div?`;background-image:repeating-linear-gradient(90deg,transparent 0,transparent calc(${100/s.div}% - 1.5px),var(--line) calc(${100/s.div}% - 1.5px),var(--line) ${100/s.div}%)`:''}">${s.in||''}</i>`).join('')+(mark!=null&&mark<max?`<i class="mk" style="left:${X(mark)}"></i>`:'')+'</div>';
+  const bots=segs.filter(s=>s.v!=null&&s.v!=='');const tots=r.tot?[].concat(r.tot):[];
+  if(bots.length||tots.length){h+=`<div class="bmb${bots.length&&tots.length?' two':''}">`+bots.map(s=>`<span class="br ${s.vc||''}" style="left:${X(s.a)};width:${X(s.b-s.a)}"><b>${s.v}</b></span>`).join('')+tots.map(t=>`<span class="br ${t.c||''} ${bots.length?'lo':''}" style="left:${X(t.a)};width:${X(t.b-t.a)}"><b>${t.t}</b></span>`).join('')+'</div>'}
+  h+='</div></div>'});
+ h+='</div>';if(legend)h+=`<div class="bmlegend">${legend}</div>`;return h}
+const LG=(c,t)=>`<span><i class="sg-lg" style="${{base:'background:var(--acc-soft);border-color:var(--acc)',part:'background:var(--sel-soft);border-color:var(--sel)',inc:'background:var(--ok-soft);border-color:var(--ok)',dec:'background:var(--bad-soft);border-color:var(--bad);border-style:dashed',rest:'background:var(--paper);border-color:var(--ink-soft)',teal:'background:var(--teal-soft);border-color:var(--teal)',let:'background:var(--let-soft);border-color:var(--let)'}[c]}"></i>${t}</span>`;
+const S=(a,b,c,t,v,o)=>Object.assign({a,b,c,t,v},o||{});
+const Q_=t=>t==null?'?':t;   // show ? until known
+function cap(t){return t?`<p class="cap">${t}</p>`:''}
+function lab(t){return `<p class="lab">${t}</p>`}
+/* hundred squares */
+function gridH(p){const full=Math.floor(p/100+1e-9),rem=p-full*100;const n=Math.max(1,full+(rem>1e-9?1:0));let h='<div class="hgs">';
+ for(let g=0;g<Math.min(n,5);g++){const fill=g<full?100:rem;h+='<div><div class="hg">';
+  for(let i=0;i<100;i++){const f=Math.max(0,Math.min(1,fill-i));h+=f>=1-1e-9?'<i class="on"></i>':f>1e-9?`<i class="pt" style="background:linear-gradient(90deg,var(--acc) ${(f*100).toFixed(1)}%,var(--paper) ${(f*100).toFixed(1)}%)"></i>`:'<i></i>'}
+  h+=`</div><p class="hgcap">${g<full?'100%':pc(fill)}</p></div>`}
+ return h+'</div>'}
+/* fraction strip n/d with percentage scale */
+function stripH(n,d){if(d>40)return '';const bars=Math.max(1,Math.ceil(n/d-1e-9));let h='<div class="fs">';
+ for(let b=0;b<Math.min(bars,3);b++){h+='<div class="fsr">';for(let i=0;i<d;i++){const on=b*d+i<n;h+=`<i class="${on?'on':''}">${d<=12?frH(1,d):''}</i>`}h+='</div>'}
+ const step=d<=10?1:d%4===0?d/4:d%5===0?d/5:d/2;let ax='';for(let i=0;i<=d;i+=step)ax+=`<span style="left:${(i/d*100).toFixed(2)}%">${pc(i/d*100)}</span>`;
+ return h+`<div class="fsax">${ax}</div></div>`}
+
+/* ================= Tab 1: fractions, decimals, percentages ================= */
+function convBoard(q){const k=q.st.k||0,r=q.rev,end=q.steps.length;
+ const card=(l,h,at)=>{const on=k>=at;return `<div class="cv${on?(at>0?' got':''):' q'}"><span class="cl">${l}</span><span class="cvv">${on?h:'?'}</span></div>`};
+ let h=`<div class="cvs">${card('Percentage',q.pH,r.p==null?end:r.p)}${card('Fraction',q.fH,r.f==null?end:r.f)}${card('Decimal',q.dH,r.d==null?end:r.d)}</div>`;
+ const pShown=k>=(r.p==null?end:r.p);
+ if(q.strip&&q.strip[1]<=40&&k>=(r.f==null?end:r.f)){h+=lab(`${frH(q.strip[0],q.strip[1])} as a strip`)+stripH(q.strip[0],q.strip[1])+cap(q.strip[1]<=10||q.strip[1]%4===0?`Each part is ${frH(1,q.strip[1])} of the whole${pShown?`, which is ${pc(100/q.strip[1])}`:''}.`:'')}
+ if(q.pct!=null&&q.pct<=500){h+=lab('Hundred squares: each small square is 1%')+gridH(pShown?q.pct:0)+cap(pShown?(q.pct<1?`${pc(q.pct)} is less than one small square: ${pc(q.pct)} = ${frH(dp(q.pct),100)}.`:q.pct>100?`${pc(q.pct)} is more than one whole: every full grid is 100% = 1.`:`${pc(q.pct)} = ${dp(q.pct)} squares out of 100.`):'The squares fill in when you find the percentage.')}
+ return h}
+const P2F_LIST=[5,8,12,15,20,24,25,35,36,40,45,48,55,60,64,65,72,75,76,80,84,85,88,92,95,96,9,13,17,31,49,63];
+function genConv(mode){const q={st:{}};let kind;
+ kind=pick({easy:['p2f','p2f','f2p','f2p','d2p'],medium:['p2fdec','p2fdec','f2p3','f2p3','order','order'],hard:['big','big','small','small','n2p','why']}[mode]);
+ q.kind=kind;q.board=convBoard;const steps=[];
+ if(kind==='p2f'){const p=pick(P2F_LIST),[n,d]=simp(p,100),g=gcd(p,100);Object.assign(q,{pct:p,pH:`${p}%`,fH:frH(n,d),dH:nf(p/100),strip:d<=25?[n,d]:null});
+  q.title=`Write ${p}% as a fraction and as a decimal`;q.prompt=`<p>Express ${p}% as a fraction in its simplest form, and as a decimal.</p>`;q.eq=`${p}%`;q.key='p2f'+p;
+  steps.push(N({title:'Write it as a fraction out of 100',pre:'Per cent means “out of every hundred”.',body:`${p}% = ${FRB100(0)}`,ans:[p],hint:`${p}% means ${p} parts out of every 100.`,doneH:`${p}% = ${frH(p,100)}${g===1?' (this cannot be simplified)':''}`}));
+  if(g>1)steps.push(N({title:'Simplify the fraction',pre:'Divide the numerator and the denominator by the same number until you cannot go further.',body:`${frH(p,100)} = ${FRB(0,1)}`,ans:[n,d],hint:`The HCF of ${p} and 100 is ${g}. Work out ${p} ÷ ${g} and 100 ÷ ${g}.`,wrong:fracWrong(n,d,{hint:`${p} ÷ ${g} = ${n} and 100 ÷ ${g} = ${d}.`}),doneH:`${frH(p,100)} = ${frH(n,d)}`}));
+  steps.push(N({title:'Write it as a decimal',pre:'A percentage is a number divided by 100.',body:`${p}% = ${p} ÷ 100 = [[0]]`,ans:[p/100],hint:'Dividing by 100 moves the decimal point 2 places to the left.',
+   wrong:(b,g)=>near(g[0],p/10)?'You moved the decimal point only 1 place. Dividing by 100 moves it 2 places.':near(g[0],p/1000)?'That moved the decimal point 3 places. Dividing by 100 moves it 2 places.':`${p} ÷ 100: move the decimal point 2 places to the left.`,doneH:`${p}% = <b>${nf(p/100)}</b>`}));
+  q.rev={p:0,f:g>1?2:1,d:steps.length};q.finishMsg=`${p}% = ${frH(n,d)} = ${nf(p/100)}`}
+ else if(kind==='f2p'){const d=pick([2,4,5,10,20,25,50]);let n;do{n=R(1,d-1)}while(gcd(n,d)!==1);const m=100/d,p=n*m;Object.assign(q,{pct:p,pH:`${p}%`,fH:frH(n,d),dH:nf(n/d),strip:[n,d]});
+  q.title=`Write ${n}/${d} as a percentage`;q.prompt=`<p>Express ${frH(n,d)} as a percentage and as a decimal.</p>`;q.eq=`${n}/${d}`;q.key='f2p'+n+'/'+d;
+  steps.push(N({title:'Make the denominator 100',pre:'What do you multiply the denominator by to get 100? Do the same to the numerator.',body:`${frH(n,d)} = ${FRB100(0)}`,ans:[p],hint:`100 ÷ ${d} = ${m}, so multiply the numerator and the denominator by ${m}.`,wrong:(b,g)=>`${d} × ${m} = 100, so the numerator is ${n} × ${m}.`,doneH:`${frH(n,d)} = ${frH(n+' × '+m,d+' × '+m)} = ${frH(p,100)}`}));
+  steps.push(N({title:'Write it as a percentage',body:`${frH(p,100)} = [[0]]%`,ans:[p],hint:`“Out of 100” is per cent.`,doneH:`${frH(n,d)} = <b>${p}%</b>`}));
+  steps.push(N({title:'Write it as a decimal',body:`${p}% = ${p} ÷ 100 = [[0]]`,ans:[n/d],hint:'Divide by 100: move the decimal point 2 places to the left.',wrong:(b,g)=>near(g[0],p/10)?'Move the decimal point 2 places, not 1.':`${p} ÷ 100 = ?`,doneH:`${frH(n,d)} = <b>${nf(n/d)}</b>`}));
+  q.rev={f:0,p:2,d:3};q.finishMsg=`${frH(n,d)} = ${p}% = ${nf(n/d)}`}
+ else if(kind==='d2p'){const p=pick([R(11,99),R(1,9),R(1,9)*10]),v=p/100,[n,d]=simp(p,100);Object.assign(q,{pct:p,pH:`${p}%`,fH:frH(n,d),dH:nf(v),strip:d<=25?[n,d]:null});
+  q.title=`Write ${nf(v)} as a percentage`;q.prompt=`<p>Express ${nf(v)} as a percentage, and as a fraction in its simplest form.</p>`;q.eq=nf(v);q.key='d2p'+p;
+  steps.push(N({title:'Multiply by 100%',pre:'100% = 1, so multiplying by 100% does not change the value.',body:`${nf(v)} = ${nf(v)} × 100% = [[0]]%`,ans:[p],hint:'Multiplying by 100 moves the decimal point 2 places to the right.',wrong:(b,g)=>near(g[0],p/10)?'Move the decimal point 2 places to the right, not 1.':near(g[0],v)?'Multiply by 100 first.':`${nf(v)} × 100 = ?`,doneH:`${nf(v)} = <b>${p}%</b>`}));
+  steps.push(N({title:'Write it as a fraction',pre:'Write it out of 100 first, then simplify.',body:`${nf(v)} = ${frH(p,100)} = ${FRB(0,1)}`,ans:[n,d],hint:`The HCF of ${p} and 100 is ${gcd(p,100)}.`,wrong:fracWrong(n,d,{hint:`${p} ÷ ${gcd(p,100)} = ${n}, 100 ÷ ${gcd(p,100)} = ${d}.`}),doneH:`${nf(v)} = <b>${frH(n,d)}</b>`}));
+  q.rev={d:0,p:1,f:2};q.finishMsg=`${nf(v)} = ${p}% = ${frH(n,d)}`}
+ else if(kind==='p2fdec'){const p=pick([12.5,22.5,37.5,2.5,17.5,62.5,87.5,4.8,32.5,7.5,42.5,1.5]),[n,d]=pctFrac(p),g=gcd(p*10,1000);Object.assign(q,{pct:p,pH:`${p}%`,fH:frH(n,d),dH:nf(p/100),strip:d<=40?[n,d]:null});
+  q.title=`Write ${p}% as a fraction and as a decimal`;q.prompt=`<p>Express ${p}% as a fraction in its simplest form, and as a decimal.</p>`;q.eq=`${p}%`;q.key='pd'+p;
+  steps.push(N({title:'Write it as a fraction with whole numbers',pre:'There is a decimal in the numerator. Multiply the numerator and the denominator by 10 to remove it.',body:`${p}% = ${frH(p,100)} = ${FRB(0,1)}`,ans:[p*10,1000],hint:`${p} × 10 = ${p*10} and 100 × 10 = 1000.`,
+   wrong:(b,g)=>g[1]&&Math.abs(g[0]/g[1]-n/d)<1e-9?'That is equal, well done. For this step, write it out of 1000 first; you simplify in the next step.':`Multiply the top and bottom by 10: ${p} × 10 and 100 × 10.`,doneH:`${p}% = ${frH(p,100)} = ${frH(p*10,1000)}`}));
+  steps.push(N({title:'Simplify the fraction',body:`${frH(p*10,1000)} = ${FRB(0,1)}`,ans:[n,d],hint:`The HCF of ${p*10} and 1000 is ${g}.`,wrong:fracWrong(n,d,{hint:`Divide both by ${g}: ${p*10} ÷ ${g} = ${n}, 1000 ÷ ${g} = ${d}.`}),doneH:`${p}% = <b>${frH(n,d)}</b>`}));
+  steps.push(N({title:'Write it as a decimal',body:`${p}% = ${p} ÷ 100 = [[0]]`,ans:[p/100],hint:'Move the decimal point 2 places to the left. Put in a zero if you need one.',wrong:(b,g)=>near(g[0],p/10)?'That is ÷ 10. Divide by 100.':`${p} ÷ 100 = ?`,doneH:`${p}% = <b>${nf(p/100)}</b>`}));
+  q.rev={p:0,f:2,d:3};q.finishMsg=`${p}% = ${frH(n,d)} = ${nf(p/100)}`}
+ else if(kind==='f2p3'){const [n,d]=pick([[5,8],[3,8],[7,8],[1,8],[5,6],[2,3],[1,3],[7,12],[3,7],[4,9],[9,16],[3,40],[7,40],[1,6],[5,12],[11,20],[13,25]]),p=100*n/d;Object.assign(q,{pct:p,pH:pc(p),fH:frH(n,d),dH:dp(n/d),strip:[n,d]});
+  q.title=`Write ${n}/${d} as a percentage`;q.prompt=`<p>Express ${frH(n,d)} as a percentage and as a decimal. Leave non-exact answers correct to 3 significant figures.</p>`;q.eq=`${n}/${d}`;q.key='f3'+n+'/'+d;
+  steps.push(N({title:'Multiply by 100%',pre:`${d} does not go into 100 nicely, so multiply the fraction by 100%.`,body:`${frH(n,d)} × 100% = [[0]]%`,ans:[a3(p)],hint:`${frH(n,d)} × 100 = ${n} × 100 ÷ ${d} = ${n*100} ÷ ${d}.`,wrong:(b,g)=>near(g[0],n/d)?'That is the decimal. Now multiply it by 100.':`Work out ${n*100} ÷ ${d}.${clean(p)?'':' Round to 3 significant figures.'}`,doneH:`${frH(n,d)} = ${frH(n*100,d)}% = <b>${pc(p)}</b>${clean(p)?'':' (3 s.f.)'}`}));
+  steps.push(N({title:'Write it as a decimal',body:`${frH(n,d)} = [[0]]`,ans:[a3(n/d)],hint:`Divide the percentage by 100: ${pc(p)} ÷ 100.`,wrong:(b,g)=>near(g[0],p)?'That is the percentage. Divide by 100 for the decimal.':`${n} ÷ ${d} = ?`,doneH:`${frH(n,d)} = <b>${dp(n/d)}</b>${clean(n/d)?'':' (3 s.f.)'}`}));
+  q.rev={f:0,p:1,d:2};q.finishMsg=`${frH(n,d)} = ${pc(p)} = ${dp(n/d)}`}
+ else if(kind==='order')return genOrder(q);
+ else if(kind==='big'){const p=pick([125,150,160,175,238.7,318,240,112.5,135,104,260,362.5]),w=Math.floor(p/100),[n,d]=pctFrac(p-100*w);Object.assign(q,{pct:p,pH:`${p}%`,fH:mixH(w,n,d),dH:nf(p/100)});
+  q.title=`Write ${p}% as a decimal and a mixed number`;q.prompt=`<p>Express ${p}% as a decimal, and as a mixed number in its simplest form.</p>`;q.eq=`${p}%`;q.key='big'+p;
+  steps.push(N({title:'Write it as a decimal',pre:'It is still “divide by 100”. More than 100% means more than 1.',body:`${p}% = ${p} ÷ 100 = [[0]]`,ans:[p/100],hint:'Move the decimal point 2 places to the left.',wrong:(b,g)=>near(g[0],p)?`${p}% is not the same as ${p}. Divide by 100.`:near(g[0],p/10)?'Move the decimal point 2 places, not 1.':`${p} ÷ 100 = ?`,doneH:`${p}% = <b>${nf(p/100)}</b>, which is more than 1`}));
+  steps.push(N({title:'Write it as a mixed number',pre:`Each 100% is one whole. How many wholes are in ${p}%, and what fraction is left over?`,body:`${p}% = [[0:sm]] ${FRB(1,2)}`,ans:[w,n,d],hint:`${p}% = ${w*100}% + ${nf(p-100*w)}% = ${w} + ${frH(nf(p-100*w),100)}. Simplify the fraction part.`,
+   wrong:fracWrong(n,d,{i:1,j:2,extra:(b,g)=>b.includes(0)?`There are ${w} lots of 100% in ${p}%.`:null,hint:`${nf(p-100*w)}% = ${frH(nf(p-100*w),100)} = ${frH(n,d)}.`}),doneH:`${p}% = <b>${mixH(w,n,d)}</b>`}));
+  q.rev={p:0,d:1,f:2};q.finishMsg=`${p}% = ${nf(p/100)} = ${mixH(w,n,d)}. A percentage more than 100% is more than one whole.`}
+ else if(kind==='small'){const p=pick([0.5,0.2,0.25,0.75,0.066,0.04,0.8,0.125,0.3]),[n,d]=pctFrac(p);Object.assign(q,{pct:p,pH:`${p}%`,fH:frH(n,d),dH:nf(p/100)});
+  q.title=`Write ${p}% as a decimal and a fraction`;q.prompt=`<p>Express ${p}% as a decimal, and as a fraction in its simplest form.</p>`;q.eq=`${p}%`;q.key='sm'+p;
+  steps.push(N({title:'Write it as a decimal',pre:`${p}% is less than 1%, so it is less than 0.01.`,body:`${p}% = ${p} ÷ 100 = [[0]]`,ans:[p/100],hint:'Move the decimal point 2 places to the left, putting in zeros as you go.',wrong:(b,g)=>near(g[0],p)?`${p}% is not ${p}. It is ${p} out of 100, so divide by 100.`:near(g[0],p/10)?'Move the decimal point 2 places, not 1.':`${p} ÷ 100 = ?`,doneH:`${p}% = <b>${nf(p/100)}</b>`}));
+  steps.push(N({title:'Write it as a fraction',pre:'Write it over 100, then multiply top and bottom by 10 until the numerator is a whole number. Then simplify.',body:`${p}% = ${frH(p,100)} = ${FRB(0,1)}`,ans:[n,d],hint:`${frH(p,100)} = ${frH(Math.round(p*Math.pow(10,String(p).split('.')[1].length)),100*Math.pow(10,String(p).split('.')[1].length))}. Then simplify.`,wrong:fracWrong(n,d,{hint:`The answer is ${frH(n,d)}.`}),doneH:`${p}% = <b>${frH(n,d)}</b>`}));
+  q.rev={p:0,d:1,f:2};q.finishMsg=`${p}% = ${nf(p/100)} = ${frH(n,d)}`}
+ else if(kind==='n2p'){const pool=shuffle([{h:'5.468',e:'5.468',v:546.8},{h:'0.0016',e:'0.0016',v:0.16},{h:'2.05',e:'2.05',v:205},{h:mixH(4,1,2),e:'4 1/2',v:450,w:'4½ = 4.5'},{h:mixH(1,3,8),e:'1 3/8',v:137.5,w:'1⅜ = 1.375'},{h:frH(3,400),e:'3/400',v:0.75,w:'3 ÷ 400 = 0.0075'},{h:frH(7,4),e:'7/4',v:175,w:'7 ÷ 4 = 1.75'},{h:'0.003',e:'0.003',v:0.3},{h:'1.2',e:'1.2',v:120}]).slice(0,2);
+  const [A,B]=pool;Object.assign(q,{pct:A.v,pH:`${nf(A.v)}%`,fH:A.h,dH:nf(A.v/100)});
+  q.title='Write each number as a percentage';q.prompt=`<p>Express each of the following as a percentage.</p><p>(a) <span class="m">${A.h}</span> &nbsp;&nbsp; (b) <span class="m">${B.h}</span></p>`;q.eq=`${A.e} and ${B.e}`;q.key='n2p'+A.e+B.e;
+  q.board=q=>{const k=q.st.k||0;return lab('Multiply by 100%')+`<div class="flow"><span>${A.h}</span><span class="ar">× 100% =</span><span class="fb2 ${k>=1?'':'fq'}">${k>=1?nf(A.v)+'%':'?'}</span></div><div class="flow"><span>${B.h}</span><span class="ar">× 100% =</span><span class="fb2 ${k>=2?'':'fq'}">${k>=2?nf(B.v)+'%':'?'}</span></div>`+lab('Hundred squares for (a)')+gridH(k>=1?Math.min(A.v,500):0)+cap(k>=1?(A.v>100?'More than 1 is more than 100%.':A.v<1?'Less than 0.01 is less than 1%: not even one full square.':''):'')};
+  [A,B].forEach((X,i)=>steps.push(N({title:`(${'ab'[i]}) Write ${X.e} as a percentage`,body:`${X.h} = ${X.h} × 100% = [[0]]%`,ans:[X.v],hint:(X.w?X.w+'. ':'')+'Multiplying by 100 moves the decimal point 2 places to the right.',wrong:(b,g)=>near(g[0],X.v/10)?'Move the decimal point 2 places, not 1.':near(g[0],X.v/100)?'Multiply by 100.':`${X.w?X.w+', then ':''}× 100.`,doneH:`${X.h} = <b>${nf(X.v)}%</b>`})));
+  q.finishMsg='To change any number into a percentage, multiply it by 100%.'}
+ else return genWhy(q);
+ q.steps=steps;return q}
+function genOrder(q){const F=[[1,8],[3,8],[5,8],[7,8],[1,3],[2,3],[3,16],[7,20],[9,25],[13,20],[17,25],[11,40],[3,5],[4,5],[1,4]];const [n,d]=pick(F),v=100*n/d;
+ let dv,pv,tries=0;do{dv=Math.round(v+pick([-3,-2.5,-2,-1.5,-1,1,1.5,2,2.5,3]))/100;if(Math.random()<.5)dv=Math.round((v+pick([-1.2,-0.8,0.6,1.3]))*10)/1000;pv=Math.round((v+pick([-2.4,-1.6,-0.7,0.4,0.9,1.8,2.6]))*10)/10;tries++}
+ while((Math.abs(dv*100-v)<0.3||Math.abs(pv-v)<0.3||Math.abs(pv-dv*100)<0.3||dv<=0||pv<=0)&&tries<50);
+ const items=[{h:frH(n,d),t:`${n}/${d}`,v},{h:nf(dv),t:nf(dv),v:dv*100},{h:nf(pv)+'%',t:nf(pv)+'%',v:pv}];
+ const order=items.slice().sort((a,b)=>a.v-b.v);const str=o=>o.map(x=>`<span class="m">${x.h}</span>`).join(' , ');
+ const perms=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]].map(p=>p.map(i=>items[i]));
+ const okP=perms.find(p=>p.every((x,i)=>x===order[i]));const others=shuffle(perms.filter(p=>p!==okP)).slice(0,3);
+ Object.assign(q,{title:'Arrange in order',prompt:`<p>Arrange these numbers in order, starting with the smallest.</p><p class="big" style="font-size:24px">${items.map(x=>x.h).join(' , &nbsp;')}</p>`,eq:items.map(x=>x.t).join(', '),key:'ord'+q.eq,kind:'order'});
+ q.board=q=>{const k=q.st.k||0;const cl=['part','teal','let'];
+  const mx=Math.min(100,Math.ceil(Math.max(...items.map(x=>x.v))/10)*10+10);return lab(mx<100?`Each number as a percentage (scale 0% to ${mx}%)`:'Each number as a percentage')+barsH(items.map((x,i)=>({n:x.h,segs:[S(0,mx,'ghost'),S(0,k>=1?x.v:0.0001,k>=1?cl[i]:'ghost',k>=1?pc(x.v):'?',null,{tq:k<1})]})),{max:mx,mark:null})+cap(k>=1?'Now all three are percentages, so they are easy to compare: the longest bar is the largest.':'Fractions, decimals and percentages are hard to compare until they are in the same form.')};
+ q.steps=[N({title:'Change them all to percentages',pre:'Leave non-exact answers correct to 3 significant figures.',body:`${frH(n,d)} = [[0]]% <br>${nf(dv)} = [[1]]%`,ans:[a3(v),dv*100],hint:`${frH(n,d)} × 100% and ${nf(dv)} × 100%.`,wrong:(b,g)=>b.includes(0)?`${frH(n,d)} × 100% = ${n*100} ÷ ${d}.`:`${nf(dv)} × 100: move the decimal point 2 places to the right.`,doneH:`${frH(n,d)} = ${pc(v)}, &nbsp;${nf(dv)} = ${pc(dv*100)}, &nbsp;${nf(pv)}%`}),
+  C({title:'Arrange them, smallest first',opts:[{h:str(okP),ok:true},...others.map(o=>({h:str(o),why:'Compare the percentages you found. Which is the smallest?'}))],hint:`Smallest percentage first: ${order.map(x=>pc(x.v)).join(', ')}.`,doneH:`${str(order)}`})];
+ q.finishMsg='To compare fractions, decimals and percentages, change them all into the same form first.';return q}
+function genWhy(q){const v=pick(['half','big','bern']);q.kind='why';
+ if(v==='half'){Object.assign(q,{pct:0.5,pH:'0.5%',fH:frH(1,200),dH:'0.005',title:'Is 0.5% the same as 0.5?',prompt:'<p>Jun Wei says that 0.5% is the same as 0.5, because they both have 0.5 in them.</p><p>Is he correct? Explain your answer.</p>',eq:'0.5% vs 0.5',key:'why1',rev:{p:0,d:1,f:2}});
+  q.steps=[N({title:'Write 0.5% as a decimal',body:'0.5% = 0.5 ÷ 100 = [[0]]',ans:[0.005],hint:'Move the decimal point 2 places to the left.',wrong:(b,g)=>near(g[0],0.5)?'Remember to divide by 100.':'0.5 ÷ 100 = ?',doneH:'0.5% = 0.005'}),
+   C({title:'Explain',opts:[{h:'No. 0.5% = 0.005, which is 100 times smaller than 0.5.',ok:true},{h:'Yes, because the % sign does not change the value.',why:'The % sign means “divide by 100”. It changes the value a lot.'},{h:'No, because 0.5% is bigger than 0.5.',why:'0.5% = 0.005, which is smaller than 0.5.'}],hint:'Compare 0.005 with 0.5.',doneH:'He is not correct: 0.5% = 0.005, but 0.5 = 50%.'})]}
+ else if(v==='big'){Object.assign(q,{pct:125,pH:'125%',fH:mixH(1,1,4),dH:'1.25',title:'Can a percentage be more than 100%?',prompt:`<p>Mei says that ${mixH(1,1,4)} cannot be written as a percentage, because a percentage cannot be more than 100%.</p><p>Is she correct? Explain your answer.</p>`,eq:'1 1/4 as %',key:'why2',rev:{f:0,d:1,p:2}});
+  q.steps=[N({title:`Write ${'1¼'} as a decimal`,body:`${mixH(1,1,4)} = [[0]]`,ans:[1.25],hint:'1 + 0.25',doneH:`${mixH(1,1,4)} = 1.25`}),N({title:'Write it as a percentage',body:'1.25 × 100% = [[0]]%',ans:[125],hint:'Move the decimal point 2 places to the right.',doneH:`${mixH(1,1,4)} = 125%`}),
+   C({title:'Explain',opts:[{h:`No. ${mixH(1,1,4)} = 125%. A percentage more than 100% means more than one whole.`,ok:true},{h:'Yes. The biggest percentage is 100%.',why:'100% is one whole. Anything bigger than 1 is more than 100%, e.g. a price that more than doubles.'},{h:`No. ${mixH(1,1,4)} = 25%.`,why:'That forgets the whole one. 1 = 100%, so 1¼ = 100% + 25%.'}],hint:'1 whole = 100%.',doneH:'She is not correct: 1¼ = 125%.'})]}
+ else{Object.assign(q,{pct:250,pH:'250%',fH:frH(5,2),dH:'2.5',title:'Is the answer reasonable?',prompt:'<p>Bernard was asked to find the value of 250% of $100 and his answer was $25.</p><p>Without performing any calculations, explain to Bernard why his answer is incorrect.</p>',eq:'250% of $100',key:'why3',rev:{p:0,d:2,f:3}});
+  q.board=q=>{const k=q.st.k||0;return lab('100% is $100. Where is 250%?')+barsH([{n:'$100',segs:[S(0,100,'base','100%','$100')]},{n:'250%',segs:[S(0,100,'base','100%'),S(100,200,k>=1?'part':'ghost','100%'),S(200,250,k>=1?'part':'ghost','50%')],tot:{a:0,b:250,t:k>=2?'250% = $250':'?',c:k>=2?'ok':'q'}}],{max:260,mark:100})};
+  q.steps=[C({title:'Think without calculating',pre:'What is 100% of $100?',opts:[{h:'100% of $100 is $100, so 250% of $100 must be more than $100. $25 is too small.',ok:true},{h:'250% is a big number, so the answer should be $250 000.',why:'Too big. 250% = 2.5 times.'},{h:'$25 is correct because 250 ÷ 10 = 25.',why:'250% means 250 out of 100, which is more than 1 whole.'}],hint:'100% = one whole. Is 250% more or less than one whole?',doneH:'100% of $100 = $100, so 250% of $100 is more than $100.'}),
+   N({title:'Now check by calculating',body:'250% of $100 = 2.5 × $100 = $[[0]]',ans:[250],hint:'250% = 2.5',doneH:'250% of $100 = <b>$250</b>'}),
+   N({title:'What did Bernard work out?',pre:'His $25 is what percentage of $100?',body:'[[0]]%',ans:[25],hint:'25 out of 100.',doneH:'$25 is only 25% of $100. He found 25%, not 250%.'})]}
+ q.board=q.board||convBoard;q.finishMsg='A percentage bigger than 100% gives an answer bigger than the whole.';return q}
+
+/* ================= Tab 2: percentage of a quantity, comparing ================= */
+const CTXW=[{w:'cars in a multi-storey car park',u:'cars',a:'are blue',na:'are not blue',s:'blue cars'},{w:'students in a school hall',u:'students',a:'wear spectacles',na:'do not wear spectacles',s:'students with spectacles'},
+ {w:'books on a bookshelf',u:'books',a:'are English books',na:'are not English books',s:'English books'},{w:'fish in a pond',u:'fish',a:'are goldfish',na:'are not goldfish',s:'goldfish'},
+ {w:'cupcakes at a bake sale',u:'cupcakes',a:'have chocolate icing',na:'do not have chocolate icing',s:'chocolate cupcakes'},{w:'members in a sports club',u:'members',a:'are adults',na:'are children',s:'adults'}];
+function genWord(mode){const q={st:{}};
+ const kind=pick({easy:['of','of','rest','as','as'],medium:['two','units','units','cmp','cmp','ab'],hard:['mai','tank','parveen','jenny','novel','rev','rev']}[mode]);q.kind=kind;let steps=[];
+ if(kind==='of'){const X=pick(CTXW),p=R(1,9)*10,Qn=R(2,30)*10,ten=Qn/10,ans=Qn*p/100;
+  Object.assign(q,{title:`Find ${p}% of ${Qn}`,prompt:`<p>There are ${Qn} ${X.w}. ${p}% of them ${X.a}.</p><p>How many ${X.u} ${X.a}?</p>`,eq:`${p}% of ${Qn}`,key:'of'+p+Qn});
+  q.board=q=>{const k=q.st.k||0;return lab(`100% is all ${Qn} ${X.u}`)+barsH([{n:'All',segs:[S(0,100,'base','100%',null,{div:10}),k>=1?S(0,10,'teal','10%',ten,{vc:'ok',nw:1}):null,k>=2?S(0,p,'part',`${p}%`,null,{nw:1}):null],tot:k>=2?{a:0,b:p,t:`${p}% = ${ans}`,c:'part'}:{a:0,b:100,t:`${Qn} ${X.u}`}}])+cap(k<1?'The bar is cut into 10 equal parts. Each part is 10%.':k<2?`Each 10% part is ${ten} ${X.u}.`:`${p}% is ${p/10} parts of 10%.`)};
+  steps=[N({title:'Find 10%',pre:`100% is ${Qn}. 10% is one tenth of it.`,body:`10% of ${Qn} = ${Qn} ÷ 10 = [[0]]`,ans:[ten],hint:`Divide ${Qn} by 10.`,doneH:`10% = ${ten}`}),
+   N({title:`Find ${p}%`,pre:`${p}% is ${p/10} lots of 10%.`,body:`${p}% = ${p/10} × ${ten} = [[0]]`,ans:[ans],hint:`${p/10} × ${ten}`,wrong:(b,g)=>near(g[0],ten*p)?`Use 10% = ${ten}, and ${p}% is only ${p/10} lots of it.`:`${p/10} × ${ten} = ?`,doneH:`${p}% of ${Qn} = <b>${ans}</b> ${X.u}`})];
+  q.finishMsg=`${p}% of ${Qn} = ${frH(p,100)} × ${Qn} = ${ans}. The 10% method and the fraction method give the same answer.`}
+ else if(kind==='rest'){const X=pick(CTXW),p=pick([10,20,25,30,40,60,70,75,80,15,35,45,65]),Qn=R(2,12)*20,rp=100-p,ans=Qn*rp/100;
+  Object.assign(q,{title:`How many ${X.na.replace(/^(are|do|have) /,'')}?`,prompt:`<p>There are ${Qn} ${X.w}. Given that ${p}% of them ${X.a}, find the number of ${X.u} which ${X.na}.</p>`,eq:`${Qn}, ${p}% → rest`,key:'rest'+p+Qn});
+  q.title=`Find the rest`;
+  q.board=q=>{const k=q.st.k||0;return lab(`All ${Qn} ${X.u} = 100%`)+barsH([{n:'All',segs:[S(0,p,'part',`${p}%`,null),S(p,100,k>=1?'teal':'q',k>=1?`${rp}%`:'?%',null,{tq:k<1,nw:k>=1})],tot:[{a:0,b:100,t:`${Qn} ${X.u}`}].concat(k>=2?[]:[])},k>=2?{n:'Answer',segs:[S(p,100,'teal',`${rp}%`,`${ans} ${X.u}`,{vc:'ok'})]}:null])+cap(k<1?`The orange part ${X.a}. The rest ${X.na}.`:'')};
+  steps=[N({title:'What percentage is left?',pre:'All of them is 100%.',body:`Percentage of ${X.u} that ${X.na} = [[0]]%`,ans:[rp],hint:`Take ${p} away from 100.`,doneH:`${rp}% ${X.na}.`}),
+   N({title:`Find ${rp}% of ${Qn}`,body:`${rp}% of ${Qn} = ${frH(rp,100)} × ${Qn} = [[0]]`,ans:[ans],hint:`1% of ${Qn} is ${nf(Qn/100)}, so ${rp}% is ${rp} × ${nf(Qn/100)}.`,wrong:(b,g)=>near(g[0],Qn*p/100)?`That is the number that ${X.a}. You want the ${rp}% that ${X.na}.`:`${rp} × ${Qn} ÷ 100 = ?`,doneH:`<b>${ans}</b> ${X.u} ${X.na}.`})];
+  q.finishMsg=`Method 2: ${p}% of ${Qn} = ${Qn*p/100}, so ${Qn} − ${Qn*p/100} = ${ans}. Both methods give ${ans}.`}
+ else if(kind==='as'){const c=pick([[20,R(1,19)],[25,R(1,24)],[40,R(2,38)*1],[50,R(1,49)],[80,R(1,79)],[200,R(10,190)],[250,R(10,240)],[16,R(1,15)],[60,R(1,59)]]);const b=c[0],a=c[1],p=100*a/b;
+  const ctx=pick([{w:`There are ${b} teachers in a school, of which ${a} are male.`,qq:'What percentage of the teachers are male?',ua:'male teachers',ub:'teachers'},{w:`Lina scored ${a} marks out of ${b} in a quiz.`,qq:'Express her score as a percentage.',ua:'marks',ub:'marks'},{w:`A packet has ${b} sweets. ${a} of them are red.`,qq:'What percentage of the sweets are red?',ua:'red sweets',ub:'sweets'}]);
+  Object.assign(q,{title:'Express as a percentage',prompt:`<p>${ctx.w}</p><p>${ctx.qq}${clean(p)?'':' Give your answer correct to 3 significant figures.'}</p>`,eq:`${a} out of ${b}`,key:'as'+a+'/'+b});
+  q.board=q=>{const k=q.st.k||0;return lab(`The whole: ${b} ${ctx.ub} = 100%`)+barsH([{n:'Whole',segs:[S(0,100,'base','100%',`${b}`)]},{n:'Part',segs:[S(0,100,'ghost'),S(0,p,'part',k>=2?pc(p):'?%',`${a}`,{tq:k<2})]}])+cap(k>=1?`${a} out of ${b} is the fraction ${frH(a,b)} of the bar.`:`Compare the part (${a}) with the whole (${b}).`)};
+  steps=[N({title:'Write it as a fraction',pre:'Part over whole.',body:`${FRB(0,1)}`,ans:[a,b],hint:`The part is ${a}. The whole is ${b}.`,wrong:(b2,g)=>g[0]===b&&g[1]===a?'Upside down: the part goes on top.':g[1]&&Math.abs(g[0]/g[1]-a/b)<1e-9?`That is equal, well done. For this step, use the numbers in the question: ${a} over ${b}.`:'Part on top, whole at the bottom.',doneH:`${frH(a,b)}`}),
+   N({title:'Multiply by 100%',body:`${frH(a,b)} × 100% = [[0]]%`,ans:[a3(p)],hint:`${a} × 100 ÷ ${b}`,wrong:(b2,g)=>near(g[0],a/b)?'Now multiply by 100.':`${a} × 100 ÷ ${b} = ?`,doneH:`<b>${pc(p)}</b>${clean(p)?'':' (3 s.f.)'}`})];
+  // allow an equivalent fraction in step 1
+  steps[0]=Object.assign(steps[0],{});q.finishMsg=`Percentage = ${frH('part','whole')} × 100%.`}
+ else if(kind==='two'){const T=R(4,10)*10;let red,blue,p;do{red=R(Math.round(T*.2),Math.round(T*.6));blue=T-red;p=pick([25,50,75,20,40,60,80,10,30,70,90])}while((blue*p)%100!==0);const lam=blue*p/100,not=blue-lam;
+  Object.assign(q,{title:'Of the rest…',prompt:`<p>There are ${T} cards in a set. ${red} cards are red while the rest are blue.</p><p>If ${p}% of the blue cards are laminated, find the number of blue cards that are not laminated.</p>`,eq:`${T} cards, ${p}% of blue`,key:'two'+T+red+p});
+  q.board=q=>{const k=q.st.k||0,rp=100*red/T;return lab('Watch the whole change')+barsH([{n:`All ${T} cards`,segs:[S(0,rp,'rest','',`red ${red}`),S(rp,100,k>=1?'let':'q','',k>=1?`blue ${blue}`:'blue ?',{vc:k>=1?'':'q'})]},
+   k>=1?{n:`Blue = 100%`,segs:[S(0,p,k>=2?'teal':'let',`${p}% laminated`),S(p,100,k>=2?'part':'q',k>=2?`${100-p}%`:'?',k>=3?`${not}`:null,{nw:k>=2,vc:'part'})],tot:{a:0,b:100,t:`${blue} blue cards`}}:null],{mark:null})+cap(k>=1?'Careful: the percentage is of the <b>blue</b> cards, so the blue cards are now the 100%.':'')};
+  steps=[N({title:'How many blue cards?',body:`${T} − ${red} = [[0]]`,ans:[blue],doneH:`${blue} blue cards`,hint:'The rest are blue.'}),
+   N({title:'What percentage is not laminated?',body:`Percentage of blue cards not laminated = [[0]]%`,ans:[100-p],hint:'All the blue cards = 100%.',doneH:`${100-p}% of the blue cards are not laminated.`}),
+   N({title:`Find ${100-p}% of the blue cards`,body:`${100-p}% of ${blue} = [[0]]`,ans:[not],hint:`${frH(100-p,100)} × ${blue}`,wrong:(b,g)=>near(g[0],T*(100-p)/100)?`Use the ${blue} blue cards, not all ${T} cards.`:near(g[0],lam)?'That is the number laminated.':`${100-p} × ${blue} ÷ 100`,doneH:`<b>${not}</b> blue cards are not laminated.`})];
+  q.finishMsg=`The ${p}% was of the blue cards (${blue}), not of all ${T} cards.`}
+ else if(kind==='units'){const X=pick([{a:45,ua:'minutes',b:1,ub:'hour',bb:60,u:'minutes',t:'1 hour = 60 minutes'},{a:25,ua:'seconds',b:3.5,ub:'minutes',bb:210,u:'seconds',t:'1 minute = 60 seconds'},{a:63,ua:'cents',b:2.10,ub:'',bb:210,u:'cents',t:'$1 = 100 cents',bh:'$2.10'},{a:1400,ua:'ml',b:2.1,ub:'ℓ',bb:2100,u:'ml',t:'1 ℓ = 1000 ml'},{a:15,ua:'mm',b:1,ub:'m',bb:1000,u:'mm',t:'1 m = 1000 mm'},{a:335,ua:'cm',b:5,ub:'m',bb:500,u:'cm',t:'1 m = 100 cm'},{a:800,ua:'g',b:2,ub:'kg',bb:2000,u:'g',t:'1 kg = 1000 g'},{a:1,ua:'year',b:4,ub:'months',bb:4,u:'months',t:'1 year = 12 months',aa:12},{a:60,ua:'°',b:360,ub:'°',bb:360,u:'°',t:'They are already in the same unit.'}]);
+  const A=X.aa||X.a,p=100*A/X.bb,bh=X.bh||`${nf(X.b)} ${X.ub}`.trim(),ah=`${nf(X.a)} ${X.ua}`.replace(' °','°');
+  Object.assign(q,{title:'Same units first',prompt:`<p>Express the first quantity as a percentage of the second quantity.</p><p class="big" style="font-size:22px">${ah}, &nbsp;${bh.replace(' °','°')}</p>`,eq:`${ah} of ${bh}`,key:'un'+X.a+X.ua});
+  q.board=q=>{const k=q.st.k||0,mx=Math.max(100,p*1.05);return lab('Compare them in the same unit')+barsH([{n:'Second',segs:[S(0,100,'base','100%',k>=1?`${nf(X.bb)} ${X.u}`:bh.replace(' °','°'))]},{n:'First',segs:[S(0,p,'part',k>=2?pc(p):'?%',k>=1?`${nf(A)} ${X.u}`:ah,{tq:k<2})]}],{max:mx})+cap(X.t)};
+  steps=[N({title:`Change both into ${X.u}`,pre:X.t,body:`${X.aa?`${ah} = [[1]] ${X.u}<br>`:''}${bh.replace(' °','°')} = [[0]] ${X.u}`,ans:X.aa?[X.bb,A]:[X.bb],hint:X.t,doneH:`${X.aa?`${ah} = ${A} ${X.u}, `:''}${bh} = ${nf(X.bb)} ${X.u}`}),
+   N({title:'Express as a percentage',pre:'Leave non-exact answers correct to 3 significant figures.',body:`${frH(nf(A),nf(X.bb))} × 100% = [[0]]%`,ans:[a3(p)],hint:`${nf(A)} × 100 ÷ ${nf(X.bb)}`,wrong:(b,g)=>near(g[0],100*X.a/X.b)&&X.bb!==X.b?'You used different units. Use the numbers in the same unit.':`${nf(A)} × 100 ÷ ${nf(X.bb)} = ?`,doneH:`<b>${pc(p)}</b>${clean(p)?'':' (3 s.f.)'}`})];
+  q.finishMsg='Both quantities must be in the same unit before you divide.'}
+ else if(kind==='cmp')return genCmp(q);
+ else if(kind==='ab'){const [a,b]=pick([[12,20],[15,25],[30,40],[18,24],[40,50],[24,30],[36,48],[45,60],[16,20]]);const pa=100*a/b,pb=100*b/a,more=100*(b-a)/a;
+  const X=pick([{A:'Ali',B:'his sister',t:`Ali is ${a} years old and his sister is ${b} years old.`,u:'years',qa:'Ali’s age as a percentage of his sister’s age',qb:'his sister’s age as a percentage of Ali’s age',m:'By how many percent is his sister older than Ali?'},{A:'Magazine A',B:'magazine B',t:`Magazine A has ${a*8} pages and magazine B has ${b*8} pages.`,mul:8,u:'pages',qa:'the number of pages in magazine A as a percentage of the number in magazine B',qb:'the number of pages in magazine B as a percentage of the number in magazine A',m:'By how many percent is the number of pages in magazine B more than in magazine A?'}]);
+  const A=a*(X.mul||1),B=b*(X.mul||1);
+  Object.assign(q,{title:'Which one is the 100%?',prompt:`<p>${X.t} Express</p><p>(i) ${X.qa},<br>(ii) ${X.qb}.</p><p>(iii) ${X.m}</p>`,eq:`${A} and ${B}`,key:'ab'+A+B});
+  q.board=q=>{const k=q.st.k||0;if(k<1)return lab(`(i) The second quantity, ${B}, is 100%`)+barsH([{n:`${B}`,segs:[S(0,100,'base','100%',`${B}`)]},{n:`${A}`,segs:[S(0,pa,'part','?%',`${A}`,{tq:1})]}],{max:pb*1.02,mark:100});
+   return lab(k<2?`(i) ${B} is 100%`:`(ii) Now ${A} is the 100%`)+barsH(k<2?[{n:`${B}`,segs:[S(0,100,'base','100%',`${B}`)]},{n:`${A}`,segs:[S(0,pa,'part',pc(pa),`${A}`)]}]:[{n:`${A}`,segs:[S(0,100,'part','100%',`${A}`)]},{n:`${B}`,segs:[S(0,100,'base','100%'),S(100,pb,k>=3?'inc':'base',k>=3?`+${pc(more)}`:'',`${B-A} more`,{vc:'inc'})],tot:{a:0,b:pb,t:k>=2?pc(pb):'?%'}}],{max:pb*1.02,mark:100})+cap(k>=2?`The answers to (i) and (ii) are not “opposites”: the 100% changed from ${B} to ${A}.`:'')};
+  steps=[N({title:`(i) ${A} as a percentage of ${B}`,pre:'Leave non-exact answers correct to 3 significant figures.',body:`${frH(A,B)} × 100% = [[0]]%`,ans:[a3(pa)],hint:`“…as a percentage of ${B}” means ${B} is the whole.`,wrong:(b2,g)=>near(g[0],pb)?'Upside down: “of B” means B goes at the bottom.':`${A} × 100 ÷ ${B}`,doneH:`(i) ${pc(pa)}`}),
+   N({title:`(ii) ${B} as a percentage of ${A}`,pre:`Guess first: is it ${pc(100-pa)}? Check by working it out.`,body:`${frH(B,A)} × 100% = [[0]]%`,ans:[a3(pb)],hint:`Now ${A} is the whole: ${B} × 100 ÷ ${A}.`,wrong:(b2,g)=>near(g[0],100-pa)||near(g[0],100+(100-pa))?`Tempting, but no. ${A} is now the 100%. Work out ${B} × 100 ÷ ${A}.`:`${B} × 100 ÷ ${A} = ?`,doneH:`(ii) ${pc(pb)}${clean(pb)?'':' (3 s.f.)'}`}),
+   N({title:'(iii) By how many percent more?',pre:`The difference compared with ${A}.`,body:`${frH(`${B} − ${A}`,A)} × 100% = [[0]]%`,ans:[a3(more)],hint:`${B - A} × 100 ÷ ${A}`,wrong:(b2,g)=>near(g[0],100*(b-a)/b)?`Compare with ${A}, the smaller one: divide by ${A}.`:`${B-A} × 100 ÷ ${A}`,doneH:`(iii) ${pc(more)} more${clean(more)?'':' (3 s.f.)'}. This matches (ii): ${pc(pb)} − 100%.`})];
+  q.finishMsg=`If A is ${pc(pa)} of B, B is <b>not</b> ${pc(100-pa)} of A. Always check which quantity is the 100%.`}
+ else if(kind==='mai'){Object.assign(q,{exam:1,title:'Postcards',prompt:'<p>Mai collects postcards.<br>28% of the postcards are from Australia.<br>55% of the remaining postcards are from Europe.<br>The other 81 postcards are from Asia.</p><p>Calculate the total number of postcards in her collection.</p>',eq:'Mai’s postcards',key:'mai'});
+  q.board=q=>{const k=q.st.k||0;return lab('All the postcards = 100%')+barsH([{n:'All',segs:[S(0,28,'rest','28%','Australia'),S(28,100,k>=1?'let':'q',k>=1?'72%':'?',k>=1?'the remaining':'',{tq:k<1})]},
+   k>=1?{n:'Remaining',segs:[S(28,28+.55*72,k>=2?'teal':'let',k>=2?'39.6%':'55% of it',k>=2?'Europe':''),S(28+.55*72,100,k>=3?'part':'let',k>=3?'32.4%':'45% of it',k>=3?'Asia: 81':'',{vc:'part'})]}:null,
+   k>=5?{n:'Answer',segs:[S(0,100,'inc','100%','250 postcards',{vc:'ok'})]}:null],{mark:null})+cap(k<2?'The 55% is of the <b>remaining</b> postcards, not of all of them.':k===4?'1% of all the postcards = 81 ÷ 32.4 = 2.5':'')};
+  steps=[N({title:'What percentage is not from Australia?',body:`Percentage of postcards not from Australia = [[0]]%`,ans:[72],hint:'All postcards = 100%.',doneH:'72% are “the remaining postcards”.'}),
+   N({title:'Europe as a percentage of all the postcards',pre:'Europe is 55% <b>of the remaining 72%</b>.',body:'55% × 72% = 0.55 × 72% = [[0]]%',ans:[39.6],hint:'Find 55% of 72: 0.55 × 72.',wrong:(b,g)=>near(g[0],55)?'55% is of the remaining 72%, not of all the postcards. Work out 0.55 × 72.':'0.55 × 72 = ?',doneH:'Europe: 39.6% of all the postcards'}),
+   N({title:'Asia as a percentage of all the postcards',body:`Percentage of postcards from Asia = [[0]]%`,ans:[32.4],hint:'Or: 45% of 72%.',wrong:(b,g)=>near(g[0],17)?'Do not subtract 55% from all of them. Use 39.6%.':near(g[0],45)?'45% is of the remaining 72%. Work out 72% − 39.6%.':'Take 28% and 39.6% away from 100%.',doneH:'Asia: 32.4% = 81 postcards'}),
+   N({title:'Find 1%',pre:'Write it as a statement: 32.4% of the postcards = 81.',body:'32.4% of the postcards = 81<br>1% of the postcards = 81 ÷ 32.4 = [[0]]',ans:[2.5],hint:'Divide both sides by 32.4.',doneH:'1% of the postcards = 2.5'}),
+   N({title:'Find 100%',body:'100% of the postcards = 2.5 × 100 = [[0]]',ans:[250],hint:'Multiply by 100.',doneH:'Total: <b>250</b> postcards'})];q.finishMsg='Check: 28% of 250 = 70, the remaining 180, 55% of 180 = 99, and 250 − 70 − 99 = 81 ✓'}
+ else if(kind==='tank'){Object.assign(q,{exam:1,title:'Water tank',prompt:'<p>A water tank is 60% full.<br>16% of the water in the tank is used.<br>There are now 378 litres of water in the tank.</p><p>Calculate the capacity of the tank when full.</p>',eq:'Water tank 60% full',key:'tank'});
+  q.board=q=>{const k=q.st.k||0;return lab('The full tank = 100%')+barsH([{n:'Tank',segs:[S(0,100,'ghost','','capacity ?'),S(0,60,'let','60%','water at first')]},
+   {n:'Now',segs:[S(0,100,'ghost'),S(0,k>=2?50.4:60,k>=2?'part':'let',k>=2?'50.4%':'',k>=2?'378 ℓ':''),S(50.4,60,k>=1?'dec':'ghost',k>=1?'9.6%':'16% of it','used')]},
+   k>=4?{n:'Answer',segs:[S(0,100,'inc','100%','750 litres',{vc:'ok'})]}:null],{mark:null})+cap(k<1?'The 16% is of the <b>water</b>, not of the whole tank.':'')};
+  steps=[N({title:'Water used, as a percentage of the full tank',pre:'16% of the water, and the water is 60% of the tank.',body:'16% of 60% = 0.16 × 60% = [[0]]%',ans:[9.6],hint:'0.16 × 60',wrong:(b,g)=>near(g[0],16)?'16% is of the water (60% of the tank), not of the whole tank.':near(g[0],44)?'Do not subtract: find 16% of 60%.':'0.16 × 60 = ?',doneH:'Used: 9.6% of the tank'}),
+   N({title:'Water left, as a percentage of the full tank',body:'60% − 9.6% = [[0]]%',ans:[50.4],hint:'Take the used part away from 60%.',doneH:'Left: 50.4% of the tank = 378 litres'}),
+   N({title:'Find 1% of the tank',body:'50.4% of the capacity = 378 ℓ<br>1% of the capacity = 378 ÷ 50.4 = [[0]] ℓ',ans:[7.5],hint:'378 ÷ 50.4',doneH:'1% of the capacity = 7.5 litres'}),
+   N({title:'Find the capacity (100%)',body:'100% of the capacity = 7.5 × 100 = [[0]] litres',ans:[750],hint:'7.5 × 100',doneH:'Capacity: <b>750 litres</b>'})];q.finishMsg='Check: 60% of 750 = 450, 16% of 450 = 72, 450 − 72 = 378 ✓'}
+ else if(kind==='parveen'){Object.assign(q,{exam:1,title:'Squash club',prompt:'<p>Parveen runs a squash club.<br>58 of the members are adults and 37 are children.<br>Her aim is that at least 70% of the members should be adults.</p><p>Work out the smallest number of adults that would need to join the club in order to achieve her aim.</p>',eq:'Squash club 70% adults',key:'parv'});
+  q.board=q=>{const k=q.st.k||0;const na=100*58/95;return lab('The children do not change: 37 children')+barsH([{n:'Now: 95',segs:[S(0,na,'let',pc(na),'58 adults'),S(na,100,'part',pc(100-na),'37 children',{vc:'part'})]},
+   k>=1?{n:'Aim',segs:[S(0,70,'let','70% or more','adults'),S(70,100,'part','30% at most','37 children',{vc:'part'})],tot:k>=3?{a:0,b:100,t:'total at least 124'}:null}:null],{mark:null})+cap(k===2?'30% of the total = 37, so 100% of the total = 37 ÷ 30 × 100 = 123.3…':k>=4?'Check: 87 out of 124 = 70.2% ✓, but 86 out of 123 = 69.9% ✗':'')};
+  steps=[N({title:'Think about the children',pre:'Only adults join, so there are always 37 children. If at least 70% are adults, what is the most the children can be?',body:'Children: at most [[0]]%',ans:[30],hint:'100% − 70%',doneH:'The 37 children can be at most 30% of the club.'}),
+   N({title:'Find the smallest total',pre:'30% of the total must be 37 (or less).',body:'30% of the total = 37<br>1% of the total = 37 ÷ 30<br>100% of the total = 37 ÷ 30 × 100 = [[0]]',ans:[a3(370/3)],hint:'37 ÷ 30 × 100',doneH:'The total must be at least 123.3…'}),
+   N({title:'Round to a whole number of people',pre:'The total must be a whole number, and it cannot be less than 123.3…',body:'Smallest total = [[0]] members',ans:[124],hint:'Round up, not down: 123 would be too few.',wrong:(b,g)=>near(g[0],123)?'123 is less than 123.3…, so the children would be more than 30%. Round up.':'The next whole number above 123.3…',doneH:'Total at least 124 members'}),
+   N({title:'How many adults join?',body:'Adults needed: 124 − 37 = [[0]]<br>Adults to join: [[1]]',ans:[87,29],hint:'Then take away the 58 adults already in the club.',doneH:'87 − 58 = <b>29 adults</b>'})];q.finishMsg='29 adults need to join. Check: 87 ÷ 124 × 100% = 70.2% ✓'}
+ else if(kind==='jenny'){Object.assign(q,{exam:1,title:'Pension and savings',prompt:'<p>Jenny earns $5625 each month.<br>She pays 8% of this amount into her pension.<br>She pays 5% of the remainder into a savings account.</p><p>Calculate the amount she has left after paying into her pension and her savings account.</p>',eq:'Jenny $5625',key:'jen'});
+  q.board=q=>{const k=q.st.k||0;return lab('Two different 100%s')+barsH([{n:'$5625',segs:[S(0,8,'dec','8%',k>=1?'$450':''),S(8,100,k>=2?'let':'base','92%',k>=2?'remainder $5175':'remainder')]},
+   k>=2?{n:'$5175',segs:[S(0,5,'dec','5%',k>=3?'$258.75':''),S(5,100,k>=4?'inc':'let','95%',k>=4?'left $4916.25':'left',{vc:'ok'})]}:null],{mark:null})+cap(k>=2?'The 5% is of the <b>remainder</b> ($5175), so the remainder is the new 100%.':'')};
+  steps=[N({title:'Pension',body:'8% of $5625 = $[[0]]',ans:[450],hint:'0.08 × 5625',doneH:'Pension: $450'}),N({title:'Remainder',body:'$5625 − $450 = $[[0]]',ans:[5175],doneH:'Remainder: $5175',hint:'Subtract.'}),
+   N({title:'Savings',body:'5% of $5175 = $[[0]]',ans:[am(258.75)],hint:'0.05 × 5175',wrong:(b,g)=>near(g[0],281.25)?'5% of the <b>remainder</b>, not of $5625.':'0.05 × 5175 = ?',doneH:'Savings: $258.75'}),
+   N({title:'Amount left',body:'$5175 − $258.75 = $[[0]]',ans:[am(4916.25)],hint:'Or: 95% of $5175.',doneH:'Left: <b>$4916.25</b>'})];q.finishMsg='Not 100% − 8% − 5% = 87%: the two percentages have different wholes. (87% of $5625 = $4893.75, which is wrong.)'}
+ else if(kind==='novel'){const T=pick([600,800,480,720,500]),f=pick([T/4,T/5,T/8*3,T/10*3]),rem=T-f,sp=pick([20,40,60,30,50]),sun=rem*sp/100,left=rem-sun,lp=100*left/T;
+  Object.assign(q,{title:'Pages left to read',prompt:`<p>There are ${T} pages in a novel. Imran reads ${f} pages of the novel on Friday and ${sp}% of the remaining pages on Sunday.</p><p>Express the number of pages that remains to be read as a percentage of the total number of pages in the novel.</p>`,eq:`Novel ${T} pages`,key:'nov'+T+f+sp});
+  q.board=q=>{const k=q.st.k||0,fp=100*f/T,sp2=100*sun/T;return barsH([{n:`${T} pages`,segs:[S(0,fp,'rest','','Friday '+f),S(fp,100,k>=1?'let':'q','',k>=1?`remaining ${rem}`:'?')]},
+   k>=1?{n:'Remaining',segs:[S(fp,fp+sp2,k>=2?'dec':'let',`${sp}%`,k>=2?`Sun ${sun}`:''),S(fp+sp2,100,k>=3?'part':'let',k>=4?pc(lp)+' of all':'',k>=3?`left ${left}`:'',{vc:'part'})]}:null],{mark:null})+cap(k>=1&&k<2?`The ${sp}% is of the ${rem} remaining pages.`:'')};
+  steps=[N({title:'Pages remaining after Friday',body:`${T} − ${f} = [[0]]`,ans:[rem],doneH:`${rem} pages remain`,hint:'Subtract.'}),N({title:'Pages read on Sunday',body:`${sp}% of ${rem} = [[0]]`,ans:[sun],hint:`${frH(sp,100)} × ${rem}`,wrong:(b,g)=>near(g[0],T*sp/100)?`${sp}% of the <b>remaining</b> ${rem} pages.`:'Check your multiplication.',doneH:`Sunday: ${sun} pages`}),
+   N({title:'Pages left to read',body:`${rem} − ${sun} = [[0]]`,ans:[left],doneH:`${left} pages left`,hint:'Subtract.'}),N({title:'As a percentage of the whole novel',body:`${frH(left,T)} × 100% = [[0]]%`,ans:[a3(lp)],hint:`Compare with all ${T} pages.`,wrong:(b,g)=>near(g[0],100*left/rem)?`Compare with the whole novel (${T} pages), not ${rem}.`:`${left} × 100 ÷ ${T}`,doneH:`<b>${pc(lp)}</b>`})]}
+ else if(kind==='rev'){const X=pick([{t:'In a student council, P% of the students walk to school. If V students walk to school, calculate the number of students in the student council.',u:'students'},{t:'P% of the books on a bookshelf are English books. If there are V English books on the bookshelf, find the number of books on the bookshelf.',u:'books'},{t:'P% of the students who took part in a creative writing competition were boys. If V boys took part in the competition, find the total number of students who took part in the competition.',u:'students'}]);
+  let p,tot;do{p=pick([30,40,45,70,35,15,60,24,12.5,75]);tot=R(4,40)*10}while(!Number.isInteger(tot*p/100));const v=tot*p/100,one=v/p;
+  Object.assign(q,{title:'Find the whole',prompt:`<p>${X.t.replace('P',nf(p)).replace('V',v)}</p>`,eq:`${p}% is ${v}`,key:'rev'+p+v});
+  q.board=q=>{const k=q.st.k||0;return lab('Now the whole (100%) is the unknown')+barsH([{n:'All',segs:[S(0,100,'q','100%',null,{tq:0}),S(0,p,'part',`${nf(p)}%`,`${v} ${X.u}`,{vc:'part'}),k>=1?S(0,1,'teal','',null,{nw:1}):null],tot:{a:0,b:100,t:k>=2?`${tot} ${X.u}`:'? '+X.u,c:k>=2?'ok':'q'}}])+cap(k>=1?`1% of the ${X.u} = ${nf(one)}`:'')};
+  steps=[N({title:'Find 1%',pre:`Write it as a statement: ${nf(p)}% of the ${X.u} = ${v}.`,body:`${nf(p)}% of the ${X.u} = ${v}<br>1% of the ${X.u} = ${v} ÷ ${nf(p)} = [[0]]`,ans:[one],hint:`Divide both sides by ${nf(p)}.`,wrong:(b,g)=>near(g[0],v*p/100)?`That is ${nf(p)}% of ${v}. Here ${v} is the part, and you want the whole.`:`${v} ÷ ${nf(p)} = ?`,doneH:`1% of the ${X.u} = ${nf(one)}`}),
+   N({title:'Find 100%',body:`100% of the ${X.u} = ${nf(one)} × 100 = [[0]]`,ans:[tot],hint:'Multiply by 100.',doneH:`<b>${tot}</b> ${X.u}`})];q.finishMsg=`Method 2: let the total be x. ${frH(nf(p),100)} × x = ${v}, so x = ${v} × 100 ÷ ${nf(p)} = ${tot}.`}
+ q.steps=steps;return q}
+function genCmp(q){const v=pick(['schools','schools','tests']);
+ if(v==='schools'){let A,B,nA,nB;do{nA=R(8,40)*100;nB=R(8,40)*100;A=Math.round(nA*R(15,60)/100/10)*10;B=Math.round(nB*R(15,60)/100/10)*10}while(!(A>B&&A/nA<B/nB-0.01)||Math.abs(A/nA-B/nB)<0.02);
+  const pA=100*A/nA,pB=100*B/nB;const X=pick([{g:'School',t:'students',e:'took part in a walkathon'},{g:'Village',t:'people',e:'attended its New Year party'},{g:'Club',t:'members',e:'voted in the club election'}]);
+  Object.assign(q,{title:'Which has the higher proportion?',prompt:`<p>${X.g} A had ${nf(A)} out of ${nf(nA)} ${X.t} who ${X.e}.<br>${X.g} B had ${nf(B)} out of ${nf(nB)} ${X.t} who ${X.e}.</p><p>Which ${X.g.toLowerCase()} had a higher proportion of ${X.t} who ${X.e}? Justify your answer with calculations.</p>`,eq:`${A}/${nA} vs ${B}/${nB}`,key:'cmp'+A+B});
+  q.board=q=>{const k=q.st.k||0;return lab('Each bar is that '+X.g.toLowerCase()+'’s own 100%')+barsH([{n:`${X.g} A`,segs:[S(0,100,'base','',`${nf(nA)} ${X.t}`),S(0,pA,'part',k>=1?pc(pA):'?%',`${nf(A)}`,{tq:k<1,vc:'part'})]},{n:`${X.g} B`,segs:[S(0,100,'base','',`${nf(nB)} ${X.t}`),S(0,pB,'teal',k>=2?pc(pB):'?%',`${nf(B)}`,{tq:k<2})]}],{mark:null})+cap(k<2?`${nf(A)} &gt; ${nf(B)}, but the wholes are different. Compare percentages.`:`${X.g} B’s bar is filled further, even though ${nf(B)} &lt; ${nf(A)}.`)};
+  q.steps=[N({title:`Percentage for ${X.g} A`,body:`${frH(nf(A),nf(nA))} × 100% = [[0]]%`,ans:[a3(pA)],hint:`${nf(A)} × 100 ÷ ${nf(nA)}`,doneH:`${X.g} A: ${pc(pA)}`}),N({title:`Percentage for ${X.g} B`,body:`${frH(nf(B),nf(nB))} × 100% = [[0]]%`,ans:[a3(pB)],hint:`${nf(B)} × 100 ÷ ${nf(nB)}`,doneH:`${X.g} B: ${pc(pB)}`}),
+   C({title:'Conclude',opts:[{h:`${X.g} B, because ${pc(pB)} &gt; ${pc(pA)}.`,ok:true},{h:`${X.g} A, because ${nf(A)} &gt; ${nf(B)}.`,why:`${X.g} A also has more ${X.t} altogether. A proportion compares the part with its own whole.`},{h:'They are the same.',why:'Compare your two percentages.'}],hint:'The larger percentage means the larger proportion.',doneH:`${X.g} B had the higher proportion.`})];q.finishMsg='To compare proportions, change each one into a percentage of its own whole.';return q}
+ const tests=[[25,R(15,22)],[50,R(28,44)],[40,R(22,36)]].map(([m,s])=>({m,s,p:100*s/m}));while(new Set(tests.map(t=>t.p.toFixed(1))).size<3||tests[1].s<=tests[0].s){tests.forEach(t=>{t.s=R(Math.round(t.m*.55),Math.round(t.m*.9));t.p=100*t.s/t.m})}
+ const best=tests.reduce((a,b,i)=>b.p>tests[a].p?i:a,0),hi=tests.reduce((a,b,i)=>b.s>tests[a].s?i:a,0);
+ Object.assign(q,{title:'Which test was best?',prompt:`<p>Yi Hao showed his friend his mathematics test results:</p><table class="ptable"><tr><th>Test</th><th>Maximum mark</th><th>My mark</th></tr>${tests.map((t,i)=>`<tr><td>${i+1}</td><td>${t.m}</td><td>${t.s}</td></tr>`).join('')}</table><p>His friend commented, “You obtained the best result in Test ${hi+1}!” Do you agree? Justify your answer with calculations.</p>`,eq:'Yi Hao’s tests',key:'tests'+tests.map(t=>t.s).join()});
+ q.board=q=>{const k=q.st.k||0;return lab('Each test out of its own 100%')+barsH(tests.map((t,i)=>({n:`Test ${i+1}`,segs:[S(0,100,'base','',`${t.m} marks`),S(0,t.p,i===best&&k>=2?'inc':'part',k>=1?pc(t.p):'?%',`${t.s}`,{tq:k<1})]})),{mark:null})};
+ q.steps=[N({title:'Change each mark into a percentage',pre:'Leave non-exact answers correct to 3 significant figures.',body:tests.map((t,i)=>`Test ${i+1}: ${frH(t.s,t.m)} × 100% = [[${i}]]%`).join('<br>'),ans:tests.map(t=>a3(t.p)),hint:'Mark × 100 ÷ maximum mark, for each test.',doneH:tests.map((t,i)=>`Test ${i+1}: ${pc(t.p)}`).join(', ')}),
+  C({title:'Do you agree with his friend?',opts:best===hi?[{h:`Yes. Test ${hi+1} has the highest percentage, ${pc(tests[hi].p)}.`,ok:true},{h:'No, because the maximum marks are different.',why:'Different maximum marks is why we use percentages. Compare them.'}]:[{h:`No. Test ${best+1} has the highest percentage, ${pc(tests[best].p)}.`,ok:true},{h:`Yes, because ${tests[hi].s} is the highest mark.`,why:'The tests have different maximum marks, so compare the percentages instead.'},{h:'Yes, because all three tests are about the same.',why:'Look at the percentages: they are different.'}],hint:'Which percentage is the highest?',doneH:best===hi?`He is right: Test ${hi+1}.`:`The best result is Test ${best+1}, not Test ${hi+1}.`})];
+ q.finishMsg='When the totals are different, compare percentages, not raw marks.';return q}
+
+/* ================= Tab 3: percentage change ================= */
+/* the standard picture: original bar = 100%, new bar with a green extension (increase) or a red dashed cut (decrease) */
+function chgBars(o){const {p,up,k,showP=true,oldT,newT,chgT,orig='Original',neu='New',pT,eT}=o;const mx=up?Math.max(100+p,115)+2:102;const e=up?100+p:100-p;
+ return barsH([{n:orig,segs:[S(0,100,'base','100%',oldT)]},
+  {n:neu,segs:up?[S(0,100,'base','100%'),S(100,e,showP?'inc':'q',pT!=null?pT:`+${pc(p)}`,chgT,{vc:'inc',tq:!showP})]:[S(0,e,'base',eT!=null?eT:showP?pc(e):'',null,{tq:eT!=null}),S(e,100,showP?'dec':'q',pT!=null?pT:`−${pc(p)}`,chgT,{vc:'bad',tq:!showP})],tot:newT!=null?{a:0,b:e,t:newT,c:'ok'}:null}],{max:mx,mark:100})}
+const CTXC=[{t:'A shop sold Q bowls of noodles last month. This month it sold P% U.',u:'bowls',w:'the number of bowls sold this month',more:'more',less:'fewer'},
+ {t:'A plant was Q cm tall. After a month, its height had P% U.',u:'cm',w:'its new height',verbUp:'increased by',verbDn:'decreased by'},
+ {t:'Mr Tan’s monthly salary was $Q. It was P% U.',u:'$',w:'his new salary',verbUp:'increased by',verbDn:'decreased by'},
+ {t:'A school had Q students last year. This year it has P% U.',u:'students',w:'the number of students this year',more:'more',less:'fewer'}];
+function ctxC(X,Qn,p,up){const w=X.more?(up?X.more:X.less):(up?X.verbUp:X.verbDn);return X.t.replace('Q',nf(Qn)).replace('P',nf(p)).replace('U',X.more?w+(X.u==='bowls'?' bowls':' students'):w).replace(/(increased by|decreased by)$/,'$1')}
+function genChg(mode){const q={st:{}};
+ const kind=pick({easy:['inc','dec','inc','dec','findInc','findInc'],medium:['findDec','mult','mult','pp','adrian','charity','ken'],hard:['revInc','revDec','succ','claim','jrent','sophia','popn','cgs','sandra']}[mode]);q.kind=kind;let steps=[];
+ const money=(X,v)=>X.u==='$'?M(v):`${nf(v)} ${X.u}`;
+ if(kind==='inc'||kind==='dec'){const up=kind==='inc',X=pick(CTXC);let p,Qn;do{p=pick([10,20,25,30,40,50,5,15,35,60]);Qn=R(4,60)*(X.u==='$'?50:10)}while(X.u==='$'?!Number.isInteger(Qn*p):!Number.isInteger(Qn*p/100));const ch=Qn*p/100,nv=up?Qn+ch:Qn-ch;
+  let txt;
+  txt=X.more?`${X.t.split('.')[0].replace('Q',nf(Qn))}. ${X.t.split('.')[1].replace('P',p).replace('U',up?X.more:X.less).trim()}.`:X.u==='cm'?`A plant was ${Qn} cm tall. After a month, its height had ${up?'increased':'decreased'} by ${p}%.`:`Mr Tan’s monthly salary was ${M(Qn)}. It was ${up?'increased':'decreased'} by ${p}%.`;
+  Object.assign(q,{title:`${up?'Increase':'Decrease'} by ${p}%`,prompt:`<p>${txt}</p><p>Find ${X.w}.</p>`,eq:`${nf(Qn)} ${up?'+':'−'} ${p}%`,key:kind+Qn+p});
+  q.board=q=>{const k=q.st.k||0;return lab('The original value is always 100%')+chgBars({p,up,k,oldT:money(X,Qn),chgT:k>=1?(up?'+':'−')+money(X,ch):'?',newT:k>=2?money(X,nv):'?'})+cap(up?`The new bar is ${100+p}% of the original.`:`The new bar is ${100-p}% of the original.`)};
+  steps=[N({title:`Find the ${up?'increase':'decrease'}`,pre:`The ${up?'increase':'decrease'} is ${p}% of the <b>original</b> value.`,body:`${p}% of ${money(X,Qn)} = [[0]]`,ans:[X.u==='$'?am(ch):ch],hint:`${frH(p,100)} × ${nf(Qn)}`,doneH:`${up?'Increase':'Decrease'} = ${money(X,ch)}`}),
+   N({title:'Find the new value',body:`${nf(Qn)} ${up?'+':'−'} ${nf(ch)} = [[0]]`,ans:[X.u==='$'?am(nv):nv],hint:up?'Add the increase to the original.':'Take the decrease away from the original.',wrong:(b,g)=>near(g[0],up?Qn-ch:Qn+ch)?(up?'It is an increase: add.':'It is a decrease: subtract.'):'Check your working.',doneH:`New value = <b>${money(X,nv)}</b>`})];
+  q.finishMsg=`In one step: ${up?100+p:100-p}% of ${nf(Qn)} = ${frH(up?100+p:100-p,100)} × ${nf(Qn)} = ${nf(nv)}.`}
+ else if(kind==='findInc'||kind==='findDec'){const up=kind==='findInc';const X=pick(up?[{t:'An elastic band which is O cm long is stretched to N cm.',w:'the percentage increase in its length',u:'cm'},{t:'The number of visitors to a museum went up from O to N.',w:'the percentage increase in the number of visitors',u:''},{t:'The price of a bus fare rose from O cents to N cents.',w:'the percentage increase in the fare',u:'cents'}]:[{t:'The price of a desktop computer decreases from $O to $N.',w:'the percentage decrease in its price',u:'$'},{t:'The number of students who cycle to school fell from O to N.',w:'the percentage decrease',u:''},{t:'A new car costs $O. After one year, its value is $N.',w:'the percentage decrease in the value of the car',u:'$'}]);
+  let O,Nn,p;do{O=R(3,90)*(X.u==='$'?40:4);p=pick(up?[25,20,12.5,50,40,30,15,8]:[25,20,12.5,10,30,15,5,40]);Nn=up?O*(1+p/100):O*(1-p/100)}while(!Number.isInteger(Nn));
+  if(Math.random()<.4&&mode!=='easy'){Nn=up?O+R(1,Math.round(O*.4)):O-R(1,Math.round(O*.4));p=100*Math.abs(Nn-O)/O}
+  const ch=Math.abs(Nn-O),fmtv=v=>X.u==='$'?M(v):X.u==='cents'?`${v} cents`:`${nf(v)}${X.u?' '+X.u:''}`;
+  Object.assign(q,{title:`Find the percentage ${up?'increase':'decrease'}`,prompt:`<p>${X.t.replace('O',nf(O)).replace('N',nf(Nn))} Find ${X.w}.${clean(p)?'':' Give your answer correct to 3 significant figures.'}</p>`,eq:`${nf(O)} → ${nf(Nn)}`,key:kind+O+Nn});
+  q.board=q=>{const k=q.st.k||0;return lab('Compare the change with the original (100%)')+chgBars({p,up,k,showP:k>=2,pT:k>=2?(up?'+':'−')+pc(p):'?%',oldT:fmtv(O),chgT:k>=1?(up?'+':'−')+fmtv(ch):'?',newT:fmtv(Nn)})+cap(k<2?'The change is shown in colour. What percentage of the original bar is it?':'')};
+  steps=[N({title:`Find the ${up?'increase':'decrease'}`,body:`${up?`${nf(Nn)} − ${nf(O)}`:`${nf(O)} − ${nf(Nn)}`} = [[0]]`,ans:[ch],hint:up?'New − original':'Original − new',doneH:`${up?'Increase':'Decrease'} = ${fmtv(ch)}`}),
+   N({title:`Percentage ${up?'increase':'decrease'}`,pre:`Percentage ${up?'increase':'decrease'} = ${frH(up?'increase':'decrease','original value')} × 100%`,body:`${frH(nf(ch),nf(O))} × 100% = [[0]]%`,ans:[a3(p)],hint:`Divide by the <b>original</b> value, ${nf(O)}.`,wrong:(b,g)=>near(g[0],100*ch/Nn)?`You divided by the new value. Always divide by the <b>original</b> value, ${nf(O)}.`:`${nf(ch)} × 100 ÷ ${nf(O)}`,doneH:`Percentage ${up?'increase':'decrease'} = <b>${pc(p)}</b>${clean(p)?'':' (3 s.f.)'}`})];
+  q.finishMsg='Always divide the change by the original value.'}
+ else if(kind==='mult'){const up=Math.random()<.6,X=pick([{n:'Mr Lim’s monthly salary',u:'$'},{n:'The price of a bicycle',u:'$'},{n:'The number of members in a club',u:''}]);let p,Qn;do{p=pick(up?[5,8,12,15,3.5,20,6]:[5,8,12,15,20,6,30]);Qn=X.u==='$'?R(8,80)*50:R(10,90)*20}while(X.u!=='$'&&!Number.isInteger(Qn*p/100));
+  const fp=up?100+p:100-p,nv=Qn*fp/100,fv=v=>X.u==='$'?M(v):nf(v);
+  Object.assign(q,{title:'Use the final percentage',prompt:`<p>${X.n} was ${fv(Qn)}. It ${X.u===''?(up?'grew':'fell'):'was '+(up?'increased':'decreased')} by ${p}%.</p><p>Find the new ${X.n.replace(/^The |^Mr Lim’s /,'').replace('number of members in a club','number of members')}.</p>`,eq:`${fv(Qn)} ${up?'+':'−'}${p}%`,key:'mult'+Qn+p+up});
+  q.board=q=>{const k=q.st.k||0;return lab('New value = final percentage × original')+chgBars({eT:k>=1?undefined:'?%',p,up,k,oldT:fv(Qn),newT:k>=1?(k>=2?fv(nv):pc(fp)+' of the original'):'?'})};
+  steps=[N({title:'Find the final percentage',pre:'The original is 100%. What percentage is the new value?',body:`New value = [[0]]% of the original value`,ans:[fp],hint:up?'Add the increase to 100%.':'Take the decrease from 100%.',doneH:`The new value is ${pc(fp)} of the original.`}),
+   N({title:'Multiply',body:`${frH(nf(fp),100)} × ${fv(Qn)} = [[0]]`,ans:[X.u==='$'?am(nv):nv],hint:`${nf(fp/100)} × ${nf(Qn)}`,wrong:(b,g)=>near(g[0],Qn*p/100)?'That is only the change. Use the final percentage.':`${nf(fp/100)} × ${nf(Qn)} = ?`,doneH:`New value = <b>${fv(nv)}</b>`})];
+  q.finishMsg='Final percentage method: to increase by p%, multiply by (100 + p)%; to decrease by p%, multiply by (100 − p)%.'}
+ else if(kind==='pp'){const X=pick([{a:8,b:9,t:'In 2024, the Goods and Services Tax (GST) in Singapore went up from 8% to 9%.'},{a:5,b:7,t:'In 2007, the Goods and Services Tax (GST) in Singapore went up from 5% to 7%.'},{a:40,b:50,t:'The percentage of students in a school who cycle went up from 40% to 50%.'},{a:20,b:15,t:'The percentage of households in a town with a landline fell from 20% to 15%.'}]);const up=X.b>X.a,d=Math.abs(X.b-X.a),pch=100*d/X.a;
+  Object.assign(q,{title:'Percent or percentage point?',prompt:`<p>${X.t}</p><p>(i) By how many percentage points did it change?<br>(ii) Find the percentage ${up?'increase':'decrease'} in the rate.</p>`,eq:`${X.a}% → ${X.b}%`,key:'pp'+X.a});
+  q.board=q=>{const k=q.st.k||0;return lab(`Treat the old rate, ${X.a}%, as the 100%`)+chgBars({p:pch,up,k,showP:k>=2,pT:k>=2?(up?'+':'−')+pc(pch):'?%',orig:`Old ${X.a}%`,neu:`New ${X.b}%`,chgT:k>=1?`${d} percentage point${d>1?'s':''}`:'?'})};
+  steps=[N({title:'(i) The change in percentage points',body:`${Math.max(X.a,X.b)} − ${Math.min(X.a,X.b)} = [[0]] percentage points`,ans:[d],hint:'Subtract the two rates.',doneH:`A change of ${d} percentage point${d>1?'s':''}`}),
+   N({title:'(ii) The percentage change',body:`${frH(d,X.a)} × 100% = [[0]]%`,ans:[a3(pch)],hint:`Compare the change with the old rate, ${X.a}.`,wrong:(b,g)=>near(g[0],d)?'That is the change in percentage points. Now compare it with the old rate.':`${d} × 100 ÷ ${X.a}`,doneH:`A ${pc(pch)} ${up?'increase':'decrease'}`}),
+   C({title:'Which sentence is correct?',opts:[{h:`It ${up?'went up':'went down'} by ${d} percentage point${d>1?'s':''}, which is a ${pc(pch)} ${up?'increase':'decrease'}.`,ok:true},{h:`It ${up?'went up':'went down'} by ${d}%.`,why:`“${d}%” would mean ${d}% of ${X.a}%, which is not what happened. Say “${d} percentage points”.`},{h:`It ${up?'went up':'went down'} by ${pc(pch)} percentage points.`,why:`The difference between the rates is only ${d} percentage points.`}],hint:'Subtracting two percentages gives percentage points.',doneH:`${d} percentage point${d>1?'s':''} = ${pc(pch)} ${up?'increase':'decrease'}`})];
+  q.finishMsg='From 5% to 7% is 2 percentage points, but a 40% increase. Do not say “2%”.'}
+ else if(kind==='adrian'){Object.assign(q,{exam:1,title:'Stamp collection',prompt:'<p>Adrian has 550 stamps in his collection.<br>He increases his number of stamps by 18%.</p><p>Find the number of stamps in his collection now.</p>',eq:'550 stamps +18%',key:'adr'});
+  q.board=q=>{const k=q.st.k||0;return chgBars({p:18,up:true,k,oldT:'550 stamps',orig:'Before',neu:'Now',newT:k>=1?(k>=2?'649 stamps':'118%'):'?'})};
+  steps=[N({title:'Final percentage',body:`Number of stamps now = [[0]]% of 550`,ans:[118],hint:'Add the increase to 100%.',doneH:'Now he has 118% of 550.'}),N({title:'Number of stamps now',body:`${frH(118,100)} × 550 = [[0]]`,ans:[649],hint:'1.18 × 550',wrong:(b,g)=>near(g[0],99)?'99 is the increase. Add it on, or use 118%.':'1.18 × 550 = ?',doneH:'<b>649</b> stamps'})];q.finishMsg='Or: 18% of 550 = 99, and 550 + 99 = 649.'}
+ else if(kind==='charity'){Object.assign(q,{exam:1,title:'Charity',prompt:'<p>Last year, a school raised $780 for charity.<br>This year, the school has raised 4.3% more for charity.</p><p>Find how much money the school has raised for charity this year.</p>',eq:'$780 +4.3%',key:'cha'});
+  q.board=q=>{const k=q.st.k||0;return chgBars({p:4.3,up:true,k,oldT:'$780',orig:'Last year',neu:'This year',chgT:k>=1?'+$33.54':'?',newT:k>=2?'$813.54':'?'})+cap('4.3% is a small increase, so the green part is thin.')};
+  steps=[N({title:'Find the increase',body:'4.3% of $780 = $[[0]]',ans:[am(33.54)],hint:'0.043 × 780',doneH:'Increase = $33.54'}),N({title:'Amount raised this year',body:'$780 + $33.54 = $[[0]]',ans:[am(813.54)],hint:'Add.',doneH:'<b>$813.54</b>'})];q.finishMsg='Or in one step: 104.3% × $780 = $813.54.'}
+ else if(kind==='ken'){const p=280000/440;Object.assign(q,{exam:1,title:'Earnings',prompt:'<p>In 2016, Ken earned a total of $44 000.<br>In 2017, he earned $3900 each month.</p><p>Calculate the percentage increase in his earnings from 2016 to 2017.</p>',eq:'$44 000 → $3900 a month',key:'ken'});
+  q.board=q=>{const k=q.st.k||0;return chgBars({p,up:true,k,showP:k>=3,pT:k>=3?'+6.36%':'?%',oldT:'$44 000',orig:'2016',neu:'2017',chgT:k>=2?'+$2800':'?',newT:k>=1?'$46 800':'?'})+cap(k<1?'Careful: 2016 is a yearly total but 2017 is given per month.':'')};
+  steps=[N({title:'Total earnings in 2017',pre:'There are 12 months in a year.',body:'12 × $3900 = $[[0]]',ans:[46800],hint:'12 × 3900',doneH:'2017: $46 800'}),N({title:'The increase',body:'$46 800 − $44 000 = $[[0]]',ans:[2800],hint:'Subtract.',doneH:'Increase = $2800'}),
+   N({title:'Percentage increase',pre:'Give your answer correct to 3 significant figures.',body:`${frH('2800','44 000')} × 100% = [[0]]%`,ans:[a3(p)],hint:'Divide by the original (2016) earnings.',wrong:(b,g)=>near(g[0],100*2800/46800)?'Divide by the original value, $44 000.':'2800 × 100 ÷ 44 000',doneH:'<b>6.36%</b> (3 s.f.)'})];q.finishMsg='Comparing a monthly amount with a yearly total would be wrong. Make them both yearly first.'}
+ else if(kind==='revInc'||kind==='revDec'){const up=kind==='revInc';const X=pick(up?[{t:'After an increase of P%, Joyce’s monthly salary becomes $V.',w:'Find her original monthly salary.',o:'original salary'},{t:'If the cost of an article is raised by P% to $V, what is the original cost of the article?',w:'',o:'original cost'},{t:'A house costs P% more today than when it was built. It costs $V today.',w:'Find its cost when it was built.',o:'cost when built'}]:[{t:'If P% is deducted from a bill, $V remains to be paid.',w:'How much is the original bill?',o:'original bill'},{t:'After a pay cut of P%, Shufen’s monthly salary becomes $V.',w:'Find her original monthly salary.',o:'original salary'},{t:'The value of a car fell by P% in one year to $V.',w:'Find its value at the start of the year.',o:'value at the start'}]);
+  let p,O;do{p=pick(up?[5,9,20,36,12,15,8,25]:[6,3,10,15,20,12,25,4]);O=R(10,300)*(Math.random()<.5?10:100)}while(!Number.isInteger(O*p/100));const fp=up?100+p:100-p,V=O*fp/100,one=V/fp;
+  Object.assign(q,{title:'Reverse percentage',prompt:`<p>${X.t.replace('P',p).replace('V',grp(String(r2(V))))} ${X.w}</p>`,eq:`${fp}% = $${V}`,key:kind+p+O});
+  q.board=q=>{const k=q.st.k||0;return lab('The original is the unknown 100%')+chgBars({eT:k>=1?undefined:'?%',p,up,k,oldT:k>=3?M(O):'? (100%)',orig:'Original',neu:'Now',newT:k>=1?`${pc(fp)} = ${M(V)}`:M(V)})+cap(k>=2?`1% of the ${X.o} = ${M(one)}`:'')};
+  steps=[N({title:'What percentage is the new amount?',pre:'The original is 100%.',body:`${M(V)} = [[0]]% of the ${X.o}`,ans:[fp],hint:up?'Add.':'Subtract.',doneH:`${pc(fp)} of the original = ${M(V)}`}),
+   N({title:'Find 1%',pre:`Write it as a statement: ${fp}% of the ${X.o} = ${M(V)}.`,body:`${fp}% of the ${X.o} = ${M(V)}<br>1% of the ${X.o} = ${M(V)} ÷ ${fp} = $[[0]]`,ans:[am(one)],hint:`Divide both sides by ${fp}.`,doneH:`1% of the ${X.o} = ${M(one)}`}),
+   N({title:'Find 100%',body:`100% of the ${X.o} = ${M(one)} × 100 = $[[0]]`,ans:[am(O)],hint:'Multiply by 100.',wrong:(b,g)=>near(g[0],V*(up?1-p/100:1+p/100))?`A common mistake! ${up?'Taking':'Adding'} ${p}% of ${M(V)} does not work, because the ${p}% is of the original, not of ${M(V)}.`:`${M(one)} × 100`,doneH:`${X.o[0].toUpperCase()+X.o.slice(1)} = <b>${M(O)}</b>`})];
+  q.finishMsg=`Check: ${pc(fp)} of ${M(O)} = ${M(V)} ✓. Do not just ${up?'subtract':'add'} ${p}% of ${M(V)}!`}
+ else if(kind==='succ'){const Qn=pick([2400,1500,800,5000,2000]);const [a,b]=pick([[30,20],[20,20],[10,10],[25,20],[50,40],[20,25]]);const v1=Qn*(1+a/100),v2=v1*(1-b/100),ov=100*(v2-Qn)/Qn;
+  Object.assign(q,{title:'Two changes in a row',prompt:`<p>The number ${Qn} is first increased by ${a}%. The value obtained is next decreased by ${b}%.</p><p>(i) Find the final number.<br>(ii) Find the overall percentage change.</p>`,eq:`${Qn} +${a}% −${b}%`,key:'succ'+Qn+a+b});
+  q.board=q=>{const k=q.st.k||0;const e1=100+a,e2=e1*(1-b/100);return lab(`Start: ${Qn} = 100%`)+barsH([{n:'Start',segs:[S(0,100,'base','100%',nf(Qn))]},{n:`+${a}%`,segs:[S(0,100,'base'),S(100,e1,'inc',`+${a}%`)],tot:{a:0,b:e1,t:k>=1?nf(v1):'?',c:'ok'}},
+   k>=1?{n:`−${b}%`,segs:[S(0,e2,'base',k>=3?pc(e2):''),S(e2,e1,'dec',`−${b}% of ${nf(v1)}`)],tot:{a:0,b:e2,t:k>=2?nf(v2):'?',c:'ok'}}:null],{max:Math.max(e1,100)+3,mark:100})+cap(k>=1?`The ${b}% is of ${nf(v1)}, a bigger number, so it takes away more than ${b}% of ${Qn}.`:'')};
+  steps=[N({title:`Increase ${Qn} by ${a}%`,body:`After the increase = [[0]]`,ans:[v1],hint:`${(100+a)/100} × ${Qn}`,doneH:`After the increase: ${nf(v1)}`}),N({title:`Decrease ${nf(v1)} by ${b}%`,body:`After the decrease = [[0]]`,ans:[v2],hint:`${(100-b)/100} × ${nf(v1)}`,wrong:(b2,g)=>near(g[0],Qn*(1+(a-b)/100))?`${a}% − ${b}% does not work: the ${b}% is of ${nf(v1)}, not of ${Qn}.`:`${(100-b)/100} × ${nf(v1)}`,doneH:`Final number: <b>${nf(v2)}</b>`}),
+   N({title:'Overall percentage change',pre:`Compare with the original ${Qn}. Type a negative number for a decrease.`,body:`${frH(`${nf(v2)} − ${Qn}`,Qn)} × 100% = [[0]]%`,ans:[ov],hint:`(${nf(v2)} − ${Qn}) × 100 ÷ ${Qn}`,wrong:(b2,g)=>near(g[0],a-b)?`Not ${a} − ${b}. Use the numbers: compare ${nf(v2)} with ${Qn}.`:'Check: change ÷ original × 100.',doneH:ov===0?'No overall change.':`Overall ${ov>0?'increase':'decrease'} of <b>${pc(Math.abs(ov))}</b>, not ${a-b===0?'0%':pc(Math.abs(a-b))}`})];
+  q.finishMsg='You cannot just add or subtract percentages that have different bases.'}
+ else if(kind==='claim'){const v=pick(['albert','yihao']);
+  if(v==='albert'){Object.assign(q,{title:'Is Albert right?',prompt:'<p>When the cost of fuel rose by 10%, Albert decreased his fuel consumption by 10%.</p><p>Albert claimed that there was no change in his expenditure on fuel consumption.</p><p>Explain if Albert is right or wrong.</p>',eq:'Fuel +10%, use −10%',key:'alb'});
+   q.board=q=>{const k=q.st.k||0;return lab('Try it with numbers: price $1 per litre, 100 litres')+barsH([{n:'Before',segs:[S(0,100,'base','100%','$100')]},{n:'After',segs:[S(0,k>=3?99:100,'base',k>=3?'99%':''),S(99,100,k>=3?'dec':'ghost','')],tot:{a:0,b:99,t:k>=3?'$99':'?',c:k>=3?'bad':'q'}}],{max:102,mark:100})};
+   steps=[N({title:'New price',pre:'Suppose fuel cost $1 per litre and Albert used 100 litres. He spent $100.',body:'New price = 110% of $1 = $[[0]]',ans:[1.1],hint:'1.10 × 1',doneH:'$1.10 per litre'}),N({title:'New amount of fuel',body:'90% of 100 litres = [[0]] litres',ans:[90],hint:'0.9 × 100',doneH:'90 litres'}),
+    N({title:'New spending',body:'$1.10 × 90 = $[[0]]',ans:[99],hint:'Price × litres',doneH:'He now spends $99, not $100.'}),
+    C({title:'Is Albert right?',opts:[{h:'Wrong. His spending is 110% × 90% = 99% of before: a 1% decrease.',ok:true},{h:'Right. +10% and −10% cancel out.',why:'The two 10%s are of different things. Check your numbers: $99, not $100.'},{h:'Wrong. His spending went up by 1%.',why:'$99 is less than $100.'}],hint:'Compare $99 with $100.',doneH:'Albert is wrong: spending fell by 1%.'})];q.finishMsg='Changes multiply: 1.1 × 0.9 = 0.99.'}
+  else{Object.assign(q,{title:'Back to the start?',prompt:'<p>Yi Hao was earning a monthly salary of $x in 2017. In 2018, his salary was increased by 10%. However, in 2019, his salary was decreased by 10%.</p><p>Is it correct to say that his monthly salary in 2019 was $x? Explain your answer.</p>',eq:'+10% then −10%',key:'yih'});
+   q.board=q=>{const k=q.st.k||0;return lab('Salary in 2017 = $x = 100%')+barsH([{n:'2017',segs:[S(0,100,'base','100%','x')]},{n:'2018',segs:[S(0,100,'base'),S(100,110,'inc','+10%')],tot:{a:0,b:110,t:k>=1?'1.1x':'?',c:'ok'}},k>=1?{n:'2019',segs:[S(0,99,'base',k>=2?'99%':''),S(99,110,'dec','−10% of 1.1x')],tot:{a:0,b:99,t:k>=2?'0.99x':'?',c:'ok'}}:null],{max:113,mark:100})};
+   steps=[N({title:'Salary in 2018',body:'110% of x = [[0]]x',ans:[1.1],hint:'1.1 × x',doneH:'$1.1x'}),N({title:'Salary in 2019',body:'90% of 1.1x = [[0]]x',ans:[0.99],hint:'0.9 × 1.1',wrong:(b,g)=>near(g[0],1)?'0.9 × 1.1 is not 1. Work it out.':'0.9 × 1.1 = ?',doneH:'$0.99x'}),
+    C({title:'Explain',opts:[{h:'No. It was 0.99x, because the 10% decrease was of 1.1x, a bigger amount.',ok:true},{h:'Yes. +10% then −10% brings it back to x.',why:'The decrease is 10% of 1.1x = 0.11x, but the increase was only 0.1x.'}],hint:'Compare 0.99x with x.',doneH:'His 2019 salary was $0.99x, 1% less than in 2017.'})];q.finishMsg='The base changed: the 10% decrease was of the 2018 salary.'}}
+ else if(kind==='jrent'||kind==='sophia'){const J=kind==='jrent',V=J?2064:3174.2,p=J?7.5:18,O=J?1920:2690,one=V/(100+p);
+  Object.assign(q,{exam:1,title:'Last year’s rent',prompt:J?'<p>Jenny pays monthly rent of $2064.<br>This is 7.5% more than her monthly rent last year.</p><p>Calculate her monthly rent last year.</p>':'<p>Sophia pays a monthly rent of $3174.20.<br>This is 18% more than her monthly rent last year.</p><p>Calculate her monthly rent last year.</p>',eq:`${M(V)} is ${p}% more`,key:kind});
+  q.board=q=>{const k=q.st.k||0;return lab('Last year’s rent is the 100%')+chgBars({p,up:true,k,orig:'Last year',neu:'This year',oldT:k>=3?M(O):'?',newT:k>=1?`${pc(100+p)} = ${M(V)}`:M(V)})};
+  steps=[N({title:'What percentage is this year’s rent?',body:`This year’s rent = [[0]]% of last year’s rent`,ans:[100+p],hint:'Last year = 100%.',doneH:`${pc(100+p)} of last year’s rent = ${M(V)}`}),N({title:'Find 1%',body:`${pc(100+p)} of last year’s rent = ${M(V)}<br>1% of last year’s rent = ${M(V)} ÷ ${100+p} = $[[0]]`,ans:[am(one)],hint:`Divide both sides by ${100+p}.`,doneH:`1% of last year’s rent = ${M(one)}`}),
+   N({title:'Last year’s rent (100%)',body:`100% of last year’s rent = ${M(one)} × 100 = $[[0]]`,ans:[am(O)],hint:'Multiply by 100.',wrong:(b,g)=>near(g[0],V*(1-p/100))?`Taking ${p}% off ${M(V)} is a common mistake: the ${p}% is of last year’s rent, not this year’s.`:'Multiply 1% by 100.',doneH:`Last year: <b>${M(O)}</b>`})];q.finishMsg=`Check: ${pc(100+p)} of ${M(O)} = ${M(V)} ✓`}
+ else if(kind==='popn'){const A=3273363,B=4044210,inc=B-A,p=100*inc/A;
+  Object.assign(q,{exam:1,title:'Resident population',prompt:'<p>The table shows the resident population of Singapore in three years.</p><table class="ptable"><tr><th>Year</th><th>2000</th><th>2010</th><th>2020</th></tr><tr><th>Resident population</th><td>3 273 363</td><td>3 771 721</td><td>4 044 210</td></tr></table><p>Calculate the percentage increase in the resident population from 2000 to 2020.</p>',eq:'Population 2000 → 2020',key:'pop'});
+  q.board=q=>{const k=q.st.k||0;return chgBars({p,up:true,k,showP:k>=2,pT:k>=2?'+23.5%':'?%',orig:'2000',neu:'2020',oldT:'3 273 363',chgT:k>=1?'+770 847':'?',newT:'4 044 210'})};
+  steps=[N({title:'The increase',body:'4 044 210 − 3 273 363 = [[0]]',ans:[inc],hint:'Subtract the 2000 population from the 2020 population.',doneH:'Increase = 770 847'}),N({title:'Percentage increase',pre:'Give your answer correct to 3 significant figures.',body:`${frH('770 847','3 273 363')} × 100% = [[0]]%`,ans:[a3(p)],hint:'Divide by the 2000 population (the original).',wrong:(b,g)=>near(g[0],100*inc/B)?'Divide by the original value, the 2000 population.':'770 847 × 100 ÷ 3 273 363',doneH:'<b>23.5%</b> (3 s.f.)'})];q.finishMsg='The 2010 figure is not needed for this part.'}
+ else if(kind==='cgs'){Object.assign(q,{exam:1,title:'Company revenue',prompt:'<p>In 2023, the revenue of a company was 12% more than in 2022.<br>In 2024, it was 30% less than in 2023.</p><p>(a) Given that <i>p</i> represents the revenue of the company in 2022, express the revenue in 2023 in terms of <i>p</i>.</p><p>(b) Ben said that in 2024, the revenue of the company was 33.6% less than in 2022.<br>Do you agree?<br>You must show your calculations.</p>',eq:'+12% then −30%',key:'cgs'});
+  q.board=q=>{const k=q.st.k||0;return lab('2022 revenue = p = 100%')+barsH([{n:'2022',segs:[S(0,100,'base','100%','p')]},{n:'2023',segs:[S(0,100,'base'),S(100,112,'inc','+12%')],tot:{a:0,b:112,t:k>=1?'1.12p':'?',c:'ok'}},k>=1?{n:'2024',segs:[S(0,78.4,'base',k>=3?'78.4%':''),S(78.4,112,'dec','−30% of 1.12p')],tot:{a:0,b:78.4,t:k>=2?'0.784p':'?',c:'ok'}}:null],{max:115,mark:100})+cap(k>=3?'78.4% of p is 21.6% less than p.':'')};
+  steps=[N({title:'(a) Revenue in 2023',body:'Revenue in 2023 = [[0]]<i>p</i>',ans:[1.12],hint:'100% + 12% = 112% = 1.12',doneH:'(a) 1.12<i>p</i>'}),N({title:'Revenue in 2024',body:'Revenue in 2024 = [[0]]<i>p</i>',ans:[0.784],hint:'0.7 × 1.12',wrong:(b,g)=>near(g[0],0.82)?'Do not subtract the percentages. Multiply: 0.7 × 1.12.':'0.7 × 1.12 = ?',doneH:'2024: 0.784<i>p</i>'}),
+   N({title:'Percentage decrease from 2022 to 2024',body:'(1 − 0.784) × 100% = [[0]]%',ans:[21.6],hint:'p − 0.784p = 0.216p',doneH:'21.6% less than 2022'}),
+   C({title:'(b) Do you agree with Ben?',opts:[{h:'No. The revenue in 2024 was 0.784p, which is 21.6% less than in 2022, not 33.6%.',ok:true},{h:'Yes. 1.12p × 0.3 = 0.336p, so it is 33.6% less.',why:'0.336p is the amount lost from 2023 to 2024. Compare 2024 (0.784p) with 2022 (p) instead.'},{h:'No. It is 18% less, because 30% − 12% = 18%.',why:'The percentages have different bases, so you cannot subtract them. Use 0.784p.'}],hint:'Compare 0.784p with p.',doneH:'I do not agree: it was 21.6% less.'})];q.finishMsg='Ben used 30% of 1.12p = 0.336p, which is the drop from 2023 to 2024, not the change from 2022.'}
+ else{Object.assign(q,{exam:1,title:'Two years of earnings',prompt:'<p>In 2023, Sandra earned 20% less than what she earned in 2022.<br>In 2024, she earned 15% more than what she earned in 2023.</p><p>If she earned $49 680 in 2024, how much did she earn in 2022?</p>',eq:'−20% then +15% = $49 680',key:'san'});
+  q.board=q=>{const k=q.st.k||0;return lab('Work backwards from 2024')+barsH([{n:'2022',segs:[S(0,100,'base','100%',k>=2?'$54 000':'?',{vc:k>=2?'ok':'q'})]},{n:'2023',segs:[S(0,80,'base',k>=2?'80%':'?%',k>=1?'$43 200':'?',{vc:k>=1?'ok':'q'}),S(80,100,'dec','−20%')]},{n:'2024',segs:[S(0,80,'base'),S(80,92,'inc','+15% of 2023')],tot:{a:0,b:92,t:'$49 680',c:'ok'}}],{max:102,mark:100})};
+  steps=[N({title:'Earnings in 2023',body:'$49 680 = [[1]]% of 2023 earnings<br>2023 earnings = $[[0]]',ans:[43200,115],hint:'2024 is 15% more than 2023, so $49 680 = 115% of 2023 earnings. Then 49 680 ÷ 1.15.',wrong:(b,g)=>b.includes(1)?'2023 earnings are the 100%. 2024 is 15% more than that.':near(g[0],49680*0.85)?'The 15% is of the 2023 amount, so divide by 1.15 instead of taking 15% off.':'49 680 ÷ 1.15 = ?',doneH:'2023: $43 200'}),
+   N({title:'Earnings in 2022',body:'$43 200 = [[1]]% of 2022 earnings<br>2022 earnings = $[[0]]',ans:[54000,80],hint:'2023 is 20% less than 2022, so $43 200 = 80% of 2022 earnings. Then 43 200 ÷ 0.8.',doneH:'2022: <b>$54 000</b>'})];q.finishMsg='Check: 80% of $54 000 = $43 200, and 115% of $43 200 = $49 680 ✓'}
+ q.steps=steps;return q}
+
+/* ================= Tab 4: money ================= */
+const GST=9;
+function genMoney(mode){const q={st:{}};
+ const kind=pick({easy:['discP','sale','sale','profP','lossP','gst'],medium:['spProf','spProf','comm','lossSP','bill','frank','noor','spsLap','shoes'],hard:['cpFromSP','mpFromSale','speakers','tablet','fmss','ahs','gstRev','algDisc','algDisc','algMark','algMark','algPaint','algOrder']}[mode]);q.kind=kind;let steps=[];
+ if(kind==='discP'){const X=pick(['watch','scarf','necklace','pair of headphones','school bag','rice cooker']);let mp,sp,p;do{mp=R(4,60)*10;p=pick([10,15,20,25,30,35,37.5,40,12,5,8]);sp=mp*(1-p/100)}while(!Number.isInteger(sp*100)||sp!==r2(sp));const d=mp-sp;
+  Object.assign(q,{title:'Percentage discount',prompt:`<p>A ${X} priced at ${M(mp)} is sold for ${M(sp)}. Find the percentage discount.</p>`,eq:`${M(mp)} → ${M(sp)}`,key:'dp'+mp+sp});
+  q.board=q=>{const k=q.st.k||0;return lab('The marked price is 100%')+barsH([{n:'Marked price',segs:[S(0,100,'base','100%',M(mp))]},{n:'Sale price',segs:[S(0,100-p,'base','',M(sp)),S(100-p,100,'dec',k>=2?`${pc(p)} off`:'?%',k>=1?`discount ${M(d)}`:'discount ?',{vc:'bad',tq:k<2})]}],{max:102,mark:100})};
+  steps=[N({title:'Find the discount',pre:'Discount = marked price − sale price',body:`${M(mp)} − ${M(sp)} = $[[0]]`,ans:[am(d)],hint:'Subtract.',doneH:`Discount = ${M(d)}`}),
+   N({title:'Percentage discount',pre:`Percentage discount = ${frH('discount','marked price')} × 100%`,body:`${frH(dp(d),dp(mp))} × 100% = [[0]]%`,ans:[a3(p)],hint:'Divide by the marked price.',wrong:(b,g)=>near(g[0],100*d/sp)?'Divide by the <b>marked</b> price, not the sale price.':`${dp(d)} × 100 ÷ ${mp}`,doneH:`Percentage discount = <b>${pc(p)}</b>`})];q.finishMsg='The percentage discount is always a percentage of the marked price.'}
+ else if(kind==='sale'){const X=pick(['washing machine','folding table','pair of shoes','laptop','television set','bicycle']);let mp,p,d;do{mp=R(3,90)*10;p=pick([5,6,10,12,15,20,25,30,40]);d=mp*p/100}while(r2(d)!==d);const sp=mp-d;
+  Object.assign(q,{title:'Find the sale price',prompt:`<p>The marked price of a ${X} is ${M(mp)}. A discount of ${p}% is given during a sale. Find the sale price of the ${X}.</p>`,eq:`${M(mp)} −${p}%`,key:'sale'+mp+p});
+  q.board=q=>{const k=q.st.k||0;return lab('The marked price is 100%')+barsH([{n:'Marked price',segs:[S(0,100,'base','100%',M(mp))]},{n:'Sale price',segs:[S(0,100-p,k>=2?'part':'base',`${100-p}%`,k>=2?M(sp):'?',{vc:'part'}),S(100-p,100,'dec',`${p}%`,k>=1?M(d):'')]}],{max:102,mark:100})};
+  steps=[N({title:'Find the discount',body:`${p}% of ${M(mp)} = $[[0]]`,ans:[am(d)],hint:`${frH(p,100)} × ${mp}`,doneH:`Discount = ${M(d)}`}),N({title:'Find the sale price',body:`${M(mp)} − ${M(d)} = $[[0]]`,ans:[am(sp)],hint:'Marked price − discount',doneH:`Sale price = <b>${M(sp)}</b>`})];q.finishMsg=`Or in one step: ${100-p}% of ${M(mp)} = ${M(sp)}.`}
+ else if(kind==='profP'||kind==='lossP'){const up=kind==='profP',X=pick(['bicycle','bag','phone','painting','chair','camera']);let cp,sp,p;do{cp=R(4,80)*5;p=pick(up?[20,25,30,40,50,12.5,15,60,10,33.33333333333333]:[10,20,25,5,15,12.5,30,40]);sp=cp*(up?1+p/100:1-p/100)}while(Math.abs(sp-r2(sp))>1e-9);sp=r2(sp);const pl=Math.abs(sp-cp);
+  Object.assign(q,{title:`Percentage ${up?'profit':'loss'}`,prompt:`<p>A ${X} which costs ${M(cp)} is sold for ${M(sp)}. Express the ${up?'profit':'loss'} as a percentage of the cost price.${clean(p)?'':' Give your answer correct to 3 significant figures.'}</p>`,eq:`cost ${M(cp)}, sold ${M(sp)}`,key:kind+cp+sp});
+  q.board=q=>{const k=q.st.k||0;return lab('The cost price is 100%')+chgBars({p,up,k,showP:k>=2,pT:k>=2?(up?'+':'−')+pc(p):'?%',orig:'Cost price',neu:'Selling price',oldT:M(cp),chgT:k>=1?`${up?'profit':'loss'} ${M(pl)}`:'?',newT:M(sp)})};
+  steps=[N({title:`Find the ${up?'profit':'loss'}`,pre:up?'Profit = selling price − cost price':'Loss = cost price − selling price',body:`${up?`${M(sp)} − ${M(cp)}`:`${M(cp)} − ${M(sp)}`} = $[[0]]`,ans:[am(pl)],hint:'Subtract.',doneH:`${up?'Profit':'Loss'} = ${M(pl)}`}),
+   N({title:`${up?'Profit':'Loss'} as a percentage of the cost price`,body:`${frH(dp(pl),dp(cp))} × 100% = [[0]]%`,ans:[a3(p)],hint:'Divide by the cost price.',wrong:(b,g)=>near(g[0],100*pl/sp)?'That is a percentage of the selling price. This question wants the cost price.':`${dp(pl)} × 100 ÷ ${dp(cp)}`,doneH:`<b>${pc(p)}</b> ${up?'profit':'loss'}`})];q.finishMsg=`Percentage ${up?'profit':'loss'} = ${frH(up?'profit':'loss','cost price')} × 100%`}
+ else if(kind==='gst'){const X=pick(['piece of furniture','microwave oven','printer','pair of spectacles','desk']);const pr=R(8,90)*10,g=pr*GST/100,t=pr+g;
+  Object.assign(q,{title:'Add GST',prompt:`<p>A ${X} costs ${M(pr)} before GST. Given that GST is at ${GST}%, calculate the total amount of money Devi has to pay for it.</p>`,eq:`${M(pr)} + ${GST}% GST`,key:'gst'+pr});
+  q.board=q=>{const k=q.st.k||0;return chgBars({p:GST,up:true,k,orig:'Before GST',neu:'With GST',oldT:M(pr),chgT:k>=1?`GST ${M(g)}`:'?',newT:k>=2?M(t):'?'})+cap('GST is paid on top of the price.')};
+  steps=[N({title:'Find the GST',body:`${GST}% of ${M(pr)} = $[[0]]`,ans:[am(g)],hint:`0.0${GST} × ${pr}`,doneH:`GST = ${M(g)}`}),N({title:'Total to pay',body:`${M(pr)} + ${M(g)} = $[[0]]`,ans:[am(t)],hint:'Add the GST to the price.',doneH:`Total = <b>${M(t)}</b>`})];q.finishMsg=`Or: ${100+GST}% of ${M(pr)} = ${M(t)}.`}
+ else if(kind==='spProf'){const up=Math.random()<.55,X=pick(['gold chain','car','sofa','watch','guitar']);let cp,p;do{cp=R(20,900)*10;p=pick(up?[27,15,20,35,12,8,40]:[6,10,15,12,20,4])}while(!Number.isInteger(cp*p));const sp=cp*(up?1+p/100:1-p/100);
+  Object.assign(q,{title:'Find the selling price',prompt:`<p>A ${X} which costs ${M(cp)} is sold at a ${up?'profit':'loss'} of ${p}% on the cost price. Find its selling price.</p>`,eq:`cost ${M(cp)}, ${up?'+':'−'}${p}%`,key:'spp'+cp+p});
+  q.board=q=>{const k=q.st.k||0;return chgBars({eT:k>=1?undefined:'?%',p,up,k,orig:'Cost price',neu:'Selling price',oldT:M(cp),newT:k>=1?(k>=2?M(sp):pc(up?100+p:100-p)):'?'})};
+  steps=[N({title:'Selling price as a percentage of the cost price',body:`Selling price = [[0]]% of the cost price`,ans:[up?100+p:100-p],hint:'Cost price = 100%.',doneH:`Selling price = ${up?100+p:100-p}% of the cost price`}),N({title:'Find the selling price',body:`${frH(up?100+p:100-p,100)} × ${M(cp)} = $[[0]]`,ans:[am(sp)],hint:`${(up?100+p:100-p)/100} × ${cp}`,doneH:`Selling price = <b>${M(sp)}</b>`})]}
+ else if(kind==='comm'){const v=Math.random()<.6;const sp=R(20,99)*10000,c=pick([1.5,2,2.5,3,1]),cm=sp*c/100;
+  if(v){Object.assign(q,{title:'Commission',prompt:`<p>A property agent sells a house for ${M(sp)}, of which he receives a commission of ${c}%. Calculate the amount of commission the agent receives.</p>`,eq:`${c}% of ${M(sp)}`,key:'cm'+sp+c});
+   q.board=q=>{const k=q.st.k||0;return barsH([{n:'Selling price',segs:[S(0,100,'base','100%',M(sp)),S(0,c,'inc',`${c}%`,k>=1?M(cm):'?',{vc:'ok'})]}])+cap(`The commission is a small slice (${c}%) of the selling price.`)};
+   steps=[N({title:'Find the commission',body:`${c}% of ${M(sp)} = $[[0]]`,ans:[am(cm)],hint:`${frH(c,100)} × ${grp(String(sp))}`,doneH:`Commission = <b>${M(cm)}</b>`})]}
+  else{Object.assign(q,{title:'Find the selling price',prompt:`<p>A property agent charges a commission of ${c}% on the selling price of a house. Given that he receives a commission of ${M(cm)}, find the selling price of the house.</p>`,eq:`${c}% = ${M(cm)}`,key:'cmr'+sp+c});
+   q.board=q=>{const k=q.st.k||0;return barsH([{n:'Selling price',segs:[S(0,100,'q','100%',k>=2?M(sp):'?',{vc:k>=2?'ok':'q'}),S(0,c,'inc',`${c}%`,M(cm),{vc:'ok'})]}])+cap(k>=1?`1% of the selling price = ${M(cm/c)}`:'')};
+   steps=[N({title:'Find 1%',body:`${c}% of the selling price = ${M(cm)}<br>1% of the selling price = ${M(cm)} ÷ ${c} = $[[0]]`,ans:[am(cm/c)],hint:`Divide both sides by ${c}.`,doneH:`1% of the selling price = ${M(cm/c)}`}),N({title:'Find 100%',body:`100% of the selling price = ${M(cm/c)} × 100 = $[[0]]`,ans:[am(sp)],hint:'Multiply by 100.',doneH:`Selling price = <b>${M(sp)}</b>`})]}}
+ else if(kind==='lossSP'){const X=pick([{t:'An antique chest which costs $C is sold for $S.',w:'Express the loss as a percentage of the selling price.'},{t:'A bag costs $C. It is sold for $S.',w:'Express the loss as a percentage of the selling price.'}]);const cp=pick([6000,28,120,450,84]),sp=pick([0.875,0.8,0.9,0.75])*cp,l=cp-sp,p=100*l/sp,pc2=100*l/cp;
+  Object.assign(q,{title:'Loss as a percentage of the selling price',prompt:`<p>${X.t.replace('C',grp(String(cp))).replace('S',grp(String(r2(sp))))} ${X.w}${clean(p)?'':' Give your answer correct to 3 significant figures.'}</p>`,eq:`cost ${M(cp)}, sold ${M(sp)}`,key:'lsp'+cp+sp});
+  q.board=q=>{const k=q.st.k||0;const r=100*cp/sp;return lab('This time the <b>selling price</b> is the 100%')+barsH([{n:'Selling price',segs:[S(0,100,'part','100%',M(sp))]},{n:'Cost price',segs:[S(0,100,'base'),S(100,r,'dec',k>=2?pc(p):'?%',k>=1?`loss ${M(l)}`:'loss ?',{vc:'bad',tq:k<2})],tot:{a:0,b:r,t:M(cp)}}],{max:r+3,mark:100})};
+  steps=[N({title:'Find the loss',body:`${M(cp)} − ${M(sp)} = $[[0]]`,ans:[am(l)],hint:'Cost price − selling price',doneH:`Loss = ${M(l)}`}),N({title:'Loss as a percentage of the selling price',body:`${frH(dp(l),dp(sp))} × 100% = [[0]]%`,ans:[a3(p)],hint:'Divide by the selling price this time.',wrong:(b,g)=>near(g[0],pc2)?'That is a percentage of the cost price. Divide by the selling price.':`${dp(l)} × 100 ÷ ${dp(sp)}`,doneH:`<b>${pc(p)}</b> of the selling price`})];q.finishMsg=`Read carefully: “of the selling price” means divide by the selling price. (As a percentage of the cost price it would be ${pc(pc2)}.)`}
+ else if(kind==='bill'){const mp=R(4,15)*10,d=pick([10,15,20,25]),ad=mp*(1-d/100),sc=r2(ad*0.1),g=r2((ad+sc)*GST/100),t=r2(ad+sc+g);
+  Object.assign(q,{title:'Restaurant bill',prompt:`<p>Imran has dinner with his family at a restaurant which offers a ${d}% discount. The marked price of the food that they order is ${M(mp)}.</p><p>Given that there is a service charge of 10% and GST is at ${GST}%, calculate the total amount of money he has to pay.</p>`,eq:`${M(mp)}, −${d}%, +10%, +${GST}%`,key:'bill'+mp+d});
+  q.board=q=>{const k=q.st.k||0;const a=100-d,b=a*1.1,c=b*(1+GST/100);return lab('Each charge is on the amount before it')+barsH([{n:'Marked price',segs:[S(0,100,'base','100%',M(mp))]},
+   {n:'After discount',segs:[S(0,a,'base','',k>=1?M(ad):'?'),S(a,100,'dec',`−${d}%`)]},
+   k>=1?{n:'+ service',segs:[S(0,a,'base'),S(a,b,'inc','+10%',k>=2?M(sc):'?',{vc:'inc'})]}:null,
+   k>=2?{n:'+ GST',segs:[S(0,b,'base'),S(b,c,'teal',`+${GST}%`,k>=3?M(g):'?')],tot:k>=4?{a:0,b:c,t:`total ${M(t)}`,c:'ok'}:null}:null],{max:102,mark:100})};
+  steps=[N({title:'Price after the discount',body:`Price after the discount = $[[0]]`,ans:[am(ad)],hint:`${(100-d)/100} × ${mp}`,doneH:`After discount: ${M(ad)}`}),
+   N({title:'Service charge',pre:'The service charge is 10% of the price after the discount.',body:`10% of ${M(ad)} = $[[0]]`,ans:[am(sc)],hint:`${M(ad)} ÷ 10`,wrong:(b,g)=>near(g[0],mp/10)?'Use the price <b>after</b> the discount.':'10% = ÷ 10',doneH:`Service charge: ${M(sc)}`}),
+   N({title:'GST',pre:'GST is charged on the price after discount <b>plus</b> the service charge.',body:`${GST}% of (${M(ad)} + ${M(sc)}) = $[[0]]`,ans:[am(g)],hint:`0.0${GST} × ${r2(ad+sc)}. Round to the nearest cent.`,wrong:(b,g2)=>near(g2[0],r2(ad*GST/100))?'GST is also paid on the service charge. Add it first.':`0.0${GST} × ${r2(ad+sc)}`,doneH:`GST: ${M(g)}`}),
+   N({title:'Total to pay',body:`${M(ad)} + ${M(sc)} + ${M(g)} = $[[0]]`,ans:[am(t)],hint:'Add them up.',doneH:`Total: <b>${M(t)}</b>`})];q.finishMsg=`Quick check: ${M(mp)} × ${(100-d)/100} × 1.1 × 1.0${GST} = ${M(mp*(1-d/100)*1.1*(1+GST/100))}`}
+ else if(kind==='frank'){Object.assign(q,{exam:1,title:'Antique vase',prompt:'<p>Frank bought an antique vase for $345.<br>One year later he sold it for a profit of 180% of the cost price.</p><p>Calculate the selling price.</p>',eq:'$345, profit 180%',key:'frank'});
+  q.board=q=>{const k=q.st.k||0;return lab('Cost price = 100%. The profit alone is 180%!')+barsH([{n:'Cost price',segs:[S(0,100,'base','100%','$345')]},{n:'Selling price',segs:[S(0,100,'base','100%'),S(100,280,'inc','+180% profit',k>=1?'$621':'?',{vc:'inc'})],tot:{a:0,b:280,t:k>=2?'280% = $966':'?',c:'ok'}}],{max:285,mark:100})};
+  steps=[N({title:'Find the profit',body:'180% of $345 = $[[0]]',ans:[621],hint:'1.8 × 345',doneH:'Profit = $621'}),N({title:'Find the selling price',body:'$345 + $621 = $[[0]]',ans:[966],hint:'Cost price + profit',wrong:(b,g)=>near(g[0],621)?'$621 is only the profit. Add the cost price.':'Add.',doneH:'Selling price = <b>$966</b>'})];q.finishMsg='Or: 280% of $345 = 2.8 × 345 = $966. A profit can be more than 100%.'}
+ else if(kind==='noor'){Object.assign(q,{exam:1,title:'Pay and bonus',prompt:'<p>Noor works in a shop.<br>She is paid $10.50 for each hour she works.<br>She is also paid a bonus of 6% of the value of the goods she sells.<br>One week she works for 32 hours and sells goods to the value of $1350.</p><p>Calculate her total earnings for the week.</p>',eq:'Noor’s week',key:'noor'});
+  q.board=q=>{const k=q.st.k||0;return lab('Her bonus is a slice of the goods she sold')+barsH([{n:'Goods sold',segs:[S(0,100,'base','100%','$1350'),S(0,6,'inc','6%',k>=2?'$81':'?',{vc:'ok'})]}])+`<div class="flow"><span class="fb2 ${k>=1?'':'fq'}">pay ${k>=1?'$336':'?'}</span><span class="ar">+</span><span class="fb2 ${k>=2?'':'fq'}">bonus ${k>=2?'$81':'?'}</span><span class="ar">=</span><span class="fb2 ${k>=3?'':'fq'}">${k>=3?'$417':'?'}</span></div>`};
+  steps=[N({title:'Pay for the hours',body:'32 × $10.50 = $[[0]]',ans:[336],hint:'32 × 10.5',doneH:'Pay: $336'}),N({title:'Bonus',body:'6% of $1350 = $[[0]]',ans:[81],hint:'0.06 × 1350',doneH:'Bonus: $81'}),N({title:'Total earnings',body:'$336 + $81 = $[[0]]',ans:[417],hint:'Add.',doneH:'Total: <b>$417</b>'})]}
+ else if(kind==='spsLap'){Object.assign(q,{exam:1,title:'Laptop on promotion',prompt:'<p>A laptop is sold in a shop for $1600. During a promotion, the shop offers a 25% discount on the laptop. If the shop originally bought the laptop from the supplier at $1000, calculate the percentage profit made by the shop.</p>',eq:'$1600 −25%, cost $1000',key:'sps'});
+  q.board=q=>{const k=q.st.k||0;return k<1?lab('Step 1: the marked price $1600 is 100%')+barsH([{n:'Marked',segs:[S(0,100,'base','100%','$1600')]},{n:'Sale',segs:[S(0,75,'base','?%','?',{tq:1}),S(75,100,'dec','−25%')]}],{max:102,mark:100})
+   :lab('Step 2: now the cost price $1000 is 100%')+chgBars({p:20,up:true,k,showP:k>=3,pT:k>=3?'+20%':'?%',orig:'Cost price',neu:'Sale price',oldT:'$1000',chgT:k>=2?'profit $200':'?',newT:'$1200'})};
+  steps=[N({title:'Sale price',body:'Sale price = $[[0]]',ans:[1200],hint:'100% − 25% = 75%',wrong:(b,g)=>near(g[0],400)?'$400 is the discount. Take it off $1600.':'0.75 × 1600',doneH:'Sale price: $1200'}),N({title:'Profit',body:'$1200 − $1000 = $[[0]]',ans:[200],hint:'Selling price − cost price',doneH:'Profit: $200'}),
+   N({title:'Percentage profit',pre:'Percentage profit is on the cost price.',body:`${frH(200,1000)} × 100% = [[0]]%`,ans:[20],hint:'Divide by the cost price, $1000.',wrong:(b,g)=>near(g[0],100*200/1200)?'Divide by the cost price ($1000), not the selling price.':near(g[0],12.5)?'Divide by the cost price ($1000), not the marked price.':'200 × 100 ÷ 1000',doneH:'<b>20%</b> profit'})];q.finishMsg='Two different 100%s: the discount is on the marked price, the profit is on the cost price.'}
+ else if(kind==='shoes'){Object.assign(q,{exam:1,title:'Running shoes',prompt:'<p>During the sale, a pair of running shoes originally priced at $175 was marked down by 15%.<br>Customers with a membership card get an additional 12% discount off the marked down price.</p><p>How much would a member save in total during the sale?</p>',eq:'$175 −15% −12%',key:'shoe'});
+  q.board=q=>{const k=q.st.k||0;const b=85,c=85*0.88;return lab('$175 = 100%')+barsH([{n:'Original',segs:[S(0,100,'base','100%','$175')]},{n:'Marked down',segs:[S(0,b,'base','85%',k>=2?'$148.75':'?'),S(b,100,'dec','−15%',k>=1?'$26.25':'?',{vc:'bad'})]},
+   k>=2?{n:'Member',segs:[S(0,c,'base',k>=3?'74.8%':''),S(c,b,'dec','−12%',k>=3?'$17.85':'?',{vc:'bad'}),S(b,100,'dec','')],tot:k>=4?{a:c,b:100,t:'saved $44.10',c:'bad'}:null}:null],{max:102,mark:100})+cap(k>=2?'The 12% is of the marked down price, so it is smaller than 12% of $175.':'')};
+  steps=[N({title:'First discount',body:'15% of $175 = $[[0]]',ans:[am(26.25)],hint:'0.15 × 175',doneH:'First discount: $26.25'}),N({title:'Marked down price',body:'$175 − $26.25 = $[[0]]',ans:[am(148.75)],hint:'Subtract.',doneH:'Marked down price: $148.75'}),
+   N({title:'Member’s extra discount',body:'12% of $148.75 = $[[0]]',ans:[am(17.85)],hint:'0.12 × 148.75',wrong:(b,g)=>near(g[0],21)?'12% of the <b>marked down</b> price, not of $175.':'0.12 × 148.75',doneH:'Extra discount: $17.85'}),
+   N({title:'Total saved',body:'$26.25 + $17.85 = $[[0]]',ans:[am(44.10)],hint:'Add the two discounts.',wrong:(b,g)=>near(g[0],130.9)?'That is what the member pays. The question asks how much is saved.':near(g[0],47.25)?'15% + 12% = 27% of $175 is not right: the 12% is of the smaller price.':'Add the two discounts.',doneH:'Total saved: <b>$44.10</b>'})];q.finishMsg='Not 27% of $175 ($47.25), because the second discount is on the smaller, marked down price.'}
+ else if(kind==='cpFromSP'){const up=Math.random()<.6,X=pick([{t:'A bookseller gains P% on the cost price by selling a book for $S.',l:'A bookseller loses P% on the cost price by selling a book for $S.'},{t:'A shopkeeper gains P% on the cost price by selling a smartphone for $S.',l:'A shopkeeper makes a loss of P% on the cost price by selling a smartphone for $S.'}]);let cp,p;do{cp=R(4,200)*5;p=pick(up?[30,35,25,20,15,12,40]:[10,20,15,25,8])}while(!Number.isInteger(cp*p));const fp=up?100+p:100-p,sp=cp*fp/100;
+  Object.assign(q,{title:'Find the cost price',prompt:`<p>${(up?X.t:X.l).replace('P',p).replace('S',grp(String(r2(sp))))} Calculate the cost price.</p>`,eq:`${fp}% = ${M(sp)}`,key:'cps'+cp+p});
+  q.board=q=>{const k=q.st.k||0;return lab('The cost price is the unknown 100%')+chgBars({eT:k>=1?undefined:'?%',p,up,k,orig:'Cost price',neu:'Selling price',oldT:k>=3?M(cp):'?',newT:k>=1?`${fp}% = ${M(sp)}`:M(sp)})+cap(k>=2?`1% of the cost price = ${M(sp/fp)}`:'')};
+  steps=[N({title:'Selling price as a percentage of cost price',body:`${M(sp)} = [[0]]% of the cost price`,ans:[fp],hint:'Cost price = 100%.',doneH:`${fp}% of the cost price = ${M(sp)}`}),N({title:'Find 1%',body:`${fp}% of the cost price = ${M(sp)}<br>1% of the cost price = ${M(sp)} ÷ ${fp} = $[[0]]`,ans:[am(sp/fp)],hint:`Divide both sides by ${fp}.`,doneH:`1% of the cost price = ${M(sp/fp)}`}),
+   N({title:'Find the cost price (100%)',body:`100% of the cost price = ${M(sp/fp)} × 100 = $[[0]]`,ans:[am(cp)],hint:'Multiply by 100.',wrong:(b,g)=>near(g[0],sp*(up?1-p/100:1+p/100))?`The ${p}% is of the cost price, not the selling price. Use 1% × 100.`:'1% × 100',doneH:`Cost price = <b>${M(cp)}</b>`})]}
+ else if(kind==='mpFromSale'){const X=pick([{n:'sculpture',sp:533,d:18,a:10,b:8},{n:'laptop',sp:1274,d:9,a:5,b:4},{n:'air conditioner',sp:700,d:12.5,a:10,b:2.5}]);const mp=X.sp/(1-X.d/100),s1=mp*(1-X.a/100),s2=r2(s1*(1-X.b/100));
+  Object.assign(q,{title:'Find the marked price',prompt:`<p>A ${X.n} is sold for ${M(X.sp)} after a discount of ${X.d}%.</p><p>(i) Calculate the marked price of the ${X.n}.<br>(ii) If a ${X.a}% discount is given on the marked price of the ${X.n} before it is sold at a further discount of ${X.b}%, would the sale price still be ${M(X.sp)}? Show your working clearly.</p>`,eq:`${M(X.sp)} after ${X.d}%`,key:'mps'+X.n});
+  q.board=q=>{const k=q.st.k||0;const e=100-X.d,f=100-X.a,g=f*(1-X.b/100);return lab('Marked price = 100%')+barsH([{n:'Marked price',segs:[S(0,100,'q','100%',k>=2?M(mp):'?',{vc:k>=2?'ok':'q'})]},{n:`−${X.d}%`,segs:[S(0,e,'base',k>=1?`${e}%`:'?%',M(X.sp),{tq:k<1}),S(e,100,'dec',`−${X.d}%`)]},
+   k>=2?{n:`−${X.a}%, −${X.b}%`,segs:[S(0,g,'part',k>=4?pc(g):'',k>=4?M(s2):'?',{vc:'part'}),S(g,f,'dec',`−${X.b}%`),S(f,100,'dec',`−${X.a}%`)]}:null],{max:102,mark:100})};
+  steps=[N({title:'Sale price as a percentage of the marked price',body:`Sale price = [[0]]% of the marked price`,ans:[100-X.d],hint:'Marked price = 100%.',doneH:`${100-X.d}% of the marked price = ${M(X.sp)}`}),N({title:'(i) Marked price',body:`${100-X.d}% of the marked price = ${M(X.sp)}<br>100% of the marked price = ${M(X.sp)} ÷ ${100-X.d} × 100 = $[[0]]`,ans:[am(mp)],hint:`Find 1% first: ${M(X.sp)} ÷ ${100-X.d}.`,doneH:`(i) Marked price = ${M(mp)}`}),
+   N({title:`After the ${X.a}% discount`,body:`${100-X.a}% of ${M(mp)} = $[[0]]`,ans:[am(s1)],hint:`${(100-X.a)/100} × ${mp}`,doneH:`After ${X.a}%: ${M(s1)}`}),N({title:`After the further ${X.b}% discount`,body:`${nf(100-X.b)}% of ${M(s1)} = $[[0]]`,ans:[am(s2)],hint:`${nf((100-X.b)/100)} × ${r2(s1)}`,doneH:`Final price: ${M(s2)}`}),
+   C({title:'(ii) Is it still the same?',opts:[{h:`No. The sale price would be ${M(s2)}, not ${M(X.sp)}.`,ok:true},{h:`Yes, because ${X.a}% + ${X.b}% = ${X.d}%.`,why:`The ${X.b}% is taken from a smaller price, so the total discount is less than ${X.d}%.`}],hint:`Compare ${M(s2)} with ${M(X.sp)}.`,doneH:`No: ${M(s2)} ≠ ${M(X.sp)}`})];q.finishMsg='Successive discounts do not simply add up.'}
+ else if(kind==='speakers'){Object.assign(q,{exam:1,title:'TV speakers',prompt:'<p>A salesman sells a set of TV speakers to Sue for $342.<br>He makes a loss of 5% on the price he paid for the speakers.</p><p>Calculate the price the salesman paid for the speakers.</p>',eq:'$342 at a 5% loss',key:'spk'});
+  q.board=q=>{const k=q.st.k||0;return lab('The price he paid is 100%')+chgBars({eT:k>=1?undefined:'?%',p:5,up:false,k,orig:'He paid',neu:'He sold for',oldT:k>=3?'$360':'?',newT:k>=1?'95% = $342':'$342'})+cap(k>=2?'1% of the price he paid = $3.60':'')};
+  steps=[N({title:'Selling price as a percentage of what he paid',body:`$342 = [[0]]% of the price he paid`,ans:[95],hint:'He lost 5%.',doneH:'95% of the price he paid = $342'}),N({title:'Find 1%',body:'95% of the price he paid = $342<br>1% of the price he paid = $342 ÷ 95 = $[[0]]',ans:[am(3.6)],hint:'342 ÷ 95',doneH:'1% of the price he paid = $3.60'}),
+   N({title:'Price he paid (100%)',body:'100% of the price he paid = $3.60 × 100 = $[[0]]',ans:[360],hint:'3.60 × 100',wrong:(b,g)=>near(g[0],359.1)?'Adding 5% of $342 does not work: the 5% is of the price he paid.':'3.60 × 100',doneH:'He paid <b>$360</b>'})];q.finishMsg='Check: 5% of $360 = $18, and $360 − $18 = $342 ✓'}
+ else if(kind==='tablet'){Object.assign(q,{exam:1,title:'Tablet in a sale',prompt:'<p>The price of a tablet is reduced by 6% in a sale.<br>The sale price of the tablet is $785.</p><p>Calculate the price of the tablet before the sale.<br>Give your answer correct to the nearest dollar.</p>',eq:'$785 after 6% off',key:'tab'});
+  q.board=q=>{const k=q.st.k||0;return chgBars({eT:k>=1?undefined:'?%',p:6,up:false,k,orig:'Before sale',neu:'Sale price',oldT:k>=2?'$835':'?',newT:k>=1?'94% = $785':'$785'})};
+  steps=[N({title:'Sale price as a percentage of the original',body:`$785 = [[0]]% of the original price`,ans:[94],hint:'Original = 100%.',doneH:'94% of the original price = $785'}),
+   N({title:'Price before the sale',pre:'Give your answer correct to the nearest dollar.',body:'94% of the original price = $785<br>100% of the original price = 785 ÷ 94 × 100 = $[[0]]',ans:[{v:835,tol:.001,txt:'835'}],hint:'785 ÷ 0.94 = 835.106…',wrong:(b,g)=>g[0]!=null&&Math.abs(g[0]-835.1064)<0.01?'Correct working! Now round to the nearest dollar.':near(g[0],832.1)?'Adding 6% of $785 does not work: the 6% is of the original price.':'785 ÷ 0.94 = ?',doneH:'<b>$835</b> (nearest dollar)'})];q.finishMsg='Check: 94% of $835 = $784.90 ≈ $785 ✓'}
+ else if(kind==='fmss'){Object.assign(q,{exam:1,title:'Laptop in the Great Singapore Sale',prompt:'<p>A shopkeeper marked the price of a laptop so that he could make a profit of 25% on the cost price. During the Great Singapore Sale, he offered a 10% discount on the marked price and sold it at $1521.</p><p>(a) Calculate the cost price of the laptop.<br>(b) Calculate the profit made during the sale.</p>',eq:'+25%, −10%, $1521',key:'fmss'});
+  q.board=q=>{const k=q.st.k||0;return lab('Cost price = 100%')+barsH([{n:'Cost price',segs:[S(0,100,'base','100%',k>=4?'$1352':'?',{vc:k>=4?'ok':'q'})]},{n:'Marked price',segs:[S(0,100,'base'),S(100,125,'inc','+25%')],tot:{a:0,b:125,t:k>=2?'$1690':'?',c:k>=2?'ok':'q'}},{n:'Sale price',segs:[S(0,112.5,'part','',k>=5?'profit $169 above cost':''),S(112.5,125,'dec','−10%')],tot:{a:0,b:112.5,t:'$1521',c:'ok'}}],{max:128,mark:100})};
+  steps=[N({title:'Sale price as a percentage of the marked price',body:`$1521 = [[0]]% of the marked price`,ans:[90],hint:'The 10% discount is on the marked price.',doneH:'90% of the marked price = $1521'}),N({title:'Marked price',body:'$1521 ÷ 0.9 = $[[0]]',ans:[1690],hint:'1521 ÷ 90 × 100',doneH:'Marked price = $1690'}),
+   N({title:'Marked price as a percentage of the cost price',body:`Marked price = [[0]]% of the cost price`,ans:[125],hint:'The 25% profit is on the cost price.',doneH:'125% of the cost price = $1690'}),N({title:'(a) Cost price',body:'$1690 ÷ 1.25 = $[[0]]',ans:[1352],hint:'1690 ÷ 125 × 100',wrong:(b,g)=>near(g[0],1267.5)?'Taking 25% off $1690 does not work: the 25% is of the cost price.':'1690 ÷ 1.25',doneH:'(a) Cost price = <b>$1352</b>'}),
+   N({title:'(b) Profit during the sale',body:'$1521 − $1352 = $[[0]]',ans:[169],hint:'Selling price − cost price',doneH:'(b) Profit = <b>$169</b>'})];q.finishMsg='Work backwards one 100% at a time: marked price first, then cost price.'}
+ else if(kind==='ahs'){Object.assign(q,{exam:1,title:'Washing machine',prompt:'<p>The price of a washing machine is $900 before discount.<br>After selling the machine at a 20% discount, the seller still makes a profit of 25%.</p><p>Calculate the cost price of the washing machine.</p>',eq:'$900 −20%, profit 25%',key:'ahs'});
+  q.board=q=>{const k=q.st.k||0;return k<1?lab('Step 1: $900 is 100%')+barsH([{n:'Before',segs:[S(0,100,'base','100%','$900')]},{n:'Sale',segs:[S(0,80,'base','?%','?',{tq:1}),S(80,100,'dec','−20%')]}],{max:102,mark:100})
+   :lab('Step 2: now the cost price is the 100%')+chgBars({p:25,up:true,k,orig:'Cost price',neu:'Sale price',oldT:k>=3?'$576':'?',newT:'125% = $720'})};
+  steps=[N({title:'Sale price',body:'Sale price = $[[0]]',ans:[720],hint:'100% − 20% = 80%',doneH:'Sale price = $720'}),N({title:'Sale price as a percentage of the cost price',body:`$720 = [[0]]% of the cost price`,ans:[125],hint:'Profit 25% on the cost price.',doneH:'125% of the cost price = $720'}),
+   N({title:'Cost price',body:'$720 ÷ 1.25 = $[[0]]',ans:[576],hint:'720 ÷ 125 × 100',wrong:(b,g)=>near(g[0],540)?'Taking 25% off $720 does not work: the 25% is of the cost price.':'720 ÷ 1.25',doneH:'Cost price = <b>$576</b>'})];q.finishMsg='Check: 125% of $576 = $720 ✓'}
+ else if(kind==='algDisc'){const X=pick(['jacket','pair of earphones','backpack','table lamp']);const [d1,d2]=pick([[20,10],[25,20],[10,10],[20,25],[15,20],[30,10]]);const c=(1-d1/100)*(1-d2/100),od=100*(1-c);let x,pay,_g=0;do{x=R(5,80)*10;pay=Math.round(x*c*100)/100}while(Math.abs(pay-Math.round(pay))>1e-9&&++_g<500);
+  Object.assign(q,{title:'Price unknown: let it be $x',prompt:`<p>The marked price of a ${X} is $<i>x</i>. During a sale, a discount of ${d1}% is given. Members get a further ${d2}% discount off the sale price.</p><p>(a) Express the price a member pays in terms of <i>x</i>.<br>(b) Find the overall percentage discount a member gets.<br>(c) A member pays ${M(pay)} for the ${X}. Find the value of <i>x</i>.</p>`,eq:`$x −${d1}% −${d2}%`,key:'ad'+d1+d2+pay});
+  q.board=q=>{const k=q.st.k||0,a=100-d1,b=a*(1-d2/100);return lab('Marked price $x = 100%')+barsH([{n:'Marked price',segs:[S(0,100,'base','100%','$x')]},{n:'Sale price',segs:[S(0,a,'base',k>=1?`${a}%`:'?%',k>=1?`$${nf(a/100)}x`:'?',{tq:k<1}),S(a,100,'dec',`−${d1}%`)]},
+   k>=1?{n:'Member',segs:[S(0,b,'part',k>=2?pc(b):'?%',k>=2?`$${nf(c)}x`:'?',{tq:k<2,vc:'part'}),S(b,a,'dec',`−${d2}%`),S(a,100,'dec','')],tot:k>=3?{a:b,b:100,t:`${pc(od)} off`,c:'bad'}:null}:null],{max:102,mark:100})+cap(k>=4?`${nf(c)}x = ${pay}, so x = ${nf(x)}`:'')};
+  steps=[N({title:'Sale price in terms of x',body:'Sale price = $[[0]]<i>x</i>',ans:[1-d1/100],hint:`A ${d1}% discount leaves ${100-d1}% of $x.`,wrong:(b,g)=>near(g[0],d1/100)?'That is the discount. Find what is left.':`${100-d1}% = ${nf((100-d1)/100)}`,doneH:`Sale price = $${nf(1-d1/100)}<i>x</i>`}),
+   N({title:'(a) Price a member pays',pre:`The ${d2}% is off the sale price, not off $x.`,body:'Member pays $[[0]]<i>x</i>',ans:[c],hint:`${100-d2}% of ${nf(1-d1/100)}x = ${nf((100-d2)/100)} × ${nf(1-d1/100)}x`,wrong:(b,g)=>near(g[0],1-(d1+d2)/100)?`Not ${d1+d2}% off: the ${d2}% is off the smaller sale price. Multiply.`:`${nf((100-d2)/100)} × ${nf(1-d1/100)} = ?`,doneH:`(a) $${nf(c)}<i>x</i>`}),
+   N({title:'(b) Overall percentage discount',body:`Discount = <i>x</i> − ${nf(c)}<i>x</i> = [[1]]<i>x</i><br>Percentage discount = [[0]]%`,ans:[od,1-c],hint:`Compare the discount with the marked price x.`,wrong:(b,g)=>near(g[0],d1+d2)?`${d1}% + ${d2}% is too much: the second discount is on a smaller price.`:`(1 − ${nf(c)}) × 100%`,doneH:`(b) ${pc(od)} discount, not ${d1+d2}%`}),
+   N({title:'(c) Find x',body:`${nf(c)}<i>x</i> = ${pay}<br><i>x</i> = [[0]]`,ans:[am(x)],hint:`Divide both sides by ${nf(c)}.`,doneH:`(c) <i>x</i> = <b>${nf(x)}</b>, so the marked price is ${M(x)}`})];q.finishMsg='Letting the unknown price be $x lets you see that successive discounts multiply.'}
+ else if(kind==='algMark'){const [a,b]=pick([[40,25],[50,20],[20,10],[60,25],[30,20],[20,25],[50,40]]);const c=(1+a/100)*(1-b/100),pp=100*(c-1);const X=pick(['bicycle','watch','sofa','handbag']);
+  Object.assign(q,{title:'Marked up, then discounted',prompt:`<p>A shopkeeper buys a ${X} for $<i>x</i>. He marks the price up by ${a}% of the cost price. During a sale, he gives a discount of ${b}% on the marked price.</p><p>(a) Express the sale price in terms of <i>x</i>.<br>(b) Does he make a profit or a loss? Find it as a percentage of the cost price.</p>`,eq:`$x +${a}% −${b}%`,key:'am'+a+b});
+  q.board=q=>{const k=q.st.k||0,m=100+a,s=m*(1-b/100);return lab('Cost price $x = 100%')+barsH([{n:'Cost price',segs:[S(0,100,'base','100%','$x')]},{n:'Marked price',segs:[S(0,100,'base'),S(100,m,'inc',`+${a}%`)],tot:{a:0,b:m,t:k>=1?`$${nf(1+a/100)}x`:'?',c:k>=1?'ok':'q'}},
+   k>=1?{n:'Sale price',segs:[S(0,s,'part',k>=2?pc(s):'?%',null,{tq:k<2}),S(s,m,'dec',`−${b}% of marked`)],tot:{a:0,b:s,t:k>=2?`$${nf(c)}x`:'?',c:k>=2?'part':'q'}}:null],{max:m+3,mark:100})+cap(k>=2?(c>1?'The sale price is still longer than the cost price bar: a profit.':c<1?'The sale price is shorter than the cost price bar: a loss.':'Same as the cost price: no profit, no loss.'):'')};
+  steps=[N({title:'Marked price in terms of x',body:'Marked price = $[[0]]<i>x</i>',ans:[1+a/100],hint:`${a}% more than x is ${100+a}% of x.`,doneH:`Marked price = $${nf(1+a/100)}<i>x</i>`}),
+   N({title:'(a) Sale price in terms of x',body:'Sale price = $[[0]]<i>x</i>',ans:[c],hint:`${100-b}% of ${nf(1+a/100)}x`,wrong:(b2,g)=>near(g[0],1+(a-b)/100)?`Not ${a}% − ${b}%: the discount is ${b}% of the marked price. Multiply.`:`${nf((100-b)/100)} × ${nf(1+a/100)} = ?`,doneH:`(a) $${nf(c)}<i>x</i>`}),
+   C({title:'(b) Profit or loss?',opts:[{h:'Profit',ok:c>1,why:`${nf(c)}x is less than x.`},{h:'Loss',ok:c<1,why:`${nf(c)}x is more than x.`},{h:'Neither',ok:Math.abs(c-1)<1e-9,why:`${nf(c)}x is not equal to x.`}].filter(o=>o.ok||true),row:true,hint:`Compare ${nf(c)}x with x.`,doneH:c>1?'A profit':c<1?'A loss':'Neither'}),
+   N({title:'(b) As a percentage of the cost price',pre:'Type the size of the percentage.',body:`${frH(`${nf(Math.abs(c-1))}x`,'x')} × 100% = [[0]]%`,ans:[Math.abs(pp)],hint:`The difference between ${nf(c)}x and x, compared with x.`,wrong:(b2,g)=>near(g[0],Math.abs(a-b))?`Not ${a} − ${b}. Use ${nf(c)}x.`:'Multiply by 100.',doneH:`(b) ${c>=1?'Profit':'Loss'} of <b>${pc(Math.abs(pp))}</b>`})];q.finishMsg=`You do not need the actual cost: any cost price gives a ${pc(Math.abs(pp))} ${c>=1?'profit':'loss'}.`}
+ else if(kind==='algPaint'){Object.assign(q,{title:'Two paintings',prompt:'<p>A man bought two paintings and then sold them for $<i>x</i> each. He made a profit of 10% for the first painting, but a loss of 10% for the second painting.</p><p>Overall, did he make a profit, a loss or break even? If he did not break even, state the amount of profit or loss, in terms of $<i>x</i>.</p>',eq:'Two paintings at $x',key:'paint'});
+  q.board=q=>{const k=q.st.k||0;return lab('Each painting has its own cost price (its own 100%)')+barsH([{n:'1st: cost',segs:[S(0,100,'base','100%',k>=1?'$10x/11':'?')]},{n:'1st: sold',segs:[S(0,100,'base'),S(100,110,'inc','+10%')],tot:{a:0,b:110,t:'$x',c:'ok'}},{n:'2nd: cost',segs:[S(0,100,'base','100%',k>=2?'$10x/9':'?')]},{n:'2nd: sold',segs:[S(0,90,'base','90%'),S(90,100,'dec','−10%')],tot:{a:0,b:90,t:'$x',c:'ok'}}],{max:113,mark:100})+cap(k>=2?'The second painting cost more, so its 10% loss is bigger than the first painting’s 10% profit.':'')};
+  steps=[N({title:'Cost of the first painting',pre:'110% of the cost = $x. You may type a fraction such as 3/4.',body:'Cost = $[[0]]<i>x</i>',ans:[{v:10/11,tol:.0006,txt:'10/11'}],hint:'x ÷ 1.1 = 10x/11',wrong:(b,g)=>near(g[0],0.9)?'Taking 10% off $x does not work: the 10% is of the cost price. Divide x by 1.1.':'x ÷ 1.1 = ?',doneH:'1st cost = $10<i>x</i>/11'}),
+   N({title:'Cost of the second painting',pre:'90% of the cost = $x.',body:'Cost = $[[0]]<i>x</i>',ans:[{v:10/9,tol:.0006,txt:'10/9'}],hint:'x ÷ 0.9 = 10x/9',wrong:(b,g)=>near(g[0],1.1)?'Adding 10% to $x does not work: divide x by 0.9.':'x ÷ 0.9 = ?',doneH:'2nd cost = $10<i>x</i>/9'}),
+   N({title:'Total cost',body:`${frH('10x',11)} + ${frH('10x',9)} = $[[0]]<i>x</i>`,ans:[{v:200/99,tol:.0006,txt:'200/99'}],hint:'Common denominator 99: 90x/99 + 110x/99.',doneH:'Total cost = $200<i>x</i>/99'}),
+   N({title:'Profit or loss?',pre:'He sold both for $2x altogether. Total cost − total selling price:',body:`${frH('200x',99)} − 2<i>x</i> = $[[0]]<i>x</i>`,ans:[{v:2/99,tol:.0002,txt:'2/99'}],hint:'2x = 198x/99',doneH:'Cost was more than the selling price: a loss of $2<i>x</i>/99'}),
+   C({title:'Conclusion',opts:[{h:'A loss of $2x/99',ok:true},{h:'Break even, because +10% and −10% cancel',why:'The 10%s are of different cost prices, so they do not cancel.'},{h:'A profit of $2x/99',why:'The total cost (200x/99) is more than 2x.'}],hint:'Total cost is more than the total selling price.',doneH:'Overall: a <b>loss of $2<i>x</i>/99</b>'})];q.finishMsg='Same selling price, but different cost prices: the 10% loss is on a bigger amount.'}
+ else if(kind==='algOrder'){Object.assign(q,{title:'Three discounts',prompt:'<p>Kumar wants to buy a sofa set. He is offered 3 successive discounts of 10%, 20% and 25%, and he can arrange them in any order he wants.</p><p>Which order will benefit him the most? Explain your answer.</p>',eq:'10%, 20%, 25% in any order',key:'ord3'});
+  q.board=q=>{const k=q.st.k||0;return lab('Let the price be $x = 100%')+barsH([{n:'10, 20, 25',segs:[S(0,54,'part',k>=1?'54%':'?%',k>=1?'$0.54x':'?',{tq:k<1,vc:'part'}),S(54,100,'dec','')]},{n:'25, 20, 10',segs:[S(0,54,'part',k>=2?'54%':'?%',k>=2?'$0.54x':'?',{tq:k<2,vc:'part'}),S(54,100,'dec','')]}],{max:102,mark:100})};
+  steps=[N({title:'Order 10%, 20%, 25%',pre:'Let the price be $x.',body:'After all three: $[[0]]<i>x</i>',ans:[0.54],hint:'0.9 × 0.8 × 0.75',wrong:(b,g)=>near(g[0],0.45)?'Not 55% off: each discount is on the price after the one before. Multiply.':'0.9 × 0.8 × 0.75 = ?',doneH:'$0.54<i>x</i>'}),
+   N({title:'Order 25%, 20%, 10%',body:'After all three: $[[0]]<i>x</i>',ans:[0.54],hint:'0.75 × 0.8 × 0.9',doneH:'$0.54<i>x</i> again'}),
+   C({title:'Which order is best?',opts:[{h:'Any order: he always pays 0.54x, because multiplication can be done in any order.',ok:true},{h:'Biggest discount first, because it takes off the most money.',why:'Try it: you got 0.54x both ways.'},{h:'Smallest discount first.',why:'Try it: you got 0.54x both ways.'}],hint:'Compare your two answers.',doneH:'The order does not matter: 46% off overall.'})];q.finishMsg='0.9 × 0.8 × 0.75 = 0.75 × 0.8 × 0.9 = 0.54, a total discount of 46%, not 55%.'}
+ else{const pr=R(20,150)*10,t=pr*(1+GST/100);const X=pick(['printer','electronic gadget','vacuum cleaner','blender']);
+  Object.assign(q,{title:'Price before GST',prompt:`<p>A ${X} is sold for ${M(t)} inclusive of ${GST}% GST. Find the marked price of the ${X} (before GST).</p>`,eq:`${M(t)} incl. GST`,key:'gr'+pr});
+  q.board=q=>{const k=q.st.k||0;return chgBars({p:GST,up:true,k,orig:'Before GST',neu:'With GST',oldT:k>=3?M(pr):'?',newT:k>=1?`${100+GST}% = ${M(t)}`:M(t)})};
+  steps=[N({title:'Price with GST as a percentage',body:`${M(t)} = [[0]]% of the price before GST`,ans:[100+GST],hint:'The price before GST is 100%.',doneH:`${100+GST}% of the price before GST = ${M(t)}`}),N({title:'Find 1%',body:`${100+GST}% of the price before GST = ${M(t)}<br>1% of the price before GST = ${M(t)} ÷ ${100+GST} = $[[0]]`,ans:[am(pr/100)],hint:`Divide by ${100+GST}.`,doneH:`1% of the price before GST = ${M(pr/100)}`}),
+   N({title:'Price before GST (100%)',body:`100% of the price before GST = ${M(pr/100)} × 100 = $[[0]]`,ans:[am(pr)],hint:'Multiply by 100.',wrong:(b,g)=>near(g[0],t*(1-GST/100))?`Taking ${GST}% off does not work: the GST is ${GST}% of the price before GST.`:'1% × 100',doneH:`Before GST: <b>${M(pr)}</b>`})]}
+ q.steps=steps;return q}
+
+/* ================= tabs ================= */
+TABS=[
+ {id:'conv',name:'Fractions, decimals, %',ic:'%',gen:genConv,blurb:{easy:'change between percentages, fractions and decimals.',medium:'percentages with decimals (22.5%), awkward fractions (5/8, 2/3) and putting numbers in order.',hard:'percentages above 100% and below 1%, mixed numbers, and spotting mistakes.'},
+  ideas:`<ul><li><b>Per cent</b> means “out of every hundred”: 72% = ${frH(72,100)} = ${frH(18,25)} = 0.72.</li><li>Percentage to decimal: divide by 100 (decimal point 2 places left).</li><li>Fraction or decimal to percentage: multiply by 100%.</li><li>More than 100% is more than 1 whole (160% = 1.6). Less than 1% is less than 0.01 (0.5% = 0.005).</li><li>Leave non-exact answers correct to 3 significant figures.</li></ul>`},
+ {id:'word',name:'Percentage of a quantity',ic:'x%',gen:genWord,blurb:{easy:'find a percentage of a quantity, and write one quantity as a percentage of another.',medium:'“of the rest”, changing units, comparing two groups by percentage, and which one is the 100%.',hard:'multi-step and reverse problems, including exam questions.'},
+  ideas:`<ul><li>Find x% of a quantity: ${frH('x',100)} × quantity. Or find 10% (or 1%) first, then scale up.</li><li>Express a as a percentage of b: ${frH('a','b')} × 100%. Both must be in the <b>same unit</b>.</li><li>To compare groups of different sizes, compare their percentages, not the raw numbers.</li><li>If A is 60% of B, B is <b>not</b> 40% of A. Always ask: what is the 100%?</li><li>Reverse percentage: 30% of the students = 48, so 1% of the students = 48 ÷ 30 = 1.6, and 100% of the students = 160.</li></ul>`},
+ {id:'chg',name:'Percentage change',ic:'±%',gen:genChg,blurb:{easy:'increase or decrease by a percentage, and find a percentage increase.',medium:'percentage decrease, the final-percentage method, percentage points, and exam questions.',hard:'reverse percentages, changes one after another, and spotting wrong claims.'},
+  ideas:`<ul><li>Percentage change = ${frH('increase or decrease','original value')} × 100%. Always divide by the <b>original</b> value.</li><li>New value = final percentage × original value. Increase by 5%: × 105%. Decrease by 5%: × 95%.</li><li>Reverse: 105% of the original salary = $2205, so 1% of the original salary = $21 and 100% of the original salary = $2100.</li><li>+10% then −10% does <b>not</b> bring you back: the bases are different.</li><li>5% to 7% is a rise of 2 <b>percentage points</b>, which is a 40% increase.</li></ul>`},
+ {id:'money',name:'Money',ic:'$',gen:genMoney,blurb:{easy:`discounts, sale price, profit and loss percentages, and ${GST}% GST.`,medium:'selling price from a profit or loss, commission, restaurant bills, and exam questions.',hard:'work backwards to the cost price or marked price, including exam questions.'},
+  ideas:`<ul><li>Profit = selling price − cost price. Loss = cost price − selling price.</li><li>Percentage profit (or loss) = ${frH('profit (or loss)','cost price')} × 100%, unless the question says “of the selling price”.</li><li>Discount = marked price − sale price. Percentage discount = ${frH('discount','marked price')} × 100%.</li><li>GST (${GST}% in Singapore) is added on top, and it is also charged on the service charge.</li><li>Work backwards with the 100%: 82% of the marked price = $533, so 1% of the marked price = $533 ÷ 82.</li></ul>`}];
+$('#modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||TEST)return;G.mode=b.dataset.mode;newQ()});
+$('#reset').onclick=()=>{const b=$('#reset');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Click again to reset all progress';setTimeout(()=>{delete b.dataset.arm;b.textContent='Reset my progress'},4000);return}
+ delete b.dataset.arm;b.textContent='Reset my progress';const lt=P.lastTest;P={c:{}};if(lt)P.lastTest=lt;save();renderTop()};
+/* ================= Test yourself ================= */
+const TPLAN=[{tab:'conv',mode:'medium',label:'Fractions, decimals, %'},{tab:'word',mode:'medium',label:'Percentage of a quantity'},{tab:'word',mode:'hard',label:'Percentage of a quantity'},
+ {tab:'chg',mode:'medium',label:'Percentage change'},{tab:'chg',mode:'hard',label:'Percentage change'},{tab:'money',mode:'medium',label:'Money'},{tab:'money',mode:'hard',label:'Money'}];
+const TRES={c:'Correct',p:'Partly correct',x:'Incorrect'};
+const tResOf=h=>h.show?'x':h.hint?'p':'c';
+function tView(v){$('#tIntro').hidden=v!=='pick';$('#tResult').hidden=v!=='result';$('#tBar').hidden=v!=='run';
+ document.body.classList.toggle('testing',v==='run');document.body.classList.toggle('intest',v!=='none')}
+function tPark(e){const f=document.createDocumentFragment();while(e.firstChild)f.appendChild(e.firstChild);return f}
+function tAllDone(countCur){return TPLAN.every((_,i)=>TEST.rows[i]||(countCur&&i===TEST.i))}
+function tNextOpen(){const n=TPLAN.length;for(let k=1;k<=n;k++){const j=(TEST.i+k)%n;if(!TEST.rows[j])return j}return TEST.i}
+function tStart(){G.saved={tab:G.tab,mode:G.mode};TEST={i:0,rows:[],slots:[],used:[]};tView('run');tQuestion();window.scrollTo({top:0})}
+function tQuestion(){const pl=TPLAN[TEST.i];G.tab=pl.tab;G.mode=pl.mode;let q,g=0;do{q=makeQ(pl.tab,pl.mode)}while(TEST.used.includes(pl.tab+':'+q.kind)&&g++<12);
+ TEST.used.push(pl.tab+':'+q.kind);G.q=q;G.cur=0;renderPaper();renderSteps();tDots()}
+function tGo(j){if(!TEST||j===TEST.i||j<0||j>=TPLAN.length)return;
+ TEST.slots[TEST.i]={q:G.q,cur:G.cur,pa:tPark($('#paper')),st:tPark($('#steps'))};TEST.i=j;const sl=TEST.slots[j];
+ if(!sl){tQuestion()}else{G.q=sl.q;G.cur=sl.cur;G.tab=sl.q.tab;G.mode=sl.q.mode;$('#paper').appendChild(sl.pa);$('#steps').appendChild(sl.st);tDots()}
+ document.querySelectorAll('.tNext').forEach(b=>b.textContent=tAllDone()?'See my results':'Next question');window.scrollTo({top:0})}
+function tDots(){if(!TEST)return;const d=$('#tDots');d.innerHTML='';
+ TPLAN.forEach((p,i)=>{const r=TEST.rows[i];const sl=i===TEST.i?{q:G.q}:TEST.slots[i];let cls=r?r.res:'';if(!r&&sl&&sl.q&&(sl.q.flags.show||sl.q.flags.hint))cls=tResOf(sl.q.flags);if(!cls&&sl)cls='seen';
+  const s=el('span',cls+(i===TEST.i?' now':''),String(i+1));s.setAttribute('role','button');s.tabIndex=0;s.setAttribute('aria-label',`Question ${i+1}${r?': '+TRES[r.res]:''}`);
+  s.onclick=()=>tGo(i);s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tGo(i)}};d.appendChild(s)});
+ $('#tPrev').disabled=TEST.i===0;$('#tNextQ').disabled=TEST.i===TPLAN.length-1;
+ const done=!!TEST.rows[TEST.i];$('#tHint').disabled=done;$('#tShow').disabled=done;
+ $('#tQn').textContent=`Question ${TEST.i+1} of ${TPLAN.length} · ${TPLAN[TEST.i].label}`}
+function tHelp(kind){if(!TEST||TEST.rows[TEST.i])return;const q=G.q,s=q.steps[G.cur];if(!s||!s.ctx)return;
+ if(kind==='hint'){q.flags.hint++;s.ctx.fb(val(s.hint,q),'hint')}else{q.flags.show++;s.solve(s.ctx)}tDots()}
+function tDone(){const q=G.q;TEST.rows[TEST.i]={res:tResOf(q.flags),hint:q.flags.hint>0,shown:q.flags.show>0,label:TPLAN[TEST.i].label,eq:q.eq};tDots()}
+function tScoreTxt(s){const w=Math.floor(s);return s%1?(w?w+'½':'½'):String(w)}
+function tFinish(){const rows=TPLAN.map((p,i)=>TEST.rows[i]||{res:'x',none:true,label:p.label,eq:(TEST.slots[i]&&TEST.slots[i].q?TEST.slots[i].q.eq:(i===TEST.i&&G.q?G.q.eq:'—'))});
+ const sc=rows.reduce((a,r)=>a+(r.res==='c'?1:r.res==='p'?.5:0),0);const n=TPLAN.length;
+ P.lastTest={score:sc,n,when:Date.now()};save();;try{window.HubProgress&&HubProgress.test(sc*10, n*10)}catch(_hp){}
+ $('#tScore').textContent=`${tScoreTxt(sc)} out of ${n}`;
+ const cnt=k=>rows.filter(r=>r.res===k&&!r.none).length,un=rows.filter(r=>r.none).length;
+ $('#tCounts').textContent=`${cnt('c')} correct · ${cnt('p')} partly correct · ${cnt('x')} incorrect${un?` · ${un} not finished`:''}`;
+ $('#tTable').innerHTML='<tr><th>#</th><th>Question type</th><th>Question</th><th>Mark</th><th>Help used</th></tr>'+rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.label}</td><td>${r.eq}</td><td class="r-${r.res}">${r.none?'0':r.res==='c'?'1':r.res==='p'?'½':'0'}</td><td>${r.none?'Not finished':r.shown?'Show me':r.hint?'Hint':'None'}</td></tr>`).join('');
+ TEST=null;$('#paper').innerHTML='';$('#steps').innerHTML='';tView('result');window.scrollTo({top:0})}
+function tBack(){TEST=null;tView('none');if(G.saved){G.tab=G.saved.tab;G.mode=G.saved.mode}newQ()}
+function tLastTxt(){const t=P.lastTest;return t?`Last time: ${tScoreTxt(t.score)} out of ${t.n} (${new Date(t.when).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}).`:'Not taken yet.'}
+$('#tOpen').onclick=()=>{if(TEST)return;$('#tLast').textContent=tLastTxt();tView('pick');window.scrollTo({top:0})};
+$('#tCancel').onclick=()=>{tView('none')};
+$('#tStart').onclick=$('#tRetry').onclick=tStart;
+$('#tBack').onclick=tBack;
+$('#tPrev').onclick=()=>{if(TEST)tGo(TEST.i-1)};$('#tNextQ').onclick=()=>{if(TEST)tGo(TEST.i+1)};
+$('#tHint').onclick=()=>tHelp('hint');$('#tShow').onclick=()=>tHelp('show');
+function armBtn(b,txt,orig,fn){if(!b.dataset.arm){b.dataset.arm=1;b.textContent=txt;setTimeout(()=>{delete b.dataset.arm;b.textContent=orig},4000);return}delete b.dataset.arm;b.textContent=orig;fn()}
+$('#tQuit').onclick=()=>armBtn($('#tQuit'),'Click again to quit (no marks saved)','Quit test',tBack);
+$('#tEnd').onclick=()=>{if(!TEST)return;if(tAllDone()){tFinish();return}const left=TPLAN.length-TEST.rows.filter(Boolean).length;armBtn($('#tEnd'),`${left} not finished. Click again to finish`,'Finish test',tFinish)};
+/* hooks for automated checks */
+window.PL={G,get TEST(){return TEST},TPLAN,TABS,makeQ,step(){const s=G.q&&G.q.steps[G.cur];return s&&s.ctx},auto(){const c=this.step();if(c&&c.auto)c.auto()},parseNum};
+newQ();
+</script>
+</body></html>

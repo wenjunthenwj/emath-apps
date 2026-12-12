@@ -1,0 +1,2584 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../progress.js"></script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculator Demo Studio: fx-97SG X keypad emulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{
+ --bg:#F1F4F7;--paper:#F8FAFC;--card:#FFFFFF;--ink:#14243A;--ink-soft:#56657D;--line:#D5DDE8;--grid:#E3E9F1;
+ --acc:#0B6E99;--acc-ink:#FFFFFF;--acc-soft:#DDF0F8;--sel:#D97706;--sel-soft:#FDEFD3;
+ --ok:#15803D;--ok-soft:#E1F3E7;--bad:#C42842;--bad-soft:#FBE5E9;--focus:#0B6E99;
+ --shiftc:#E9A23B;--alphac:#E5484D;
+ --f-display:'Fraunces',Georgia,serif;--f-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;--f-math:'STIX Two Text','Cambria','Times New Roman',serif;
+ --calc-zoom:1}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.page{width:100%;max-width:1480px;margin-inline:auto;padding:18px max(16px,env(safe-area-inset-left,0px)) 40px;display:grid;gap:16px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.brand h1{margin:0;font:700 clamp(26px,3.6vw,38px)/1.05 var(--f-display);letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+.brand h1 svg{width:40px;height:48px;flex:none}
+.brand p{margin:6px 0 0;color:var(--ink-soft);max-width:640px}
+.tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px}
+.tools label{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink-soft);font-weight:600;cursor:pointer}
+.tools input[type=range]{width:120px;accent-color:var(--acc)}
+.tools input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px}
+.btn{min-height:38px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--acc);color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.pri:hover{filter:brightness(1.08);color:var(--acc-ink)}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:13.5px;border-radius:8px}
+.btn.on{background:var(--acc-soft);border-color:var(--acc);color:var(--acc)}
+.btn.rec{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.layout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:start}
+.calcCol{position:sticky;top:12px;display:grid;gap:12px;justify-items:center}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.calcCol{position:static}}
+.callout{width:100%;min-height:64px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:8px;overflow:hidden}
+.callout .cl-lab{font-size:12px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;flex:none;writing-mode:vertical-rl;transform:rotate(180deg)}
+.callout .cl-keys{display:flex;gap:6px;align-items:flex-end;flex-wrap:nowrap;overflow:hidden;justify-content:flex-end;flex:1}
+.callout .chip{font-size:20px;opacity:.7;transition:opacity .2s;padding:4px 9px 5px}
+.callout .chip .ct{font-size:12px}
+.callout .chip.newest{opacity:1;transform:scale(1.12);transform-origin:bottom center}
+.calcBar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.calc{zoom:var(--calc-zoom);width:404px;background-color:#2c2e31;background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.4px),radial-gradient(rgba(0,0,0,.25) 1px,transparent 1.4px),linear-gradient(180deg,#36383c 0%,#2b2d30 40%,#232527 100%);background-size:5px 5px,5px 5px,100% 100%;background-position:0 0,2.5px 2.5px,0 0;border-radius:28px 28px 58px 58px/28px 28px 40px 40px;padding:14px 20px 30px;box-shadow:0 18px 40px rgba(20,36,58,.35),inset 0 1px 0 rgba(255,255,255,.1),inset 0 -6px 12px rgba(0,0,0,.35);color:#fff;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.ctop{display:flex;justify-content:flex-end;align-items:center;margin:0 10px 8px;min-height:18px}
+.ctop .mdl{font:600 12px/1 var(--f-body);letter-spacing:.04em;color:#d7dbe0}
+.lcdframe{background:linear-gradient(180deg,#1b1d20,#111214);border-radius:14px 14px 18px 18px;padding:12px 12px 14px;margin-bottom:12px;box-shadow:inset 0 2px 6px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.06)}
+/* LCD (also used for captures) */
+.lcd{background:linear-gradient(180deg,#d6ded2,#c9d2c4);color:#141a14;border-radius:5px;width:350px;height:156px;padding:3px 8px 4px;position:relative;overflow:hidden;font-family:var(--f-math);font-size:16px;line-height:1.2;box-shadow:inset 0 1px 4px rgba(0,0,0,.25)}
+.lcd *{box-sizing:content-box}
+.lcd .inds{height:15px;display:flex;gap:7px;font:700 10px/15px var(--f-body);letter-spacing:.02em}
+.lcd .ind{color:rgba(20,26,20,.07)}.lcd .ind.on{color:#141a14}
+.lcd .indsp{flex:1}
+.lcd .lcd-body{position:relative;height:133px}
+.lcd-off{position:absolute;inset:0;background:linear-gradient(180deg,#bfc7bb,#b4bdb0)}
+.lcd .inl{overflow:hidden;white-space:nowrap;font-size:21px;line-height:1.15;height:72px;padding-top:2px}
+.lcd .inl-in{display:inline-block;white-space:nowrap;padding-right:6px}
+.lcd .outl{position:absolute;left:0;right:0;bottom:2px;text-align:right;font-size:29px;white-space:nowrap;line-height:1.1}
+.lcd .outl.two{font-size:22px}
+.lcd .outl.two .out{display:block}
+.lcd .outl .pl{display:flex;justify-content:space-between}
+.lcd .out{display:inline-block;white-space:nowrap}
+.lcd .op{margin:0 .06em}
+.lcd .ng{font-size:.86em}
+.lcd .fr{display:inline-block;vertical-align:middle;text-align:center;margin:0 .1em;font-size:.92em}
+.lcd .fr>.fn{display:block;padding:0 .12em .05em;border-bottom:.08em solid currentColor}
+.lcd .fr>.fd{display:block;padding:.05em .12em 0}
+.lcd .sq{display:inline-block;white-space:nowrap;vertical-align:baseline}
+.lcd .sq .rad{display:inline-block;font-size:1.05em;margin-right:-.02em;transform:translateY(.04em)}
+.lcd .sq .rc{display:inline-block;border-top:.08em solid currentColor;padding:.06em .1em 0 .04em;line-height:1.05}
+.lcd .sq .ri{font-size:.55em;vertical-align:.95em;margin-right:-.3em}
+.lcd sup{font-size:.62em;vertical-align:.72em;line-height:0}
+.lcd sub{font-size:.62em;vertical-align:-.3em;line-height:0}
+.lcd sup.pw,.lcd sub.lb{line-height:1}
+.lcd .slot{display:inline-block;min-width:.55em;height:.82em;border:.07em dotted currentColor;vertical-align:-.1em;margin:0 .06em;position:relative;text-align:center}
+.lcd .slot .cur{position:absolute;left:45%;top:-.1em}
+.lcd .cur{display:inline-block;width:2px;height:1.05em;background:#141a14;vertical-align:-.15em;margin:0 -1px;animation:blink 1.06s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.lcd .x10{white-space:nowrap}
+.lcd .ov{text-decoration:overline}
+.lcd .pc{font-family:var(--f-body);font-size:.8em}
+.lcd .arr{margin:0 .1em}
+.lcd .mtag{margin-left:.4em;font-size:.8em}
+.lcd .mx{display:inline-block;vertical-align:middle}
+.lcd .ab{white-space:nowrap}
+.lcd .iu{margin-left:.05em}
+.lcd .errbox{margin:10px auto 0;width:82%;border:2px solid #141a14;border-radius:4px;padding:6px 10px;font-family:var(--f-body)}
+.lcd .errbox .et{font-size:20px;font-weight:700;text-align:center;margin-bottom:4px}
+.lcd .errbox .eh{font-size:14px}
+.lcd .list{font-family:var(--f-body)}
+.lcd .lt{font-size:13px;font-weight:700;border-bottom:1.5px solid #141a14;margin-bottom:2px;padding:0 2px}
+.lcd .li{font-size:17px;line-height:1.5;padding:0 4px;white-space:nowrap;overflow:hidden}
+.lcd .li .ln{margin-right:4px}
+.lcd .li.sel{background:#141a14;color:#d3dbcf;border-radius:2px}
+.lcd .li .mk{font-size:11px;vertical-align:2px}
+.lcd .prompt{font-family:var(--f-body);text-align:center;padding-top:22px}
+.lcd .prompt .pt{font-size:20px;font-weight:700}
+.lcd .prompt .ps{font-size:15px;margin-top:4px}
+.lcd .menu{font-family:var(--f-body)}
+.lcd .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:2px 14px}
+.lcd .mi{position:relative;height:46px;border:1.5px solid #141a14;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1.05;text-align:center;font-weight:700}
+.lcd .mi.sel{background:#141a14;color:#d3dbcf}
+.lcd .mi .mn{position:absolute;left:3px;top:1px;font-size:10px}
+.lcd .mi-s{display:flex;align-items:flex-end;gap:2px;height:26px}.lcd .mi-s i{display:block;width:6px;background:currentColor}
+.lcd .mi-g{font-size:24px}
+.lcd .mlab{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:14px;font-weight:700}
+.lcd .rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px 6px;font-size:13.5px;padding-top:6px;font-family:var(--f-body)}
+.lcd .rgrid .rc{white-space:nowrap;overflow:hidden;line-height:2.1}
+.lcd .rgrid .rc span{font-weight:700;margin-right:2px}
+.lcd .cp .cpt{font-size:16px;font-family:var(--f-body)}
+.lcd .cp .cpl{font-size:22px}
+.lcd .cp .cpv{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:space-between;align-items:center;font-size:26px}
+.lcd .cp .inl{position:absolute;left:0;right:0;bottom:4px;height:auto;max-height:70px}
+.lcd .sr .inl{height:44px;font-size:18px}
+.lcd .sr .srl{display:flex;justify-content:space-between;align-items:baseline;font-size:25px;line-height:1.3}
+.lcd .sr .srl.sm{font-size:17px}
+.lcd .ted{position:relative;height:100%;font-family:var(--f-body)}
+.lcd .ef{font-size:12.5px;font-family:var(--f-math);margin:-1px 0 1px}
+.lcd .tg{display:grid;font-size:14.5px;line-height:1.35}
+.lcd .tg .th{text-align:center;font-weight:700;border-bottom:1.5px solid #141a14;font-size:13.5px}
+.lcd .tg .rn{font-size:10.5px;text-align:right;padding-right:2px;line-height:1.85}
+.lcd .tg .td{text-align:right;padding:0 4px;border-left:1px solid rgba(20,26,20,.35);height:22px;line-height:22px;white-space:nowrap;overflow:hidden}
+.lcd .tg .td.sel{background:#141a14;color:#d3dbcf}
+.lcd .ted .tb{position:absolute;right:2px;bottom:0;font-size:19px;font-family:var(--f-math);white-space:nowrap}
+.lcd .ted .inl{position:absolute;left:0;right:0;bottom:0;height:auto;max-height:44px;font-size:19px}
+.lcd .sres{font-family:var(--f-body)}
+.lcd .srow{display:flex;align-items:baseline;font-size:17.5px;line-height:1.6;font-family:var(--f-math)}
+.lcd .srow .sl{min-width:3.3em}.lcd .srow .se{margin-right:4px}.lcd .srow .sv{margin-left:auto;white-space:nowrap}
+.lcd .er .erl{font-size:21px;position:absolute;left:2px;top:4px;font-family:var(--f-math)}
+.lcd .er .erl.sm{font-size:17px}
+.lcd .er .erv{position:absolute;right:2px;bottom:6px;font-size:30px;white-space:nowrap}
+/* keys */
+.ktop{display:grid;grid-template-columns:1fr 1fr 2.5fr 1fr 1fr;gap:2px 8px;margin-bottom:8px;align-items:end}
+.kfn{display:grid;grid-template-columns:repeat(6,1fr);gap:2px 8px;margin-bottom:10px}
+.knum{display:grid;grid-template-columns:repeat(5,1fr);gap:4px 9px}
+.kc{display:flex;flex-direction:column;min-width:0}
+.kl{height:15px;display:flex;justify-content:space-between;align-items:flex-end;font:600 9.5px/1 var(--f-body);padding:0 1px 2px;white-space:nowrap;gap:2px}
+.kl .ls{color:#e7c255}.kl .la{color:#e2559d;margin-left:auto}.kl .lb{color:#3d9fe6;margin-left:auto}
+.kl sup{font-size:.7em}.kl sub{font-size:.7em}.kl i{font-family:var(--f-math)}
+.kl .kfr{font-size:.85em;line-height:.6}
+.kc.round{align-items:center}
+.kc.round .kl{justify-content:center;gap:4px;font-size:10.5px;letter-spacing:.02em}
+.kc.round .kl .w{color:#e6e8eb}
+.key{position:relative;width:100%;height:30px;border-radius:8px;border:0;background:linear-gradient(180deg,#56595e 0%,#45484c 55%,#3b3e42 100%);color:#f2f3f5;font:600 14px/1 var(--f-body);box-shadow:0 3px 0 #141517,0 4px 4px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.16);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;transition:transform .05s}
+.key:active,.key.hit{transform:translateY(2px);box-shadow:0 1px 0 #141517,0 0 0 3px #FFD34D}
+.key .kfc{display:inline-block;white-space:nowrap;line-height:1}
+.key i.xv,.key i{font-family:var(--f-math);font-size:1.18em;font-weight:600}
+.key sup{font-size:.62em;margin-left:1px;vertical-align:.62em;line-height:0}
+.key sub{font-size:.62em;vertical-align:-.2em}
+.ksq{display:inline-flex;align-items:flex-start;line-height:1}
+.ksq .kr{font-size:1.15em;margin-right:-1px}
+.ksq .kb{border-top:1.6px solid currentColor;padding:2px 2px 0;font-size:.62em;margin-top:2px}
+.key.kn{height:40px;border-radius:9px;background:linear-gradient(180deg,#3a3d40 0%,#2a2c2f 55%,#222427 100%);color:#f4f5f6;font-size:22px;font-weight:500;box-shadow:0 3px 0 #0e0f10,0 5px 5px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.14)}
+.key.kn:active,.key.kn.hit{box-shadow:0 1px 0 #0e0f10,0 0 0 3px #FFD34D}
+.key.kd{height:40px;border-radius:9px;background:linear-gradient(180deg,#f3c95a 0%,#e5b23b 55%,#d6a12a 100%);color:#2b2108;font-size:19px;font-weight:700;box-shadow:0 3px 0 #8a6614,0 5px 5px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.5)}
+.key.kd:active,.key.kd.hit{box-shadow:0 1px 0 #8a6614,0 0 0 3px #fff}
+.key.kround{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 42% 34%,#8a8d92 0%,#55585d 30%,#2f3134 66%,#25272a 100%);box-shadow:0 3px 0 #0f1011,0 4px 6px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.2)}
+.key.kround::after{content:'';position:absolute;inset:7px;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.05) 0 6deg,rgba(0,0,0,.05) 6deg 12deg)}
+.key.kround:active,.key.kround.hit{box-shadow:0 1px 0 #0f1011,0 0 0 3px #FFD34D}
+.key.kround.latched{box-shadow:0 1px 0 #0f1011,0 0 0 3px #e7c255;transform:translateY(1px)}
+.key.kround.kalpha.latched{box-shadow:0 1px 0 #0f1011,0 0 0 3px #e2559d}
+.kfr{display:inline-flex;flex-direction:column;align-items:center;line-height:.62;font-size:.82em}
+.kfr b{display:block;font-weight:400}
+.kfr b:first-child{border-bottom:1.5px solid currentColor;padding-bottom:1px;margin-bottom:2px}
+.kfr.sm{font-size:.75em;vertical-align:middle}
+.key.next{outline:3px solid #22C55E;outline-offset:2px;animation:ring 1.1s ease-out infinite;z-index:2}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(34,197,94,.85)}100%{box-shadow:0 0 0 12px rgba(34,197,94,0)}}
+.key.wrong{background:linear-gradient(180deg,#f0627a,#c42842)!important;color:#fff!important}
+.pad{grid-row:1/3;grid-column:3;position:relative;align-self:center;height:100px;margin:4px -6px 0}
+.pad svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 3px 0 #0f1011) drop-shadow(0 4px 4px rgba(0,0,0,.45))}
+.pad .pk{fill:url(#padg);stroke:#141517;stroke-width:2.2;stroke-linejoin:round;cursor:pointer}
+.pad .pk:hover{fill:#55585d}
+.pad .pk.hit{fill:#a68a2e}
+.pad .pk.next{stroke:#22C55E;stroke-width:4;animation:ringp 1.1s infinite}
+@keyframes ringp{50%{stroke-width:1.5}}
+.pad .pk.wrong{fill:#c42842}
+.pad .pc{fill:#1e2022;stroke:#141517;stroke-width:2}
+.pad .pa{fill:#9ea3aa;font:700 9px var(--f-body);pointer-events:none;text-anchor:middle;dominant-baseline:middle}
+/* ---------- chips (key log) ---------- */
+.chip{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:30px;padding:3px 7px 4px;border-radius:7px;background:linear-gradient(180deg,#56595e,#3b3e42);color:#fff;font:600 14px/1.05 var(--f-body);box-shadow:0 2px 0 #141517;white-space:nowrap;position:relative}
+.chip .ct{font-size:10px;line-height:1;margin-bottom:2px;color:#e7c255}
+.chip.c-a .ct{color:#f07ab5}
+.chip.kn{background:linear-gradient(180deg,#3a3d40,#222427);font-size:16px}
+.chip.kd{background:linear-gradient(180deg,#f3c95a,#d6a12a);color:#2b2108}
+.chip.kround{border-radius:999px;background:radial-gradient(circle at 42% 34%,#7d8085,#2f3134 70%);font-size:12px}
+.chip.kshift{color:#e7c255}.chip.kalpha{color:#f07ab5}
+.chip .ksq .kb{border-top-width:1.3px}
+.chip i{font-family:var(--f-math)}
+.chip .cf{display:block;white-space:nowrap}
+.chip sup{font-size:.7em;vertical-align:.45em;line-height:0}.chip sub{font-size:.7em}
+.chip .kfr{font-size:.8em}
+.chip.now{outline:3px solid #22C55E;outline-offset:1px}
+.chip.done{opacity:.5}
+/* ---------- panel ---------- */
+.panel{min-width:0;display:grid;gap:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px}
+.tab{min-height:40px;padding:6px 16px;border-radius:10px;border:1px solid transparent;background:transparent;font-weight:700;color:var(--ink-soft);cursor:pointer}
+.tab[aria-selected=true]{background:var(--card);border-color:var(--line);color:var(--acc);box-shadow:0 1px 0 var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.card h2{margin:0 0 4px;font:700 20px/1.2 var(--f-display)}
+.card h3{margin:12px 0 6px;font-size:15px}
+.card .sub{margin:0 0 10px;color:var(--ink-soft);font-size:14px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.bar .grow{flex:1}
+.log{display:grid;gap:8px;max-height:340px;overflow:auto;padding:2px}
+.log .step{border:1px solid var(--grid);border-radius:12px;padding:8px 10px;background:var(--paper)}
+.log .step.open{border-style:dashed}
+.log .sh{font-size:13px;font-weight:700;color:var(--ink-soft);margin-bottom:6px;display:flex;gap:8px;align-items:center}
+.log .sh .cap{color:var(--ink);font-weight:600}
+.log .chips{display:flex;flex-wrap:wrap;gap:6px 5px;align-items:flex-end}
+.empty{color:var(--ink-soft);font-size:14px;padding:10px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+.inrow{display:flex;gap:6px;margin-bottom:10px}
+.inrow input{flex:1;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:var(--paper)}
+.caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.capc{border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--paper);display:grid;gap:6px}
+.capc .mini{display:flex;justify-content:center;background:#101317;border-radius:8px;padding:6px;cursor:zoom-in;overflow:hidden}
+.capc .mini .lcd{zoom:.62}
+.capc .cn{display:flex;gap:6px;align-items:center}
+.capc .cn b{font-size:12px;color:var(--ink-soft);flex:none}
+.capc input{flex:1;min-width:0;border:1px solid var(--line);border-radius:7px;padding:3px 8px;font-size:13.5px;background:var(--card)}
+.capc .ck{font-size:12px;color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:3px;align-items:flex-end}
+.capc .ck .chip{font-size:11px;min-width:20px;padding:2px 5px 3px}
+.capc .ck .chip .ct{font-size:8px}
+.capc .ca{display:flex;gap:4px;justify-content:flex-end}
+.demos{display:grid;gap:14px}
+.dgroup h3{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft)}
+.dlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.dcard{text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--paper);cursor:pointer;display:grid;gap:2px}
+.dcard:hover{border-color:var(--acc);background:var(--acc-soft)}
+.dcard b{font-size:15px}.dcard span{font-size:13px;color:var(--ink-soft)}
+.dcard .row{display:flex;gap:6px;align-items:center}
+.player .ph{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.player .ph h2{flex:1}
+.player .steps{display:grid;gap:8px;margin-top:10px;max-height:52vh;overflow:auto;padding:2px}
+.player .ps{border:1px solid var(--grid);border-radius:12px;padding:8px 10px;background:var(--paper);display:grid;grid-template-columns:28px 1fr;gap:4px 10px;cursor:pointer}
+.player .ps.cur{border-color:#22C55E;background:#effbf2}
+.player .ps.done{opacity:.7}
+.player .ps .n{grid-row:1/3;width:26px;height:26px;border-radius:50%;background:var(--grid);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.player .ps.cur .n{background:#22C55E;color:#fff}
+.player .ps.done .n{background:var(--ok-soft);color:var(--ok)}
+.player .ps .say{font-size:14.5px}
+.player .status{font-weight:700;color:var(--acc);min-height:22px}
+.player .status.bad{color:var(--bad)}.player .status.good{color:var(--ok)}
+.help{display:grid;gap:12px;font-size:14.5px}
+.help h3{margin:6px 0 2px}
+.help table{border-collapse:collapse;width:100%;font-size:14px}
+.help td,.help th{border:1px solid var(--grid);padding:4px 8px;text-align:left;vertical-align:top}
+.help kbd{background:var(--paper);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-size:13px}
+.note{background:var(--sel-soft);border:1px solid #f1cf94;border-radius:12px;padding:8px 12px;font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(10,18,30,.72);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal .mbox{background:var(--card);border-radius:18px;padding:16px;display:grid;gap:10px;max-width:96vw}
+.modal .big{background:#101317;border-radius:12px;padding:14px;display:flex;justify-content:center}
+.modal .big .lcd{zoom:2.2}
+@media(max-width:900px){.modal .big .lcd{zoom:1.4}}
+.modal .mh{display:flex;gap:8px;align-items:center}
+.modal .mh b{flex:1;font-size:16px}
+.modal .mkeys{display:flex;flex-wrap:wrap;gap:5px;align-items:flex-end;max-width:800px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#14243A;color:#fff;padding:8px 16px;border-radius:10px;font-weight:600;z-index:60;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+body.hide-panel .panel{display:none}
+body.hide-panel .layout{grid-template-columns:1fr}
+body.hide-panel .calcCol{position:static}
+@media print{
+ body *{visibility:hidden}
+ #capsPrint,#capsPrint *{visibility:visible}
+ #capsPrint{position:absolute;left:0;top:0;width:100%}
+ #capsPrint .capc{break-inside:avoid}
+ #capsPrint .ca,#capsPrint .bar{display:none}
+}
+</style>
+</head>
+<body>
+<div class="page">
+ <header class="top">
+  <div class="brand">
+   <h1><svg viewBox="0 0 40 48" aria-hidden="true"><rect x="2" y="1" width="36" height="46" rx="7" fill="#2b3038"/><rect x="7" y="6" width="26" height="12" rx="2" fill="#cfd8cc"/><g fill="#e9edf2"><rect x="7" y="23" width="7" height="5" rx="1.5"/><rect x="16.5" y="23" width="7" height="5" rx="1.5"/><rect x="26" y="23" width="7" height="5" rx="1.5"/><rect x="7" y="31" width="7" height="5" rx="1.5"/><rect x="16.5" y="31" width="7" height="5" rx="1.5"/><rect x="26" y="31" width="7" height="5" rx="1.5"/><rect x="7" y="39" width="7" height="5" rx="1.5"/><rect x="16.5" y="39" width="7" height="5" rx="1.5"/></g><rect x="26" y="39" width="7" height="5" rx="1.5" fill="#E9A23B"/></svg>Calculator Demo Studio</h1>
+   <p>A keypad emulator laid out like the fx-97SG X, for showing the class exactly which keys to press. Every key press is logged, and you can capture screens to compare side by side.</p>
+  </div>
+  <div class="tools">
+   <label title="Calculator size">Size <input type="range" id="zoom" min="0.8" max="1.7" step="0.05" value="1"></label>
+   <label><input type="checkbox" id="optCallout" checked> Big key strip</label>
+   <label><input type="checkbox" id="optAuto"> Auto-capture on =</label>
+   <label><input type="checkbox" id="optPanel"> Calculator only</label>
+  </div>
+ </header>
+ <main class="layout">
+  <section class="calcCol" aria-label="Calculator">
+   <div class="callout" id="callout"><span class="cl-lab">Keys</span><div class="cl-keys" id="calloutKeys"></div></div>
+   <div class="calc" id="calc">
+    <div class="ctop"><div class="mdl">fx-97SG X</div></div>
+    <div class="lcdframe"><div class="lcd" id="lcd" aria-live="polite"></div></div>
+    <div class="ktop" id="ktop"></div>
+    <div class="kfn" id="kfn"></div>
+    <div class="knum" id="knum"></div>
+   </div>
+   <div class="calcBar">
+    <button class="btn pri" id="btnCapture" title="Shortcut: C">📷 Capture screen</button>
+    <button class="btn" id="btnResetCalc" title="Clear the calculator back to a fresh start">↺ Fresh start</button>
+   </div>
+  </section>
+  <section class="panel">
+   <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="log">Key log &amp; screens</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="demos">Demos</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="help">Help</button>
+   </div>
+   <div data-pane="log" class="panel">
+    <div class="card">
+     <h2>Key press log</h2>
+     <p class="sub">Every key you press appears here in order. Add a step note to split the log into steps, then save it as a sequence you can replay later.</p>
+     <div class="bar">
+      <button class="btn sm" id="btnNote">✎ End step + note</button>
+      <button class="btn sm" id="btnCopy">⧉ Copy as text</button>
+      <button class="btn sm" id="btnSave">💾 Save as sequence</button>
+      <span class="grow"></span>
+      <button class="btn sm" id="btnRec" title="Fresh start the calculator and clear the log">● New recording</button>
+      <button class="btn sm" id="btnClearLog">Clear</button>
+     </div>
+     <div class="inrow" id="noteRow" hidden><input id="noteIn" placeholder="What does this step do? e.g. Enter the fraction 3/4"><button class="btn sm pri" id="noteOk">Add</button><button class="btn sm" id="noteX">Cancel</button></div>
+     <div class="inrow" id="saveRow" hidden><input id="saveIn" placeholder="Name this sequence, e.g. Mean from a frequency table"><button class="btn sm pri" id="saveOk">Save</button><button class="btn sm" id="saveX">Cancel</button></div>
+     <div class="log" id="log"></div>
+    </div>
+    <div class="card" id="capsPrint">
+     <h2>Captured screens</h2>
+     <p class="sub">Press 📷 Capture screen (or the C key) to keep a copy of the display. Click a screen to show it large. The keys pressed since the last capture are saved with it.</p>
+     <div class="bar">
+      <button class="btn sm pri" id="btnCapture2">📷 Capture</button>
+      <button class="btn sm" id="btnCompare">⇆ Compare full screen</button>
+      <button class="btn sm" id="btnPrint">🖨 Print screens</button>
+      <span class="grow"></span>
+      <button class="btn sm" id="btnClearCaps">Clear all</button>
+     </div>
+     <div class="caps" id="caps"></div>
+    </div>
+   </div>
+   <div data-pane="demos" class="panel" hidden>
+    <div class="card" id="demoHome">
+     <h2>Demos</h2>
+     <p class="sub">Step-by-step key sequences for common E-Math calculator skills. Opening a demo gives the calculator a fresh start. Use <b>Next key</b> to go one key at a time while you explain, <b>Play</b> to run it, or <b>Practice</b> so a student presses the keys and the calculator checks each one.</p>
+     <div class="demos" id="demoList"></div>
+    </div>
+    <div class="card player" id="player" hidden></div>
+   </div>
+   <div data-pane="help" class="panel" hidden>
+    <div class="card help" id="helpPane"></div>
+   </div>
+  </section>
+ </main>
+</div>
+<div class="modal" id="modal" hidden></div>
+<script>
+/* ================================================================
+   ENGINE: exact arithmetic, parser/evaluator, formatting, stats, equations
+   ================================================================ */
+'use strict';
+function babs(a){return a<0n?-a:a}
+function bgcd(a,b){a=babs(a);b=babs(b);while(b){const t=a%b;a=b;b=t}return a}
+function blcm(a,b){return a/bgcd(a,b)*b}
+function digitsOf(b){return babs(b).toString().length}
+const LIM=10n**40n;
+function err(t){const e=new Error(t+' ERROR');e.calc=t;return e}
+
+class Q{
+  constructor(n,d=1n){
+    if(d===0n) throw err('Math');
+    if(d<0n){n=-n;d=-d}
+    const g=bgcd(n,d); if(g>1n){n/=g;d/=g}
+    this.n=n;this.d=d;
+  }
+  static i(k){return new Q(BigInt(k))}
+  add(o){return new Q(this.n*o.d+o.n*this.d,this.d*o.d)}
+  sub(o){return new Q(this.n*o.d-o.n*this.d,this.d*o.d)}
+  mul(o){return new Q(this.n*o.n,this.d*o.d)}
+  div(o){if(o.n===0n)throw err('Math');return new Q(this.n*o.d,this.d*o.n)}
+  neg(){return new Q(-this.n,this.d)}
+  get z(){return this.n===0n}
+  get int(){return this.d===1n}
+  big(){return babs(this.n)>LIM||this.d>LIM}
+  eq(o){return this.n===o.n&&this.d===o.d}
+  sign(){return this.n<0n?-1:this.n>0n?1:0}
+  num(){return bigDiv(this.n,this.d)}
+}
+const Q0=new Q(0n),Q1=new Q(1n);
+const TWO53=9007199254740992n;
+function bigDiv(n,d){
+  if(babs(n)<TWO53&&d<TWO53) return Number(n)/Number(d);
+  const neg=n<0n; if(neg)n=-n;
+  const sh=20-(n.toString().length-d.toString().length);
+  let q;
+  if(sh>=0) q=Number((n*10n**BigInt(sh))/d)/Math.pow(10,sh);
+  else q=Number(n/(d*10n**BigInt(-sh)))*Math.pow(10,-sh);
+  return neg?-q:q;
+}
+/* decimal string (may include e-notation) -> Q */
+function qFromStr(s){
+  s=String(s).trim().replace('−','-');
+  let m=s.match(/^([+-]?)(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/i);
+  if(!m||(m[2]===''&&(m[3]===undefined||m[3]===''))) throw err('Syntax');
+  const ip=m[2]||'0',fp=m[3]||'';
+  let n=BigInt(ip+fp), d=10n**BigInt(fp.length);
+  const e=m[4]?parseInt(m[4]):0;
+  if(e>0) n*=10n**BigInt(e); else if(e<0) d*=10n**BigInt(-e);
+  if(m[1]==='-') n=-n;
+  return new Q(n,d);
+}
+
+/* ---------- Values: {v:number, x: exact|null}
+   exact = {a:Q,b:Q,m:bigint}  meaning a + b*sqrt(m)  (m squarefree, m=1 means rational)
+         | {pi:Q}             meaning pi*c                                   */
+function V(v){return {v,x:null}}
+function VQ(q){return {v:q.num(),x:{a:q,b:Q0,m:1n}}}
+function VI(k){return VQ(Q.i(k))}
+function VS(a,b,m){
+  if(b.z||m===1n){return VQ(m===1n?a.add(b):a)}
+  return {v:a.num()+b.num()*Math.sqrt(Number(m)),x:{a,b,m}};
+}
+function VP(c){if(c.z)return VQ(Q0);return {v:c.num()*Math.PI,x:{pi:c}}}
+function isQ(X){return !!(X&&X.x&&X.x.a&&X.x.b.z)}
+function qOf(X){return X.x.a}
+function isZeroV(X){if(X.x){if(X.x.pi)return X.x.pi.z;return X.x.a.z&&X.x.b.z}return X.v===0}
+function chk(X){
+  if(typeof X.v!=='number'||isNaN(X.v)||!isFinite(X.v)) throw err('Math');
+  if(Math.abs(X.v)>=1e100) throw err('Math');
+  const x=X.x;
+  if(x){
+    if(x.pi){if(x.pi.big())X.x=null}
+    else if(x.a.big()||x.b.big()||x.m>10n**12n) X.x=null;
+  }
+  return X;
+}
+function snap(X){
+  if(X.x) return X;
+  const v=X.v;
+  if(Math.abs(v)<1e15){
+    const r=Math.round(v);
+    if(Math.abs(v-r)<=1e-13*Math.max(1,Math.abs(v))) return VI(r);
+  }
+  return X;
+}
+function vneg(A){
+  const x=A.x;
+  if(x){ if(x.pi) return VP(x.pi.neg()); return VS(x.a.neg(),x.b.neg(),x.m) }
+  return V(-A.v);
+}
+function vadd(A,B){
+  const a=A.x,b=B.x;
+  if(a&&b){
+    if(a.pi&&b.pi) return chk(VP(a.pi.add(b.pi)));
+    if(a.pi&&isZeroV(B)) return A;
+    if(b.pi&&isZeroV(A)) return B;
+    if(!a.pi&&!b.pi){
+      if(a.b.z) return chk(VS(a.a.add(b.a),b.b,b.m));
+      if(b.b.z) return chk(VS(a.a.add(b.a),a.b,a.m));
+      if(a.m===b.m) return chk(VS(a.a.add(b.a),a.b.add(b.b),a.m));
+    }
+  }
+  return chk(V(A.v+B.v));
+}
+function vsub(A,B){return vadd(A,vneg(B))}
+function vmul(A,B){
+  const a=A.x,b=B.x;
+  if(a&&b){
+    if(a.pi&&b.pi){/* numeric */}
+    else if(a.pi){ if(b.b.z) return chk(VP(a.pi.mul(b.a))) }
+    else if(b.pi){ if(a.b.z) return chk(VP(b.pi.mul(a.a))) }
+    else if(a.b.z||b.b.z||a.m===b.m){
+      const m=a.b.z?b.m:a.m;
+      const A2=a.a.mul(b.a).add(a.b.mul(b.b).mul(new Q(m)));
+      const B2=a.a.mul(b.b).add(a.b.mul(b.a));
+      return chk(VS(A2,B2,m));
+    } else if(a.a.z&&b.a.z){
+      const s=sqrtInt(a.m*b.m);
+      if(s) return chk(VS(Q0,a.b.mul(b.b).mul(new Q(s.k)),s.m));
+    }
+  }
+  return chk(V(A.v*B.v));
+}
+function vinv(B){
+  if(isZeroV(B)||B.v===0) throw err('Math');
+  const b=B.x;
+  if(b){
+    if(b.pi) return chk(V(1/B.v));
+    if(b.b.z) return chk(VQ(Q1.div(b.a)));
+    const den=b.a.mul(b.a).sub(b.b.mul(b.b).mul(new Q(b.m)));
+    if(!den.z) return chk(VS(b.a.div(den),b.b.neg().div(den),b.m));
+  }
+  return chk(V(1/B.v));
+}
+function vdiv(A,B){
+  if(isZeroV(B)||B.v===0) throw err('Math');
+  const a=A.x,b=B.x;
+  if(a&&b){
+    if(a.pi&&b.pi) return chk(VQ(a.pi.div(b.pi)));
+    if(a.pi&&!b.pi&&b.b.z) return chk(VP(a.pi.div(b.a)));
+    if(!a.pi&&!b.pi) return vmul(A,vinv(B));
+  }
+  return chk(V(A.v/B.v));
+}
+/* sqrt of integer N = k^2*m */
+function sqrtInt(N){
+  if(N<0n) return null;
+  if(N>100000000000000n) return null;
+  let n=Number(N),k=1,m=1;
+  for(let p=2;p*p<=n;p+=(p===2?1:2)){
+    let c=0; while(n%p===0){n/=p;c++}
+    if(c){k*=Math.pow(p,c>>1); if(c&1)m*=p}
+  }
+  m*=n;
+  return {k:BigInt(k),m:BigInt(m)};
+}
+function vsqrt(A){
+  if(A.v<0&&!(isZeroV(A))) throw err('Math');
+  if(isQ(A)){
+    const q=qOf(A);
+    const s=sqrtInt(q.n*q.d);
+    if(s) return chk(VS(Q0,new Q(s.k,q.d),s.m));
+  }
+  return chk(V(Math.sqrt(Math.max(0,A.v))));
+}
+function iroot(N,k){ // exact integer k-th root of N>=0 or null
+  if(N<0n) return null;
+  if(N<2n) return N;
+  let r=BigInt(Math.round(Math.pow(Number(N),1/k)));
+  for(let d=-2n;d<=2n;d++){const c=r+d; if(c>=0n&&c**BigInt(k)===N) return c}
+  return null;
+}
+function vroot(A,K){ // K-th root
+  if(!isQ(K)||!qOf(K).int) { // non-integer index
+    if(K.v===0) throw err('Math');
+    return vpow(A,vinv(K));
+  }
+  const k=Number(qOf(K).n);
+  if(k===0) throw err('Math');
+  if(k<0) return vinv(vroot(A,VI(-k)));
+  if(k===1) return A;
+  if(k===2) return vsqrt(A);
+  if(A.v<0&&k%2===0) throw err('Math');
+  if(isQ(A)){
+    const q=qOf(A),neg=q.n<0n;
+    const rn=iroot(babs(q.n),k),rd=iroot(q.d,k);
+    if(rn!==null&&rd!==null) return VQ(new Q(neg?-rn:rn,rd));
+  }
+  const r=Math.pow(Math.abs(A.v),1/k)*(A.v<0?-1:1);
+  return chk(snap(V(r)));
+}
+function vpow(A,B){
+  if(isQ(B)){
+    const e=qOf(B);
+    if(e.int){
+      const n=Number(e.n);
+      if(n===0){ if(isZeroV(A)) throw err('Math'); return VI(1) }
+      if(isZeroV(A)){ if(n<0) throw err('Math'); return VI(0) }
+      if(A.x&&Math.abs(n)<=64&&!(A.x.pi&&Math.abs(n)>1)){
+        let r=VI(1),b=A,k=Math.abs(n);
+        while(k){ if(k&1) r=vmul(r,b); k>>=1; if(k) b=vmul(b,b); if(!r.x&&!b.x) break }
+        if(r.x||k===0) return n<0?vinv(r):r;
+      }
+      const v=Math.pow(A.v,n); return chk(snap(V(v)));
+    }
+    // rational exponent p/q
+    const p=e.n,q=e.d;
+    if(q<=64n&&babs(p)<=64n){
+      if(A.v<0&&q%2n===0n) throw err('Math');
+      if(isQ(A)){
+        const r=vroot(A,VQ(new Q(q)));
+        if(r.x) return vpow(r,VQ(new Q(p)));
+      }
+      if(A.v<0){ // odd denominator
+        const mag=Math.pow(-A.v,B.v);
+        return chk(snap(V(p%2n===0n?mag:-mag)));
+      }
+    }
+  }
+  if(isZeroV(A)){ if(B.v<=0) throw err('Math'); return VI(0) }
+  if(A.v<0) throw err('Math');
+  return chk(snap(V(Math.pow(A.v,B.v))));
+}
+
+/* ---------- angles & trig ---------- */
+function toDegQ(A,ang){ // exact degrees Q or null
+  if(ang==='D') return isQ(A)?qOf(A):null;
+  if(ang==='R'){ if(A.x&&A.x.pi) return A.x.pi.mul(Q.i(180)); if(isQ(A)&&qOf(A).z) return Q0; return null }
+  if(isQ(A)) return qOf(A).mul(new Q(9n,10n));
+  return null;
+}
+function toRad(A,ang){ if(ang==='D') return A.v*Math.PI/180; if(ang==='R') return A.v; return A.v*Math.PI/200 }
+const HALF=new Q(1n,2n);
+function exactSinDeg(dq){
+  if(!dq.int) return null;
+  let d=Number(((dq.n%360n)+360n)%360n);
+  let s=1; if(d>=180){d-=180;s=-1} if(d>90) d=180-d;
+  let t;
+  switch(d){case 0:t=VI(0);break;case 30:t=VQ(HALF);break;case 45:t=VS(Q0,HALF,2n);break;case 60:t=VS(Q0,HALF,3n);break;case 90:t=VI(1);break;default:return null}
+  return s<0?vneg(t):t;
+}
+function vsin(A,ang){const dq=toDegQ(A,ang); if(dq){const e=exactSinDeg(dq); if(e) return e} return chk(V(Math.sin(toRad(A,ang))))}
+function vcos(A,ang){const dq=toDegQ(A,ang); if(dq){const e=exactSinDeg(dq.add(Q.i(90))); if(e) return e} return chk(V(Math.cos(toRad(A,ang))))}
+function vtan(A,ang){
+  const dq=toDegQ(A,ang);
+  if(dq){const s=exactSinDeg(dq),c=exactSinDeg(dq.add(Q.i(90))); if(s&&c){ if(isZeroV(c)) throw err('Math'); return vdiv(s,c)} }
+  const r=toRad(A,ang); const c=Math.cos(r); if(Math.abs(c)<1e-15) throw err('Math');
+  return chk(V(Math.tan(r)));
+}
+function fromDeg(dq,deg,ang){
+  if(ang==='D') return dq?VQ(dq):V(deg);
+  if(ang==='R') return dq?VP(dq.div(Q.i(180))):V(deg*Math.PI/180);
+  return dq?VQ(dq.mul(new Q(10n,9n))):V(deg*10/9);
+}
+function vinvtrig(f,A,ang){
+  let v=A.v;
+  if(f!=='atan'){ if(v>1+1e-13||v<-1-1e-13) throw err('Math'); v=Math.max(-1,Math.min(1,v)) }
+  const rad=f==='asin'?Math.asin(v):f==='acos'?Math.acos(v):Math.atan(v);
+  const deg=rad*180/Math.PI;
+  let dq=null;
+  if(A.x&&!A.x.pi){
+    const c=Math.round(deg/15)*15;
+    if(Math.abs(deg-c)<1e-9&&(c%30===0||c%45===0)) dq=Q.i(c);
+  }
+  return chk(snap0(fromDeg(dq,deg,ang)));
+}
+function snap0(X){ if(!X.x&&Math.abs(X.v)<1e-14) return VI(0); return X }
+
+/* ---------- misc functions ---------- */
+function vlog10(A){
+  if(A.v<=0) throw err('Math');
+  if(isQ(A)){const q=qOf(A); const s=(q.d===1n?q.n:q.n===1n?q.d:0n).toString();
+    if(/^10*$/.test(s)) return VI(q.d===1n?s.length-1:-(s.length-1));}
+  return chk(snap(V(Math.log10(A.v))));
+}
+function vln(A){ if(A.v<=0) throw err('Math'); if(isQ(A)&&qOf(A).eq(Q1)) return VI(0); return chk(snap(V(Math.log(A.v)))) }
+function vlogb(B,A){
+  if(B.v<=0||B.v===1||A.v<=0) throw err('Math');
+  const r=Math.log(A.v)/Math.log(B.v);
+  if(isQ(A)&&isQ(B)){
+    const k=Math.round(r);
+    if(Math.abs(r-k)<1e-9&&Math.abs(k)<=200){ const t=vpow(B,VI(k)); if(isQ(t)&&qOf(t).eq(qOf(A))) return VI(k) }
+  }
+  return chk(snap(V(r)));
+}
+function vexp(A){ if(isZeroV(A)) return VI(1); return chk(V(Math.exp(A.v))) }
+function vfact(A){
+  if(!isQ(A)||!qOf(A).int) throw err('Math');
+  const n=qOf(A).n; if(n<0n||n>69n) throw err('Math');
+  let r=1n; for(let i=2n;i<=n;i++) r*=i; return VQ(new Q(r));
+}
+function needInt(A,min,max){ if(!isQ(A)||!qOf(A).int) throw err('Math'); const n=qOf(A).n; if(n<BigInt(min)||n>BigInt(max)) throw err('Math'); return n }
+function vnPr(A,B){const n=needInt(A,0,9999999999),r=needInt(B,0,9999999999); if(r>n) throw err('Math'); let p=1n; for(let i=n-r+1n;i<=n;i++) p*=i; return chk(VQ(new Q(p)))}
+function vnCr(A,B){const n=needInt(A,0,9999999999),r0=needInt(B,0,9999999999); if(r0>n) throw err('Math'); const r=r0>n-r0?n-r0:r0; let p=1n; for(let i=1n;i<=r;i++){p=p*(n-r+i)/i} return chk(VQ(new Q(p)))}
+
+/* degree <-> other unit conversions for OPTN angle-unit symbols */
+function convAngle(A,from,to){
+  if(from===to) return A;
+  // to degrees first
+  let D;
+  if(from==='D') D=A;
+  else if(from==='R'){ D=(A.x&&A.x.pi)?VQ(A.x.pi.mul(Q.i(180))):(isQ(A)&&qOf(A).z?VI(0):V(A.v*180/Math.PI)) }
+  else D=isQ(A)?VQ(qOf(A).mul(new Q(9n,10n))):V(A.v*0.9);
+  if(to==='D') return D;
+  if(to==='R') return isQ(D)?VP(qOf(D).div(Q.i(180))):V(D.v*Math.PI/180);
+  return isQ(D)?VQ(qOf(D).mul(new Q(10n,9n))):V(D.v*10/9);
+}
+
+/* ---------- Lexer / Parser / Evaluator ---------- */
+const STRUCTS={frac:2,mixed:3,sqrt:1,cbrt:1,nroot:2,pow:1,logb:2,abs:1,tenpow:1,epow:1,e10:1};
+function lex(items){
+  const T=[];let i=0;
+  while(i<items.length){
+    const it=items[i];
+    if(it.t==='d'){
+      let s='';const start=i;
+      while(i<items.length&&items[i].t==='d'){s+=items[i].c;i++}
+      if((s.match(/\./g)||[]).length>1||s==='.') throw err('Syntax');
+      T.push({t:'num',s,ref:items[start]});continue;
+    }
+    T.push(it);i++;
+  }
+  return T;
+}
+function startsOperand(t){
+  if(!t) return false;
+  switch(t.t){case 'num':case 'c':case 'v':case 'sv':case 'fn':case 'lp':return true}
+  return !!(t.s&&t.t!=='pow'&&t.t!=='e10');
+}
+function evalList(L,ctx,top){
+  const T=lex(L.items);
+  if(!T.length) throw err('Syntax');
+  const P={T,p:0,ctx,top:!!top};
+  const v=pExpr(P);
+  if(P.p<T.length) throw err('Syntax');
+  return v;
+}
+const isOp=(t,c)=>t&&t.t==='op'&&t.c===c;
+function pExpr(P){let v=pProd(P);for(;;){const t=P.T[P.p];if(isOp(t,'+')){P.p++;v=vadd(v,pProd(P))}else if(isOp(t,'−')){P.p++;v=vsub(v,pProd(P))}else break}return v}
+function pProd(P){let v=pPerm(P);for(;;){const t=P.T[P.p];if(isOp(t,'×')){P.p++;v=vmul(v,pPerm(P))}else if(isOp(t,'÷')){P.p++;v=vdiv(v,pPerm(P))}else break}return v}
+function pPerm(P){let v=pImpl(P);for(;;){const t=P.T[P.p];if(t&&(t.t==='nPr'||t.t==='nCr')){P.p++;const r=pImpl(P);v=t.t==='nPr'?vnPr(v,r):vnCr(v,r)}else break}return v}
+function pImpl(P){let v=pUnary(P);while(startsOperand(P.T[P.p]))v=vmul(v,pUnary(P));return v}
+function pUnary(P){const t=P.T[P.p];if(t&&t.t==='neg'){P.p++;return vneg(pUnary(P))}return pPost(P)}
+function pPost(P){
+  let v=pPrim(P);
+  for(;;){
+    const t=P.T[P.p]; if(!t) break;
+    if(t.t==='post'){P.p++;v=applyPost(t.f,v,P.ctx)}
+    else if(t.t==='pow'){P.p++;v=vpow(v,evalList(t.s[0],P.ctx))}
+    else if(t.t==='e10'){P.p++;v=vmul(v,vpow(VI(10),evalList(t.s[0],P.ctx)))}
+    else break;
+  }
+  return v;
+}
+function pPrim(P){
+  const t=P.T[P.p]; if(!t) throw err('Syntax'); P.p++;
+  switch(t.t){
+    case 'num':{
+      let v=VQ(qFromStr(t.s));
+      const nx=P.T[P.p];
+      if(nx&&nx.t==='post'&&nx.f==='dms'){
+        P.p++; P.ctx.usedDMS=true;
+        for(const div of [60,3600]){
+          const n=P.T[P.p],d=P.T[P.p+1];
+          if(n&&n.t==='num'&&d&&d.t==='post'&&d.f==='dms'){P.p+=2;v=vadd(v,vdiv(VQ(qFromStr(n.s)),VI(div)))}else break;
+        }
+      }
+      return v;
+    }
+    case 'c': return constVal(t.f,P.ctx);
+    case 'v': return P.ctx.getVar(t.f);
+    case 'sv': return P.ctx.stat(t.f);
+    case 'lp':{
+      const v=pExpr(P);
+      if(P.T[P.p]&&P.T[P.p].t==='rp')P.p++; else if(P.p<P.T.length) throw err('Syntax');
+      return v;
+    }
+    case 'fn': return pFn(t.f,P);
+    case 'e10': return vpow(VI(10),evalList(t.s[0],P.ctx));
+    default:
+      if(t.s&&t.t!=='pow') return structVal(t,P.ctx);
+      throw err('Syntax');
+  }
+}
+const FN2={Pol:2,Rec:2,RanInt:2};
+function pFn(f,P){
+  const startTop=P.top&&P.p===1;
+  const args=[pExpr(P)];
+  while(P.T[P.p]&&P.T[P.p].t==='comma'){P.p++;args.push(pExpr(P))}
+  if(P.T[P.p]&&P.T[P.p].t==='rp')P.p++; else if(P.p<P.T.length) throw err('Syntax');
+  const need=FN2[f]||1;
+  if(args.length!==need) throw err('Syntax');
+  if(f==='Pol'||f==='Rec'){
+    if(!startTop||P.p<P.T.length) throw err('Syntax');
+  }
+  return applyFn(f,args,P.ctx);
+}
+function constVal(f,ctx){
+  switch(f){
+    case 'pi':return VP(Q1);
+    case 'e':return V(Math.E);
+    case 'Ans':return ctx.ans;
+    case 'Ran':return VQ(new Q(BigInt(Math.floor(Math.random()*1000)),1000n));
+  }
+  throw err('Syntax');
+}
+function applyPost(f,v,ctx){
+  switch(f){
+    case 'sq':return vpow(v,VI(2));
+    case 'cube':return vpow(v,VI(3));
+    case 'inv':return vinv(v);
+    case 'fact':return vfact(v);
+    case 'pct':return vdiv(v,VI(100));
+    case 'dms':ctx.usedDMS=true;return v;
+    case 'degU':return convAngle(v,'D',ctx.ang);
+    case 'radU':return convAngle(v,'R',ctx.ang);
+    case 'graU':return convAngle(v,'G',ctx.ang);
+    case 'yhat':{const r=ctx.reg();return vadd(V(r.a),vmul(V(r.b),v))}
+    case 'xhat':{const r=ctx.reg();if(r.b===0)throw err('Math');return chk(V((v.v-r.a)/r.b))}
+  }
+  throw err('Syntax');
+}
+function applyFn(f,a,ctx){
+  const A=a[0],ang=ctx.ang;
+  switch(f){
+    case 'sin':return vsin(A,ang);
+    case 'cos':return vcos(A,ang);
+    case 'tan':return vtan(A,ang);
+    case 'asin':case 'acos':case 'atan':return vinvtrig(f,A,ang);
+    case 'sinh':return chk(snap0(V(Math.sinh(A.v))));
+    case 'cosh':return chk(snap(V(Math.cosh(A.v))));
+    case 'tanh':return chk(snap0(V(Math.tanh(A.v))));
+    case 'asinh':return chk(snap0(V(Math.asinh(A.v))));
+    case 'acosh':if(A.v<1)throw err('Math');return chk(snap0(V(Math.acosh(A.v))));
+    case 'atanh':if(Math.abs(A.v)>=1)throw err('Math');return chk(snap0(V(Math.atanh(A.v))));
+    case 'log':return vlog10(A);
+    case 'ln':return vln(A);
+    case 'Abs':return A.v<0?vneg(A):A;
+    case 'Int':{if(isQ(A)){const q=qOf(A);return VQ(new Q(q.n/q.d))}return V(Math.trunc(A.v))}
+    case 'Intg':{if(isQ(A)){const q=qOf(A);let r=q.n/q.d;if(q.n<0n&&r*q.d!==q.n)r-=1n;return VQ(new Q(r))}return V(Math.floor(A.v))}
+    case 'Rnd':return VQ(qFromStr(roundForDisplay(A.v,ctx.setup)));
+    case 'RanInt':{const lo=needInt(a[0],-99999999999,99999999999),hi=needInt(a[1],-99999999999,99999999999);if(lo>hi)throw err('Math');const L=Number(lo),H=Number(hi);return VI(L+Math.floor(Math.random()*(H-L+1)))}
+    case 'Pol':{
+      const x=a[0],y=a[1];
+      const r=vsqrt(vadd(vmul(x,x),vmul(y,y)));
+      if(r.v===0) throw err('Math');
+      const deg=Math.atan2(y.v,x.v)*180/Math.PI;
+      let dq=null;
+      if(x.x&&y.x&&!x.x.pi&&!y.x.pi){const c=Math.round(deg/15)*15;if(Math.abs(deg-c)<1e-9&&(c%30===0||c%45===0))dq=Q.i(c)}
+      const t=snap0(fromDeg(dq,deg,ang));
+      const res={...r}; res.pol={k:'pol',r,t}; return res;
+    }
+    case 'Rec':{
+      const r=a[0],t=a[1];
+      const x=vmul(r,vcos(t,ang)),y=vmul(r,vsin(t,ang));
+      const res={...x}; res.pol={k:'rec',x:snap0(x),y:snap0(y)}; return res;
+    }
+  }
+  throw err('Syntax');
+}
+function structVal(t,ctx){
+  const S=t.s,ev=L=>evalList(L,ctx);
+  switch(t.t){
+    case 'frac':return vdiv(ev(S[0]),ev(S[1]));
+    case 'mixed':{const w=ev(S[0]),f=vdiv(ev(S[1]),ev(S[2]));return w.v<0?vsub(w,f):vadd(w,f)}
+    case 'sqrt':return vsqrt(ev(S[0]));
+    case 'cbrt':return vroot(ev(S[0]),VI(3));
+    case 'nroot':return vroot(ev(S[1]),ev(S[0]));
+    case 'logb':return vlogb(ev(S[0]),ev(S[1]));
+    case 'abs':{const v=ev(S[0]);return v.v<0?vneg(v):v}
+    case 'tenpow':return vpow(VI(10),ev(S[0]));
+    case 'epow':return vexp(ev(S[0]));
+  }
+  throw err('Syntax');
+}
+function hasTok(L,pred){
+  for(const it of L.items){ if(pred(it)) return true; if(it.s) for(const sl of it.s) if(hasTok(sl,pred)) return true }
+  return false;
+}
+
+/* ---------- number formatting ---------- */
+function trimZ(s){return s.includes('.')?s.replace(/0+$/,'').replace(/\.$/,''):s}
+function sciParts(v,n,trim){
+  let s=v.toExponential(Math.max(0,n-1));let [m,e]=s.split('e');
+  if(trim)m=trimZ(m);
+  return {m,e:parseInt(e,10)};
+}
+function fmtDec(v,S){
+  if(Math.abs(v)<1e-99) v=0;
+  if(S.fmt==='Fix'){
+    if(Math.abs(v)<1e10){
+      let s=v.toFixed(S.fd);
+      if(/^-0\.?0*$/.test(s)) s=s.slice(1);
+      return {m:s,e:null};
+    }
+    return sciParts(v,10,true);
+  }
+  if(S.fmt==='Sci'){ if(v===0) return {m:(0).toFixed(Math.max(0,(S.fd||10)-1)),e:0}; return sciParts(v,S.fd||10,false) }
+  if(v===0) return {m:'0',e:null};
+  const r=Number(v.toPrecision(10)),ar=Math.abs(r);
+  const low=S.norm===1?1e-2:1e-9;
+  if(ar>=1e10||ar<low) return sciParts(r,10,true);
+  const mag=Math.floor(Math.log10(ar));
+  const dec=Math.min(20,Math.max(0,9-mag));
+  return {m:trimZ(r.toFixed(dec)),e:null};
+}
+function roundForDisplay(v,S){ // string used by Rnd(
+  const p=fmtDec(v,S); return p.e===null?p.m:p.m+'e'+p.e;
+}
+const MINUS='−';
+function decHTML(p){
+  const m=p.m.replace('-',MINUS);
+  if(p.e===null) return m;
+  return `${m}<span class="x10">×10<sup>${String(p.e).replace('-',MINUS)}</sup></span>`;
+}
+function engParts(v,e){
+  if(v===0) return {m:'0',e:e||0};
+  let mant=v/Math.pow(10,e);
+  let m=trimZ(Number(mant.toPrecision(10)).toFixed(Math.min(20,Math.max(0,9-Math.floor(Math.log10(Math.abs(mant)||1))))));
+  return {m,e};
+}
+function engStart(v){ if(v===0) return 0; const r=Number(v.toPrecision(10)); return 3*Math.floor(Math.floor(Math.log10(Math.abs(r)))/3) }
+
+function fracHTML(n,d){return `<span class="fr"><span class="fn">${n}</span><span class="fd">${d}</span></span>`}
+function rootHTML(m){return `<span class="sq"><span class="rad">√</span><span class="rc">${m}</span></span>`}
+/* Exact form HTML. mixed: true -> show as mixed number. Returns null if it doesn't fit. */
+function exactHTML(x,mixed){
+  if(!x) return null;
+  if(x.pi){
+    const c=x.pi,n=babs(c.n),d=c.d;
+    if(digitsOf(n)>6||digitsOf(d)>6) return null;
+    const sg=c.n<0n?MINUS:'';
+    const top=(n===1n?'':n.toString())+'π';
+    return sg+(d===1n?top:fracHTML(top,d.toString()));
+  }
+  if(x.b.z) return qHTML(x.a,mixed);
+  const D=blcm(x.a.d,x.b.d);
+  const A=x.a.n*(D/x.a.d),B=x.b.n*(D/x.b.d);
+  if(digitsOf(A)>6||digitsOf(B)>6||digitsOf(D)>6||digitsOf(x.m)>6) return null;
+  const surd=(k)=>(babs(k)===1n?'':babs(k).toString())+rootHTML(x.m.toString());
+  if(A===0n){const sg=B<0n?MINUS:'';return sg+(D===1n?surd(B):fracHTML(surd(B),D.toString()))}
+  const num=A.toString().replace('-',MINUS)+(B<0n?MINUS:'+')+surd(B);
+  return D===1n?num:fracHTML(num,D.toString());
+}
+function qHTML(q,mixed){
+  const sg=q.n<0n?MINUS:'',n=babs(q.n),d=q.d;
+  if(d===1n){ if(digitsOf(n)>10) return null; return sg+n.toString() }
+  if(mixed&&n>d){
+    const w=n/d,r=n%d;
+    if(digitsOf(w)+digitsOf(r)+digitsOf(d)>10) return null;
+    return sg+w.toString()+fracHTML(r.toString(),d.toString());
+  }
+  if(digitsOf(n)+digitsOf(d)>10) return null;
+  return sg+fracHTML(n.toString(),d.toString());
+}
+function isFracLike(x){ // exact result that is shown as a fraction (for mixed toggle)
+  return x&&!x.pi&&x.b.z&&!x.a.int;
+}
+function dmsHTML(v){
+  const neg=v<0; let a=Math.abs(v);
+  if(a>=1e7) return null;
+  let d=Math.floor(a),mf=(a-d)*60,m=Math.floor(mf+1e-9),s=(mf-m)*60;
+  if(m>=60){m-=60;d++}
+  let digits=Math.max(0,10-String(d).length-String(m).length-2);
+  digits=Math.min(digits,2);
+  let ss=Number(s.toFixed(digits));
+  if(ss>=60){ss=0;m++; if(m>=60){m=0;d++}}
+  let sstr=trimZ(ss.toFixed(digits));
+  return (neg?MINUS:'')+d+'°'+m+'′'+sstr+'″';
+}
+/* prime factorisation of an integer (primes below 1000 extracted; remainder in brackets) */
+function factorHTML(X){
+  if(!isQ(X)||!qOf(X).int) throw err('Math');
+  let n=babs(qOf(X).n);
+  if(n<2n||digitsOf(n)>10) throw err('Math');
+  const parts=[];
+  for(let p=2n;p<1000n&&p*p<=n;p++){
+    let c=0; while(n%p===0n){n/=p;c++}
+    if(c) parts.push(p.toString()+(c>1?`<sup>${c}</sup>`:''));
+  }
+  if(n>1n){ if(n<1000000n) parts.push(n.toString()); else parts.push('('+n.toString()+')') }
+  return (qOf(X).n<0n?MINUS:'')+parts.join('×');
+}
+
+/* ---------- statistics ---------- */
+function statCompute(rows,type,freqOn){
+  const two=type!=='1';
+  const data=rows.map(r=>({x:r.x,y:r.y||0,f:freqOn?(r.f==null?1:r.f):1})).filter(r=>true);
+  for(const r of data){ if(r.f<0) throw err('Math') }
+  const S={};let n=0,sx=0,sx2=0,sy=0,sy2=0,sxy=0,sx3=0,sx2y=0,sx4=0;
+  for(const r of data){const {x,y,f}=r;n+=f;sx+=f*x;sx2+=f*x*x;sy+=f*y;sy2+=f*y*y;sxy+=f*x*y;sx3+=f*x*x*x;sx2y+=f*x*x*y;sx4+=f*x*x*x*x}
+  Object.assign(S,{n,sum_x:sx,sum_x2:sx2,sum_y:sy,sum_y2:sy2,sum_xy:sxy,sum_x3:sx3,sum_x2y:sx2y,sum_x4:sx4});
+  if(n>0){
+    S.xm=sx/n; let dev=0; for(const r of data) dev+=r.f*(r.x-S.xm)**2;
+    S.var_px=dev/n; S.sd_px=Math.sqrt(S.var_px);
+    if(n>1){S.var_sx=dev/(n-1);S.sd_sx=Math.sqrt(S.var_sx)}
+    const nz=data.filter(r=>r.f>0);
+    S.minx=Math.min(...nz.map(r=>r.x)); S.maxx=Math.max(...nz.map(r=>r.x));
+    if(two){
+      S.ym=sy/n; let dy=0; for(const r of data) dy+=r.f*(r.y-S.ym)**2;
+      S.var_py=dy/n;S.sd_py=Math.sqrt(S.var_py);
+      if(n>1){S.var_sy=dy/(n-1);S.sd_sy=Math.sqrt(S.var_sy)}
+      S.miny=Math.min(...nz.map(r=>r.y)); S.maxy=Math.max(...nz.map(r=>r.y));
+      const den=n*sx2-sx*sx;
+      if(Math.abs(den)>1e-12){S.rb=(n*sxy-sx*sy)/den;S.ra=(sy-S.rb*sx)/n;
+        const dd=Math.sqrt((n*sx2-sx*sx)*(n*sy2-sy*sy)); if(dd>0) S.rr=(n*sxy-sx*sy)/dd}
+    } else {
+      // quartiles (need integer frequencies)
+      if(data.every(r=>Number.isInteger(r.f))&&n<=40000){
+        const arr=[];for(const r of data)for(let k=0;k<r.f;k++)arr.push(r.x);
+        arr.sort((a,b)=>a-b);
+        const med=a=>{const m=a.length;if(!m)return undefined;return m%2?a[(m-1)/2]:(a[m/2-1]+a[m/2])/2};
+        const N=arr.length; S.med=med(arr);
+        if(N>1){const lo=arr.slice(0,Math.floor(N/2)),hi=arr.slice(Math.ceil(N/2));S.q1=med(lo);S.q3=med(hi)}
+        else {S.q1=S.q3=arr[0]}
+      }
+    }
+  }
+  return S;
+}
+
+/* ---------- equation solvers ---------- */
+function isZ(v){ if(v.x) return isZeroV(v); return Math.abs(v.v)<1e-12 }
+function solveSimul(M){ // M: n rows of n+1 values
+  const n=M.length; const A=M.map(r=>r.slice());
+  let rank=0; const where=new Array(n).fill(-1);
+  for(let col=0,row=0;col<n&&row<n;col++){
+    let piv=-1,best=0;
+    for(let i=row;i<n;i++){ if(!isZ(A[i][col])){ const m=Math.abs(A[i][col].v); if(piv<0||m>best){best=m;piv=i} } }
+    if(piv<0) continue;
+    [A[row],A[piv]]=[A[piv],A[row]];
+    const pv=A[row][col];
+    for(let j=col;j<=n;j++) A[row][j]=vdiv(A[row][j],pv);
+    for(let i=0;i<n;i++){ if(i===row||isZ(A[i][col])) continue; const f=A[i][col]; for(let j=col;j<=n;j++) A[i][j]=vsub(A[i][j],vmul(f,A[row][j])) }
+    where[col]=row; row++; rank++;
+  }
+  if(rank<n){
+    for(let i=rank;i<n;i++){ if(!isZ(A[i][n])) return {type:'none'} }
+    return {type:'inf'};
+  }
+  return {type:'ok',sol:where.map(r=>tidy(A[r][n]))};
+}
+function tidy(v){ v=snap0(v); if(!v.x){ const r=Number(v.v.toPrecision(13)); return snapNice(V(r)) } return v }
+function snapNice(X){ // numeric -> exact rational if it is a short terminating decimal
+  if(X.x) return X; const r=Number(X.v.toPrecision(12));
+  if(Math.abs(r)<1e10&&Math.abs(r-X.v)<=1e-12*Math.max(1,Math.abs(X.v))){ try{ const q=qFromStr(r.toString()); if(digitsOf(q.d)<=6) return VQ(q) }catch(e){} }
+  return X;
+}
+function polyEvalQ(c,x){let r=Q0;for(const k of c)r=r.mul(x).add(k);return r}
+function divisors(N){N=Number(babs(N));const out=[];for(let i=1;i*i<=N;i++){if(N%i===0){out.push(i);if(i*i!==N)out.push(N/i)}}return out}
+function solveQuadV(a,b,c){ // values; returns roots [{re,im}]
+  const D=vsub(vmul(b,b),vmul(VI(4),vmul(a,c)));
+  const twoA=vmul(VI(2),a);
+  const re=vdiv(vneg(b),twoA);
+  if(isZ(D)) return [{re:tidy(re),im:null}];
+  if(D.v>0){const s=vsqrt(D);return [{re:tidy(vdiv(vadd(vneg(b),s),twoA)),im:null},{re:tidy(vdiv(vsub(vneg(b),s),twoA)),im:null}]}
+  const s=vdiv(vsqrt(vneg(D)),twoA.v<0?vneg(twoA):twoA);
+  return [{re:tidy(re),im:tidy(s)},{re:tidy(re),im:tidy(vneg(s))}];
+}
+function durandKerner(c){ // c: numbers highest-first, returns [{re,im}]
+  const n=c.length-1,a=c.map(v=>v/c[0]);
+  let z=[];for(let i=0;i<n;i++){const ang=2*Math.PI*i/n+0.4;z.push([0.9*Math.cos(ang)*(1+Math.abs(a[n])**(1/n)),0.9*Math.sin(ang)*(1+Math.abs(a[n])**(1/n))])}
+  const mul=(p,q)=>[p[0]*q[0]-p[1]*q[1],p[0]*q[1]+p[1]*q[0]];
+  const div=(p,q)=>{const d=q[0]*q[0]+q[1]*q[1];return [(p[0]*q[0]+p[1]*q[1])/d,(p[1]*q[0]-p[0]*q[1])/d]};
+  for(let it=0;it<2000;it++){
+    let delta=0;
+    for(let i=0;i<n;i++){
+      let p=[1,0];for(let k=1;k<=n;k++)p=[p[0]*z[i][0]-p[1]*z[i][1]+a[k],p[0]*z[i][1]+p[1]*z[i][0]];
+      let q=[1,0];for(let j=0;j<n;j++)if(j!==i)q=mul(q,[z[i][0]-z[j][0],z[i][1]-z[j][1]]);
+      const w=div(p,q);z[i]=[z[i][0]-w[0],z[i][1]-w[1]];delta=Math.max(delta,Math.abs(w[0])+Math.abs(w[1]));
+    }
+    if(delta<1e-15)break;
+  }
+  // polish real roots with Newton
+  return z.map(([re,im])=>{
+    if(Math.abs(im)<1e-7*Math.max(1,Math.abs(re))){
+      let x=re;for(let k=0;k<50;k++){let p=0,dp=0;for(const co of c){dp=dp*x+p;p=p*x+co}if(dp===0)break;const nx=x-p/dp;if(Math.abs(nx-x)<1e-16*Math.max(1,Math.abs(x))){x=nx;break}x=nx}
+      return {re:x,im:0};
+    }
+    return {re,im};
+  });
+}
+function solvePoly(co){ // co: values highest-first
+  if(isZ(co[0])) throw err('Math');
+  const deg=co.length-1;
+  let roots=[];
+  const exact=co.every(isQ);
+  if(deg===2){
+    roots=solveQuadV(co[0],co[1],co[2]);
+  } else if(exact){
+    let L=co.map(qOf).reduce((m,q)=>blcm(m,q.d),1n);
+    let c=co.map(v=>qOf(v).mul(new Q(L)));
+    const found=[];
+    let guard=0;
+    while(c.length>3&&guard++<6){
+      const a0=c[c.length-1].n,an=c[0].n;
+      let hit=null;
+      if(a0===0n) hit=Q0;
+      else if(babs(a0)<10000000n&&babs(an)<10000000n){
+        const P=divisors(a0),D=divisors(an);
+        outer: for(const p of P)for(const q of D)for(const s of [1n,-1n]){const x=new Q(s*BigInt(p),BigInt(q));if(polyEvalQ(c,x).z){hit=x;break outer}}
+      }
+      if(!hit) break;
+      found.push(hit);
+      const nc=[c[0]];for(let i=1;i<c.length-1;i++)nc.push(c[i].add(nc[i-1].mul(hit)));c=nc;
+    }
+    roots=found.map(q=>({re:VQ(q),im:null}));
+    if(c.length===3) roots=roots.concat(solveQuadV(VQ(c[0]),VQ(c[1]),VQ(c[2])));
+    else if(c.length===2) roots.push({re:VQ(c[1].neg().div(c[0])),im:null});
+    else roots=roots.concat(durandKerner(c.map(q=>q.num())).map(r=>({re:tidy(V(r.re)),im:r.im===0?null:tidy(V(r.im))})));
+  } else {
+    roots=durandKerner(co.map(v=>v.v)).map(r=>({re:tidy(V(r.re)),im:r.im===0?null:tidy(V(r.im))}));
+  }
+  // dedupe repeated real roots, order: real descending then complex
+  const real=[],cx=[];
+  for(const r of roots){ if(r.im&&!isZ(r.im)) cx.push(r); else if(!real.some(s=>Math.abs(s.re.v-r.re.v)<1e-9*Math.max(1,Math.abs(r.re.v)))) real.push({re:r.re,im:null}) }
+  if(deg!==2) real.sort((p,q)=>q.re.v-p.re.v);
+  const out={roots:real.concat(cx)};
+  if(deg===2){
+    const [a,b,c]=co;
+    const xv=vdiv(vneg(b),vmul(VI(2),a));
+    const yv=vsub(c,vdiv(vmul(b,b),vmul(VI(4),a)));
+    out.ext={kind:a.v>0?'Minimum':'Maximum',x:tidy(xv),y:tidy(yv)};
+  }
+  return out;
+}
+
+/* ---------- serialisation of values ---------- */
+function valToJSON(X){
+  const o={v:X.v};
+  if(X.x){ if(X.x.pi) o.pi=[X.x.pi.n.toString(),X.x.pi.d.toString()]; else {o.a=[X.x.a.n.toString(),X.x.a.d.toString()];o.b=[X.x.b.n.toString(),X.x.b.d.toString()];o.m=X.x.m.toString()} }
+  return o;
+}
+function valFromJSON(o){
+  try{
+    if(!o) return VI(0);
+    if(o.pi) return VP(new Q(BigInt(o.pi[0]),BigInt(o.pi[1])));
+    if(o.a) return VS(new Q(BigInt(o.a[0]),BigInt(o.a[1])),new Q(BigInt(o.b[0]),BigInt(o.b[1])),BigInt(o.m));
+    return V(+o.v||0);
+  }catch(e){return VI(0)}
+}
+
+if(typeof module!=='undefined') module.exports={Q,V,VQ,VI,VS,VP,vadd,vsub,vmul,vdiv,vpow,vsqrt,vroot,vsin,vcos,vtan,vinvtrig,evalList,lex,fmtDec,exactHTML,decHTML,dmsHTML,factorHTML,statCompute,solveSimul,solvePoly,qFromStr,engParts,engStart,isQ,hasTok,valToJSON,valFromJSON};
+/* ================================================================
+   CALCULATOR: key definitions, state machine, editor, screen rendering
+   ================================================================ */
+const VARS=['A','B','C','D','E','F','M','x','y'];
+/* key: face html, t text, n/s/a function names, sl/al labels (html), st/at text names */
+const KEYS={};
+function K(id,face,t,n,s,sl,a,al,cls){KEYS[id]={id,face,t,n,s,sl:sl||'',a,al:al||'',cls:cls||''}}
+const SQ='<span class="ksq"><span class="kr">√</span><span class="kb">■</span></span>';
+K('shift','SHIFT','SHIFT',null,null,'',null,'','kround kshift');
+K('alpha','ALPHA','ALPHA',null,null,'',null,'','kround kalpha');
+K('menu','MENU','MENU','MENU','SETUP','SETUP',null,'','kround kmenu');
+K('on','ON','ON','ON',null,'',null,'','kround');
+K('optn','OPTN','OPTN','OPTN','QR','QR',null,'','kf');
+K('cube','<i class="xv">x</i><sup>3</sup>','x³','cube',null,'',null,':','kf');
+K('abs','Abs','Abs','abs',null,'',null,'=','kf');
+K('fact','<i class="xv">x</i>!','x!','fact',null,'',null,'','kf');
+K('frac','<span class="kfr"><b>■</b><b>□</b></span>','■/□','frac','mixed','■<span class="kfr sm"><b>□</b><b>□</b></span>',null,'','kf');
+K('sqrt',SQ,'√■','sqrt','cbrt','<sup>3</sup>√■',null,'','kf');
+K('sq','<i class="xv">x</i><sup>2</sup>','x²','sq',null,'',null,'','kf');KEYS.sq.bl='DEC';
+K('pow','<i class="xv">x</i><sup>■</sup>','x■','pow','nroot','<sup>■</sup>√□',null,'','kf');KEYS.pow.bl='HEX';
+K('log','log','log','log','tenpow','10<sup>■</sup>',null,'','kf');KEYS.log.bl='BIN';
+K('ln','ln','ln','ln','epow','<i>e</i><sup>■</sup>',null,'','kf');KEYS.ln.bl='OCT';
+K('neg','(−)','(−)','neg',null,'','A','A','kf');
+K('dms','°′″','°′″','dms',null,'','B','B','kf');
+K('inv','<i class="xv">x</i><sup>−1</sup>','x⁻¹','inv',null,'','C','C','kf');
+K('sin','sin','sin','sin','asin','sin<sup>−1</sup>','D','D','kf');
+K('cos','cos','cos','cos','acos','cos<sup>−1</sup>','E','E','kf');
+K('tan','tan','tan','tan','atan','tan<sup>−1</sup>','F','F','kf');
+K('sto','STO','STO','STO','RECALL','RECALL',null,'','kf');
+K('eng','ENG','ENG','ENG','ENGL','←',null,'','kf');
+K('lp','(','(','(',null,'',null,'','kf');
+K('rp',')',')',')',',',',','x','<i>x</i>','kf');
+K('sd','S⇔D','S⇔D','SD','MIXT','a<sup>b</sup>/<sub>c</sub>⇔<sup>d</sup>/<sub>c</sub>','y','<i>y</i>','kf');
+K('mplus','M+','M+','M+','M-','M−','M','M','kf');
+for(const d of '0123456789') K('k'+d,d,d,d,null,'',null,'','kn');
+KEYS.k9.s='RESET';KEYS.k9.sl='RESET';
+KEYS.k0.s='Rnd';KEYS.k0.sl='Rnd';
+K('del','DEL','DEL','DEL','INS','INS','UNDO','UNDO','kd');
+K('ac','AC','AC','AC','OFF','OFF',null,'','kd');
+K('mul','×','×','mul','nPr','<i>n</i>P<i>r</i>',null,'','kn');
+K('div','÷','÷','div','nCr','<i>n</i>C<i>r</i>',null,'','kn');
+K('add','+','+','add','Pol','Pol',null,'','kn');
+K('sub','−','−','sub','Rec','Rec',null,'','kn');
+K('dot','.','.','.','Ran','Ran#','RanInt','RanInt','kn');
+K('exp','×10<sup><i>x</i></sup>','×10ˣ','e10','pi','π','e','<i>e</i>','kn');
+K('ans','Ans','Ans','Ans','pct','%',null,'','kn');
+K('eq','=','=','EXE','approx','≈',null,'','kn');
+K('up','▲','▲','UP',null,'',null,'','kp');
+K('down','▼','▼','DOWN',null,'',null,'','kp');
+K('left','◀','◀','LEFT',null,'',null,'','kp');
+K('right','▶','▶','RIGHT',null,'',null,'','kp');
+const ROWS_TOP=[['shift','alpha','PAD','menu','on'],['optn','cube','PAD','abs','fact']];
+const ROWS_FN=[['frac','sqrt','sq','pow','log','ln'],['neg','dms','inv','sin','cos','tan'],['sto','eng','lp','rp','sd','mplus']];
+const ROWS_NUM=[['k7','k8','k9','del','ac'],['k4','k5','k6','mul','div'],['k1','k2','k3','add','sub'],['k0','dot','exp','ans','eq']];
+function stripTags(h){return String(h).replace(/<sup>/g,'^').replace(/<[^>]+>/g,'')}
+function keyFnLabel(id,layer){const k=KEYS[id];if(!k)return id;if(layer==='s')return k.sl?stripTags(k.sl).replace('^■','■').replace('^−1','⁻¹'):'';if(layer==='a')return k.al?stripTags(k.al):'';return k.t}
+
+/* ---------- state ---------- */
+const DEF_SETUP={io:'MM',ang:'D',fmt:'Norm',fd:0,norm:2,frac:'dc',freq:false,cplx:true};
+const C={on:true,mode:'calc',shift:false,alpha:false,stoWait:false,
+  setup:{...DEF_SETUP},vars:{},ans:VI(0),
+  view:'edit',main:null,sub:null,ed:null,res:null,hist:[],hi:-1,err:null,
+  lists:[],baseView:'edit',menuSel:0,msg:null,
+  stat:{type:'1',rows:[],r:0,c:0,editing:false,resLines:null,resTop:0},
+  eqn:{kind:'sim',n:2,co:null,r:0,c:0,editing:false,items:null,ri:0},
+  calcP:null,solveP:null,resetP:null,rcl:false};
+for(const v of VARS) C.vars[v]=VI(0);
+
+/* ---------- expression editor ---------- */
+function newList(){return {items:[],owner:null,slot:0}}
+function newEd(){const r=newList();return {root:r,cur:{list:r,idx:0}}}
+C.main=newEd();C.sub=newEd();C.ed=C.main;
+function reparent(L){for(const it of L.items){if(it.s){it.parentList=L;it.s.forEach((sl,k)=>{sl.owner=it;sl.slot=k;reparent(sl)})}}}
+function cloneList(L){const n=newList();n.items=L.items.map(cloneTok);reparent(n);return n}
+function cloneTok(t){const c={...t};delete c.parentList;if(t.s)c.s=t.s.map(cloneList);return c}
+function edClear(ed){ed=ed||C.ed;ed.root=newList();ed.cur={list:ed.root,idx:0}}
+function edEmpty(ed){return !(ed||C.ed).root.items.length}
+const FNS=['sin','cos','tan','asin','acos','atan','sinh','cosh','tanh','asinh','acosh','atanh','log','ln','Pol','Rec','RanInt','Rnd','Int','Intg'];
+const POSTS=['sq','cube','inv','fact','pct','dms','degU','radU','graU','xhat','yhat'];
+function mkTok(fn){
+  if(fn==null) return null;
+  if(/^[0-9.]$/.test(fn)) return {t:'d',c:fn};
+  switch(fn){
+    case 'add':return {t:'op',c:'+'};case 'sub':return {t:'op',c:'−'};
+    case 'mul':return {t:'op',c:'×'};case 'div':return {t:'op',c:'÷'};
+    case 'neg':return {t:'neg'};case '(':return {t:'lp'};case ')':return {t:'rp'};case ',':return {t:'comma'};
+    case 'EQSIGN':return {t:'eq'};case 'nPr':return {t:'nPr'};case 'nCr':return {t:'nCr'};
+    case 'pi':case 'e':case 'Ans':case 'Ran':return {t:'c',f:fn};
+  }
+  if(FNS.includes(fn)) return {t:'fn',f:fn};
+  if(POSTS.includes(fn)) return {t:'post',f:fn};
+  if(fn==='pct') return {t:'post',f:'pct'};
+  if(VARS.includes(fn)) return {t:'v',f:fn};
+  if(STRUCTS[fn]) return {t:fn,s:Array.from({length:STRUCTS[fn]},newList)};
+  if(fn.startsWith('sv:')) return {t:'sv',f:fn.slice(3)};
+  return null;
+}
+function insertTok(tok){
+  const ed=C.ed,L=ed.cur.list;
+  if(countItems(ed.root)>=199) return; // input limit
+  L.items.splice(ed.cur.idx,0,tok);
+  if(tok.s){reparent(L);ed.cur={list:tok.s[0],idx:0}}
+  else ed.cur.idx++;
+}
+function countItems(L){let n=0;for(const it of L.items){n++;if(it.s)for(const s of it.s)n+=countItems(s)}return n}
+function edRight(){
+  const ed=C.ed,L=ed.cur.list,i=ed.cur.idx;
+  if(i<L.items.length){const t=L.items[i];if(t.s)ed.cur={list:t.s[0],idx:0};else ed.cur.idx++;return}
+  if(L.owner){const t=L.owner,k=L.slot;if(k<t.s.length-1)ed.cur={list:t.s[k+1],idx:0};else{const pl=t.parentList;ed.cur={list:pl,idx:pl.items.indexOf(t)+1}}return}
+  ed.cur={list:ed.root,idx:0}; // wrap
+}
+function edLeft(){
+  const ed=C.ed,L=ed.cur.list,i=ed.cur.idx;
+  if(i>0){const t=L.items[i-1];if(t.s){const sl=t.s[t.s.length-1];ed.cur={list:sl,idx:sl.items.length}}else ed.cur.idx--;return}
+  if(L.owner){const t=L.owner,k=L.slot;if(k>0){const sl=t.s[k-1];ed.cur={list:sl,idx:sl.items.length}}else{const pl=t.parentList;ed.cur={list:pl,idx:pl.items.indexOf(t)}}return}
+  ed.cur={list:ed.root,idx:ed.root.items.length};
+}
+function edVert(dir){ // move between numerator/denominator
+  const ed=C.ed;let L=ed.cur.list;
+  while(L&&L.owner){
+    const t=L.owner;
+    if(t.t==='frac'||t.t==='mixed'){
+      const numSlot=t.t==='frac'?0:1;
+      if(dir>0&&L.slot===numSlot){const d=t.s[numSlot+1];ed.cur={list:d,idx:Math.min(ed.cur.list===L?ed.cur.idx:d.items.length,d.items.length)};return true}
+      if(dir<0&&L.slot===numSlot+1){const n=t.s[numSlot];ed.cur={list:n,idx:Math.min(ed.cur.list===L?ed.cur.idx:n.items.length,n.items.length)};return true}
+    }
+    L=t.parentList;
+  }
+  return false;
+}
+function edDel(){
+  const ed=C.ed,L=ed.cur.list,i=ed.cur.idx;
+  if(i>0){
+    const t=L.items[i-1];
+    if(t.s&&t.s.some(s=>s.items.length)){const sl=t.s[t.s.length-1];ed.cur={list:sl,idx:sl.items.length};return}
+    L.items.splice(i-1,1);ed.cur.idx--;return;
+  }
+  if(L.owner){
+    const t=L.owner,pl=t.parentList,pos=pl.items.indexOf(t);
+    const others=t.s.filter(s=>s!==L).some(s=>s.items.length);
+    if(!others){pl.items.splice(pos,1,...L.items);reparent(pl);ed.cur={list:pl,idx:pos};return}
+    if(L.slot>0){const sl=t.s[L.slot-1];ed.cur={list:sl,idx:sl.items.length}}
+  }
+}
+function edNav(fn){
+  switch(fn){
+    case 'LEFT':edLeft();return true;
+    case 'RIGHT':edRight();return true;
+    case 'DEL':edDel();return true;
+    case 'INS':return true;
+    case 'UP':return edVert(-1);
+    case 'DOWN':return edVert(1);
+  }
+  return false;
+}
+
+/* ---------- evaluation context ---------- */
+let statCache=null;
+function getStats(){
+  if(!C.stat.rows.length) throw err('Math');
+  return statCompute(C.stat.rows,C.stat.type,C.setup.freq);
+}
+function mkCtx(over){
+  const ctx={ang:C.setup.ang,ans:C.ans,setup:C.setup,usedDMS:false,
+    getVar:n=>(over&&over[n])||C.vars[n],
+    stat:name=>{const S=getStats();const v=S[name];if(v===undefined||v===null||isNaN(v))throw err('Math');return snapTiny(V(v))},
+    reg:()=>{const S=getStats();if(S.ra===undefined)throw err('Math');return {a:S.ra,b:S.rb}}};
+  return ctx;
+}
+function snapTiny(X){const r=Number(X.v.toPrecision(14));if(Number.isInteger(r)&&Math.abs(r)<1e15)return VI(r);return V(r)}
+
+/* ---------- output formatting helpers ---------- */
+function fmtV(X,opts){ // X value -> html using current setup (exact when allowed)
+  opts=opts||{};
+  const S=C.setup;
+  if(!opts.dec&&S.io==='MM'&&X.x){
+    const ints=isQ(X)&&X.x.a.int;
+    if(!(ints&&S.fmt!=='Norm')){const h=exactHTML(X.x,opts.mixed!==undefined?opts.mixed:S.frac==='abc');if(h!==null)return h}
+  }
+  return decHTML(fmtDec(X.v,S));
+}
+function fmtShort(X){ // compact for table cells (max ~6 chars)
+  const v=typeof X==='number'?X:X.v;
+  if(v===0) return '0';
+  const av=Math.abs(v);
+  for(let p=6;p>=1;p--){
+    let s=String(Number(v.toPrecision(p)));
+    if(av>=1e6||av<1e-3){s=v.toExponential(Math.max(0,p-3)).replace('e+','E').replace('e','E')}
+    if(s.length<=6) return s.replace('-','−');
+  }
+  return v.toExponential(0).replace('e+','E').replace('e','E').replace('-','−');
+}
+
+/* ---------- results ---------- */
+function canExact(val,mixed){if(!val.x)return false;if(isQ(val)&&val.x.a.int&&C.setup.fmt!=='Norm')return false;return exactHTML(val.x,mixed)!==null}
+function newRes(val,o){
+  o=o||{};
+  const r={val,mixed:C.setup.frac==='abc',form:'dec',eng:null,m:o.m||null,sto:null,fromCalc:!!o.fromCalc,dms:!!o.dms};
+  r.form=(C.setup.io==='MM'&&canExact(val,r.mixed))?'exact':'dec';
+  if(o.dms) r.form='dms';
+  if(o.dec) r.form='dec';
+  if(o.toggle) r.form=(C.setup.io==='MD'&&canExact(val,r.mixed))?'exact':(r.form==='exact'?'dec':(canExact(val,r.mixed)?'exact':'dec'));
+  return r;
+}
+function resHTML(r){
+  const val=r.val;
+  if(val.pol){
+    const p=val.pol;
+    if(p.k==='pol') return `<div class="pl"><span>r=</span>${fmtV(p.r)}</div><div class="pl"><span>θ=</span>${fmtV(p.t)}</div>`;
+    return `<div class="pl"><span><i>x</i>=</span>${fmtV(p.x)}</div><div class="pl"><span><i>y</i>=</span>${fmtV(p.y)}</div>`;
+  }
+  switch(r.form){
+    case 'fact':return r.factHTML;
+    case 'dms':{const h=dmsHTML(val.v);if(h)return h;break}
+    case 'eng':return decHTML(engParts(val.v,r.eng));
+    case 'exact':{const h=exactHTML(val.x,r.mixed);if(h!==null)return h;break}
+  }
+  return decHTML(fmtDec(val.v,C.setup));
+}
+function doEval(o){
+  o=o||{};
+  const ed=C.main;
+  if(edEmpty(ed)) return false;
+  const ctx=mkCtx();
+  try{
+    if(hasTok(ed.root,t=>t.t==='eq')) throw err('Syntax');
+    const val=evalList(ed.root,ctx,true);
+    if(val.pol){
+      if(val.pol.k==='pol'){C.vars.x=strip(val.pol.r);C.vars.y=strip(val.pol.t);C.ans=strip(val.pol.r)}
+      else{C.vars.x=strip(val.pol.x);C.vars.y=strip(val.pol.y);C.ans=strip(val.pol.x)}
+    } else C.ans=strip(val);
+    if(o.m) addM(o.m,C.ans);
+    C.hist.push({root:cloneList(ed.root),val,dms:ctx.usedDMS});
+    if(C.hist.length>40)C.hist.shift();
+    C.hi=C.hist.length-1;
+    C.res=newRes(val,{dms:ctx.usedDMS,dec:o.dec,toggle:o.toggle,m:o.m});
+    C.view='result';
+    return true;
+  }catch(e){
+    if(e.calc){showErr(e.calc,()=>{C.ed=C.main;C.view='edit'},()=>{edClear(C.main);C.ed=C.main;C.view='edit'});return false}
+    throw e;
+  }
+}
+function strip(v){return {v:v.v,x:v.x}}
+function addM(fn,val){C.vars.M=fn==='M-'?vsub(C.vars.M,val):vadd(C.vars.M,val)}
+function showErr(type,back,cancel){C.err={type,back,cancel,prev:C.view};C.view='error'}
+
+/* ---------- views ---------- */
+const VIEW={};
+function baseViewForMode(){
+  if(C.mode==='stat') return C.stat.calcScreen?'edit':'statEd';
+  if(C.mode==='eqn') return 'eqnEd';
+  return 'edit';
+}
+VIEW.edit=function(fn){
+  C.ed=C.main;
+  if(fn==='UNDO'){if(C.undo){const r=C.undo;C.undo=cloneList(C.main.root);C.main.root=r;C.main.cur={list:r,idx:r.items.length}}return}
+  if(!['LEFT','RIGHT','UP','DOWN'].includes(fn))C.undo=cloneList(C.main.root);
+  if(fn==='AC'){edClear(C.main);return}
+  if(fn==='UP'&&edEmpty(C.main)&&C.hist.length&&C.mode==='calc'){showHist(C.hist.length-1);return}
+  if(edNav(fn)) return;
+  switch(fn){
+    case 'EXE':doEval();return;
+    case 'approx':doEval({dec:true});return;
+    case 'SD':doEval({toggle:true});return;
+    case 'MIXT':return;
+    case 'OPTN':openOptn();return;
+    case 'CALC':startCalc();return;
+    case 'SOLVE':startSolve();return;
+    case 'STO':if(edEmpty(C.main)){C.stoWait=true;C.stoFromEmpty=true}else if(doEval()){C.stoWait=true}return;
+    case 'RECALL':openRecall();return;
+    case 'M+':case 'M-':if(edEmpty(C.main)){edClear(C.main);insertTok(mkTok('Ans'))}doEval({m:fn});return;
+    case 'FACT':if(doEval())toFact();return;
+    case 'ENG':case 'ENGL':if(doEval())doEng(fn);return;
+    case 'UP':case 'DOWN':return;
+  }
+  const tok=mkTok(fn);if(tok)insertTok(tok);
+};
+function contAns(tok){return tok.t==='op'||tok.t==='post'||tok.t==='pow'||tok.t==='nPr'||tok.t==='nCr'}
+VIEW.result=function(fn){
+  const r=C.res;C.ed=C.main;
+  switch(fn){
+    case 'AC':edClear(C.main);C.view='edit';return;
+    case 'LEFT':case 'DEL':C.main.cur={list:C.main.root,idx:C.main.root.items.length};C.view='edit';return;
+    case 'RIGHT':C.main.cur={list:C.main.root,idx:0};C.view='edit';return;
+    case 'UP':if(C.mode==='calc')showHist(C.hi-1);return;
+    case 'DOWN':if(C.mode==='calc')showHist(C.hi+1);return;
+    case 'EXE':if(r.fromCalc){startCalc();return}doEval();return;
+    case 'SD':if(r.form==='exact')r.form='dec';else if(canExact(r.val,r.mixed))r.form='exact';else r.form='dec';r.eng=null;return;
+    case 'MIXT':if(r.form==='exact'&&isFracLike(r.val.x))r.mixed=!r.mixed;return;
+    case 'approx':r.form='dec';return;
+    case 'ENG':case 'ENGL':doEng(fn);return;
+    case 'dms':r.form=r.form==='dms'?'dec':'dms';return;
+    case 'FACT':toFact();return;
+    case 'STO':C.stoWait=true;return;
+    case 'RECALL':openRecall();return;
+    case 'M+':case 'M-':addM(fn,C.ans);r.m=fn;return;
+    case 'OPTN':openOptn();return;
+    case 'CALC':startCalc();return;
+    case 'SOLVE':startSolve();return;
+    case 'INS':return;
+  }
+  const tok=mkTok(fn);if(!tok)return;
+  edClear(C.main);
+  if(tok.t==='frac'){insertTok(tok);insertTok(mkTok('Ans'));edVert(1)}
+  else{if(contAns(tok))insertTok(mkTok('Ans'));insertTok(tok)}
+  C.view='edit';
+};
+function showHist(i){
+  if(i<0||i>=C.hist.length)return;
+  C.hi=i;const h=C.hist[i];
+  C.main.root=cloneList(h.root);C.main.cur={list:C.main.root,idx:C.main.root.items.length};
+  C.res=newRes(h.val,{dms:h.dms});C.view='result';
+}
+function toFact(){
+  const r=C.res;
+  try{r.factHTML=factorHTML(r.val);r.form='fact'}
+  catch(e){if(e.calc){const keep=C.view;showErr('Math',()=>{C.view='result'},()=>{C.view='result'})}else throw e}
+}
+function doEng(fn){
+  const r=C.res;if(r.val.pol)return;
+  if(r.form!=='eng'||r.eng===null){r.eng=engStart(r.val.v);if(fn==='ENGL')r.eng+=3}
+  else r.eng+=fn==='ENG'?-3:3;
+  r.form='eng';
+}
+VIEW.error=function(fn){
+  const e=C.err;
+  if(fn==='AC'){C.err=null;e.cancel();return}
+  if(fn==='LEFT'||fn==='RIGHT'){C.err=null;e.back();return}
+};
+
+/* ----- generic lists (MENU sub-lists, SETUP, OPTN) ----- */
+function openList(title,items,opts){
+  if(!C.lists.length) C.baseView=C.view;
+  C.lists.push(Object.assign({title,items,sel:0,top:0},opts||{}));
+  C.view='list';
+}
+function closeLists(){C.lists=[];C.view=C.baseView}
+VIEW.list=function(fn){
+  const L=C.lists[C.lists.length-1];
+  if(fn==='AC'){closeLists();if(L.onCancel)L.onCancel();return}
+  if(L.prompt){ // numeric prompt
+    if(/^[0-9]$/.test(fn)){const n=+fn;if(n>=L.min&&n<=L.max){L.cb(n)}}
+    if(fn==='LEFT'&&C.lists.length>1){C.lists.pop()}
+    return;
+  }
+  if(fn==='UP'){L.sel=(L.sel-1+L.items.length)%L.items.length;return}
+  if(fn==='DOWN'){L.sel=(L.sel+1)%L.items.length;return}
+  if(fn==='LEFT'){if(C.lists.length>1)C.lists.pop();return}
+  let pick=-1;
+  if(fn==='EXE'||fn==='RIGHT')pick=L.sel;
+  else if(/^[1-9]$/.test(fn))pick=+fn-1;
+  if(pick>=0&&pick<L.items.length){L.sel=pick;L.items[pick].act()}
+};
+function insertFromMenu(fn){
+  closeLists();
+  if(C.view==='statEd'){C.stat.calcScreen=true;C.view='edit';edClear(C.main)}
+  if(C.view==='result'||C.view==='edit') VIEW[C.view](fn);
+}
+function openOptn(){
+  if(C.mode==='stat'){openStatOptn();return}
+  openList('',[
+    {lab:'Hyperbolic Func',act:()=>openList('',[['sinh','sinh'],['cosh','cosh'],['tanh','tanh'],['sinh⁻¹','asinh'],['cosh⁻¹','acosh'],['tanh⁻¹','atanh']].map(([l,f])=>({lab:l,act:()=>insertFromMenu(f)})))},
+    {lab:'Angle Unit',act:()=>openList('',[['°','degU'],['<sup>r</sup>','radU'],['<sup>g</sup>','graU']].map(([l,f])=>({lab:l,act:()=>insertFromMenu(f)})))},
+    {lab:'Prime Factor (FACT)',act:()=>insertFromMenu('FACT')},
+    {lab:'log<sub>■</sub>□',act:()=>insertFromMenu('logb')},
+    {lab:'Int / Intg',act:()=>openList('',[['Int','Int'],['Intg','Intg']].map(([l,f])=>({lab:l,act:()=>insertFromMenu(f)})))}
+  ]);
+}
+const SET_IO={MM:'MathI/MathO',MD:'MathI/DecimalO'};
+function setSetup(k,v){C.setup[k]=v;closeLists();afterSetup()}
+function afterSetup(){
+  if(C.view==='result'&&C.res&&!C.res.val.pol){const fc=C.res.fromCalc;C.res=newRes(C.res.val,{dms:C.res.form==='dms'});C.res.fromCalc=fc}
+  saveState();
+}
+function openSetup(){
+  if(C.view==='list') closeLists();
+  if(C.view==='error') return;
+  const mark=(cond)=>cond?' <span class="mk">◆</span>':'';
+  const S=C.setup;
+  openList('SETUP',[
+    {lab:'Input/Output',act:()=>openList('Input/Output',[['MM','MathI/MathO'],['MD','MathI/DecimalO']].map(([v,l])=>({lab:l+mark(S.io===v),act:()=>setSetup('io',v)})))},
+    {lab:'Angle Unit',act:()=>openList('Angle Unit',[['D','Degree'],['R','Radian'],['G','Gradian']].map(([v,l])=>({lab:l+mark(S.ang===v),act:()=>setSetup('ang',v)})))},
+    {lab:'Number Format',act:()=>openList('Number Format',[
+      {lab:'Fix'+mark(S.fmt==='Fix'),act:()=>openList('Fix 0~9?',[],{prompt:true,min:0,max:9,cb:n=>{S.fmt='Fix';S.fd=n;closeLists();afterSetup()}})},
+      {lab:'Sci'+mark(S.fmt==='Sci'),act:()=>openList('Sci 0~9?',[],{prompt:true,min:0,max:9,cb:n=>{S.fmt='Sci';S.fd=n;closeLists();afterSetup()}})},
+      {lab:'Norm'+mark(S.fmt==='Norm'),act:()=>openList('Norm 1~2?',[],{prompt:true,min:1,max:2,cb:n=>{S.fmt='Norm';S.norm=n;closeLists();afterSetup()}})}])},
+    {lab:'Fraction Result',act:()=>openList('Fraction Result',[['abc','a<sup>b</sup>/<sub>c</sub>'],['dc','<sup>d</sup>/<sub>c</sub>']].map(([v,l])=>({lab:l+mark(S.frac===v),act:()=>setSetup('frac',v)})))},
+    {lab:'Statistics',act:()=>openList('Frequency?',[[true,'On'],[false,'Off']].map(([v,l])=>({lab:l+mark(S.freq===v),act:()=>{setSetup('freq',v);if(C.view==='statEd'){C.stat.c=Math.min(C.stat.c,statCols().length-1)}}})))},
+    {lab:'Equation',act:()=>openList('Complex Roots',[[true,'On'],[false,'Off']].map(([v,l])=>({lab:l+mark(S.cplx===v),act:()=>setSetup('cplx',v)})))}
+  ]);
+}
+function openReset(){
+  if(C.view==='list') closeLists();
+  openList('RESET',[
+    {lab:'Setup Data',act:()=>confirmReset('Reset Setup?',()=>{C.setup={...DEF_SETUP}})},
+    {lab:'Variable Memory',act:()=>confirmReset('Clear Variables?',()=>{for(const v of VARS)C.vars[v]=VI(0);C.ans=VI(0)})},
+    {lab:'Initialize All',act:()=>confirmReset('Initialize All?',()=>{resetAll()})}
+  ]);
+}
+function confirmReset(q,fn){C.resetP={q,fn,done:false};C.lists=[];C.view='confirm'}
+VIEW.confirm=function(f){
+  const P=C.resetP;
+  if(P.done){if(f==='AC'){C.resetP=null;goModeHome()}return}
+  if(f==='EXE'){P.fn();C.resetP=P;P.done=true;C.view='confirm';saveState();return}
+  if(f==='AC'){C.resetP=null;C.view=C.baseView}
+};
+function resetAll(){
+  C.setup={...DEF_SETUP};for(const v of VARS)C.vars[v]=VI(0);C.ans=VI(0);
+  C.mode='calc';C.hist=[];C.hi=-1;C.stat={type:'1',rows:[],r:0,c:0,editing:false,resLines:null,resTop:0};
+  C.eqn={kind:'sim',n:2,co:null,r:0,c:0,editing:false,items:null,ri:0};
+  edClear(C.main);edClear(C.sub);C.ed=C.main;C.lists=[];C.baseView='edit';C.view='edit';C.res=null;C.err=null;C.msg=null;C.calcP=null;C.solveP=null;C.resetP=null;
+}
+function goModeHome(){
+  C.lists=[];C.ed=C.main;
+  if(C.mode==='calc'){edClear(C.main);C.view='edit'}
+  else if(C.mode==='stat'){C.stat.calcScreen=false;C.stat.editing=false;C.view='statEd'}
+  else if(C.mode==='eqn'){C.eqn.editing=false;C.view='eqnEd'}
+}
+/* ----- MENU ----- */
+const MODES=[{id:'calc',lab:'Calculate',ic:'<span class="mi-c">+−<br>×÷</span>'},{id:'base',lab:'Base-N',ic:'<span class="mi-b">01<br>AB</span>'},{id:'stat',lab:'Statistics',ic:'<span class="mi-s"><i style="height:40%"></i><i style="height:75%"></i><i style="height:55%"></i><i style="height:90%"></i></span>'},{id:'sheet',lab:'Spreadsheet',ic:'<span class="mi-g">▦</span>'},{id:'eqn',lab:'Equation',ic:'<span class="mi-e"><i>x</i>²<br>=0</span>'}];
+function goMenu(){if(C.view==='list')C.lists=[];if(C.view!=='menu'){C.menuBack=C.view}C.view='menu';C.menuSel=Math.max(0,MODES.findIndex(m=>m.id===C.mode))}
+VIEW.menu=function(fn){
+  if(fn==='AC'){C.view=C.menuBack&&C.menuBack!=='menu'?C.menuBack:baseViewForMode();if(C.view==='list')C.view=baseViewForMode();return}
+  if(fn==='LEFT'){C.menuSel=(C.menuSel+MODES.length-1)%MODES.length;return}
+  if(fn==='RIGHT'){C.menuSel=(C.menuSel+1)%MODES.length;return}
+  if(fn==='UP'){C.menuSel=Math.max(0,C.menuSel-3);return}
+  if(fn==='DOWN'){C.menuSel=Math.min(MODES.length-1,C.menuSel+3);return}
+  let pick=-1;if(fn==='EXE')pick=C.menuSel;else if(/^[1-5]$/.test(fn))pick=+fn-1;
+  if(pick<0)return;
+  enterMode(MODES[pick].id);
+};
+function enterMode(id){
+  C.lists=[];C.ed=C.main;edClear(C.main);edClear(C.sub);C.res=null;
+  if(id==='base'||id==='sheet'){C.msg={title:MODES.find(m=>m.id===id).lab,lines:['This mode is not','modelled in this demo.','','[AC] :Back to MENU']};C.view='msg';return}
+  C.mode=id;C.hist=[];C.hi=-1;
+  if(id==='calc'){C.view='edit'}
+  if(id==='stat'){C.stat.calcScreen=false;openStatType()}
+  if(id==='eqn'){openEqnType()}
+  saveState();
+}
+VIEW.msg=function(fn){if(fn==='AC'){C.msg=null;if(C.msgBack){C.view=C.msgBack;C.msgBack=null}else goMenu()}};
+/* ----- RECALL ----- */
+function openRecall(){C.rclBack=C.view;C.view='recall'}
+VIEW.recall=function(fn,id){
+  if(fn==='AC'){C.view=C.rclBack;return}
+  const letter=id==='xk'?'x':(KEYS[id]&&VARS.includes(KEYS[id].a)?KEYS[id].a:null);
+  if(letter){C.view=C.rclBack;const b=C.view;if(b==='result'||b==='edit')VIEW[b](letter);else if(b==='statEd'||b==='eqnEd'){/*ignore*/}}
+};
+function storeVar(letter){
+  C.vars[letter]=strip(C.ans);
+  if(C.view==='result'&&C.res){C.res.sto=letter}
+  else if(C.view==='edit'){edClear(C.main);insertTok(mkTok('Ans'));C.res=newRes(C.ans);C.res.sto=letter;C.view='result'}
+  saveState();
+}
+
+/* ----- CALC / SOLVE ----- */
+function collectVars(L,out){for(const it of L.items){if(it.t==='v'&&!out.includes(it.f))out.push(it.f);if(it.s)for(const s of it.s)collectVars(s,out)}return out}
+function splitEq(L){const i=L.items.findIndex(t=>t.t==='eq');if(i<0)return null;const a=newList(),b=newList();a.items=L.items.slice(0,i);b.items=L.items.slice(i+1);reparent(a);reparent(b);return [a,b]}
+function startCalc(){
+  const root=C.main.root;if(!root.items.length)return;
+  const sp=splitEq(root);let assign=null,rhs=root;
+  if(sp){if(sp[0].items.length===1&&sp[0].items[0].t==='v'){assign=sp[0].items[0].f;rhs=sp[1]}else{showErr('Syntax',()=>{C.view='edit'},()=>{C.view='edit'});return}}
+  const vars=collectVars(rhs,[]);
+  C.calcP={vars,i:0,assign,rhs};
+  if(!vars.length){finishCalc();return}
+  edClear(C.sub);C.ed=C.sub;C.view='calcPrompt';
+}
+function finishCalc(){
+  const P=C.calcP;C.ed=C.main;
+  try{
+    const val=evalList(P.rhs,mkCtx(),true);
+    if(P.assign)C.vars[P.assign]=strip(val);
+    C.ans=strip(val);
+    C.res=newRes(val,{fromCalc:true});C.view='result';
+  }catch(e){if(e.calc){showErr(e.calc,()=>{C.view='edit'},()=>{C.view='edit'})}else throw e}
+}
+VIEW.calcPrompt=function(fn){
+  const P=C.calcP;C.ed=C.sub;
+  if(fn==='AC'){C.ed=C.main;C.view='edit';return}
+  if(fn==='EXE'){
+    const name=P.vars[P.i];
+    if(!edEmpty(C.sub)){
+      try{C.vars[name]=strip(evalList(C.sub.root,mkCtx(),true))}
+      catch(e){if(e.calc){showErr(e.calc,()=>{C.ed=C.sub;C.view='calcPrompt'},()=>{edClear(C.sub);C.ed=C.sub;C.view='calcPrompt'});return}throw e}
+    }
+    edClear(C.sub);P.i++;
+    if(P.i>=P.vars.length)finishCalc();
+    return;
+  }
+  if(fn==='UP'&&edEmpty(C.sub)){if(P.i>0)P.i--;return}
+  if(fn==='DOWN'&&edEmpty(C.sub)){if(P.i<P.vars.length-1)P.i++;return}
+  if(edNav(fn))return;
+  const tok=mkTok(fn);if(tok)insertTok(tok);
+};
+function startSolve(){
+  const root=C.main.root;if(!root.items.length)return;
+  const sp=splitEq(root);
+  const L=sp?sp[0]:root,R=sp?sp[1]:null;
+  if(!collectVars(root,[]).includes('x')){showErr('Variable',()=>{C.view='edit'},()=>{C.view='edit'});return}
+  C.solveP={L,R,stage:'prompt'};edClear(C.sub);C.ed=C.sub;C.view='solvePrompt';
+}
+function solveNumeric(L,R,x0){
+  const f=x=>{try{const c=mkCtx({x:V(x)});const a=evalList(L,c,true).v;const b=R?evalList(R,c,true).v:0;return a-b}catch(e){return NaN}};
+  const ok=x=>{const v=f(x);return isFinite(v)&&Math.abs(v)<1e-11*Math.max(1,Math.abs(x))};
+  let x=x0;
+  for(let k=0;k<200;k++){
+    const fx=f(x);if(!isFinite(fx))break;if(fx===0)return x;
+    const h=1e-6*Math.max(1,Math.abs(x));const d=(f(x+h)-f(x-h))/(2*h);
+    if(!isFinite(d)||d===0)break;
+    let nx=x-fx/d;if(!isFinite(nx))break;
+    if(Math.abs(nx-x)<1e-14*Math.max(1,Math.abs(x))){x=nx;break}
+    x=nx;
+  }
+  if(ok(x))return x;
+  // scan for sign change
+  const bis=(a,b)=>{let fa=f(a);for(let i=0;i<300;i++){const m=(a+b)/2,fm=f(m);if(!isFinite(fm))return null;if(fm===0)return m;if((fa<0)===(fm<0)){a=m;fa=fm}else b=m}return (a+b)/2};
+  let prevL=x0,prevR=x0,fL=f(x0),fR=fL;
+  for(let k=0;k<120;k++){
+    const s=0.1*Math.pow(1.25,k);
+    const a=x0-s,b=x0+s,fa=f(a),fb=f(b);
+    if(isFinite(fb)&&isFinite(fR)&&(fb<0)!==(fR<0)){const r=bis(prevR,b);if(r!==null&&Math.abs(f(r))<1e-6)return r}
+    if(isFinite(fa)&&isFinite(fL)&&(fa<0)!==(fL<0)){const r=bis(a,prevL);if(r!==null&&Math.abs(f(r))<1e-6)return r}
+    prevL=a;fL=fa;prevR=b;fR=fb;
+  }
+  return null;
+}
+VIEW.solvePrompt=function(fn){
+  const P=C.solveP;C.ed=C.sub;
+  if(fn==='AC'){C.ed=C.main;C.view='edit';return}
+  if(fn==='EXE'){
+    if(!edEmpty(C.sub)){try{C.vars.x=strip(evalList(C.sub.root,mkCtx(),true))}catch(e){if(e.calc){showErr(e.calc,()=>{C.view='solvePrompt'},()=>{edClear(C.sub);C.view='solvePrompt'});return}throw e}}
+    const r=solveNumeric(P.L,P.R,C.vars.x.v);
+    if(r===null){showErr("Can't Solve",()=>{C.ed=C.main;C.view='edit'},()=>{C.ed=C.main;C.view='edit'});return}
+    const xv=snapNice(V(Number(r.toPrecision(15))));
+    C.vars.x=strip(xv);C.ans=strip(xv);
+    let lr=0;try{const c=mkCtx();lr=evalList(P.L,c,true).v-(P.R?evalList(P.R,c,true).v:0)}catch(e){}
+    P.x=xv;P.lr=Math.abs(lr)<1e-12?0:lr;C.view='solveRes';edClear(C.sub);return;
+  }
+  if(edNav(fn))return;
+  const tok=mkTok(fn);if(tok)insertTok(tok);
+};
+VIEW.solveRes=function(fn){
+  if(fn==='AC'||fn==='LEFT'||fn==='RIGHT'){C.ed=C.main;C.view='edit';return}
+  if(fn==='EXE'||fn==='SOLVE'){C.view='solvePrompt';C.ed=C.sub;edClear(C.sub)}
+};
+
+/* ----- STATISTICS ----- */
+function statCols(){const c=['x'];if(C.stat.type!=='1')c.push('y');if(C.setup.freq)c.push('Freq');return c}
+const COLKEY={x:'x',y:'y',Freq:'f'};
+function openStatType(){
+  C.view=C.view==='list'?C.baseView:C.view;
+  openList('',[{lab:'1-Variable',act:()=>setStatType('1')},{lab:'y=a+b<i>x</i>',act:()=>setStatType('2')}],{onCancel:()=>{C.view='statEd'}});
+  C.baseView='statEd';
+}
+function setStatType(t){C.lists=[];C.stat.type=t;C.stat.r=0;C.stat.c=0;C.stat.calcScreen=false;C.stat.editing=false;C.view='statEd';saveState()}
+VIEW.statEd=function(fn){
+  const S=C.stat,cols=statCols();
+  if(S.editing){
+    C.ed=C.sub;
+    if(fn==='AC'){S.editing=false;edClear(C.sub);return}
+    if(fn==='EXE'){statCommit();return}
+    if(edNav(fn))return;
+    const tok=mkTok(fn);if(tok)insertTok(tok);return;
+  }
+  const n=S.rows.length;
+  const maxR=c=>cols[c]==='x'?Math.min(n,159):Math.max(0,n-1);
+  switch(fn){
+    case 'UP':if(S.r>0)S.r--;return;
+    case 'DOWN':if(S.r<maxR(S.c))S.r++;return;
+    case 'LEFT':if(S.c>0){S.c--;S.r=Math.min(S.r,maxR(S.c))}return;
+    case 'RIGHT':if(S.c<cols.length-1){S.c++;S.r=Math.min(S.r,maxR(S.c))}return;
+    case 'DEL':if(S.r<n){S.rows.splice(S.r,1);S.r=Math.min(S.r,maxR(S.c));saveState()}return;
+    case 'AC':S.calcScreen=true;edClear(C.main);C.ed=C.main;C.view='edit';return;
+    case 'OPTN':openStatOptn();return;
+    case 'EXE':return;
+  }
+  const tok=mkTok(fn);
+  if(tok&&(tok.t==='d'||tok.t==='neg'||tok.t==='lp'||tok.t==='c'||tok.t==='v'||tok.t==='fn'||tok.s&&tok.t!=='pow'&&tok.t!=='e10'||tok.t==='e10')){
+    if(cols[S.c]!=='x'&&n===0)return;
+    S.editing=true;edClear(C.sub);C.ed=C.sub;insertTok(tok);
+  }
+};
+function statCommit(){
+  const S=C.stat,cols=statCols(),key=COLKEY[cols[S.c]];
+  let v;
+  try{v=evalList(C.sub.root,mkCtx(),true)}catch(e){if(e.calc){showErr(e.calc,()=>{C.ed=C.sub;C.view='statEd'},()=>{S.editing=false;edClear(C.sub);C.view='statEd'});return}throw e}
+  if(key==='f'&&v.v<0){showErr('Math',()=>{C.view='statEd'},()=>{S.editing=false;edClear(C.sub);C.view='statEd'});return}
+  if(S.r>=S.rows.length){if(S.rows.length>=160)return;S.rows.push({x:0,y:0,f:1})}
+  S.rows[S.r][key]=Number(v.v.toPrecision(15));
+  S.editing=false;edClear(C.sub);
+  const maxR=cols[S.c]==='x'?Math.min(S.rows.length,159):S.rows.length-1;
+  if(S.r<maxR)S.r++;
+  saveState();
+}
+const SVLAB={xm:'<span class="ov">x</span>',sum_x:'Σ<i>x</i>',sum_x2:'Σ<i>x</i>²',var_px:'σ²<sub><i>x</i></sub>',sd_px:'σ<sub><i>x</i></sub>',var_sx:'s²<sub><i>x</i></sub>',sd_sx:'s<sub><i>x</i></sub>',n:'<i>n</i>',
+  ym:'<span class="ov">y</span>',sum_y:'Σ<i>y</i>',sum_y2:'Σ<i>y</i>²',var_py:'σ²<sub><i>y</i></sub>',sd_py:'σ<sub><i>y</i></sub>',var_sy:'s²<sub><i>y</i></sub>',sd_sy:'s<sub><i>y</i></sub>',
+  sum_xy:'Σ<i>xy</i>',sum_x3:'Σ<i>x</i>³',sum_x2y:'Σ<i>x</i>²<i>y</i>',sum_x4:'Σ<i>x</i>⁴',minx:'min(<i>x</i>)',maxx:'max(<i>x</i>)',miny:'min(<i>y</i>)',maxy:'max(<i>y</i>)',q1:'Q<sub>1</sub>',med:'Med',q3:'Q<sub>3</sub>',ra:'<i>a</i>',rb:'<i>b</i>',rr:'<i>r</i>'};
+function openStatOptn(){
+  const two=C.stat.type!=='1';
+  const sub=(arr)=>()=>openList('',arr.map(k=>({lab:SVLAB[k],act:()=>insertFromMenu('sv:'+k)})));
+  const items=[
+    {lab:'Select Type',act:()=>{C.lists=[];C.view='statEd';openStatType()}},
+    {lab:'Data',act:()=>{C.lists=[];C.stat.calcScreen=false;C.stat.editing=false;C.view='statEd'}},
+    {lab:two?'2-Variable Calc':'1-Variable Calc',act:()=>showStatRes('var')}];
+  if(two)items.push({lab:'Regression Calc',act:()=>showStatRes('reg')});
+  items.push({lab:'Summation',act:sub(two?['sum_x','sum_x2','sum_y','sum_y2','sum_xy','sum_x3','sum_x2y','sum_x4']:['sum_x','sum_x2'])});
+  items.push({lab:'Variable',act:sub(two?['xm','var_px','sd_px','var_sx','sd_sx','ym','var_py','sd_py','var_sy','sd_sy','n']:['xm','var_px','sd_px','var_sx','sd_sx','n'])});
+  items.push({lab:'Min/Max',act:sub(two?['minx','maxx','miny','maxy']:['minx','q1','med','q3','maxx'])});
+  if(two)items.push({lab:'Regression',act:()=>openList('',[...['ra','rb','rr'].map(k=>({lab:SVLAB[k],act:()=>insertFromMenu('sv:'+k)})),{lab:'<i>x̂</i>',act:()=>insertFromMenu('xhat')},{lab:'<i>ŷ</i>',act:()=>insertFromMenu('yhat')}])});
+  openList('',items);
+}
+function showStatRes(kind){
+  C.lists=[];
+  let S;
+  try{S=getStats()}catch(e){showErr('Math',()=>{C.view='statEd'},()=>{C.view='statEd'});return}
+  const two=C.stat.type!=='1';
+  const keys=kind==='reg'?['ra','rb','rr']:(two?['xm','sum_x','sum_x2','var_px','sd_px','var_sx','sd_sx','n','ym','sum_y','sum_y2','var_py','sd_py','var_sy','sd_sy','sum_xy','sum_x3','sum_x2y','sum_x4','minx','maxx','miny','maxy']:['xm','sum_x','sum_x2','var_px','sd_px','var_sx','sd_sx','n','minx','q1','med','q3','maxx']);
+  C.stat.resLines=keys.map(k=>[SVLAB[k],S[k]]);
+  C.stat.resTitle=kind==='reg'?'<i>y</i>=<i>a</i>+<i>bx</i>':'';
+  C.stat.resTop=0;C.stat.resBack=C.stat.calcScreen?'edit':'statEd';C.view='statRes';
+}
+VIEW.statRes=function(fn){
+  const S=C.stat,n=S.resLines.length,vis=S.resTitle?3:4;
+  if(fn==='UP'){if(S.resTop>0)S.resTop--;return}
+  if(fn==='DOWN'){if(S.resTop<n-vis)S.resTop++;return}
+  if(fn==='AC'){C.view=S.resBack||'statEd';return}
+  if(fn==='OPTN'){C.view=S.resBack||'statEd';openStatOptn()}
+};
+
+/* ----- EQUATION ----- */
+function openEqnType(){
+  openList('',[
+    {lab:'Simul Equation',act:()=>openList('Number of Unknowns?',[],{prompt:true,min:2,max:4,sub:'Select 2~4',cb:n=>setEqn('sim',n)})},
+    {lab:'Polynomial',act:()=>openList('Degree?',[],{prompt:true,min:2,max:4,sub:'Select 2~4',cb:n=>setEqn('poly',n)})}
+  ],{onCancel:()=>{if(!C.eqn.co){C.mode='calc';C.view='edit'}else C.view='eqnEd'}});
+  C.baseView='eqnEd';
+}
+function eqnShape(kind,n){return kind==='sim'?{rows:n,cols:n+1}:{rows:1,cols:n+1}}
+function setEqn(kind,n){
+  C.lists=[];const E=C.eqn;
+  if(!(E.co&&E.kind===kind&&E.n===n)){const sh=eqnShape(kind,n);E.co=Array.from({length:sh.rows},()=>Array.from({length:sh.cols},()=>VI(0)))}
+  E.kind=kind;E.n=n;E.r=0;E.c=0;E.editing=false;C.view='eqnEd';saveState();
+}
+VIEW.eqnEd=function(fn){
+  const E=C.eqn;if(!E.co){openEqnType();return}
+  const sh=eqnShape(E.kind,E.n);
+  if(E.editing){
+    C.ed=C.sub;
+    if(fn==='AC'){E.editing=false;edClear(C.sub);return}
+    if(fn==='EXE'){eqnCommit();return}
+    if(edNav(fn))return;
+    const tok=mkTok(fn);if(tok)insertTok(tok);return;
+  }
+  switch(fn){
+    case 'UP':if(E.r>0)E.r--;return;
+    case 'DOWN':if(E.r<sh.rows-1)E.r++;return;
+    case 'LEFT':if(E.c>0)E.c--;else if(E.r>0){E.r--;E.c=sh.cols-1}return;
+    case 'RIGHT':if(E.c<sh.cols-1)E.c++;else if(E.r<sh.rows-1){E.r++;E.c=0}return;
+    case 'AC':for(const row of E.co)for(let j=0;j<row.length;j++)row[j]=VI(0);E.r=0;E.c=0;return;
+    case 'DEL':E.co[E.r][E.c]=VI(0);return;
+    case 'EXE':solveEqn();return;
+    case 'OPTN':return;
+  }
+  const tok=mkTok(fn);
+  if(tok&&tok.t!=='op'&&tok.t!=='post'&&tok.t!=='pow'&&tok.t!=='rp'){E.editing=true;edClear(C.sub);C.ed=C.sub;insertTok(tok)}
+};
+function eqnCommit(){
+  const E=C.eqn,sh=eqnShape(E.kind,E.n);
+  let v;
+  try{v=evalList(C.sub.root,mkCtx(),true)}catch(e){if(e.calc){showErr(e.calc,()=>{C.ed=C.sub;C.view='eqnEd'},()=>{E.editing=false;edClear(C.sub);C.view='eqnEd'});return}throw e}
+  E.co[E.r][E.c]=strip(v);E.editing=false;edClear(C.sub);
+  if(E.c<sh.cols-1)E.c++;else if(E.r<sh.rows-1){E.r++;E.c=0}
+  saveState();
+}
+const SUBN=['₁','₂','₃','₄'];
+function cplxHTML(re,im){
+  const reZ=isZeroV(re)||Math.abs(re.v)<1e-12;
+  const imNeg=im.v<0;const imAbs=imNeg?vneg(im):im;
+  let ih=fmtV(imAbs);if(ih==='1')ih='';
+  return (reZ?(imNeg?MINUS:''):fmtV(re)+(imNeg?MINUS:'+'))+ih+'<i class="iu">i</i>';
+}
+function solveEqn(){
+  const E=C.eqn;let items=[];
+  try{
+    if(E.kind==='sim'){
+      const r=solveSimul(E.co);
+      if(r.type==='none')items=[{msg:'No Solution'}];
+      else if(r.type==='inf')items=[{msg:'Infinite Solution'}];
+      else items=r.sol.map((v,i)=>({lab:['x','y','z','t'][i]+'=',val:v}));
+    }else{
+      const r=solvePoly(E.co[0]);
+      let roots=r.roots;
+      if(!C.setup.cplx)roots=roots.filter(z=>!z.im);
+      if(!roots.length)items.push({msg:'No Real Roots'});
+      roots.forEach((z,i)=>items.push({lab:(roots.length===1&&!r.roots.some(q=>q.im)?'x':'x'+SUBN[i])+'=',val:z.re,im:z.im}));
+      if(r.ext){items.push({lab:'x-Value '+r.ext.kind+'=',val:r.ext.x,small:true});items.push({lab:'y-Value '+r.ext.kind+'=',val:r.ext.y,small:true})}
+    }
+  }catch(e){if(e.calc){showErr(e.calc,()=>{C.view='eqnEd'},()=>{C.view='eqnEd'});return}throw e}
+  E.items=items;E.ri=0;E.dec=false;C.view='eqnRes';
+}
+VIEW.eqnRes=function(fn){
+  const E=C.eqn,n=E.items.length;
+  if(fn==='AC'){E.r=0;E.c=0;C.view='eqnEd';return}
+  if(fn==='EXE'||fn==='DOWN'){E.dec=false;if(E.ri<n-1)E.ri++;else if(fn==='EXE'){E.r=0;E.c=0;C.view='eqnEd'}return}
+  if(fn==='UP'){E.dec=false;if(E.ri>0)E.ri--;return}
+  if(fn==='SD'){E.dec=!E.dec;return}
+};
+
+/* ---------- key dispatch ---------- */
+let onKeyHook=null; // (id, layer, fn) for logging
+function press(id){
+  const k=KEYS[id];if(!k)return;
+  const layer=C.shift?'s':C.alpha?'a':'n';
+  if(onKeyHook)onKeyHook(id,layer);
+  if(!C.on){if(id==='on'){C.on=true;goModeHome()}render();return}
+  if(id==='shift'){C.shift=!C.shift;C.alpha=false;render();return}
+  if(id==='alpha'){C.alpha=!C.alpha;C.shift=false;render();return}
+  let fn=layer==='s'?k.s:layer==='a'?k.a:k.n;
+  C.shift=false;C.alpha=false;
+  if(C.stoWait){
+    C.stoWait=false;
+    const letter=id==='xk'?'x':(VARS.includes(k.a)?k.a:null);
+    if(letter)storeVar(letter);
+    render();return;
+  }
+  if(!fn){render();return}
+  if(fn==='ON'){C.lists=[];C.err=null;goModeHome();render();return}
+  if(fn==='OFF'){C.on=false;render();return}
+  if(C.view==='confirm'&&fn!=='EXE'&&fn!=='AC'){render();return}
+  if(fn==='QR'){if(C.view!=='error'){C.msgBack=C.view;C.msg={title:'QR Code',lines:['QR codes are not','available in this demo.','','[AC] :Back']};C.view='msg'}render();return}
+  if(fn==='MENU'){goMenu();render();return}
+  if(fn==='SETUP'){if(C.view!=='error'&&C.view!=='confirm')openSetup();render();return}
+  if(fn==='RESET'&&C.view!=='error'&&C.view!=='confirm'&&!(C.ed===C.sub&&!edEmpty(C.sub))&&!['calcPrompt','solvePrompt'].includes(C.view)){openReset();render();return}
+  if(fn==='RESET')fn='9';
+  if(VIEW[C.view])VIEW[C.view](fn,id);
+  render();
+}
+
+/* ---------- rendering ---------- */
+const CUR='<span class="cur"></span>';
+const FNLAB={sin:'sin',cos:'cos',tan:'tan',asin:'sin<sup>−1</sup>',acos:'cos<sup>−1</sup>',atan:'tan<sup>−1</sup>',sinh:'sinh',cosh:'cosh',tanh:'tanh',asinh:'sinh<sup>−1</sup>',acosh:'cosh<sup>−1</sup>',atanh:'tanh<sup>−1</sup>',log:'log',ln:'ln',Pol:'Pol',Rec:'Rec',RanInt:'RanInt#',Rnd:'Rnd',Int:'Int',Intg:'Intg'};
+const POSTLAB={sq:'<sup>2</sup>',cube:'<sup>3</sup>',inv:'<sup>−1</sup>',fact:'!',pct:'%',dms:'°',degU:'°',radU:'<sup>r</sup>',graU:'<sup>g</sup>',xhat:'<i>x̂</i>',yhat:'<i>ŷ</i>'};
+const CLAB={pi:'π',e:'<i>e</i>',Ans:'Ans',Ran:'Ran#'};
+function rList(L,ed,showCur){
+  const here=showCur&&ed&&ed.cur.list===L;
+  if(!L.items.length&&L.owner) return `<span class="slot">${here?CUR:''}</span>`;
+  let h='';
+  L.items.forEach((t,i)=>{if(here&&ed.cur.idx===i)h+=CUR;h+=rTok(t,ed,showCur)});
+  if(here&&ed.cur.idx===L.items.length)h+=CUR;
+  return h;
+}
+function rTok(t,ed,sc){
+  const R=i=>rList(t.s[i],ed,sc);
+  switch(t.t){
+    case 'd':return t.c;
+    case 'op':return `<span class="op">${t.c}</span>`;
+    case 'neg':return '<span class="ng">−</span>';
+    case 'lp':return '(';case 'rp':return ')';case 'comma':return ',';case 'eq':return '<span class="op">=</span>';
+    case 'nPr':return '<b class="pc">P</b>';case 'nCr':return '<b class="pc">C</b>';
+    case 'fn':return FNLAB[t.f]+'(';
+    case 'post':return POSTLAB[t.f];
+    case 'c':return CLAB[t.f];
+    case 'v':return `<span class="vr">${t.f==='x'||t.f==='y'?'<i>'+t.f+'</i>':t.f}</span>`;
+    case 'sv':return SVLAB[t.f]||t.f;
+    case 'frac':return `<span class="fr"><span class="fn">${R(0)}</span><span class="fd">${R(1)}</span></span>`;
+    case 'mixed':return `<span class="mx">${R(0)}</span><span class="fr"><span class="fn">${R(1)}</span><span class="fd">${R(2)}</span></span>`;
+    case 'sqrt':return `<span class="sq"><span class="rad">√</span><span class="rc">${R(0)}</span></span>`;
+    case 'cbrt':return `<span class="sq"><sup class="ri">3</sup><span class="rad">√</span><span class="rc">${R(0)}</span></span>`;
+    case 'nroot':return `<span class="sq"><sup class="ri">${R(0)}</sup><span class="rad">√</span><span class="rc">${R(1)}</span></span>`;
+    case 'pow':return `<sup class="pw">${R(0)}</sup>`;
+    case 'e10':return `<span class="x10">×10<sup class="pw">${R(0)}</sup></span>`;
+    case 'tenpow':return `10<sup class="pw">${R(0)}</sup>`;
+    case 'epow':return `<i>e</i><sup class="pw">${R(0)}</sup>`;
+    case 'logb':return `log<sub class="lb">${R(0)}</sub>(${R(1)})`;
+    case 'abs':return `<span class="ab">|${R(0)}|</span>`;
+  }
+  return '?';
+}
+function indicators(){
+  const S=C.setup,on=(c,t)=>`<span class="ind${c?' on':''}">${t}</span>`;
+  const ang={D:'D',R:'R',G:'G'}[S.ang];
+  const up=(C.view==='result'&&C.mode==='calc'&&C.hi>0)||(C.view==='statRes'&&C.stat.resTop>0)||(C.view==='eqnRes'&&C.eqn.ri>0)||(C.view==='list'&&C.lists.length&&C.lists[C.lists.length-1].top>0);
+  const dn=(C.view==='result'&&C.mode==='calc'&&C.hi<C.hist.length-1)||(C.view==='statRes'&&C.stat.resTop<C.stat.resLines.length-(C.stat.resTitle?3:4))||(C.view==='eqnRes'&&C.eqn.ri<C.eqn.items.length-1);
+  const modeT=C.mode==='stat'?'STAT':C.mode==='eqn'?'EQN':'';
+  return on(C.shift,'S')+on(C.alpha,'A')+on(!isZeroV(C.vars.M),'M')+on(C.stoWait,'STO')+on(C.view==='recall','RCL')+on(!!modeT,modeT||'STAT')+on(true,ang)+on(S.fmt!=='Norm',S.fmt==='Fix'?'FIX':'SCI')+'<span class="indsp"></span>'+on(up,'▲')+on(dn,'▼');
+}
+function inputLine(ed,showCur,extra){return `<div class="inl"><div class="inl-in">${rList(ed.root,ed,showCur)}${extra||''}</div></div>`}
+function renderLCD(){
+  if(!C.on) return '<div class="lcd-off"></div>';
+  let body='';
+  const v=C.view;
+  if(v==='edit'){
+    body=inputLine(C.main,true)+'<div class="outl"></div>';
+  }else if(v==='result'){
+    const r=C.res;
+    let extra='';if(r.sto)extra='<span class="arr">→</span>'+(r.sto==='x'||r.sto==='y'?'<i>'+r.sto+'</i>':r.sto);if(r.m)extra+=`<span class="mtag">${r.m==='M-'?'M−':'M+'}</span>`;
+    body=inputLine(C.main,false,extra)+`<div class="outl${r.val.pol?' two':''}"><div class="out">${resHTML(r)}</div></div>`;
+  }else if(v==='error'){
+    const t=C.err.type;
+    body=`<div class="errbox"><div class="et">${t.includes('Solve')?t:t+' ERROR'}</div><div class="eh">[AC] :Cancel</div><div class="eh">[◀][▶] :Goto</div></div>`;
+  }else if(v==='list'){
+    const L=C.lists[C.lists.length-1];
+    if(L.prompt){body=`<div class="prompt"><div class="pt">${L.title}</div>${L.sub?`<div class="ps">${L.sub}</div>`:''}</div>`}
+    else{
+      const vis=L.title?3:4;
+      if(L.sel<L.top)L.top=L.sel;if(L.sel>=L.top+vis)L.top=L.sel-vis+1;
+      let h=L.title?`<div class="lt">${L.title}</div>`:'';
+      for(let i=L.top;i<Math.min(L.items.length,L.top+vis);i++)h+=`<div class="li${i===L.sel?' sel':''}"><span class="ln">${i+1}:</span>${L.items[i].lab}</div>`;
+      body=`<div class="list">${h}</div>`;
+    }
+  }else if(v==='menu'){
+    let h='';MODES.forEach((m,i)=>{h+=`<div class="mi${i===C.menuSel?' sel':''}"><div class="mic">${m.ic}</div><div class="mn">${i+1}</div></div>`});
+    body=`<div class="menu"><div class="mgrid">${h}</div><div class="mlab">${MODES[C.menuSel].lab}</div></div>`;
+  }else if(v==='msg'){
+    body=`<div class="list"><div class="lt">${C.msg.title}</div>${C.msg.lines.map(l=>`<div class="li">${l||'&nbsp;'}</div>`).join('')}</div>`;
+  }else if(v==='confirm'){
+    const P=C.resetP;
+    body=P.done?`<div class="prompt"><div class="pt">Reset done!</div><div class="ps">Press [AC] key</div></div>`:`<div class="prompt"><div class="pt">${P.q}</div><div class="ps">[=] :Yes</div><div class="ps">[AC] :Cancel</div></div>`;
+  }else if(v==='recall'){
+    let h='';for(const n of VARS){h+=`<div class="rc"><span>${n==='x'||n==='y'?'<i>'+n+'</i>':n}=</span>${decHTML(fmtDec(C.vars[n].v,{fmt:'Norm',norm:1}))}</div>`}
+    body=`<div class="rgrid">${h}</div>`;
+  }else if(v==='calcPrompt'){
+    const P=C.calcP,n=P.vars[P.i];
+    const cv=C.vars[n];
+    body=`<div class="cp"><div class="cpl"><span class="vr">${n==='x'||n==='y'?'<i>'+n+'</i>':n}</span>=</div>${edEmpty(C.sub)?`<div class="cpv">${CUR}<span class="cpo">${fmtV(cv)}</span></div>`:inputLine(C.sub,true)}</div>`;
+  }else if(v==='solvePrompt'){
+    body=`<div class="cp"><div class="cpt">Solve for <i>x</i></div><div class="cpl"><i>x</i>=</div>${edEmpty(C.sub)?`<div class="cpv">${CUR}<span class="cpo">${fmtV(C.vars.x)}</span></div>`:inputLine(C.sub,true)}</div>`;
+  }else if(v==='solveRes'){
+    const P=C.solveP;
+    body=`<div class="sr">${inputLine(C.main,false)}<div class="srl"><span><i>x</i>=</span><span class="out">${fmtV(P.x)}</span></div><div class="srl sm"><span>L−R=</span><span>${decHTML(fmtDec(P.lr,C.setup))}</span></div></div>`;
+  }else if(v==='statEd'){
+    body=renderStatEd();
+  }else if(v==='statRes'){
+    const S=C.stat,vis=S.resTitle?3:4;let h=S.resTitle?`<div class="lt">${S.resTitle}</div>`:'';
+    for(let i=S.resTop;i<Math.min(S.resLines.length,S.resTop+vis);i++){const [l,val]=S.resLines[i];h+=`<div class="srow"><span class="sl">${l}</span><span class="se">=</span><span class="sv">${val===undefined||val===null||isNaN(val)?'ERROR':decHTML(fmtDec(Number(val.toPrecision(14)),C.setup))}</span></div>`}
+    body=`<div class="sres">${h}</div>`;
+  }else if(v==='eqnEd'){
+    body=renderEqnEd();
+  }else if(v==='eqnRes'){
+    const E=C.eqn,it=E.items[E.ri];
+    if(it.msg) body=`<div class="prompt"><div class="pt">${it.msg}</div></div>`;
+    else{
+      let val=it.im?cplxHTML(it.val,it.im):(E.dec?decHTML(fmtDec(it.val.v,C.setup)):fmtV(it.val));
+      body=`<div class="er"><div class="erl${it.small?' sm':''}">${it.lab.replace(/^([xyzt])/,'<i>$1</i>').replace('x-Value','<i>x</i>-Value').replace('y-Value','<i>y</i>-Value')}</div><div class="erv">${val}</div></div>`;
+    }
+  }
+  return `<div class="inds">${indicators()}</div><div class="lcd-body">${body}</div>`;
+}
+function renderStatEd(){
+  const S=C.stat,cols=statCols(),n=S.rows.length;
+  const vis=3;let top=S.top||0;if(S.r<top)top=S.r;if(S.r>=top+vis)top=S.r-vis+1;S.top=top;
+  let h=`<div class="tg" style="grid-template-columns:1.2em repeat(${cols.length},1fr)"><div class="th"></div>${cols.map(c=>`<div class="th">${c==='Freq'?'Freq':'<i>'+c+'</i>'}</div>`).join('')}`;
+  for(let r=top;r<top+vis;r++){
+    h+=`<div class="rn">${r<=n&&r<160?r+1:''}</div>`;
+    cols.forEach((c,ci)=>{
+      const sel=r===S.r&&ci===S.c;
+      const val=r<n?fmtShort(S.rows[r][COLKEY[c]]):'';
+      h+=`<div class="td${sel?' sel':''}">${val}</div>`;
+    });
+  }
+  h+='</div>';
+  let bottom;
+  if(S.editing)bottom=inputLine(C.sub,true);
+  else{const val=S.r<n?S.rows[S.r][COLKEY[cols[S.c]]]:null;bottom=`<div class="tb">${val===null?'':decHTML(fmtDec(val,C.setup))}</div>`}
+  return `<div class="ted">${h}${bottom}</div>`;
+}
+function renderEqnEd(){
+  const E=C.eqn,sh=eqnShape(E.kind,E.n);
+  const L='abcde';
+  let formula;
+  if(E.kind==='sim'){const vv=['x','y','z','t'].slice(0,E.n);const rn=E.r+1;formula=vv.map((x,i)=>`${L[i]}<sub>${rn}</sub><i>${x}</i>`).join('+')+`=${L[E.n]}<sub>${rn}</sub>`}
+  else{const d=E.n;const parts=[];for(let i=0;i<=d;i++){const p=d-i;parts.push(L[i]+(p>1?`<i>x</i><sup>${p}</sup>`:p===1?'<i>x</i>':''))}formula=parts.join('+')+'=0'}
+  const vis=Math.min(sh.rows,E.kind==='sim'?2:1);
+  let top=E.top||0;if(E.r<top)top=E.r;if(E.r>=top+vis)top=E.r-vis+1;E.top=top;
+  let h=`<div class="tg" style="grid-template-columns:${E.kind==='sim'?'1em ':''}repeat(${sh.cols},1fr)">${E.kind==='sim'?'<div class="th"></div>':''}${Array.from({length:sh.cols},(_,i)=>`<div class="th"><i>${L[i]}</i></div>`).join('')}`;
+  for(let r=top;r<top+vis;r++){
+    if(E.kind==='sim')h+=`<div class="rn">${r+1}</div>`;
+    for(let c=0;c<sh.cols;c++){const sel=r===E.r&&c===E.c;h+=`<div class="td${sel?' sel':''}">${fmtShort(E.co[r][c])}</div>`}
+  }
+  h+='</div>';
+  const bottom=E.editing?inputLine(C.sub,true):`<div class="tb">${fmtV(E.co[E.r][E.c])}</div>`;
+  return `<div class="ted"><div class="ef">${formula}</div>${h}${bottom}</div>`;
+}
+let lcdEl=null;
+function render(){
+  if(!lcdEl)return;
+  lcdEl.innerHTML=renderLCD();
+  // keep cursor in view
+  lcdEl.querySelectorAll('.inl').forEach(box=>{
+    const cur=box.querySelector('.cur');const inner=box.firstElementChild;
+    if(cur){const bx=box.getBoundingClientRect(),cx=cur.getBoundingClientRect();const want=box._sl||0;
+      let sl=box.scrollLeft;if(cx.right>bx.right-6)sl+=cx.right-bx.right+12;if(cx.left<bx.left+2)sl-=bx.left-cx.left+12;box.scrollLeft=Math.max(0,sl)}
+    else if(inner&&inner.scrollWidth>box.clientWidth){box.scrollLeft=0}
+  });
+  lcdEl.querySelectorAll('.out,.erv,.cpo').forEach(o=>{o.style.fontSize='';const p=o.parentElement;let fs=parseFloat(getComputedStyle(o).fontSize);let guard=0;while(o.scrollWidth>p.clientWidth-4&&fs>11&&guard++<20){fs-=1.5;o.style.fontSize=fs+'px'}});
+  document.querySelectorAll('.key[data-k="shift"]').forEach(b=>b.classList.toggle('latched',C.shift));
+  document.querySelectorAll('.key[data-k="alpha"]').forEach(b=>b.classList.toggle('latched',C.alpha));
+  if(typeof afterRender==='function')afterRender();
+  saveStateSoon();
+}
+
+/* ---------- persistence ---------- */
+const LS_STATE='fx97sgx-emu-state-v1';
+let saveT=null;
+function saveStateSoon(){clearTimeout(saveT);saveT=setTimeout(saveState,400)}
+function saveState(){
+  try{
+    const o={setup:C.setup,mode:C.mode,vars:Object.fromEntries(VARS.map(v=>[v,valToJSON(C.vars[v])])),ans:valToJSON(C.ans),
+      stat:{type:C.stat.type,rows:C.stat.rows},eqn:{kind:C.eqn.kind,n:C.eqn.n,co:C.eqn.co?C.eqn.co.map(r=>r.map(valToJSON)):null}};
+    localStorage.setItem(LS_STATE,JSON.stringify(o));
+  }catch(e){}
+}
+function loadState(){
+  try{
+    const o=JSON.parse(localStorage.getItem(LS_STATE)||'null');if(!o)return;
+    C.setup={...DEF_SETUP,...o.setup};
+    for(const v of VARS)if(o.vars&&o.vars[v])C.vars[v]=valFromJSON(o.vars[v]);
+    C.ans=valFromJSON(o.ans);
+    if(o.stat){C.stat.type=o.stat.type||'1';C.stat.rows=Array.isArray(o.stat.rows)?o.stat.rows:[]}
+    if(o.eqn&&o.eqn.co){C.eqn.kind=o.eqn.kind;C.eqn.n=o.eqn.n;C.eqn.co=o.eqn.co.map(r=>r.map(valFromJSON))}
+    if(o.mode==='stat'){C.mode='stat';C.view='statEd'}
+    else if(o.mode==='eqn'&&C.eqn.co){C.mode='eqn';C.view='eqnEd'}
+  }catch(e){}
+}
+/* snapshot / restore used by demos and recordings */
+function snapshotState(){return JSON.parse(JSON.stringify({setup:C.setup,mode:C.mode}))}
+function cleanStart(init){
+  resetAll();
+  init=init||{};
+  if(init.setup)Object.assign(C.setup,init.setup);
+  if(init.mode==='stat'){C.mode='stat';C.view='statEd'}
+  else if(init.mode==='eqn'){C.mode='eqn';C.view='edit';openEqnType()}
+  C.on=true;C.shift=C.alpha=C.stoWait=false;
+}
+/* ================================================================
+   BUILT-IN DEMO SEQUENCES
+   keys: space-separated key ids; runs of digits/dots are split into single keys
+   ================================================================ */
+const DEMOS=[
+ {id:'frac-add',topic:'Fractions & decimals',title:'Add two fractions',desc:'Work out 2/3 + 3/4 and switch the answer between improper fraction, mixed number and decimal.',
+  steps:[
+   {k:'frac 2 down 3 right',say:'Press ■/□ for a fraction box. Type 2, press ▼ to go to the denominator, type 3, then ▶ to leave the fraction.'},
+   {k:'add frac 3 down 4 right',say:'Press + and enter the second fraction 3/4 the same way.'},
+   {k:'eq',say:'Press = . The answer is shown as an improper fraction, 17/12.'},
+   {k:'shift sd',say:'SHIFT then S⇔D changes it to a mixed number, 1 5/12.'},
+   {k:'sd',say:'S⇔D switches between the fraction and the decimal 1.416666667.'}]},
+ {id:'frac-mixed',topic:'Fractions & decimals',title:'Multiply mixed numbers',desc:'Work out 2 1/3 × 1 1/2 using the mixed number template.',
+  steps:[
+   {k:'shift frac 2 right 1 down 3 right',say:'SHIFT ■/□ gives the mixed number template. Type the whole number 2, press ▶, type 1, press ▼, type 3, then ▶ to leave it.'},
+   {k:'mul shift frac 1 right 1 down 2 right',say:'Press × and enter 1 1/2 the same way.'},
+   {k:'eq',say:'Press = to get 7/2.'},
+   {k:'shift sd',say:'SHIFT S⇔D shows it as the mixed number 3 1/2.'}]},
+ {id:'dec-frac',topic:'Fractions & decimals',title:'Change a decimal to a fraction',desc:'Show that 0.375 = 3/8, then switch back.',
+  steps:[{k:'0.375 eq',say:'Type 0.375 and press = . The calculator shows the fraction 3/8.'},{k:'sd',say:'S⇔D switches back to the decimal.'}]},
+ {id:'std-form',topic:'Standard form',title:'Standard form with ×10ˣ',desc:'Work out (6.4 × 10⁵) ÷ (1.6 × 10⁻³) and show the answer in standard form using Sci mode.',
+  steps:[
+   {k:'6.4 exp 5 right',say:'Type 6.4, press ×10ˣ, type the power 5, then ▶ to leave the power. Do not type “× 10 ^”.'},
+   {k:'div lp 1.6 exp neg 3 right rp',say:'Press ÷, then ( 1.6 ×10ˣ (−) 3 ▶ ). Use the (−) key for the negative power.'},
+   {k:'eq',say:'Press = . The answer 400000000 is shown in ordinary form.'},
+   {k:'shift menu 3 2 3',say:'SHIFT MENU (SETUP) → 3 Number Format → 2 Sci → 3 significant figures. Now the answer shows as 4.00 × 10⁸.'},
+   {k:'shift menu 3 3 2',say:'Remember to change back: SETUP → 3 Number Format → 3 Norm → 2.'}]},
+ {id:'roots',topic:'Powers & roots',title:'Square roots, cube roots and powers',desc:'Exact surd answers, cube roots, powers and nth roots.',
+  steps:[
+   {k:'sqrt 50 right eq',say:'√■ then 50, ▶, = gives the exact answer 5√2.'},
+   {k:'sd',say:'S⇔D gives the decimal 7.071067812.'},
+   {k:'shift sqrt neg 27 right eq',say:'SHIFT √■ is the cube root. ∛(−27) = −3.'},
+   {k:'2 pow 10 right eq',say:'xˣ key: 2, xˣ, 10, ▶, = gives 2¹⁰ = 1024.'},
+   {k:'shift pow 4 right 81 right eq',say:'SHIFT xˣ is the nth root: type 4 in the small box, ▶, then 81. ⁴√81 = 3.'}]},
+ {id:'trig-exact',topic:'Trigonometry',title:'Exact trig values (degrees)',desc:'The calculator gives exact values for special angles. Check that the D (degree) indicator is on.',
+  steps:[{k:'sin 60 rp eq',say:'sin 60 ) = gives √3/2.'},{k:'sd',say:'S⇔D gives the decimal 0.8660254038.'},{k:'tan 45 rp eq',say:'tan 45° = 1.'}]},
+ {id:'trig-angle',topic:'Trigonometry',title:'Find an angle with tan⁻¹',desc:'In a right-angled triangle, tan θ = 5/12. Find θ.',
+  steps:[
+   {k:'shift tan',say:'SHIFT tan gives tan⁻¹( .'},
+   {k:'frac 5 down 12 right rp eq',say:'Enter the fraction 5/12, close the bracket and press = . θ = 22.61986495°.'},
+   {k:'dms',say:'°′″ shows the angle in degrees, minutes and seconds: 22°37′11.51″. Press it again to go back. Give 22.6° (1 d.p.).'}]},
+ {id:'sine-rule',topic:'Trigonometry',title:'Sine rule: find a side',desc:'x / sin 40° = 12 / sin 65°, so x = 12 sin 40° ÷ sin 65°.',
+  steps:[{k:'12 sin 40 rp',say:'Type 12 sin 40 ) .'},{k:'div sin 65 rp',say:'÷ sin 65 ) .'},{k:'eq',say:'= gives 8.510851861, so x = 8.51 cm (3 s.f.).'}]},
+ {id:'cos-rule',topic:'Trigonometry',title:'Cosine rule: find an angle',desc:'Sides 7, 9 and 6 cm. Find the angle opposite 6 cm: cos θ = (7² + 9² − 6²) ÷ (2 × 7 × 9).',
+  steps:[
+   {k:'shift cos frac',say:'SHIFT cos for cos⁻¹( , then ■/□ for a fraction.'},
+   {k:'7 sq add 9 sq sub 6 sq',say:'Numerator: 7 x² + 9 x² − 6 x².'},
+   {k:'down 2 mul 7 mul 9 right rp',say:'▼ to the denominator: 2 × 7 × 9, then ▶ and ) .'},
+   {k:'eq',say:'= gives θ = 41.75°… (41.8° to 1 d.p.).'}]},
+ {id:'dms-add',topic:'Trigonometry',title:'Degrees and minutes (°′″)',desc:'Work out 35°24′ + 12°45′ and convert to a decimal.',
+  steps:[{k:'35 dms 24 dms',say:'Type 35 °′″ 24 °′″ for 35°24′.'},{k:'add 12 dms 45 dms eq',say:'+ 12 °′″ 45 °′″ = gives 48°9′0″.'},{k:'dms',say:'°′″ changes it to the decimal 48.15°.'}]},
+ {id:'mem-store',topic:'Memory & Ans',title:'Store a value in a variable',desc:'Store r = 3.5 in A, then find the area of a circle πr².',
+  steps:[
+   {k:'3.5 sto neg',say:'Type 3.5, press STO, then the key marked A in red, (−). No ALPHA is needed after STO.'},
+   {k:'shift exp alpha neg sq eq',say:'SHIFT ×10ˣ gives π. ALPHA (−) recalls A. π A² = 49π/4.'},
+   {k:'sd',say:'S⇔D gives 38.48451001, so the area is 38.5 cm² (3 s.f.).'},
+   {k:'shift sto',say:'SHIFT STO (RECALL) shows the values stored in every variable.'},
+   {k:'ac',say:'AC to go back.'}]},
+ {id:'ans',topic:'Memory & Ans',title:'Use Ans in the next step',desc:'Carry the previous answer forward without retyping it.',
+  steps:[{k:'15 sq eq',say:'15² = 225.'},{k:'sqrt ans right eq',say:'√ Ans = 15. Ans is the last answer.'},{k:'mul 4 eq',say:'Pressing × straight after an answer starts with Ans automatically: Ans × 4 = 60.'}]},
+ {id:'stat-freq',topic:'Statistics',title:'Mean and SD from a frequency table',desc:'Number of books read: x = 1, 2, 3, 4, 5 with frequencies 3, 5, 8, 6, 2. Find the mean and standard deviation.',
+  steps:[
+   {k:'shift menu 5 1',say:'Turn on the frequency column: SETUP → 5 Statistics → 1 On.'},
+   {k:'menu 3 1',say:'MENU → 3 Statistics → 1 1-Variable.'},
+   {k:'1 eq 2 eq 3 eq 4 eq 5 eq',say:'Enter the x values, pressing = after each one.'},
+   {k:'right up up up up',say:'Move to the top of the Freq column with ▶ and ▲.'},
+   {k:'3 eq 5 eq 8 eq 6 eq 2 eq',say:'Enter the frequencies.'},
+   {k:'optn 3',say:'OPTN → 3 1-Variable Calc shows the results. The mean is 2.958333333.'},
+   {k:'down down down',say:'Scroll down with ▼. σx = 1.135751098 is the standard deviation used in O-Level.'},
+   {k:'ac',say:'AC returns to the data table.'}]},
+ {id:'stat-grouped',topic:'Statistics',title:'Grouped data using mid-values',desc:'Classes 0 < x ≤ 10, 10 < x ≤ 20, 20 < x ≤ 30, 30 < x ≤ 40 with frequencies 4, 7, 6, 3. Use mid-values 5, 15, 25, 35.',
+  steps:[
+   {k:'shift menu 5 1',say:'Frequency column on: SETUP → 5 → 1.'},
+   {k:'menu 3 1',say:'MENU → 3 Statistics → 1 1-Variable.'},
+   {k:'5 eq 15 eq 25 eq 35 eq',say:'Enter the mid-values.'},
+   {k:'right up up up',say:'Move to the top of the Freq column.'},
+   {k:'4 eq 7 eq 6 eq 3 eq',say:'Enter the frequencies.'},
+   {k:'ac',say:'AC goes to the statistics calculation screen.'},
+   {k:'optn 5 1 eq',say:'OPTN → 5 Variable → 1 (the mean), then = . Mean = 19.'},
+   {k:'optn 5 3 eq',say:'OPTN → 5 Variable → 3 (σx), then = . Standard deviation = 9.695359715.'}]},
+ {id:'simul',topic:'Equations',title:'Simultaneous equations',desc:'Solve 2x + 3y = 13 and 5x − y = 7.',
+  steps:[
+   {k:'menu 5 1 2',say:'MENU → 5 Equation → 1 Simul Equation → 2 unknowns.'},
+   {k:'2 eq 3 eq 13 eq',say:'First equation: a₁ = 2, b₁ = 3, c₁ = 13. Press = after each.'},
+   {k:'5 eq neg 1 eq 7 eq',say:'Second equation: 5, (−)1, 7. Use the (−) key for negatives.'},
+   {k:'eq',say:'Press = to solve: x = 2.'},
+   {k:'eq',say:'= again: y = 3.'}]},
+ {id:'quad',topic:'Equations',title:'Quadratic equation',desc:'Solve 2x² − 3x − 4 = 0. Check against the formula method.',
+  steps:[
+   {k:'menu 5 2 2',say:'MENU → 5 Equation → 2 Polynomial → degree 2.'},
+   {k:'2 eq neg 3 eq neg 4 eq',say:'Enter a = 2, b = −3, c = −4.'},
+   {k:'eq',say:'= gives x₁ = (3 + √41)/4.'},
+   {k:'sd',say:'S⇔D gives the decimal 2.350781059.'},
+   {k:'eq',say:'= gives x₂.'},
+   {k:'eq eq',say:'Keep pressing = to see the minimum point: x = 3/4, y = −41/8.'}]},
+ {id:'cubic',topic:'Equations',title:'Cubic equation',desc:'Solve x³ − 2x² − 5x + 6 = 0, then 2x³ + x² − 9x − 9 = 0 (which has surd roots).',
+  steps:[
+   {k:'menu 5 2 3',say:'MENU → 5 Equation → 2 Polynomial → degree 3.'},
+   {k:'1 eq neg 2 eq neg 5 eq 6 eq',say:'Enter a = 1, b = −2, c = −5, d = 6.'},
+   {k:'eq',say:'= gives x₁ = 3.'},
+   {k:'eq eq',say:'= again for x₂ = 1 and x₃ = −2.'},
+   {k:'eq',say:'= at the last root returns to the coefficients.'},
+   {k:'2 eq 1 eq neg 9 eq neg 9 eq eq',say:'Change the coefficients to 2, 1, −9, −9 and press = : x₁ = (1 + √13)/2.'},
+   {k:'eq eq',say:'x₂ = (1 − √13)/2 and x₃ = −3/2.'}]},
+ {id:'stat-list',topic:'Statistics',title:'Mean and SD of a list',desc:'Find the mean and standard deviation of 12, 15, 9, 20, 14, 18.',
+  steps:[
+   {k:'shift menu 5 2',say:'For a plain list, turn the frequency column off: SETUP → 5 Statistics → 2 Off.'},
+   {k:'menu 3 1',say:'MENU → 3 Statistics → 1 1-Variable.'},
+   {k:'12 eq 15 eq 9 eq 20 eq 14 eq 18 eq',say:'Enter each value and press = .'},
+   {k:'optn 3',say:'OPTN → 3 1-Variable Calc. The mean is 14.66666667.'},
+   {k:'down down down',say:'▼ to σx = 3.636237372 (the standard deviation).'},
+   {k:'ac',say:'AC returns to the data.'}]},
+ {id:'fact',topic:'Number',title:'Prime factorisation (FACT)',desc:'Express 1014 and 1365 as products of prime factors.',
+  steps:[{k:'1014 eq',say:'Type 1014 and press = .'},{k:'optn 3',say:'OPTN → 3 Prime Factor (FACT) gives 2 × 3 × 13².'},{k:'1365 eq optn 3',say:'1365 = 3 × 5 × 7 × 13.'}]},
+ {id:'percent',topic:'Number',title:'Percentage increase',desc:'Increase $80 by 15%.',
+  steps:[{k:'80 mul lp 1 add 15 shift ans rp',say:'80 × ( 1 + 15 SHIFT Ans ) . SHIFT Ans gives the % sign.'},{k:'eq',say:'= gives $92.'}]},
+ {id:'compound',topic:'Number',title:'Compound interest (2 d.p.)',desc:'$5000 at 3.5% per year compound interest for 4 years.',
+  steps:[
+   {k:'5000 lp 1 add frac 3.5 down 100 right rp',say:'5000 ( 1 + 3.5/100 ) using the fraction template.'},
+   {k:'pow 4 right eq',say:'xˣ 4 ▶ = gives 5737.615003.'},
+   {k:'shift menu 3 1 2',say:'SETUP → 3 Number Format → 1 Fix → 2 shows money to 2 d.p.: 5737.62.'},
+   {k:'shift menu 3 3 2',say:'Change back to Norm 2 when done.'}]},
+ {id:'reset',topic:'Setting up',title:'Reset the calculator',desc:'Return every setting to the default (MathI/MathO, Degree, Norm 2).',
+  steps:[{k:'shift 9',say:'SHIFT 9 opens RESET.'},{k:'3 eq',say:'3 Initialize All, then = for Yes.'},{k:'ac',say:'AC to finish.'}]}
+];
+function parseKeys(s){
+  const out=[];
+  for(const tok of s.trim().split(/\s+/)){
+    if(/^[0-9.]+$/.test(tok)){for(const ch of tok)out.push(ch==='.'?'dot':'k'+ch)}
+    else out.push(tok);
+  }
+  return out;
+}
+/* ================================================================
+   APP: keypad build, input, key log, screen captures, demo player
+   ================================================================ */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LS_SEQ='fx97sgx-emu-seqs-v1',LS_CAPS='fx97sgx-emu-caps-v1',LS_UI='fx97sgx-emu-ui-v1',LS_LOG='fx97sgx-emu-log-v1';
+
+/* ---------- build keypad ---------- */
+function keyCell(id){
+  const k=KEYS[id];
+  if(k.cls.includes('kround')){
+    const lab=id==='shift'?'<span class="ls">SHIFT</span>':id==='alpha'?'<span class="la" style="margin:0">ALPHA</span>':id==='menu'?'<span class="w">MENU</span><span class="ls">SETUP</span>':'<span class="w">ON</span>';
+    return `<div class="kc round"><div class="kl">${lab}</div><button class="key ${k.cls}" data-k="${id}" aria-label="${esc(k.t)}"></button></div>`;
+  }
+  const right=k.al?`<span class="la">${k.al}</span>`:k.bl?`<span class="lb">${k.bl}</span>`:'';
+  return `<div class="kc"><div class="kl"><span class="ls">${k.sl||''}</span>${right}</div><button class="key ${k.cls}" data-k="${id}" aria-label="${esc(k.t)}"><span class="kfc">${k.face}</span></button></div>`;
+}
+const PADSVG=`<svg viewBox="0 0 160 100" aria-label="Cursor keys"><defs><linearGradient id="padg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55585d"/><stop offset=".6" stop-color="#404347"/><stop offset="1" stop-color="#35383b"/></linearGradient></defs>
+<polygon class="pk" data-k="up" points="42,27 80,4 118,27 96,40 80,30 64,40"><title>Up</title></polygon>
+<polygon class="pk" data-k="right" points="118,27 156,50 118,73 96,60 112,50 96,40"><title>Right</title></polygon>
+<polygon class="pk" data-k="down" points="118,73 80,96 42,73 64,60 80,70 96,60"><title>Down</title></polygon>
+<polygon class="pk" data-k="left" points="42,73 4,50 42,27 64,40 48,50 64,60"><title>Left</title></polygon>
+<polygon class="pc" points="80,30 112,50 80,70 48,50"/>
+<text class="pa" x="80" y="18">▲</text><text class="pa" x="80" y="83">▼</text><text class="pa" x="24" y="51">◀</text><text class="pa" x="136" y="51">▶</text></svg>`;
+function buildKeys(){
+  let h='';
+  ROWS_TOP.forEach((row,ri)=>row.forEach(id=>{
+    if(id==='PAD'){if(ri===0)h+=`<div class="pad">${PADSVG}</div>`}
+    else h+=keyCell(id);
+  }));
+  $('#ktop').innerHTML=h;
+  $('#kfn').innerHTML=ROWS_FN.flat().map(keyCell).join('');
+  $('#knum').innerHTML=ROWS_NUM.flat().map(keyCell).join('');
+}
+
+/* ---------- chips ---------- */
+function chipHTML(id,layer,extra){
+  const k=KEYS[id];if(!k)return '';
+  let top='';
+  if(layer==='s'&&k.sl)top=`<span class="ct">${k.sl}</span>`;
+  else if(layer==='a'&&k.al)top=`<span class="ct">${k.al}</span>`;
+  const cls=['chip',k.cls.split(' ').filter(c=>['kn','kd','kshift','kalpha','kround'].includes(c)).join(' '),layer==='a'?'c-a':'',extra||''].join(' ');
+  return `<span class="${cls}">${top}<span class="cf">${k.face}</span></span>`;
+}
+function keyText(id,layer){
+  const k=KEYS[id];if(!k)return id;
+  const f=keyFnLabel(id,layer);
+  if((layer==='s'||layer==='a')&&f)return `${k.t}(${f})`;
+  return k.t;
+}
+
+/* ---------- key log ---------- */
+let LOG={init:null,items:[]};
+let sinceCap=[];
+function loadLog(){try{const o=JSON.parse(localStorage.getItem(LS_LOG)||'null');if(o&&Array.isArray(o.items))LOG=o}catch(e){}}
+function saveLog(){try{localStorage.setItem(LS_LOG,JSON.stringify(LOG))}catch(e){}}
+let pendingLayer=null;
+onKeyHook=function(id,layer){
+  if(silent)return;
+  if(!LOG.init)LOG.init=snapshotState();
+  LOG.items.push({k:id,l:layer});
+  if(LOG.items.length>2000)LOG.items.splice(0,LOG.items.length-2000);
+  sinceCap.push({k:id,l:layer});if(sinceCap.length>60)sinceCap.shift();
+  renderLog();renderCallout();saveLogSoon();
+};
+let logT=null;function saveLogSoon(){clearTimeout(logT);logT=setTimeout(saveLog,500)}
+function logSteps(){
+  const steps=[];let cur={keys:[],note:null};
+  for(const it of LOG.items){
+    if(it.note!==undefined){cur.note=it.note;steps.push(cur);cur={keys:[],note:null}}
+    else cur.keys.push(it);
+  }
+  return {steps,open:cur};
+}
+function renderLog(){
+  const el=$('#log');if(!el)return;
+  if(!LOG.items.length){el.innerHTML='<div class="empty">No keys pressed yet. Click the calculator keys or use your keyboard.</div>';return}
+  const {steps,open}=logSteps();
+  let h='';
+  steps.forEach((s,i)=>{h+=`<div class="step"><div class="sh">Step ${i+1}<span class="cap">${esc(s.note||'')}</span></div><div class="chips">${s.keys.map(x=>chipHTML(x.k,x.l)).join('')||'<span class="empty" style="padding:2px 8px">no keys</span>'}</div></div>`});
+  if(open.keys.length||!steps.length)h+=`<div class="step open"><div class="sh">${steps.length?'Step '+(steps.length+1)+' (in progress)':'Keys pressed'}</div><div class="chips">${open.keys.map((x,i)=>chipHTML(x.k,x.l,i===open.keys.length-1?'now':'')).join('')}</div></div>`;
+  el.innerHTML=h;el.scrollTop=el.scrollHeight;
+}
+function renderCallout(){
+  const el=$('#calloutKeys');if(!el)return;
+  const last=LOG.items.filter(x=>x.k).slice(-9);
+  el.innerHTML=last.map((x,i)=>chipHTML(x.k,x.l,i===last.length-1?'newest':'')).join('');
+}
+function logText(){
+  const {steps,open}=logSteps();
+  const all=steps.concat(open.keys.length?[open]:[]);
+  return all.map((s,i)=>(all.length>1||s.note?`Step ${i+1}${s.note?': '+s.note:''}\n`:'')+s.keys.map(x=>keyText(x.k,x.l)).join('  ')).join('\n\n');
+}
+
+/* ---------- screen captures ---------- */
+let CAPS=[];
+function loadCaps(){try{const a=JSON.parse(localStorage.getItem(LS_CAPS)||'[]');if(Array.isArray(a))CAPS=a}catch(e){}}
+function saveCaps(){try{localStorage.setItem(LS_CAPS,JSON.stringify(CAPS))}catch(e){toast('Storage is full: delete some captures')}}
+function lcdSnapshotHTML(){
+  const tmp=document.createElement('div');tmp.innerHTML=lcdEl.innerHTML;
+  tmp.querySelectorAll('.cur').forEach(c=>c.remove());
+  tmp.querySelectorAll('.inl').forEach(b=>{const src=[...lcdEl.querySelectorAll('.inl')];});
+  // keep horizontal scroll position of long input lines
+  const live=[...lcdEl.querySelectorAll('.inl')],copy=[...tmp.querySelectorAll('.inl')];
+  copy.forEach((c,i)=>{if(live[i]&&live[i].scrollLeft>0){const inner=c.firstElementChild;if(inner)inner.style.marginLeft=(-live[i].scrollLeft)+'px'}});
+  tmp.querySelectorAll('.out,.erv,.cpo').forEach((o,i)=>{});
+  return tmp.innerHTML;
+}
+function capture(){
+  const html=lcdSnapshotHTML();
+  CAPS.push({html,cap:'',keys:sinceCap.slice(),t:Date.now()});
+  sinceCap=[];
+  if(CAPS.length>80)CAPS.shift();
+  saveCaps();renderCaps();
+  flashLCD();
+  toast('Screen captured ('+CAPS.length+')');
+}
+function flashLCD(){const f=$('.lcdframe');f.animate([{boxShadow:'0 0 0 4px #FFD34D'},{boxShadow:'0 0 0 0 #FFD34D'}],{duration:500})}
+function capMini(c){return `<div class="lcd">${c.html}</div>`}
+function renderCaps(){
+  const el=$('#caps');if(!el)return;
+  if(!CAPS.length){el.innerHTML='<div class="empty" style="grid-column:1/-1">No screens captured yet.</div>';return}
+  el.innerHTML=CAPS.map((c,i)=>`<div class="capc" data-i="${i}">
+    <div class="mini" data-act="big" title="Show large">${capMini(c)}</div>
+    <div class="cn"><b>#${i+1}</b><input data-act="cap" value="${esc(c.cap||'')}" placeholder="Add a caption"></div>
+    ${c.keys&&c.keys.length?`<div class="ck">${c.keys.slice(-14).map(x=>chipHTML(x.k,x.l)).join('')}</div>`:''}
+    <div class="ca"><button class="btn sm" data-act="up" title="Move earlier">↑</button><button class="btn sm" data-act="big">⤢ Large</button><button class="btn sm" data-act="del">✕</button></div></div>`).join('');
+}
+function openBig(i){
+  if(!CAPS.length)return;
+  i=Math.max(0,Math.min(CAPS.length-1,i));
+  const c=CAPS[i];
+  const m=$('#modal');
+  m.innerHTML=`<div class="mbox"><div class="mh"><b>Screen #${i+1}${c.cap?': '+esc(c.cap):''}</b><button class="btn sm" data-m="prev" ${i===0?'disabled':''}>◀ Prev</button><button class="btn sm" data-m="next" ${i===CAPS.length-1?'disabled':''}>Next ▶</button><button class="btn sm" data-m="close">✕ Close</button></div><div class="big">${capMini(c)}</div>${c.keys&&c.keys.length?`<div class="mkeys">${c.keys.map(x=>chipHTML(x.k,x.l)).join('')}</div>`:''}</div>`;
+  m.hidden=false;m.dataset.i=i;
+}
+function openCompare(){
+  if(CAPS.length<1){toast('Capture some screens first');return}
+  const m=$('#modal');
+  const sel=CAPS.slice(-4);
+  const z=sel.length<=2?1.5:1;
+  m.innerHTML=`<div class="mbox"><div class="mh"><b>Compare the last ${sel.length} screen${sel.length>1?'s':''}</b><button class="btn sm" data-m="close">✕ Close</button></div><div style="display:grid;grid-template-columns:repeat(${sel.length<=2?sel.length:2},auto);gap:12px">${sel.map((c,j)=>`<div style="display:grid;gap:4px"><b style="font-size:14px">#${CAPS.length-sel.length+j+1} ${esc(c.cap||'')}</b><div class="big" style="padding:10px"><div class="lcd" style="zoom:${z}">${c.html}</div></div></div>`).join('')}</div></div>`;
+  m.hidden=false;delete m.dataset.i;
+}
+
+/* ---------- UI press (with practice checking & highlight) ---------- */
+let silent=false;
+function flashKey(id,cls){
+  document.querySelectorAll(`#calc [data-k="${id}"]`).forEach(b=>{b.classList.add(cls||'hit');setTimeout(()=>b.classList.remove(cls||'hit'),cls==='wrong'?450:180)});
+}
+function uiPress(id,src){
+  if(P&&P.practice&&src==='user'){
+    const exp=P.flat[P.pos];
+    if(!exp)return;
+    if(exp.id!==id){P.wrong++;flashKey(id,'wrong');setStatus('Not that key. '+(P.wrong>=2?'Look for the green ring.':'Try again.'),'bad');if(P.wrong>=2){P.showNext=true;syncNextRing()}return}
+    P.wrong=0;
+  }
+  flashKey(id);
+  const wasEq=id==='eq';
+  press(id);
+  if(P&&src==='user'&&P.practice){P.pos++;afterAdvance()}
+  if(wasEq&&$('#optAuto').checked&&C.view==='result')capture();
+}
+
+/* ---------- demo player ---------- */
+let P=null; // player state
+let USEQ=[];
+function loadSeqs(){try{const a=JSON.parse(localStorage.getItem(LS_SEQ)||'[]');if(Array.isArray(a))USEQ=a}catch(e){}}
+function saveSeqs(){try{localStorage.setItem(LS_SEQ,JSON.stringify(USEQ))}catch(e){}}
+function renderDemoList(){
+  const groups={};
+  for(const d of DEMOS)(groups[d.topic]=groups[d.topic]||[]).push(d);
+  let h='';
+  h+=`<div class="dgroup"><h3>My sequences</h3><div class="bar"><button class="btn sm" id="btnExport" ${USEQ.length?'':'disabled'}>⤓ Export</button><label class="btn sm" style="cursor:pointer">⤒ Import<input type="file" id="fileImport" accept=".json,application/json" hidden></label></div>`;
+  h+=USEQ.length?`<div class="dlist">${USEQ.map((d,i)=>`<div class="dcard" data-user="${i}"><b>${esc(d.title)}</b><span>${d.steps.length} step${d.steps.length>1?'s':''} · ${d.steps.reduce((a,s)=>a+s.keys.length,0)} keys</span><div class="row"><button class="btn sm pri" data-uopen="${i}">Open</button><button class="btn sm" data-udel="${i}">Delete</button></div></div>`).join('')}</div>`:'<div class="empty">Record keys in the Key log tab, then press “Save as sequence”. Saved sequences appear here and stay on this computer.</div>';
+  h+='</div>';
+  for(const [t,arr] of Object.entries(groups)){
+    h+=`<div class="dgroup"><h3>${esc(t)}</h3><div class="dlist">${arr.map(d=>`<button class="dcard" data-demo="${d.id}"><b>${esc(d.title)}</b><span>${esc(d.desc)}</span></button>`).join('')}</div></div>`;
+  }
+  $('#demoList').innerHTML=h;
+}
+function demoToPlayable(d){ // normalise built-in or user sequence
+  if(d.steps[0]&&d.steps[0].k!==undefined)return {title:d.title,desc:d.desc,init:d.init||null,steps:d.steps.map(s=>({keys:parseKeys(s.k).map(id=>({k:id})),say:s.say}))};
+  return {title:d.title,desc:d.desc||'',init:d.init||null,steps:d.steps.map(s=>({keys:s.keys.map(x=>typeof x==='string'?{k:x}:x),say:s.say||''}))};
+}
+function openPlayer(d){
+  stopPlay();
+  const pd=demoToPlayable(d);
+  const flat=[];pd.steps.forEach((s,si)=>s.keys.forEach((x,ki)=>flat.push({si,ki,id:x.k})));
+  P={d:pd,flat,pos:0,playing:false,timer:null,practice:false,wrong:0,showNext:true,speed:900};
+  restartDemo(false);
+  $('#demoHome').hidden=true;$('#player').hidden=false;
+  renderPlayer();
+}
+function restartDemo(render){
+  stopPlay();
+  silent=true;cleanStart(P.d.init||{});silent=false;
+  P.pos=0;P.wrong=0;
+  LOG={init:snapshotState(),items:[]};sinceCap=[];renderLog();renderCallout();
+  window.render();
+  if(render!==false){renderPlayer();setStatus('Ready. Calculator has a fresh start.','')}
+}
+function closePlayer(){stopPlay();P=null;syncNextRing();$('#player').hidden=true;$('#demoHome').hidden=false}
+function renderPlayer(){
+  const el=$('#player');const d=P.d;
+  const curStep=P.pos<P.flat.length?P.flat[P.pos].si:d.steps.length;
+  el.innerHTML=`<div class="ph"><button class="btn sm" id="pBack">← All demos</button><h2>${esc(d.title)}</h2></div>
+   ${d.desc?`<p class="sub">${esc(d.desc)}</p>`:''}
+   <div class="bar">
+    <button class="btn sm" id="pRestart">↺ Restart</button>
+    <button class="btn sm pri" id="pNextKey" ${P.practice?'disabled':''}>Next key ▶</button>
+    <button class="btn sm" id="pNextStep" ${P.practice?'disabled':''}>Next step ⏭</button>
+    <button class="btn sm" id="pPlay" ${P.practice?'disabled':''}>${P.playing?'⏸ Pause':'▶▶ Play all'}</button>
+    <select id="pSpeed" class="btn sm" title="Play speed"><option value="1400" ${P.speed==1400?'selected':''}>Slow</option><option value="900" ${P.speed==900?'selected':''}>Normal</option><option value="450" ${P.speed==450?'selected':''}>Fast</option></select>
+    <span class="grow"></span>
+    <button class="btn sm ${P.practice?'on':''}" id="pPractice" title="A student presses the keys; wrong keys are rejected">🎯 Practice</button>
+    <label style="display:flex;gap:5px;align-items:center;font-size:13.5px;font-weight:600;color:var(--ink-soft)"><input type="checkbox" id="pShow" ${P.showNext?'checked':''}> Show next key</label>
+   </div>
+   <div class="status" id="pStatus"></div>
+   <div class="steps">${d.steps.map((s,si)=>{
+     const st=si<curStep?'done':si===curStep?'cur':'';
+     return `<div class="ps ${st}" data-step="${si}"><div class="n">${si<curStep?'✓':si+1}</div><div class="say">${esc(s.say||'')}</div><div class="chips" style="display:flex;flex-wrap:wrap;gap:5px;align-items:flex-end">${stepChips(si)}</div></div>`}).join('')}</div>`;
+  syncNextRing();
+  const cur=el.querySelector('.ps.cur');if(cur)cur.scrollIntoView({block:'nearest'});
+}
+function stepChips(si){
+  // compute the layer of each key (SHIFT/ALPHA before it)
+  let h='';let layer='n';
+  const s=P.d.steps;
+  // find layer state at start of step
+  let L='n';
+  for(let i=0;i<P.flat.length;i++){
+    const f=P.flat[i];
+    const myLayer=L;
+    if(f.id==='shift')L=L==='s'?'n':'s';else if(f.id==='alpha')L=L==='a'?'n':'a';else L='n';
+    if(f.si!==si)continue;
+    const cls=i<P.pos?'done':i===P.pos?'now':'';
+    h+=chipHTML(f.id,f.id==='shift'||f.id==='alpha'?'n':myLayer,cls);
+  }
+  return h;
+}
+function setStatus(t,cls){const e=$('#pStatus');if(e){e.textContent=t;e.className='status '+(cls||'')}}
+function syncNextRing(){
+  document.querySelectorAll('#calc .next').forEach(b=>b.classList.remove('next'));
+  if(!P||!P.showNext)return;
+  const f=P.flat[P.pos];if(!f)return;
+  document.querySelectorAll(`#calc [data-k="${f.id}"]`).forEach(b=>b.classList.add('next'));
+}
+function stepOnce(){
+  if(!P||P.pos>=P.flat.length)return false;
+  const f=P.flat[P.pos];
+  flashKey(f.id);press(f.id);P.pos++;
+  afterAdvance();
+  return true;
+}
+function afterAdvance(){
+  if(P.pos>=P.flat.length){stopPlay();renderPlayer();setStatus('Demo complete ✓ Press Restart to run it again.','good');return}
+  const f=P.flat[P.pos],prev=P.flat[P.pos-1];
+  renderPlayer();
+  if(P.practice)setStatus(f.si!==(prev&&prev.si)?'Well done! Next step: '+(P.d.steps[f.si].say||''):'Good. Keep going.','good');
+  else setStatus('Next: '+keyText(f.id,'n'),'');
+}
+function nextStep(){
+  if(!P||P.pos>=P.flat.length)return;
+  const si=P.flat[P.pos].si;
+  if(P.stepping)return;
+  stopPlay();P.stepping=true;
+  const run=()=>{if(!P)return;if(P.pos>=P.flat.length||P.flat[P.pos].si!==si){P.stepping=false;return}stepOnce();P.timer=setTimeout(run,Math.min(P.speed,500))};
+  run();
+}
+function togglePlay(){if(P.playing){stopPlay();renderPlayer();return}P.playing=true;renderPlayer();const tick=()=>{if(!P||!P.playing)return;if(!stepOnce()){stopPlay();return}P.timer=setTimeout(tick,P.speed)};tick()}
+function stopPlay(){if(P){P.playing=false;P.stepping=false;clearTimeout(P.timer)}}
+
+/* ---------- help ---------- */
+function renderHelp(){
+  $('#helpPane').innerHTML=`<h2>How to use</h2>
+  <div class="note">This is a teaching emulator modelled on the fx-97SG X keypad. Key positions and the yellow (SHIFT) and red (ALPHA) labels follow that layout, but please check a few secondary labels against your class set before a lesson. It is not made by or connected to the calculator's manufacturer.</div>
+  <h3>Teaching tools</h3>
+  <ul>
+   <li><b>Big key strip</b> above the calculator shows the last keys pressed in large type for the back of the room. A SHIFT or ALPHA function shows its yellow or red label on top of the key.</li>
+   <li><b>Key press log</b> records every key. Press <b>End step + note</b> to split it into steps with a caption, <b>Copy as text</b> to paste key sequences into a worksheet, and <b>Save as sequence</b> to replay it later.</li>
+   <li><b>New recording</b> gives the calculator a fresh start and clears the log, so a saved sequence replays exactly.</li>
+   <li><b>Captured screens</b> keep a copy of the display with the keys that led to it. Use <b>Compare</b> to show the last four side by side, or tick <b>Auto-capture on =</b> to capture every answer.</li>
+   <li><b>Demos</b> step through common E-Math skills. <b>Practice</b> lets a student press the keys: wrong keys are rejected and the right key glows after two tries.</li>
+  </ul>
+  <h3>Keyboard shortcuts</h3>
+  <table><tr><th>Key</th><th>Calculator key</th><th>Key</th><th>Calculator key</th></tr>
+  <tr><td><kbd>0</kbd>–<kbd>9</kbd> <kbd>.</kbd></td><td>digits</td><td><kbd>Enter</kbd> or <kbd>=</kbd></td><td>=</td></tr>
+  <tr><td><kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd></td><td>+ − × ÷</td><td><kbd>Backspace</kbd></td><td>DEL</td></tr>
+  <tr><td><kbd>(</kbd> <kbd>)</kbd> <kbd>^</kbd></td><td>( ) x<sup>■</sup></td><td><kbd>Esc</kbd></td><td>AC</td></tr>
+  <tr><td><kbd>S</kbd></td><td>SHIFT</td><td><kbd>A</kbd></td><td>ALPHA</td></tr>
+  <tr><td>Arrow keys</td><td>▲▼◀▶</td><td><kbd>F</kbd></td><td>■/□ fraction</td></tr>
+  <tr><td><kbd>R</kbd></td><td>√■</td><td><kbd>D</kbd></td><td>S⇔D</td></tr>
+  <tr><td><kbd>C</kbd></td><td>capture screen</td><td></td><td></td></tr></table>
+  <h3>What is modelled</h3>
+  <ul>
+   <li><b>Calculate</b>: natural display input (fractions, mixed numbers, roots, powers, log<sub>a</sub>b, 10<sup>x</sup>, e<sup>x</sup>, ×10<sup>x</sup>), exact answers as fractions, surds (e.g. 5√2, (3+√41)/4) and multiples of π, S⇔D, a b/c ⇔ d/c, ENG and ←, °′″ input and conversion, x³, Abs and x! keys, nPr, nCr, Pol, Rec, % (SHIFT Ans), Ran#, RanInt#, Rnd, Ans, answer history (▲▼), UNDO (ALPHA DEL), STO/RECALL with A–F, M, x, y, M+ and M−, OPTN (hyperbolic functions, angle unit symbols, FACT prime factors, log<sub>a</sub>b, Int, Intg).</li>
+   <li><b>Statistics</b>: 1-Variable and y=a+bx, with an optional Freq column (SETUP → Statistics). OPTN gives 1-Variable Calc, Summation, Variable (x̄, σx, sx, n …), Min/Max with quartiles, and regression values.</li>
+   <li><b>Equation</b>: simultaneous equations with 2–4 unknowns and polynomials of degree 2–4, with exact answers where possible and the turning point for quadratics.</li>
+   <li><b>SETUP</b>: MathI/MathO or MathI/DecimalO, Degree/Radian/Gradian, Fix/Sci/Norm, fraction result format, frequency on/off, complex roots on/off. <b>RESET</b> is SHIFT 9.</li>
+  </ul>
+  <h3>Not modelled</h3>
+  <ul><li>Base-N and Spreadsheet modes (the blue DEC/HEX/BIN/OCT labels are shown for looks only), Line input/output, QR codes, contrast. The answer to a long calculation may differ from the real calculator in the last digit.</li></ul>
+  <h3>Saved data</h3>
+  <p>The calculator's settings, memory, data, your key log, captures and saved sequences are kept in this browser on this computer. Use Export in the Demos tab to share sequences with colleagues.</p>`;
+}
+
+/* ---------- toast ---------- */
+let toastT=null;
+function toast(t){let e=$('.toast');if(!e){e=document.createElement('div');e.className='toast';document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,1800)}
+
+/* ---------- wiring ---------- */
+function afterRender(){}
+const KB={'0':'k0','1':'k1','2':'k2','3':'k3','4':'k4','5':'k5','6':'k6','7':'k7','8':'k8','9':'k9','.':'dot','+':'add','-':'sub','*':'mul','/':'div','(':'lp',')':'rp','^':'pow','Enter':'eq','=':'eq','Backspace':'del','Escape':'ac','Delete':'ac','ArrowUp':'up','ArrowDown':'down','ArrowLeft':'left','ArrowRight':'right','s':'shift','S':'shift','a':'alpha','A':'alpha','f':'frac','F':'frac','r':'sqrt','R':'sqrt','d':'sd','D':'sd'};
+function init(){
+  buildKeys();
+  lcdEl=$('#lcd');
+  loadState();loadLog();loadCaps();loadSeqs();
+  const ui=JSON.parse(localStorage.getItem(LS_UI)||'{}');
+  if(ui.zoom){$('#zoom').value=ui.zoom}
+  if(ui.callout===false)$('#optCallout').checked=false;
+  if(ui.auto)$('#optAuto').checked=true;
+  const applyUI=()=>{
+    const fit=Math.max(0.6,(window.innerWidth-28)/404);
+    document.documentElement.style.setProperty('--calc-zoom',Math.min(+$('#zoom').value,fit));
+    $('#callout').hidden=!$('#optCallout').checked;
+    document.body.classList.toggle('hide-panel',$('#optPanel').checked);
+    localStorage.setItem(LS_UI,JSON.stringify({zoom:$('#zoom').value,callout:$('#optCallout').checked,auto:$('#optAuto').checked}));
+  };
+  ['#zoom','#optCallout','#optAuto','#optPanel'].forEach(s=>$(s).addEventListener('input',applyUI));
+  applyUI();
+  window.addEventListener('resize',applyUI);
+  // keys (pointerdown for responsiveness)
+  $('#calc').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-k]');if(!b)return;e.preventDefault();uiPress(b.dataset.k,'user')});
+  $('#calc').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.key')){e.preventDefault();e.stopPropagation();uiPress(e.target.closest('.key').dataset.k,'user')}});
+  document.addEventListener('keydown',e=>{
+    if(e.target.closest('input,textarea,select'))return;
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(!$('#modal').hidden){if(e.key==='Escape'){$('#modal').hidden=true}else if(e.key==='ArrowLeft'&&$('#modal').dataset.i){openBig(+$('#modal').dataset.i-1)}else if(e.key==='ArrowRight'&&$('#modal').dataset.i){openBig(+$('#modal').dataset.i+1)}return}
+    if(e.key==='c'||e.key==='C'){capture();e.preventDefault();return}
+    const id=KB[e.key];if(!id)return;
+    e.preventDefault();uiPress(id,'user');
+  });
+  // tabs
+  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t?'true':'false'));
+    document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==t.dataset.tab);
+  }));
+  // capture
+  $('#btnCapture').onclick=capture;$('#btnCapture2').onclick=capture;
+  $('#btnCompare').onclick=openCompare;
+  $('#btnPrint').onclick=()=>{if(!CAPS.length){toast('No screens to print');return}window.print()};
+  $('#btnClearCaps').onclick=()=>{if(!CAPS.length)return;if(!confirmInline('#btnClearCaps'))return;CAPS=[];saveCaps();renderCaps()};
+  $('#caps').addEventListener('click',e=>{
+    const a=e.target.closest('[data-act]');if(!a)return;const card=e.target.closest('.capc');const i=+card.dataset.i;
+    if(a.dataset.act==='big')openBig(i);
+    else if(a.dataset.act==='del'){CAPS.splice(i,1);saveCaps();renderCaps()}
+    else if(a.dataset.act==='up'&&i>0){[CAPS[i-1],CAPS[i]]=[CAPS[i],CAPS[i-1]];saveCaps();renderCaps()}
+  });
+  $('#caps').addEventListener('input',e=>{const a=e.target.closest('[data-act="cap"]');if(!a)return;const i=+e.target.closest('.capc').dataset.i;CAPS[i].cap=a.value;saveCaps()});
+  $('#modal').addEventListener('click',e=>{
+    const m=$('#modal');if(e.target===m){m.hidden=true;return}
+    const b=e.target.closest('[data-m]');if(!b)return;
+    if(b.dataset.m==='close')m.hidden=true;else if(b.dataset.m==='prev')openBig(+m.dataset.i-1);else if(b.dataset.m==='next')openBig(+m.dataset.i+1);
+  });
+  // log
+  $('#btnClearLog').onclick=()=>{LOG={init:snapshotState(),items:[]};sinceCap=[];saveLog();renderLog();renderCallout()};
+  $('#btnRec').onclick=()=>{silent=true;cleanStart({});silent=false;LOG={init:snapshotState(),items:[]};sinceCap=[];saveLog();renderLog();renderCallout();render();toast('Fresh start: recording a new sequence')};
+  $('#btnResetCalc').onclick=()=>{silent=true;cleanStart({setup:{...C.setup}});silent=false;render();toast('Calculator cleared (settings kept)')};
+  $('#btnNote').onclick=()=>{$('#noteRow').hidden=false;$('#saveRow').hidden=true;$('#noteIn').value='';$('#noteIn').focus()};
+  $('#noteX').onclick=()=>{$('#noteRow').hidden=true};
+  const addNote=()=>{LOG.items.push({note:$('#noteIn').value.trim()});$('#noteRow').hidden=true;saveLog();renderLog()};
+  $('#noteOk').onclick=addNote;$('#noteIn').addEventListener('keydown',e=>{if(e.key==='Enter')addNote();if(e.key==='Escape')$('#noteRow').hidden=true});
+  $('#btnCopy').onclick=()=>{const t=logText();if(!t){toast('The log is empty');return}navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast('Key sequence copied'),()=>fallbackCopy(t))||fallbackCopy(t)};
+  $('#btnSave').onclick=()=>{if(!LOG.items.some(x=>x.k)){toast('Press some keys first');return}$('#saveRow').hidden=false;$('#noteRow').hidden=true;$('#saveIn').value='';$('#saveIn').focus()};
+  $('#saveX').onclick=()=>{$('#saveRow').hidden=true};
+  const doSave=()=>{
+    const title=$('#saveIn').value.trim()||'My sequence '+(USEQ.length+1);
+    const {steps,open}=logSteps();const all=steps.concat(open.keys.length?[open]:[]).filter(s=>s.keys.length);
+    USEQ.push({title,init:LOG.init||snapshotState(),steps:all.map(s=>({keys:s.keys.map(x=>x.k),say:s.note||s.keys.map(x=>keyText(x.k,x.l)).join(' ')}))});
+    saveSeqs();renderDemoList();$('#saveRow').hidden=true;toast('Saved. Find it in the Demos tab.');
+  };
+  $('#saveOk').onclick=doSave;$('#saveIn').addEventListener('keydown',e=>{if(e.key==='Enter')doSave();if(e.key==='Escape')$('#saveRow').hidden=true});
+  // demos
+  $('#demoList').addEventListener('click',e=>{
+    const b=e.target.closest('[data-demo]');if(b){openPlayer(DEMOS.find(d=>d.id===b.dataset.demo));return}
+    const o=e.target.closest('[data-uopen]');if(o){openPlayer(USEQ[+o.dataset.uopen]);return}
+    const dl=e.target.closest('[data-udel]');if(dl){const i=+dl.dataset.udel;if(dl.dataset.sure){USEQ.splice(i,1);saveSeqs();renderDemoList()}else{dl.dataset.sure='1';dl.textContent='Sure?';dl.classList.add('rec');setTimeout(()=>{if(dl.isConnected){delete dl.dataset.sure;dl.textContent='Delete';dl.classList.remove('rec')}},2500)}return}
+    if(e.target.id==='btnExport'){const blob=new Blob([JSON.stringify({app:'calculator-demo-studio',sequences:USEQ},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='calculator-sequences.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+  });
+  $('#demoList').addEventListener('change',e=>{
+    if(e.target.id!=='fileImport')return;const f=e.target.files[0];if(!f)return;
+    f.text().then(t=>{try{const o=JSON.parse(t);const arr=(o.sequences||o).filter(s=>s&&s.title&&Array.isArray(s.steps));arr.forEach(s=>{s.steps=s.steps.filter(st=>Array.isArray(st.keys)).map(st=>({keys:st.keys.filter(k=>typeof k==='string'&&KEYS[k]),say:String(st.say||'')}))});USEQ=USEQ.concat(arr);saveSeqs();renderDemoList();toast('Imported '+arr.length+' sequence(s)')}catch(err){toast('That file could not be read')}});
+  });
+  $('#player').addEventListener('click',e=>{
+    const id=e.target.id;
+    if(id==='pBack')closePlayer();
+    else if(id==='pRestart')restartDemo();
+    else if(id==='pNextKey'){stopPlay();stepOnce()}
+    else if(id==='pNextStep')nextStep();
+    else if(id==='pPlay')togglePlay();
+    else if(id==='pPractice'){P.practice=!P.practice;stopPlay();restartDemo(false);P.showNext=!P.practice;renderPlayer();setStatus(P.practice?'Practice: press the keys on the calculator. Step 1: '+(P.d.steps[0].say||''):'Practice off.','')}
+  });
+  $('#player').addEventListener('change',e=>{
+    if(e.target.id==='pSpeed')P.speed=+e.target.value;
+    if(e.target.id==='pShow'){P.showNext=e.target.checked;syncNextRing()}
+  });
+  renderHelp();renderDemoList();renderLog();renderCallout();renderCaps();
+  render();
+}
+function fallbackCopy(t){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Key sequence copied')}catch(e){toast('Copy failed')}ta.remove()}
+function confirmInline(sel){const b=$(sel);if(b.dataset.sure){delete b.dataset.sure;b.textContent='Clear all';return true}b.dataset.sure='1';b.textContent='Click again to clear';setTimeout(()=>{delete b.dataset.sure;b.textContent='Clear all'},2500);return false}
+document.addEventListener('DOMContentLoaded',init);
+
+</script>
+</body></html>

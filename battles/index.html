@@ -1,0 +1,2378 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Math Battles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{
+ --bg:#F2F3F8;--paper:#F9FAFD;--card:#FFFFFF;--ink:#1C2140;--ink-soft:#5B6183;--line:#D7DAE8;--grid:#E6E8F2;
+ --acc:#4338CA;--acc-ink:#FFFFFF;--acc-soft:#E4E3FA;--sel:#D97706;--sel-soft:#FDEFD3;
+ --ok:#15803D;--ok-soft:#E1F3E7;--bad:#C42842;--bad-soft:#FBE5E9;--slot:#FFF8E6;--focus:#4338CA;
+ --f-display:'Fraunces',Georgia,serif;--f-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;--f-math:'STIX Two Text','Cambria','Times New Roman',serif}
+@media(prefers-color-scheme:dark){:root{--bg:#11131F;--paper:#161927;--card:#1B1F31;--ink:#E7E9F6;--ink-soft:#A3A8C6;--line:#30354F;--grid:#22263A;
+ --acc:#A5B4FC;--acc-ink:#15183A;--acc-soft:rgba(165,180,252,.16);--sel:#FBBF24;--sel-soft:rgba(251,191,36,.15);
+ --ok:#4ADE80;--ok-soft:rgba(74,222,128,.13);--bad:#FF7088;--bad-soft:rgba(255,112,136,.14);--slot:#2A2414;--focus:#A5B4FC;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.page{max-width:1180px;margin-inline:auto;padding:22px max(16px,env(safe-area-inset-left,0px)) 48px;display:grid;gap:20px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{margin:0;font:700 clamp(28px,4.4vw,42px)/1.05 var(--f-display);letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+h2{margin:0 0 6px;font:700 22px/1.2 var(--f-display)}
+.sub{margin:0;color:var(--ink-soft)}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--ink-soft)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--sel)}
+.pill.on .dot{background:var(--ok)} .pill.off .dot{background:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(30,30,90,.35)}
+.grid2{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input[type=text]{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-size:18px}
+input[type=text]:focus{border-color:var(--acc);outline:none}
+#joinCode{text-transform:uppercase;letter-spacing:.3em;font-weight:700;font-size:24px;text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 18px;font-weight:700;cursor:pointer;background:var(--acc);color:var(--acc-ink);min-height:46px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.wide{width:100%;margin-top:18px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.danger{background:var(--bad);color:#fff}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.small{min-height:36px;padding:6px 12px;font-size:14px}
+.msg{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:15px}
+.msg.err{background:var(--bad-soft);color:var(--bad)} .msg.info{background:var(--acc-soft);color:var(--ink)}
+.codebox{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.bigcode{font:700 clamp(48px,9vw,100px)/1 var(--f-display);letter-spacing:.12em;color:var(--acc)}
+.playing .bigcode{font-size:clamp(34px,5vw,54px)}
+.joinurl{font-size:15px;color:var(--ink-soft);word-break:break-all}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.count{font:700 20px var(--f-display)}
+.players{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.players li{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--bg);animation:pop .25s ease-out}
+.players li.me{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-soft)}
+.players li.away{opacity:.5}
+canvas.portrait{width:40px;height:40px;border-radius:50%;flex:none;image-rendering:pixelated;background:var(--acc-soft)}
+.pname{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pstat{font-size:12px;color:var(--ink-soft);display:block;font-weight:500}
+.kick{border:0;background:transparent;color:var(--ink-soft);font-size:20px;cursor:pointer;border-radius:8px;width:32px;height:32px;flex:none}
+.kick:hover{background:var(--bad-soft);color:var(--bad)}
+.empty{color:var(--ink-soft);padding:24px 0;text-align:center}
+.waiting{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.waiting canvas.portrait{width:72px;height:72px}
+.pulse{display:inline-block;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+@keyframes pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.note{font-size:14px;color:var(--ink-soft)}
+
+/* ---- avatar maker ---- */
+.maker{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;margin-top:6px}
+#makerPreview{width:96px;height:132px;image-rendering:pixelated;border-radius:14px;background:radial-gradient(circle at 50% 70%,#9CD36A,#6FAE45);border:1px solid var(--line)}
+.swrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.swrow span{font-size:12px;color:var(--ink-soft);width:62px}
+.sw{width:26px;height:26px;border-radius:8px;border:2px solid transparent;cursor:pointer;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);font-size:12px;font-weight:700;background:var(--bg)}
+.sw[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-soft)}
+
+/* ---- host when playing ---- */
+.hostgrid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) 340px}
+@media(max-width:900px){.hostgrid{grid-template-columns:1fr}}
+#hostMap{width:100%;display:block;image-rendering:pixelated;border-radius:14px;background:#6FAE45}
+.lb{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.lb li{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.lb li .rank{font:700 18px var(--f-display);width:26px;text-align:center;color:var(--ink-soft)}
+.lb li:nth-child(1) .rank{color:#D4A017} .lb li:nth-child(2) .rank{color:#9AA3B5} .lb li:nth-child(3) .rank{color:#B87333}
+.lb li canvas.portrait{width:32px;height:32px}
+.lb .pts{font:700 20px var(--f-display);color:var(--acc);font-variant-numeric:tabular-nums}
+.lb .busy{font-size:12px;color:var(--sel);display:block}
+.livebattles{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;font-size:14px}
+.livebattles li{padding:6px 10px;border-radius:10px;background:var(--sel-soft)}
+
+/* ---- world ---- */
+#screenWorld{position:fixed;inset:0;background:#2E5A1E;overflow:hidden}
+#world{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;cursor:default}
+.hud{position:absolute;display:flex;gap:8px;align-items:center;font-size:14px;z-index:5}
+.hudcard{background:rgba(255,250,240,.92);color:#2B2238;border:2px solid #6B4226;border-radius:10px;padding:6px 12px;box-shadow:0 3px 0 #6B4226;font-weight:600}
+.hudcard b{font:700 18px var(--f-display)}
+#hudTL{top:12px;left:12px}
+#hudTR{top:12px;right:12px}
+#minimapWrap{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:5;padding:5px;background:#6B4226;border-radius:10px;box-shadow:0 3px 0 #4A2D18}
+#minimap{display:block;width:220px;height:165px;image-rendering:pixelated;border-radius:6px}
+#hudHelp{bottom:12px;left:50%;transform:translateX(-50%);text-align:center}
+#lobbyNote{top:70px;right:12px;max-width:290px;display:block;font-size:14px;line-height:1.4}
+#lobbyNote[hidden]{display:none}
+#arenaPanel{bottom:64px;left:50%;transform:translateX(-50%);flex-direction:column;align-items:stretch;min-width:300px}
+#lbPanel{top:64px;right:12px;flex-direction:column;align-items:stretch;width:230px}
+#lbPanel .lb li{background:transparent;border:0;padding:2px 4px}
+#lbPanel .lb .pts{font-size:16px;color:#4338CA}
+#lbPanel .lb li .rank{font-size:15px}
+.hudbtn{border:2px solid #6B4226;background:#FFF6E0;color:#2B2238;border-radius:10px;padding:6px 12px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #6B4226}
+.hudbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #6B4226}
+.hudbtn.go{background:#F2C14E}
+#toast{position:absolute;top:196px;left:50%;transform:translateX(-50%);z-index:20}
+
+/* ---- modals ---- */
+.overlay{position:fixed;inset:0;z-index:30;background:rgba(17,19,31,.55);display:grid;place-items:center;padding:16px;overflow:auto}
+.modal{background:var(--card);border-radius:20px;border:1px solid var(--line);padding:22px;width:min(640px,100%);box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+.topicgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:14px 0}
+.topicbtn{display:flex;gap:10px;align-items:center;text-align:left;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.topicbtn:hover,.topicbtn:focus-visible{border-color:var(--acc);background:var(--acc-soft)}
+.topicbtn .ic{font-size:22px;width:30px;text-align:center;font-family:var(--f-math)}
+.topicbtn small{display:block;font-weight:500;color:var(--ink-soft);font-size:12px}
+.vs{display:flex;align-items:center;justify-content:center;gap:16px;margin:12px 0;flex-wrap:wrap}
+.vs .who{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:600}
+.vs canvas.portrait{width:56px;height:56px}
+.cdbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:12px}
+.cdbar i{display:block;height:100%;background:var(--sel);transition:width .2s linear}
+
+/* ---- battle (styled like the topic apps) ---- */
+#battle{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto}
+#battle .page{max-width:1080px}
+.bhead{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.bhead h1{font-size:clamp(24px,3.4vw,34px)}
+.racers{display:flex;flex-wrap:wrap;gap:10px}
+.racer{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);font-weight:600}
+.racer.me{border-color:var(--acc)}
+.racer.gone{opacity:.45;text-decoration:line-through}
+.racer canvas.portrait{width:34px;height:34px}
+.racer .sc{font:700 20px var(--f-display);color:var(--acc);min-width:18px;text-align:center}
+.racer .tries{color:var(--bad);font-size:13px;letter-spacing:-.05em}
+.overall{display:grid;gap:6px}
+.overall .t{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.overall .t span:last-child{color:var(--ink-soft);font-weight:500}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--sel));transition:width .25s linear}
+.bar.low i{background:var(--bad)}
+.pips{display:flex;gap:6px}
+.pips i{width:14px;height:14px;border-radius:50%;background:var(--line);display:block}
+.pips i.cur{box-shadow:0 0 0 2px var(--acc)} .pips i.me{background:var(--ok)} .pips i.them{background:var(--bad)} .pips i.none{background:var(--ink-soft)}
+.bgrid{display:grid;gap:20px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+@media(max-width:820px){.bgrid{grid-template-columns:1fr}}
+.paper{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;gap:12px;min-width:0;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(30,30,90,.35)}
+.paper h2{margin:0;font:700 clamp(20px,2.4vw,24px)/1.15 var(--f-display)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--acc-soft);color:var(--ink);font-size:13px;font-weight:600;width:max-content}
+.qtext{font-size:17px;line-height:1.65}
+.qtext p{margin:0 0 6px}
+.m{font-family:var(--f-math);font-size:1.12em;white-space:nowrap}
+.diagram{border-radius:14px;background-color:var(--paper);background-image:radial-gradient(var(--grid) 1.2px,transparent 1.3px);background-size:16px 16px;border:1px solid var(--line);padding:10px;display:grid;place-items:center}
+.diagram svg{width:100%;max-width:420px;height:auto;color:var(--ink)}
+.diagram svg text{font-family:var(--f-math);fill:currentColor}
+.ansrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font:20px var(--f-math)}
+.ansrow input.box,input.box{width:150px;font:20px var(--f-math);padding:6px 8px;border-radius:8px;border:2px dashed var(--acc);background:var(--slot);color:var(--ink);text-align:center;min-height:44px}
+.box.sm{width:70px}
+.box:focus{border-style:solid;background:var(--card);outline:none;box-shadow:0 0 0 3px var(--acc-soft)}
+.box.bad{border-color:var(--bad);background:var(--bad-soft)}
+.box.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+.box:disabled{opacity:.6}
+.mat{display:inline-grid;grid-template-columns:repeat(2,auto);gap:4px 12px;padding:4px 10px;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:8px;vertical-align:middle;font-family:var(--f-math);text-align:center}
+.vec{display:inline-grid;grid-template-columns:auto;gap:2px;padding:2px 10px;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:50%/14px;vertical-align:middle;font-family:var(--f-math);text-align:center}
+.mat input.box,.vec input.box{width:64px;min-height:38px;padding:4px}
+.keypad{display:flex;flex-wrap:wrap;gap:6px}
+.keypad button{min-width:46px;height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font:20px var(--f-math);cursor:pointer;padding:0 10px}
+.keypad button:hover{border-color:var(--acc);background:var(--acc-soft)}
+.keypad button.k-fn{font:600 13px var(--f-body);color:var(--ink-soft)}
+.fb{padding:10px 12px;border-radius:12px;font-weight:600}
+.fb.ok{background:var(--ok-soft);color:var(--ok)} .fb.bad{background:var(--bad-soft);color:var(--bad)} .fb.info{background:var(--acc-soft)}
+.hint{padding:12px 14px;border-radius:12px;background:var(--sel-soft);border-left:4px solid var(--sel)}
+.hint b{color:var(--sel)}
+.reveal{text-align:center;padding:26px 16px}
+.reveal .big{font:700 clamp(26px,4vw,38px)/1.1 var(--f-display);margin-bottom:8px}
+.ready{font:700 clamp(60px,12vw,120px)/1 var(--f-display);color:var(--acc);text-align:center;padding:40px 0}
+.results{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+.results li{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line);font-weight:600}
+.results li.me{border-color:var(--acc)}
+.results li .pts{margin-left:auto;font:700 20px var(--f-display);color:var(--acc)}
+#zoneBanner{position:absolute;top:64px;left:12px;z-index:6;background:#FFF8E8;color:#2B2238;border:3px solid #3B3F5C;border-radius:6px;box-shadow:inset 0 0 0 2px #D8C8A0,0 3px 0 #3B3F5C;padding:8px 18px;font:700 18px var(--f-display);transform:translateX(-120%);transition:transform .35s ease}
+#zoneBanner.show{transform:none}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-family:var(--f-math);line-height:1.15;font-size:.95em}
+.fr span+span{border-top:1.5px solid currentColor}
+.ov{position:relative;display:inline-block}
+.ov::before{content:"→";position:absolute;left:0;right:0;top:-.8em;text-align:center;font-size:.75em}
+#battle .page.appmode{max-width:1500px}
+.appwrap{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg);box-shadow:0 10px 30px -18px rgba(30,30,90,.35)}
+.appframe{display:block;width:100%;height:calc(100vh - 210px);min-height:520px;border:0;background:var(--bg)}
+.racer .prog{font-size:12px;color:var(--ink-soft);font-weight:600;background:var(--bg);border-radius:999px;padding:1px 8px}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px}
+.chiprow[hidden]{display:none}
+.chipbtn{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 14px;font-weight:600;cursor:pointer}
+.chipbtn[aria-pressed=true]{border-color:var(--acc);background:var(--acc-soft);color:var(--ink)}
+.reveal.paper{margin:0 auto;max-width:640px}
+</style></head>
+<body>
+<div class="page" id="mainPage">
+ <header class="top">
+  <h1>⚔️ Math Battles</h1>
+  <span class="pill" id="conn"><span class="dot"></span><span id="connText">Connecting…</span></span>
+ </header>
+
+ <!-- ========== HOME ========== -->
+ <section id="screenHome" class="grid2" hidden>
+  <form class="card" id="joinForm" autocomplete="off">
+   <h2>Join a game</h2>
+   <p class="sub">Type the code on the board, your name, and make your character.</p>
+   <label for="joinCode">Room code</label>
+   <input type="text" id="joinCode" maxlength="6" placeholder="ABC123" autocapitalize="characters" spellcheck="false">
+   <label for="joinName">Your nickname</label>
+   <input type="text" id="joinName" maxlength="16" placeholder="e.g. Wei Ling" spellcheck="false">
+   <label>Your character</label>
+   <div class="maker">
+    <canvas id="makerPreview" width="32" height="44"></canvas>
+    <div id="makerRows"></div>
+   </div>
+   <button class="btn wide" id="joinBtn" type="submit" disabled>Join</button>
+   <div id="joinMsg" class="msg err" hidden></div>
+  </form>
+  <div class="card">
+   <h2>I'm the teacher</h2>
+   <p class="sub">Create a room and put this screen on the projector. Students join with the code.</p>
+   <button class="btn wide" id="createBtn" disabled>Create a room</button>
+   <button class="btn ghost wide" id="resumeBtn" hidden></button>
+   <div id="hostMsg" class="msg err" hidden></div>
+  </div>
+ </section>
+
+ <!-- ========== HOST ========== -->
+ <section id="screenHost" hidden>
+  <div class="card codebox">
+   <div>
+    <p class="sub">Go to this page and enter the code</p>
+    <div class="bigcode" id="hostCode">------</div>
+    <div class="joinurl" id="hostUrl"></div>
+   </div>
+   <div class="toolbar">
+    <button class="btn ghost" id="lockBtn">🔓 Joining open</button>
+    <button class="btn ok" id="startBtn" disabled>▶ Start game</button>
+    <button class="btn danger" id="endBtn">End room</button>
+   </div>
+  </div>
+  <div class="hostgrid" id="hostPlaying" style="margin-top:20px" hidden>
+   <div class="card" style="padding:12px"><canvas id="hostMap"></canvas></div>
+   <div class="card">
+    <h2>🏆 Leaderboard</h2>
+    <p class="note" style="margin:0">1 point for every question won.</p>
+    <ul class="lb" id="hostLb"></ul>
+    <h2 style="margin-top:18px;font-size:18px">⚔️ Battles happening now</h2>
+    <ul class="livebattles" id="hostBattles"></ul>
+    <p class="note" id="hostNoBattles">None yet.</p>
+   </div>
+  </div>
+  <div class="card" id="hostLobby" style="margin-top:20px">
+   <div class="toolbar" style="justify-content:space-between">
+    <span class="count" id="hostCount">0 players</span>
+    <span class="note">Click × to remove a player. Faded names have lost connection.</span>
+   </div>
+   <ul class="players" id="hostList"></ul>
+   <div class="empty" id="hostEmpty"><span class="pulse">Waiting for students to join…</span></div>
+  </div>
+ </section>
+
+ <!-- ========== PLAYER LOBBY ========== -->
+ <section id="screenPlayer" hidden>
+  <div class="card waiting">
+   <canvas class="portrait" id="mePortrait" width="16" height="16"></canvas>
+   <div style="flex:1;min-width:200px">
+    <h2 id="meName"></h2>
+    <p class="sub"><span class="pulse">You're in! Waiting for your teacher to start…</span></p>
+   </div>
+   <div style="text-align:right">
+    <div class="note">Room</div>
+    <div class="count" id="meCode"></div>
+    <button class="btn ghost small" id="leaveBtn" style="margin-top:6px">Leave</button>
+   </div>
+  </div>
+  <div class="card" style="margin-top:20px">
+   <span class="count" id="playerCount">0 players</span>
+   <ul class="players" id="playerList"></ul>
+  </div>
+ </section>
+</div>
+
+<!-- ========== TOWN ========== -->
+<section id="screenWorld" hidden>
+ <canvas id="world"></canvas>
+ <div class="hud" id="hudTL"><div class="hudcard">Room <b id="hudCode"></b></div><div class="hudcard">⭐ <b id="hudScore">0</b></div></div>
+ <div id="minimapWrap"><canvas id="minimap"></canvas></div>
+ <div class="hud" id="hudTR"><button class="hudbtn" id="lbToggle">🏆 Leaderboard</button><button class="hudbtn" id="leaveWorld">Leave</button></div>
+ <div class="hud hudcard" id="lbPanel" hidden><b style="font-size:15px">🏆 Leaderboard</b><ul class="lb" id="worldLb"></ul></div>
+ <div class="hud hudcard" id="arenaPanel" hidden></div>
+ <div class="hud hudcard" id="lobbyNote" hidden></div>
+ <div class="hud hudcard" id="hudHelp">Arrow keys to walk · walk up to someone and press <b>E</b> (or click them) to challenge</div>
+ <div class="hud hudcard" id="toast" hidden></div>
+ <div id="zoneBanner" aria-live="polite"></div>
+</section>
+
+<div class="overlay" id="modal" hidden><div class="modal" id="modalBody"></div></div>
+<section id="battle" hidden></section>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, get, set, update, remove, onValue, onDisconnect, serverTimestamp, runTransaction, push }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+/* =====================================================================
+   FIREBASE SETUP
+   Web API keys are meant to be public. The security rules protect the data.
+   ===================================================================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyCSXple8gUR8M-jixhmQOylFMNJpWGusds",
+  authDomain: "math-battles-50a05.firebaseapp.com",
+  databaseURL: "https://math-battles-50a05-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "math-battles-50a05",
+  storageBucket: "math-battles-50a05.firebasestorage.app",
+  messagingSenderId: "864442723136",
+  appId: "1:864442723136:web:22ba7a4bd2d98fedfda8a5"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+/*@@EMULATOR@@*/
+
+/* =====================================================================
+   GAME SETTINGS (safe to change)
+   ===================================================================== */
+const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";  // no I, L, O, 0, 1 (easy to mix up)
+const MAX_PLAYERS = 45;            // 40 students plus a little spare
+const SHOW_STUDENT_LEADERBOARD = true;
+const INVITE_SECONDS = 20;         // how long a challenge waits for an answer
+const GET_READY_SECONDS = 3;       // countdown before each battle
+const REVEAL_SECONDS = 3;          // how long the answer shows between questions
+const WRONG_LOCK_SECONDS = [5, 10, 15, 20];   // wait after the 1st, 2nd, 3rd, 4th (and later) wrong answer on the same question
+const MAX_BATTLE_SECONDS = 300;    // quick-fire battles: hard cap of 5 minutes
+/* Battles that open your apps: questions per battle and seconds per question for each level */
+const APP_LEVELS = {
+  easy:   { label: "Easy",   questions: 3, seconds: 120 },
+  medium: { label: "Medium", questions: 3, seconds: 150 },
+  hard:   { label: "Hard",   questions: 2, seconds: 240 }
+};
+const APPS_FOLDER = "apps/";       // where the battle copies of your apps live (next to index.html)
+const CHALLENGE_RANGE = 34;        // how close (in map pixels) you must stand to challenge someone
+
+/* ---------- Small helpers ---------- */
+const $ = id => document.getElementById(id);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const cleanName = s => s.replace(/\s+/g, " ").trim().slice(0, 16);
+const cleanCode = s => s.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+const roomRef = (code, path = "") => ref(db, `rooms/${code}${path ? "/" + path : ""}`);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function makeCode() { let c = ""; for (let i = 0; i < 6; i++) c += pick(CODE_CHARS); return c; }
+function show(screen) {
+  for (const s of ["Home", "Host", "Player"]) $("screen" + s).hidden = s !== screen;
+  $("mainPage").hidden = screen === "World";
+  $("screenWorld").hidden = screen !== "World";
+}
+function showMsg(el, text, kind = "err") { el.textContent = text; el.className = "msg " + kind; el.hidden = !text; }
+function friendlyError(e) {
+  const code = (e && (e.code || e.message)) || "";
+  if (/operation-not-allowed|admin-restricted/.test(code)) return "Anonymous sign-in is switched off. Turn it on in Firebase → Authentication → Sign-in method.";
+  if (/permission[_-]denied/i.test(code)) return "Firebase said no. Check the newest security rules were pasted in and published.";
+  if (/network/i.test(code)) return "Can't reach the internet. Check the Wi-Fi and try again.";
+  return "Something went wrong: " + code;
+}
+let serverOffset = 0;
+onValue(ref(db, ".info/serverTimeOffset"), s => { serverOffset = s.val() || 0; });
+const now = () => Date.now() + serverOffset;
+
+/* ---------- App state ---------- */
+const state = { uid: null, role: null, code: null, meta: null, players: {}, pos: {}, battles: {}, unsub: [] };
+function stopListening() { state.unsub.forEach(fn => fn()); state.unsub = []; }
+
+/* =====================================================================
+   CHARACTERS (original pixel art, drawn in code)
+   An avatar is 4 digits: skin, hair style, hair colour, outfit colour.
+   ===================================================================== */
+const SKINS = ["#F8D8BE", "#EDB98F", "#C98E62", "#8E5B3C"];
+const HAIR_STYLES = ["Short", "Long", "Spiky", "Ponytail", "Cap"];
+const HAIRS = ["#2E2A3A", "#5C3A21", "#A5622C", "#E8C063", "#C2452D", "#6E5BB0"];
+const OUTFITS = ["#D9534F", "#3F7FD9", "#3FAE5A", "#F0A23E", "#9B59B6", "#21A99E", "#E86FA6", "#56657A"];
+const randomAvatar = () => "" + Math.floor(Math.random() * 4) + Math.floor(Math.random() * 5) + Math.floor(Math.random() * 6) + Math.floor(Math.random() * 8);
+function parseAvatar(code) {
+  const d = String(code || "0000").padEnd(4, "0").split("").map(Number);
+  return { skin: SKINS[d[0] % 4], style: d[1] % 5, hair: HAIRS[d[2] % 6], outfit: OUTFITS[d[3] % 8] };
+}
+function shade(hex, f) {   // f < 0 darker, f > 0 lighter
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const t = f < 0 ? 0 : 255, p = Math.abs(f);
+  r = Math.round((t - r) * p + r); g = Math.round((t - g) * p + g); b = Math.round((t - b) * p + b);
+  return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+}
+const SPR = {
+  // body + face, one per direction (0 down, 1 left, 3 up). Rows 0-18; legs are added by code.
+  body: {
+    0: ["................", "................", "....ssssssss....", "...ssssssssss...", "..ssssssssssssS.", "..ssssssssssssS.",
+        "..ssssssssssssS.", "..ssssssssssssS.", "..sssewsssewssS.", "..ssseessseessS.", "..smsssssssmsS..", "...ssssSSssssS..",
+        ".....SssssS.....", "....lowSSwoO....", "...llowwwwooO...", "...lloowwoooO...", "...looooooooO...", "...sOOooooOOOs..", "....PPPPPPPP...."],
+    1: ["................", "................", ".....ssssssss...", "....ssssssssss..", "...sssssssssssS.", "...sssssssssssS.",
+        "..ssssssssssssS.", "..ssssssssssssS.", "..ewssssssssssS.", "..eessssssssssS.", "..sssmssssssssS.", "...sssssssssS...",
+        "......sssSS.....", ".....lwSooO.....", ".....lloooO.....", ".....loooOO.....", ".....loooOO.....", ".....OoooOO.....", ".....PPPPPP....."],
+    3: ["................", "................", "....ssssssss....", "...ssssssssss...", "..ssssssssssss..", "..ssssssssssss..",
+        "..ssssssssssss..", "..ssssssssssss..", "..ssssssssssss..", "..ssssssssssss..", "..ssssssssssss..", "...ssssssssss...",
+        ".....SSSSSS.....", "....lloooooO....", "...lllooooooO...", "...lloooooooO...", "...looooooooO...", "...sOOooooOOOs..", "....PPPPPPPP...."]
+  },
+  // hair styles: [front, side, back]; only rows that have hair are listed (from row 0)
+  hair: [
+    [ // short
+      ["................", ".....hhhhhh.....", "...hhLLLLhhhh...", "..hhLLhhhhhhhh..", ".hhLhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", ".hh.hhhh.hhhh.H.", ".hh..h....h...H.", "..h...........H."],
+      ["................", "......hhhhhh....", "....hhLLLLhhhh..", "...hLLhhhhhhhhH.", "..hLhhhhhhhhhhH.", "..hhhhhhhhhhhhhH", "..hhhhhhhhhhhhhH", "..h.hh.hhhhhhhhH", ".......hhhhhhhhH", "........hhhhhhH.", ".........hhhhH..", "..........hHH..."],
+      ["................", ".....hhhhhh.....", "...hhLLLLhhhh...", "..hhLLhhhhhhhh..", ".hhLhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", "..hhhhhhhhhhhH..", "...HhhhhhhhhH...", "....HHHHHHHH...."]
+    ],
+    [ // long
+      ["................", ".....hhhhhh.....", "...hhLLLLhhhh...", "..hhLLhhhhhhhh..", ".hhLhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", ".hhhhhh.hhhhhhH.", ".hhh......hhhhH.", ".hh..........hH.", ".hh..........hH.", ".hh..........hH.", ".hh..........hH.", ".hh..........hH.", ".Hh..........hH.", "..H...........H."],
+      ["................", "......hhhhhh....", "....hhLLLLhhhh..", "...hLLhhhhhhhhH.", "..hLhhhhhhhhhhH.", "..hhhhhhhhhhhhhH", "..hhhhhhhhhhhhhH", "..hhhh.hhhhhhhhH", "..h....hhhhhhhhH", ".......hhhhhhhhH", ".......hhhhhhhhH", "........hhhhhhhH", "........hhhhhhhH", ".........hhhhhH.", ".........hhhhhH.", "..........HHHH.."],
+      ["................", ".....hhhhhh.....", "...hhLLLLhhhh...", "..hhLLhhhhhhhh..", ".hhLhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", ".HhhhhhhhhhhhhH.", "..HHHHHHHHHHHH.."]
+    ],
+    [ // spiky
+      ["..h...h..h...h..", "..hh.hhhhhh.hh..", ".hhhhLLLLhhhhhh.", ".hhhLLhhhhhhhhH.", "hhhLhhhhhhhhhhHH", ".hhhhhhhhhhhhhH.", "hhhhhhhhhhhhhhHH", ".hh.hh.hh.hh.hH.", ".h..h..h...h..H.", "..h...........H."],
+      [".......h..h.....", "......hhhhhhh.h.", "....hhLLLLhhhhh.", "...hLLhhhhhhhhHh", "..hLhhhhhhhhhhHH", ".hhhhhhhhhhhhhhH", "..hhhhhhhhhhhhhH", "..h.h.hhhhhhhhhH", ".......hhhhhhhhH", "........hhhhhhHH", ".........hhhhH..", "..........hHH..."],
+      ["..h...h..h...h..", "..hh.hhhhhh.hh..", ".hhhhLLLLhhhhhh.", ".hhhLLhhhhhhhhH.", "hhhLhhhhhhhhhhHH", ".hhhhhhhhhhhhhH.", "hhhhhhhhhhhhhhHH", ".hhhhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", "..hhhhhhhhhhhH..", "...HhhhhhhhhH...", "....HHHHHHHH...."]
+    ],
+    [ // ponytail
+      ["................", ".....hhhhhh.....", "...hhLLLLhhhh...", "..hhLLhhhhhhhh..", ".hhLhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", ".hhhhh..hhhhhhH.", ".hh...........HH", "..h..........hHH", "..............hH", "..............hH", "...............H"],
+      ["................", "......hhhhhh....", "....hhLLLLhhhh..", "...hLLhhhhhhhhH.", "..hLhhhhhhhhhhHh", "..hhhhhhhhhhhhhH", "..hhhhhhhhhhhhhH", "..hhh.hhhhhhhhhH", "..h....hhhhhhhhH", "........hhhhhhhH", ".........hhhhHhH", "..........hHH.hH", "..............hH", "..............hH", "...............H"],
+      ["................", ".....hhhhhh.....", "...hhLLLLhhhh...", "..hhLLhhhhhhhh..", ".hhLhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", ".hhhhhhHHhhhhhH.", ".hhhhhHLhHhhhhH.", "..hhhhhhhhhhhH..", "...HhhhhhhhhH...", "....HHhhhhHH....", "......hhhH......", "......hhhH......", ".......HH......."]
+    ],
+    [ // cap (colour follows the outfit)
+      ["................", ".....cccccc.....", "...ccCCCCcccc...", "..cCCccccccccc..", ".cCcccwwccccccd.", ".ccccwwwwcccccd.", ".dddddddddddddd.", "dddddddddddddddd", ".hh..........hH.", "..h...........H."],
+      ["................", "......cccccc....", "....ccCCCCcccc..", "...cCCccccccccd.", "..cCcccccccccccd", "..ccccccccccccd.", "ddddddddddddddH.", "dddddd.hhhhhhhhH", ".......hhhhhhhhH", "........hhhhhhH.", ".........hhhhH..", "..........hHH..."],
+      ["................", ".....cccccc.....", "...ccCCCCcccc...", "..cCCccccccccc..", ".cCcccccccccccd.", ".ccccccccccccccd", ".ccccddddddccccd", ".hhhhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", ".hhhhhhhhhhhhhH.", "..hhhhhhhhhhhH..", "...HhhhhhhhhH...", "....HHHHHHHH...."]
+    ]
+  ]
+};
+/* Draw a 16x24 character facing dir (0 down, 1 left, 2 right, 3 up) with walk frame 0..3. */
+function drawCharRaw(c, av, dir, frame) {
+  const A = parseAvatar(av), out = A.outfit, cap = shade(out, -0.12);
+  const pal = {
+    s: A.skin, S: shade(A.skin, -0.16), e: "#262033", m: "#F2A0A0", w: "#FFFFFF",
+    o: out, l: shade(out, 0.28), O: shade(out, -0.3), p: "#3A4466", P: "#262C48", k: "#5A3A2A", K: "#3A2418",
+    h: A.hair, L: shade(A.hair, 0.3), H: shade(A.hair, -0.35), c: cap, C: shade(cap, 0.3), d: shade(cap, -0.35)
+  };
+  const d = dir === 2 ? 1 : dir, hi = d === 0 ? 0 : d === 1 ? 1 : 2;
+  const bob = frame === 1 || frame === 3 ? 1 : 0;
+  const grid = (rows, dy = 0) => rows.forEach((r, y) => { for (let x = 0; x < 16; x++) { const ch = r[x]; if (ch !== "." && pal[ch]) { c.fillStyle = pal[ch]; c.fillRect(x, y + dy, 1, 1); } } });
+  const P = (x, y, w, h, col) => { c.fillStyle = pal[col] || col; c.fillRect(x, y, w, h); };
+  // legs (under the body)
+  const s = frame === 1 ? 1 : frame === 3 ? -1 : 0;
+  if (d === 1) {
+    if (s === 0) { P(6, 19, 2, 3, "p"); P(8, 19, 2, 3, "P"); P(5, 22, 3, 1, "k"); P(8, 22, 3, 1, "K"); }
+    else { P(5, 19, 2, 3, "p"); P(9, 19, 2, 2, "P"); P(4, 22, 3, 1, "k"); P(9, 21, 3, 1, "K"); }
+  } else {
+    const L = s > 0 ? 1 : 0, R = s < 0 ? 1 : 0;   // which leg is lifted
+    P(5, 19, 2, 3 - L, "p"); P(9, 19, 2, 3 - R, "p"); P(7, 19, 2, 1, "P");
+    P(4, 22 - L, 3, 1, "k"); P(9, 22 - R, 3, 1, "k");
+    if (!L) P(6, 22, 1, 1, "K"); if (!R) P(11, 22, 1, 1, "K");
+  }
+  grid(SPR.body[d], bob);
+  // swinging arm on side view
+  if (d === 1) { const ax = 7 + s; P(ax, 14 + bob, 2, 3, "O"); P(ax, 17 + bob, 2, 1, "s"); }
+  else if (s !== 0) {   // arms swing a little when walking
+    const up = d === 0 ? s : -s;
+    P(3, 17 + bob - (up > 0 ? 1 : 0), 1, 1, "s"); P(12, 17 + bob - (up < 0 ? 1 : 0), 1, 1, "s");
+  }
+  grid(SPR.hair[A.style][hi], bob);
+}
+const spriteCache = new Map();
+/* Returns an 18x26 canvas (1px border for the outline). */
+function charSprite(av, dir, frame) {
+  const key = av + "|" + dir + "|" + frame;
+  let cv = spriteCache.get(key);
+  if (cv) return cv;
+  const raw = document.createElement("canvas"); raw.width = 16; raw.height = 24;
+  const rc = raw.getContext("2d");
+  if (dir === 2) { rc.translate(16, 0); rc.scale(-1, 1); drawCharRaw(rc, av, 1, frame); }
+  else drawCharRaw(rc, av, dir, frame);
+  if (dir === 2) {   // re-draw the face the right way round (eyes) after mirroring
+    rc.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  cv = document.createElement("canvas"); cv.width = 18; cv.height = 26;
+  const c = cv.getContext("2d");
+  // dark outline around every solid pixel
+  const src = rc.getImageData(0, 0, 16, 24).data;
+  const solid = (x, y) => x >= 0 && y >= 0 && x < 16 && y < 24 && src[(y * 16 + x) * 4 + 3] > 0;
+  c.fillStyle = "#2B2238";
+  for (let y = -1; y <= 24; y++) for (let x = -1; x <= 16; x++)
+    if (!solid(x, y) && (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1))) c.fillRect(x + 1, y + 1, 1, 1);
+  c.drawImage(raw, 1, 1);
+  spriteCache.set(key, cv);
+  return cv;
+}
+function portrait(av, cls = "portrait") {
+  const cv = document.createElement("canvas"); cv.width = 16; cv.height = 16; cv.className = cls;
+  paintPortrait(cv, av); return cv;
+}
+function paintPortrait(cv, av) {
+  const c = cv.getContext("2d"); c.clearRect(0, 0, 16, 16); c.imageSmoothingEnabled = false;
+  c.drawImage(charSprite(av, 0, 0), 1, 0, 16, 16, 0, 2, 16, 16);
+}
+
+/* ---------- Avatar maker on the join form ---------- */
+let myAvatar = localStorage.getItem("mb-avatar") || randomAvatar();
+function buildMaker() {
+  const rows = [
+    { label: "Skin", n: 4, idx: 0, color: i => SKINS[i] },
+    { label: "Hair", n: 5, idx: 1, text: i => HAIR_STYLES[i].slice(0, 2), title: i => HAIR_STYLES[i] },
+    { label: "Hair colour", n: 6, idx: 2, color: i => HAIRS[i] },
+    { label: "Outfit", n: 8, idx: 3, color: i => OUTFITS[i] }
+  ];
+  const wrap = $("makerRows"); wrap.replaceChildren();
+  for (const r of rows) {
+    const row = document.createElement("div"); row.className = "swrow";
+    const lab = document.createElement("span"); lab.textContent = r.label; row.append(lab);
+    for (let i = 0; i < r.n; i++) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "sw";
+      if (r.color) b.style.background = r.color(i); else { b.textContent = r.text(i); b.title = r.title(i); b.style.width = "auto"; b.style.padding = "0 7px"; }
+      b.setAttribute("aria-label", r.label + " " + (r.title ? r.title(i) : i + 1));
+      b.setAttribute("aria-pressed", String(+myAvatar[r.idx] === i));
+      b.onclick = () => { const a = myAvatar.split(""); a[r.idx] = String(i); myAvatar = a.join(""); localStorage.setItem("mb-avatar", myAvatar); buildMaker(); };
+      row.append(b);
+    }
+    wrap.append(row);
+  }
+  const pv = $("makerPreview").getContext("2d"); pv.clearRect(0, 0, 32, 44); pv.imageSmoothingEnabled = false;
+  pv.fillStyle = "rgba(0,0,0,.18)"; pv.beginPath(); pv.ellipse(16, 39, 8, 2.5, 0, 0, 7); pv.fill();
+  pv.drawImage(charSprite(myAvatar, 0, 0), 7, 15);
+}
+buildMaker();
+let makerSpin = 0;
+setInterval(() => {   // the preview character slowly turns around
+  if ($("screenHome").hidden) return;
+  makerSpin = (makerSpin + 1) % 8;
+  const dir = [0, 2, 3, 1][Math.floor(makerSpin / 2)], frame = makerSpin % 2 ? 1 : 3;
+  const pv = $("makerPreview").getContext("2d"); pv.clearRect(0, 0, 32, 44); pv.imageSmoothingEnabled = false;
+  pv.fillStyle = "rgba(0,0,0,.18)"; pv.beginPath(); pv.ellipse(16, 39, 8, 2.5, 0, 0, 7); pv.fill();
+  pv.drawImage(charSprite(myAvatar, dir, frame), 7, 15);
+}, 450);
+
+/* =====================================================================
+   CONNECTION + SIGN IN
+   ===================================================================== */
+onValue(ref(db, ".info/connected"), snap => {
+  const on = snap.val() === true;
+  $("conn").className = "pill " + (on ? "on" : "off");
+  $("connText").textContent = on ? "Connected" : "Offline";
+  if (on && state.role === "player") markOnline();
+});
+onAuthStateChanged(auth, user => {
+  if (!user) return;
+  state.uid = user.uid;
+  $("createBtn").disabled = false;
+  updateJoinBtn();
+  boot();
+});
+signInAnonymously(auth).catch(e => { show("Home"); showMsg($("hostMsg"), friendlyError(e)); showMsg($("joinMsg"), friendlyError(e)); });
+
+let booted = false;
+async function boot() {
+  if (booted) return; booted = true;
+  const params = new URLSearchParams(location.search);
+  if (params.get("room")) $("joinCode").value = cleanCode(params.get("room"));
+  const saved = JSON.parse(sessionStorage.getItem("mb-player") || "null");
+  if (saved) { try { if (await joinRoom(saved.code, saved.name, true)) return; } catch {} sessionStorage.removeItem("mb-player"); }
+  const hosted = localStorage.getItem("mb-host");
+  if (hosted) {
+    try {
+      const meta = (await get(roomRef(hosted, "meta"))).val();
+      if (meta && meta.hostUid === state.uid) { $("resumeBtn").textContent = `Go back to room ${hosted}`; $("resumeBtn").hidden = false; }
+      else localStorage.removeItem("mb-host");
+    } catch {}
+  }
+  show("Home");
+  (params.get("room") ? $("joinName") : $("joinCode")).focus();
+}
+
+/* =====================================================================
+   TEACHER (HOST)
+   ===================================================================== */
+$("createBtn").onclick = async () => {
+  $("createBtn").disabled = true; showMsg($("hostMsg"), "");
+  try {
+    let code;
+    for (let tries = 0; tries < 10; tries++) { code = makeCode(); if (!(await get(roomRef(code, "meta"))).exists()) break; }
+    await set(roomRef(code, "meta"), { hostUid: state.uid, createdAt: serverTimestamp(), status: "lobby", locked: false });
+    localStorage.setItem("mb-host", code);
+    openHost(code);
+  } catch (e) { showMsg($("hostMsg"), friendlyError(e)); }
+  $("createBtn").disabled = false;
+};
+$("resumeBtn").onclick = () => openHost(localStorage.getItem("mb-host"));
+
+function openHost(code) {
+  stopListening();
+  Object.assign(state, { role: "host", code, players: {}, pos: {}, battles: {}, meta: null });
+  $("hostCode").textContent = code;
+  const url = location.origin + location.pathname + "?room=" + code;
+  $("hostUrl").textContent = location.protocol.startsWith("http") ? url.replace(/^https?:\/\//, "") : "";
+  show("Host");
+  state.unsub.push(onValue(roomRef(code, "meta"), snap => {
+    const meta = snap.val(); state.meta = meta;
+    if (!meta) { leaveToHome("This room has ended."); return; }
+    $("lockBtn").textContent = meta.locked ? "🔒 Joining locked" : "🔓 Joining open";
+    $("lockBtn").dataset.locked = meta.locked ? "1" : "";
+    const playing = meta.status === "playing";
+    $("startBtn").hidden = playing;
+    $("hostPlaying").hidden = false;            // the live town shows in the lobby too: students explore while they wait
+    $("hostLobby").hidden = playing;
+    $("screenHost").classList.toggle("playing", playing);
+    startHostView();
+  }));
+  state.unsub.push(onValue(roomRef(code, "players"), snap => {
+    state.players = snap.val() || {};
+    renderPlayers($("hostList"), $("hostCount"), true);
+    $("hostEmpty").hidden = Object.keys(state.players).length > 0;
+    $("startBtn").disabled = Object.keys(state.players).length < 1;
+    renderLeaderboard($("hostLb"), true);
+  }));
+  state.unsub.push(onValue(roomRef(code, "pos"), snap => { state.pos = snap.val() || {}; }));
+  state.unsub.push(onValue(roomRef(code, "battles"), snap => { state.battles = snap.val() || {}; renderHostBattles(); renderLeaderboard($("hostLb"), true); }));
+}
+
+$("lockBtn").onclick = () => update(roomRef(state.code, "meta"), { locked: !$("lockBtn").dataset.locked }).catch(alertBox);
+$("startBtn").onclick = () => update(roomRef(state.code, "meta"), { status: "playing" }).catch(alertBox);
+
+let endArmed = null;
+$("endBtn").onclick = async () => {
+  if (!endArmed) {                       // two taps to end, so nobody ends the room by accident
+    $("endBtn").textContent = "Tap again to end";
+    endArmed = setTimeout(() => { endArmed = null; $("endBtn").textContent = "End room"; }, 3000);
+    return;
+  }
+  clearTimeout(endArmed); endArmed = null; $("endBtn").textContent = "End room";
+  try { await remove(roomRef(state.code)); localStorage.removeItem("mb-host"); } catch (e) { alertBox(e); }
+};
+function kick(uid) { update(roomRef(state.code), { ["players/" + uid]: null, ["pos/" + uid]: null }).catch(alertBox); }
+function alertBox(e) { console.error(e); toast(friendlyError(e)); }
+
+function renderHostBattles() {
+  const list = $("hostBattles"); if (!list) return;
+  const live = Object.values(state.battles).filter(b => b.status === "active");
+  $("hostNoBattles").hidden = live.length > 0;
+  list.replaceChildren(...live.map(b => {
+    const li = document.createElement("li");
+    const t = topicById(b.topic);
+    const ids = Object.keys(b.acc || {});
+    const wins = countWins(b);
+    li.textContent = `${battleLabel(b)}: ` + ids.map(id => `${state.players[id]?.name || "?"} ${wins[id] || 0}`).join(" · ");
+    return li;
+  }));
+}
+
+/* =====================================================================
+   STUDENT: JOIN + LOBBY
+   ===================================================================== */
+function updateJoinBtn() {
+  $("joinBtn").disabled = !state.uid || cleanCode($("joinCode").value).length !== 6 || !cleanName($("joinName").value);
+}
+$("joinCode").oninput = e => { e.target.value = cleanCode(e.target.value); updateJoinBtn(); };
+$("joinName").oninput = updateJoinBtn;
+$("joinForm").onsubmit = async e => {
+  e.preventDefault();
+  $("joinBtn").disabled = true; showMsg($("joinMsg"), "");
+  try { await joinRoom(cleanCode($("joinCode").value), cleanName($("joinName").value), false); }
+  catch (err) { showMsg($("joinMsg"), friendlyError(err)); }
+  updateJoinBtn();
+};
+
+async function joinRoom(code, name, rejoin) {
+  const meta = (await get(roomRef(code, "meta"))).val();
+  if (!meta) { if (!rejoin) showMsg($("joinMsg"), `No room with code ${code}. Check the board and try again.`); return false; }
+  const players = (await get(roomRef(code, "players"))).val() || {};
+  const mine = players[state.uid];
+  if (!mine) {
+    if (rejoin) return false;
+    if (meta.locked) { showMsg($("joinMsg"), "The teacher has locked this room."); return false; }
+    if (Object.keys(players).length >= MAX_PLAYERS) { showMsg($("joinMsg"), "This room is full."); return false; }
+    if (Object.values(players).some(p => p.name.toLowerCase() === name.toLowerCase())) {
+      showMsg($("joinMsg"), `Someone is already called "${name}". Try another nickname.`); return false;
+    }
+    await set(roomRef(code, "players/" + state.uid), { name, avatar: myAvatar, joinedAt: serverTimestamp(), online: true, score: 0 });
+  }
+  sessionStorage.setItem("mb-player", JSON.stringify({ code, name }));
+  openPlayer(code);
+  return true;
+}
+
+function markOnline() {
+  if (state.role !== "player" || !state.players[state.uid]) return;
+  onDisconnect(roomRef(state.code, `players/${state.uid}/online`)).set(false);
+  update(roomRef(state.code, "players/" + state.uid), { online: true }).catch(() => {});
+}
+
+function openPlayer(code) {
+  stopListening();
+  Object.assign(state, { role: "player", code, players: {}, pos: {}, battles: {}, meta: null });
+  $("meCode").textContent = code; $("hudCode").textContent = code;
+  show("Player");
+  let seenMe = false;
+  state.unsub.push(onValue(roomRef(code, "meta"), snap => {
+    const meta = snap.val(); state.meta = meta;
+    if (!meta) { leaveToHome("Your teacher has ended the room. Thanks for playing!"); return; }
+    const wasLobby = state.wasLobby;
+    state.wasLobby = meta.status !== "playing";
+    enterWorld();                                // students can walk around the town while they wait
+    updateLobbyNote();
+    if (wasLobby && meta.status === "playing") toast("The game has started! Walk up to someone and press E to battle.");
+  }));
+  state.unsub.push(onValue(roomRef(code, "players"), snap => {
+    state.players = snap.val() || {};
+    const me = state.players[state.uid];
+    if (!me) { if (seenMe) leaveToHome("Your teacher removed you from the room."); return; }
+    if (!seenMe) { seenMe = true; markOnline(); }
+    paintPortrait($("mePortrait"), me.avatar);
+    $("meName").textContent = me.name;
+    $("hudScore").textContent = me.score || 0;
+    renderPlayers($("playerList"), $("playerCount"), false);
+    updateLobbyNote();
+    renderLeaderboard($("worldLb"), false);
+    onMyBattleField(me.battle || null);
+  }));
+  state.unsub.push(onValue(roomRef(code, "pos"), snap => { state.pos = snap.val() || {}; }));
+  state.unsub.push(onValue(roomRef(code, "battles"), snap => { state.battles = snap.val() || {}; onBattlesChanged(); }));
+}
+
+async function leaveRoom() {
+  try {
+    await onDisconnect(roomRef(state.code, `players/${state.uid}/online`)).cancel();
+    await update(roomRef(state.code), { ["players/" + state.uid]: null, ["pos/" + state.uid]: null });
+  } catch {}
+  leaveToHome("");
+}
+$("leaveBtn").onclick = leaveRoom;
+$("leaveWorld").onclick = () => {
+  if ($("leaveWorld").dataset.armed) { leaveRoom(); return; }
+  $("leaveWorld").dataset.armed = "1"; $("leaveWorld").textContent = "Click again to leave";
+  setTimeout(() => { delete $("leaveWorld").dataset.armed; $("leaveWorld").textContent = "Leave"; }, 3000);
+};
+
+function leaveToHome(message) {
+  if (state.role === "player") { onDisconnect(roomRef(state.code, `players/${state.uid}/online`)).cancel().catch(() => {}); sessionStorage.removeItem("mb-player"); }
+  if (state.role === "host") { localStorage.removeItem("mb-host"); $("resumeBtn").hidden = true; stopHostView(); }
+  exitWorld(); closeBattleUI(); closeModal();
+  stopListening();
+  Object.assign(state, { role: null, code: null, players: {}, pos: {}, battles: {}, meta: null });
+  history.replaceState(null, "", location.pathname);
+  show("Home");
+  showMsg($("joinMsg"), message, "info");
+}
+
+/* ---------- Shared: player list + leaderboard ---------- */
+function renderPlayers(list, countEl, canKick) {
+  const entries = Object.entries(state.players).sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0));
+  const n = entries.length;
+  countEl.textContent = n + (n === 1 ? " player" : " players");
+  list.replaceChildren(...entries.map(([uid, p]) => {
+    const li = document.createElement("li");
+    if (uid === state.uid) li.classList.add("me");
+    if (!p.online) li.classList.add("away");
+    const nm = document.createElement("span"); nm.className = "pname"; nm.textContent = p.name;
+    const st = document.createElement("span"); st.className = "pstat";
+    st.textContent = uid === state.uid ? "That's you" : (p.online ? "Ready" : "Reconnecting…");
+    nm.append(st);
+    li.append(portrait(p.avatar), nm);
+    if (canKick) {
+      const x = document.createElement("button"); x.className = "kick"; x.textContent = "×";
+      x.title = "Remove " + p.name; x.setAttribute("aria-label", "Remove " + p.name);
+      x.onclick = () => kick(uid);
+      li.append(x);
+    }
+    return li;
+  }));
+}
+function renderLeaderboard(list, full) {
+  if (!list) return;
+  let entries = Object.entries(state.players).sort((a, b) => (b[1].score || 0) - (a[1].score || 0) || a[1].name.localeCompare(b[1].name));
+  if (!full) entries = entries.slice(0, 8);
+  list.replaceChildren(...entries.map(([uid, p], i) => {
+    const li = document.createElement("li");
+    const rank = document.createElement("span"); rank.className = "rank"; rank.textContent = i + 1;
+    const nm = document.createElement("span"); nm.className = "pname"; nm.textContent = p.name + (uid === state.uid ? " (you)" : "");
+    if (full && p.battle && state.battles[p.battle]?.status === "active") { const b = document.createElement("span"); b.className = "busy"; b.textContent = "⚔️ in a battle"; nm.append(b); }
+    const pts = document.createElement("span"); pts.className = "pts"; pts.textContent = p.score || 0;
+    li.append(rank, portrait(p.avatar), nm, pts);
+    return li;
+  }));
+}
+
+/* ---------- Toasts + modal ---------- */
+let toastTimer = null;
+function toast(text, ms = 2600) {
+  const t = $("toast"); t.textContent = text; t.hidden = false;
+  if (state.role !== "player") { $("connText").textContent = text; }
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, ms);
+}
+let modalKind = null;
+function openModal(kind, build) { modalKind = kind; const body = $("modalBody"); body.replaceChildren(); build(body); $("modal").hidden = false; }
+function closeModal(kind) { if (kind && modalKind !== kind) return; modalKind = null; $("modal").hidden = true; $("modalBody").replaceChildren(); }
+const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === "html") e.innerHTML = v; else if (k.startsWith("on")) e[k] = v; else if (k === "class") e.className = v; else e.setAttribute(k, v); } e.append(...kids); return e; };
+
+/* =====================================================================
+   THE TOWN (original pixel art in a bright, outlined handheld-RPG style)
+   Map is 80 x 60 tiles of 16 x 16 pixels.
+   ===================================================================== */
+const T = 16, MW = 96, MH = 72, WPX = MW * T, HPX = MH * T;
+const ARENAS = [   // four group-battle courts (3 or 4 players) inside the Battle Arena
+  { x: 55, y: 28, w: 6, h: 4, name: "Court 1" }, { x: 63, y: 28, w: 6, h: 4, name: "Court 2" },
+  { x: 55, y: 34, w: 6, h: 4, name: "Court 3" }, { x: 63, y: 34, w: 6, h: 4, name: "Court 4" } ];
+const ZONES = [   // first match wins, so smaller places come first
+  { name: "Battle Arena", x: 53, y: 25, w: 18, h: 15 }, { name: "Fountain Plaza", x: 31, y: 16, w: 18, h: 16 },
+  { name: "Sandy Dunes", x: 18, y: 52, w: 14, h: 7 }, { name: "Campfire Clearing", x: 77, y: 25, w: 15, h: 16 },
+  { name: "Hilltop Observatory", x: 77, y: 4, w: 15, h: 13 }, { name: "Hedge Maze", x: 77, y: 41, w: 15, h: 9 },
+  { name: "Lighthouse Point", x: 78, y: 52, w: 14, h: 7 }, { name: "Math Academy", x: 41, y: 52, w: 14, h: 7 },
+  { name: "Playground", x: 55, y: 52, w: 13, h: 7 }, { name: "Seaside Café", x: 68, y: 52, w: 10, h: 7 },
+  { name: "Flower Garden", x: 4, y: 52, w: 11, h: 7 },
+  { name: "Town Hall", x: 33, y: 3, w: 14, h: 10 }, { name: "Old Library", x: 48, y: 4, w: 14, h: 19 },
+  { name: "Apple Orchard", x: 62, y: 4, w: 14, h: 18 }, { name: "Maple Homes", x: 4, y: 4, w: 28, h: 19 },
+  { name: "Lily Pond Park", x: 4, y: 25, w: 27, h: 15 }, { name: "Market Street", x: 31, y: 32, w: 18, h: 14 },
+  { name: "Windmill Meadow", x: 4, y: 40, w: 27, h: 10 }, { name: "Seaside Pier", x: 46, y: 58, w: 12, h: 14 },
+  { name: "Sunny Beach", x: 0, y: 58, w: 96, h: 14 }, { name: "Town Road", x: 0, y: 0, w: 96, h: 72 } ];
+const SIGNS = [
+  [37, 26, "Fountain Plaza"], [42, 12, "Town Hall"], [17, 13, "Maple Homes"], [58, 15, "Old Library"], [63, 16, "Apple Orchard"],
+  [17, 26, "Lily Pond Park"], [59, 25, "⚔️ Battle Arena"], [38, 32, "Market Street"], [17, 41, "Windmill Meadow"],
+  [78, 53, "Lighthouse Point"], [49, 58, "Seaside Pier"], [37, 58, "Sunny Beach"],
+  [86, 16, "Hilltop Observatory"], [86, 26, "Campfire Clearing"], [76, 48, "Hedge Maze"], [42, 57, "Math Academy"],
+  [55, 52, "Playground"], [69, 52, "Seaside Café"], [14, 53, "Flower Garden"], [17, 52, "Sandy Dunes"] ];
+const solid = new Uint8Array(MW * MH);
+const isSolid = (tx, ty) => tx < 0 || ty < 0 || tx >= MW || ty >= MH || solid[ty * MW + tx] === 1;
+const setSolid = (x, y, w = 1, h = 1) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (i >= 0 && j >= 0 && i < MW && j < MH) solid[j * MW + i] = 1; };
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const mkCanvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+const hash2 = (x, y) => { let h = Math.imul(x * 374761393 + y * 668265263, 1274126177); h ^= h >>> 13; return (h >>> 0) % 1000 / 1000; };
+/* Give a sprite canvas a 1px dark outline (the classic handheld look). */
+function outline(cv, col = "#2A2438") {
+  const c = cv.getContext("2d"), W = cv.width, H = cv.height, d = c.getImageData(0, 0, W, H).data;
+  const op = (x, y) => x >= 0 && y >= 0 && x < W && y < H && d[(y * W + x) * 4 + 3] > 40;
+  c.fillStyle = col;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!op(x, y) && (op(x - 1, y) || op(x + 1, y) || op(x, y - 1) || op(x, y + 1))) c.fillRect(x, y, 1, 1);
+  return cv;
+}
+// ground kinds
+const G = 0, PATH = 1, COB = 2, WATER = 3, SAND = 4, TALL = 6, WOOD = 7, ARENA_FLOOR = 8, FLOWERS = 9, WALL = 10, HEDGE = 11, CLIFF = 12, STAIRS = 13;
+let town = null;
+let kindAt = () => G;
+
+function buildTown() {
+  if (town) return town;
+  const rnd = mulberry32(20261107);
+  const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const kind = new Uint8Array(MW * MH);
+  const fill = (x, y, w, h, k) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (i >= 0 && j >= 0 && i < MW && j < MH) kind[j * MW + i] = k; };
+  const K = (x, y) => (x < 0 || y < 0 || x >= MW || y >= MH) ? G : kind[y * MW + x];
+  kindAt = (tx, ty) => K(tx, ty);
+
+  /* ---------------- layout ---------------- */
+  const SEA = 62;   // first row of sea; the beach is the 3 rows above it
+  fill(0, SEA - 3, MW, 3, SAND); fill(0, SEA, MW, MH - SEA, WATER);
+  for (let x = 0; x < MW; x++) if (hash2(x, 1) < .35) kind[(SEA - 1) * MW + x] = WATER; else if (hash2(x, 2) < .3) kind[(SEA - 4) * MW + x] = SAND;
+  // roads
+  fill(4, 23, 88, 2, PATH); fill(39, 12, 2, 47, PATH);
+  fill(18, 6, 2, 17, PATH); fill(6, 15, 25, 2, PATH);
+  fill(9, 10, 1, 5, PATH); fill(24, 10, 1, 5, PATH); fill(9, 22, 1, 1, PATH); fill(24, 22, 1, 1, PATH);
+  fill(56, 13, 2, 10, PATH); fill(58, 17, 27, 2, PATH); fill(83, 12, 1, 2, PATH); fill(83, 16, 2, 1, PATH);
+  fill(61, 25, 2, 2, PATH); fill(15, 25, 2, 3, PATH); fill(15, 41, 2, 18, PATH); fill(41, 44, 29, 2, PATH);
+  fill(4, 50, 88, 2, PATH);                                   // south boulevard
+  fill(68, 46, 2, 4, PATH); fill(84, 25, 2, 5, PATH); fill(47, 57, 2, 2, PATH); fill(72, 56, 1, 2, PATH);
+  // town square + hedges around it
+  fill(32, 17, 16, 14, COB);
+  for (let y = 16; y <= 31; y++) for (const x of [31, 48]) if (y !== 23 && y !== 24) kind[y * MW + x] = HEDGE;
+  for (let x = 31; x <= 48; x++) for (const y of [16, 31]) if (x !== 39 && x !== 40) kind[y * MW + x] = HEDGE;
+  // pond with a wooden bridge
+  for (let y = 27; y <= 41; y++) for (let x = 5; x <= 27; x++) { const dx = (x + .5 - 15.8) / 9, dy = (y + .5 - 34) / 5.6; if (dx * dx + dy * dy < 1) kind[y * MW + x] = WATER; }
+  fill(15, 28, 2, 13, WOOD);
+  // tall grass + flower beds
+  for (const [x, y, w, h] of [[5, 26, 5, 3], [24, 37, 6, 3], [6, 42, 7, 4], [44, 39, 6, 4], [64, 19, 6, 3], [27, 18, 3, 4], [70, 26, 4, 8], [5, 18, 3, 4], [77, 19, 6, 3], [20, 46, 8, 3], [56, 46, 8, 3]]) fill(x, y, w, h, TALL);
+  for (const [x, y, w, h] of [[18, 42, 6, 4], [33, 18, 2, 2], [45, 18, 2, 2], [33, 29, 2, 2], [45, 29, 2, 2], [10, 6, 2, 2], [25, 6, 2, 2], [10, 18, 2, 2], [25, 18, 2, 2], [49, 13, 5, 2], [32, 42, 3, 3],
+    [4, 52, 3, 3], [11, 52, 3, 3], [4, 56, 3, 3], [11, 56, 3, 3], [78, 5, 2, 2], [88, 10, 2, 2]]) fill(x, y, w, h, FLOWERS);
+  // arena: stone wall, sandy floor, entrance at the top
+  fill(54, 27, 16, 12, WALL); fill(55, 28, 14, 10, ARENA_FLOOR); fill(60, 27, 4, 1, ARENA_FLOOR);
+  // sandy dunes by the beach
+  fill(18, 52, 14, 7, SAND);
+  // hilltop: cliffs around a raised meadow, stairs at the front
+  fill(77, 4, 1, 12, CLIFF); fill(90, 4, 1, 12, CLIFF); fill(77, 14, 14, 2, CLIFF); fill(83, 14, 2, 2, STAIRS);
+  // hedge maze
+  ["HHHHHHH.HHHHHHH", "H.....H.H.....H", "H.HHH.H...HHH.H", "H...H.HHHHH.H.H", "HHH.H.........H", "H...HHH.HHHHH.H", "H.H.....H.....H", "H.HHHHH.H.HHHHH", "HHHHHHH.HHHHHHH"]
+    .forEach((row, j) => { for (let i = 0; i < row.length; i++) kind[(41 + j) * MW + 77 + i] = row[i] === "H" ? HEDGE : PATH; });
+  fill(57, 55, 4, 3, SAND);   // playground sandbox
+  // pier
+  fill(50, SEA - 3, 3, 11, WOOD);
+  for (let i = 0; i < MW * MH; i++) if (kind[i] === WATER || kind[i] === WALL || kind[i] === HEDGE || kind[i] === CLIFF) solid[i] = 1;
+
+  /* ---------------- ground painting ---------------- */
+  const g = mkCanvas(WPX, HPX), c = g.getContext("2d");
+  const P = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+  const GR = { base: "#7CCB5A", dark: "#5BAA44", light: "#A2E07A" };
+  for (let ty = 0; ty < MH; ty++) for (let tx = 0; tx < MW; tx++) {
+    const k = K(tx, ty), x = tx * T, y = ty * T, h = hash2(tx, ty);
+    if (k === G || k === FLOWERS) {
+      P(x, y, T, T, GR.base);
+      const v = Math.floor(h * 4);
+      const tufts = [[[3, 4], [10, 11]], [[11, 3], [4, 10]], [[7, 7]], [[2, 12], [12, 6], [7, 1]]][v];
+      for (const [a, b] of tufts) { P(x + a, y + b + 1, 1, 2, GR.dark); P(x + a + 2, y + b + 1, 1, 2, GR.dark); P(x + a + 1, y + b, 1, 2, GR.dark); P(x + a + 1, y + b + 2, 1, 1, GR.light); }
+    } else if (k === TALL) {
+      P(x, y, T, T, "#4FA83C");
+      for (let r = 0; r < 2; r++) for (let s = 0; s < 4; s++) {
+        const bx = x + s * 4 + (r ? 2 : 0), by = y + r * 8 + 2;
+        P(bx, by + 2, 1, 5, "#2F7A2C"); P(bx + 1, by, 1, 7, "#3E8E34"); P(bx + 2, by + 2, 1, 5, "#2F7A2C"); P(bx + 1, by, 1, 1, "#8ED45E");
+      }
+    } else if (k === PATH) {
+      P(x, y, T, T, "#E8D49A");
+      for (let n = 0; n < 6; n++) { const px = x + Math.floor(hash2(tx * 7 + n, ty) * 15), py = y + Math.floor(hash2(tx, ty * 7 + n) * 15); P(px, py, 1, 1, n % 2 ? "#D6BE80" : "#F4E4B4"); }
+    } else if (k === COB) {
+      P(x, y, T, T, "#BDB29A");
+      for (const [a, b] of [[0, 0], [8, 0], [0, 8], [8, 8]]) { P(x + a + 1, y + b + 1, 6, 6, "#E6DECA"); P(x + a + 1, y + b + 1, 6, 1, "#F6F0E2"); P(x + a + 1, y + b + 1, 1, 6, "#F6F0E2"); P(x + a + 1, y + b + 6, 6, 1, "#CFC4AC"); P(x + a + 6, y + b + 1, 1, 6, "#D6CCB4"); }
+    } else if (k === WATER) {
+      P(x, y, T, T, "#4C9BE8");
+      P(x + ((tx * 5) % 10), y + 5, 4, 1, "#6CB4F4"); P(x + ((tx * 3 + 6) % 10), y + 12, 4, 1, "#6CB4F4");
+    } else if (k === SAND) {
+      P(x, y, T, T, "#F2DFA4");
+      for (let n = 0; n < 5; n++) P(x + Math.floor(hash2(tx * 3 + n, ty) * 15), y + Math.floor(hash2(tx, ty * 3 + n) * 15), 1, 1, n % 2 ? "#DCC488" : "#FFF2C8");
+    } else if (k === WOOD) {
+      const vert = K(tx, ty - 1) === WOOD || K(tx, ty + 1) === WOOD;
+      P(x, y, T, T, "#C98E57");
+      if (vert) { for (let j = 0; j < T; j += 4) { P(x, y + j + 3, T, 1, "#8E5A2E"); P(x, y + j, T, 1, "#DDA673"); } }
+      else for (let i = 0; i < T; i += 4) { P(x + i + 3, y, 1, T, "#8E5A2E"); P(x + i, y, 1, T, "#DDA673"); }
+      if (K(tx - 1, ty) === WATER) { P(x, y, 2, T, "#6A3E1E"); if (ty % 2 === 0) P(x, y + 6, 3, 4, "#6A3E1E"); }
+      if (K(tx + 1, ty) === WATER) { P(x + T - 2, y, 2, T, "#6A3E1E"); if (ty % 2 === 0) P(x + T - 3, y + 6, 3, 4, "#6A3E1E"); }
+    } else if (k === ARENA_FLOOR) {
+      P(x, y, T, T, "#EBCB8E");
+      if (h < .3) P(x + Math.floor(h * 40) % 14, y + Math.floor(h * 70) % 14, 2, 1, "#D8B474");
+    } else if (k === WALL) {
+      P(x, y, T, T, "#9C9AAE"); P(x, y, T, 1, "#C4C2D4");
+      for (const [a, b, w] of [[0, 0, 8], [8, 0, 8], [4, 8, 8], [0, 8, 4], [12, 8, 4]]) { P(x + a, y + b, w, 1, "#C4C2D4"); P(x + a, y + b + 7, w, 1, "#6E6C82"); P(x + a + w - 1, y + b, 1, 8, "#6E6C82"); }
+    } else if (k === HEDGE) {
+      P(x, y, T, T, "#2F7A34");
+      for (let n = 0; n < 4; n++) { const a = (n % 2) * 8, b = Math.floor(n / 2) * 8; P(x + a + 1, y + b + 1, 6, 6, "#3F9A40"); P(x + a + 2, y + b + 1, 3, 2, "#6CC060"); }
+      P(x, y + 15, T, 1, "#1E4A24");
+    }
+    else if (k === CLIFF) {
+      P(x, y, T, T, "#A27A50"); P(x, y, T, 3, "#C89C68"); P(x, y + 8, T, 1, "#8A6440"); P(x, y + T - 3, T, 3, K(tx, ty + 1) === CLIFF ? "#8A6440" : "#6E4E32");
+      for (let n = 0; n < 4; n++) P(x + Math.floor(hash2(tx, ty * 9 + n) * 13), y + 3 + Math.floor(hash2(tx * 9 + n, ty) * 10), 3, 2, "#B88C5C");
+      for (let n = 0; n < 3; n++) { const cx = x + 2 + Math.floor(hash2(tx * 5 + n, ty) * 12); P(cx, y + 4, 1, 7, "#7E5A38"); P(cx + 1, y + 4, 1, 3, "#C89C68"); }
+      if ([G, FLOWERS, TALL].includes(K(tx, ty - 1))) P(x, y, T, 2, "#5BAA44");
+    } else if (k === STAIRS) {
+      P(x, y, T, T, "#B8B0A0"); for (let j = 0; j < T; j += 4) { P(x, y + j, T, 2, "#E2DCCE"); P(x, y + j + 3, T, 1, "#8E8676"); }
+    }
+    if (k === FLOWERS) for (const [a, b] of [[2, 2], [10, 4], [5, 10], [12, 12]]) { const col = ["#F05A5A", "#F8D030", "#FFFFFF", "#F08AC0"][Math.floor(hash2(tx + a, ty + b) * 4)]; P(x + a, y + b, 3, 3, col); P(x + a + 1, y + b + 1, 1, 1, "#F8E070"); P(x + a + 1, y + b + 3, 1, 2, "#3E8E34"); }
+  }
+  // soft borders: grass lips over paths/sand, dark lines under hedges, foam on water edges
+  for (let ty = 0; ty < MH; ty++) for (let tx = 0; tx < MW; tx++) {
+    const k = K(tx, ty), x = tx * T, y = ty * T;
+    const lowland = k === PATH || k === SAND || k === COB;
+    if (lowland) {
+      const isG = (a, b) => [G, FLOWERS, TALL].includes(K(a, b));
+      if (isG(tx, ty - 1)) { P(x, y, T, 1, "#5BAA44"); P(x, y + 1, T, 1, "rgba(0,0,0,.08)"); }
+      if (isG(tx, ty + 1)) P(x, y + T - 1, T, 1, "#C9B07A");
+      if (isG(tx - 1, ty)) P(x, y, 1, T, "#C9B07A");
+      if (isG(tx + 1, ty)) P(x + T - 1, y, 1, T, "#C9B07A");
+    }
+    if (k === WATER) {
+      const land = (a, b) => K(a, b) !== WATER && K(a, b) !== WOOD;
+      if (land(tx, ty - 1)) { P(x, y, T, 3, "#D8F0FF"); P(x, y + 3, T, 1, "#9ED0F8"); }
+      if (land(tx, ty + 1)) P(x, y + T - 2, T, 2, "#3A84D0");
+      if (land(tx - 1, ty)) P(x, y, 2, T, "#D8F0FF");
+      if (land(tx + 1, ty)) P(x + T - 2, y, 2, T, "#D8F0FF");
+    }
+    if (k === WALL && K(tx, ty + 1) !== WALL) P(x, y + T - 2, T, 2, "#55536A");
+  }
+  // lily pads
+  for (const [x, y] of [[9, 32], [12, 36], [21, 31], [23, 35], [8, 35], [19, 38]]) { const px = x * T + 3, py = y * T + 4; P(px, py + 1, 10, 6, "#3E9A40"); P(px + 1, py, 8, 8, "#3E9A40"); P(px + 2, py + 1, 3, 2, "#6CC060"); P(px + 5, py + 3, 4, 1, "#4C9BE8"); if (x % 2) { P(px + 6, py + 1, 3, 3, "#F8A8D0"); P(px + 7, py + 2, 1, 1, "#FFFFFF"); } }
+  // arena ring markings
+  for (const r of ARENAS) {
+    c.fillStyle = "rgba(196,120,60,.18)"; c.fillRect(r.x * T + 4, r.y * T + 4, r.w * T - 8, r.h * T - 8);
+    c.strokeStyle = "rgba(255,255,255,.9)"; c.lineWidth = 2; c.strokeRect(r.x * T + 4, r.y * T + 4, r.w * T - 8, r.h * T - 8);
+    c.beginPath(); c.moveTo((r.x + r.w / 2) * T, r.y * T + 4); c.lineTo((r.x + r.w / 2) * T, (r.y + r.h) * T - 4); c.stroke();
+    c.beginPath(); c.arc((r.x + r.w / 2) * T, (r.y + r.h / 2) * T, 12, 0, 7); c.stroke();
+  }
+  // beach towels
+  for (const [x, y, col] of [[33, 59, "#F05A5A"], [61, 60, "#4F86D9"], [71, 59, "#F8D030"]]) { P(x * T + 2, y * T + 2, 12, 22, col); for (let i = 0; i < 22; i += 4) P(x * T + 2, y * T + 2 + i, 12, 2, "#FFFFFF"); }
+  // door steps
+  for (const [x, y] of [[9, 10], [24, 10], [9, 22], [24, 22], [39, 12], [40, 12], [56, 13], [57, 13], [47, 57], [48, 57], [72, 56], [83, 12]]) { P(x * T + 1, y * T, 14, 3, "#C8BEA8"); P(x * T + 1, y * T + 3, 14, 1, "#968C78"); }
+
+  /* ---------------- objects (drawn in depth order with the players) ---------------- */
+  const objects = [];
+  const add = (cv, x, y, baseY, extra) => objects.push(Object.assign({ cv, x, y, baseY }, extra || {}));
+  const TREES = [drawTree(0), drawTree(1), drawTree(2)], FRUIT = drawTree(3), PALM = drawPalm();
+  const tree = (tx, ty, cv) => { setSolid(tx, ty); add(cv || TREES[Math.floor(hash2(tx, ty) * 3)], tx * T - 9, ty * T - 26, ty * T + 14); };
+  // forest border (thick on 3 sides, sea on the 4th)
+  for (let ty = 0; ty <= SEA - 5; ty += 1) for (let tx = 0; tx < MW; tx++) {
+    const border = ty < 4 || tx < 4 || tx >= MW - 4;
+    if (!border) continue;
+    if ((tx + (ty % 2)) % 2 === 0) tree(tx, ty);
+  }
+  setSolid(0, 0, MW, 4); setSolid(0, 0, 4, SEA - 3); setSolid(MW - 4, 0, 4, SEA - 3);
+  // a few trees around town
+  for (const [tx, ty] of [[13, 4], [29, 6], [30, 12], [14, 20], [5, 10], [46, 7], [48, 10], [6, 38], [27, 29], [29, 34], [4, 33], [52, 26], [72, 21], [49, 20], [76, 25], [77, 27], [90, 27], [77, 39], [90, 39], [89, 37], [78, 37], [76, 34], [91, 33], [76, 30], [37, 53], [55, 57], [67, 57], [33, 48], [11, 48], [74, 16], [75, 20], [91, 22], [79, 22], [88, 21], [62, 48], [30, 49], [50, 30], [12, 46], [26, 46], [30, 40], [74, 38], [65, 14]]) tree(tx, ty);
+  // orchard
+  for (let ty = 6; ty <= 14; ty += 4) for (let tx = 64; tx <= 74; tx += 3) tree(tx, ty, FRUIT);
+  // palms on the beach
+  for (const [tx, ty] of [[8, 59], [21, 60], [30, 59], [45, 59], [58, 60], [66, 59], [77, 60], [89, 59]]) { setSolid(tx, ty); add(PALM, tx * T - 16, ty * T - 40, ty * T + 14); }
+
+  // buildings
+  const building = (tx, ty, w, h, cv, extraTop = 0) => { setSolid(tx, ty, w, h); add(cv, tx * T, ty * T - 10 - extraTop, (ty + h) * T - 1); };
+  building(7, 5, 6, 5, drawHouse(6, 5, "#E05848", 2));
+  building(22, 5, 6, 5, drawHouse(6, 5, "#4870D0", 2));
+  building(7, 17, 6, 5, drawHouse(6, 5, "#48A058", 2));
+  building(22, 17, 6, 5, drawHouse(6, 5, "#E09038", 2));
+  building(35, 4, 10, 8, drawTownHall(), 26);
+  building(51, 6, 11, 7, drawLibrary());
+  // white picket fences around the house yards
+  const fence = new Set(), fk = (x, y) => x + "," + y;
+  for (const hx of [7, 22]) {
+    for (let y = 6; y <= 12; y++) { fence.add(fk(hx - 1, y)); fence.add(fk(hx + 6, y)); }
+    for (let x = hx - 1; x <= hx + 6; x++) if (x !== hx + 2) fence.add(fk(x, 12));
+    for (let y = 18; y <= 22; y++) { fence.add(fk(hx - 1, y)); fence.add(fk(hx + 6, y)); }
+  }
+  for (const f of fence) {
+    const [fx, fy] = f.split(",").map(Number), has = (a, b) => fence.has(fk(a, b));
+    setSolid(fx, fy); add(drawFence(has(fx, fy - 1), has(fx, fy + 1), has(fx - 1, fy), has(fx + 1, fy)), fx * T, fy * T - 6, fy * T + 13);
+  }
+  // mailboxes
+  for (const [tx, ty] of [[11, 10], [26, 10], [11, 22], [26, 22]]) { setSolid(tx, ty); add(drawMailbox(), tx * T + 3, ty * T - 6, ty * T + 12); }
+  // fountain
+  setSolid(38, 21, 4, 4); add(drawFountain(), 38 * T, 21 * T - 8, 25 * T - 1, { anim: "fountain" });
+  // plaza furniture
+  for (const [tx, ty] of [[34, 20], [44, 20], [34, 27], [44, 27]]) { setSolid(tx, ty, 2, 1); add(drawBench(), tx * T, ty * T - 4, ty * T + 14); }
+  for (const [tx, ty] of [[33, 22], [46, 22], [33, 25], [46, 25], [14, 27], [21, 27], [60, 24], [63, 24]]) { setSolid(tx, ty); add(drawLamp(), tx * T, ty * T - 24, ty * T + 14); }
+  // market stalls
+  const AWN = ["#E05848", "#4870D0", "#48A058", "#E09038", "#8858B8", "#2AA8A0"], FRU = [["#F05A5A", "#F8D030", "#7BBF4A"], ["#E8892E", "#B05FD0", "#F29AC2"], ["#F8D030", "#7BBF4A", "#E05848"]];
+  [[34, 34], [34, 38], [34, 42], [43, 34], [43, 38], [43, 42]].forEach(([tx, ty], i) => { setSolid(tx, ty, 3, 2); add(drawStall(AWN[i], FRU[i % 3]), tx * T, ty * T - 12, (ty + 2) * T - 1); });
+  for (const [tx, ty] of [[37, 35], [42, 39], [37, 43], [53, SEA + 6], [49, SEA], [76, 55]]) { setSolid(tx, ty); add(drawCrate(), tx * T + 1, ty * T - 2, ty * T + 14); }
+  // windmill + lighthouse
+  setSolid(24, 41, 4, 3); add(drawWindmill(), 24 * T, 41 * T - 56, 44 * T - 1, { anim: "windmill" });
+  setSolid(85, 54, 3, 3); add(drawLighthouse(), 85 * T, 54 * T - 82, 57 * T - 1, { anim: "lighthouse" });
+  // boat by the pier
+  add(drawBoat(), 53 * T + 4, (SEA + 3) * T, (SEA + 4) * T, { anim: "boat" });
+  // beach umbrellas + rocks
+  for (const [tx, ty] of [[34, 59], [62, 60], [72, 59]]) { setSolid(tx, ty); add(drawUmbrella(), tx * T - 8, ty * T - 22, ty * T + 14); }
+  for (const [tx, ty] of [[81, 57], [90, 56], [4, 49], [28, 45], [52, 41], [82, 57], [64, 46]]) { setSolid(tx, ty); add(drawRock(), tx * T, ty * T + 1, ty * T + 14); }
+  // hilltop observatory, telescope and benches
+  building(80, 6, 6, 6, drawObservatory(), 14);
+  setSolid(87, 8); add(drawTelescope(), 87 * T, 8 * T - 12, 8 * T + 14);
+  for (const [tx, ty] of [[79, 12], [87, 12]]) { setSolid(tx, ty, 2, 1); add(drawBench(), tx * T, ty * T - 4, ty * T + 14); }
+  // campfire clearing: tents, logs and a campfire
+  for (const [tx, ty, col] of [[78, 28, "#E09038"], [79, 33, "#4870D0"], [88, 28, "#48A058"]]) { setSolid(tx, ty, 3, 2); add(drawTent(col), tx * T, ty * T - 8, (ty + 2) * T - 1); }
+  setSolid(84, 33); add(drawCampfire(), 84 * T, 33 * T - 2, 33 * T + 14, { anim: "fire" });
+  for (const [tx, ty] of [[82, 33], [85, 33], [83, 35]]) { setSolid(tx, ty, 2, 1); add(drawLog(), tx * T, ty * T + 4, ty * T + 14); }
+  // maze prize: a golden trophy in a far corner
+  setSolid(78, 42); add(drawTrophy(), 78 * T, 42 * T - 10, 42 * T + 14);
+  // Math Academy
+  building(42, 52, 12, 5, drawAcademy(), 30);
+  for (const [tx, ty] of [[41, 57], [54, 57]]) { setSolid(tx, ty); add(drawLamp(), tx * T, ty * T - 24, ty * T + 14); }
+  // playground
+  setSolid(57, 52, 4, 2); add(drawSwings(), 57 * T, 52 * T - 12, 54 * T - 1);
+  setSolid(63, 52, 2, 4); add(drawSlide(), 63 * T, 52 * T - 8, 56 * T - 1);
+  setSolid(62, 57, 3, 1); add(drawSeesaw(), 62 * T, 57 * T - 4, 57 * T + 14);
+  // seaside cafe
+  building(70, 52, 6, 4, drawCafe(), 4);
+  for (const [tx, ty] of [[70, 57], [74, 57]]) { setSolid(tx, ty); add(drawCafeTable(), tx * T - 8, ty * T - 26, ty * T + 14); }
+  // flower garden gazebo + benches
+  building(7, 53, 4, 2, drawGazebo(), 26);
+  for (const [tx, ty] of [[5, 55], [11, 55]]) { setSolid(tx, ty, 2, 1); add(drawBench(), tx * T, ty * T - 4, ty * T + 14); }
+  // arena posts + banners
+  for (const r of ARENAS) for (const [cx, cy, col] of [[r.x, r.y, "#E05848"], [r.x + r.w - 1, r.y, "#4870D0"], [r.x, r.y + r.h - 1, "#4870D0"], [r.x + r.w - 1, r.y + r.h - 1, "#E05848"]])
+    add(drawPost(col), cx * T + 4, cy * T - 6, cy * T + 12);
+  for (const [tx, col] of [[55, "#E05848"], [58, "#F8D030"], [65, "#48A058"], [68, "#4870D0"]]) add(drawFlag(col), tx * T, 27 * T - 30, 27 * T + 15);
+  // signs
+  const signCv = drawSign();
+  for (const [tx, ty] of SIGNS) { setSolid(tx, ty); add(signCv, tx * T, ty * T - 2, ty * T + 14); }
+
+  objects.sort((a, b) => a.baseY - b.baseY);
+  const full = mkCanvas(WPX, HPX), fc = full.getContext("2d");
+  fc.drawImage(g, 0, 0); for (const o of objects) fc.drawImage(o.cv, o.x, o.y);
+  const animTiles = [];
+  for (let ty = 0; ty < MH; ty++) for (let tx = 0; tx < MW; tx++) if (K(tx, ty) === WATER) animTiles.push([tx, ty]);
+  town = { ground: g, full, objects, animTiles };
+  return town;
+
+  /* ---------------- painters ---------------- */
+  function pc(cv) { const t = cv.getContext("2d"); return [t, (x, y, w, h, col) => { t.fillStyle = col; t.fillRect(x, y, w, h); }]; }
+  function circ(t, cx, cy, r, f) { for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { const dx = x + .5 - cx, dy = y + .5 - cy; if (dx * dx + dy * dy <= r * r) f(x, y, dx / r, dy / r); } }
+  function drawTree(v) {
+    const cv = mkCanvas(34, 42), [t, Q] = pc(cv), rr = mulberry32(55 + v);
+    const pal = v === 1 ? ["#2C6E3A", "#3E8C46", "#58AA52", "#88CC6A"] : v === 2 ? ["#2E7A40", "#45985A", "#62B86A", "#94D88A"] : ["#307A34", "#46983E", "#62B64C", "#92D46A"];
+    Q(14, 30, 6, 9, "#9A6038"); Q(14, 30, 2, 9, "#B87A48"); Q(19, 30, 1, 9, "#6A3E20");
+    const blobs = [[17, 16, 12.5], [9, 21, 8], [25, 21, 8], [17, 25, 8], [12, 10, 7], [22, 10, 7]];
+    for (const [bx, by, br] of blobs) circ(t, bx, by, br, (x, y, nx, ny) => {
+      let l = -(nx * .45 + ny * .9) + (rr() - .5) * .25; if ((x * 3 + y * 5) % 11 === 0) l -= .5;
+      t.fillStyle = l > .6 ? pal[3] : l > .05 ? pal[2] : l > -.55 ? pal[1] : pal[0]; t.fillRect(x, y, 1, 1);
+    });
+    if (v === 3) for (const [x, y] of [[8, 17], [14, 9], [22, 13], [26, 20], [12, 24], [19, 21], [23, 26]]) { Q(x, y, 3, 3, "#E0403A"); Q(x, y, 1, 1, "#FF9A8A"); }
+    return outline(cv, "#1E3A26");
+  }
+  function drawPalm() {
+    const cv = mkCanvas(34, 58), [t, Q] = pc(cv);
+    for (let i = 0; i < 34; i++) { const x = 15 + Math.round(Math.sin(i / 10) * 3), y = 56 - i; Q(x, y, 5, 1, i % 4 === 0 ? "#9A7040" : "#C89858"); Q(x, y, 1, 1, "#E0B878"); }
+    const top = [17, 20];
+    for (const [ang, len] of [[-2.8, 14], [-2.2, 15], [-1.6, 11], [-1, 15], [-.35, 14], [2.6, 10], [.4, 11]]) for (let s = 0; s < len; s++) {
+      const x = top[0] + Math.cos(ang) * s, y = top[1] + Math.sin(ang) * s * .7 + (s * s) / 40;
+      Q(Math.round(x), Math.round(y), 2, 2, s % 3 ? "#3E9A40" : "#62B84C");
+    }
+    Q(15, 19, 5, 4, "#7A5A30");
+    return outline(cv, "#1E3A26");
+  }
+  // rows of roof tiles: light top edge, dark bottom edge, staggered seams
+  function shingles(Q, x0, y0, w, h, roof, slant = 0) {
+    const rD = shade(roof, -.3), rL = shade(roof, .22), rDD = shade(roof, -.5);
+    for (let y = 0; y < h; y++) {
+      const inset = slant ? Math.max(0, Math.round(slant * (1 - y / h))) : 0, row = Math.floor(y / 6), ry = y % 6;
+      Q(x0 + inset, y0 + y, w - inset * 2, 1, ry === 0 ? rL : ry === 5 ? rD : roof);
+      if (ry > 0 && ry < 5) for (let x = (row % 2 ? 4 : 0) + 8; x < w - inset; x += 8) if (x > inset) Q(x0 + x, y0 + y, 1, 1, ry === 4 ? rDD : rD);
+      Q(x0 + inset, y0 + y, 2, 1, rD); Q(x0 + w - inset - 2, y0 + y, 2, 1, rDD);
+    }
+  }
+  function drawHouse(w, h, roof, doorTile) {
+    const W = w * T, H = h * T + 10, cv = mkCanvas(W, H), [t, Q] = pc(cv);
+    const roofH = 50, wallTop = roofH + 2, wall = "#F6EED6", wallD = "#E0D2B0", post = "#B48858";
+    // chimney behind the ridge
+    Q(W - 26, 0, 12, 14, "#B85A48"); Q(W - 26, 0, 12, 3, "#8E3E32"); Q(W - 25, 3, 3, 10, "#D87A62");
+    // roof: ridge cap + tiles + overhang shadow
+    shingles(Q, 0, 6, W, roofH - 6, roof, 6);
+    Q(6, 3, W - 12, 4, shade(roof, -.42)); Q(8, 3, W - 16, 1, shade(roof, .1));
+    Q(0, roofH, W, 2, shade(roof, -.55));
+    // walls: siding, corner posts, foundation
+    Q(3, wallTop, W - 6, H - wallTop, wall);
+    for (let y = wallTop + 6; y < H - 5; y += 6) Q(3, y, W - 6, 1, wallD);
+    Q(3, wallTop, W - 6, 3, "#CDBE9A");
+    Q(3, wallTop, 4, H - wallTop, post); Q(W - 7, wallTop, 4, H - wallTop, post); Q(3, wallTop, 1, H - wallTop, shade(post, .2)); Q(W - 4, wallTop, 1, H - wallTop, shade(post, -.3));
+    Q(3, H - 5, W - 6, 5, "#A49C8C"); for (let x = 5; x < W - 6; x += 10) Q(x, H - 5, 8, 1, "#C8C0B0");
+    // door with frame, little roof and step
+    const dx = doorTile * T + 1;
+    Q(dx - 2, H - 29, 18, 29, "#6A4028"); Q(dx, H - 27, 14, 27, "#A0603A");
+    Q(dx + 2, H - 25, 4, 10, "#B87448"); Q(dx + 8, H - 25, 4, 10, "#B87448"); Q(dx + 2, H - 12, 4, 7, "#B87448"); Q(dx + 8, H - 12, 4, 7, "#B87448");
+    Q(dx + 11, H - 15, 2, 2, "#F8D030"); Q(dx - 4, H - 33, 22, 4, shade(roof, -.2)); Q(dx - 4, H - 33, 22, 1, shade(roof, .2)); Q(dx - 4, H - 30, 22, 1, shade(roof, -.5));
+    // windows: frame, glass shine, cross bars, flower box
+    const win = x => {
+      const y = wallTop + 9;
+      Q(x - 1, y - 1, 18, 15, "#5A4A50"); Q(x, y, 16, 13, "#7EBCF2"); Q(x, y + 7, 16, 6, "#5E9EE0");
+      Q(x + 2, y + 1, 2, 4, "#E6F4FF"); Q(x + 4, y + 1, 1, 2, "#E6F4FF");
+      Q(x + 7, y, 2, 13, "#FFFFFF"); Q(x, y + 5, 16, 2, "#FFFFFF");
+      Q(x - 2, y + 13, 20, 4, "#9A6038"); Q(x - 2, y + 13, 20, 1, "#C08050");
+      for (let k = 0; k < 5; k++) { Q(x - 1 + k * 4, y + 11, 3, 2, k % 2 ? "#F05A78" : "#F8D030"); Q(x + k * 4, y + 12, 1, 1, "#3E8E34"); }
+    };
+    win(dx - 28 > 8 ? dx - 28 : 10); if (dx + 32 < W - 20) win(dx + 28); else win(W - 28);
+    return outline(cv);
+  }
+  function drawFence(up, down, left, right) {
+    const cv = mkCanvas(16, 24), [, Q] = pc(cv), Wt = "#FAFAFA", Sh = "#C4C4D4";
+    if (left) { Q(0, 9, 8, 2, Wt); Q(0, 11, 8, 1, Sh); Q(0, 15, 8, 2, Wt); Q(0, 17, 8, 1, Sh); }
+    if (right) { Q(8, 9, 8, 2, Wt); Q(8, 11, 8, 1, Sh); Q(8, 15, 8, 2, Wt); Q(8, 17, 8, 1, Sh); }
+    if (up) { Q(7, 0, 1, 6, Wt); Q(8, 0, 1, 6, Sh); }
+    if (down) { Q(7, 19, 1, 5, Wt); Q(8, 19, 1, 5, Sh); }
+    Q(6, 5, 4, 15, Wt); Q(7, 4, 2, 1, Wt); Q(9, 6, 1, 14, Sh); Q(6, 19, 4, 1, Sh);
+    if (left && right && !up && !down) { Q(1, 7, 3, 12, Wt); Q(2, 6, 1, 1, Wt); Q(3, 8, 1, 11, Sh); Q(12, 7, 3, 12, Wt); Q(13, 6, 1, 1, Wt); Q(14, 8, 1, 11, Sh); }
+    return outline(cv, "#4A4658");
+  }
+  function drawTownHall() {
+    const W = 160, H = 8 * T + 36, cv = mkCanvas(W, H), [t, Q] = pc(cv), roof = "#B8483C", rD = shade(roof, -.3);
+    const wallTop = H - 46;
+    Q(4, wallTop, W - 8, 46, "#EDE6D6"); Q(4, H - 4, W - 8, 4, "#C8BEA8");
+    for (const x of [14, 38, 112, 136]) { Q(x, wallTop + 6, 10, 36, "#FFFFFF"); Q(x, wallTop + 6, 2, 36, "#DCD4C4"); Q(x - 2, wallTop + 4, 14, 3, "#C8BEA8"); }
+    for (const x of [26, 124]) { Q(x, wallTop + 10, 10, 16, "#5A4A50"); Q(x + 1, wallTop + 11, 8, 14, "#78B8F0"); Q(x + 2, wallTop + 12, 3, 4, "#D0ECFF"); }
+    Q(64, H - 30, 32, 30, "#7A4428"); Q(66, H - 28, 13, 28, "#A0603A"); Q(81, H - 28, 13, 28, "#A0603A"); Q(76, H - 16, 2, 3, "#F8D030"); Q(82, H - 16, 2, 3, "#F8D030"); Q(60, H - 34, 40, 4, rD);
+    shingles(Q, 0, 30, W, wallTop - 30, roof, 6);
+    Q(0, wallTop - 2, W, 3, shade(roof, -.55)); Q(6, 28, W - 12, 3, shade(roof, -.42));
+    // clock tower
+    Q(60, 6, 40, wallTop - 6, "#EDE6D6"); Q(60, 6, 4, wallTop - 6, "#DCD4C4");
+    circ(t, 80, 26, 11, (x, y) => { t.fillStyle = "#FFFFFF"; t.fillRect(x, y, 1, 1); });
+    Q(79, 17, 2, 10, "#2A2438"); Q(80, 25, 7, 2, "#2A2438");
+    for (let y = 0; y < 8; y++) Q(58 + y * 0, 0 + y * 0, 0, 0, "#000");
+    for (let i = 0; i < 12; i++) Q(56 + i, 6 - Math.floor(i / 2), 48 - i * 2, 1, "#384878");
+    Q(79, -4 + 4, 2, 4, "#2A2438"); Q(81, 0, 5, 3, "#F8D030");
+    return outline(cv);
+  }
+  function drawLibrary() {
+    const W = 11 * T, H = 7 * T + 10, cv = mkCanvas(W, H), [t, Q] = pc(cv), roof = "#3C8C88", rD = shade(roof, -.3);
+    const wallTop = H - 42;
+    Q(4, wallTop, W - 8, 42, "#D8D0BE"); for (let y = wallTop + 5; y < H; y += 6) Q(4, y, W - 8, 1, "#BEB4A0");
+    for (const x of [16, 40, 128, 152]) { Q(x, wallTop + 8, 10, 22, "#5A4A50"); Q(x + 1, wallTop + 9, 8, 20, "#78B8F0"); Q(x + 1, wallTop + 9, 8, 3, "#5A4A50"); Q(x + 2, wallTop + 13, 2, 6, "#D0ECFF"); }
+    Q(78, H - 30, 36, 30, "#5A3420"); Q(80, H - 28, 15, 28, "#8A5230"); Q(97, H - 28, 15, 28, "#8A5230");
+    for (const x of [62, 70, 116, 124]) { Q(x, wallTop + 2, 6, 40, "#FFFFFF"); Q(x + 4, wallTop + 2, 2, 40, "#D8D0C0"); }
+    Q(58, wallTop - 4, 76, 6, "#F0EADC");
+    shingles(Q, 0, 4, W, wallTop - 4, roof, 8); Q(8, 1, W - 16, 4, shade(roof, -.42)); Q(0, wallTop - 1, W, 2, shade(roof, -.55));
+    // triangle gable with an open-book emblem
+    for (let i = 0; i < 18; i++) Q(96 - 2 * i - 18, wallTop - 22 + i, 2 * (2 * i + 18) - 36 + 36, 1, i === 0 ? "#FFFFFF" : "#F0EADC");
+    Q(84, wallTop - 14, 11, 8, "#FFFFFF"); Q(97, wallTop - 14, 11, 8, "#FFFFFF"); Q(95, wallTop - 15, 2, 10, "#8A5230"); Q(86, wallTop - 12, 7, 1, "#7A7A90"); Q(99, wallTop - 12, 7, 1, "#7A7A90"); Q(86, wallTop - 10, 7, 1, "#7A7A90"); Q(99, wallTop - 10, 7, 1, "#7A7A90");
+    return outline(cv);
+  }
+  function drawObservatory() {
+    const W = 96, H = 120, cv = mkCanvas(W, H), [t, Q] = pc(cv), base = H - 52;
+    // stone base
+    Q(6, base, W - 12, 52, "#E4DED0"); for (let y = base + 6; y < H - 4; y += 7) for (let x = 6 + ((y / 7) % 2 ? 6 : 0); x < W - 6; x += 12) Q(x, y, 1, 6, "#C4BCA8");
+    for (let y = base + 6; y < H - 4; y += 7) Q(6, y, W - 12, 1, "#CCC4B0");
+    Q(6, base, 4, 52, "#F2EEE4"); Q(W - 10, base, 4, 52, "#BCB4A0"); Q(4, base - 3, W - 8, 4, "#9A92A8"); Q(4, H - 4, W - 8, 4, "#A49C8C");
+    // dome with an open slit and a telescope peeking out
+    circ(t, 48, base, 40, (x, y, nx, ny) => { if (y >= base - 1) return; const l = -(nx * .6 + ny * .7); t.fillStyle = l > .55 ? "#F4F6FA" : l > .05 ? "#D6DAE4" : l > -.45 ? "#B4BACA" : "#9298AC"; t.fillRect(x, y, 1, 1); });
+    for (let y = base - 38; y < base - 1; y++) { const half = 5; Q(48 - half, y, half * 2, 1, "#2E3450"); }
+    Q(45, base - 34, 9, 5, "#6A7090"); Q(50, base - 40, 6, 8, "#4A5070"); Q(51, base - 40, 2, 3, "#9AA0C0");
+    for (let x = 14; x < 84; x += 10) Q(x, base - 1, 2, 1, "#8A90A4");
+    // door + windows
+    Q(41, H - 30, 14, 26, "#4A5070"); Q(43, H - 28, 10, 24, "#6A7090"); Q(50, H - 17, 2, 2, "#F8D030"); Q(39, H - 32, 18, 3, "#9A92A8");
+    for (const x of [16, 68]) { Q(x, base + 12, 12, 12, "#5A4A50"); Q(x + 1, base + 13, 10, 10, "#2E3450"); Q(x + 2, base + 14, 3, 3, "#F8E890"); Q(x + 7, base + 17, 2, 2, "#F8E890"); }
+    return outline(cv);
+  }
+  function drawTelescope() { const cv = mkCanvas(16, 28), [, Q] = pc(cv); Q(7, 12, 2, 14, "#5A5A6A"); Q(3, 24, 10, 2, "#5A5A6A"); for (let i = 0; i < 9; i++) Q(2 + i, 10 - i, 4, 3, i < 2 ? "#2E3450" : "#C8CCD8"); Q(4, 9, 3, 2, "#8A90A4"); return outline(cv); }
+  function drawTent(col) {
+    const cv = mkCanvas(48, 40), [, Q] = pc(cv), d = shade(col, -.3), l = shade(col, .25);
+    for (let y = 0; y < 30; y++) { const half = Math.round(4 + y * .67); Q(24 - half, y + 8, half * 2, 1, y % 6 === 5 ? d : col); Q(24 - half, y + 8, 2, 1, l); Q(24 + half - 2, y + 8, 2, 1, d); }
+    for (let y = 0; y < 16; y++) { const half = Math.round(y * .45); Q(24 - half, y + 22, half * 2 + 1, 1, "#3A2A30"); }
+    Q(23, 2, 2, 8, "#8E5A2E"); Q(4, 37, 3, 3, "#8E5A2E"); Q(41, 37, 3, 3, "#8E5A2E");
+    return outline(cv);
+  }
+  function drawCampfire() { const cv = mkCanvas(16, 16), [t, Q] = pc(cv); for (let a = 0; a < 6.28; a += .8) Q(Math.round(8 + Math.cos(a) * 6) - 1, Math.round(11 + Math.sin(a) * 3) - 1, 3, 2, "#9C9AAE"); Q(3, 9, 10, 3, "#8E5A2E"); Q(5, 8, 6, 2, "#6A3E1E"); return outline(cv); }
+  function drawLog() { const cv = mkCanvas(32, 12), [, Q] = pc(cv); Q(1, 2, 30, 8, "#9A6038"); Q(1, 2, 30, 2, "#C08050"); Q(1, 8, 30, 2, "#6A3E1E"); Q(28, 2, 3, 8, "#E0AA70"); Q(29, 4, 1, 4, "#B87A48"); return outline(cv); }
+  function drawTrophy() { const cv = mkCanvas(16, 26), [, Q] = pc(cv); Q(2, 18, 12, 8, "#9C9AAE"); Q(2, 18, 12, 2, "#C4C2D4"); Q(6, 13, 4, 5, "#E0A820"); Q(3, 2, 10, 9, "#F8D030"); Q(4, 3, 2, 5, "#FFF2A0"); Q(1, 4, 2, 4, "#E0A820"); Q(13, 4, 2, 4, "#E0A820"); Q(4, 11, 8, 2, "#E0A820"); return outline(cv); }
+  function drawAcademy() {
+    const W = 192, H = 120, cv = mkCanvas(W, H), [t, Q] = pc(cv), roof = "#4A64B8", wallTop = H - 52, wall = "#F2E8D2";
+    shingles(Q, 0, 10, W, wallTop - 10, roof, 8); Q(8, 7, W - 16, 4, shade(roof, -.42)); Q(0, wallTop - 1, W, 2, shade(roof, -.55));
+    Q(4, wallTop, W - 8, 52, wall); for (let y = wallTop + 6; y < H - 5; y += 6) Q(4, y, W - 8, 1, "#E0D2B4");
+    Q(4, H - 5, W - 8, 5, "#A49C8C"); Q(4, wallTop, 4, 52, "#B48858"); Q(W - 8, wallTop, 4, 52, "#B48858");
+    // central gable with a big pi emblem
+    for (let i = 0; i < 26; i++) Q(96 - 8 - i * 1.5, wallTop - 26 + i, 16 + i * 3, 1, i === 0 ? "#FFFFFF" : "#F8F2E4");
+    circ(t, 96, wallTop - 10, 9, (x, y) => { t.fillStyle = "#F8D030"; t.fillRect(x, y, 1, 1); });
+    Q(90, wallTop - 15, 13, 2, "#7A4A10"); Q(92, wallTop - 13, 2, 8, "#7A4A10"); Q(98, wallTop - 13, 2, 8, "#7A4A10"); Q(100, wallTop - 6, 2, 1, "#7A4A10");
+    // windows (two rows of four) and a double door
+    const win = (x, y) => { Q(x - 1, y - 1, 16, 14, "#5A4A50"); Q(x, y, 14, 12, "#7EBCF2"); Q(x, y + 6, 14, 6, "#5E9EE0"); Q(x + 6, y, 2, 12, "#FFFFFF"); Q(x + 2, y + 1, 2, 3, "#E6F4FF"); };
+    for (const x of [16, 40, 138, 162]) { win(x, wallTop + 8); win(x, wallTop + 30); }
+    Q(78, H - 34, 36, 34, "#6A4028"); Q(80, H - 32, 15, 32, "#A0603A"); Q(97, H - 32, 15, 32, "#A0603A"); Q(92, H - 18, 2, 3, "#F8D030"); Q(98, H - 18, 2, 3, "#F8D030");
+    for (const x of [70, 116]) { Q(x, wallTop + 2, 6, 50, "#FFFFFF"); Q(x + 4, wallTop + 2, 2, 50, "#D8D0C0"); }
+    // bell tower
+    Q(88, 0, 16, 10, "#F2E8D2"); Q(92, 2, 8, 6, "#3A3050"); Q(94, 4, 4, 4, "#F8D030"); Q(86, 0, 20, 2, shade(roof, -.3));
+    return outline(cv);
+  }
+  function drawSwings() {
+    const cv = mkCanvas(64, 44), [, Q] = pc(cv), bar = "#D9534F";
+    Q(2, 6, 60, 3, bar); Q(2, 6, 60, 1, "#F08070");
+    for (const x of [3, 59]) { for (let y = 8; y < 44; y++) Q(x + Math.round((y - 8) * .12) * (x < 30 ? -1 : 1), y, 3, 1, bar); }
+    for (const x of [16, 40]) { Q(x, 9, 1, 22, "#7A7A8A"); Q(x + 9, 9, 1, 22, "#7A7A8A"); Q(x - 1, 30, 12, 3, "#4870D0"); Q(x - 1, 30, 12, 1, "#78A0F0"); }
+    return outline(cv);
+  }
+  function drawSlide() {
+    const cv = mkCanvas(32, 72), [, Q] = pc(cv);
+    Q(2, 8, 3, 30, "#8A8A9A"); Q(10, 8, 3, 30, "#8A8A9A"); for (let y = 12; y < 38; y += 5) Q(2, y, 11, 2, "#B0B0C0");
+    Q(0, 6, 16, 4, "#F0A23E"); Q(0, 6, 16, 1, "#F8C878");
+    for (let i = 0; i < 34; i++) Q(4 + Math.round(i * .5), 10 + i * 1.7, 12, 3, i % 5 ? "#F8D030" : "#E0B020");
+    Q(16, 66, 14, 4, "#F8D030");
+    return outline(cv);
+  }
+  function drawSeesaw() { const cv = mkCanvas(48, 20), [, Q] = pc(cv); Q(20, 10, 8, 8, "#8A8A9A"); for (let i = 0; i < 44; i++) Q(2 + i, 12 - Math.round(i * .18), 1, 3, "#48A058"); Q(2, 8, 3, 6, "#E05848"); Q(43, 1, 3, 6, "#E05848"); return outline(cv); }
+  function drawCafe() {
+    const W = 96, H = 78, cv = mkCanvas(W, H), [t, Q] = pc(cv), roof = "#8E5A9E", wallTop = 30;
+    shingles(Q, 0, 4, W, wallTop - 4, roof, 6); Q(6, 1, W - 12, 4, shade(roof, -.42));
+    Q(3, wallTop, W - 6, H - wallTop, "#FFF4E2"); Q(3, H - 4, W - 6, 4, "#C8B8A0");
+    Q(10, wallTop + 14, 22, 18, "#5A4A50"); Q(11, wallTop + 15, 20, 16, "#7EBCF2"); Q(13, wallTop + 16, 4, 4, "#E6F4FF");
+    Q(60, wallTop + 14, 26, 18, "#5A4A50"); Q(61, wallTop + 15, 24, 16, "#7EBCF2"); Q(70, wallTop + 22, 8, 6, "#FFFFFF"); Q(78, wallTop + 23, 2, 3, "#FFFFFF"); Q(72, wallTop + 18, 1, 3, "#E0E0E8"); Q(75, wallTop + 17, 1, 3, "#E0E0E8");
+    Q(33, H - 26, 14, 26, "#6A4028"); Q(35, H - 24, 10, 24, "#A0603A"); Q(42, H - 13, 2, 2, "#F8D030");
+    for (let x = 0; x < W; x += 8) { const col = (x / 8) % 2 ? "#FFFFFF" : "#E05848"; Q(x, wallTop, 8, 9, col); Q(x + 1, wallTop + 9, 6, 2, col); }
+    return outline(cv);
+  }
+  function drawCafeTable() {
+    const cv = drawUmbrella(), [, Q] = pc(cv);
+    Q(8, 26, 16, 4, "#C98E57"); Q(8, 26, 16, 1, "#E0AA70"); Q(10, 30, 2, 7, "#8E5A2E"); Q(20, 30, 2, 7, "#8E5A2E"); Q(0, 30, 5, 6, "#4870D0"); Q(27, 30, 5, 6, "#4870D0");
+    return outline(cv);
+  }
+  function drawGazebo() {
+    const W = 64, H = 68, cv = mkCanvas(W, H), [t, Q] = pc(cv);
+    for (const x of [6, 22, 38, 54]) Q(x, 30, 4, 36, "#FFFFFF");
+    Q(4, H - 6, W - 8, 6, "#D8D0C0"); Q(4, H - 6, W - 8, 1, "#F0EADC"); Q(6, 48, W - 12, 2, "#FFFFFF");
+    for (let y = 0; y < 26; y++) { const half = Math.round(4 + y * 1.1); Q(32 - half, y + 4, half * 2, 1, y % 5 === 4 ? "#2E7A50" : "#3FA86A"); Q(32 - half, y + 4, 2, 1, "#6CC890"); }
+    Q(0, 30, W, 3, "#2E7A50"); Q(30, 0, 4, 5, "#F8D030");
+    return outline(cv);
+  }
+  function drawFountain() {
+    const cv = mkCanvas(64, 74), [t, Q] = pc(cv);
+    const ell = (cx, cy, rx, ry, col) => { t.fillStyle = col; for (let y = -ry; y <= ry; y++) { const half = Math.round(rx * Math.sqrt(1 - (y / ry) ** 2)); t.fillRect(cx - half, cy + y, half * 2, 1); } };
+    ell(32, 54, 30, 17, "#8C8478"); ell(32, 52, 30, 17, "#E4DCCA"); ell(32, 51, 25, 13, "#4C9BE8"); ell(32, 53, 22, 9, "#3A84D0"); ell(28, 48, 12, 4, "#6CB4F4");
+    Q(28, 22, 8, 30, "#E4DCCA"); Q(28, 22, 2, 30, "#FFFFFF"); Q(34, 22, 2, 30, "#B8B0A0");
+    ell(32, 22, 13, 5, "#B8B0A0"); ell(32, 21, 13, 5, "#E4DCCA"); ell(32, 21, 10, 3, "#4C9BE8");
+    Q(30, 9, 4, 12, "#E4DCCA"); Q(30, 9, 1, 12, "#FFFFFF"); ell(32, 9, 4, 2, "#E4DCCA");
+    return outline(cv);
+  }
+  function drawStall(awning, fruits) {
+    const cv = mkCanvas(48, 44), [t, Q] = pc(cv);
+    Q(3, 12, 2, 30, "#8A5A3B"); Q(43, 12, 2, 30, "#8A5A3B");
+    Q(1, 26, 46, 16, "#C98E57"); for (let y = 30; y < 42; y += 4) Q(1, y, 46, 1, "#8E5A2E"); Q(1, 26, 46, 2, "#DDA673");
+    fruits.forEach((col, i) => { const x = 5 + i * 14; Q(x, 20, 11, 7, "#8E5A2E"); for (let k = 0; k < 5; k++) { Q(x + 1 + (k % 3) * 3, 17 + Math.floor(k / 3) * 2, 3, 3, col); Q(x + 1 + (k % 3) * 3, 17 + Math.floor(k / 3) * 2, 1, 1, shade(col, .45)); } });
+    for (let x = 0; x < 48; x += 8) { const col = Math.floor(x / 8) % 2 ? "#FFFFFF" : awning; Q(x, 0, 8, 11, col); Q(x + 1, 11, 6, 2, col); Q(x + 2, 13, 4, 1, col); }
+    return outline(cv);
+  }
+  function drawBench() { const cv = mkCanvas(32, 20), [, Q] = pc(cv); Q(2, 2, 28, 3, "#B07840"); Q(2, 6, 28, 2, "#B07840"); Q(2, 10, 28, 4, "#C98E57"); Q(2, 10, 28, 1, "#E0AA70"); Q(4, 2, 2, 16, "#4A4A5A"); Q(26, 2, 2, 16, "#4A4A5A"); return outline(cv); }
+  function drawLamp() { const cv = mkCanvas(16, 40), [, Q] = pc(cv); Q(5, 35, 6, 4, "#3B3F5C"); Q(7, 10, 2, 26, "#3B3F5C"); Q(4, 2, 8, 2, "#3B3F5C"); Q(4, 4, 8, 7, "#FFE890"); Q(5, 5, 2, 4, "#FFFFFF"); Q(4, 11, 8, 1, "#3B3F5C"); return outline(cv); }
+  function drawMailbox() { const cv = mkCanvas(10, 20), [, Q] = pc(cv); Q(4, 9, 2, 10, "#8A5A3B"); Q(0, 2, 10, 8, "#E05848"); Q(0, 2, 10, 2, "#F08070"); Q(8, 0, 2, 5, "#F8D030"); return outline(cv); }
+  function drawCrate() { const cv = mkCanvas(14, 16), [, Q] = pc(cv); Q(0, 2, 14, 14, "#C98E57"); Q(0, 2, 14, 2, "#E0AA70"); Q(0, 8, 14, 1, "#8E5A2E"); Q(6, 2, 2, 14, "#8E5A2E"); return outline(cv); }
+  function drawRock() { const cv = mkCanvas(16, 14), [t] = pc(cv); circ(t, 8, 8, 6.5, (x, y, nx, ny) => { const l = -(nx * .5 + ny * .8); t.fillStyle = l > .4 ? "#D0CCD8" : l > -.3 ? "#A8A4B8" : "#7E7A90"; t.fillRect(x, y, 1, 1); }); return outline(cv); }
+  function drawPost(col) { const cv = mkCanvas(8, 20), [, Q] = pc(cv); Q(2, 4, 4, 16, "#E8E8F0"); Q(1, 0, 6, 5, col); Q(2, 1, 2, 1, "#FFFFFF"); return outline(cv); }
+  function drawFlag(col) { const cv = mkCanvas(16, 44), [, Q] = pc(cv); Q(7, 2, 2, 41, "#6E452C"); Q(6, 0, 4, 2, "#F8D030"); for (let i = 0; i < 11; i++) Q(9, 3 + i, Math.max(1, Math.round(7 - Math.abs(5 - i) * 1.3)), 1, col); return outline(cv); }
+  function drawSign() { const cv = mkCanvas(16, 18), [, Q] = pc(cv); Q(3, 10, 2, 8, "#8E5A2E"); Q(11, 10, 2, 8, "#8E5A2E"); Q(0, 1, 16, 10, "#C98E57"); Q(0, 1, 16, 2, "#E0AA70"); Q(3, 5, 10, 1, "#8E5A2E"); Q(3, 7, 7, 1, "#8E5A2E"); return outline(cv); }
+  function drawUmbrella() {
+    const cv = mkCanvas(32, 38), [t, Q] = pc(cv); Q(15, 12, 2, 26, "#E0E0E8");
+    for (let y = 0; y < 12; y++) { const half = Math.round(15 * Math.sqrt(1 - ((11 - y) / 12) ** 2)); for (let x = 16 - half; x < 16 + half; x++) Q(x, y + 2, 1, 1, Math.floor((x - 1) / 5) % 2 ? "#FFFFFF" : "#F05A5A"); }
+    return outline(cv);
+  }
+  function drawBoat() { const cv = mkCanvas(52, 22), [, Q] = pc(cv); for (let y = 0; y < 10; y++) Q(4 + y, 10 + y, 44 - y * 2, 1, y < 2 ? "#E0AA70" : "#A0603A"); Q(6, 8, 40, 3, "#C98E57"); Q(22, 0, 2, 10, "#8E5A2E"); Q(24, 1, 12, 7, "#FFFFFF"); return outline(cv); }
+  function drawWindmill() {
+    const cv = mkCanvas(64, 104), [t, Q] = pc(cv);
+    for (let y = 40; y < 104; y++) { const half = 14 + Math.round((y - 40) * .18); Q(32 - half, y, half * 2, 1, y % 8 === 0 ? "#D8C8A0" : "#F2E6C8"); }
+    for (let y = 40; y < 104; y++) Q(32 - (14 + Math.round((y - 40) * .18)), y, 3, 1, "#D8C8A0");
+    for (let i = 0; i < 18; i++) Q(32 - (17 - i), 22 + i, (17 - i) * 2 + 0, 1, "#B8483C");
+    for (let i = 0; i < 22; i++) Q(32 - 17 - Math.max(0, 4 - i), 36 + Math.min(i, 4), 34 + Math.max(0, 4 - i) * 2, 1, "#B8483C");
+    Q(26, 84, 12, 20, "#8A5230"); Q(28, 86, 8, 18, "#A0603A"); Q(29, 60, 6, 8, "#5A4A50"); Q(30, 61, 4, 6, "#78B8F0");
+    return outline(cv);
+  }
+  function drawLighthouse() {
+    const cv = mkCanvas(48, 130), [t, Q] = pc(cv);
+    for (let y = 40; y < 122; y++) { const half = 10 + Math.round((y - 40) * .07); const band = Math.floor((y - 40) / 14) % 2; Q(24 - half, y, half * 2, 1, band ? "#E05848" : "#FFFFFF"); Q(24 - half, y, 2, 1, band ? "#B8383A" : "#E0E0E8"); }
+    Q(10, 36, 28, 4, "#3B3F5C"); for (let x = 11; x < 37; x += 4) Q(x, 30, 1, 6, "#3B3F5C"); Q(10, 30, 28, 1, "#3B3F5C");
+    Q(15, 18, 18, 14, "#FFE890"); Q(17, 20, 4, 8, "#FFFFFF"); Q(14, 18, 1, 14, "#3B3F5C"); Q(33, 18, 1, 14, "#3B3F5C"); Q(23, 18, 2, 14, "#3B3F5C");
+    for (let i = 0; i < 10; i++) Q(14 + i, 17 - i, 20 - i * 2, 1, "#E05848"); Q(23, 4, 2, 4, "#3B3F5C");
+    Q(19, 108, 10, 14, "#5A4A50"); Q(20, 109, 8, 13, "#8A5230");
+    Q(2, 120, 44, 10, "#9C9AAE"); Q(2, 120, 44, 2, "#C4C2D4");
+    return outline(cv);
+  }
+}
+
+/* ---------- Moving bits: water, fountain, windmill, lighthouse ---------- */
+function drawAnimated(c, o, t) {
+  if (o.anim === "fountain") {
+    const cx = o.x + 32, top = o.y + 9;
+    c.fillStyle = "#E8F8FF";
+    for (let i = 0; i < 12; i++) { const ph = ((t / 900) + i / 12) % 1, side = i % 2 ? 1 : -1, sp = 6 + (i % 3) * 4; c.fillRect(Math.round(cx + side * sp * ph), Math.round(top + 2 - 8 * ph + 26 * ph * ph), 1, 2); }
+    c.fillStyle = "rgba(255,255,255,.7)";
+    for (let i = 0; i < 2; i++) { const ph = ((t / 1600) + i / 2) % 1, rx = 8 + 14 * ph, ry = 3 + 6 * ph; c.globalAlpha = 1 - ph; for (let a = 0; a < 6.28; a += 0.35) c.fillRect(Math.round(cx + Math.cos(a) * rx), Math.round(o.y + 52 + Math.sin(a) * ry), 1, 1); }
+    c.globalAlpha = 1;
+  } else if (o.anim === "windmill") {
+    const cx = o.x + 32, cy = o.y + 44, a0 = t / 1400;
+    for (let k = 0; k < 4; k++) {
+      const a = a0 + k * Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a);
+      c.fillStyle = "#6E452C"; for (let s = 2; s < 30; s++) c.fillRect(Math.round(cx + ca * s), Math.round(cy + sa * s), 2, 2);
+      c.fillStyle = "#F8F0D8"; for (let s = 8; s < 30; s++) for (let w = 2; w < 8; w++) c.fillRect(Math.round(cx + ca * s - sa * w), Math.round(cy + sa * s + ca * w), 1, 1);
+    }
+    c.fillStyle = "#3B3F5C"; c.fillRect(cx - 2, cy - 2, 5, 5);
+  } else if (o.anim === "fire") {
+    const cx = o.x + 8, by = o.y + 10;
+    for (let i = 0; i < 9; i++) {
+      const ph = ((t / 420) + i / 9) % 1, x = Math.round(cx - 4 + (i % 5) * 2 + Math.sin(t / 160 + i) * 1.2), h = Math.round(7 * (1 - ph));
+      c.fillStyle = ph < .35 ? "#FFF2A0" : ph < .7 ? "#F8A030" : "#E05030"; c.fillRect(x, by - 9 + Math.round(ph * 6), 2, Math.max(1, h));
+    }
+  } else if (o.anim === "lighthouse") {
+    const p = (Math.sin(t / 500) + 1) / 2; c.fillStyle = `rgba(255,240,150,${0.25 + p * 0.35})`;
+    c.beginPath(); c.arc(o.x + 24, o.y + 25, 14 + p * 6, 0, 7); c.fill();
+  }
+}
+function drawWaterAnim(c, x0, y0, x1, y1, t) {
+  const f = Math.floor(t / 350) % 8;
+  c.fillStyle = "#B8E0FF";
+  for (const [tx, ty] of town.animTiles) {
+    if (tx < x0 || tx > x1 || ty < y0 || ty > y1) continue;
+    const h = (tx * 7 + ty * 3) % 8, x = tx * T, y = ty * T;
+    c.fillRect(x + ((f + h) % 8) * 2, y + 3 + (h % 3) * 4, 3, 1);
+    if ((f + h) % 4 === 0) c.fillRect(x + ((h * 5) % 12), y + 10, 2, 1);
+  }
+}
+let tallGrassCv = null;
+function tallGrassOverlay() {
+  if (tallGrassCv) return tallGrassCv;
+  tallGrassCv = mkCanvas(16, 8); const c = tallGrassCv.getContext("2d");
+  for (let s = 0; s < 6; s++) { const bx = s * 3 - 1; c.fillStyle = "#2F7A2C"; c.fillRect(bx, 3, 1, 5); c.fillStyle = "#3E8E34"; c.fillRect(bx + 1, 1, 1, 7); c.fillStyle = "#4FA83C"; c.fillRect(bx + 2, 3, 1, 5); c.fillStyle = "#8ED45E"; c.fillRect(bx + 1, 1, 1, 1); }
+  return tallGrassCv;
+}
+function zoneAt(x, y) { const tx = x / T, ty = y / T; return ZONES.find(z => tx >= z.x && tx < z.x + z.w && ty >= z.y && ty < z.y + z.h); }
+
+/* =====================================================================
+   WALKING AROUND
+   ===================================================================== */
+let world = null;
+function enterWorld() {
+  if (world) return;
+  closeModal();
+  show("World");
+  const tw = buildTown();
+  const cv = $("world"), ctx = cv.getContext("2d");
+  let start = state.pos[state.uid];
+  if (!start || start.x > WPX || start.y > HPX || isBlockedAt(start.x, start.y)) {
+    let x, y, tries = 0;
+    do { x = (32.5 + Math.random() * 15) * T; y = (17.5 + Math.random() * 13) * T; tries++; } while (isBlockedAt(x, y) && tries < 300);
+    start = { x: Math.round(x), y: Math.round(y), d: 0 };
+  }
+  world = { cv, ctx, tw, me: { x: start.x, y: start.y, dir: start.d || 0, walkT: 0, moving: false }, keys: new Set(), others: {}, lastSent: 0, sentStop: true, raf: 0, last: performance.now(), mmT: 0, near: null, zone: null };
+  sendPos(true);
+  onDisconnect(roomRef(state.code, `pos/${state.uid}/m`)).set(0);
+  $("lbToggle").hidden = !SHOW_STUDENT_LEADERBOARD;
+  resizeWorld();
+  world.raf = requestAnimationFrame(worldLoop);
+}
+function exitWorld() {
+  if (!world) return;
+  cancelAnimationFrame(world.raf);
+  world = null;
+}
+function resizeWorld() {
+  if (!world) return;
+  const dpr = window.devicePixelRatio || 1, cv = world.cv;
+  cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
+  world.dpr = dpr;
+  world.S = Math.max(2, Math.round(cv.width / (21 * T)));     // about 21 tiles across the screen, like a handheld
+  const mm = $("minimap"); mm.width = 220 * dpr; mm.height = 165 * dpr;
+}
+addEventListener("resize", () => { resizeWorld(); sizeHostMap(); });
+
+function isBlockedAt(x, y) {
+  const l = x - 5, r = x + 4.99, t = y - 5, b = y - 0.01;
+  for (let ty = Math.floor(t / T); ty <= Math.floor(b / T); ty++) for (let tx = Math.floor(l / T); tx <= Math.floor(r / T); tx++) if (isSolid(tx, ty)) return true;
+  return false;
+}
+const KEYMAP = { ArrowUp: "u", KeyW: "u", ArrowDown: "d", KeyS: "d", ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r" };
+function typingSomewhere() { const a = document.activeElement; return a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA"); }
+addEventListener("keydown", e => {
+  if (!world || !$("modal").hidden || !$("battle").hidden || typingSomewhere()) return;
+  const k = KEYMAP[e.code];
+  if (k) { world.keys.add(k); e.preventDefault(); }
+  if ((e.code === "KeyE" || e.code === "Space" || e.code === "Enter") && world.near) { e.preventDefault(); tryChallenge(world.near); }
+});
+addEventListener("keyup", e => { if (world) { const k = KEYMAP[e.code]; if (k) world.keys.delete(k); } });
+addEventListener("blur", () => { if (world) world.keys.clear(); });
+
+const battlesOpen = () => state.meta && state.meta.status === "playing";
+function updateLobbyNote() {
+  const n = $("lobbyNote"); if (!n) return;
+  n.hidden = battlesOpen() || !world;
+  if (!n.hidden) n.innerHTML = `<b>Waiting for your teacher to start</b><br>Explore the town while your classmates join. ${Object.keys(state.players).length} here so far.`;
+}
+function iAmBusy() { const me = state.players[state.uid]; return !!(me && me.battle); }
+function playerBusy(uid) { const p = state.players[uid]; return !!(p && p.battle && state.battles[p.battle] && ["pending", "active"].includes(state.battles[p.battle].status)); }
+
+function sendPos(force) {
+  const m = world.me, t = performance.now();
+  if (!force && t - world.lastSent < 180) return;   // about 5 updates a second keeps Firebase usage low
+  world.lastSent = t;
+  set(roomRef(state.code, "pos/" + state.uid), { x: Math.round(m.x), y: Math.round(m.y), d: m.dir, m: m.moving ? 1 : 0 }).catch(() => {});
+}
+
+let bannerTimer = null;
+function showZoneBanner(name) {
+  const b = $("zoneBanner"); b.textContent = name; b.classList.remove("show"); void b.offsetWidth; b.classList.add("show");
+  clearTimeout(bannerTimer); bannerTimer = setTimeout(() => b.classList.remove("show"), 2600);
+}
+
+function worldLoop(t) {
+  if (!world) return;
+  const w = world, dt = Math.min(0.05, (t - w.last) / 1000); w.last = t;
+  const m = w.me;
+  const frozen = iAmBusy() || !$("modal").hidden;
+  let vx = 0, vy = 0;
+  if (!frozen) { if (w.keys.has("l")) vx -= 1; if (w.keys.has("r")) vx += 1; if (w.keys.has("u")) vy -= 1; if (w.keys.has("d")) vy += 1; }
+  const moving = vx !== 0 || vy !== 0;
+  if (moving) {
+    const sp = 80 * dt / Math.hypot(vx, vy);
+    const nx = m.x + vx * sp; if (!isBlockedAt(nx, m.y)) m.x = nx;
+    const ny = m.y + vy * sp; if (!isBlockedAt(m.x, ny)) m.y = ny;
+    m.dir = vx < 0 ? 1 : vx > 0 ? 2 : vy < 0 ? 3 : 0;
+    m.walkT += dt;
+  } else m.walkT = 0;
+  if (moving) { m.moving = true; w.sentStop = false; sendPos(false); }
+  else if (!w.sentStop) { m.moving = false; w.sentStop = true; sendPos(true); }
+  const z = zoneAt(m.x, m.y);
+  if (z && z.name !== w.zone) { if (w.zone !== null && z.name !== "Town Road") showZoneBanner(z.name); w.zone = z.name; }
+
+  for (const [uid, p] of Object.entries(state.pos)) {
+    if (uid === state.uid || !state.players[uid]) continue;
+    let o = w.others[uid];
+    if (!o) o = w.others[uid] = { x: p.x, y: p.y, walkT: 0 };
+    const dx = p.x - o.x, dy = p.y - o.y, dist = Math.hypot(dx, dy);
+    if (dist > 120) { o.x = p.x; o.y = p.y; } else { const k = Math.min(1, dt * 10); o.x += dx * k; o.y += dy * k; }
+    o.dir = p.d || 0;
+    o.walking = p.m === 1 || dist > 1.5;
+    o.walkT = o.walking ? o.walkT + dt : 0;
+  }
+  for (const uid of Object.keys(w.others)) if (!state.pos[uid] || !state.players[uid]) delete w.others[uid];
+
+  w.near = null; let best = CHALLENGE_RANGE;
+  for (const [uid, o] of Object.entries(w.others)) {
+    const d = Math.hypot(o.x - m.x, o.y - m.y);
+    if (d < best && state.players[uid]?.online) { best = d; w.near = uid; }
+  }
+  updateArenaPanel();
+  drawWorld(t);
+  if (t - w.mmT > 120) { w.mmT = t; drawMinimap(); }
+  w.raf = requestAnimationFrame(worldLoop);
+}
+
+function frameOf(walkT) { return walkT > 0 ? [1, 0, 3, 0][Math.floor(walkT * 8) % 4] : 0; }
+function drawPerson(c, pl, x, y, dir, f) {
+  c.globalAlpha = pl.online ? 1 : 0.45;
+  c.fillStyle = "rgba(0,0,0,.22)"; c.beginPath(); c.ellipse(Math.round(x), Math.round(y) - 1, 6, 2.5, 0, 0, 7); c.fill();
+  c.drawImage(charSprite(pl.avatar, dir, f), Math.round(x) - 9, Math.round(y) - 25);
+  if (kindAt(Math.floor(x / T), Math.floor((y - 1) / T)) === TALL) c.drawImage(tallGrassOverlay(), Math.round(x) - 8, Math.round(y) - 7);
+  c.globalAlpha = 1;
+}
+
+function drawWorld(t) {
+  const w = world, c = w.ctx, S = w.S, cw = w.cv.width, ch = w.cv.height, m = w.me;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = false;
+  c.fillStyle = "#1E4A2A"; c.fillRect(0, 0, cw, ch);
+  const vw = cw / S, vh = ch / S;
+  const camX = vw >= WPX ? (WPX - vw) / 2 : Math.max(0, Math.min(WPX - vw, m.x - vw / 2));
+  const camY = vh >= HPX ? (HPX - vh) / 2 : Math.max(0, Math.min(HPX - vh, m.y - 12 - vh / 2));
+  const ox = Math.round(-camX * S), oy = Math.round(-camY * S);
+  c.setTransform(S, 0, 0, S, ox, oy);
+  c.drawImage(w.tw.ground, 0, 0);
+  drawWaterAnim(c, Math.floor(camX / T) - 1, Math.floor(camY / T) - 1, Math.ceil((camX + vw) / T) + 1, Math.ceil((camY + vh) / T) + 1, t);
+  const items = [];
+  for (const o of w.tw.objects) if (o.x + o.cv.width > camX - 8 && o.x < camX + vw + 8 && o.y + o.cv.height > camY - 8 && o.y < camY + vh + 8) items.push(o);
+  const people = [];
+  for (const [uid, o] of Object.entries(w.others)) people.push({ uid, x: o.x, y: o.y, dir: o.dir, f: frameOf(o.walkT) });
+  people.push({ uid: state.uid, x: m.x, y: m.y, dir: m.dir, f: frameOf(m.walkT) });
+  for (const p of people) items.push({ baseY: p.y, person: p });
+  items.sort((a, b) => a.baseY - b.baseY);
+  for (const it of items) {
+    if (it.person) { const p = it.person, pl = state.players[p.uid]; if (pl) drawPerson(c, pl, p.x, p.y, p.dir, p.f); }
+    else { c.drawImage(it.cv, it.x, it.y); if (it.anim) drawAnimated(c, it, t); }
+  }
+  // labels at full screen sharpness
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  const dpr = w.dpr;
+  const label = (x, y, text, bg, fg = "#fff", size = 12) => {
+    c.font = `600 ${size * dpr}px Figtree, system-ui, sans-serif`;
+    const tw = c.measureText(text).width, padX = 6 * dpr, hh = (size + 7) * dpr;
+    const bx = Math.round(x - tw / 2 - padX), by = Math.round(y - hh);
+    c.fillStyle = bg; c.beginPath(); c.roundRect(bx, by, tw + padX * 2, hh, 6 * dpr); c.fill();
+    c.fillStyle = fg; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(text, Math.round(x), Math.round(by + hh / 2 + dpr));
+    return by;
+  };
+  for (const [tx, ty, text] of SIGNS) {
+    const sx = ox + (tx * T + 8) * S, sy = oy + (ty * T - 4) * S;
+    if (sx > -200 && sx < cw + 200 && sy > -40 && sy < ch + 40) label(sx, sy, text, "rgba(112,70,36,.92)", "#FFF6E0", 12);
+  }
+  for (const r of ARENAS) { const sx = ox + (r.x + r.w / 2) * T * S, sy = oy + (r.y - 0.4) * T * S; if (sx > -100 && sx < cw + 100 && sy > -40 && sy < ch + 40) label(sx, sy, r.name, "rgba(196,40,66,.85)", "#fff", 11); }
+  for (const p of people) {
+    const pl = state.players[p.uid]; if (!pl) continue;
+    const sx = ox + p.x * S, sy = oy + (p.y - 27) * S;
+    const me = p.uid === state.uid;
+    let top = label(sx, sy, pl.name, me ? "rgba(67,56,202,.95)" : "rgba(28,33,64,.78)");
+    if (playerBusy(p.uid)) label(sx, top - 3 * dpr, "⚔️ In a battle", "rgba(217,119,6,.95)", "#fff", 11);
+    else if (!pl.online) label(sx, top - 3 * dpr, "💤 away", "rgba(91,97,131,.9)", "#fff", 11);
+    else if (p.uid === w.near && !iAmBusy()) label(sx, top - 3 * dpr, "Press E to challenge", "rgba(242,193,78,.98)", "#2B2238", 11);
+  }
+  w.view = { ox, oy, S };
+}
+
+function drawMinimap() {
+  const mm = $("minimap"), c = mm.getContext("2d"), w = world;
+  c.imageSmoothingEnabled = true;
+  c.drawImage(w.tw.full, 0, 0, mm.width, mm.height);
+  const sx = mm.width / WPX, sy = mm.height / HPX, dpr = w.dpr;
+  for (const [uid, o] of Object.entries(w.others)) {
+    c.fillStyle = playerBusy(uid) ? "#F59E0B" : "#FFFFFF"; c.strokeStyle = "#1C2140"; c.lineWidth = dpr;
+    c.beginPath(); c.arc(o.x * sx, o.y * sy, 2.6 * dpr, 0, 7); c.fill(); c.stroke();
+  }
+  c.fillStyle = "#E3342F"; c.strokeStyle = "#fff"; c.lineWidth = 1.5 * dpr;
+  c.beginPath(); c.arc(w.me.x * sx, w.me.y * sy, 4 * dpr, 0, 7); c.fill(); c.stroke();
+  if (w.view) {
+    const vw = w.cv.width / w.S, vh = w.cv.height / w.S;
+    c.strokeStyle = "rgba(255,255,255,.9)"; c.lineWidth = dpr;
+    c.strokeRect((-w.view.ox / w.S) * sx, (-w.view.oy / w.S) * sy, vw * sx, vh * sy);
+  }
+}
+
+$("world").addEventListener("click", e => {
+  if (!world || !world.view) return;
+  const r = world.cv.getBoundingClientRect(), dpr = world.dpr, v = world.view;
+  const mx = ((e.clientX - r.left) * dpr - v.ox) / v.S, my = ((e.clientY - r.top) * dpr - v.oy) / v.S;
+  for (const [uid, o] of Object.entries(world.others)) {
+    if (Math.abs(mx - o.x) < 9 && my > o.y - 26 && my < o.y + 2) {
+      const d = Math.hypot(o.x - world.me.x, o.y - world.me.y);
+      if (d > CHALLENGE_RANGE) toast(`Walk closer to ${state.players[uid]?.name || "them"} to challenge them.`);
+      else tryChallenge(uid);
+      return;
+    }
+  }
+});
+$("lbToggle").onclick = () => { $("lbPanel").hidden = !$("lbPanel").hidden; };
+
+/* ---------- Battle Arena: who is standing in my ring? ---------- */
+function ringAt(x, y) { const tx = x / T, ty = y / T; return ARENAS.findIndex(r => tx >= r.x && tx < r.x + r.w && ty >= r.y && ty < r.y + r.h); }
+let arenaSig = "";
+function updateArenaPanel() {
+  const w = world, panel = $("arenaPanel"), ring = ringAt(w.me.x, w.me.y);
+  if (ring < 0 || iAmBusy() || !battlesOpen()) { if (!panel.hidden) { panel.hidden = true; arenaSig = ""; } return; }
+  const here = Object.entries(w.others).filter(([uid, o]) => ringAt(o.x, o.y) === ring && state.players[uid]?.online && !playerBusy(uid))
+    .map(([uid, o]) => ({ uid, d: Math.hypot(o.x - w.me.x, o.y - w.me.y) })).sort((a, b) => a.d - b.d).slice(0, 3).map(o => o.uid);
+  const sig = ring + ":" + here.join(",");
+  if (sig === arenaSig && !panel.hidden) return;
+  arenaSig = sig; panel.hidden = false;
+  const names = [state.players[state.uid]?.name + " (you)", ...here.map(u => state.players[u]?.name)];
+  panel.replaceChildren(
+    el("div", { html: `<b style="font-size:16px">⚔️ ${ARENAS[ring].name} · 3 or 4 players</b>` }),
+    el("div", {}, here.length >= 2 ? `Ready to battle: ${names.join(", ")}` : `Waiting for ${2 - here.length} more player${here.length ? "" : "s"} to join you here.`),
+  );
+  if (here.length >= 2) {
+    const b = el("button", { class: "hudbtn go", style: "margin-top:6px" }, `Start a ${here.length + 1}-player battle`);
+    b.onclick = () => openTopicPicker(here);
+    panel.append(b);
+  }
+}
+
+/* =====================================================================
+   TEACHER'S LIVE TOWN VIEW
+   ===================================================================== */
+let hostView = null;
+function startHostView() {
+  if (hostView) return;
+  buildTown();
+  hostView = { raf: 0, others: {}, last: performance.now() };
+  sizeHostMap();
+  const loop = t => {
+    if (!hostView) return;
+    const dt = Math.min(0.05, (t - hostView.last) / 1000); hostView.last = t;
+    const cv = $("hostMap"), c = cv.getContext("2d"), S = cv.width / WPX;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = S < 1;
+    c.drawImage(town.full, 0, 0, cv.width, cv.height);
+    c.setTransform(S, 0, 0, S, 0, 0); c.imageSmoothingEnabled = false;
+    for (const o of town.objects) if (o.anim) drawAnimated(c, o, t);
+    const list = [];
+    for (const [uid, p] of Object.entries(state.pos)) {
+      const pl = state.players[uid]; if (!pl) continue;
+      let o = hostView.others[uid]; if (!o) o = hostView.others[uid] = { x: p.x, y: p.y, walkT: 0 };
+      const k = Math.min(1, dt * 10); o.x += (p.x - o.x) * k; o.y += (p.y - o.y) * k;
+      o.walkT = (p.m === 1 || Math.hypot(p.x - o.x, p.y - o.y) > 1.5) ? o.walkT + dt : 0;
+      list.push({ uid, pl, o, d: p.d || 0 });
+    }
+    list.sort((a, b) => a.o.y - b.o.y);
+    const big = 1.6;   // draw students a bit larger so they stand out on the projector
+    for (const { pl, o, d } of list) {
+      c.save(); c.translate(Math.round(o.x), Math.round(o.y)); c.scale(big, big);
+      c.globalAlpha = pl.online ? 1 : .45; c.drawImage(charSprite(pl.avatar, d, frameOf(o.walkT)), -9, -25); c.restore();
+    }
+    c.globalAlpha = 1; c.setTransform(1, 0, 0, 1, 0, 0);
+    const dpr = window.devicePixelRatio || 1, fs = 11 * dpr;
+    c.font = `600 ${fs}px Figtree, system-ui, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle";
+    for (const { uid, pl, o } of list) {
+      const busy = playerBusy(uid), txt = (busy ? "⚔️ " : "") + pl.name, tw = c.measureText(txt).width;
+      const x = o.x * S, y = (o.y - 25 * big - 4) * S;
+      c.fillStyle = busy ? "rgba(217,119,6,.95)" : "rgba(28,33,64,.78)"; c.beginPath(); c.roundRect(x - tw / 2 - 5 * dpr, y - fs * .75, tw + 10 * dpr, fs * 1.5, 5 * dpr); c.fill();
+      c.fillStyle = "#fff"; c.fillText(txt, x, y + dpr);
+    }
+    hostView.raf = requestAnimationFrame(loop);
+  };
+  hostView.raf = requestAnimationFrame(loop);
+}
+function stopHostView() { if (hostView) { cancelAnimationFrame(hostView.raf); hostView = null; } }
+function sizeHostMap() {
+  if (!hostView) return;
+  const cv = $("hostMap"), dpr = window.devicePixelRatio || 1, wcss = cv.parentElement.clientWidth - 24;
+  cv.width = Math.round(wcss * dpr); cv.height = Math.round(wcss * dpr * HPX / WPX);
+}
+
+/* =====================================================================
+   CHALLENGES + BATTLES
+   A battle has 2–4 players. Everyone sees the same question.
+   The first correct answer wins that question and 1 point.
+   ===================================================================== */
+const bRef = (id, path = "") => roomRef(state.code, `battles/${id}${path ? "/" + path : ""}`);
+let battlesLoaded = false;
+function countWins(b) { const w = {}; for (const q of Object.values(b.q || {})) if (q.w && q.w !== "none") w[q.w] = (w[q.w] || 0) + 1; return w; }
+function participants(b) { return Object.keys(b.acc || {}).filter(u => state.players[u] && !(b.gone && b.gone[u])); }
+function nameOf(uid) { return state.players[uid]?.name || "Someone"; }
+
+function tryChallenge(uid) {
+  if (!battlesOpen()) { toast("Battles open when your teacher presses Start. Explore for now!"); return; }
+  if (iAmBusy()) { toast("Finish your current battle first."); return; }
+  const p = state.players[uid];
+  if (!p || !p.online) { toast("That player is away right now."); return; }
+  if (playerBusy(uid)) { toast(`${p.name} is already in a battle. Try someone else!`); return; }
+  openTopicPicker([uid]);
+}
+
+function openTopicPicker(targets) {
+  world && world.keys.clear();
+  const who = targets.map(nameOf).join(", ");
+  const title = targets.length === 1 ? `Challenge ${who}` : `Group battle with ${who}`;
+  openModal("topic", body => {
+    body.append(el("h2", {}, title), el("p", { class: "sub" }, "Step 1 of 2: pick the topic."));
+    const grid = el("div", { class: "topicgrid" });
+    for (const t of TOPICS) {
+      const b = el("button", { class: "topicbtn", type: "button" }, el("span", { class: "ic" }, t.icon), el("span", {}, t.name, el("small", {}, t.app ? `${t.sections.length} sections from your app` : "Quick-fire mix")));
+      b.onclick = () => openSectionPicker(t, targets, title);
+      grid.append(b);
+    }
+    body.append(grid, el("button", { class: "btn ghost", type: "button", onclick: () => closeModal() }, "Cancel"));
+    grid.querySelector("button").focus();
+  });
+}
+function openSectionPicker(t, targets, title) {
+  let sec = t.app ? (t.sections[0][0]) : "quick", lvl = "medium";
+  openModal("topic", body => {
+    const info = el("p", { class: "note", style: "margin:10px 0 0" });
+    const secRow = el("div", { class: "chiprow" }), lvlRow = el("div", { class: "chiprow" });
+    const refresh = () => {
+      secRow.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === sec)));
+      lvlRow.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === lvl)));
+      lvlRow.hidden = sec === "quick" || t.levels === false;
+      const s = battleShape(t, sec, lvl);
+      info.textContent = sec === "quick" ? `${s.n} short questions, ${s.secs} seconds each. Type the answer.` : `${s.n} question${s.n > 1 ? "s" : ""}, up to ${Math.round(s.secs / 60 * 10) / 10} minutes each, using the ${t.name} app. First to finish each question wins it.`;
+    };
+    const chip = (row, v, label, set) => { const b = el("button", { class: "chipbtn", type: "button", "data-v": v }, label); b.onclick = () => { set(v); refresh(); }; row.append(b); };
+    for (const [id, name] of (t.sections || [])) chip(secRow, id, name, v => { sec = v; });
+    if (t.make) chip(secRow, "quick", "⚡ Quick-fire", v => { sec = v; });
+    for (const [id, L] of Object.entries(APP_LEVELS)) chip(lvlRow, id, L.label, v => { lvl = v; });
+    body.append(el("h2", {}, title), el("p", { class: "sub" }, `Step 2 of 2: ${t.icon} ${t.name}. Pick the kind of question and the level.`),
+      el("label", {}, "Kind of question"), secRow, el("label", {}, "Level"), lvlRow, info,
+      el("div", { class: "toolbar", style: "margin-top:16px" },
+        el("button", { class: "btn ok", type: "button", onclick: () => createBattle(t, targets, sec, lvl) }, "⚔️ Send challenge"),
+        el("button", { class: "btn ghost", type: "button", onclick: () => openTopicPicker(targets) }, "← Back")));
+    refresh();
+    body.querySelector(".btn.ok").focus();
+  });
+}
+function battleShape(t, sec, lvl) {
+  if (sec === "quick" || !t.app) return { n: t.questions, secs: t.seconds };
+  const L = APP_LEVELS[t.levels === false ? "medium" : lvl] || APP_LEVELS.medium;
+  return { n: L.questions, secs: L.seconds };
+}
+function battleLabel(b) {
+  const t = topicById(b.topic); if (!t) return b.topic;
+  if (!b.sec || b.sec === "quick") return `${t.icon} ${t.name} · Quick-fire`;
+  const s = (t.sections || []).find(x => x[0] === b.sec);
+  return `${t.icon} ${t.name} · ${s ? s[1] : b.sec}` + (t.levels === false ? "" : ` · ${APP_LEVELS[b.lvl]?.label || ""}`);
+}
+function battleMaxMs(b) { return b.sec && b.sec !== "quick" ? (b.n * (b.secs + REVEAL_SECONDS) + GET_READY_SECONDS + 20) * 1000 : MAX_BATTLE_SECONDS * 1000; }
+
+async function createBattle(topic, targets, sec = "quick", lvl = "medium") {
+  closeModal();
+  if (iAmBusy()) return;
+  const busy = targets.filter(playerBusy);
+  if (busy.length) { toast(`${busy.map(nameOf).join(", ")} just started another battle.`); return; }
+  const id = push(roomRef(state.code, "battles")).key;
+  const inv = {}; targets.forEach(u => { inv[u] = true; });
+  try {
+    await set(bRef(id), {
+      host: state.uid, topic: topic.id, seed: Math.floor(Math.random() * 1e9), status: "pending", createdAt: now(),
+      inv, acc: { [state.uid]: true }, sec, lvl, ...battleShape(topic, sec, lvl)
+    });
+    await update(roomRef(state.code, "players/" + state.uid), { battle: id });
+  } catch (e) { alertBox(e); }
+}
+
+function clearMyBattle() { if (state.role === "player" && state.players[state.uid]) update(roomRef(state.code, "players/" + state.uid), { battle: null }).catch(() => {}); }
+
+let myBattleId = null;
+function onMyBattleField(id) {
+  if (id === myBattleId) { handleMyBattle(); return; }
+  myBattleId = id;
+  if (!id) { closeBattleUI(); closeModal("wait"); }
+  handleMyBattle();
+}
+function onBattlesChanged() { battlesLoaded = true; handleInvites(); handleMyBattle(); }
+
+/* ---------- Invitations ---------- */
+let shownInvite = null;
+function handleInvites() {
+  const me = state.uid;
+  let best = null;
+  if (!iAmBusy()) for (const [id, b] of Object.entries(state.battles)) {
+    if (b.status !== "pending" || !b.inv || !b.inv[me] || (b.acc && b.acc[me]) || (b.dec && b.dec[me])) continue;
+    if (now() - b.createdAt > INVITE_SECONDS * 1000 || !state.players[b.host]) continue;
+    if (!best || b.createdAt > best[1].createdAt) best = [id, b];
+  }
+  if (!best) { if (shownInvite) { shownInvite = null; closeModal("invite"); } return; }
+  const [id, b] = best;
+  if (shownInvite === id) return;
+  shownInvite = id;
+  world && world.keys.clear();
+  const t = topicById(b.topic);
+  openModal("invite", body => {
+    const others = Object.keys(b.inv).filter(u => u !== me);
+    body.append(
+      el("h2", {}, `${nameOf(b.host)} challenges you!`),
+      el("p", { class: "sub" }, `${battleLabel(b)} · ${b.n} question${b.n > 1 ? "s" : ""}` + (others.length ? ` · group battle with ${others.map(nameOf).join(", ")}` : "")),
+    );
+    const vs = el("div", { class: "vs" });
+    [b.host, ...Object.keys(b.inv)].forEach((u, i) => { if (i) vs.append(el("b", {}, "vs")); vs.append(el("div", { class: "who" }, portrait(state.players[u]?.avatar), nameOf(u))); });
+    const bar = el("i", { id: "inviteBar" });
+    body.append(vs,
+      el("div", { class: "toolbar", style: "justify-content:center" },
+        el("button", { class: "btn ok", type: "button", onclick: () => acceptInvite(id) }, "⚔️ Accept"),
+        el("button", { class: "btn ghost", type: "button", onclick: () => declineInvite(id) }, "No thanks")),
+      el("div", { class: "cdbar" }, bar));
+    body.querySelector(".btn.ok").focus();
+  });
+}
+async function acceptInvite(id) {
+  closeModal("invite"); shownInvite = id;
+  try {
+    const r = await runTransaction(bRef(id), b => {
+      if (!b || b.status !== "pending") return;
+      b.acc = b.acc || {}; b.acc[state.uid] = true; return b;
+    });
+    if (r.committed && r.snapshot.val()?.acc?.[state.uid]) await update(roomRef(state.code, "players/" + state.uid), { battle: id });
+    else toast("Too late, that battle has already started or was cancelled.");
+  } catch (e) { alertBox(e); }
+}
+function declineInvite(id) { closeModal("invite"); shownInvite = id; update(bRef(id), { ["dec/" + state.uid]: true }).catch(() => {}); }
+
+/* ---------- My battle: waiting room, battle screen, results ---------- */
+function handleMyBattle() {
+  const id = myBattleId; if (!id || !battlesLoaded) return;
+  const b = state.battles[id];
+  if (!b || !(b.acc && b.acc[state.uid])) { closeModal("wait"); closeBattleUI(); clearMyBattle(); return; }
+  if (b.status === "pending") { showWaiting(id, b); return; }
+  closeModal("wait");
+  if (b.status === "cancelled") {
+    const declined = Object.keys(b.dec || {}).map(nameOf);
+    toast(declined.length ? `${declined.join(", ")} said no thanks. Find someone else!` : "Nobody answered the challenge in time.");
+    clearMyBattle(); return;
+  }
+  if (b.gone && b.gone[state.uid]) { closeBattleUI(); clearMyBattle(); return; }
+  openBattleUI(id);
+  renderBattle();
+}
+
+function showWaiting(id, b) {
+  const host = b.host === state.uid;
+  const sig = JSON.stringify([id, b.acc, b.dec]);
+  if (modalKind === "wait" && $("modalBody").dataset.sig === sig) return;
+  openModal("wait", body => {
+    body.dataset.sig = sig;
+    const t = topicById(b.topic);
+    body.append(el("h2", {}, host ? "Waiting for an answer…" : "You're in! Waiting for the others…"),
+      el("p", { class: "sub" }, `${battleLabel(b)} · ${b.n} question${b.n > 1 ? "s" : ""}`));
+    const list = el("ul", { class: "results" });
+    for (const u of [b.host, ...Object.keys(b.inv || {})]) {
+      const st = b.acc?.[u] ? "✅ ready" : b.dec?.[u] ? "❌ said no" : "⏳ deciding…";
+      list.append(el("li", { class: u === state.uid ? "me" : "" }, portrait(state.players[u]?.avatar), nameOf(u), el("span", { class: "note", style: "margin-left:auto" }, st)));
+    }
+    body.append(list);
+    const row = el("div", { class: "toolbar" });
+    if (host) {
+      if (Object.keys(b.acc || {}).length >= 2 && Object.keys(b.inv || {}).length > 1) row.append(el("button", { class: "btn ok", type: "button", onclick: () => startBattle(id) }, "Start now"));
+      row.append(el("button", { class: "btn ghost", type: "button", onclick: () => cancelBattle(id) }, "Cancel"));
+    } else row.append(el("button", { class: "btn ghost", type: "button", onclick: () => { update(bRef(id), { ["acc/" + state.uid]: null, ["dec/" + state.uid]: true }).catch(() => {}); clearMyBattle(); } }, "Leave"));
+    body.append(row, el("div", { class: "cdbar" }, el("i", { id: "waitBar" })));
+  });
+}
+function cancelBattle(id) { runTransaction(bRef(id, "status"), s => s === "pending" ? "cancelled" : undefined).catch(() => {}); }
+function startBattle(id) {
+  return runTransaction(bRef(id), b => {
+    if (!b || b.status !== "pending") return;
+    const acc = Object.keys(b.acc || {}).filter(u => state.players[u]);
+    if (acc.length < 2) { b.status = "cancelled"; return b; }
+    const t = now();
+    b.status = "active"; b.startAt = t; b.st = { cur: 0, curStart: t + GET_READY_SECONDS * 1000 };
+    return b;
+  }).catch(() => {});
+}
+
+/* ---------- The game clock: runs 4 times a second ---------- */
+const revealAt = {};
+setInterval(battleTick, 250);
+function battleTick() {
+  if (state.role !== "player") return;
+  const t = now();
+  // invite + waiting countdown bars
+  const ib = $("inviteBar"); if (ib && shownInvite && state.battles[shownInvite]) {
+    const left = 1 - (t - state.battles[shownInvite].createdAt) / (INVITE_SECONDS * 1000);
+    ib.style.width = Math.max(0, left * 100) + "%"; if (left <= 0) handleInvites();
+  }
+  const id = myBattleId, b = id && state.battles[id];
+  if (!b) return;
+  if (b.status === "pending") {
+    const wb = $("waitBar"); if (wb) wb.style.width = Math.max(0, 100 - (t - b.createdAt) / (INVITE_SECONDS * 10)) + "%";
+    const invited = Object.keys(b.inv || {});
+    const allAnswered = invited.every(u => b.acc?.[u] || b.dec?.[u] || !state.players[u] || !state.players[u].online);
+    const expired = t - b.createdAt > INVITE_SECONDS * 1000;
+    const mine = b.host === state.uid || t - b.createdAt > INVITE_SECONDS * 1000 + 4000;
+    if (mine && (allAnswered || expired)) startBattle(id);
+    return;
+  }
+  if (b.status !== "active") return;
+  const parts = participants(b), st = b.st || { cur: 0, curStart: b.startAt };
+  if (parts.length < 2 || st.cur >= b.n || t - b.startAt > battleMaxMs(b)) {
+    runTransaction(bRef(id, "status"), s => s === "active" ? "done" : undefined).catch(() => {});
+    return;
+  }
+  const w = b.q && b.q[st.cur] && b.q[st.cur].w;
+  const key = id + "|" + st.cur;
+  if (w) {
+    if (!revealAt[key]) revealAt[key] = Date.now();
+    if (Date.now() - revealAt[key] > REVEAL_SECONDS * 1000)
+      runTransaction(bRef(id, "st"), s => (s && s.cur === st.cur) ? { cur: st.cur + 1, curStart: now() } : undefined).catch(() => {});
+  } else if (t - st.curStart > b.secs * 1000) {
+    set(bRef(id, `q/${st.cur}/w`), "none").catch(() => {});
+  }
+  renderBattle();
+}
+
+/* ---------- Battle screen (looks like the topic apps) ---------- */
+let ui = null;   // { id, key, q, lockUntil }
+function openBattleUI(id) {
+  if (ui && ui.id === id) return;
+  closeModal(); world && world.keys.clear();
+  ui = { id, key: "", q: null, lockUntil: 0, focusIdx: 0 };
+  const B = $("battle"); B.hidden = false;
+  B.innerHTML = `<div class="page">
+    <div class="bhead"><h1 id="bTitle"></h1><div class="racers" id="bRacers"></div></div>
+    <div class="overall"><div class="t"><span id="bQnum"></span><span id="bClock"></span></div><div class="bar" id="bBarWrap"><i id="bBar"></i></div></div>
+    <div id="bMain"></div>
+    <div class="toolbar" style="justify-content:space-between"><div class="pips" id="bPips"></div><button class="btn ghost small" id="bGiveUp" type="button">Give up</button></div>
+  </div>`;
+  $("bGiveUp").onclick = () => {
+    if (!$("bGiveUp").dataset.armed) { $("bGiveUp").dataset.armed = 1; $("bGiveUp").textContent = "Click again to give up"; setTimeout(() => { const g = $("bGiveUp"); if (g) { delete g.dataset.armed; g.textContent = "Give up"; } }, 3000); return; }
+    update(bRef(id), { ["gone/" + state.uid]: true }).catch(() => {}); clearMyBattle(); closeBattleUI();
+  };
+}
+function closeBattleUI() { ui = null; $("battle").hidden = true; $("battle").replaceChildren(); }
+
+function renderBattle() {
+  if (!ui) return;
+  const b = state.battles[ui.id]; if (!b) return;
+  const t = now(), me = state.uid, topic = topicById(b.topic);
+  const st = b.st || { cur: 0, curStart: b.startAt }, cur = Math.min(st.cur, b.n - 1);
+  const wins = countWins(b), all = Object.keys(b.acc || {});
+  const done = b.status === "done";
+  const w = b.q && b.q[st.cur] && b.q[st.cur].w;
+  const phase = done ? "done" : t < st.curStart ? "ready" : w ? "reveal" : "q";
+  // header pieces (cheap, every tick)
+  $("bTitle").textContent = battleLabel(b);
+  const racers = $("bRacers"), prog = (b.prog && b.prog[st.cur]) || {}, rsig = JSON.stringify([wins, b.tries && b.tries[st.cur], prog, phase, b.gone, all.map(u => !!state.players[u])]);
+  if (racers.dataset.sig !== rsig) {
+    racers.dataset.sig = rsig;
+    racers.replaceChildren(...all.map(u => {
+      const tries = (b.tries && b.tries[st.cur] && b.tries[st.cur][u]) || 0;
+      return el("div", { class: "racer" + (u === me ? " me" : "") + ((b.gone && b.gone[u]) || !state.players[u] ? " gone" : "") },
+        portrait(state.players[u]?.avatar), el("span", {}, u === me ? "You" : nameOf(u)), el("span", { class: "sc" }, wins[u] || 0),
+        el("span", { class: "tries", title: "wrong tries this question" }, phase === "q" ? "✗".repeat(Math.min(tries, 5)) : ""),
+        phase === "q" && prog[u] ? el("span", { class: "prog", title: "steps finished" }, `${Math.floor(prog[u] / 100)}/${prog[u] % 100} steps`) : "");
+    }));
+  }
+  $("bPips").replaceChildren(...Array.from({ length: b.n }, (_, i) => {
+    const qw = b.q && b.q[i] && b.q[i].w;
+    return el("i", { class: (qw === me ? "me" : qw === "none" ? "none" : qw ? "them" : "") + (i === st.cur && !done ? " cur" : ""), title: "Question " + (i + 1) });
+  }));
+  const left = Math.max(0, battleMaxMs(b) - (t - b.startAt));
+  $("bClock").textContent = done ? "Finished" : `Battle ends in ${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")}`;
+  const qLeft = phase === "q" ? Math.max(0, b.secs * 1000 - (t - st.curStart)) : 0;
+  const fmtT = ms => ms >= 60000 ? `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}` : `${Math.ceil(ms / 1000)}s`;
+  $("bQnum").textContent = done ? "Results" : phase === "ready" ? "Get ready…" : `Question ${cur + 1} of ${b.n}` + (phase === "q" ? ` · ${fmtT(qLeft)} left` : "");
+  $("bBar").style.width = (phase === "q" ? qLeft / (b.secs * 1000) * 100 : 0) + "%";
+  $("bBarWrap").classList.toggle("low", phase === "q" && qLeft < 10000);
+  $("bGiveUp").hidden = done;
+
+  const key = phase + "|" + cur;
+  if (key !== ui.key) {
+    const prevKey = ui.key; ui.key = key;
+    const main = $("bMain");
+    if (phase !== "q") ui.frame = null;
+    if (phase === "ready") main.replaceChildren(el("div", { class: "ready", id: "bReady" }, "3"));
+    else if (phase === "done") main.replaceChildren(resultsView(b));
+    else {
+      const q = ui.q && ui.qi === cur ? ui.q : (ui.q = genQuestion(b, cur), ui.qi = cur, ui.q);
+      if (phase === "q" || !prevKey.endsWith("|" + cur) || !$("bAnswer")) main.replaceChildren(questionView(q, b, cur));
+      if (phase === "reveal") { if (q.app) { ui.frame = null; main.replaceChildren(revealView(q, w)); } else $("bAnswer").replaceChildren(revealView(q, w)); }
+    }
+  }
+  if (phase === "ready") { const r = $("bReady"); if (r) r.textContent = Math.max(1, Math.ceil((st.curStart - t) / 1000)); }
+  if (phase === "q") {
+    const h = $("bHint"); if (h && h.hidden && t - st.curStart >= b.secs * 500) h.hidden = false;
+    const sb = $("bSubmit"), locked = Date.now() < ui.lockUntil;
+    if (sb) { sb.disabled = locked; sb.textContent = locked ? `Wait ${Math.ceil((ui.lockUntil - Date.now()) / 1000)}s` : "Submit"; }
+  }
+}
+
+function genQuestion(b, i) {
+  const topic = topicById(b.topic) || TOPICS[0];
+  if (b.sec && b.sec !== "quick" && topic.app) {
+    const lvl = topic.levels === false ? "" : `&mode=${b.lvl}`;
+    return { app: true, src: `${APPS_FOLDER}${topic.app}?mb=1&seed=${(b.seed + i * 7919) >>> 0}&tab=${encodeURIComponent(b.sec)}${lvl}&lock=${WRONG_LOCK_SECONDS.join("-")}` };
+  }
+  try { return topic.make(makeRng(b.seed + i * 7919 + 13)); }
+  catch (e) { console.error(e); return { html: "Oops, this question failed to load. Type 0.", ans: 0, hint: "", show: "0" }; }
+}
+
+function appView(q, b, i) {
+  const wrap = el("section", { class: "appwrap", id: "bAnswer" });
+  const fr = el("iframe", { src: q.src, title: "Battle question", class: "appframe", allow: "clipboard-write" });
+  wrap.append(fr);
+  ui.frame = fr; ui.qi = i;
+  $("battle").querySelector(".page")?.classList.add("appmode");
+  return wrap;
+}
+addEventListener("message", e => {
+  if (!ui || !ui.frame || e.source !== ui.frame.contentWindow || !e.data || !e.data.mb) return;
+  const b = state.battles[ui.id]; if (!b || b.status !== "active" || !b.st) return;
+  const i = b.st.cur; if (ui.qi !== i) return;
+  if (e.data.type === "progress" && e.data.total) set(bRef(ui.id, `prog/${i}/${state.uid}`), Math.min(99, e.data.done) * 100 + Math.min(99, e.data.total)).catch(() => {});
+  if (e.data.type === "done") claimQuestion(i);
+  if (e.data.type === "wrong") runTransaction(bRef(ui.id, `tries/${i}/${state.uid}`), n => (n || 0) + 1).catch(() => {});
+});
+async function claimQuestion(i) {
+  try {
+    await set(bRef(ui.id, `q/${i}/w`), state.uid);
+    runTransaction(roomRef(state.code, `players/${state.uid}/score`), s => (s || 0) + 1).catch(() => {});
+  } catch { /* someone else was a moment faster */ }
+}
+function questionView(q, b, i) {
+  if (q.app) return appView(q, b, i);
+  const grid = el("div", { class: "bgrid" });
+  const left = el("section", { class: "paper" },
+    el("span", { class: "chip" }, q.topicName || (topicById(b.topic)?.name ?? "")),
+    el("h2", {}, `Question ${i + 1}`),
+    el("div", { class: "qtext", html: q.html }));
+  if (q.diagram) left.append(el("div", { class: "diagram", html: q.diagram }));
+  const right = el("section", { class: "paper", id: "bAnswer" });
+  const kind = q.kind || "num";
+  const boxes = [];
+  const mk = (cls = "") => { const inp = el("input", { class: "box " + cls, type: "text", inputmode: "decimal", autocomplete: "off", spellcheck: "false", "aria-label": "Answer" }); boxes.push(inp); return inp; };
+  const row = el("div", { class: "ansrow" });
+  if (kind === "vec") row.append(el("span", { class: "vec" }, mk("sm"), mk("sm")));
+  else if (kind === "mat") row.append(el("span", { class: "mat" }, mk("sm"), mk("sm"), mk("sm"), mk("sm")));
+  else { row.append(mk()); if (q.unit) row.append(el("span", {}, q.unit)); }
+  boxes.forEach((bx, k) => { bx.onfocus = () => { ui.focusIdx = k; }; bx.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); submitAnswer(q, boxes); } }; });
+  const keypad = el("div", { class: "keypad" });
+  for (const k of ["7", "8", "9", "4", "5", "6", "1", "2", "3", "0", ".", "−", "/", "⌫"]) {
+    const kb = el("button", { type: "button", class: k === "⌫" ? "k-fn" : "" }, k === "⌫" ? "⌫ Delete" : k);
+    kb.onclick = () => { const bx = boxes[ui.focusIdx] || boxes[0]; if (k === "⌫") bx.value = bx.value.slice(0, -1); else bx.value += k === "−" ? "-" : k; bx.focus(); };
+    keypad.append(kb);
+  }
+  const fmt = kind === "frac" ? "Give your answer as a fraction like 3/8 (or a decimal)." : kind === "vec" ? "Type the top and bottom numbers of the column vector." : kind === "mat" ? "Fill in all four numbers of the matrix." : q.note || "";
+  right.append(el("h2", {}, "Your answer"), fmt ? el("p", { class: "note", style: "margin:0" }, fmt) : "", row, keypad,
+    el("button", { class: "btn", id: "bSubmit", type: "button", onclick: () => submitAnswer(q, boxes) }, "Submit"),
+    el("div", { id: "bFb", hidden: "" }),
+    el("div", { class: "hint", id: "bHint", hidden: "", html: `<b>💡 Hint:</b> ${q.hint || "Read the question carefully!"}` }));
+  grid.append(left, right);
+  setTimeout(() => boxes[0] && boxes[0].focus(), 30);
+  return grid;
+}
+
+function parseNum(s) {
+  s = String(s).replace(/[−–]/g, "-").replace(/\s+/g, "").replace(/,/g, "");
+  if (/^-?(\d+\.?\d*|\.\d+)\/-?(\d+\.?\d*|\.\d+)$/.test(s)) { const [a, b] = s.split("/").map(Number); return b ? a / b : NaN; }
+  if (/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return Number(s);
+  return NaN;
+}
+function checkAnswer(q, vals) {
+  const kind = q.kind || "num";
+  if (kind === "vec" || kind === "mat") return vals.every((v, i) => Math.abs(parseNum(v) - q.ans[i]) < 1e-9);
+  const v = parseNum(vals[0]); if (isNaN(v)) return null;
+  if (kind === "frac") { const target = q.ans[0] / q.ans[1]; return vals[0].includes("/") ? Math.abs(v - target) < 1e-9 : Math.abs(v - target) < 0.0005 + 1e-12; }
+  const tol = q.tol != null ? q.tol : 1e-9 * Math.max(1, Math.abs(q.ans));
+  return Math.abs(v - q.ans) <= tol + 1e-12;
+}
+async function submitAnswer(q, boxes) {
+  if (!ui || Date.now() < ui.lockUntil) return;
+  const b = state.battles[ui.id]; if (!b || b.status !== "active") return;
+  const i = b.st.cur, vals = boxes.map(x => x.value.trim());
+  const fb = $("bFb");
+  if (vals.some(v => v === "")) { fb.hidden = false; fb.className = "fb info"; fb.textContent = "Fill in every box first."; return; }
+  const ok = checkAnswer(q, vals);
+  if (ok === null || vals.some(v => isNaN(parseNum(v)))) { fb.hidden = false; fb.className = "fb info"; fb.textContent = "That doesn't look like a number. Try again."; return; }
+  if (ok) {
+    boxes.forEach(x => { x.classList.add("good"); x.disabled = true; });
+    fb.hidden = false; fb.className = "fb ok"; fb.textContent = "Correct! Checking if you were first…";
+    await claimQuestion(i);
+  } else {
+    boxes.forEach(x => x.classList.add("bad")); setTimeout(() => boxes.forEach(x => x.classList.remove("bad")), 600);
+    const nWrong = ui.wrong = (ui.wrongQ === i ? ui.wrong || 0 : 0) + 1; ui.wrongQ = i;
+    const wait = WRONG_LOCK_SECONDS[Math.min(nWrong, WRONG_LOCK_SECONDS.length) - 1];
+    ui.lockUntil = Date.now() + wait * 1000;
+    fb.hidden = false; fb.className = "fb bad"; fb.textContent = `Not quite. Check your working, you can try again in ${wait}s.` + (nWrong < WRONG_LOCK_SECONDS.length ? " Each wrong answer makes the wait longer." : "");
+    runTransaction(bRef(ui.id, `tries/${i}/${state.uid}`), n => (n || 0) + 1).catch(() => {});
+  }
+}
+function revealView(q, w) {
+  const me = state.uid;
+  const big = w === me ? "✅ You got it! +1 point" : w === "none" ? "⏰ Time's up! Nobody finished it." : `⚡ ${nameOf(w)} got it first!`;
+  const what = q.app ? (w === "none" ? "" : w === me ? "You finished the whole question first." : `${nameOf(w)} finished the whole question first.`) : `Answer: <span class="m">${q.show}</span>`;
+  return el("div", { class: "reveal paper" }, el("div", { class: "big" }, big),
+    el("div", { class: "qtext", html: what }),
+    q.why ? el("p", { class: "note", html: q.why }) : "",
+    el("p", { class: "note pulse" }, "Next question coming up…"));
+}
+function resultsView(b) {
+  const wins = countWins(b), all = Object.keys(b.acc || {});
+  const rows = all.map(u => ({ u, w: wins[u] || 0, gone: (b.gone && b.gone[u]) || !state.players[u] })).sort((a, c) => c.w - a.w);
+  const top = rows[0].w, leaders = rows.filter(r => r.w === top && !r.gone);
+  const headline = top === 0 ? "No points this time. Better luck next battle!" : leaders.length > 1 ? "🤝 It's a draw!" : leaders[0].u === state.uid ? "🏆 You win!" : `🏆 ${nameOf(leaders[0].u)} wins!`;
+  const wrap = el("section", { class: "paper", style: "max-width:560px;margin:0 auto;width:100%" },
+    el("div", { class: "reveal", style: "padding:10px 0 0" }, el("div", { class: "big" }, headline), el("p", { class: "sub" }, "You get 1 point for every question you won.")));
+  const list = el("ul", { class: "results" });
+  rows.forEach(r => list.append(el("li", { class: r.u === state.uid ? "me" : "" }, portrait(state.players[r.u]?.avatar), (r.u === state.uid ? "You" : nameOf(r.u)) + (r.gone ? " (left)" : ""), el("span", { class: "pts" }, `+${r.w}`))));
+  const back = el("button", { class: "btn wide", type: "button", onclick: () => { clearMyBattle(); closeBattleUI(); } }, "Back to town");
+  wrap.append(list, back);
+  setTimeout(() => back.focus(), 30);
+  return wrap;
+}
+
+/* =====================================================================
+   TOPICS
+   ---------------------------------------------------------------------
+   HOW TO ADD A NEW TOPIC (e.g. when you build a new app):
+   1. Put a copy of the app in the "apps" folder next to this file.
+   2. In that copy, add this line just after <meta charset="utf-8"> :
+        the battle-bridge script line (copy it exactly from SETUP.md)
+   3. Add a block to the TOPICS list below:
+        { id: "graphs", name: "Graphs", icon: "📈", app: "graphs-lab.html",
+          sections: [["tabid", "Name students see"], ...] },
+      - app       the file name inside the apps folder
+      - sections  the app's tabs: the id is the tab's data-tab value, the name is what students see
+      - levels: false   add this only if the app has no Easy / Medium / Hard buttons
+   Your apps already work this way. The bridge gives both players the same question,
+   hides the menus and "Show answer", and reports when the question is finished.
+   Questions per battle and minutes per question are set in APP_LEVELS near the top.
+
+   OPTIONAL quick-fire questions (typed answers) can be added with:
+     questions how many questions in a quick-fire battle
+     seconds   time allowed for each question (questions × seconds should stay under about 280)
+     make(R)   builds ONE random question. R is a random-number helper:
+                 R.i(a, b)   whole number from a to b
+                 R.pick([...]) one item from a list
+                 R.nz(a, b)  whole number from a to b, but never 0
+               It must return an object like:
+                 { html: "question text",            (can use <span class="m">maths</span>)
+                   ans: 12,                           (the answer)
+                   kind: "num",                       ("num", "frac" = [top, bottom], "vec" = [x, y], "mat" = [a, b, c, d])
+                   tol: 0.005,                        (optional: how close a number answer must be)
+                   unit: "cm",                        (optional, shown after the answer box)
+                   diagram: "<svg>…</svg>",           (optional picture)
+                   hint: "shown halfway through",
+                   show: "the answer shown afterwards" }
+   Both players get the same question because they share the same random seed.
+   ===================================================================== */
+function makeRng(seed) {
+  const f = mulberry32(seed);
+  const R = { f, i: (a, b) => a + Math.floor(f() * (b - a + 1)), pick: a => a[Math.floor(f() * a.length)] };
+  R.nz = (a, b) => { let v; do v = R.i(a, b); while (v === 0); return v; };
+  return R;
+}
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const N = n => n < 0 ? "−" + (-n) : "" + n;
+const frac = (a, b) => { const g = gcd(a, b) || 1; return [a / g, b / g]; };
+const fracHTML = ([a, b]) => b === 1 ? N(a) : `<span class="fr"><span>${N(a)}</span><span>${b}</span></span>`;
+const matHTML = a => `<span class="mat">${a.map(v => `<span>${N(v)}</span>`).join("")}</span>`;
+const vecHTML = a => `<span class="vec"><span>${N(a[0])}</span><span>${N(a[1])}</span></span>`;
+const sf3tol = x => 0.5 * Math.pow(10, Math.floor(Math.log10(Math.abs(x))) - 2) + 1e-9;
+const to3sf = x => Number(x.toPrecision(3));
+const roundInt = (M, k) => { const p = 10 ** k; return Math.floor((M + p / 2) / p) * p; };
+function fmtScaled(I, e) { if (e >= 0) return String(I * 10 ** e); const s = String(I).padStart(-e + 1, "0"); return s.slice(0, s.length + e) + "." + s.slice(s.length + e); }
+
+const TOPICS = [
+  /* ---------------- Negative numbers ---------------- */
+  { id: "neg", name: "Negative Numbers", icon: "±", app: "negative-number-lab.html", sections: [['pow','Brackets & powers'],['frac','Fractions'],['mul','Multiply & divide'],['add','Add & subtract']], questions: 5, seconds: 40,
+    make(R) {
+      const f = R.i(0, 4);
+      if (f === 0) { const a = R.i(2, 9), b = R.i(2, 9), c = R.i(2, 15), v = -a * b + c;
+        return { html: `Evaluate <span class="m">(−${a}) × ${b} − (−${c})</span>`, ans: v, show: N(v), hint: "Multiply first: negative × positive is negative. Subtracting a negative is the same as adding." }; }
+      if (f === 1) { const a = R.i(2, 9), b = R.i(2, 6), c = R.i(2, 9), v = a * a + b * c;
+        return { html: `Evaluate <span class="m">(−${a})² − ${b} × (−${c})</span>`, ans: v, show: N(v), hint: "(−a)² is positive. b × (−c) is negative, and minus a negative becomes plus." }; }
+      if (f === 2) { const q = R.i(2, 9), p = R.i(2, 9), c = R.i(2, 12), v = p - c;
+        return { html: `Evaluate <span class="m">(−${p * q}) ÷ (−${q}) + (−${c})</span>`, ans: v, show: N(v), hint: "Negative ÷ negative is positive. Adding a negative is the same as subtracting." }; }
+      if (f === 3) { const a = R.i(2, 12), b = R.i(3, 15), c = R.i(5, 20), v = -a + b - c;
+        return { html: `At 6 a.m. the temperature was <span class="m">−${a}°C</span>. By noon it had risen by <span class="m">${b}°C</span>. By midnight it had fallen by <span class="m">${c}°C</span>. What was the temperature at midnight?`, ans: v, unit: "°C", show: N(v) + "°C", hint: "Start at the first temperature. Rising means add, falling means subtract.", diagram: thermometer() }; }
+      const a = R.i(3, 12), b = R.i(1, 9), c = R.i(2, 6), v = (b - a) * -c;
+      return { html: `Evaluate <span class="m">(−${a} + ${b}) × (−${c})</span>`, ans: v, show: N(v), hint: "Work out the bracket first, then use the sign rules for multiplying." };
+    } },
+
+  /* ---------------- Prime factors, HCF, LCM ---------------- */
+  { id: "prime", name: "Prime Factors, HCF & LCM", icon: "🧱", app: "prime-blocks.html", sections: [['exam','Exam questions'],['hcf','HCF'],['lcm','LCM'],['ladder','Prime factorisation'],['pow','Perfect squares & cubes']], questions: 4, seconds: 60,
+    make(R) {
+      const f = R.i(0, 3);
+      const coprime = () => { let m, n; do { m = R.i(2, 9); n = R.i(2, 9); } while (m === n || gcd(m, n) !== 1); return [m, n]; };
+      if (f <= 1) { const g = R.pick([2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15]), [m, n] = coprime(), A = g * m, B = g * n;
+        return f === 0
+          ? { html: `Find the highest common factor (HCF) of <span class="m">${A}</span> and <span class="m">${B}</span>.`, ans: g, show: `${g}`, hint: "Write both numbers as products of prime factors. The HCF uses the common primes with their lowest powers." }
+          : { html: `Find the lowest common multiple (LCM) of <span class="m">${A}</span> and <span class="m">${B}</span>.`, ans: g * m * n, show: `${g * m * n}`, hint: "Write both numbers as products of prime factors. The LCM uses every prime with its highest power." }; }
+      if (f === 2) { let a, b, c; do { a = R.i(0, 4); b = R.i(0, 3); c = R.i(0, 2); } while ((a % 2 === 0 && b % 2 === 0 && c % 2 === 0) || a + b + c < 2);
+        const n = 2 ** a * 3 ** b * 5 ** c, k = (a % 2 ? 2 : 1) * (b % 2 ? 3 : 1) * (c % 2 ? 5 : 1);
+        const parts = [[2, a], [3, b], [5, c]].filter(([, e]) => e > 0).map(([p, e]) => e === 1 ? `${p}` : `${p}<sup>${e}</sup>`).join(" × ");
+        return { html: `<span class="m">${n} = ${parts}</span>. Find the smallest positive whole number <span class="m"><i>k</i></span> so that <span class="m">${n}<i>k</i></span> is a perfect square.`, ans: k, show: `<i>k</i> = ${k}`, hint: "In a perfect square every prime has an even power. Which primes have odd powers?" }; }
+      const g = R.pick([3, 4, 5, 6, 8, 12]), [m, n] = coprime(), A = g * m, B = g * n, L = g * m * n;
+      return { html: `Two numbers have HCF <span class="m">${g}</span> and LCM <span class="m">${L}</span>. One of the numbers is <span class="m">${A}</span>. Find the other number.`, ans: B, show: `${B}`, hint: "For two numbers, HCF × LCM = the product of the two numbers." };
+    } },
+
+  /* ---------------- Approximation ---------------- */
+  { id: "approx", name: "Approximation", icon: "≈", app: "approximation-lab.html", sections: [['real','Real world'],['est','S.f. estimate'],['sfd','S.f.: decimals'],['sfw','S.f.: whole numbers'],['round','Nearest 10, 100…'],['ou','Over or under?']], questions: 5, seconds: 40,
+    make(R) {
+      const M = R.i(10000, 99999), e = R.pick([-7, -6, -5, -4, -3, -2, -1, 0]), dec = -e, val = fmtScaled(M, e);
+      if (dec >= 2 && R.f() < 0.45) {
+        const n = R.i(1, Math.min(3, dec - 1)), s = fmtScaled(roundInt(M, dec - n), e), shown = s.slice(0, s.indexOf(".") + 1 + n);
+        return { html: `Round <span class="m">${val}</span> to ${n} decimal place${n > 1 ? "s" : ""}.`, ans: Number(shown), show: shown, hint: `Look at decimal place number ${n + 1}. If it is 5 or more, round up.` };
+      }
+      const n = R.i(1, 3), a = Number(fmtScaled(roundInt(M, 5 - n), e));
+      let shown = a.toPrecision(n); if (/e/.test(shown)) shown = String(a);
+      return { html: `Round <span class="m">${val}</span> to ${n} significant figure${n > 1 ? "s" : ""}.`, ans: a, show: shown, hint: "Start counting significant figures at the first non-zero digit. Look at the next digit: 5 or more rounds up. Keep the place value with zeros." };
+    } },
+
+  /* ---------------- Sets ---------------- */
+  { id: "sets", name: "Sets & Venn Diagrams", icon: "◎", app: "venn-lab.html", sections: [['fill','Fill the Venn'],['find','Find the set'],['shade','Shade the region'],['sub','Subsets']], questions: 4, seconds: 60,
+    make(R) {
+      const oA = R.i(2, 14), both = R.i(1, 9), oB = R.i(2, 14), none = R.i(0, 9), U = oA + both + oB + none, nA = oA + both, nB = oB + both, f = R.i(0, 2);
+      if (f === 0) return { html: `<span class="m">n(ξ) = ${U}</span>, <span class="m">n(A) = ${nA}</span>, <span class="m">n(B) = ${nB}</span> and <span class="m">n(A ∩ B) = ${both}</span>. Find <span class="m">n((A ∪ B)′)</span>.`, diagram: venn(["", "", "", ""]), ans: none, show: `${none}`, hint: "Fill in A ∩ B first, then A only and B only. Whatever is left in ξ is outside both circles." };
+      if (f === 1) { const [lab, ans] = R.pick([["n(A′)", oB + none], ["n(A ∪ B)", oA + both + oB], ["n(A ∩ B′)", oA], ["n((A ∩ B)′)", U - both], ["n(A′ ∩ B)", oB], ["n(A ∪ B′)", oA + both + none]]);
+        return { html: `The Venn diagram shows the number of elements in each region. Find <span class="m">${lab}</span>.`, diagram: venn([oA, both, oB, none]), ans, show: `${ans}`, hint: "Shade the region first, then add up the numbers inside it. ′ means NOT in that set." }; }
+      return { html: `In a class of <span class="m">${U}</span> students, <span class="m">${nA}</span> take Art, <span class="m">${nB}</span> take Biology and <span class="m">${none}</span> take neither. How many students take both?`, diagram: venn(["", "", "", ""], "A", "B"), ans: both, show: `${both}`, hint: "n(A ∪ B) = total − neither. Then n(A ∩ B) = n(A) + n(B) − n(A ∪ B)." };
+    } },
+
+  /* ---------------- Probability ---------------- */
+  { id: "prob", name: "Probability", icon: "🎲", app: "probability-paths.html", sections: [['tree','Tree diagrams'],['fill','Complete the tree'],['grid','Possibility diagrams'],['alg','Algebra']], questions: 4, seconds: 70,
+    make(R) {
+      const f = R.i(0, 2);
+      if (f === 0) { const r = R.i(2, 6), b = R.i(2, 6), n = r + b;
+        const [lab, num] = R.pick([["both red", r * (r - 1)], ["both blue", b * (b - 1)], ["one of each colour", 2 * r * b], ["the same colour", r * (r - 1) + b * (b - 1)]]);
+        const a = frac(num, n * (n - 1));
+        return { html: `A bag has <span class="m">${r}</span> red and <span class="m">${b}</span> blue balls. Two balls are taken at random <b>without replacement</b>. Find the probability that they are ${lab}.`, diagram: bag(r, b), kind: "frac", ans: a, show: fracHTML(a), hint: "Draw a tree diagram. On the second draw there is one ball fewer. Multiply along the branches, then add the branches you want." }; }
+      if (f === 1) { const s = R.i(3, 11), p = R.i(0, 3); let cnt = 0;
+        for (let x = 1; x <= 6; x++) for (let y = 1; y <= 6; y++) cnt += [x + y === s, x + y >= s, (x * y) % 2 === 1, x === 6 || y === 6][p] ? 1 : 0;
+        const lab = [`the sum is ${s}`, `the sum is at least ${s}`, "the product is odd", "at least one die shows a 6"][p], a = frac(cnt, 36);
+        return { html: `Two fair six-sided dice are thrown. Find the probability that ${lab}.`, diagram: diceGrid(), kind: "frac", ans: a, show: fracHTML(a), hint: "There are 36 equally likely outcomes. Count the ones that work using the grid." }; }
+      const r = R.i(1, 5), b = R.i(2, 6), n = r + b, bb = R.f() < 0.5, a = frac(bb ? b * b : 2 * r * b, n * n);
+      return { html: `A bag has <span class="m">${r}</span> red and <span class="m">${b}</span> blue counters. A counter is taken, its colour is noted, and it is <b>put back</b>. A second counter is then taken. Find the probability that ${bb ? "both counters are blue" : "the two counters are different colours"}.`, diagram: bag(r, b), kind: "frac", ans: a, show: fracHTML(a), hint: "With replacement, the probabilities are the same on the second draw. Multiply along the branches." };
+    } },
+
+  /* ---------------- Matrices ---------------- */
+  { id: "matrix", name: "Matrices", icon: "▦", app: "matrix-lab.html", sections: [['exam','Exam questions'],['mul','Multiplication lab'],['sa','Scalar & addition']], questions: 3, seconds: 80,
+    make(R) {
+      const m = () => [R.i(-3, 5), R.i(-3, 5), R.i(-3, 5), R.i(-3, 5)], A = m(), B = m(), f = R.i(0, 2);
+      const AB = [A[0] * B[0] + A[1] * B[2], A[0] * B[1] + A[1] * B[3], A[2] * B[0] + A[3] * B[2], A[2] * B[1] + A[3] * B[3]];
+      const given = `<span class="m"><b>A</b> = </span>${matHTML(A)} &nbsp; <span class="m"><b>B</b> = </span>${matHTML(B)}<br>`;
+      if (f === 0) return { html: given + `Find <span class="m"><b>AB</b></span>.`, kind: "mat", ans: AB, show: matHTML(AB), hint: "Row of A times column of B. Top-left = (row 1 of A)·(column 1 of B), and so on." };
+      if (f === 1) { const p = R.pick([2, 3, -1]), q = R.pick([1, -1, 2, -2]), C = A.map((v, i) => p * v + q * B[i]);
+        const lab = `${p === -1 ? "−" : p}<b>A</b> ${q < 0 ? "−" : "+"} ${Math.abs(q) === 1 ? "" : Math.abs(q)}<b>B</b>`;
+        return { html: given + `Find <span class="m">${lab}</span>.`, kind: "mat", ans: C, show: matHTML(C), hint: "Multiply every element by the number in front, then add or subtract the numbers in matching positions." }; }
+      const r = R.i(1, 2), c = R.i(1, 2), v = AB[(r - 1) * 2 + c - 1];
+      return { html: given + `Find the element in row ${r}, column ${c} of <span class="m"><b>AB</b></span>.`, ans: v, show: N(v), hint: `Multiply row ${r} of A with column ${c} of B pair by pair, then add.` };
+    } },
+
+  /* ---------------- Statistics ---------------- */
+  { id: "stats", name: "Statistics", icon: "📊", app: "data-analysis-lab.html", sections: [['cf','Reading the curve'],['quart','Median & quartiles'],['box','Box-and-whisker'],['calc','Calculator: mean & SD'],['sd','Understanding SD']], levels: false, questions: 4, seconds: 60,
+    make(R) {
+      const n = R.pick([7, 8, 9]), d = Array.from({ length: n }, () => R.i(2, 30)), f = n === 8 ? R.i(0, 3) : R.i(0, 2);
+      if (f === 0) { const r = d.reduce((a, b) => a + b, 0) % n; if (r) { if (d[n - 1] - r >= 1) d[n - 1] -= r; else d[n - 1] += n - r; } }
+      const s = [...d].sort((a, b) => a - b);
+      if (f === 0) { const mean = d.reduce((a, b) => a + b, 0) / n;
+        return { html: `Find the mean of these ${n} values:<br><span class="m">${d.join(", ")}</span>`, ans: mean, show: `${mean}`, hint: `Add all the values, then divide by ${n}.` }; }
+      if (f === 1) { const med = n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+        return { html: `The dot plot shows ${n} test scores. Find the median.`, diagram: dotPlot(d), ans: med, show: `${med}`, hint: "Order the values. The median is the middle value, or the mean of the two middle values." }; }
+      if (f === 2) return { html: `The dot plot shows ${n} test scores. Find the range.`, diagram: dotPlot(d), ans: s[n - 1] - s[0], show: `${s[n - 1] - s[0]}`, hint: "Range = largest value − smallest value." };
+      const q1 = (s[1] + s[2]) / 2, q3 = (s[5] + s[6]) / 2;
+      return { html: `Find the interquartile range of these 8 values:<br><span class="m">${d.join(", ")}</span>`, ans: q3 - q1, show: `${q3 - q1}`, hint: "Order the values. Q1 is the median of the lower 4, Q3 is the median of the upper 4. IQR = Q3 − Q1." };
+    } },
+
+  /* ---------------- Vectors ---------------- */
+  { id: "vector", name: "Vectors", icon: "↗", app: "vector-paths-lab.html", sections: [['exam','Exam style'],['path','Walk a path'],['scale','Scale factors & ratios'],['parcol','Parallel & collinear'],['posv','Position vectors'],['hk','Two routes (h and k)']], questions: 4, seconds: 60,
+    make(R) {
+      const f = R.i(0, 2);
+      if (f === 0) { const a = [R.nz(-6, 6), R.nz(-6, 6)], b = [R.nz(-6, 6), R.nz(-6, 6)], p = R.pick([2, 3, -2]), q = R.pick([1, -1, 2, -3]);
+        const ans = [p * a[0] + q * b[0], p * a[1] + q * b[1]], lab = `${p === -1 ? "−" : p}<b>a</b> ${q < 0 ? "−" : "+"} ${Math.abs(q) === 1 ? "" : Math.abs(q)}<b>b</b>`;
+        return { html: `<span class="m"><b>a</b> = </span>${vecHTML(a)} &nbsp; <span class="m"><b>b</b> = </span>${vecHTML(b)}<br>Find <span class="m">${lab}</span> as a column vector.`, kind: "vec", ans, show: vecHTML(ans), hint: "Multiply each component by the number in front, then add top with top and bottom with bottom." }; }
+      if (f === 1) { const A = [R.i(-6, 6), R.i(-6, 6)]; let B; do B = [R.i(-6, 6), R.i(-6, 6)]; while (B[0] === A[0] && B[1] === A[1]);
+        const ans = [B[0] - A[0], B[1] - A[1]];
+        return { html: `<span class="m">A</span> is the point <span class="m">(${N(A[0])}, ${N(A[1])})</span> and <span class="m">B</span> is the point <span class="m">(${N(B[0])}, ${N(B[1])})</span>. Find <span class="m ov">AB</span> as a column vector.`, diagram: grid([["A", A], ["B", B]]), kind: "vec", ans, show: vecHTML(ans), hint: "AB = (x of B − x of A) on top, (y of B − y of A) underneath." }; }
+      const [x, y, r] = R.pick([[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [6, 8, 10], [8, 6, 10], [8, 15, 17], [9, 12, 15]]), a = [x * R.pick([1, -1]), y * R.pick([1, -1])];
+      return { html: `<span class="m"><b>p</b> = </span>${vecHTML(a)}. Find <span class="m">|<b>p</b>|</span>, the magnitude of <span class="m"><b>p</b></span>.`, ans: r, show: `${r}`, hint: "|p| = √(x² + y²). Use Pythagoras' theorem." };
+    } },
+
+  /* ---------------- Trigonometry ---------------- */
+  { id: "trig", name: "Trigonometry", icon: "📐", app: "triangle-trig-lab.html", sections: [['exam','Exam questions'],['rules','Sine & cosine rule'],['area','Area ½ab sin C'],['elev','Elevation & depression'],['bear','Bearings'],['td','3D problems']], questions: 3, seconds: 90,
+    make(R) {
+      const f = R.i(0, 3);
+      if (f < 3) {
+        const th = R.i(22, 68), rad = th * Math.PI / 180, g = R.i(5, 24);
+        const gi = R.i(0, 2); let ai; do ai = R.i(0, 2); while (ai === gi);
+        const names = ["AB", "BC", "AC"];
+        let adj, opp, hyp;
+        if (gi === 0) { adj = g; opp = g * Math.tan(rad); hyp = g / Math.cos(rad); }
+        else if (gi === 1) { opp = g; adj = g / Math.tan(rad); hyp = g / Math.sin(rad); }
+        else { hyp = g; adj = g * Math.cos(rad); opp = g * Math.sin(rad); }
+        const ans = [adj, opp, hyp][ai];
+        const labels = ["", "", ""]; labels[gi] = `${g} cm`; labels[ai] = "x cm";
+        return { html: `In triangle <span class="m">ABC</span>, angle <span class="m">ABC = 90°</span> and angle <span class="m">BAC = ${th}°</span>. Find <span class="m"><i>x</i></span>, correct to 3 significant figures.`, diagram: rightTri(th, labels, `${th}°`), ans, tol: sf3tol(ans), unit: "cm", show: `<i>x</i> = ${to3sf(ans)} cm`, hint: "From angle A: BC is opposite, AB is adjacent and AC is the hypotenuse. Pick SOH, CAH or TOA using the side you know and the side you want." };
+      }
+      const pair = R.i(0, 1); let a, b, th;
+      if (pair === 0) { a = R.i(4, 15); b = R.i(4, 15); th = Math.atan(b / a) * 180 / Math.PI; }
+      else { b = R.i(3, 12); a = R.i(b + 2, b + 10); th = Math.asin(b / a) * 180 / Math.PI; }
+      const labels = pair === 0 ? [`${a} cm`, `${b} cm`, ""] : ["", `${b} cm`, `${a} cm`];
+      return { html: `In triangle <span class="m">ABC</span>, angle <span class="m">ABC = 90°</span>. Find angle <span class="m">θ</span>, correct to 1 decimal place.`, diagram: rightTri(th, labels, "θ"), ans: th, tol: 0.05 + 1e-9, unit: "°", show: `θ = ${th.toFixed(1)}°`, hint: pair === 0 ? "You know the opposite and the adjacent sides, so use tan θ = opp ÷ adj, then tan⁻¹." : "You know the opposite side and the hypotenuse, so use sin θ = opp ÷ hyp, then sin⁻¹." };
+    } },
+
+  /* ---------------- Similar triangles ---------------- */
+  { id: "similar", name: "Congruency & Similarity", icon: "△", app: "triangle-proof-lab.html", sections: [['sim','Similarity'],['cong','Congruency'],['vol','Similar areas & volumes']], questions: 4, seconds: 70,
+    make(R) {
+      const f = R.i(0, 2);
+      if (f < 2) {
+        const s = R.pick([[4, 5, 6], [3, 5, 7], [5, 6, 8], [4, 6, 7], [6, 7, 9], [3, 4, 6], [5, 7, 8]]), k = R.pick([1.5, 2, 2.5, 3]);
+        const gi = R.i(0, 2); let ai; do ai = R.i(0, 2); while (ai === gi);
+        const big = ["", "", ""]; big[gi] = `${s[gi] * k}`; big[ai] = "x";
+        const ans = s[ai] * k;
+        return { html: `Triangle <span class="m">ABC</span> is similar to triangle <span class="m">PQR</span>, with A, B, C matching P, Q, R. Find <span class="m"><i>x</i></span>. (Lengths in cm, not drawn to scale.)`, diagram: simTris(s, s.map(String), big, k), ans, unit: "cm", show: `<i>x</i> = ${ans} cm`, hint: "Find the scale factor: a side of PQR ÷ the matching side of ABC. Then multiply." };
+      }
+      const [p, q] = R.pick([[2, 3], [3, 4], [1, 2], [2, 5], [3, 5], [4, 5]]), u = R.i(1, 3), w = R.i(2, 6);
+      return { html: `Two similar triangles have matching sides of <span class="m">${p * u} cm</span> and <span class="m">${q * u} cm</span>. The area of the smaller triangle is <span class="m">${p * p * w} cm²</span>. Find the area of the larger triangle.`, diagram: simTris([4, 5, 6], ["", `${p * u} cm`, ""], ["", `${q * u} cm`, ""], q / p), ans: q * q * w, unit: "cm²", show: `${q * q * w} cm²`, hint: "Area ratio = (length ratio)². Multiply the small area by (big side ÷ small side)²." };
+    } },
+
+  /* ---------------- Mixed ---------------- */
+  { id: "mixed", name: "Mixed Bag (quick-fire)", icon: "🎁", questions: 4, seconds: 70,
+    make(R) { const t = R.pick(TOPICS.filter(x => x.id !== "mixed")), q = t.make(R); q.topicName = t.icon + " " + t.name; return q; } },
+];
+function topicById(id) { return TOPICS.find(t => t.id === id); }
+
+/* ---------- Diagram helpers (SVG) ---------- */
+function venn(vals, a = "A", b = "B") {
+  return `<svg viewBox="0 0 300 190" role="img" aria-label="Venn diagram"><rect x="6" y="6" width="288" height="178" rx="10" fill="none" stroke="currentColor" stroke-width="2"/><text x="18" y="32" font-size="20" font-style="italic">ξ</text>`
+    + `<circle cx="120" cy="98" r="62" fill="var(--acc)" fill-opacity=".14" stroke="currentColor" stroke-width="2"/><circle cx="182" cy="98" r="62" fill="var(--sel)" fill-opacity=".16" stroke="currentColor" stroke-width="2"/>`
+    + `<text x="66" y="42" font-size="20" font-style="italic">${a}</text><text x="226" y="42" font-size="20" font-style="italic">${b}</text>`
+    + [[90, 105], [151, 105], [212, 105], [268, 172]].map(([x, y], i) => vals[i] === "" ? "" : `<text x="${x}" y="${y}" font-size="22" text-anchor="middle">${vals[i]}</text>`).join("") + `</svg>`;
+}
+function bag(r, b) {
+  let balls = "", k = 0; const total = r + b, cols = Math.min(total, 6);
+  for (let i = 0; i < total; i++) { const x = 150 - (cols - 1) * 14 + (k % cols) * 28, y = 70 + Math.floor(k / cols) * 28; balls += `<circle cx="${x}" cy="${y}" r="11" fill="${i < r ? "#E35D5D" : "#4F86D9"}" stroke="currentColor" stroke-width="1.5"/>`; k++; }
+  return `<svg viewBox="0 0 300 150"><path d="M70 40 Q60 140 150 140 Q240 140 230 40 Z" fill="var(--sel)" fill-opacity=".12" stroke="currentColor" stroke-width="2"/><path d="M90 40 Q150 20 210 40" fill="none" stroke="currentColor" stroke-width="2"/>${balls}</svg>`;
+}
+function diceGrid() {
+  let s = `<svg viewBox="0 0 250 250"><text x="140" y="16" font-size="14" text-anchor="middle">First die</text><text x="12" y="140" font-size="14" text-anchor="middle" transform="rotate(-90 12 140)">Second die</text>`;
+  for (let i = 1; i <= 6; i++) { s += `<text x="${30 + i * 32}" y="40" font-size="16" text-anchor="middle">${i}</text><text x="38" y="${52 + i * 32}" font-size="16" text-anchor="middle">${i}</text>`; }
+  for (let i = 0; i <= 6; i++) { s += `<line x1="${46 + i * 32}" y1="46" x2="${46 + i * 32}" y2="238" stroke="currentColor" stroke-opacity=".4"/><line x1="46" y1="${46 + i * 32}" x2="238" y2="${46 + i * 32}" stroke="currentColor" stroke-opacity=".4"/>`; }
+  return s + `</svg>`;
+}
+function dotPlot(d) {
+  const lo = Math.min(...d) - 1, hi = Math.max(...d) + 1, W = 320, x = v => 20 + (v - lo) / (hi - lo) * (W - 40), cnt = {};
+  let s = `<svg viewBox="0 0 ${W} 150"><line x1="14" y1="120" x2="${W - 14}" y2="120" stroke="currentColor" stroke-width="2"/>`;
+  for (let v = lo; v <= hi; v++) { s += `<line x1="${x(v)}" y1="116" x2="${x(v)}" y2="124" stroke="currentColor"/>`; if ((v - lo) % Math.ceil((hi - lo) / 10) === 0) s += `<text x="${x(v)}" y="142" font-size="13" text-anchor="middle">${v}</text>`; }
+  for (const v of d) { cnt[v] = (cnt[v] || 0) + 1; s += `<circle cx="${x(v)}" cy="${120 - cnt[v] * 14}" r="5.5" fill="var(--acc)"/>`; }
+  return s + `</svg>`;
+}
+function grid(points) {
+  const c = v => 150 + v * 18, r = v => 150 - v * 18;
+  let s = `<svg viewBox="0 0 300 300">`;
+  for (let i = -7; i <= 7; i++) s += `<line x1="${c(i)}" y1="${r(-7.5)}" x2="${c(i)}" y2="${r(7.5)}" stroke="currentColor" stroke-opacity="${i ? .15 : .7}"/><line x1="${c(-7.5)}" y1="${r(i)}" x2="${c(7.5)}" y2="${r(i)}" stroke="currentColor" stroke-opacity="${i ? .15 : .7}"/>`;
+  s += `<text x="${c(7.4)}" y="${r(0) - 6}" font-size="14" font-style="italic">x</text><text x="${c(0) + 6}" y="${r(7.2)}" font-size="14" font-style="italic">y</text>`;
+  for (const [lab, [x, y]] of points) s += `<circle cx="${c(x)}" cy="${r(y)}" r="5" fill="var(--sel)"/><text x="${c(x) + 8}" y="${r(y) - 8}" font-size="17" font-weight="600">${lab}</text>`;
+  return s + `</svg>`;
+}
+function rightTri(th, labels, angleLabel) {
+  const t = Math.tan(Math.min(th, 80) * Math.PI / 180); let bw = 220, bh = bw * t; if (bh > 140) { bh = 140; bw = bh / t; }
+  const A = [40, 175], B = [40 + bw, 175], C = [40 + bw, 175 - bh];
+  const mid = (P, Q) => [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2];
+  const ab = mid(A, B), bc = mid(B, C), ac = mid(A, C);
+  const ar = 30, a2 = -th * Math.PI / 180;
+  return `<svg viewBox="0 0 ${Math.max(300, bw + 110)} 205"><polygon points="${A} ${B} ${C}" fill="var(--acc)" fill-opacity=".08" stroke="currentColor" stroke-width="2"/>`
+    + `<polyline points="${B[0] - 12},${B[1]} ${B[0] - 12},${B[1] - 12} ${B[0]},${B[1] - 12}" fill="none" stroke="currentColor" stroke-width="1.5"/>`
+    + `<path d="M${A[0] + ar} ${A[1]} A${ar} ${ar} 0 0 0 ${A[0] + ar * Math.cos(a2)} ${A[1] + ar * Math.sin(a2)}" fill="none" stroke="var(--sel)" stroke-width="2"/>`
+    + `<text x="${A[0] + ar + 6}" y="${A[1] - 8}" font-size="15" fill="var(--sel)">${angleLabel}</text>`
+    + `<text x="${A[0] - 18}" y="${A[1] + 6}" font-size="18" font-style="italic">A</text><text x="${B[0] + 6}" y="${B[1] + 16}" font-size="18" font-style="italic">B</text><text x="${C[0] + 6}" y="${C[1] - 4}" font-size="18" font-style="italic">C</text>`
+    + (labels[0] ? `<text x="${ab[0]}" y="${ab[1] + 22}" font-size="16" text-anchor="middle" font-weight="600">${labels[0]}</text>` : "")
+    + (labels[1] ? `<text x="${bc[0] + 10}" y="${bc[1] + 5}" font-size="16" font-weight="600">${labels[1]}</text>` : "")
+    + (labels[2] ? `<text x="${ac[0] - 14}" y="${ac[1] - 10}" font-size="16" text-anchor="end" font-weight="600">${labels[2]}</text>` : "") + `</svg>`;
+}
+function simTris(s, small, big, k) {
+  // s = [AB, BC, CA]; draw ABC at left and PQR (scaled by k, capped) at right
+  const tri = (ox, oy, u, names, labs) => {
+    const A = [0, 0], B = [s[0], 0], cx = (s[0] ** 2 + s[2] ** 2 - s[1] ** 2) / (2 * s[0]), C = [cx, Math.sqrt(Math.max(0, s[2] ** 2 - cx * cx))];
+    const P = p => [ox + p[0] * u, oy - p[1] * u], [a, b, c] = [P(A), P(B), P(C)];
+    const m = (p, q, dx, dy) => [(p[0] + q[0]) / 2 + dx, (p[1] + q[1]) / 2 + dy];
+    const lab = (pt, txt, anchor = "middle") => txt ? `<text x="${pt[0]}" y="${pt[1]}" font-size="15" font-weight="600" text-anchor="${anchor}">${txt}</text>` : "";
+    return `<polygon points="${a} ${b} ${c}" fill="var(--acc)" fill-opacity=".08" stroke="currentColor" stroke-width="2"/>`
+      + `<text x="${a[0] - 14}" y="${a[1] + 6}" font-size="17" font-style="italic">${names[0]}</text><text x="${b[0] + 5}" y="${b[1] + 6}" font-size="17" font-style="italic">${names[1]}</text><text x="${c[0] - 5}" y="${c[1] - 8}" font-size="17" font-style="italic">${names[2]}</text>`
+      + lab(m(a, b, 0, 20), labs[0]) + lab(m(b, c, 8, 0), labs[1], "start") + lab(m(a, c, -8, 0), labs[2], "end");
+  };
+  const mx = Math.max(...s), u1 = 100 / mx, u2 = u1 * Math.min(k, 1.7);
+  return `<svg viewBox="0 0 400 200">${tri(30, 170, u1, ["A", "B", "C"], small)}${tri(200, 170, u2, ["P", "Q", "R"], big)}</svg>`;
+}
+function thermometer() {
+  return `<svg viewBox="0 0 120 180"><rect x="50" y="10" width="20" height="140" rx="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="60" cy="155" r="16" fill="#E35D5D" stroke="currentColor" stroke-width="2"/><rect x="56" y="80" width="8" height="70" fill="#E35D5D"/>`
+    + [0, 1, 2, 3, 4, 5, 6].map(i => `<line x1="70" y1="${20 + i * 20}" x2="78" y2="${20 + i * 20}" stroke="currentColor"/>`).join("") + `<text x="84" y="85" font-size="14">0°C</text></svg>`;
+}
+</script>
+</body></html>
