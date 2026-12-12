@@ -399,13 +399,13 @@
 #ownerPanel header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #dde3ef;flex-wrap:wrap}\
 #ownerPanel header h2{margin:0;font:800 1.2rem "Bricolage Grotesque","Segoe UI",sans-serif;margin-right:auto}\
 #ownerPanel header button,#ownerPanel .go{font:inherit;font-weight:700;border:1px solid #dde3ef;background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}\
-#ownerPanel .go{font-size:.8rem;padding:3px 10px;background:#2f5bd3;color:#fff;border-color:#2f5bd3}\
+#ownerPanel .go{font-size:.8rem;padding:3px 10px;background:#6b3fd4;color:#fff;border-color:#6b3fd4}\
 #ownerPanel .body{overflow:auto;padding:12px 18px 24px}\
 #ownerPanel .tabh{font:800 1.05rem "Bricolage Grotesque","Segoe UI",sans-serif;margin:18px 0 6px;padding-bottom:4px;border-bottom:2px solid #e5ecfd}\
 #ownerPanel .lvh{font-weight:800;font-size:.85rem;color:#5b6684;margin:10px 0 6px;text-transform:uppercase;letter-spacing:.05em}\
 #ownerPanel .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}\
 #ownerPanel .qc{border:1px solid #dde3ef;border-radius:12px;padding:10px 12px;background:#f9fbff;display:flex;flex-direction:column;gap:6px}\
-#ownerPanel .qc .tg{font-size:.75rem;font-weight:800;color:#2f5bd3}\
+#ownerPanel .qc .tg{font-size:.75rem;font-weight:800;color:#6b3fd4}\
 #ownerPanel .qc .qb{font-size:.92rem;max-height:260px;overflow:auto;line-height:1.6}\
 #ownerPanel .qc .qb .qfig svg,#ownerPanel .qc .qb > svg{max-width:100%;height:auto}\
 #ownerPanel .qc .ft{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;color:#5b6684}\

@@ -173,7 +173,7 @@
   function homeButton() {
     if (off || document.getElementById('hubHome')) return;
     var st = document.createElement('style');
-    st.textContent = '#hubHome{position:fixed;left:12px;bottom:12px;z-index:2147482999;display:inline-flex;align-items:center;gap:6px;background:#fff;color:#1b2440;border:1.5px solid #dde3ef;border-radius:999px;padding:7px 13px 7px 10px;font:700 13px/1.2 "Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(20,30,60,.16)}#hubHome:hover{background:#eef2fb;border-color:#2f5bd3}#hubHome svg{width:16px;height:16px}@media (max-width:600px){#hubHome{padding:8px;left:8px;bottom:8px}#hubHome span{display:none}}@media print{#hubHome{display:none}}';
+    st.textContent = '#hubHome{position:fixed;left:12px;bottom:12px;z-index:2147482999;display:inline-flex;align-items:center;gap:6px;background:#6b3fd4;color:#fff;border:1.5px solid #6b3fd4;border-radius:999px;padding:7px 13px 7px 10px;font:700 13px/1.2 "Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(20,30,60,.16)}#hubHome:hover{background:#5a31bd;border-color:#5a31bd}#hubHome svg{width:16px;height:16px}@media (max-width:600px){#hubHome{padding:8px;left:8px;bottom:8px}#hubHome span{display:none}}@media print{#hubHome{display:none}}';
     document.head.appendChild(st);
     var a = document.createElement('a'); a.id = 'hubHome'; a.href = '../'; a.title = 'Back to the E Math Revision Hub';
     a.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 10 3l7 6.5"/><path d="M5 8.5V17h10V8.5"/></svg><span>E Math hub</span>';
@@ -254,11 +254,11 @@
         '#hubStars .hs-row{display:flex;justify-content:center;gap:8px;margin:6px 0 8px}' +
         '#hubStars .hs-row svg{width:52px;height:52px;fill:#e4e8f1;stroke:#c9d1e3;stroke-width:1;transform:scale(.6);opacity:.5;transition:transform .35s cubic-bezier(.2,1.6,.4,1),opacity .3s,fill .3s}' +
         '#hubStars .hs-row svg.on{fill:#f5b301;stroke:#d99800;transform:scale(1);opacity:1}' +
-        '#hubStars .hs-pct{font:800 1.6rem/1 "Bricolage Grotesque",system-ui,sans-serif;color:#2f5bd3}' +
+        '#hubStars .hs-pct{font:800 1.6rem/1 "Bricolage Grotesque",system-ui,sans-serif;color:#6b3fd4}' +
         '#hubStars .hs-msg{margin:8px 0 4px;font-size:.95rem}' +
         '#hubStars .hs-note{margin:6px 0 0;font-size:.8rem;color:#5a6580}' +
         '#hubStars .hs-key{display:flex;justify-content:center;gap:10px;margin:10px 0 0;font-size:.76rem;color:#5a6580;flex-wrap:wrap}' +
-        '#hubStars button{margin-top:14px;background:#2f5bd3;color:#fff;border:0;border-radius:10px;padding:9px 22px;font:700 .95rem/1 inherit;cursor:pointer}' +
+        '#hubStars button{margin-top:14px;background:#6b3fd4;color:#fff;border:0;border-radius:10px;padding:9px 22px;font:700 .95rem/1 inherit;cursor:pointer}' +
         '#hubStars button:focus-visible{outline:3px solid #9db4f0;outline-offset:2px}' +
         '@keyframes hsF{from{opacity:0}}@keyframes hsP{from{transform:scale(.85);opacity:0}}@media print{#hubStars{display:none}}';
       document.head.appendChild(st);
