@@ -46,3 +46,11 @@ These are the owner's standing requirements; check each one before calling an ap
 ## Exam questions
 
 Questions are adapted from the textbook, O-Level papers and school prelims, with the source shown. The PDFs live in the project folder `/mnt/project-files/E Math Claude/` (O Level Papers, School Papers). Search the text copies in `/mnt/project-files/exam-paper-text/` first (one `.txt` per PDF, same name; see its README). OCR garbles symbols, so copy exact wording from the rendered PDF page. When a new scanned PDF is added, OCR it and add its `.txt` there.
+
+## Helper agents
+
+Three subagents live in `.claude/agents/`. Each starts fresh and returns a short report, so bulky reading stays out of the main session.
+
+- **paper-finder** (read-only, cheap model): finds O-Level and prelim questions on a topic in `/mnt/project-files/exam-paper-text/`, with source and page, checked against the PDF. Use before writing questions for an app.
+- **student-qa-tester**: plays a student, answers some right and some wrong, and checks the maths and every rule above. Use when an app is built or changed, before calling it done; fix its Critical and Major issues and test again.
+- **hub-publisher**: puts the app in its folder, adds or updates its hub card (right Sec and chapter, replacing any placeholder), updates `README.md`, checks the hub, then commits and pushes. Use last, once QA passes.
