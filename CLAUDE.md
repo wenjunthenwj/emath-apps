@@ -1,0 +1,48 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this repo is
+
+Interactive revision apps for Singapore O-Level E-Math (4052), Sec 1 to 4, plus a progress hub. Served as a static site by GitHub Pages at https://wenjunthenwj.github.io/emath-apps/ from the default branch. There is no build step, package manager, linter or test suite: every app is one self-contained `<folder>/index.html` with inline CSS and JS (CDN fonts and MathLive are the only external loads).
+
+To try a page locally, serve the repo root (apps load `../progress.js`, so opening a file directly loses the tracker):
+
+```
+python3 -m http.server 8000   # then open http://localhost:8000/<folder>/
+```
+
+For a headless check, use the pre-installed Playwright (`require('playwright')`, `chromium.launch()`), and look at the console for errors.
+
+## How the pieces fit
+
+- `index.html` is the hub. Its `TOPICS` array (search `var TOPICS`) drives the topic map: `{ id: 'emath-apps/<folder>', ch: '<chapter>', sec: <1-4>, title, app, blurb }`. Topics are grouped by `sec` and ordered by `ch`. A topic whose app is not built yet carries `missing: true` and shows a "Coming soon" card; replace that entry when the app is built.
+- `progress.js` is loaded by every app as the **first line inside `<head>`**: `<script src="../progress.js"></script>`. It derives the app id from the URL path (`emath-apps/<folder>`), records visits, time, Check and New question presses in `localStorage` key `emathhub.v1`, adds the hub button, light mode, name/class auto-fill and real square-root signs, and exposes `window.HubProgress`.
+- Each app's Test yourself finish code must call `window.HubProgress && HubProgress.test(score, maxMarks, 'optional test name');` after saving the score (each question is worth 10 marks). This awards 1 to 3 stars and, for signed-in students whose class level matches the topic's `sec`, sends a new best to the teacher's Star Tracker Google Sheet (column `<chapter>A`).
+- Pages opened with `?mb=1` (Math Battles) never record progress.
+- `owner.js` is injected by `progress.js` only for the owner's hub sign-in. It drives an app through the app's own buttons, so it finds them by selector and button text: tabs `#tabs button`; levels `[data-l]`, `[data-level]`, `[data-lvl]`, `#lv button`; question text `#qText`, `.qtext`, `.stem`, `.prompt`; buttons labelled "Show solution", "Next step", "New question" and similar (see the regexes at the top of `owner.js`). Reuse these ids and labels in new apps, or add a per-app entry to `CFG` in `owner.js`.
+- `battles/` is the Math Battles game (Firebase, deployed separately on Netlify; see `battles/SETUP.md`). Its `apps/` holds separate battle copies of some apps that talk to the game through `battle-bridge.js`; updating an app here does not update its battle copy.
+- `circle-properties/` comes from the A Math repo (amath-apps), which shares the sign-in (`mathhub.profile`) and the same tracker design.
+
+## Adding or updating an app
+
+1. New app: create `<folder>/index.html` (lowercase, hyphenated topic name), with the `progress.js` tag and the `HubProgress.test` call.
+2. Add or update its `TOPICS` entry in `index.html` under the right Sec level and chapter, replacing any `missing: true` placeholder.
+3. Add a row to the folder table in `README.md`.
+
+## Rules for every app
+
+These are the owner's standing requirements; check each one before calling an app done.
+
+- **Math typesetting everywhere**: questions, hints, working, solutions and answer boxes. Square roots use a real radical with a vinculum over the whole radicand, never `√(...)`. Fractions are stacked, powers raised, never plain `x^2` or `3/4`.
+- **Answer boxes are math editors** (MathLive `<math-field>`, as in `vectors/`, `matrices/`, `probability/`, `data-analysis/`, `graphs-of-functions/`, `prwc/`) that render as the student types, plus an on-screen keypad for the symbols the answers need (π, θ, √, powers, fractions, degrees). Test every input box, especially powers and fractions.
+- **Layout**: the Easy / Medium / Hard buttons sit in the tabs bar, not the header. The Practice tab comes before the Explore tab.
+- **Pedagogy**: build on CPA (concrete, pictorial, abstract) with interactive visuals, in the spirit of Amplify Classroom activities. Steps are scaffolded and checked one at a time with hints and a Show solution. Students select (click points, pick reasons) as well as type.
+- **Multi-part questions**: once a part (i), (ii), (iii)... is finished, the student can click back to it and see its working, answer and graph again.
+- **Test yourself** mode is required (one test per chapter if an app spans chapters).
+- Clean light theme, large fonts for projector use, Singapore spelling and notation. Intermediate working to 5 s.f., final answers to 3 s.f. (angles to 1 d.p.) unless the question says otherwise.
+- No feedback/highlighter button in shipped apps.
+
+## Exam questions
+
+Questions are adapted from the textbook, O-Level papers and school prelims, with the source shown. The PDFs live in the project folder `/mnt/project-files/E Math Claude/` (O Level Papers, School Papers). Search the text copies in `/mnt/project-files/exam-paper-text/` first (one `.txt` per PDF, same name; see its README). OCR garbles symbols, so copy exact wording from the rendered PDF page. When a new scanned PDF is added, OCR it and add its `.txt` there.
