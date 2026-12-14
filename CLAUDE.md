@@ -49,7 +49,7 @@ Questions are adapted from the textbook, O-Level papers and school prelims, with
 
 ## Helper agents
 
-Three subagents live in `.claude/agents/`. Each starts fresh and returns a short report, so bulky reading stays out of the main session.
+Three subagents live in `.claude/agents/`. Each starts fresh and returns a short report, so bulky reading stays out of the main session. The owner wants them used: whenever you build or update an app, always use all three, in this order, without waiting to be asked.
 
 - **paper-finder** (read-only, cheap model): finds O-Level and prelim questions on a topic in `/mnt/project-files/exam-paper-text/`, with source and page, checked against the PDF. Use before writing questions for an app.
 - **student-qa-tester**: plays a student, answers some right and some wrong, and checks the maths and every rule above. Use when an app is built or changed, before calling it done; fix its Critical and Major issues and test again.
