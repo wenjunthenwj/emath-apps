@@ -97,6 +97,7 @@ details.ideas summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--
 .sb{display:grid;gap:12px;min-width:0}
 .help{font-size:14px;color:var(--ink-soft);margin:0}
 .help b{color:var(--ink)}
+.tlvl{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:#fff4d6;border:1px solid #f0d27a;color:#6b4e00;font-size:15px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .tools{justify-content:flex-end;border-top:1px dashed var(--line);padding-top:10px}
 .eqrow{display:block;font:21px/2.2 var(--f-math)}
@@ -275,6 +276,7 @@ body.intest .tabs,body.intest .modeblurb,body.intest .modes,body.intest #tOpen{d
     <p>Each question is worth <b>10 points</b>. You lose a little for a wrong attempt, more for a hint, and a step’s share if you ask for its solution. Use the numbered dots to move between questions in any order.</p>
     <p class="help" id="tLast"></p>
     <div class="flds"><label>Name<input id="tName" autocomplete="off"></label><label>Class<input id="tClass" autocomplete="off"></label></div>
+    <p class="tlvl" id="tLvl" role="status" hidden></p>
     <div class="row"><button class="btn primary" id="tStart" type="button" disabled>Start</button><button class="btn" id="tCancel" type="button">Back to practice</button></div>
   </section>
   <section class="tpanel" id="tResult" hidden>
@@ -429,7 +431,13 @@ if(!P.tests||typeof P.tests!=='object')P.tests={};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
 
 /* ================= state & engine ================= */
-const G={tab:'nl',mode:'easy',q:null,last:{},rendering:false};
+/* Sec level: this one app serves Sec 2 Ch 2 and Sec 3 Ch 2. The hub's Sec 3 card opens ?sec=3 and the Sec 2 card ?sec=2.
+   Without that, a signed-in student's class (3E1 -> Sec 3) decides. The level picks the first tab and the default Test yourself;
+   the test name ("Sec 2: ..." / "Sec 3: ...") sends the stars to the right Sec tab of the Star Tracker (see progress.js). */
+function lvlOfClass(c){const m=String(c||'').match(/\d/);return m&&(m[0]==='2'||m[0]==='3')?+m[0]:0}
+function hubCls(){try{const p=window.HubProgress&&HubProgress.profile&&HubProgress.profile();return p&&p.cls||''}catch(e){return ''}}
+const SEC=(()=>{const q=new URLSearchParams(location.search).get('sec');return q==='3'?3:q==='2'?2:(lvlOfClass(hubCls())||lvlOfClass(P.cls)||2)})();
+const G={tab:SEC===3?'sim':'nl',mode:'easy',q:null,last:{},rendering:false};
 let TEST=null;
 const MODES={easy:'Easy',medium:'Medium',hard:'Hard'};
 function tabOf(id){return TABS.find(t=>t.id===id)}
@@ -1157,13 +1165,19 @@ let TPICK='s2';
 function tView(w){
  $('#tIntro').hidden=w!=='pick';$('#tResult').hidden=w!=='result';$('#tBar').hidden=w!=='run';$('#main').hidden=!(w==='none'||w==='run');
  document.body.classList.toggle('testing',w==='run');document.body.classList.toggle('intest',w!=='none')}
-function tOpen(){TPICK=tabOf(G.tab).grp==='Sec 3'?'s3':'s2';
+let TPICKED=false;
+function tAuto(){const l=lvlOfClass($('#tClass').value)||lvlOfClass(hubCls());return l?'s'+l:(tabOf(G.tab).grp==='Sec 3'?'s3':'s2')}
+function tOpen(){TPICKED=false;$('#tName').value=P.name||hubName()||'';$('#tClass').value=P.cls||hubCls()||'';TPICK=tAuto();
  $('#tPick').innerHTML=Object.entries(TESTS).map(([k,t])=>`<button type="button" data-t="${k}" aria-pressed="${k===TPICK}"><b>${t.name}</b><span>${t.plan.length} questions</span></button>`).join('');
- $$('#tPick button').forEach(b=>b.onclick=()=>{TPICK=b.dataset.t;tPickSync()});
- $('#tName').value=P.name||'';$('#tClass').value=P.cls||'';tPickSync();tView('pick');window.scrollTo({top:0})}
+ $$('#tPick button').forEach(b=>b.onclick=()=>{TPICK=b.dataset.t;TPICKED=true;tPickSync()});
+ tPickSync();tView('pick');window.scrollTo({top:0})}
 function tPickSync(){$$('#tPick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===TPICK));const T=TESTS[TPICK];
  $('#tAbout').innerHTML=`${T.about}<br><span class="help">${T.plan.map((p,i)=>`${i+1}. ${p.label}`).join(' · ')}</span>`;
- const L=P.tests[TPICK];$('#tLast').textContent=L?`Last time: ${L.score} / ${L.n} (${new Date(L.when).toLocaleDateString('en-SG')})`:'Not taken yet.';tCanStart()}
+ const L=P.tests[TPICK];$('#tLast').textContent=L?`Last time: ${L.score} / ${L.n} (${new Date(L.when).toLocaleDateString('en-SG')})`:'Not taken yet.';tPickNote();tCanStart()}
+function hubName(){try{const p=window.HubProgress&&HubProgress.profile&&HubProgress.profile();return p&&p.name||''}catch(e){return ''}}
+function tClassIn(){if(!TPICKED){const t=tAuto();if(t!==TPICK){TPICK=t;tPickSync();return}}tPickNote();tCanStart()}
+function tPickNote(){const l=lvlOfClass($('#tClass').value),n=$('#tLvl');if(!n)return;const tl=+TPICK.slice(1);
+ n.textContent=l&&l!==tl?`Your class is Sec ${l}, so stars from the Sec ${tl} test stay on this device and are not sent to your teacher. Pick the Sec ${l} test to earn stars for your class.`:'';n.hidden=!n.textContent}
 function tCanStart(){$('#tStart').disabled=!($('#tName').value.trim()&&$('#tClass').value.trim())}
 function tStart(){P.name=$('#tName').value.trim();P.cls=$('#tClass').value.trim();save();
  TEST={id:TPICK,plan:TESTS[TPICK].plan,i:0,rows:[],used:[],slots:[],saved:{tab:G.tab,mode:G.mode},armSubmit:0,armQuit:0};tView('run');tQuestion()}
@@ -1214,7 +1228,7 @@ function tFinish(){const rows=TEST.rows,plan=TEST.plan,n=plan.length;const score
 /* ================= init ================= */
 $$('#modes button').forEach(b=>b.onclick=()=>{if(TEST)return;G.mode=b.dataset.mode;newQ()});
 $('#tOpen').onclick=tOpen;$('#tCancel').onclick=()=>tView('none');$('#tStart').onclick=tStart;
-$('#tName').oninput=tCanStart;$('#tClass').oninput=tCanStart;
+$('#tName').oninput=tCanStart;$('#tClass').oninput=tClassIn;
 $('#tPrev').onclick=()=>TEST&&tGo(TEST.i-1);$('#tNext').onclick=()=>TEST&&tGo(TEST.i+1);
 $('#tHint').onclick=()=>tHelp('hint');$('#tShow').onclick=()=>tHelp('show');
 $('#tSubmit').onclick=tSubmit;$('#tQuit').onclick=tQuit;

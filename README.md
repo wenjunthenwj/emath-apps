@@ -26,7 +26,7 @@ Same setup as the A Math hub ([math-apps](https://github.com/wenjunthenwj/math-a
 | `area-volume/` | Sec 1 Ch 12–13 | Perimeter, Area, Volume and Surface Area (Area & Volume Studio) |
 | `data-handling/` | Sec 1 Ch 14 | Statistical Data Handling (Graph Detective) |
 | `simultaneous-equations/` | Sec 2 Ch 1 | Simultaneous Linear Equations (Simultaneous Equations Lab) |
-| `inequalities/` | Sec 2 Ch 2 | Linear Inequalities (Inequality Lab) |
+| `inequalities/` | Sec 2 Ch 2 and Sec 3 Ch 2 | Linear Inequalities and Simultaneous Linear Inequalities (Inequality Lab; the hub's two cards open `?sec=2` and `?sec=3`) |
 | `expansion-factorisation/` | Sec 2 Ch 3–4 | Expansion and Factorisation, Algebraic Identities (Expansion & Factorisation Master) |
 | `proportion/` | Sec 2 Ch 7 | Direct and Inverse Proportion (Proportion Finder) |
 | `pyramids-cones-spheres/` | Sec 2 Ch 11 | Volume and Surface Area of Pyramids, Cones and Spheres (3D Solids Studio) |

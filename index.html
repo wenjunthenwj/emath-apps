@@ -304,11 +304,12 @@ th { color: var(--muted); font-weight: 700; }
     { id: 'emath-apps/area-volume', ch: '12–13', sec: 1, title: 'Perimeter, Area, Volume and Surface Area', app: 'Area & Volume Studio', blurb: 'Parallelograms, trapeziums, composite figures, prisms and cylinders.' },
     { id: 'emath-apps/data-handling', ch: '14', sec: 1, title: 'Statistical Data Handling', app: 'Graph Detective', blurb: 'Bar graphs, pie charts, line graphs and spotting misleading graphs.' },
     { id: 'emath-apps/simultaneous-equations', ch: '1', sec: 2, title: 'Simultaneous Linear Equations', app: 'Simultaneous Equations Lab', blurb: 'Graphical, elimination and substitution methods, parallel and coincident lines.' },
-    { id: 'emath-apps/inequalities', ch: '2', sec: 2, title: 'Linear Inequalities', app: 'Inequality Lab', blurb: 'Number lines, solving inequalities and word problems. Also covers Sec 3 Ch 2 (simultaneous inequalities).' },
+    { id: 'emath-apps/inequalities', ch: '2', sec: 2, title: 'Linear Inequalities', app: 'Inequality Lab', href: 'inequalities/?sec=2', test: /^Sec 2/, blurb: 'Number lines, solving inequalities and word problems.' },
     { id: 'emath-apps/expansion-factorisation', ch: '3–4', sec: 2, title: 'Expansion and Factorisation, Algebraic Identities', app: 'Expansion & Factorisation Master', blurb: 'Expanding, factorising, grouping and the special algebraic identities.' },
     { id: 'emath-apps/proportion', ch: '7', sec: 2, title: 'Direct and Inverse Proportion', app: 'Proportion Finder', blurb: 'Direct and inverse proportion equations and word problems.' },
     { id: 'emath-apps/pyramids-cones-spheres', ch: '11', sec: 2, title: 'Volume and Surface Area of Pyramids, Cones and Spheres', app: '3D Solids Studio', blurb: 'Spheres, hemispheres, cones, pyramids and composite solids.' },
     { id: 'emath-apps/statistical-diagrams', ch: '13–14', sec: 2, title: 'Statistical Diagrams, Averages', app: 'Stat Diagram Quest', blurb: 'Dot diagrams, stem-and-leaf, histograms, mean, median and mode.' },
+    { id: 'emath-apps/inequalities', key: 'emath-apps/inequalities-sec3', ch: '2', sec: 3, title: 'Simultaneous Linear Inequalities', app: 'Inequality Lab', href: 'inequalities/?sec=3', test: /^Sec 3/, blurb: 'Splitting into two inequalities with “and”, the overlap on a number line, integer values and word problems.' },
     { id: 'emath-apps/graphs-of-functions', ch: '5', sec: 3, title: 'Graphs of Functions and Graphical Solution', app: 'Graphing Simulator', blurb: 'Identifying and sketching graphs, the graph question and real-world graphs.' },
     { id: 'emath-apps/trigonometry', ch: '6–7', sec: 3, title: 'Trigonometry, Bearings and 3D Problems', app: 'Triangle Trig Explorer', blurb: 'Sine and cosine rules, ½ab sin C, elevation and depression, bearings and 3D problems.' },
     { id: 'emath-apps/similarity-congruence', ch: '9', sec: 3, title: 'Congruence and Similarity Tests', app: 'Similarity and Congruency Proofs Lab', blurb: 'Constructions, congruence and similarity proofs, similar areas and volumes.' },
@@ -320,6 +321,10 @@ th { color: var(--muted); font-weight: 700; }
     { id: 'emath-apps/vectors', ch: '5', sec: 4, title: 'Vectors in Two Dimensions', app: 'Vector Pathfinder', blurb: 'Vector paths, scale factors and ratios, parallel and collinear points, position vectors.' },
     { id: 'emath-apps/prwc', ch: '6', sec: 4, title: 'Problems in Real-World Contexts', app: 'PRWC Lab', blurb: 'Money and profit, best deals, tax and loans, packing, maps, trigonometry, energy and health.' }
   ];
+  // One app can serve two topics (Inequality Lab: Sec 2 Ch 2 and Sec 3 Ch 2). Such entries carry
+  // key (unique per card), href (link that opens the right part) and test (which Test yourself results count).
+  function keyOf(T) { return T.key || T.id; }
+  function hrefOf(T) { return T.href || T.id.replace(/^emath-apps\//, '') + '/'; }
   // Apps listed in the Netlify doc but not uploaded to the project yet: { id, ch, sec, title, missing: true }
 
   var CONF = ['Not yet', 'Shaky', 'OK', 'Exam ready'];
@@ -338,6 +343,7 @@ th { color: var(--muted); font-weight: 700; }
 
   function info(d, T) {
     var a = d.apps[T.id] || null, tests = a ? a.tests || [] : [];
+    if (T.test) tests = tests.filter(function (t) { return T.test.test(t.p || ''); });
     // best per part, then average across parts tried (one-test apps: just the best)
     var parts = {};
     tests.forEach(function (t) { var p = t.p || ''; parts[p] = Math.max(parts[p] || 0, 100 * t.s / t.m); });
@@ -345,7 +351,7 @@ th { color: var(--muted); font-weight: 700; }
     var keys = Object.keys(parts), best = keys.length ? Math.round(keys.reduce(function (s, k) { return s + parts[k]; }, 0) / keys.length) : null;
     var state = !a ? 'none' : best === null ? 'seen' : best < 50 ? 'low' : best < 80 ? 'mid' : 'high';
     var stars = {}, total = 0; Object.keys(parts).forEach(function (k) { stars[k] = starsFor(parts[k]); total += stars[k]; });
-    return { stars: stars, total: total, a: a, tests: tests, best: best, parts: parts, state: state, last: a ? a.last : 0, conf: d.self[T.id] };
+    return { stars: stars, total: total, a: a, tests: tests, best: best, parts: parts, state: state, last: a ? a.last : 0, conf: d.self[keyOf(T)] };
   }
   function ago(t) {
     if (!t) return 'never';
@@ -381,14 +387,14 @@ th { color: var(--muted); font-weight: 700; }
     return '<div class="t-stars multi"><span class="lbl">Best stars</span>' + keys.map(function (k) { return '<span class="sp">' + esc((k || 'Test yourself').replace(/^Chapter /, 'Ch ')) + ' ' + starRow(I.stars[k], k) + '</span>'; }).join('') + '</div>';
   }
   function card(T, I) {
-    if (T.missing) return '<article class="card topic missing" id="t-' + T.id.replace('/', '-') + '">' +
+    if (T.missing) return '<article class="card topic missing" id="t-' + keyOf(T).replace('/', '-') + '">' +
       '<div class="t-head"><div class="chip">Ch ' + T.ch + '</div><div><h3>' + esc(T.title) + '</h3><p>Sec ' + T.sec + ' · Coming soon. This app is being moved here from the old site.</p></div></div></article>';
     var a = I.a, last = I.tests[I.tests.length - 1];
     var bestTxt = I.best === null ? '—' : I.best + '%';
     var rows = I.tests.slice().reverse().slice(0, 8).map(function (t) {
       return '<tr><td>' + new Date(t.t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + '</td><td>' + esc(t.p || 'Test yourself') + '</td><td>' + t.s + ' / ' + t.m + '</td><td>' + pct(t) + '%</td><td>' + starRow(starsFor(100 * t.s / t.m)) + '</td></tr>';
     }).join('');
-    return '<article class="card topic" id="t-' + T.id.replace('/', '-') + '">' +
+    return '<article class="card topic" id="t-' + keyOf(T).replace('/', '-') + '">' +
       '<div class="t-head"><div class="chip">Ch ' + T.ch + '</div><div><h3>' + esc(T.title) + '</h3><p>Sec ' + T.sec + ' · ' + esc(T.app) + ' · ' + esc(T.blurb) + '</p></div></div>' +
       '<div><div class="t-row"><span>Best Test yourself: <b>' + bestTxt + '</b></span><span>' + (last ? 'Last: <b>' + last.s + ' / ' + last.m + '</b>' : 'No test yet') + '</span></div>' +
       '<div class="bar" aria-hidden="true"><i style="width:' + (I.best || (a ? 4 : 0)) + '%;background:' + colour(I.state) + '"></i></div></div>' +
@@ -396,9 +402,9 @@ th { color: var(--muted); font-weight: 700; }
       spark(I.tests) +
       '<div class="t-row"><span>Last used: <b>' + ago(I.last) + '</b></span><span>' + (a ? '<b>' + mins(a.ms || 0) + '</b> · <b>' + (a.checks || 0) + '</b> checks' : 'Not opened yet') + '</span></div>' +
       '<div class="conf" role="group" aria-label="How confident do you feel?"><span>I feel:</span>' +
-      CONF.map(function (c, i) { return '<button type="button" data-conf="' + i + '" data-id="' + T.id + '" aria-pressed="' + (I.conf === i) + '">' + c + '</button>'; }).join('') + '</div>' +
+      CONF.map(function (c, i) { return '<button type="button" data-conf="' + i + '" data-id="' + keyOf(T) + '" aria-pressed="' + (I.conf === i) + '">' + c + '</button>'; }).join('') + '</div>' +
       '<div class="t-foot">' + (I.tests.length ? '<details><summary>Test history (' + I.tests.length + ')</summary><table><tr><th>Date</th><th>Test</th><th>Marks</th><th>%</th><th>Stars</th></tr>' + rows + '</table></details>' : '') +
-      '<a class="btn primary" href="' + T.id.replace(/^emath-apps\//, '') + '/">Open app</a></div>' +
+      '<a class="btn primary" href="' + hrefOf(T) + '">Open app</a></div>' +
       '</article>';
   }
 
@@ -418,7 +424,7 @@ th { color: var(--muted); font-weight: 700; }
     var box = $('next');
     if (!pick) { box.innerHTML = '<div class="txt"><h2>Every topic is strong. Well done!</h2><p>Keep it fresh with a Hard-level test in any topic.</p></div>'; return; }
     box.innerHTML = '<div class="txt"><h2>Suggested next: Sec ' + pick.T.sec + ' Chapter ' + pick.T.ch + ' · ' + esc(pick.T.title) + '</h2><p>' + esc(why) + '</p></div>' +
-      '<a class="btn primary" href="' + pick.T.id.replace(/^emath-apps\//, '') + '/">Open ' + esc(pick.T.app) + '</a>';
+      '<a class="btn primary" href="' + hrefOf(pick.T) + '">Open ' + esc(pick.T.app) + '</a>';
   }
 
   function render() {
@@ -442,7 +448,7 @@ th { color: var(--muted); font-weight: 700; }
     var mapRow = function (x) {
       var w = x.I.best !== null ? x.I.best : x.I.state === 'seen' ? 100 : 0;
       var pc = x.I.best !== null ? '<span class="pc" style="color:' + colour(x.I.state) + '">' + x.I.best + '%</span>' : '<span class="pc dim">' + (x.I.state === 'seen' ? 'no test' : 'not started') + '</span>';
-      return '<button type="button" role="listitem" class="mrow" data-go="' + x.T.id + '" aria-label="Sec ' + x.T.sec + ' Chapter ' + x.T.ch + ' ' + esc(x.T.title) + (x.I.best !== null ? ', best ' + x.I.best + ' percent' : '') + '">' +
+      return '<button type="button" role="listitem" class="mrow" data-go="' + keyOf(x.T) + '" aria-label="Sec ' + x.T.sec + ' Chapter ' + x.T.ch + ' ' + esc(x.T.title) + (x.I.best !== null ? ', best ' + x.I.best + ' percent' : '') + '">' +
         '<span class="chip">Ch ' + x.T.ch + '</span><span class="nm">' + esc(x.T.title) + (x.I.total ? '<small class="mst">★ ' + x.I.total + ' star' + (x.I.total === 1 ? '' : 's') + '</small>' : '') + '</span>' +
         '<span class="bar"><i style="width:' + w + '%;background:' + (x.I.state === 'seen' ? 'var(--accent-soft)' : colour(x.I.state)) + '"></i></span>' + pc + '</button>';
     };
