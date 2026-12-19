@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../progress.js"></script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Index Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css">
+<style>
+/* Index Lab: Sec 3 Chapter 3 Indices and Standard Form (laws of indices, zero, negative and rational indices,
+   equations involving indices, compound interest, standard form). Tabs follow the textbook order.
+   Every tab has Easy / Medium / Hard practice and an Explore mode (CPA visuals) in the tabs bar. */
+:root{
+ --bg:#F1F4F7;--paper:#F8FAFC;--card:#FFFFFF;--ink:#14243A;--ink-soft:#56657D;--line:#D5DDE8;--grid:#E3E9F1;
+ --acc:#0B6E99;--acc-ink:#FFFFFF;--acc-soft:#DDF0F8;--sel:#D97706;--sel-soft:#FDEFD3;
+ --ok:#15803D;--ok-soft:#E1F3E7;--bad:#C42842;--bad-soft:#FBE5E9;--slot:#FFF8E6;--focus:#0B6E99;
+ --l1:#1D4ED8;--l1-soft:#DCE6FD;--l2:#C2410C;--l2-soft:#FDE6D8;--pur:#7C3AED;--pur-soft:#EDE4FD;
+ --f-display:'Fraunces',Georgia,serif;--f-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;--f-math:'STIX Two Text','Cambria','Times New Roman',serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.page{width:100%;max-width:1240px;margin-inline:auto;padding:22px max(16px,env(safe-area-inset-left,0px)) 44px;display:grid;gap:18px}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-start;justify-content:space-between}
+.brand{min-width:0;flex:1 1 320px}
+.brand h1{margin:0;font:700 clamp(28px,4.2vw,42px)/1.05 var(--f-display);letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+.brand h1 .logo{font:italic 600 30px/1 var(--f-math);color:var(--acc);border:2px solid var(--acc);border-radius:10px;padding:2px 8px 6px}
+.brand h1 .logo sup{font-size:.6em}
+.brand p{margin:6px 0 0;color:var(--ink-soft)}
+.topR{display:grid;gap:10px;min-width:min(100%,300px);justify-items:end}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{font-size:13px;font-weight:600;padding:4px 11px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft);background:var(--card);white-space:nowrap}
+.pbar{width:100%;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--sel));transition:width .4s}
+.btn{min-height:42px;padding:8px 16px;border-radius:11px;border:1.5px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover:not(:disabled){border-color:var(--acc)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.sm{min-height:36px;padding:5px 12px;font-size:14px}
+.btn.hintb{background:#FFF6D6;border-color:#EBCB6B;color:#6B4E00}
+.btn.solb{background:var(--bad-soft);border-color:#E8A5B1;color:#8E1B30}
+/* tabs bar: tabs on the left, Easy / Medium / Hard / Explore on the right */
+.tabbar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:2px solid var(--line)}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;padding:10px 12px 9px;font-weight:600;font-size:15px;cursor:pointer;color:var(--ink-soft);border-bottom:3px solid transparent;margin-bottom:-2px;display:inline-flex;align-items:center;gap:8px}
+.tabs .ic{font:italic 600 14px/1 var(--f-math);min-width:26px;height:22px;display:inline-grid;place-items:center;border:1.5px solid currentColor;border-radius:6px;padding:0 4px;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--acc);border-bottom-color:var(--acc)}
+.tabs button:hover{color:var(--ink)}
+.lv{display:inline-flex;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:3px;gap:2px;margin-bottom:6px}
+.lv button{border:0;background:transparent;padding:7px 14px;font-weight:600;font-size:14px;cursor:pointer;border-radius:9px;color:var(--ink-soft)}
+.lv button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+.lv button[data-lvl="explore"]{border-left:1px solid var(--line);border-radius:0 9px 9px 0;margin-left:3px}
+.lv button[data-lvl="explore"][aria-pressed="true"]{background:var(--pur);border-radius:9px}
+.page>*{min-width:0}
+@media(max-width:860px){.tabs{width:100%;min-width:0;max-width:100%}.tabs button{padding:7px 8px;font-size:14px}.tabs .ic{display:none}}
+.res,.formula,.dig,.done-ans,.big,.sol{max-width:100%;overflow-x:auto;overflow-y:hidden;padding-bottom:4px}
+.ex table,.ex svg{max-width:100%}.ex table{display:block;overflow-x:auto}
+.exgrid>.card,.step,.card{min-width:0}
+@media(max-width:560px){.ctl input[type=range]{width:110px}.formula{display:flex;flex-wrap:wrap}}
+body.intest #prog,body.intest .pbar{visibility:hidden}
+@media(max-width:560px){.tbar{position:static}.ex .res{font-size:17px}}
+.steps,.step,.steps-col,.pbox,.qcard,.parts{grid-template-columns:minmax(0,1fr)}
+.sp .ml,.qtext .ml,.ptext .ml,.note .ml,.fb .ml{max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;padding:2px 0}
+.blurb{margin:0;color:var(--ink-soft);font-size:15px}
+/* question layout */
+.grid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.grid{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:start}.qcard{position:sticky;top:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(20,40,80,.35);min-width:0}
+.qcard{display:grid;gap:12px}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center}
+.eyebrow .from{text-transform:none;letter-spacing:0;font-style:italic;color:var(--l2)}
+.qtext{font-size:18px;line-height:1.65}
+.qtext p{margin:0 0 8px}
+.big{font-size:24px;padding:8px 14px;border-left:3px solid var(--acc);background:var(--paper);border-radius:0 10px 10px 0;overflow-x:auto;margin:4px 0}
+.ml{display:inline-block;vertical-align:middle;font-size:1.08em}
+.ml .ML__latex{font-size:1em}
+.ptabs{display:flex;flex-wrap:wrap;gap:6px}
+.ptabs button{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:5px 12px;font-weight:600;cursor:pointer}
+.ptabs button.on{border-color:var(--acc);background:var(--acc-soft);color:var(--acc)}
+.ptabs button.fin::after{content:" ✓";color:var(--ok)}
+.ptabs button:disabled{opacity:.45;cursor:not-allowed}
+.ptext{font-size:17px;margin:0 0 4px}
+.actbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-top:1px dashed var(--line);padding-top:12px}
+.steps{display:grid;gap:12px;min-width:0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;display:grid;gap:10px;min-width:0}
+.step.now{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.step.done{background:#FBFDFB}
+.sh{display:flex;gap:12px;align-items:flex-start}
+.num{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;font:600 14px var(--f-body);background:var(--paper);border:1px solid var(--line)}
+.step.now .num{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.step.done .num{background:var(--ok);color:#fff;border-color:var(--ok)}
+.step.shown .num{background:#B45309;border-color:#B45309}
+.sp{flex:1;min-width:0;font-size:16.5px;line-height:1.6}
+.ansrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:20px}
+.ansrow .pre,.ansrow .post{font-size:20px}
+math-field.mf{display:inline-block;min-width:150px;max-width:100%;padding:4px 10px;border:2px dashed var(--acc);border-radius:10px;background:var(--slot);font-size:22px;--caret-color:var(--acc);--selection-background-color:#C7D2FE}
+math-field.mf:focus-within{outline:none;border-style:solid;background:#fff;box-shadow:0 0 0 3px var(--acc-soft)}
+math-field.mf.bad{border-color:var(--bad);background:var(--bad-soft)}
+math-field.mf::part(virtual-keyboard-toggle),math-field.mf::part(menu-toggle){display:none}
+input.mfb{font:20px var(--f-math);padding:6px 10px;border:2px dashed var(--acc);border-radius:10px;background:var(--slot);min-width:150px}
+.done-ans{font-size:20px;color:var(--ok);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.step.shown .done-ans{color:#92400E}
+.keys{display:flex;gap:6px;flex-wrap:wrap}
+.keys button{min-width:46px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--paper);font:18px var(--f-math);cursor:pointer;padding:2px 8px}
+.keys button:hover{border-color:var(--acc)}
+.keys button .ML__latex{pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:6px;font:16px/1.45 var(--f-body);max-width:100%;text-align:left}
+.chip:hover:not(:disabled){border-color:var(--acc)}
+.chip.good{border-color:var(--ok);background:var(--ok-soft)}
+.chip.bad{border-color:var(--bad);background:var(--bad-soft);opacity:.8}
+.chip:disabled{cursor:default}
+.fb{font-size:15px;margin:0;min-height:0}
+.fb.bad{color:var(--bad);font-weight:600}
+.fb.good{color:var(--ok);font-weight:600}
+.note{border-radius:10px;padding:9px 13px;font-size:15px}
+.note.hint{background:#FFF6D6;border:1px solid #EBCB6B;color:#5B4300}
+.note.why{background:var(--acc-soft);border:1px solid #A9D6EA;color:#0A4A66}
+.note.done{background:var(--ok-soft);border:1px solid #9BD3AE;color:#0E5A2B;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.srow{display:flex;flex-wrap:wrap;gap:8px}
+.sol{display:grid;gap:6px;font-size:18px}
+.sol .sl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;border-bottom:1px dotted var(--line);padding:3px 0}
+.sol .sl .nt{font:14px var(--f-body);color:var(--ink-soft)}
+.formula{display:inline-flex;gap:10px;align-items:center;background:var(--sel-soft);border:1px solid #F2C877;border-radius:10px;padding:6px 12px;font-size:15px}
+table.t{border-collapse:collapse;font-size:15px}table.t th,table.t td{border:1px solid var(--line);padding:4px 10px;text-align:center}table.t th{background:var(--paper)}
+/* explore */
+.ex{display:grid;gap:16px}
+.ex h2{margin:0;font:700 24px var(--f-display)}
+.ex h3{margin:0 0 4px;font:700 18px var(--f-body)}
+.exgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:15px}
+.ctl label{display:inline-flex;gap:8px;align-items:center;font-weight:600}
+.ctl input[type=range]{width:150px;accent-color:var(--acc)}
+.ctl output{font:600 18px var(--f-math);min-width:28px;display:inline-block;text-align:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;padding:7px 12px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--acc);color:#fff}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:52px}
+.tile{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font:italic 600 22px var(--f-math);border:2px solid var(--l1);background:var(--l1-soft);color:var(--l1);transition:transform .35s,opacity .35s}
+.tile.b{border-color:var(--l2);background:var(--l2-soft);color:var(--l2)}
+.tile.p{border-color:var(--pur);background:var(--pur-soft);color:var(--pur)}
+.tile.x{opacity:.25;text-decoration:line-through;transform:scale(.85)}
+.tgroup{display:inline-flex;gap:4px;padding:4px;border:1.5px dashed var(--ink-soft);border-radius:12px}
+.opx{font:600 24px var(--f-math);padding:0 4px;color:var(--ink-soft)}
+.res{font-size:22px;padding:8px 12px;background:var(--paper);border-radius:10px;border:1px solid var(--line)}
+.ladder td.hl{background:var(--sel-soft);font-weight:700}
+.dig{display:inline-flex;align-items:flex-end;font:600 34px var(--f-math);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 14px;gap:0;overflow-x:auto;max-width:100%}
+.dig span{min-width:.62em;text-align:center}
+.dig .pt{color:var(--bad);min-width:.3em}
+.dig .z{color:var(--ink-soft)}
+.ok-tag{color:var(--ok);font-weight:700}.bad-tag{color:var(--bad);font-weight:700}
+svg text{font-family:var(--f-body)}
+/* test yourself */
+.tbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 20px -14px rgba(20,40,80,.4)}
+.tbar .ttl{font-weight:700}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:1.5px solid var(--line);background:var(--paper);cursor:pointer}
+.dot.c{background:var(--ok);border-color:var(--ok);color:#fff}.dot.p{background:#F59E0B;border-color:#F59E0B;color:#fff}.dot.x{background:var(--bad);border-color:var(--bad);color:#fff}
+.dot.now{box-shadow:0 0 0 3px var(--acc)}
+.tbtns{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.tmsg{font-size:14px;color:var(--bad);font-weight:600;width:100%}
+.tmsg:empty{display:none}
+.tform{display:flex;flex-wrap:wrap;gap:12px}
+.tform label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.tform input{padding:8px 10px;border-radius:9px;border:1.5px solid var(--line);min-width:200px}
+.rtab{width:100%;border-collapse:collapse;font-size:15px}.rtab th,.rtab td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.rtab td.pts{font-weight:700;white-space:nowrap}
+body.testing #browse,body.testing .blurb,body.testing #tOpenBtn,body.testing .prac,body.testing .src{display:none!important}
+body.intest #browse,body.intest .blurb,body.intest #practice,body.intest #explore{display:none!important}
+body.testing #practice{display:grid!important}
+#practice{display:grid;gap:18px}
+.foot{text-align:center;color:var(--ink-soft);font-size:13px;margin-top:10px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
+</head><body>
+<div class="page">
+ <header class="top">
+  <div class="brand"><h1><span class="logo">a<sup>n</sup></span>Index Lab</h1><p>Sec 3 Chapter 3: Indices and Standard Form. Practise the laws of indices step by step, then put them together, then compound interest and standard form.</p></div>
+  <div class="topR"><div class="row"><span class="pill" id="prog"></span><button class="btn pri" id="tOpenBtn">📝 Test yourself</button></div><div class="pbar"><i id="pbar"></i></div></div>
+ </header>
+
+ <div id="browse"><div class="tabbar">
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Topic"></nav>
+  <div class="lv" id="lv" role="group" aria-label="Difficulty">
+   <button data-lvl="1" aria-pressed="true">Easy</button><button data-lvl="2" aria-pressed="false">Medium</button><button data-lvl="3" aria-pressed="false">Hard</button><button data-lvl="explore" aria-pressed="false">🔍 Explore</button>
+  </div>
+ </div></div>
+ <p class="blurb" id="blurb"></p>
+
+ <section class="card" id="tintro" hidden>
+  <p class="eyebrow">Test yourself</p>
+  <h2 style="margin:2px 0 6px;font:700 26px var(--f-display)">Indices and Standard Form test</h2>
+  <p style="margin:0 0 6px">Ten questions across the whole chapter: laws of indices, zero, negative and rational indices, equations, compound interest and standard form. Each question is worth <b>10 points</b>. Wrong attempts, hints and shown solutions cost points, so try each step yourself first.</p>
+  <p class="muted" id="tLast" style="margin:0 0 10px;color:var(--ink-soft)"></p>
+  <div class="tform"><label>Name <input id="tName" autocomplete="name" placeholder="Your name"></label><label>Class <input id="tClass" placeholder="e.g. 3E2"></label></div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" id="tStart" disabled>Start test</button><button class="btn" id="tCancel">Back to practice</button></div>
+ </section>
+ <section class="card" id="tres" hidden><div id="tresBody"></div></section>
+ <div class="tbar" id="tbar" hidden>
+  <span class="ttl" id="tTitle"></span><div class="dots" id="tDots"></div>
+  <div class="tbtns"><button class="btn sm" id="tPrev">◀ Prev</button><button class="btn sm" id="tNext">Next ▶</button><button class="btn sm hintb" id="tHint">💡 Hint</button><button class="btn sm solb" id="tSol">Show solution</button><button class="btn sm pri" id="tSubmit">Submit test</button><button class="btn sm" id="tQuit">Quit test</button></div>
+  <span class="tmsg" id="tMsg" aria-live="polite"></span>
+ </div>
+
+ <section id="practice"></section>
+ <section id="explore" class="card ex" hidden></section>
+ <p class="foot">Made By WONJON</p>
+</div>
+<script>
+'use strict';
+/* ================= utilities ================= */
+const $ = s => document.querySelector(s);
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/* round to s significant figures, half up, ignoring binary noise (1.095 -> 1.10) */
+const sig = (x, s) => { x = Number(x); if (!x || !isFinite(x)) return x; const e = Math.floor(Math.log10(Math.abs(x))), f = Math.pow(10, s - 1 - e), r = Math.round(Number((x * f).toFixed(6))); return Number((f >= 1 ? r / f : r * Math.pow(10, e - s + 1)).toPrecision(15)); };
+const r2 = x => Math.round(x * 100) / 100;
+/* number to LaTeX with thin-space thousands groups (Singapore style 15 000) */
+function nL(x, dp) {
+  let s = dp == null ? String(+Number(x).toPrecision(12)) : Number(x).toFixed(dp);
+  let neg = s[0] === '-'; if (neg) s = s.slice(1);
+  let [a, b] = s.split('.');
+  if (a.length > 4) a = a.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,');
+  if (b && b.length > 4) b = b.replace(/(\d{3})(?=\d)/g, '$1\\,');
+  return (neg ? '-' : '') + a + (b ? '.' + b : '');
+}
+const nT = (x, dp) => nL(x, dp).replace(/\\,/g, ' ');              // plain-text version
+const money = x => '\\$' + nL(x, 2);
+const mT = x => '&#36;' + (Number.isInteger(x) ? nT(x) : nT(x, 2));
+/* standard form LaTeX of x to s significant figures */
+function sfParts(x, s) { let e = Math.floor(Math.log10(Math.abs(x))); let m = sig(x / Math.pow(10, e), s); if (Math.abs(m) >= 10) { m = sig(m / 10, s); e++; } return [m, e]; }
+function sfL(x, s) { const [m, e] = sfParts(x, s || 3); return (m === 1 ? '1' : nL(m)) + '\\times10^{' + e + '}'; }
+function fracL(p, q) { const g = gcd(p, q); p /= g; q /= g; if (q < 0) { p = -p; q = -q; } return q === 1 ? String(p) : (p < 0 ? '-' : '') + '\\frac{' + Math.abs(p) + '}{' + q + '}'; }
+/* exponent LaTeX for a rational p/q */
+function expL(p, q) { q = q || 1; const g = gcd(p, q); p /= g; q /= g; if (q < 0) { p = -p; q = -q; } return q === 1 ? String(p) : (p < 0 ? '-' : '') + '\\frac{' + Math.abs(p) + '}{' + q + '}'; }
+/* x^e with e=1 dropped, e=0 gives '' */
+function pw(v, p, q) { q = q || 1; if (p === 0) return ''; if (p === q) return v; return v + '^{' + expL(p, q) + '}'; }
+/* monomial c x^a y^b ... (integer powers, may be negative) */
+function mono(c, pairs) { let s = c === 1 && pairs.some(p => p[1]) ? '' : c === -1 && pairs.some(p => p[1]) ? '-' : String(c); pairs.forEach(([v, e, q]) => { s += pw(v, e, q); }); return s || '1'; }
+/* positive index form of c * prod v^e : split positives up, negatives down; c = [num, den] */
+function posForm(cn, cd, pairs) {
+  const g = gcd(cn, cd); cn /= g; cd /= g;
+  let top = cn === 1 ? '' : String(cn), bot = cd === 1 ? '' : String(cd);
+  pairs.forEach(([v, p, q]) => { q = q || 1; if (p * q > 0) top += pw(v, Math.abs(p), Math.abs(q)); else if (p) bot += pw(v, Math.abs(p), Math.abs(q)); });
+  if (!top) top = '1';
+  return bot ? '\\frac{' + top + '}{' + bot + '}' : top;
+}
+
+/* ================= math display (MathLive static markup) ================= */
+const HAS_ML = () => !!(window.MathLive && MathLive.convertLatexToMarkup);
+function M(latex, cls) {
+  if (HAS_ML()) { try { return '<span class="ml' + (cls ? ' ' + cls : '') + '">' + MathLive.convertLatexToMarkup(latex) + '</span>'; } catch (e) { } }
+  return '<span class="ml">' + esc(latex) + '</span>';
+}
+/* text with $...$ inline math */
+function tx(s) { return String(s).split(/(\$[^$]*\$)/).map(p => p[0] === '$' && p.length > 1 ? M(p.slice(1, -1)) : p).join(''); }
+
+/* ================= LaTeX expression parser (for checking answers) ================= */
+function prep(s) {
+  return String(s)
+    .replace(/\\(?:m?left|m?right|bigl|bigr|Bigl|Bigr|big|Big)(?![a-zA-Z])/g, '')
+    .replace(/\\lparen/g, '(').replace(/\\rparen/g, ')').replace(/\\lbrack/g, '[').replace(/\\rbrack/g, ']')
+    .replace(/\\placeholder(\[[^\]]*\])?\{[^}]*\}/g, '?')
+    .replace(/\{,\}/g, '').replace(/\\[,;:! ]|~/g, '').replace(/\\(?:d|t)frac/g, '\\frac')
+    .replace(/\\mathrm\{([^}]*)\}|\\operatorname\{([^}]*)\}|\\mathit\{([^}]*)\}/g, (m, a, b, c) => a || b || c || '')
+    .replace(/\\text\{[^}]*\}/g, '').replace(/\\displaystyle/g, '')
+    .replace(/×/g, '\\times ').replace(/÷/g, '\\div ').replace(/[−–]/g, '-').replace(/·/g, '\\cdot ')
+    .replace(/\\exponentialE/g, 'e').replace(/,/g, '')
+    .replace(/\s+/g, '');
+}
+function tokenize(s) {
+  const t = [], re = /\\[a-zA-Z]+|\d+\.?\d*|\.\d+|[a-zA-Z]|[-+*/^_(){}\[\]?!|=<>]/g; let m, last = 0;
+  while ((m = re.exec(s))) { if (m.index !== last) throw new Error('bad'); t.push(m[0]); last = re.lastIndex; }
+  if (last !== s.length) throw new Error('bad');
+  return t;
+}
+function parseLatex(src) {
+  const T = tokenize(prep(src)); let i = 0;
+  const peek = () => T[i], next = () => T[i++];
+  const expect = c => { if (T[i] !== c) throw new Error('expected ' + c); i++; };
+  const isNum = t => t != null && /^(\d|\.\d)/.test(t);
+  const starts = t => t != null && (isNum(t) || /^[a-zA-Z]$/.test(t) || t === '(' || t === '{' || t === '\\frac' || t === '\\sqrt' || t === '\\pi' || t === '?');
+  function expr() { let a = term(); while (peek() === '+' || peek() === '-') { const o = next(); a = [o, a, term()]; } return a; }
+  function term() {
+    let a = unary();
+    for (;;) {
+      const t = peek();
+      if (t === '\\times' || t === '\\cdot' || t === '*' || t === '\\ast') { next(); a = ['*', a, unary()]; }
+      else if (t === '\\div' || t === '/') { next(); a = ['/', a, unary()]; }
+      else if (starts(t)) a = ['*', a, power()];
+      else return a;
+    }
+  }
+  function unary() { if (peek() === '-') { next(); return ['neg', unary()]; } if (peek() === '+') { next(); return unary(); } return power(); }
+  function power() { let b = primary(); while (peek() === '^' || peek() === '_') { const o = next(); const e = expo(); if (o === '^') b = ['^', b, e]; } return b; }
+  function expo() {
+    const t = peek();
+    if (t === '{') { next(); const e = expr(); expect('}'); return e; }
+    if (t === '-') { next(); return ['neg', expo()]; }
+    if (isNum(t)) { next(); return ['n', parseFloat(t)]; }
+    return primary();
+  }
+  function single() { // one argument of \frac or \sqrt without braces: \frac23
+    const t = peek();
+    if (t === '{') { next(); const e = expr(); expect('}'); return e; }
+    if (isNum(t) && t.length > 1 && !t.startsWith('.')) { T[i] = t.slice(1); return ['n', +t[0]]; }
+    return primary();
+  }
+  function primary() {
+    const t = next();
+    if (t == null) throw new Error('end');
+    if (isNum(t)) return ['n', parseFloat(t)];
+    if (/^[a-zA-Z]$/.test(t)) return ['v', t];
+    if (t === '(' || t === '[') { const e = expr(); expect(t === '(' ? ')' : ']'); return ['()', e]; }
+    if (t === '{') { const e = expr(); expect('}'); return e; }
+    if (t === '\\frac') { const a = single(), b = single(); return ['/', a, b, 'f']; }
+    if (t === '\\sqrt') { let n = ['n', 2]; if (peek() === '[') { next(); n = expr(); expect(']'); } return ['root', single(), n]; }
+    if (t === '\\pi') return ['n', Math.PI];
+    if (t === '?') throw new Error('empty');
+    throw new Error('token ' + t);
+  }
+  if (!T.length) throw new Error('empty');
+  const r = expr(); if (i < T.length) throw new Error('extra');
+  return r;
+}
+function ev(n, env) {
+  switch (n[0]) {
+    case 'n': return n[1];
+    case 'v': if (!(n[1] in env)) throw new Error('var ' + n[1]); return env[n[1]];
+    case '()': return ev(n[1], env);
+    case 'neg': return -ev(n[1], env);
+    case '+': return ev(n[1], env) + ev(n[2], env);
+    case '-': return ev(n[1], env) - ev(n[2], env);
+    case '*': return ev(n[1], env) * ev(n[2], env);
+    case '/': return ev(n[1], env) / ev(n[2], env);
+    case '^': { const b = ev(n[1], env), e = ev(n[2], env); return Math.pow(b, e); }
+    case 'root': { const a = ev(n[1], env), k = ev(n[2], env); return a < 0 && k % 2 === 1 ? -Math.pow(-a, 1 / k) : Math.pow(a, 1 / k); }
+  }
+  throw new Error('node');
+}
+const isConst = n => { try { ev(n, {}); return true; } catch (e) { return false; } };
+/* structure facts used by the form checks */
+function facts(ast) {
+  const f = { vars: {}, negExp: false, root: false, brPow: false, numPow: false, nums: [], hasVar: false, ops: {} };
+  (function walk(n, inExp) {
+    if (!Array.isArray(n)) return;
+    f.ops[n[0]] = (f.ops[n[0]] || 0) + 1;
+    if (n[0] === 'v') { if (!inExp) { f.vars[n[1]] = (f.vars[n[1]] || 0) + 1; f.hasVar = true; } }
+    if (n[0] === 'n' && !inExp && !n.base) f.nums.push(n[1]);
+    if (n[0] === 'root') f.root = true;
+    if (n[0] === '^') {
+      const b = n[1]; let e = null; try { e = ev(n[2], {}); } catch (x) { }
+      if (e != null && e < 0) f.negExp = true;
+      if (e == null && n[2][0] === 'neg') f.negExp = true;
+      if (b[0] !== 'v' && b[0] !== 'n') f.brPow = true;
+      if (b[0] === 'n') { f.numPow = true; b.base = 1; }
+      walk(n[1], inExp); walk(n[2], true); return;
+    }
+    for (let k = 1; k < n.length; k++) walk(n[k], inExp);
+  })(ast, false);
+  return f;
+}
+
+/* ================= answer checkers: return true, or a message ================= */
+const VALS = [[1.37, 0.83, 2.21, 1.71, 0.59, 1.13, 2.57, 0.71], [0.62, 1.94, 1.29, 0.77, 2.43, 1.52, 0.88, 1.66], [2.08, 1.41, 0.69, 2.31, 1.17, 0.93, 1.83, 2.66]];
+const LET = 'abcdefghjkmnpqrstuvwxyz'.split('');
+function envs() { return VALS.map(row => { const e = {}; LET.forEach((l, k) => e[l] = row[k % row.length] + k * 0.013); return e; }); }
+const close = (a, b, tol) => isFinite(a) && isFinite(b) && Math.abs(a - b) <= (tol || 1e-7) * Math.max(1, Math.abs(a), Math.abs(b));
+function sameValue(ast, target) { const T = typeof target === 'string' ? parseLatex(target) : target; return envs().every(e => { let a, b; try { a = ev(ast, e); b = ev(T, e); } catch (x) { return false; } return isFinite(a) && isFinite(b) && close(a, b, 1e-7); }); }
+const rclose = (a, b) => isFinite(a) && isFinite(b) && (b === 0 ? Math.abs(a) < 1e-12 : Math.abs(a - b) <= 1e-9 * Math.abs(b));
+function readAst(latex) { try { return parseLatex(latex); } catch (e) { return null; } }
+const supTip = l => /\^\{?\d\}?(\\left\(|\(|[a-z])/.test(String(l).replace(/\s/g, '')) ? ' Tip: the cursor may have left the power box. For an index like $2x+2$ or $\\frac{1}{5}$, press ^ then type ( … ) or use the fraction key inside the power.' : '';
+const NOREAD = 'I can\'t read that yet. Check for empty boxes or a missing bracket. If you made a fraction or a power, press → to come out of it before typing more.';
+const CK = {
+  /* algebraic expression equal to target; form: 'simp' (simplified), pos (positive indices), index (no roots) */
+  expr(target, o) {
+    o = o || {};
+    return latex => {
+      const a = readAst(latex); if (!a) return NOREAD;
+      if (!sameValue(a, target)) return (o.wrong || 'Not quite. Check the indices and the numbers.') + supTip(latex);
+      const f = facts(a);
+      if (o.pos && f.negExp) return 'Correct value, but write it in positive index form (no negative indices).';
+      if (o.noRoot !== false && f.root && !o.allowRoot) return 'Correct value, but write it in index form, without a root sign.';
+      if (o.simp !== false) {
+        if (Object.values(f.vars).some(c => c > 1)) return 'Correct value, but a letter appears more than once. Combine its powers.';
+        if (f.brPow) return 'Correct value, but simplify it fully: remove the brackets.';
+        if (f.numPow && !o.allowNumPow) return 'Correct value, but work out the number part (no powers of numbers).';
+        const ints = f.nums.filter(x => Number.isInteger(x));
+        if (f.nums.length > 2) return 'Correct value, but combine the numbers into one.';
+        if (ints.length === 2 && gcd(ints[0], ints[1]) > 1) return 'Correct value, but the fraction can be simplified.';
+      }
+      return true;
+    };
+  },
+  /* a number; o.sf (sig figs) o.dp (decimal places) o.tol (absolute) o.exact */
+  num(v, o) {
+    o = o || {};
+    return latex => {
+      const a = readAst(latex); if (!a) return NOREAD;
+      let x; try { x = ev(a, {}); } catch (e) { return 'Type a number only (no letters).'; }
+      if (!isFinite(x)) return 'Not quite.';
+      const unev = (function f(n) { if (!Array.isArray(n)) return false; if (n[0] === 'root') return true; if (n[0] === '^' && !(n[1][0] === 'n' && n[1][1] === 10)) return true; return n.slice(1).some(f); })(a);
+      if (unev && !o.allowPow && close(x, v, 1e-6)) return 'Right value, but work it out fully: no powers or roots left in the answer.';
+      const wr = o.wrong || (close(x, -v, 1e-9) && v ? 'Not quite. Check the sign.' : Math.abs(x - v) <= 0.1 * Math.abs(v) ? 'Close, but not quite. Check your working.' : 'Not quite. Check your working, or open the hint.');
+      if (o.tol != null) return Math.abs(x - v) <= o.tol + 1e-9 ? true : wr;
+      if (o.sf) { if (Math.abs(x - v) <= 0.5 * Math.pow(10, Math.floor(Math.log10(Math.abs(v))) - o.sf + 1) * 1.0001) { if (rclose(sig(x, o.sf), sig(v, o.sf)) || Math.abs(x - v) < 1e-9 * Math.abs(v)) return true; } return Math.abs(x - v) / Math.abs(v) < 0.02 ? 'Very close. Give your answer correct to ' + o.sf + ' significant figures.' : wr; }
+      if (o.dp != null) { const t = 0.5 * Math.pow(10, -o.dp) + 1e-9; return Math.abs(x - v) <= t ? true : (Math.abs(x - v) / Math.abs(v || 1) < 0.01 ? 'Very close. Check your rounding: give ' + o.dp + ' decimal places.' : wr); }
+      return rclose(x, v) ? true : wr;
+    };
+  },
+  /* b^e written as a single power of the given base */
+  pow(base, e, o) {
+    o = o || {};
+    return latex => {
+      const a = readAst(latex); if (!a) return NOREAD;
+      let x; try { x = ev(a, {}); } catch (er) { return 'Type numbers only.'; }
+      if (!close(x, Math.pow(base, e), 1e-9)) return o.wrong || 'Not quite. Count the powers of ' + base + ' again.';
+      if (!(a[0] === '^' && a[1][0] === 'n' && a[1][1] === base)) return 'Correct value, but write it as a power of ' + base + ', like ' + base + '^{…}.'.replace('^{…}', '^n');
+      return true;
+    };
+  },
+  /* standard form A x 10^n, value v correct to s s.f. (exact if s is 0) */
+  sf(v, s, o) {
+    o = o || {};
+    return latex => {
+      const a = readAst(latex); if (!a) return NOREAD;
+      let x; try { x = ev(a, {}); } catch (e) { return 'Type numbers only.'; }
+      if (!isFinite(x)) return 'Not quite. Check the power of 10.';
+      const okVal = s ? (rclose(sig(x, s), sig(v, s)) && Math.abs(x - v) <= 0.5 * Math.pow(10, Math.floor(Math.log10(Math.abs(v))) - s + 1) * 1.0001) : rclose(x, v);
+      if (!okVal) return s && Math.abs(x - v) / Math.abs(v) < 0.02 ? 'Very close. Give your answer correct to ' + s + ' significant figures.' : (o.wrong || 'Not quite. Check the number and the power of 10.');
+      let A = null, E = null;
+      if (a[0] === '*' && a[1][0] === 'n' && a[2][0] === '^' && a[2][1][0] === 'n' && a[2][1][1] === 10) { A = a[1][1]; try { E = ev(a[2][2], {}); } catch (e) { } }
+      else if (a[0] === '^' && a[1][0] === 'n' && a[1][1] === 10) { A = 1; try { E = ev(a[2], {}); } catch (e) { } }
+      if (A == null || E == null || !Number.isInteger(E)) return 'Correct value, but write it in standard form: A × 10ⁿ.';
+      if (!(A >= 1 && A < 10)) return 'Correct value, but in standard form the number A must be at least 1 and less than 10.';
+      return true;
+    };
+  },
+  /* an ordinary number (no powers of 10) */
+  ord(v) {
+    return latex => {
+      const a = readAst(latex); if (!a) return NOREAD;
+      if (a[0] !== 'n') { let x; try { x = ev(a, {}); } catch (e) { return 'Type a number only.'; } return rclose(x, v) ? 'Correct value, but write it as an ordinary number, with all the zeros.' : 'Not quite. Count the places the decimal point moves.'; }
+      return rclose(a[1], v) ? true : 'Not quite. Count the places the decimal point moves.';
+    };
+  }
+};
+const ckAny = (...fns) => latex => { let msg; for (const f of fns) { const r = f(latex); if (r === true) return true; msg = msg || r; } return msg; };
+</script>
+<script>
+/* ================= on-screen keypad ================= */
+try { if (window.MathfieldElement) { MathfieldElement.fontsDirectory = 'https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/'; MathfieldElement.soundsDirectory = null; } } catch (e) { }
+const KEYDEF = {
+  pow: { l: '\\square^{n}', ins: '#@^{#?}', t: '^', tip: 'power' },
+  sq: { l: '\\square^{2}', ins: '#@^{2}', t: '^2', tip: 'squared' },
+  frac: { l: '\\frac{\\square}{\\square}', ins: '\\frac{#?}{#?}', t: '/', tip: 'fraction' },
+  root: { l: '\\sqrt{\\square}', ins: '\\sqrt{#?}', t: 'sqrt(', tip: 'square root' },
+  nroot: { l: '\\sqrt[n]{\\square}', ins: '\\sqrt[#?]{#?}', t: 'root(', tip: 'nth root' },
+  ten: { l: '\\times10^{n}', ins: '\\times10^{#?}', t: '*10^', tip: 'times ten to the power' },
+  times: { l: '\\times', ins: '\\times', t: '*', tip: 'times' },
+  div: { l: '\\div', ins: '\\div', t: '/', tip: 'divide' },
+  paren: { l: '(\\square)', ins: '\\left(#?\\right)', t: '(', tip: 'brackets' },
+  neg: { l: '-', ins: '-', t: '-', tip: 'minus' },
+  lt: { l: '\\leftarrow', cmd: 'moveToPreviousChar', tip: 'move left' },
+  rt: { l: '\\rightarrow', cmd: 'moveToNextChar', tip: 'move right' },
+  bk: { l: '\\char"232B', txt: '⌫', cmd: 'deleteBackward', tip: 'delete' }
+};
+const KEYSETS = {
+  idx: ['pow', 'frac', 'nroot', 'root', 'paren', 'times', 'div', 'neg', 'lt', 'rt', 'bk'],
+  num: ['frac', 'pow', 'root', 'nroot', 'neg', 'lt', 'rt', 'bk'],
+  sf: ['ten', 'pow', 'times', 'frac', 'neg', 'lt', 'rt', 'bk'],
+  money: ['frac', 'pow', 'times', 'lt', 'rt', 'bk']
+};
+function keypad(set, getField) {
+  const box = document.createElement('div'); box.className = 'keys'; box.setAttribute('aria-label', 'Maths keypad');
+  (KEYSETS[set] || KEYSETS.num).forEach(k => {
+    const d = KEYDEF[k], b = document.createElement('button'); b.type = 'button'; b.title = d.tip; b.setAttribute('aria-label', d.tip);
+    b.innerHTML = d.txt ? d.txt : M(d.l);
+    b.addEventListener('mousedown', e => e.preventDefault());
+    b.addEventListener('click', () => {
+      const f = getField(); if (!f) return;
+      if (f.tagName === 'MATH-FIELD') { if (d.cmd) f.executeCommand(d.cmd); else f.executeCommand(['insert', d.ins, { focus: true, selectionMode: 'placeholder' }]); f.focus(); }
+      else { if (d.cmd === 'deleteBackward') f.value = f.value.slice(0, -1); else if (!d.cmd) f.value += d.t; f.focus(); }
+    });
+    box.appendChild(b);
+  });
+  if (set === 'idx') { const t = document.createElement('span'); t.style.cssText = 'font:13px var(--f-body);color:var(--ink-soft);align-self:center'; t.textContent = 'Tip: press → to come out of a power.'; box.appendChild(t); }
+  return box;
+}
+function makeField() {
+  if (window.customElements && customElements.get('math-field')) {
+    const f = document.createElement('math-field'); f.className = 'mf'; f.setAttribute('math-virtual-keyboard-policy', 'manual'); f.setAttribute('aria-label', 'answer');
+    try { f.inlineShortcuts = {}; f.smartFence = true; f.menuItems = []; } catch (e) { }
+    return f;
+  }
+  const f = document.createElement('input'); f.className = 'mfb'; f.setAttribute('autocomplete', 'off'); f.setAttribute('aria-label', 'answer'); return f;
+}
+const fieldValue = f => f.tagName === 'MATH-FIELD' ? f.value : f.value;
+
+/* ================= question engine =================
+   Q = { tab, lvl, src, text, parts:[{ label, text, steps:[step] }] }
+   step = { k:'math', p, pre, post, ans, ck, hint, why, keys }  or  { k:'choice', p, opts:[], c, hint, why } */
+const LAWS = ['Law 1: $a^{m}\\times a^{n}=a^{m+n}$', 'Law 2: $a^{m}\\div a^{n}=a^{m-n}$', 'Law 3: $\\left(a^{m}\\right)^{n}=a^{mn}$', 'Law 4: $a^{n}\\times b^{n}=\\left(ab\\right)^{n}$', 'Law 5: $a^{n}\\div b^{n}=\\left(\\frac{a}{b}\\right)^{n}$'];
+const lawStep = (c, hint) => ({ k: 'choice', p: 'Which law of indices do you use first?', opts: LAWS, c, hint: hint || 'Look at the operation between the powers: multiply, divide, or a power of a power or of a bracket.' });
+function mount(Q, host, ctx) {
+  const st = { Q, ctx, pi: 0, view: 0, si: Q.parts.map(() => 0), pdone: Q.parts.map(() => false), done: false, cur: null, field: null };
+  const multi = Q.parts.length > 1;
+  host.innerHTML = '<div class="card qcard"><p class="eyebrow"><span class="lab"></span><span class="from src"></span></p><div class="qtext"></div><div class="ptabs"></div></div><div class="steps-col" style="display:grid;gap:12px;min-width:0"><div class="parts"></div><div class="actbar prac"><button class="btn newq" type="button">New question</button><span class="row"><button class="btn nexts" type="button">Next step</button><button class="btn solb showsol" type="button">Show solution</button></span></div><div class="finbox"></div></div>';
+  const qt = host.querySelector('.qtext'), ptabs = host.querySelector('.ptabs'), partsEl = host.querySelector('.parts');
+  host.querySelector('.lab').textContent = ctx.label || '';
+  host.querySelector('.src').textContent = Q.src ? 'Adapted from ' + Q.src : '';
+  qt.innerHTML = tx(Q.text);
+  if (ctx.practice) qt.id = 'qText';
+  const pboxes = Q.parts.map((p, i) => {
+    const d = document.createElement('div'); d.className = 'pbox'; d.hidden = i > 0; d.style.display = 'grid'; d.style.gap = '12px';
+    d.innerHTML = (p.text ? '<p class="ptext">' + (p.label ? '<b>' + p.label + '</b> ' : '') + tx(p.text) + '</p>' : '') + '<div class="steps"></div>';
+    partsEl.appendChild(d); return d;
+  });
+  if (multi) Q.parts.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Part ' + (p.label || i + 1); b.disabled = i > 0; b.addEventListener('click', () => showPart(i)); ptabs.appendChild(b); });
+  else ptabs.hidden = true;
+  function showPart(i) { st.view = i; pboxes.forEach((d, k) => d.hidden = k !== i); [...ptabs.children].forEach((b, k) => { b.classList.toggle('on', k === i); }); }
+  showPart(0);
+  host.querySelector('.newq').addEventListener('click', () => ctx.onNew && ctx.onNew());
+  host.querySelector('.showsol').addEventListener('click', () => { solvePart(st.pi); });
+  host.querySelector('.nexts').addEventListener('click', () => { showStep(); });
+  if (ctx.practice === false) host.querySelector('.actbar').remove();
+
+  function key(pi, si) { return pi + '.' + si; }
+  function renderStep(pi, si) {
+    const s = Q.parts[pi].steps[si], box = pboxes[pi].querySelector('.steps');
+    const n = Q.parts.slice(0, pi).reduce((t, p) => t + p.steps.length, 0) + si + 1;
+    const el = document.createElement('div'); el.className = 'step now'; el.dataset.k = key(pi, si);
+    el.innerHTML = '<div class="sh"><span class="num">' + n + '</span><div class="sp">' + tx(s.p) + '</div></div><div class="body"></div><p class="fb" aria-live="polite"></p><div class="hintbox"></div><div class="srow prac"><button class="btn sm hintb" type="button">💡 Hint</button></div>';
+    const body = el.querySelector('.body'), fb = el.querySelector('.fb');
+    el.querySelector('.hintb').addEventListener('click', () => showHint(el, s));
+    if (s.k === 'choice') {
+      const ch = document.createElement('div'); ch.className = 'chips';
+      const order = s.noShuffle ? s.opts.map((o, i) => i) : shuffle(s.opts.map((o, i) => i));
+      order.forEach(i => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.i = i; b.innerHTML = tx(s.opts[i]);
+        b.addEventListener('click', () => {
+          if (el.classList.contains('done')) return;
+          if (i === s.c) { b.classList.add('good'); ch.querySelectorAll('.chip').forEach(x => x.disabled = true); fb.textContent = ''; complete(pi, si, el, false); }
+          else { b.classList.add('bad'); b.disabled = true; fb.className = 'fb bad'; fb.innerHTML = tx((s.bad && s.bad[i]) || 'Not this one. Think again.'); ctx.onWrong && ctx.onWrong(key(pi, si)); }
+        });
+        ch.appendChild(b);
+      });
+      body.appendChild(ch);
+    } else {
+      const row = document.createElement('div'); row.className = 'ansrow';
+      if (s.pre) row.insertAdjacentHTML('beforeend', '<span class="pre">' + M(s.pre) + '</span>');
+      const f = makeField(); row.appendChild(f);
+      if (s.post) row.insertAdjacentHTML('beforeend', '<span class="post">' + M(s.post) + '</span>');
+      const cb = document.createElement('button'); cb.type = 'button'; cb.className = 'btn sm pri'; cb.textContent = 'Check'; row.appendChild(cb);
+      body.appendChild(row); body.appendChild(keypad(s.keys || Q.keys || 'num', () => f));
+      const check = () => {
+        if (el.classList.contains('done')) return;
+        const v = fieldValue(f).trim();
+        if (!v) { fb.className = 'fb bad'; fb.textContent = 'Type your answer in the box first.'; return; }
+        let r; try { r = s.ck(v); } catch (e) { r = NOREAD; }
+        if (r === true) { fb.textContent = ''; complete(pi, si, el, false); }
+        else { fb.className = 'fb bad'; fb.innerHTML = tx(r); f.classList && f.classList.add('bad'); if (r !== NOREAD && !/^Type /.test(r)) ctx.onWrong && ctx.onWrong(key(pi, si)); }
+      };
+      cb.addEventListener('click', check);
+      f.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+      f.addEventListener('input', () => { f.classList && f.classList.remove('bad'); });
+      st.field = f;
+    }
+    box.appendChild(el); st.cur = { pi, si, el };
+    if (ctx.autofocus !== false && st.field && s.k !== 'choice') setTimeout(() => { try { st.field.focus({ preventScroll: true }); } catch (e) { } }, 40);
+  }
+  function showHint(el, s) { const hb = el.querySelector('.hintbox'); hb.innerHTML = '<div class="note hint">💡 ' + tx(s.hint || 'Look back at the steps above.') + '</div>'; }
+  function complete(pi, si, el, shown) {
+    const s = Q.parts[pi].steps[si];
+    el.classList.remove('now'); el.classList.add('done'); if (shown) el.classList.add('shown');
+    const body = el.querySelector('.body');
+    if (s.k === 'choice') { if (shown) { body.querySelectorAll('.chip').forEach(b => { b.disabled = true; if (+b.dataset.i === s.c) b.classList.add('good'); }); } }
+    else body.innerHTML = '<div class="done-ans">' + (shown ? '<span style="font-size:14px">Answer:</span>' : '✓') + ' ' + M((s.pre || '') + ' ' + s.ans + ' ' + (s.post || '')) + '</div>';
+    el.querySelector('.srow') && el.querySelector('.srow').remove();
+    el.querySelector('.fb').textContent = '';
+    if (s.why) el.insertAdjacentHTML('beforeend', '<div class="note why">' + tx(s.why) + '</div>');
+    st.field = null;
+    st.si[pi] = si + 1;
+    if (si + 1 < Q.parts[pi].steps.length) renderStep(pi, si + 1);
+    else partDone(pi);
+  }
+  function partDone(pi) {
+    st.pdone[pi] = true; if (multi) ptabs.children[pi].classList.add('fin');
+    if (pi + 1 < Q.parts.length) { st.pi = pi + 1; if (multi) ptabs.children[pi + 1].disabled = false; showPart(pi + 1); renderStep(pi + 1, 0); }
+    else { st.done = true; st.cur = null; ctx.onDone && ctx.onDone(st); }
+  }
+  function solvePart(pi) { if (st.done) return; let guard = 50; while (!st.done && st.pi === pi && guard--) showStep(); }
+  function showStep() { if (st.done || !st.cur) return; const { pi, si, el } = st.cur; ctx.onShown && ctx.onShown(key(pi, si)); complete(pi, si, el, true); }
+  st.hint = () => { if (st.done || !st.cur) return null; const { pi, si, el } = st.cur; showHint(el, Q.parts[pi].steps[si]); return key(pi, si); };
+  st.show = () => { if (st.done || !st.cur) return null; const k = key(st.cur.pi, st.cur.si); showStep(); return k; };
+  st.curKey = () => st.cur ? key(st.cur.pi, st.cur.si) : null;
+  st.nSteps = Q.parts.reduce((t, p) => t + p.steps.length, 0);
+  st.doneKeys = () => { const out = []; Q.parts.forEach((p, pi) => { for (let si = 0; si < st.si[pi]; si++) out.push(key(pi, si)); }); return out; };
+  renderStep(0, 0);
+  return st;
+}
+</script>
+<script>
+/* ================= question generators: indices ================= */
+const LETTERS = ['x', 'y', 'a', 'b', 'p', 'h', 'k', 'c'];
+const PAIRS = [['x', 'y'], ['a', 'b'], ['p', 'q'], ['h', 'k'], ['c', 'd'], ['s', 't']];
+const P1 = (v, e) => e === 1 ? String(v) : v + '^{' + e + '}';
+const BR = (x, n) => /^[a-zA-Z]$/.test(x) ? x + '^{' + n + '}' : '\\left(' + x + '\\right)^{' + n + '}';
+const one = (text, steps, o) => Object.assign({ text, parts: [{ steps }] }, o || {});
+const mstep = (p, pre, ans, ck, hint, o) => Object.assign({ k: 'math', p, pre, ans, ck, hint }, o || {});
+
+/* ---------- Tab 1: Laws of indices (Laws 1 to 5, positive integer indices) ---------- */
+function genLaws(l) {
+  if (l === 1) {
+    const t = pick(['L1', 'L1', 'L2', 'L2', 'L3', 'L3', 'L4', 'L4n', 'L5']);
+    const useNum = Math.random() < 0.35, B = useNum ? String(pick([2, 3, 5, 7])) : pick(LETTERS);
+    const ckP = (e) => useNum ? CK.pow(+B, e) : CK.expr(B + '^{' + e + '}');
+    if (t === 'L1') { const m = ri(2, 9), n = ri(2, 9); return one('Simplify $' + B + '^{' + m + '}\\times ' + B + '^{' + n + '}$, leaving your answer in index notation.', [lawStep(0), mstep('Same base, multiplying: add the indices.', B + '^{' + m + '}\\times ' + B + '^{' + n + '}=', B + '^{' + (m + n) + '}', ckP(m + n), 'Add the indices: $' + m + '+' + n + '$. Keep the base $' + B + '$.', { keys: 'idx' })]); }
+    if (t === 'L2') { const n = ri(2, 7), m = n + ri(1, 8); return one('Simplify $' + B + '^{' + m + '}\\div ' + B + '^{' + n + '}$, leaving your answer in index notation.', [lawStep(1), mstep('Same base, dividing: subtract the indices.', B + '^{' + m + '}\\div ' + B + '^{' + n + '}=', B + '^{' + (m - n) + '}', ckP(m - n), 'Subtract the indices: $' + m + '-' + n + '$.', { keys: 'idx' })]); }
+    if (t === 'L3') { const m = ri(2, 6), n = ri(2, 5); return one('Simplify $\\left(' + B + '^{' + m + '}\\right)^{' + n + '}$, leaving your answer in index notation.', [lawStep(2), mstep('A power of a power: multiply the indices.', '\\left(' + B + '^{' + m + '}\\right)^{' + n + '}=', B + '^{' + (m * n) + '}', ckP(m * n), 'Multiply the indices: $' + m + '\\times' + n + '$.', { keys: 'idx' })]); }
+    if (t === 'L4') {
+      const n = ri(2, 4), c = pick([2, 3, 5]), v = pick(LETTERS), w = pick(LETTERS.filter(z => z !== v));
+      const useC = Math.random() < 0.6, inside = useC ? c + v : v + w, ans = useC ? Math.pow(c, n) + v + '^{' + n + '}' : v + '^{' + n + '}' + w + '^{' + n + '}';
+      return one('Simplify $\\left(' + inside + '\\right)^{' + n + '}$.', [lawStep(3, 'The bracket holds a product. Which law raises a product to a power?'), mstep('Raise each factor inside the bracket to the power ' + n + '.', '\\left(' + inside + '\\right)^{' + n + '}=', ans, CK.expr(ans), useC ? 'Work out $' + c + '^{' + n + '}$ and $' + v + '^{' + n + '}$, then multiply.' : 'Both $' + v + '$ and $' + w + '$ get the power ' + n + '.', { keys: 'idx' })]);
+    }
+    if (t === 'L4n') { const n = ri(3, 8), [a, b] = pick([[2, 5], [4, 5], [2, 3], [3, 5], [2, 7]]); return one('Write $' + a + '^{' + n + '}\\times ' + b + '^{' + n + '}$ as a single power.', [lawStep(3, 'Different bases but the same index. Which law combines them?'), mstep('Multiply the bases and keep the index.', a + '^{' + n + '}\\times ' + b + '^{' + n + '}=', (a * b) + '^{' + n + '}', CK.pow(a * b, n), 'Multiply the bases: $' + a + '\\times' + b + '=' + a * b + '$. The index stays ' + n + '.', { keys: 'idx' })]); }
+    { const n = ri(2, 4), v = pick(LETTERS), useC = Math.random() < 0.5, d = useC ? pick([2, 3, 5]) : pick(LETTERS.filter(z => z !== v));
+      const ans = useC ? '\\frac{' + v + '^{' + n + '}}{' + Math.pow(d, n) + '}' : '\\frac{' + v + '^{' + n + '}}{' + d + '^{' + n + '}}';
+      return one('Simplify $\\left(\\frac{' + v + '}{' + d + '}\\right)^{' + n + '}$.', [lawStep(4, 'The bracket holds a fraction (a quotient). Which law raises a quotient to a power?'), mstep('Raise the top and the bottom to the power ' + n + '.', '\\left(\\frac{' + v + '}{' + d + '}\\right)^{' + n + '}=', ans, CK.expr(ans), 'Top: $' + v + '^{' + n + '}$. Bottom: $' + d + '^{' + n + '}' + (useC ? '=' + Math.pow(d, n) : '') + '$.', { keys: 'idx' })]); }
+  }
+  const [X, Y] = pick(PAIRS);
+  if (l === 2) {
+    const t = pick(['mul', 'div', 'pow', 'powf']);
+    if (t === 'mul') {
+      const c1 = ri(2, 6), c2 = ri(2, 6), a = ri(1, 6), b = ri(1, 5), c = ri(1, 6), d = ri(1, 5);
+      const q = mono(c1, [[X, a], [Y, b]]) + '\\times ' + mono(c2, [[X, c], [Y, d]]), ans = mono(c1 * c2, [[X, a + c], [Y, b + d]]);
+      return one('Simplify $' + q + '$.', [
+        mstep('Multiply the numbers first.', c1 + '\\times' + c2 + '=', String(c1 * c2), CK.num(c1 * c2), 'Ordinary multiplication.'),
+        mstep('Now the powers of $' + X + '$ (Law 1).', pw(X, a) + '\\times ' + pw(X, c) + '=', pw(X, a + c), CK.expr(pw(X, a + c)), 'Add the indices. Remember $' + X + '=' + X + '^{1}$.', { keys: 'idx' }),
+        mstep('Now the powers of $' + Y + '$.', pw(Y, b) + '\\times ' + pw(Y, d) + '=', pw(Y, b + d), CK.expr(pw(Y, b + d)), 'Add the indices.', { keys: 'idx' }),
+        mstep('Put it together.', q + '=', ans, CK.expr(ans), 'Number first, then the letters.', { keys: 'idx' })]);
+    }
+    if (t === 'div') {
+      const c2 = ri(2, 5), c1 = c2 * ri(2, 6), c = ri(1, 4), a = c + ri(1, 6), d = ri(1, 4), b = d + ri(1, 5);
+      const q = '\\frac{' + mono(c1, [[X, a], [Y, b]]) + '}{' + mono(c2, [[X, c], [Y, d]]) + '}', ans = mono(c1 / c2, [[X, a - c], [Y, b - d]]);
+      return one('Simplify $' + q + '$.', [
+        mstep('Divide the numbers first.', c1 + '\\div' + c2 + '=', String(c1 / c2), CK.num(c1 / c2), 'Ordinary division.'),
+        mstep('Now the powers of $' + X + '$ (Law 2).', pw(X, a) + '\\div ' + pw(X, c) + '=', pw(X, a - c), CK.expr(pw(X, a - c)), 'Subtract the indices: top minus bottom.', { keys: 'idx' }),
+        mstep('Now the powers of $' + Y + '$.', pw(Y, b) + '\\div ' + pw(Y, d) + '=', pw(Y, b - d), CK.expr(pw(Y, b - d)), 'Subtract the indices.', { keys: 'idx' }),
+        mstep('Put it together.', q + '=', ans, CK.expr(ans), 'Number first, then the letters.', { keys: 'idx' })]);
+    }
+    if (t === 'pow') {
+      const n = ri(2, 3), c = n === 3 ? pick([2, 3]) : pick([2, 3, 4, 5]), a = ri(1, 5), b = ri(1, 4);
+      const q = '\\left(' + mono(c, [[X, a], [Y, b]]) + '\\right)^{' + n + '}', ans = mono(Math.pow(c, n), [[X, a * n], [Y, b * n]]);
+      return one('Simplify $' + q + '$.', [
+        mstep('Law 4: every factor in the bracket gets the power ' + n + '. Start with the number.', c + '^{' + n + '}=', String(Math.pow(c, n)), CK.num(Math.pow(c, n)), 'Multiply ' + c + ' by itself ' + n + ' times.'),
+        mstep('Now $' + X + '$ (Law 3: multiply the indices).', BR(pw(X, a), n) + '=', pw(X, a * n), CK.expr(pw(X, a * n)), 'Multiply: $' + a + '\\times' + n + '$.', { keys: 'idx' }),
+        mstep('Now $' + Y + '$.', BR(pw(Y, b), n) + '=', pw(Y, b * n), CK.expr(pw(Y, b * n)), 'Multiply: $' + b + '\\times' + n + '$.', { keys: 'idx' }),
+        mstep('Put it together.', q + '=', ans, CK.expr(ans), 'Number first, then the letters.', { keys: 'idx' })]);
+    }
+    const n = ri(2, 3), c = n === 3 ? pick([2, 3]) : pick([2, 3, 5]), a = ri(1, 4), b = ri(1, 4);
+    const q = '\\left(\\frac{' + mono(c, [[X, a]]) + '}{' + pw(Y, b) + '}\\right)^{' + n + '}', top = mono(Math.pow(c, n), [[X, a * n]]), bot = pw(Y, b * n), ans = '\\frac{' + top + '}{' + bot + '}';
+    return one('Simplify $' + q + '$.', [
+      lawStep(4, 'A fraction in a bracket raised to a power.'),
+      mstep('Raise the numerator to the power ' + n + '.', '\\left(' + mono(c, [[X, a]]) + '\\right)^{' + n + '}=', top, CK.expr(top), 'Work out $' + c + '^{' + n + '}$ and multiply the index of $' + X + '$ by ' + n + '.', { keys: 'idx' }),
+      mstep('Raise the denominator to the power ' + n + '.', BR(pw(Y, b), n) + '=', bot, CK.expr(bot), 'Multiply the indices.', { keys: 'idx' }),
+      mstep('Write the answer as one fraction.', q + '=', ans, CK.expr(ans), 'Top over bottom.', { keys: 'idx' })]);
+  }
+  const t = pick(['h1', 'h1', 'h2', 'h3', 'h4']);
+  if (t === 'h1') {
+    for (let g = 0; g < 50; g++) {
+      const c1 = pick([2, 3]), n = c1 === 3 ? 2 : pick([2, 3]), c2 = ri(2, 6), N = Math.pow(c1, n) * c2;
+      const c3s = [2, 3, 4, 6, 8, 9, 12, 16].filter(d => N % d === 0 && d < N); if (!c3s.length) continue;
+      const c3 = pick(c3s), a = ri(1, 3), b = ri(1, 3), c = ri(1, 4), d = ri(1, 3), xa = a * n + c, yb = b * n + d, e = ri(1, xa - 1), f = ri(1, yb - 1);
+      const br = '\\left(' + mono(c1, [[X, a], [Y, b]]) + '\\right)^{' + n + '}', exp1 = mono(Math.pow(c1, n), [[X, a * n], [Y, b * n]]);
+      const q = '\\frac{' + br + '\\times ' + mono(c2, [[X, c], [Y, d]]) + '}{' + mono(c3, [[X, e], [Y, f]]) + '}', numr = mono(N, [[X, xa], [Y, yb]]), ans = mono(N / c3, [[X, xa - e], [Y, yb - f]]);
+      return one('Simplify $' + q + '$.', [
+        mstep('Expand the bracket first (Laws 3 and 4).', br + '=', exp1, CK.expr(exp1), 'Raise the number and each letter to the power ' + n + '. Multiply indices.', { keys: 'idx' }),
+        mstep('Simplify the numerator (Law 1).', exp1 + '\\times ' + mono(c2, [[X, c], [Y, d]]) + '=', numr, CK.expr(numr), 'Multiply the numbers. Add the indices of each letter.', { keys: 'idx' }),
+        mstep('Divide by the denominator (Law 2).', '\\frac{' + numr + '}{' + mono(c3, [[X, e], [Y, f]]) + '}=', ans, CK.expr(ans), 'Divide the numbers. Subtract the indices of each letter.', { keys: 'idx' })]);
+    }
+  }
+  if (t === 'h2') {
+    const a = ri(2, 4), m = ri(2, 4), b = ri(2, 5), n = ri(2, 3), tot = a * m + b * n, c = ri(2, tot - 2), V = pick(LETTERS);
+    const q = '\\left(' + V + '^{' + a + '}\\right)^{' + m + '}\\times\\left(' + V + '^{' + b + '}\\right)^{' + n + '}\\div ' + V + '^{' + c + '}';
+    return one('Simplify $' + q + '$, leaving your answer in index notation.', [
+      mstep('First bracket (Law 3).', '\\left(' + V + '^{' + a + '}\\right)^{' + m + '}=', V + '^{' + a * m + '}', CK.expr(V + '^{' + a * m + '}'), 'Multiply the indices.', { keys: 'idx' }),
+      mstep('Second bracket.', '\\left(' + V + '^{' + b + '}\\right)^{' + n + '}=', V + '^{' + b * n + '}', CK.expr(V + '^{' + b * n + '}'), 'Multiply the indices.', { keys: 'idx' }),
+      mstep('Now use Laws 1 and 2.', V + '^{' + a * m + '}\\times ' + V + '^{' + b * n + '}\\div ' + V + '^{' + c + '}=', V + '^{' + (tot - c) + '}', CK.expr(V + '^{' + (tot - c) + '}'), 'Add for ×, subtract for ÷: $' + a * m + '+' + b * n + '-' + c + '$.', { keys: 'idx' })]);
+  }
+  if (t === 'h3') {
+    for (let g = 0; g < 50; g++) {
+      const c = pick([2, 3]), n = c === 3 ? 2 : pick([2, 3]), a = ri(2, 3), b = ri(1, 3), C = Math.pow(c, n), ks = [2, 3, 4, 6, 8, 9].filter(k => C % k === 0 && k < C); if (!ks.length) continue;
+      const k = pick(ks), p = ri(1, a * n - 1), qq = ri(1, b * n - 1);
+      const br = '\\left(\\frac{' + mono(c, [[X, a]]) + '}{' + pw(Y, b) + '}\\right)^{' + n + '}', f2 = '\\frac{' + mono(k, [[X, p]]) + '}{' + pw(Y, qq) + '}', e1 = '\\frac{' + mono(C, [[X, a * n]]) + '}{' + pw(Y, b * n) + '}';
+      const ans = posForm(C / k, 1, [[X, a * n - p], [Y, -(b * n - qq)]]);
+      return one('Simplify $' + br + '\\div ' + f2 + '$.', [
+        mstep('Expand the bracket first (Law 5).', br + '=', e1, CK.expr(e1), 'Raise the top and the bottom to the power ' + n + '.', { keys: 'idx' }),
+        { k: 'choice', p: 'Dividing by a fraction is the same as…', opts: ['multiplying by its reciprocal $\\frac{' + pw(Y, qq) + '}{' + mono(k, [[X, p]]) + '}$', 'dividing the tops and adding the bottoms', 'multiplying by $' + f2 + '$', 'subtracting the indices of the numbers'], c: 0, hint: 'Flip the second fraction and multiply.' },
+        mstep('Multiply and simplify. Leave the answer as a fraction.', e1 + '\\times\\frac{' + pw(Y, qq) + '}{' + mono(k, [[X, p]]) + '}=', ans, CK.expr(ans), 'Numbers: $' + C + '\\div' + k + '$. Subtract indices of $' + X + '$. For $' + Y + '$, more are at the bottom, so it stays at the bottom.', { keys: 'idx' })], { src: 'Textbook Exercise 3A (style)' });
+    }
+  }
+  /* h4: find the unknown index */
+  const B = pick([2, 3, 5, 7]), v = pick(['A', 'B', 'C']);
+  if (v === 'A') { const a = ri(2, 6), n = ri(2, 8); return one('Given that $' + B + '^{' + a + '}\\times ' + B + '^{n}=' + B + '^{' + (a + n) + '}$, find the value of $n$.', [lawStep(0), mstep('Equate the indices: $' + a + '+n=' + (a + n) + '$.', 'n=', String(n), CK.num(n), 'Solve $' + a + '+n=' + (a + n) + '$.')]); }
+  if (v === 'B') { const m = ri(2, 4), n = ri(2, 5); return one('Given that $\\left(' + B + '^{n}\\right)^{' + m + '}=' + B + '^{' + m * n + '}$, find the value of $n$.', [lawStep(2), mstep('Equate the indices: $' + m + 'n=' + m * n + '$.', 'n=', String(n), CK.num(n), 'Divide by ' + m + '.')]); }
+  { const a = ri(2, 5), n = a + ri(2, 7); return one('Given that $\\frac{' + B + '^{n}}{' + B + '^{' + a + '}}=' + B + '^{' + (n - a) + '}$, find the value of $n$.', [lawStep(1), mstep('Equate the indices: $n-' + a + '=' + (n - a) + '$.', 'n=', String(n), CK.num(n), 'Add ' + a + ' to both sides.')]); }
+}
+
+/* ---------- Tab 2: zero, negative and rational indices ---------- */
+const ROOTS = [[2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [9, 2], [10, 2], [2, 3], [3, 3], [4, 3], [5, 3], [10, 3], [2, 4], [3, 4], [2, 5], [3, 5], [2, 6]]; // [r, n]: r^n
+function genZneg(l) {
+  if (l === 1) {
+    const t = pick(['zero', 'neg', 'neg', 'negf', 'rat', 'rat', 'toIdx']);
+    if (t === 'zero') {
+      const v = pick(['A', 'B', 'C']);
+      if (v === 'A') { const a = ri(2, 99), c = ri(2, 9); return one('Evaluate $' + a + '^{0}\\times ' + c + '$.', [{ k: 'choice', p: 'What is $' + a + '^{0}$?', opts: ['$1$', '$0$', '$' + a + '$', 'undefined'], c: 0, hint: 'Any non-zero number to the power 0 is 1. (The pattern $a^{2},a^{1},a^{0}$ divides by $a$ each time.)' }, mstep('Now finish.', a + '^{0}\\times ' + c + '=', String(c), CK.num(c), '$1\\times' + c + '$.')]); }
+      if (v === 'B') { const a = ri(2, 30), b = ri(2, 30); return one('Evaluate $' + a + '^{0}+' + b + '^{0}$.', [{ k: 'choice', p: 'What is $' + a + '^{0}$?', opts: ['$1$', '$0$', '$' + a + '$', '$\\frac{1}{' + a + '}$'], c: 0, hint: 'Zero index: $a^{0}=1$.' }, mstep('Now finish.', a + '^{0}+' + b + '^{0}=', '2', CK.num(2), 'Each term is 1.')]); }
+      { const c = ri(2, 9), V = pick(LETTERS); return one('Simplify $' + c + V + '^{0}$ and $\\left(' + c + V + '\\right)^{0}$, where $' + V + '\\neq0$.', [mstep('Only $' + V + '$ has the index 0 here.', c + V + '^{0}=', String(c), CK.num(c), '$' + V + '^{0}=1$, so this is $' + c + '\\times1$.'), mstep('Here the whole bracket has the index 0.', '\\left(' + c + V + '\\right)^{0}=', '1', CK.num(1), 'Anything (non-zero) to the power 0 is 1.')]); }
+    }
+    if (t === 'neg') { const [b, n] = pick([[2, 1], [2, 2], [2, 3], [2, 4], [2, 5], [3, 1], [3, 2], [3, 3], [4, 2], [4, 3], [5, 2], [5, 3], [10, 2], [10, 3], [6, 2], [7, 2]]); const v = Math.pow(b, n);
+      return one('Evaluate $' + b + '^{-' + n + '}$ without using a calculator.', [mstep('Rewrite with a positive index: $a^{-n}=\\frac{1}{a^{n}}$.', b + '^{-' + n + '}=', '\\frac{1}{' + b + '^{' + n + '}}', ln => { const a = readAst(ln); if (!a) return NOREAD; if (!sameValue(a, '\\frac{1}{' + v + '}')) return 'Not quite. A negative index means one over the power.'; if (facts(a).negExp) return 'Correct value, but write it with a positive index.'; return true; }, 'A negative index means "one over": $' + b + '^{-' + n + '}=\\frac{1}{' + b + '^{' + n + '}}$.', { keys: 'num' }),
+        mstep('Evaluate.', b + '^{-' + n + '}=', '\\frac{1}{' + v + '}', CK.num(1 / v), '$' + b + '^{' + n + '}=' + v + '$.', { keys: 'num' })]); }
+    if (t === 'negf') { const [p, q] = pick([[2, 3], [3, 4], [2, 5], [3, 5], [4, 5], [1, 3], [1, 2], [5, 2], [3, 2]]), n = pick([1, 2, 2, 3]);
+      const fl = '\\left(\\frac{' + q + '}{' + p + '}\\right)^{' + n + '}';
+      return one('Evaluate $\\left(\\frac{' + p + '}{' + q + '}\\right)^{-' + n + '}$ without using a calculator.', [mstep('Flip the fraction to make the index positive.', '\\left(\\frac{' + p + '}{' + q + '}\\right)^{-' + n + '}=', fl, ln => { const a = readAst(ln); if (!a) return NOREAD; if (!sameValue(a, fl)) return 'Not quite. Flip the fraction: the top becomes the bottom.'; if (facts(a).negExp) return 'Correct value, but write it with a positive index.'; return true; }, '$\\left(\\frac{a}{b}\\right)^{-n}=\\left(\\frac{b}{a}\\right)^{n}$.', { keys: 'num' }),
+        mstep('Evaluate.', fl + '=', fracL(Math.pow(q, n), Math.pow(p, n)), CK.num(Math.pow(q, n) / Math.pow(p, n)), 'Raise the top and bottom to the power ' + n + '.', { keys: 'num' })]); }
+    if (t === 'rat') { const [r, n] = pick(ROOTS.filter(x => Math.pow(x[0], x[1]) <= 1000)), b = Math.pow(r, n), rl = n === 2 ? '\\sqrt{' + b + '}' : '\\sqrt[' + n + ']{' + b + '}';
+      return one('Evaluate $' + b + '^{\\frac{1}{' + n + '}}$ without using a calculator.', [{ k: 'choice', p: 'Which is the same as $' + b + '^{\\frac{1}{' + n + '}}$?', opts: ['$' + rl + '$', '$\\frac{' + b + '}{' + n + '}$', '$' + b + '^{' + n + '}$', '$\\frac{1}{' + b + '^{' + n + '}}$'], c: 0, hint: '$a^{\\frac{1}{n}}=\\sqrt[n]{a}$: the denominator of the index is the root.' },
+        mstep('Evaluate.', rl + '=', String(r), CK.num(r), 'Which number multiplied by itself ' + (n === 2 ? 'twice' : n + ' times') + ' gives ' + b + '?')]); }
+    { const n = ri(2, 6), m = pick([1, 2, 3, 4, 5].filter(z => gcd(z, n) === 1 && z !== n)), V = pick(LETTERS), rl = (n === 2 ? '\\sqrt{' : '\\sqrt[' + n + ']{') + (m === 1 ? V : V + '^{' + m + '}') + '}';
+      return one('Write $' + rl + '$ and $\\frac{1}{' + rl + '}$ in index form.', [{ k: 'choice', p: 'Which is the same as $' + rl + '$?', opts: ['$' + V + '^{' + expL(m, n) + '}$', '$' + V + '^{' + expL(n, m) + '}$', '$' + V + '^{' + (m * n) + '}$', '$' + V + '^{' + (m - n) + '}$'], c: 0, hint: '$\\sqrt[n]{a^{m}}=a^{\\frac{m}{n}}$: the root goes on the bottom of the index.' },
+        mstep('Now write $\\frac{1}{' + rl + '}$ in index form.', '\\frac{1}{' + rl + '}=', V + '^{' + expL(-m, n) + '}', CK.expr(V + '^{' + expL(-m, n) + '}'), 'One over a power gives a negative index.', { keys: 'idx' })]); }
+  }
+  if (l === 2) {
+    const t = pick(['rp', 'rp', 'rpf', 'pos', 'pos', 'negbr']);
+    if (t === 'rp') {
+      const [r, n] = pick(ROOTS.filter(x => x[0] <= 5 && Math.pow(x[0], x[1]) <= 1024 && x[1] >= 2)), b = Math.pow(r, n), m = pick([2, 3, 4, 5].filter(z => gcd(z, n) === 1).filter(z => Math.pow(r, z) <= 1100)), neg = Math.random() < 0.45;
+      const e = (neg ? '-' : '') + '\\frac{' + m + '}{' + n + '}', rl = (n === 2 ? '\\sqrt{' + b + '}' : '\\sqrt[' + n + ']{' + b + '}'), val = Math.pow(r, neg ? -m : m);
+      const steps = [];
+      if (neg) steps.push(mstep('Deal with the negative index first.', b + '^{' + e + '}=', '\\frac{1}{' + b + '^{\\frac{' + m + '}{' + n + '}}}', ln => { const a = readAst(ln); if (!a) return NOREAD; if (!sameValue(a, String(val))) return 'Not quite. A negative index means one over the power.'; if (facts(a).negExp) return 'Correct value, but write it with a positive index.'; return true; }, '$a^{-n}=\\frac{1}{a^{n}}$.', { keys: 'num' }));
+      steps.push(mstep('Take the root first (the bottom of the index).', rl + '=', String(r), CK.num(r), 'Which number to the power ' + n + ' is ' + b + '?'));
+      steps.push(mstep('Then raise it to the power ' + m + (neg ? ' and finish' : '') + '.', b + '^{' + e + '}=', neg ? fracL(1, Math.pow(r, m)) : String(Math.pow(r, m)), CK.num(val), '$' + r + '^{' + m + '}=' + Math.pow(r, m) + '$' + (neg ? ', then one over it.' : '.'), { keys: 'num' }));
+      return one('Evaluate $' + b + '^{' + e + '}$ without using a calculator.', steps);
+    }
+    if (t === 'rpf') {
+      const n = pick([2, 3]), p = ri(2, n === 2 ? 5 : 3), q = pick([2, 3, 4, 5].filter(z => z !== p && gcd(z, p) === 1)), m = pick([1, 2, 3].filter(z => gcd(z, n) === 1 && z !== n)).valueOf();
+      const P = Math.pow(p, n), Qn = Math.pow(q, n), e = '-\\frac{' + m + '}{' + n + '}', fl = '\\left(\\frac{' + Qn + '}{' + P + '}\\right)^{\\frac{' + m + '}{' + n + '}}';
+      const S3 = [
+        mstep('Flip the fraction to make the index positive.', '\\left(\\frac{' + P + '}{' + Qn + '}\\right)^{' + e + '}=', fl, ln => { const a = readAst(ln); if (!a) return NOREAD; if (!sameValue(a, fl)) return 'Not quite. Flip the fraction.'; if (facts(a).negExp) return 'Correct value, but write it with a positive index.'; return true; }, '$\\left(\\frac{a}{b}\\right)^{-n}=\\left(\\frac{b}{a}\\right)^{n}$.', { keys: 'num' }),
+        mstep('Take the ' + (n === 2 ? 'square' : 'cube') + ' root of the top and the bottom.', '\\left(\\frac{' + Qn + '}{' + P + '}\\right)^{\\frac{1}{' + n + '}}=', fracL(q, p), CK.num(q / p), (n === 2 ? '$\\sqrt{' + Qn + '}$ and $\\sqrt{' + P + '}$' : '$\\sqrt[3]{' + Qn + '}$ and $\\sqrt[3]{' + P + '}$') + '.', { keys: 'num' }),
+        mstep('Raise to the power ' + m + '.', fl + '=', fracL(Math.pow(q, m), Math.pow(p, m)), CK.num(Math.pow(q / p, m)), 'Raise the top and the bottom to the power ' + m + '.', { keys: 'num' })];
+      if (m === 1) S3.pop();
+      return one('Evaluate $\\left(\\frac{' + P + '}{' + Qn + '}\\right)^{' + e + '}$, giving your answer as a fraction.', S3);
+    }
+    const V = pick(LETTERS);
+    if (t === 'pos') {
+      const div = Math.random() < 0.5;
+      for (let g = 0; g < 50; g++) {
+        const a = ri(-6, 6), b = ri(-6, 6); if (!a || !b || (a > 0 && b > 0)) continue;
+        const res = div ? a - b : a + b; if (!res) continue;
+        const c1 = ri(2, 8), c2 = div ? pick([2, 3, 4].filter(z => true)) : ri(2, 5);
+        const q = div ? '\\frac{' + c1 + V + '^{' + a + '}}{' + c2 + V + '^{' + b + '}}' : c1 + V + '^{' + a + '}\\times ' + c2 + V + '^{' + b + '}';
+        const [cn, cd] = div ? [c1, c2] : [c1 * c2, 1], ans = posForm(cn, cd, [[V, res]]);
+        return one('Simplify $' + q + '$, expressing your answer in positive index form.', [
+          mstep('Work out the index of $' + V + '$ first' + (div ? ' (Law 2: subtract).' : ' (Law 1: add).'), V + '^{' + a + '}' + (div ? '\\div ' : '\\times ') + V + '^{' + b + '}=' + V + '^{\\square}\\quad\\square=', String(res), CK.num(res), div ? '$' + a + '-(' + b + ')$. Careful with the signs.' : '$' + a + '+(' + b + ')$.'),
+          mstep('Write the whole answer in positive index form.', q + '=', ans, CK.expr(ans, { pos: true }), res < 0 ? 'A negative index means the power goes to the bottom of a fraction: $' + V + '^{' + res + '}=\\frac{1}{' + V + '^{' + (-res) + '}}$.' : 'The index is positive, so ' + V + ' stays on top.', { keys: 'idx' })]);
+      }
+    }
+    { const c = pick([2, 3, 5]), a = ri(1, 4), n = pick([1, 2, 3]); const ans = '\\frac{' + pw(V, a * n) + '}{' + Math.pow(c, n) + '}';
+      return one('Simplify $\\left(' + c + V + '^{-' + a + '}\\right)^{-' + n + '}$, expressing your answer in positive index form.', [
+        mstep('The number part: $' + c + '^{-' + n + '}$.', c + '^{-' + n + '}=', fracL(1, Math.pow(c, n)), CK.num(1 / Math.pow(c, n)), 'Negative index: one over $' + c + '^{' + n + '}$.', { keys: 'num' }),
+        mstep('The letter part (Law 3): multiply the indices.', '\\left(' + V + '^{-' + a + '}\\right)^{-' + n + '}=', pw(V, a * n), CK.expr(pw(V, a * n)), '$(-' + a + ')\\times(-' + n + ')$ is positive.', { keys: 'idx' }),
+        mstep('Put it together in positive index form.', '\\left(' + c + V + '^{-' + a + '}\\right)^{-' + n + '}=', ans, CK.expr(ans, { pos: true }), 'Multiply the two parts.', { keys: 'idx' })]); }
+  }
+  /* hard */
+  const t = pick(['rootmul', 'fracpow', 'fracpow', 'twobr', 'ol2020']);
+  const V = pick(['a', 'x', 'p', 'm']);
+  if (t === 'rootmul') {
+    const p = ri(2, 6), q = pick([1, 2, 3, 4, 5].filter(z => gcd(z, p) === 1 && z < 2 * p)), r = pick([2, 3, 4, 5, 6].filter(z => z !== p)), s = pick([1, 2, 3].filter(z => gcd(z, r) === 1));
+    const rt = (n, k) => (n === 2 ? '\\sqrt{' : '\\sqrt[' + n + ']{') + (k === 1 ? V : V + '^{' + k + '}') + '}';
+    const e1 = V + '^{' + expL(q, p) + '}', e2 = V + '^{' + expL(s, r) + '}', num = q * r + s * p, den = p * r, ans = pw(V, num, den);
+    return one('Simplify $' + rt(p, q) + '\\times ' + rt(r, s) + '$, expressing your answer in index form.', [
+      mstep('Write the first root in index form.', rt(p, q) + '=', e1, CK.expr(e1), '$\\sqrt[n]{a^{m}}=a^{\\frac{m}{n}}$.', { keys: 'idx' }),
+      mstep('Write the second root in index form.', rt(r, s) + '=', e2, CK.expr(e2), 'The root goes on the bottom of the index.', { keys: 'idx' }),
+      mstep('Multiply (Law 1: add the indices).', e1 + '\\times ' + e2 + '=', ans, CK.expr(ans), 'Add the fractions $' + expL(q, p) + '+' + expL(s, r) + '$ using a common denominator.', { keys: 'idx' })], { src: 'Textbook Exercise 3B Q16 (style)' });
+  }
+  if (t === 'fracpow') {
+    const [X, Y] = pick([['x', 'y'], ['a', 'b'], ['t', 'v'], ['p', 'q']]), n = pick([2, 3, 4]), c = n === 4 ? 2 : pick([2, 3]), a = ri(1, 3), b = ri(1, 4), C = Math.pow(c, n);
+    const inside = '\\frac{' + mono(C, [[X, a * n]]) + '}{' + pw(Y, b * n) + '}', fl = '\\left(\\frac{' + pw(Y, b * n) + '}{' + mono(C, [[X, a * n]]) + '}\\right)^{\\frac{1}{' + n + '}}', ans = '\\frac{' + pw(Y, b) + '}{' + mono(c, [[X, a]]) + '}';
+    return one('Simplify $\\left(' + inside + '\\right)^{-\\frac{1}{' + n + '}}$, expressing your answer in positive index form.', [
+      mstep('Flip the fraction to make the index positive.', '\\left(' + inside + '\\right)^{-\\frac{1}{' + n + '}}=', fl, ln => { const a = readAst(ln); if (!a) return NOREAD; if (!sameValue(a, fl)) return 'Not quite. Flip the fraction inside the bracket.'; if (facts(a).negExp) return 'Correct value, but make the outside index positive by flipping.'; return true; }, '$\\left(\\frac{a}{b}\\right)^{-n}=\\left(\\frac{b}{a}\\right)^{n}$.', { keys: 'idx' }),
+      mstep('The number: $' + C + '^{\\frac{1}{' + n + '}}$.', C + '^{\\frac{1}{' + n + '}}=', String(c), CK.num(c), 'The ' + (n === 2 ? 'square' : n === 3 ? 'cube' : 'fourth') + ' root of ' + C + '.'),
+      mstep('Finish: multiply each index by $\\frac{1}{' + n + '}$.', '\\left(' + inside + '\\right)^{-\\frac{1}{' + n + '}}=', ans, CK.expr(ans, { pos: true }), '$' + a * n + '\\times\\frac{1}{' + n + '}=' + a + '$ and $' + b * n + '\\times\\frac{1}{' + n + '}=' + b + '$.', { keys: 'idx' })], { src: 'Textbook Exercise 3B Q16(f) (style)' });
+  }
+  if (t === 'twobr') {
+    const [X, Y] = pick([['a', 'b'], ['x', 'y']]), m = pick([2, 3]), n = m === 2 ? 3 : 2;
+    const a = pick([-2, -1, 1, 2, 4]), b = pick([1, 2, 3, 4, 5]), c = pick([1, 2, 4, 3]), d = pick([-5, -3, -1, -4]);
+    const ax = [a * n + c * m, m * n], by = [b * n + d * m, m * n]; // a/m + c/n etc
+    if (!ax[0] || !by[0]) return genZneg(3);
+    const b1 = '\\left(' + P1(X, a) + P1(Y, b) + '}\\right)^{\\frac{1}{' + m + '}}', b2 = '\\left(' + P1(X, c) + P1(Y, d) + '}\\right)^{\\frac{1}{' + n + '}}';
+    const e1 = pw(X, a, m) + pw(Y, b, m), e2 = pw(X, c, n) + pw(Y, d, n), ans = posForm(1, 1, [[X, ax[0], ax[1]], [Y, by[0], by[1]]]);
+    return one('Simplify $' + b1 + '\\times ' + b2 + '$, expressing your answer in positive index form.', [
+      mstep('Expand the first bracket.', b1 + '=', e1, CK.expr(e1), 'Multiply each index by $\\frac{1}{' + m + '}$.', { keys: 'idx' }),
+      mstep('Expand the second bracket.', b2 + '=', e2, CK.expr(e2), 'Multiply each index by $\\frac{1}{' + n + '}$.', { keys: 'idx' }),
+      mstep('Multiply (add the indices) and write in positive index form.', e1 + '\\times ' + e2 + '=', ans, CK.expr(ans, { pos: true }), 'Add the indices of $' + X + '$, then of $' + Y + '$. A negative index goes to the bottom.', { keys: 'idx' })], { src: 'Textbook Exercise 3B Q17 (style)' });
+  }
+  return one('Simplify $\\left(\\frac{a^{9}}{27b^{13}}\\right)^{-\\frac{1}{3}}$, expressing your answer in positive index form.', [
+    mstep('Flip the fraction to make the index positive.', '\\left(\\frac{a^{9}}{27b^{13}}\\right)^{-\\frac{1}{3}}=', '\\left(\\frac{27b^{13}}{a^{9}}\\right)^{\\frac{1}{3}}', ln => { const a = readAst(ln); if (!a) return NOREAD; if (!sameValue(a, '\\left(\\frac{27b^{13}}{a^{9}}\\right)^{\\frac{1}{3}}')) return 'Not quite. Flip the fraction.'; if (facts(a).negExp) return 'Correct value, but make the index positive by flipping.'; return true; }, '$\\left(\\frac{a}{b}\\right)^{-n}=\\left(\\frac{b}{a}\\right)^{n}$.', { keys: 'idx' }),
+    mstep('The number: $27^{\\frac{1}{3}}$.', '27^{\\frac{1}{3}}=', '3', CK.num(3), 'Cube root of 27.'),
+    mstep('Finish: multiply each index by $\\frac{1}{3}$.', '\\left(\\frac{a^{9}}{27b^{13}}\\right)^{-\\frac{1}{3}}=', '\\frac{3b^{\\frac{13}{3}}}{a^{3}}', CK.expr('\\frac{3b^{\\frac{13}{3}}}{a^{3}}', { pos: true }), '$13\\times\\frac{1}{3}=\\frac{13}{3}$ and $9\\times\\frac{1}{3}=3$.', { keys: 'idx' })], { src: 'O-Level 2020 Paper 2 Q1(d)' });
+}
+
+/* ---------- Tab 3: put it together (equations, exam-style simplifying) ---------- */
+const BASES = { 2: [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024], 3: [3, 9, 27, 81, 243, 729], 5: [5, 25, 125, 625, 3125], 7: [7, 49, 343], 10: [10, 100, 1000, 10000] };
+function powNum(g, k) { // LaTeX for g^k as a plain number or fraction
+  return k >= 0 ? nL(Math.pow(g, k)) : '\\frac{1}{' + nL(Math.pow(g, -k)) + '}';
+}
+const baseStep = g => ({ k: 'choice', p: 'Write both sides as powers of the same base. Which base?', opts: ['$2$', '$3$', '$5$', '$7$'], c: [2, 3, 5, 7].indexOf(g), hint: 'Which prime number divides both bases?' });
+function genMixed(l) {
+  if (l === 1) {
+    const t = pick(['eq', 'eq', 'eq', 'root', 'num']);
+    if (t === 'eq') {
+      const g = pick([2, 2, 3, 3, 5, 10]); let k; do { k = ri(-3, g === 2 ? 7 : 4); } while (k === 1);
+      const R = powNum(g, k);
+      return one('Solve the equation $' + g + '^{x}=' + R + '$.', [
+        mstep('Write the right-hand side as a power of $' + g + '$.', R + '=', g + '^{' + k + '}', CK.pow(g, k), k < 0 ? 'A fraction "one over" gives a negative index.' : k === 0 ? 'What power of ' + g + ' gives 1?' : 'How many ' + g + 's multiply to make ' + R.replace(/\\,/g, ' ') + '?', { keys: 'idx' }),
+        mstep('Same base, so the indices are equal.', 'x=', String(k), CK.num(k), 'Compare $' + g + '^{x}=' + g + '^{' + k + '}$.')]);
+    }
+    if (t === 'root') {
+      const [g, u] = pick([[2, 2], [2, 3], [3, 2], [2, 4], [3, 3], [5, 2], [2, 5]]), B = Math.pow(g, u), k = pick([1, 1, -1, 2, 3].filter(z => gcd(z, u) === 1 && z !== u));
+      const R = powNum(g, k);
+      return one('Solve the equation $' + B + '^{x}=' + R + '$.', [
+        mstep('Write $' + B + '$ as a power of $' + g + '$.', B + '=', g + '^{' + u + '}', CK.pow(g, u), B + ' is a power of ' + g + '.', { keys: 'idx' }),
+        mstep('So $\\left(' + g + '^{' + u + '}\\right)^{x}=' + g + '^{' + u + 'x}=' + g + '^{' + k + '}$. Equate the indices.', 'x=', expL(k, u), CK.num(k / u), 'Solve $' + u + 'x=' + k + '$.', { keys: 'num' })]);
+    }
+    const g = pick([2, 3, 5, 10]), a = ri(2, 6), b = -ri(a + 1, a + 3), res = a + b;
+    return one('Evaluate $' + g + '^{' + a + '}\\times ' + g + '^{' + b + '}$ without using a calculator.', [
+      mstep('Use Law 1: write it as a single power.', g + '^{' + a + '}\\times ' + g + '^{' + b + '}=', g + '^{' + res + '}', CK.pow(g, res), 'Add the indices: $' + a + '+(' + b + ')$.', { keys: 'idx' }),
+      mstep('Evaluate.', g + '^{' + res + '}=', fracL(1, Math.pow(g, -res)), CK.num(Math.pow(g, res)), 'Negative index: one over the power.', { keys: 'num' })]);
+  }
+  if (l === 2) {
+    const t = pick(['eq2', 'eq2', 'eq2', 'ev3', 'ol']);
+    if (t === 'eq2') {
+      for (let gg = 0; gg < 100; gg++) {
+        const g = pick([2, 3, 5]), u = ri(1, g === 2 ? 3 : 2), us = [1, 2, 3].filter(z => z !== u && Math.pow(g, z) <= 125), v = pick(us.length ? us : [1]);
+        const p = pick([1, 1, 2]), q = ri(-2, 2), x0 = ri(-2, 4), T = u * (p * x0 + q); if (T % v) continue;
+        const k = T / v, B1 = Math.pow(g, u), B2 = Math.pow(g, v);
+        const lin = (p === 1 ? '' : p) + 'x' + (q > 0 ? '+' + q : q < 0 ? String(q) : '');
+        const lhs = B1 + '^{' + lin + '}', rhs = k === 0 ? '1' : k > 0 ? P1(B2, k) : '\\frac{1}{' + P1(B2, -k) + '}';
+        const lhsG = g + '^{' + (u === 1 ? lin : u + '(' + lin + ')') + '}';
+        return one('Solve the equation $' + lhs + '=' + rhs + '$.', [baseStep(g),
+          mstep('Write the left-hand side as a power of $' + g + '$.', lhs + '=', lhsG, ln => { const a = readAst(ln); if (!a) return NOREAD; if (!sameValue(a, lhsG)) return 'Not quite. Write ' + B1 + ' as a power of ' + g + ' first, then multiply the indices.' + supTip(ln); if (!(a[0] === '^' && a[1][0] === 'n' && a[1][1] === g)) return 'Correct value, but write it as one power of ' + g + '.'; return true; }, '$' + B1 + '=' + g + '^{' + u + '}$, so the index becomes $' + u + '\\times(' + lin + ')$.', { keys: 'idx' }),
+          mstep('Write the right-hand side as a power of $' + g + '$.', rhs + '=', g + '^{' + T + '}', CK.pow(g, T), k < 0 ? 'One over a power gives a negative index.' : '$' + B2 + '=' + g + '^{' + v + '}$.', { keys: 'idx' }),
+          mstep('Equate the indices and solve for $x$.', 'x=', String(x0), CK.num(x0), 'Solve $' + (u === 1 ? lin : u + '(' + lin + ')') + '=' + T + '$.')], { src: Math.random() < 0.3 ? 'Sec 3 EOY 2025 (style)' : null });
+      }
+    }
+    if (t === 'ev3') {
+      for (let gg = 0; gg < 100; gg++) {
+        const g = pick([2, 3]), a = ri(2, 5), b = ri(1, 3), c = ri(1, 3), r = a + 2 * b - 3 * c; if (r < -3 || r > 4) continue;
+        const q = '\\frac{' + g + '^{' + a + '}\\times ' + P1(g * g, b) + '}{' + P1(g * g * g, c) + '}';
+        return one('Evaluate $' + q + '$ without using a calculator.', [
+          mstep('Write the numerator as a single power of $' + g + '$.', g + '^{' + a + '}\\times ' + P1(g * g, b) + '=', g + '^{' + (a + 2 * b) + '}', CK.pow(g, a + 2 * b), '$' + g * g + '=' + g + '^{2}$, so $' + P1(g * g, b) + '=' + g + '^{' + 2 * b + '}$.', { keys: 'idx' }),
+          mstep('Write the denominator as a power of $' + g + '$.', g * g * g + '^{' + c + '}=', g + '^{' + 3 * c + '}', CK.pow(g, 3 * c), '$' + g * g * g + '=' + g + '^{3}$.', { keys: 'idx' }),
+          mstep('Divide (Law 2) and evaluate.', q + '=', powNum(g, r), CK.num(Math.pow(g, r)), '$' + g + '^{' + (a + 2 * b) + '-' + 3 * c + '}=' + g + '^{' + r + '}$.', { keys: 'num' })]);
+      }
+    }
+    const v = pick([0, 1, 2]);
+    if (v === 0) return one('Simplify $\\frac{18h^{3}j^{3}}{5k^{3}}\\div\\frac{3h^{5}k}{10j^{2}}$, expressing your answer in positive index form.', [
+      { k: 'choice', p: 'First, change the division into a multiplication.', opts: ['$\\frac{18h^{3}j^{3}}{5k^{3}}\\times\\frac{10j^{2}}{3h^{5}k}$', '$\\frac{5k^{3}}{18h^{3}j^{3}}\\times\\frac{3h^{5}k}{10j^{2}}$', '$\\frac{18h^{3}j^{3}}{5k^{3}}\\times\\frac{3h^{5}k}{10j^{2}}$'], c: 0, hint: 'Keep the first fraction, flip the second.' },
+      mstep('The numbers: $\\frac{18\\times10}{5\\times3}$.', '\\frac{18\\times10}{5\\times3}=', '12', CK.num(12), '$180\\div15$.'),
+      mstep('Now combine the letters and write the answer.', '\\frac{18h^{3}j^{3}}{5k^{3}}\\div\\frac{3h^{5}k}{10j^{2}}=', '\\frac{12j^{5}}{h^{2}k^{4}}', CK.expr('\\frac{12j^{5}}{h^{2}k^{4}}', { pos: true }), '$h$: $3-5=-2$ (goes to the bottom). $j$: $3+2=5$. $k$: $3+1=4$ on the bottom.', { keys: 'idx' })], { src: 'O-Level 2017 Paper 2 Q1(c)' });
+    if (v === 1) return one('Simplify $\\frac{\\left(4a^{2}b^{3}\\right)^{2}}{2a^{-1}b^{5}}$, expressing your answer in positive index form.', [
+      mstep('Expand the bracket.', '\\left(4a^{2}b^{3}\\right)^{2}=', '16a^{4}b^{6}', CK.expr('16a^{4}b^{6}'), 'Square the 4 and double each index.', { keys: 'idx' }),
+      mstep('Divide (Law 2).', '\\frac{16a^{4}b^{6}}{2a^{-1}b^{5}}=', '8a^{5}b', CK.expr('8a^{5}b', { pos: true }), '$a$: $4-(-1)=5$. $b$: $6-5=1$.', { keys: 'idx' })], { src: 'Sec 3 EOY 2025 Paper 2 Q2(a)' });
+    return one('Simplify $\\left(2c^{3}d^{2}\\right)^{3}$.', [
+      mstep('The number part.', '2^{3}=', '8', CK.num(8), '$2\\times2\\times2$.'),
+      mstep('Now the whole answer.', '\\left(2c^{3}d^{2}\\right)^{3}=', '8c^{9}d^{6}', CK.expr('8c^{9}d^{6}'), 'Multiply each index by 3.', { keys: 'idx' })], { src: 'O-Level 2023 Paper 1 Q3(a)' });
+  }
+  /* hard */
+  const t = pick(['sumk', 'sumk', 'simul', 'simul', 'kfac', 'kfac', 'bend']);
+  if (t === 'sumk') {
+    const [p, a, b, j] = pick([[5, 16, 9, 2], [5, 20, 5, 2], [5, 24, 1, 2], [5, 7, 18, 2], [3, 4, 5, 2], [3, 1, 8, 2], [3, 2, 7, 2], [3, 20, 7, 3], [2, 3, 5, 3], [2, 5, 11, 4], [2, 9, 7, 4]]);
+    const tt = ri(1, 3), m = 2 * tt, S = a + b, k = m + j;
+    const src = p === 5 && a === 16 ? 'O-Level 2023 Paper 1 Q3(b)' : 'O-Level 2023 Paper 1 Q3(b) (style)';
+    return one('$' + a + '\\times' + p + '^{' + m + '}+' + b + '\\times' + P1(p * p, tt) + '=' + p + '^{k}$. Use the laws of indices to find the value of $k$. Show your working.', [
+      mstep('Write $' + p * p + '^{' + tt + '}$ as a power of $' + p + '$.', p * p + '^{' + tt + '}=', p + '^{' + m + '}', CK.pow(p, m), '$' + p * p + '=' + p + '^{2}$, then Law 3.', { keys: 'idx' }),
+      mstep('Both terms now have $' + p + '^{' + m + '}$. Factorise.', a + '\\times' + p + '^{' + m + '}+' + b + '\\times' + p + '^{' + m + '}=', S + '\\times' + p + '^{' + m + '}', ln => { const r = readAst(ln); if (!r) return NOREAD; let x; try { x = ev(r, {}); } catch (e) { return 'Type numbers only.'; } return close(x, S * Math.pow(p, m)) ? true : 'Not quite. Add the numbers in front: ' + a + ' + ' + b + '.'; }, 'Like collecting like terms: $' + a + '$ lots plus $' + b + '$ lots.', { keys: 'idx' }),
+      mstep('Write ' + S + ' as a power of $' + p + '$.', S + '=', p + '^{' + j + '}', CK.pow(p, j), S + ' is a power of ' + p + '.', { keys: 'idx' }),
+      mstep('Now $' + p + '^{' + j + '}\\times' + p + '^{' + m + '}=' + p + '^{k}$.', 'k=', String(k), CK.num(k), 'Law 1: add the indices.')], { src });
+  }
+  if (t === 'simul') {
+    const x = ri(1, 5), y = ri(1, 3), S = x + 2 * y, D = x - 2 * y, g2 = pick([3, 5]);
+    const V1 = S <= 10 ? nL(Math.pow(2, S)) : '2^{' + S + '}', V2 = powNum(g2, D);
+    return one('Given that $2^{x}\\times4^{y}=' + V1 + '$ and $\\frac{' + g2 + '^{x}}{' + g2 * g2 + '^{y}}=' + V2 + '$, find the values of $x$ and $y$.', [
+      mstep('First equation: $2^{x}\\times2^{2y}=2^{x+2y}$. Write $' + V1 + '$ as a power of 2.', 'x+2y=', String(S), CK.num(S), '$4^{y}=\\left(2^{2}\\right)^{y}=2^{2y}$. Then $' + V1 + '=2^{' + S + '}$.'),
+      mstep('Second equation: $\\frac{' + g2 + '^{x}}{' + g2 + '^{2y}}=' + g2 + '^{x-2y}$. Write $' + V2 + '$ as a power of ' + g2 + '.', 'x-2y=', String(D), CK.num(D), '$' + g2 * g2 + '^{y}=' + g2 + '^{2y}$. ' + (D < 0 ? 'A fraction gives a negative index.' : D === 0 ? 'What power gives 1?' : '')),
+      mstep('Add the two equations to find $x$.', 'x=', String(x), CK.num(x), '$(x+2y)+(x-2y)=2x$.'),
+      mstep('Now find $y$.', 'y=', String(y), CK.num(y), 'Substitute $x=' + x + '$ into $x+2y=' + S + '$.')]);
+  }
+  if (t === 'kfac') {
+    const B = pick([2, 3, 5]), a = B === 2 ? ri(2, 4) : ri(1, 2), plus = Math.random() < 0.4, k = plus ? Math.pow(B, a) + 1 : Math.pow(B, a) - 1, n0 = ri(2, B === 2 ? 6 : 3), V = k * Math.pow(B, n0);
+    const E = B + '^{n+' + a + '}' + (plus ? '+' : '-') + B + '^{n}';
+    return { text: 'This question is about $' + E + '$.', parts: [{ label: '(a)', text: 'Express $' + E + '$ in the form $k\\times' + B + '^{n}$.', steps: [
+      mstep('Law 1 backwards: split $' + B + '^{n+' + a + '}$.', B + '^{n+' + a + '}=', Math.pow(B, a) + '\\times ' + B + '^{n}', CK.expr(Math.pow(B, a) + '\\times ' + B + '^{n}', { allowNumPow: true }), '$' + B + '^{n+' + a + '}=' + B + '^{' + a + '}\\times' + B + '^{n}$. Work out $' + B + '^{' + a + '}$.', { keys: 'idx' }),
+      mstep('Factorise to find $k$.', 'k=', String(k), CK.num(k), '$' + Math.pow(B, a) + '\\times' + B + '^{n}' + (plus ? '+' : '-') + '1\\times' + B + '^{n}$.')] },
+      { label: '(b)', text: 'Hence solve $' + E + '=' + nL(V) + '$.', steps: [mstep('Hence $' + k + '\\times' + B + '^{n}=' + nL(V) + '$. Find $n$.', 'n=', String(n0), CK.num(n0), 'Divide by ' + k + ' first: $' + B + '^{n}=' + nL(V / k) + '$.')] }] };
+  }
+  return one('Use the laws of indices to solve for $x$: $2^{2}\\times5^{3}+\\frac{1}{125^{x}}=5^{4}$. Show your working.', [
+    mstep('Evaluate $2^{2}\\times5^{3}$.', '2^{2}\\times5^{3}=', '500', CK.num(500), '$4\\times125$.'),
+    mstep('So $\\frac{1}{125^{x}}=625-500$. Evaluate.', '\\frac{1}{125^{x}}=', '125', CK.num(125), '$5^{4}=625$.'),
+    mstep('$\\frac{1}{125^{x}}=125^{-x}=125^{1}$. Find $x$.', 'x=', '-1', CK.num(-1), 'Equate the indices: $-x=1$.')], { src: 'Prelim 2024 Paper 1 Q2(b)' });
+}
+</script>
+<script>
+/* ================= Tab 4: compound interest ================= */
+const NAMES = ['Raju', 'Cheryl', 'Mei Ling', 'Ahmad', 'Priya', 'Wei Jie', 'Nur', 'Daniel', 'Siti', 'Jun Hao', 'Farah', 'Ethan', 'Aisyah', 'Marcus'];
+const FREQ = [{ k: 1, w: 'compounded yearly', n: 'yearly' }, { k: 1, w: 'compounded annually', n: 'yearly' }, { k: 2, w: 'compounded half-yearly', n: 'half-yearly' }, { k: 4, w: 'compounded quarterly', n: 'quarterly' }, { k: 12, w: 'compounded monthly', n: 'monthly' }];
+const FORMULA = 'A=P\\left(1+\\frac{r}{100}\\right)^{n}';
+function freqStep(k) {
+  return { k: 'choice', noShuffle: true, p: 'First, read carefully: how many times a year is the interest added (compounded)?', opts: ['1 time a year (yearly)', '2 times a year (half-yearly)', '4 times a year (quarterly)', '12 times a year (monthly)'], c: [1, 2, 4, 12].indexOf(k),
+    hint: 'Look for the words "compounded ..." or "per month". Yearly (annually) = 1, half-yearly = 2, quarterly = 4, monthly = 12.',
+    bad: { 0: 'Look again. "Per annum" tells you the rate is for a year, but the word after "compounded" tells you how often interest is added.' } };
+}
+function rateStep(r, k, perPeriod) {
+  const v = perPeriod ? r : r / k, nice = Math.abs(v * 1e4 - Math.round(v * 1e4)) < 1e-6, ans = perPeriod || k === 1 ? nL(r) : '\\frac{' + nL(r) + '}{' + k + '}' + (nice ? '=' + nL(+v.toFixed(4)) : '');
+  return mstep(perPeriod ? 'What is the interest rate for each period? (Careful!)' : 'What is the interest rate for each period?', '\\text{rate per period}=', ans, CK.num(v, { wrong: perPeriod ? 'Not quite. Read the rate again: is it per year or per month?' : k === 1 ? 'Not quite. Interest is added once a year, so use the yearly rate.' : 'Not quite. Interest is added ' + k + ' times a year, so share the yearly rate into ' + k + ' parts.' }),
+    perPeriod ? 'The rate is already given <b>per month</b>, and interest is added monthly, so you do not divide by 12.' : k === 1 ? 'Interest is added once a year, so the rate per period is the yearly rate.' : 'Interest is added ' + k + ' times a year, so divide the yearly rate by ' + k + '. A fraction is fine.', { post: '\\%', keys: 'money' });
+}
+function nStep(years, k, months) {
+  const n = months ? months : years * k;
+  return mstep('How many periods n are there?', 'n=', String(n), CK.num(n, { wrong: 'Not quite. n is the number of times interest is added, not always the number of years.' }), k === 1 ? 'Interest is added once a year for ' + years + ' years.' : months ? 'Count the months.' : 'Interest is added ' + k + ' times a year for ' + years + ' years: $' + k + '\\times' + years + '$.');
+}
+const Rper = (r, k, pp) => pp ? r : r / k;
+function amtStep(P, R, n, A, p) {
+  return mstep(p || 'Substitute into $' + FORMULA + '$. Give the amount to the nearest cent.', 'A=\\$', nL(A, 2), CK.num(A, { tol: 0.011, wrong: 'Not quite. Check that you used the rate per period and n, and that the whole bracket is raised to the power n.' }), '$A=' + nL(P) + '\\left(1+\\frac{' + nL(R) + '}{100}\\right)^{' + n + '}$. Type it into your calculator in one go.', { keys: 'money' });
+}
+function genCI(l) {
+  const name = pick(NAMES);
+  if (l === 1) {
+    if (Math.random() < 0.3) {
+      const P = pick([2000, 2500, 4500, 6000, 8000, 10000]), r = pick([0.15, 0.2, 0.25, 0.3]), y = pick([1, 2, 3]), n = 12 * y, A = P * Math.pow(1 + r / 100, n);
+      return one(name + ' invests ' + '' + mT(P) + ' at ' + r + '% <b>per month</b> compound interest. Calculate the value of the investment at the end of ' + (y === 1 ? '12 months' : y + ' years') + '.', [freqStep(12), rateStep(r, 12, true), nStep(y, 12), amtStep(P, r, n, A)], { src: 'O-Level 2023 Paper 1 Q5 (style)' });
+    }
+    const F = pick(FREQ), P = pick([1500, 3000, 5000, 8000, 12000, 15000, 20000]), r = pick([2, 2.4, 3, 3.6, 4, 4.2, 4.8, 5, 5.68]), y = ri(2, 7), R = r / F.k, n = y * F.k, A = P * Math.pow(1 + R / 100, n);
+    return one(name + ' deposited ' + mT(P) + ' in an account that pays ' + r + '% per annum compound interest, ' + F.w + '. Find the total amount in the account after ' + y + ' years.', [freqStep(F.k), rateStep(r, F.k), nStep(y, F.k), amtStep(P, R, n, A)], { src: 'Textbook Exercise 3B Q18 (style)' });
+  }
+  if (l === 2) {
+    const t = pick(['int', 'int', 'cmp', 'ravi', 'opt']);
+    if (t === 'int') {
+      const F = pick(FREQ), P = pick([3000, 4000, 5000, 6500, 9000, 12000]), r = pick([2, 2.35, 2.8, 3, 3.2, 3.5, 4, 5]), y = ri(2, 8), R = r / F.k, n = y * F.k, A = P * Math.pow(1 + R / 100, n), I = A - P;
+      return one('Find the compound interest on ' + mT(P) + ' for ' + y + ' years at ' + r + '% per annum, ' + F.w + '. Give your answer to the nearest cent.', [freqStep(F.k), rateStep(r, F.k), nStep(y, F.k), amtStep(P, R, n, A, 'Find the total amount A first (to the nearest cent).'),
+        mstep('Compound interest = amount − principal.', 'I=\\$', nL(I, 2), CK.num(I, { tol: 0.011, wrong: 'Not quite. Interest is the amount minus what was put in.' }), '$I=A-P=' + nL(A, 2) + '-' + nL(P) + '$.', { keys: 'money' })], { src: 'Textbook Worked Example 14 (style)' });
+    }
+    if (t === 'cmp') {
+      const P = pick([5000, 8000, 10000, 12000]), y = ri(3, 5), rs = pick([4.9, 3.5, 2.6, 4.2]), rc = sig(rs - pick([0.1, 0.2]), 3), F = pick([FREQ[2], FREQ[3], FREQ[4]]);
+      const Is = P * rs * y / 100, R = rc / F.k, n = y * F.k, A = P * Math.pow(1 + R / 100, n), Ic = A - P, better = Ic > Is ? 1 : 0;
+      return { text: name + ' has ' + mT(P) + ' to invest for ' + y + ' years.<br>Company A: ' + rs + '% per annum <b>simple</b> interest.<br>Company B: ' + rc + '% per annum <b>compound</b> interest, ' + F.w + '.', src: 'Textbook Exercise 3B Q23 (style)', parts: [
+        { label: '(a)', text: 'Which company should ' + name + ' choose? Explain your answer.', steps: [
+          mstep('Company A: simple interest $I=\\frac{PRT}{100}$.', 'I_A=\\$', nL(Is, 2), CK.num(Is, { tol: 0.011 }), '$\\frac{' + nL(P) + '\\times' + rs + '\\times' + y + '}{100}$.', { keys: 'money' }),
+          freqStep(F.k), rateStep(rc, F.k), nStep(y, F.k), amtStep(P, R, n, A, 'Company B: find the total amount (nearest cent).'),
+          mstep('Company B: the compound interest.', 'I_B=\\$', nL(Ic, 2), CK.num(Ic, { tol: 0.011 }), 'Amount minus principal.', { keys: 'money' }),
+          { k: 'choice', p: 'So which company should ' + name + ' choose?', opts: ['Company A, because it earns more interest', 'Company B, because it earns more interest'], c: better, noShuffle: true, hint: 'Compare $I_A$ and $I_B$.' }] },
+        { label: '(b)', text: 'Calculate the difference in the interest earned.', steps: [
+          mstep('Subtract the smaller interest from the larger.', '\\text{difference}=\\$', nL(Math.abs(Ic - Is), 2), CK.num(Math.abs(r2(Ic) - r2(Is)), { tol: 0.021 }), 'Use your answers from part (a).', { keys: 'money' })] }] };
+    }
+    if (t === 'ravi') {
+      const P = pick([4500, 3600, 5200, 8000]), r = pick([0.25, 0.2, 0.3, 0.5]), yr = sig(r * 12, 3), A = P * Math.pow(1 + r / 100, 12);
+      return { text: name + ' invests ' + mT(P) + ' at ' + r + '% per month compound interest.', src: 'O-Level 2023 Paper 1 Q5', parts: [
+        { label: '(a)', text: 'Explain why the interest for the first year is <b>not</b> ' + yr + '% of ' + mT(P) + '.', steps: [{ k: 'choice', p: 'Choose the best explanation.', opts: ['Interest is added every month, so each month earns interest on the earlier interest too', 'Because ' + r + ' × 12 is not ' + yr, 'Because the bank only pays interest at the end of the year', 'Because compound interest is always less than simple interest'], c: 0, hint: 'What happens to the interest added in January when February\'s interest is worked out?' }] },
+        { label: '(b)', text: 'Calculate the value of the investment at the end of 12 months.', steps: [freqStep(12), rateStep(r, 12, true), nStep(1, 12, 12), amtStep(P, r, 12, A)] }] };
+    }
+    { const P = pick([12000, 10000, 15000, 8000]), y = pick([3, 4, 5]), a = { r: pick([6.5, 3.6, 4.8]), F: FREQ[4] }, b = { r: 0, F: FREQ[2] }; b.r = sig(a.r + pick([0.2, 0.3]), 3);
+      const Aa = P * Math.pow(1 + a.r / 1200, 12 * y), Ab = P * Math.pow(1 + b.r / 200, 2 * y);
+      return { text: name + ' wants to invest ' + mT(P) + ' for ' + y + ' years.<br>Option A: ' + a.r + '% annual interest, compounded monthly.<br>Option B: ' + b.r + '% annual interest, compounded half-yearly.', src: 'Prelim 2025 Paper 2 (style)', parts: [
+        { label: '(a)', text: 'Find the value of the investment under Option A.', steps: [freqStep(12), rateStep(a.r, 12), nStep(y, 12), amtStep(P, a.r / 12, 12 * y, Aa)] },
+        { label: '(b)', text: 'Find the value under Option B and decide which option to choose.', steps: [freqStep(2), rateStep(b.r, 2), nStep(y, 2), amtStep(P, b.r / 2, 2 * y, Ab), { k: 'choice', noShuffle: true, p: 'Which option should ' + name + ' choose?', opts: ['Option A', 'Option B'], c: Ab > Aa ? 1 : 0, hint: 'Compare the two amounts.' }] }] };
+    }
+  }
+  /* hard */
+  const t = pick(['P_A', 'P_I', 'r_y', 'r_m', 'bern']);
+  if (t === 'P_A') {
+    const F = pick(FREQ), P = pick([8000, 12500, 20000, 32000, 15000]), r = pick([2, 2.5, 3, 3.2, 4]), y = ri(3, 7), R = r / F.k, n = y * F.k, M = Math.pow(1 + R / 100, n), A = r2(P * M);
+    return one(name + ' deposited &#36;$x$ in an account that pays ' + r + '% per annum compound interest, ' + F.w + '. No withdrawals were made. At the end of ' + y + ' years, the account has ' + mT(A) + '. Find $x$, correct to the nearest dollar.', [freqStep(F.k), rateStep(r, F.k), nStep(y, F.k),
+      mstep('Work out the growth factor $\\left(1+\\frac{r}{100}\\right)^{n}$ to 5 significant figures.', '\\left(1+\\frac{' + nL(sig(R, 6)) + '}{100}\\right)^{' + n + '}=', nL(sig(M, 5)), CK.num(M, { sf: 5 }), 'Keep 5 s.f. in the working.', { keys: 'money' }),
+      mstep('Now $x\\times' + nL(sig(M, 5)) + '=' + nL(A, 2) + '$. Find $x$ (nearest dollar).', 'x=', nL(Math.round(A / M)), CK.num(A / M, { tol: 1.01 }), 'Divide the amount by the growth factor.', { keys: 'money' })], { src: 'Textbook Exercise 3B Q21 (style)' });
+  }
+  if (t === 'P_I') {
+    const F = pick([FREQ[0], FREQ[0], FREQ[2], FREQ[3]]), P = pick([6500, 12500, 8000, 10000, 4500]), r = pick([2.5, 3.2, 2, 4, 1.2]), y = ri(3, 6), R = r / F.k, n = y * F.k, M = Math.pow(1 + R / 100, n), I = r2(P * M - P);
+    return one(name + ' invested some money in an account paying ' + r + '% per annum compound interest, ' + F.w + '. After ' + y + ' years, the total interest earned was ' + mT(I) + '. Calculate the amount ' + name + ' invested.', [freqStep(F.k), rateStep(r, F.k), nStep(y, F.k),
+      mstep('Interest $=A-P=P\\left(1+\\frac{r}{100}\\right)^{n}-P=P\\left[\\left(1+\\frac{r}{100}\\right)^{n}-1\\right]$. Work out the bracket to 5 s.f.', '\\left(1+\\frac{' + nL(sig(R, 6)) + '}{100}\\right)^{' + n + '}-1=', nL(sig(M - 1, 5)), CK.num(M - 1, { sf: 5 }), 'Work out the growth factor, then subtract 1.', { keys: 'money' }),
+      mstep('So $P\\times' + nL(sig(M - 1, 5)) + '=' + nL(I, 2) + '$. Find P (nearest dollar).', 'P=\\$', nL(P), CK.num(I / (M - 1), { tol: 1.01 }), 'Divide the interest by the bracket.', { keys: 'money' })], { src: F.k === 1 ? 'O-Level 2024 Paper 1 Q16 (style)' : 'Textbook Review Exercise 3 Q11 (style)' });
+  }
+  if (t === 'r_y') {
+    const P = pick([4000, 5000, 850, 20000, 6000]), r = pick([2.25, 3, 3.5, 2.8, 2.32, 4]), y = ri(4, 12), A = r2(P * Math.pow(1 + r / 100, y));
+    const ratio = A / P, g = Math.pow(ratio, 1 / y), rr = (g - 1) * 100;
+    return one(name + ' placed ' + mT(P) + ' in a bank which pays compound interest yearly. At the end of ' + y + ' years, ' + name + ' receives a total of ' + mT(A) + '. Find the interest rate per annum, correct to 3 significant figures.', [freqStep(1), nStep(y, 1),
+      mstep('$' + nL(P) + '\\left(1+\\frac{r}{100}\\right)^{' + y + '}=' + nL(A, 2) + '$. Divide both sides by ' + nL(P) + ' (5 s.f.).', '\\left(1+\\frac{r}{100}\\right)^{' + y + '}=', nL(sig(ratio, 5)), CK.num(ratio, { sf: 5 }), '$\\frac{' + nL(A, 2) + '}{' + nL(P) + '}$.', { keys: 'money' }),
+      mstep('Undo the power ' + y + ': take the ' + y + 'th root (5 s.f.).', '1+\\frac{r}{100}=', nL(sig(g, 5)), CK.num(g, { sf: 5 }), 'On the calculator: $\\sqrt[' + y + ']{' + nL(sig(ratio, 5)) + '}$, or raise to the power $\\frac{1}{' + y + '}$.', { keys: 'num' }),
+      mstep('Find r.', 'r=', nL(sig(rr, 3)), CK.num(rr, { sf: 3 }), 'Subtract 1, then multiply by 100.', { post: '\\%', keys: 'num' })], { src: pick(['Textbook Exercise 3B Q19 (style)', 'O-Level 2020 Paper 1 Q15 (style)']) });
+  }
+  if (t === 'r_m') {
+    const P = pick([5000, 8000, 3000]), r = pick([3, 2.4, 3.6, 4.2]), y = ri(3, 13), n = 12 * y, A = r2(P * Math.pow(1 + r / 1200, n)), g = Math.pow(A / P, 1 / n), rr = (g - 1) * 1200;
+    return one(name + ' invests ' + mT(P) + ' at a rate of $r$% per annum, compounded monthly. At the end of ' + y + ' years, the value of the investment is ' + mT(A) + '. Calculate $r$, correct to 3 significant figures.', [freqStep(12), nStep(y, 12),
+      mstep('The rate per month is $\\frac{r}{12}$%, so $' + nL(P) + '\\left(1+\\frac{r}{1200}\\right)^{' + n + '}=' + nL(A, 2) + '$. Find the bracket (5 s.f.).', '1+\\frac{r}{1200}=', nL(sig(g, 5)), CK.num(g, { sf: 5 }), 'Divide by ' + nL(P) + ', then take the ' + n + 'th root: $\\left(\\frac{' + nL(A, 2) + '}{' + nL(P) + '}\\right)^{\\frac{1}{' + n + '}}$.', { keys: 'num' }),
+      mstep('Find r.', 'r=', nL(sig(rr, 3)), CK.num(rr, { sf: 3 }), 'Subtract 1, then multiply by 1200.', { post: '\\%', keys: 'num' })], { src: 'Prelim 2026 Paper 1 Q8 (style)' });
+  }
+  const r = pick([4.2, 3.6, 4.8, 5.2]), P = pick([2264, 3000, 4500, 1800]), R = r / 4, M = Math.pow(1 + R / 100, 4), I = r2(P * (M - 1));
+  return one(name + ' borrowed a sum of money from a bank which charges compound interest of ' + r + '% per annum, compounded quarterly. Given that ' + name + ' had to pay ' + mT(I) + ' in interest at the end of the first year, find the original sum borrowed, correct to the nearest dollar.', [freqStep(4), rateStep(r, 4), mstep('How many periods are in the <b>first year</b>?', 'n=', '4', CK.num(4), 'Quarterly means 4 times in one year.'),
+    mstep('Interest $=P\\left[\\left(1+\\frac{r}{100}\\right)^{4}-1\\right]$. Work out the bracket (5 s.f.).', '\\left(1+\\frac{' + nL(R) + '}{100}\\right)^{4}-1=', nL(sig(M - 1, 5)), CK.num(M - 1, { sf: 5 }), 'Growth factor minus 1.', { keys: 'money' }),
+    mstep('Find the sum borrowed (nearest dollar).', 'P=\\$', nL(Math.round(I / (M - 1))), CK.num(I / (M - 1), { tol: 1.01 }), 'Divide the interest by the bracket.', { keys: 'money' })], { src: 'Textbook Exercise 3B Q20 (style)' });
+}
+
+/* ================= Tab 5: standard form ================= */
+/* exact ordinary-number LaTeX from mantissa digits and exponent */
+function ordL(mStr, e) {
+  const neg = mStr[0] === '-'; if (neg) mStr = mStr.slice(1);
+  const d = mStr.replace('.', '').replace(/^0+/, ''), pos = 1 + e; let s;
+  if (pos <= 0) s = '0.' + '0'.repeat(-pos) + d; else if (pos >= d.length) s = d + '0'.repeat(pos - d.length); else s = d.slice(0, pos) + '.' + d.slice(pos);
+  let [a, b] = s.split('.');
+  if (a.length > 4) a = a.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,');
+  if (b && b.length > 4) b = b.replace(/(\d{3})(?=\d)/g, '$1\\,');
+  return (neg ? '-' : '') + a + (b ? '.' + b : '');
+}
+const SF_BIG = [['The population of Singapore in June 2020 was', '5.85', 6, 'people'], ['The distance between the Earth and the Sun is about', '1.496', 8, 'km'], ['The speed of light is about', '3', 8, 'm/s'], ['The world population on 31 October 2011 was about', '7', 9, 'people'], ['The mass of the Earth is about', '5.97', 24, 'kg'], ['A light-year is about', '9.46', 12, 'km'], ['The distance from the Earth to the Moon is about', '3.84', 5, 'km']];
+const SF_SMALL = [['The mass of a dust particle is', '7.53', -10, 'kg'], ['The wavelength of violet light is about', '3.8', -5, 'cm'], ['The diameter of a red blood cell is about', '7.8', -6, 'm'], ['The thickness of a sheet of paper is about', '1', -4, 'm'], ['The mass of a grain of sand is about', '4.4', -6, 'kg'], ['The width of a strand of DNA is about', '2.4', -9, 'm']];
+const PREFIX = { tera: 12, giga: 9, mega: 6, kilo: 3, milli: -3, micro: -6, nano: -9, pico: -12 };
+const SI_ITEMS = [['A steam power plant in Singapore has a capacity of', 250, 'megawatts', 'mega', 'watts'], ['An external hard drive has a capacity of', 4, 'terabytes', 'tera', 'bytes'], ['A smartphone can store', 512, 'gigabytes', 'giga', 'bytes'], ['The diameter of a human hair is about', 80, 'micrometres', 'micro', 'metres'], ['A transistor on a computer chip is about', 5, 'nanometres', 'nano', 'metres'], ['A radio station broadcasts at', 93.8, 'megahertz', 'mega', 'hertz'], ['A camera flash lasts about', 125, 'microseconds', 'micro', 'seconds'], ['A small capacitor stores', 47, 'picofarads', 'pico', 'farads'], ['A wind farm produces', 1.2, 'gigawatts', 'giga', 'watts'], ['The average lifespan of a certain molecule is', 0.5, 'nanoseconds', 'nano', 'seconds'], ['A tablet of medicine contains', 250, 'milligrams', 'milli', 'grams']];
+function randMant() { const s = pick([2, 2, 3, 3, 4]); let m; do { m = sig(1 + Math.random() * 9, s); } while (m >= 10); return String(m); }
+function genSF(l) {
+  if (l === 1) {
+    const t = pick(['to', 'to', 'to', 'from', 'from', 'si']);
+    if (t === 'to') {
+      let ctx, m, e, unit;
+      if (Math.random() < 0.5) { [ctx, m, e, unit] = pick(Math.random() < 0.5 ? SF_BIG : SF_SMALL); } else { m = randMant(); e = Math.random() < 0.5 ? ri(4, 10) : -ri(3, 8); ctx = null; }
+      const v = +m * Math.pow(10, e), ord = ordL(m, e);
+      const text = ctx ? ctx + ' $' + ord + '$ ' + unit + '. Express this number in standard form.' : 'Express $' + ord + '$ in standard form.';
+      return one(text, [
+        mstep('Standard form is $A\\times10^{n}$ where $1\\le A<10$. What is A?', 'A=', m, CK.num(+m, { wrong: 'Not quite. A keeps all the significant digits and has one non-zero digit before the decimal point.' }), 'Put the decimal point after the first non-zero digit: $' + m + '$.', { keys: 'num' }),
+        mstep('How many places does the decimal point move to get from A back to the number? ' + (e > 0 ? 'A large number' : 'A small number') + ' gives a ' + (e > 0 ? 'positive' : 'negative') + ' power.', 'n=', String(e), CK.num(e, { wrong: e < 0 ? 'Not quite. For a number less than 1, n is negative. Count the places.' : 'Not quite. Count the places the decimal point moves.' }), 'Count the places the decimal point moves.', { keys: 'num' }),
+        mstep('Write the number in standard form.', ord + '=', (m === '1' ? '1' : m) + '\\times10^{' + e + '}', CK.sf(v, 0), 'Put A and n together: $A\\times10^{n}$.', { keys: 'sf' })], { src: ctx ? 'Textbook Table 3.6 (style)' : null });
+    }
+    if (t === 'from') {
+      const m = randMant(), e = Math.random() < 0.5 ? ri(3, 8) : -ri(2, 6), v = +m * Math.pow(10, e), ae = Math.abs(e);
+      return one('Write $' + m + '\\times10^{' + e + '}$ as an ordinary number.', [
+        { k: 'choice', p: 'Which way does the decimal point move?', opts: [ae + ' places to the right', ae + ' places to the left', (ae + 1) + ' places to the ' + (e > 0 ? 'right' : 'left'), (ae - 1 || 2) + ' places to the ' + (e > 0 ? 'right' : 'left')], c: e > 0 ? 0 : 1, hint: 'A positive power makes the number bigger (move right). A negative power makes it smaller (move left).' },
+        mstep('Write it as an ordinary number.', m + '\\times10^{' + e + '}=', ordL(m, e), CK.ord(v), 'Move the decimal point ' + ae + ' places to the ' + (e > 0 ? 'right' : 'left') + ', filling gaps with zeros.', { keys: 'num' })]);
+    }
+    const [ctx, val, unitP, pre, unit] = pick(SI_ITEMS), p = PREFIX[pre], v = val * Math.pow(10, p);
+    const all = Object.keys(PREFIX).filter(k => k !== pre), opts = shuffle([pre, ...shuffle(all).slice(0, 3)]);
+    return one(ctx + ' ' + val + ' ' + unitP + '. Express this in ' + unit + ', giving your answer in standard form.', [
+      { k: 'choice', p: 'What does the prefix <b>' + pre + '</b> mean?', opts: opts.map(k => '$10^{' + PREFIX[k] + '}$'), c: opts.indexOf(pre), hint: 'tera $10^{12}$, giga $10^{9}$, mega $10^{6}$, kilo $10^{3}$, milli $10^{-3}$, micro $10^{-6}$, nano $10^{-9}$, pico $10^{-12}$.' },
+      mstep('Write $' + nL(val) + '\\times10^{' + p + '}$ in standard form.', nL(val) + '\\,\\text{' + unitP + '}=', sfL(v, 6) + '\\,\\text{' + unit + '}', CK.sf(v, 0), 'First write ' + val + ' in standard form, then use Law 1 to combine the powers of 10.', { keys: 'sf' })], { src: 'Textbook Worked Example 16 (style)' });
+  }
+  if (l === 2) {
+    const t = pick(['md', 'md', 'as', 'pq']);
+    if (t === 'md') {
+      const div = Math.random() < 0.45, a = +randMant(), b = +randMant(), e1 = ri(-8, 9), e2 = ri(-8, 9), A = div ? a / b : a * b, E = div ? e1 - e2 : e1 + e2, v = A * Math.pow(10, E);
+      const q = '\\left(' + a + '\\times10^{' + e1 + '}\\right)' + (div ? '\\div' : '\\times') + '\\left(' + b + '\\times10^{' + e2 + '}\\right)';
+      return one('Calculate $' + q + '$, giving your answer in standard form correct to 3 significant figures.', [
+        mstep((div ? 'Divide' : 'Multiply') + ' the numbers in front (5 s.f. is enough).', a + (div ? '\\div' : '\\times') + b + '=', nL(sig(A, 5)), CK.num(A, { sf: 5 }), 'Use your calculator for this part.', { keys: 'num' }),
+        mstep('Now the powers of 10 (Law ' + (div ? '2: subtract' : '1: add') + ' the indices).', '10^{' + e1 + '}' + (div ? '\\div' : '\\times') + '10^{' + e2 + '}=10^{\\square}\\quad\\square=', String(E), CK.num(E), div ? '$' + e1 + '-(' + e2 + ')$.' : '$' + e1 + '+(' + e2 + ')$.', { keys: 'num' }),
+        mstep('Write $' + nL(sig(A, 5)) + '\\times10^{' + E + '}$ in standard form, to 3 s.f.', q + '=', sfL(v, 3), CK.sf(v, 3), A >= 10 ? 'A is too big: $' + nL(sig(A, 5)) + '=' + nL(sig(A / 10, 5)) + '\\times10^{1}$, so add 1 to the power.' : A < 1 ? 'A is too small: move the decimal point right and subtract 1 from the power for each place.' : 'A is already between 1 and 10. Round it to 3 s.f.', { keys: 'sf' })], { src: 'Textbook Review Exercise 3 Q12 (style)' });
+    }
+    if (t === 'as') {
+      const big = ri(5, 100), d = pick([1, 1, 2]), a = +randMant(), b = +randMant(), sub = Math.random() < 0.4 && a > b / Math.pow(10, d) + 1;
+      const bb = b / Math.pow(10, d), v = (sub ? a - bb : a + bb) * Math.pow(10, big);
+      return one('Work out $\\left(' + a + '\\times10^{' + big + '}\\right)' + (sub ? '-' : '+') + '\\left(' + b + '\\times10^{' + (big - d) + '}\\right)$. Give your answer in standard form.', [
+        mstep('Make the powers of 10 the same: write the second number as $A\\times10^{' + big + '}$.', b + '\\times10^{' + (big - d) + '}=', nL(bb) + '\\times10^{' + big + '}', ln => { const r = readAst(ln); if (!r) return NOREAD; let x; try { x = ev(r, {}); } catch (e) { return 'Type numbers only.'; } const s0 = ln.replace(/\s/g, ''); return close(x, b * Math.pow(10, big - d)) ? (s0.includes('10^{' + big + '}') || s0.endsWith('10^' + big) ? true : 'Correct value, but use the power $10^{' + big + '}$.') : 'Not quite. Dividing A by 10 lets you add 1 to the power.'; }, '$10^{' + (big - d) + '}=10^{' + big + '}\\div10^{' + d + '}$, so divide ' + b + ' by $10^{' + d + '}$.', { keys: 'sf' }),
+        mstep('Now ' + (sub ? 'subtract' : 'add') + ' the numbers in front and write the answer in standard form.', '', sfL(v, 8), CK.sf(v, 0), '$(' + a + (sub ? '-' : '+') + nL(bb) + ')\\times10^{' + big + '}$. Check that A is between 1 and 10.', { keys: 'sf' })], { src: 'O-Level 2024 Paper 1 Q18 (style)' });
+    }
+    const p = +randMant(), q = +randMant(), ep = ri(3, 6), eq = ep + ri(1, 2), P = p * Math.pow(10, ep), Qv = q * Math.pow(10, eq);
+    const PL = p + '\\times10^{' + ep + '}', QL = q + '\\times10^{' + eq + '}';
+    return { text: 'Given that $P=' + PL + '$ and $Q=' + QL + '$, find the following, giving each answer in standard form correct to 3 significant figures.', src: 'Textbook Exercise 3C Q9 (style)', keys: 'sf', parts: [
+      { label: '(a)', text: '$PQ$', steps: [mstep('Multiply: numbers first, then add the powers of 10.', 'PQ=', sfL(P * Qv, 3), CK.sf(P * Qv, 3), '$(' + p + '\\times' + q + ')\\times10^{' + ep + '+' + eq + '}$, then adjust A.', { keys: 'sf' })] },
+      { label: '(b)', text: '$\\frac{P}{Q}$', steps: [mstep('Divide: numbers first, then subtract the powers of 10.', '\\frac{P}{Q}=', sfL(P / Qv, 3), CK.sf(P / Qv, 3), '$(' + p + '\\div' + q + ')\\times10^{' + ep + '-' + eq + '}$, then adjust A.', { keys: 'sf' })] },
+      { label: '(c)', text: '$Q-P$', steps: [mstep('Write P with the same power of 10 as Q, then subtract.', 'Q-P=', sfL(Qv - P, 3), CK.sf(Qv - P, 3), '$P=' + nL(p / Math.pow(10, eq - ep)) + '\\times10^{' + eq + '}$.', { keys: 'sf' })] }] };
+  }
+  return pick(WORD)();
+}
+/* hard standard form: word problems from the textbook and O-Level papers (multi-part) */
+const WORD = [
+  () => ({ text: 'In 2014, the number of passengers using Changi Airport was $5.41\\times10^{7}$.', src: 'O-Level 2017 Paper 2 Q2', parts: [
+    { label: '(a)', text: 'Calculate the mean number of passengers per month. Give your answer in millions, correct to 3 significant figures.', steps: [mstep('Divide by 12.', '\\frac{5.41\\times10^{7}}{12}=', '4.5083\\times10^{6}', CK.num(5.41e7 / 12, { sf: 5 }), 'Type it into your calculator. Keep 5 s.f.', { keys: 'sf' }), mstep('1 million $=10^{6}$. Give the answer in millions (3 s.f.).', '', '4.51', CK.num(5.41e7 / 12 / 1e6, { sf: 3 }), '$4.5083\\times10^{6}$ is 4.5083 million.', { post: '\\text{ million}', keys: 'num' })] },
+    { label: '(b)', text: 'In 2013, the number of visitors from Europe was $1.591\\times10^{6}$. In 2014, this increased by 1.6%. Find the number of visitors from Europe in 2014, in standard form correct to 3 significant figures.', steps: [mstep('An increase of 1.6% means multiplying by…', '', '1.016', CK.num(1.016), '$100\\%+1.6\\%=101.6\\%$.', { keys: 'num' }), mstep('Calculate (3 s.f.).', '1.591\\times10^{6}\\times1.016=', '1.62\\times10^{6}', CK.sf(1.591e6 * 1.016, 3), 'Multiply, then round to 3 s.f.', { keys: 'sf' })] },
+    { label: '(c)', text: 'From 2013 to 2014, the total number of visitors decreased by 3.1%. In 2014, the total was $1.509\\times10^{7}$. Calculate the total number of visitors in 2013, in standard form correct to 3 significant figures.', steps: [mstep('After a 3.1% decrease, the 2014 total is what decimal of the 2013 total?', '', '0.969', CK.num(0.969), '$100\\%-3.1\\%=96.9\\%$.', { keys: 'num' }), mstep('Undo it: divide (3 s.f.).', '\\frac{1.509\\times10^{7}}{0.969}=', '1.56\\times10^{7}', CK.sf(1.509e7 / 0.969, 3), 'Divide by 0.969 (do not multiply by 1.031).', { keys: 'sf' })] }] }),
+  () => ({ text: 'The diameter of a red blood cell is $7.8\\times10^{-6}$ m. In a scale drawing, the diameter of the red blood cell is 3.9 cm.', src: 'O-Level 2023 Paper 2 Q1(c)', parts: [
+    { label: '(i)', text: 'Find the scale of the drawing in the form $n:1$.', steps: [mstep('Change 3.9 cm into metres.', '3.9\\text{ cm}=', '0.039', CK.num(0.039), '100 cm = 1 m.', { post: '\\text{ m}', keys: 'sf' }), mstep('$n=\\frac{\\text{drawing}}{\\text{actual}}$.', 'n=', '5000', CK.num(5000), '$\\frac{0.039}{7.8\\times10^{-6}}$.', { keys: 'sf' })] },
+    { label: '(ii)', text: 'Drawn to the same scale, the diameter of a blood platelet is 8 mm. Find the actual diameter of the platelet in millimetres, giving your answer in standard form.', steps: [mstep('Divide by the scale factor.', '\\frac{8}{5000}=', '1.6\\times10^{-3}', CK.sf(8 / 5000, 0), 'The actual size is 5000 times smaller.', { post: '\\text{ mm}', keys: 'sf' })] }] }),
+  () => ({ text: 'In 2010 there were $7.29\\times10^{6}$ mobile phone subscriptions in Singapore. In 2015 there were $8.21\\times10^{6}$. The population of Singapore in 2015 was $5.54\\times10^{6}$ and $1.14\\times10^{10}$ SMS messages were sent that year.', src: 'O-Level 2019 Paper 2 Q3(c)', parts: [
+    { label: '(i)', text: 'How many more subscriptions were there in 2015 than in 2010? Give your answer in standard form.', steps: [mstep('Subtract.', '8.21\\times10^{6}-7.29\\times10^{6}=', '9.2\\times10^{5}', CK.sf(8.21e6 - 7.29e6, 0), '$(8.21-7.29)\\times10^{6}$, then make A between 1 and 10.', { keys: 'sf' })] },
+    { label: '(ii)', text: 'Calculate the mean number of SMS messages sent per person per day in 2015. (2015 had 365 days.)', steps: [mstep('Messages per person in the year (5 s.f.).', '\\frac{1.14\\times10^{10}}{5.54\\times10^{6}}=', '2057.8', CK.num(1.14e10 / 5.54e6, { sf: 5 }), 'Divide the messages by the population.', { keys: 'sf' }), mstep('Per day (3 s.f.).', '\\frac{2057.8}{365}=', '5.64', CK.num(1.14e10 / 5.54e6 / 365, { sf: 3 }), 'Divide by 365.', { keys: 'num' })] }] }),
+  () => ({ text: 'The mass of a hydrogen atom is approximately $1.66\\times10^{-24}$ g and that of an oxygen atom is approximately $2.66\\times10^{-23}$ g.', src: 'Textbook Review Exercise 3 Q17', parts: [
+    { label: '(i)', text: 'Find the mass of a water molecule, which consists of two hydrogen atoms and one oxygen atom. Give your answer in standard form, correct to 3 significant figures.', steps: [mstep('Mass of two hydrogen atoms.', '2\\times1.66\\times10^{-24}=', '3.32\\times10^{-24}', CK.sf(3.32e-24, 0), 'Double the number in front.', { post: '\\text{ g}', keys: 'sf' }), mstep('Add the oxygen atom (3 s.f.).', '3.32\\times10^{-24}+2.66\\times10^{-23}=', '2.99\\times10^{-23}', CK.sf(3.32e-24 + 2.66e-23, 3), 'Write $3.32\\times10^{-24}=0.332\\times10^{-23}$ first.', { post: '\\text{ g}', keys: 'sf' })] },
+    { label: '(ii)', text: 'Find the approximate number of water molecules in a cup containing 280 g of water. Give your answer in standard form, correct to 2 significant figures.', steps: [mstep('Divide the total mass by the mass of one molecule (2 s.f.).', '\\frac{280}{2.992\\times10^{-23}}=', '9.4\\times10^{24}', CK.sf(280 / 2.992e-23, 2), 'Use the unrounded mass $2.992\\times10^{-23}$ g.', { keys: 'sf' })] }] }),
+  () => ({ text: 'An astronomical unit (au) is defined as 149 597 870 700 metres, which is the approximate average distance between the Earth and the Sun.', src: 'Textbook Review Exercise 3 Q15', parts: [
+    { label: '(i)', text: 'Express this astronomical unit in metres, correct to 4 significant figures. Give your answer in standard form.', steps: [mstep('Round to 4 s.f. and write in standard form.', '1\\text{ au}=', '1.496\\times10^{11}', CK.sf(149597870700, 4), 'Count the digits after the first one to find the power of 10.', { post: '\\text{ m}', keys: 'sf' })] },
+    { label: '(ii)', text: 'The speed of light is $3\\times10^{8}$ m/s. How long does light take to travel a distance of 1 au? Give your answer correct to 3 significant figures.', steps: [{ k: 'choice', p: 'Time = ?', opts: ['$\\frac{\\text{distance}}{\\text{speed}}$', '$\\text{distance}\\times\\text{speed}$', '$\\frac{\\text{speed}}{\\text{distance}}$'], c: 0, hint: 'Speed = distance ÷ time.' }, mstep('Calculate (3 s.f.).', '\\frac{1.496\\times10^{11}}{3\\times10^{8}}=', '499', CK.num(149597870700 / 3e8, { sf: 3 }), 'Divide the numbers, subtract the powers.', { post: '\\text{ s}', keys: 'sf' })] }] }),
+  () => ({ text: 'The distance between two planets is 240 megametres (1 Mm $=10^{6}$ m). A rocket travels a distance of one metre in 8000 nanoseconds (ns), where 1 ns $=10^{-9}$ s.', src: 'Textbook Review Exercise 3 Q16', parts: [
+    { label: '(i)', text: 'Express the distance in metres, in standard form.', steps: [mstep('Use the prefix mega.', '240\\text{ Mm}=', '2.4\\times10^{8}', CK.sf(2.4e8, 0), '$240\\times10^{6}=2.4\\times10^{2}\\times10^{6}$.', { post: '\\text{ m}', keys: 'sf' })] },
+    { label: '(ii)', text: 'How long does the rocket take to travel from one planet to the other? Give your answer in seconds, in standard form.', steps: [mstep('Time for 1 metre, in seconds.', '8000\\text{ ns}=', '8\\times10^{-6}', CK.sf(8e-6, 0), '$8000\\times10^{-9}=8\\times10^{3}\\times10^{-9}$.', { post: '\\text{ s}', keys: 'sf' }), mstep('Time for the whole distance.', '2.4\\times10^{8}\\times8\\times10^{-6}=', '1.92\\times10^{3}', CK.sf(2.4e8 * 8e-6, 0), 'Multiply the numbers, add the powers.', { post: '\\text{ s}', keys: 'sf' })] }] }),
+  () => ({ text: 'There are $12.044\\times10^{23}$ atoms in 24 g of carbon. Find the number of atoms in 5 kg of carbon, leaving your answer in standard form correct to 3 significant figures.', src: 'Prelim 2024 Paper 1 Q6', parts: [{ steps: [
+    mstep('Change 5 kg to grams.', '5\\text{ kg}=', '5000', CK.num(5000), '1 kg = 1000 g.', { post: '\\text{ g}', keys: 'sf' }),
+    mstep('Atoms in 1 g (5 s.f.).', '\\frac{12.044\\times10^{23}}{24}=', '5.0183\\times10^{22}', CK.num(12.044e23 / 24, { sf: 5 }), 'Divide by 24.', { keys: 'sf' }),
+    mstep('Atoms in 5000 g (3 s.f.).', '5.0183\\times10^{22}\\times5000=', '2.51\\times10^{26}', CK.sf(12.044e23 / 24 * 5000, 3), 'Multiply by 5000.', { keys: 'sf' })] }] }),
+  () => ({ text: 'In 2012, Singapore\'s machinery exports were worth &#36;$2.3\\times10^{11}$. In 2017, this increased by 9.3%.', src: 'O-Level 2021 Paper 2 Q2', parts: [
+    { label: '(a)', text: 'Write 90 182 million in standard form, correct to 3 significant figures.', steps: [mstep('1 million $=10^{6}$, so 90 182 million $=90\\,182\\times10^{6}$.', '90\\,182\\times10^{6}=', '9.02\\times10^{10}', CK.sf(90182e6, 3), '$90\\,182=9.0182\\times10^{4}$. Add the powers, then round.', { keys: 'sf' })] },
+    { label: '(b)', text: 'Calculate the value of machinery exports in 2017, in standard form correct to 3 significant figures.', steps: [mstep('Multiply by $1.093$ (3 s.f.).', '2.3\\times10^{11}\\times1.093=', '2.51\\times10^{11}', CK.sf(2.3e11 * 1.093, 3), 'An increase of 9.3% means 109.3%.', { keys: 'sf' })] }] })
+];
+</script>
+<script>
+/* ================= Explore modes (concrete -> pictorial -> abstract) ================= */
+const tiles = (n, v, cls) => Array.from({ length: n }, () => '<span class="tile ' + (cls || '') + '">' + v + '</span>').join('');
+const rng = (id, lab, min, max, val, step) => '<label>' + lab + ' <input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + (step || 1) + '" value="' + val + '"><output id="' + id + 'o">' + val + '</output></label>';
+function segHTML(id, items, on) { return '<div class="seg" id="' + id + '">' + items.map(([k, l]) => '<button type="button" data-k="' + k + '" class="' + (k === on ? 'on' : '') + '">' + l + '</button>').join('') + '</div>'; }
+function segWire(id, cb) { const s = document.getElementById(id); s.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; s.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); cb(b.dataset.k); }); }
+const val = id => +document.getElementById(id).value;
+function wireRanges(ids, cb) { ids.forEach(id => document.getElementById(id).addEventListener('input', () => { document.getElementById(id + 'o').textContent = document.getElementById(id).value; cb(); })); }
+
+const EXPLORE = {
+  laws(el) {
+    el.innerHTML = '<h2>Explore: why the laws work</h2><p class="blurb">Each tile is one factor of <i>a</i>. Change the indices and watch how the tiles combine. This is the concrete picture behind each law.</p>' +
+      '<div class="ctl">' + segHTML('lawSeg', [['mul', 'Law 1  ×'], ['div', 'Law 2  ÷'], ['pow', 'Law 3  power of a power'], ['prod', 'Law 4  (ab)ⁿ'], ['quot', 'Law 5  (a/b)ⁿ']], 'mul') + rng('lm', '<i>m</i>', 1, 7, 3) + rng('ln', '<i>n</i>', 1, 5, 2) + '</div><div id="lawOut" class="card" style="display:grid;gap:12px"></div>';
+    let law = 'mul';
+    const draw = () => {
+      const m = val('lm'), n = val('ln'), o = $('#lawOut'); let h = '';
+      const ex = (k, v) => Array.from({ length: k }, () => v).join('\\times ');
+      if (law === 'mul') h = '<div class="res">' + M('a^{' + m + '}\\times a^{' + n + '}') + '</div><div class="tiles"><span class="tgroup">' + tiles(m, 'a') + '</span><span class="opx">×</span><span class="tgroup">' + tiles(n, 'a', 'b') + '</span></div><p>Count all the tiles: ' + m + ' + ' + n + ' = <b>' + (m + n) + '</b> factors of <i>a</i>.</p><div class="res">' + M('(' + ex(m, 'a') + ')\\times(' + ex(n, 'a') + ')=a^{' + m + '+' + n + '}=a^{' + (m + n) + '}') + '</div>';
+      if (law === 'div') { const k = Math.min(n, m); h = '<div class="res">' + M('\\frac{a^{' + m + '}}{a^{' + k + '}}') + '</div><div style="display:inline-grid;gap:6px;justify-items:center"><div class="tiles">' + tiles(k, 'a', 'x') + tiles(m - k, 'a') + '</div><div style="height:3px;background:var(--ink);width:100%"></div><div class="tiles">' + tiles(k, 'a', 'b x') + '</div></div><p>Each <i>a</i> on the bottom cancels one <i>a</i> on top. ' + k + ' pairs cancel, so ' + m + ' − ' + k + ' = <b>' + (m - k) + '</b> are left.' + (m === k ? ' Everything cancels to 1, so <b>a⁰ = 1</b>. This is where the zero index comes from!' : '') + '</p><div class="res">' + M('\\frac{a^{' + m + '}}{a^{' + k + '}}=a^{' + m + '-' + k + '}=' + (m - k === 0 ? 'a^{0}=1' : 'a^{' + (m - k) + '}')) + '</div>' + (n > m ? '<p class="blurb">(n is limited to m here. Try the negative indices Explore to see what happens when the bottom has more.)</p>' : ''); }
+      if (law === 'pow') h = '<div class="res">' + M('\\left(a^{' + m + '}\\right)^{' + n + '}') + '</div><div class="tiles">' + Array.from({ length: n }, (z, i) => '<span class="tgroup">' + tiles(m, 'a', i % 2 ? 'b' : '') + '</span>').join('<span class="opx">×</span>') + '</div><p>' + n + ' groups of ' + m + ' tiles: ' + n + ' × ' + m + ' = <b>' + m * n + '</b> factors of <i>a</i>.</p><div class="res">' + M('\\left(a^{' + m + '}\\right)^{' + n + '}=a^{' + m + '\\times' + n + '}=a^{' + m * n + '}') + '</div>';
+      if (law === 'prod') h = '<div class="res">' + M('\\left(ab\\right)^{' + n + '}') + '</div><div class="tiles">' + Array.from({ length: n }, () => '<span class="tgroup"><span class="tile">a</span><span class="tile b">b</span></span>').join('<span class="opx">×</span>') + '</div><p>Regroup: put all the <i>a</i>s together and all the <i>b</i>s together.</p><div class="tiles"><span class="tgroup">' + tiles(n, 'a') + '</span><span class="opx">×</span><span class="tgroup">' + tiles(n, 'b', 'b') + '</span></div><div class="res">' + M('\\left(ab\\right)^{' + n + '}=a^{' + n + '}b^{' + n + '}') + '</div>';
+      if (law === 'quot') h = '<div class="res">' + M('\\left(\\frac{a}{b}\\right)^{' + n + '}') + '</div><div class="tiles">' + Array.from({ length: n }, () => '<span class="tgroup" style="flex-direction:column;align-items:center"><span class="tile">a</span><span style="height:2px;width:30px;background:var(--ink)"></span><span class="tile b">b</span></span>').join('<span class="opx">×</span>') + '</div><p>Multiply the fractions: tops together, bottoms together.</p><div class="res">' + M('\\left(\\frac{a}{b}\\right)^{' + n + '}=\\frac{' + ex(n, 'a') + '}{' + ex(n, 'b') + '}=\\frac{a^{' + n + '}}{b^{' + n + '}}') + '</div>';
+      o.innerHTML = h;
+      $('#lm').closest('label').style.display = law === 'prod' || law === 'quot' ? 'none' : '';
+    };
+    segWire('lawSeg', k => { law = k; draw(); }); wireRanges(['lm', 'ln'], draw); draw();
+  },
+  zneg(el) {
+    el.innerHTML = '<h2>Explore: zero, negative and fractional indices</h2><div class="exgrid"><div class="card" style="display:grid;gap:10px"><h3>Follow the pattern</h3><p class="blurb">Going down one row divides by the base each time. Keep going past index 1 and the pattern tells you what <i>a</i>⁰ and negative indices must be.</p><div class="ctl">' + segHTML('zb', [['2', 'base 2'], ['3', 'base 3'], ['10', 'base 10']], '2') + rng('zk', 'stop at index', -4, 4, 0) + '</div><div id="zlad"></div></div>' +
+      '<div class="card" style="display:grid;gap:10px"><h3>A fractional index is a root</h3><p class="blurb">A square of area <i>A</i> has side <i>A</i><sup>½</sup>. A cube of volume <i>V</i> has side <i>V</i><sup>⅓</sup>.</p><div class="ctl">' + segHTML('zr', [['2', 'square'], ['3', 'cube']], '2') + rng('zs', 'side', 1, 6, 3) + rng('zm', 'then power m', 1, 4, 1) + '</div><div id="zpic"></div></div></div>';
+    let b = 2, sh = 2;
+    const lad = () => {
+      const k = val('zk'); let rows = '';
+      for (let n = 4; n >= -4; n--) { const v = n >= 0 ? nL(Math.pow(b, n)) : '\\frac{1}{' + nL(Math.pow(b, -n)) + '}'; const on = n === k; const show = n >= k;
+        rows += '<tr' + (on ? ' class="hl"' : '') + '><td' + (on ? ' class="hl"' : '') + '>' + M(b + '^{' + n + '}') + '</td><td' + (on ? ' class="hl"' : '') + '>' + (show ? M(v) : '?') + '</td><td style="color:var(--ink-soft);font-size:13px">' + (n > -4 && n > k ? '↓ ÷ ' + b : '') + '</td></tr>'; }
+      let note = k === 0 ? '<b>' + M(b + '^{0}=1') + '</b>: divide ' + b + ' by ' + b + '.' : k < 0 ? '<b>' + M(b + '^{' + k + '}=\\frac{1}{' + b + '^{' + (-k) + '}}') + '</b>: a negative index means "one over".' : 'Move the slider below 1 to continue the pattern.';
+      $('#zlad').innerHTML = '<table class="t ladder"><tr><th>index form</th><th>value</th><th></th></tr>' + rows + '</table><p>' + note + '</p>';
+    };
+    const pic = () => {
+      const s = val('zs'), m = val('zm'), A = Math.pow(s, sh), u = 22; let svg = '';
+      if (sh === 2) { for (let i = 0; i < s; i++) for (let j = 0; j < s; j++) svg += '<rect x="' + (10 + i * u) + '" y="' + (10 + j * u) + '" width="' + u + '" height="' + u + '" fill="#DCE6FD" stroke="#1D4ED8"/>'; svg = '<svg viewBox="0 0 ' + (s * u + 20) + ' ' + (s * u + 20) + '" width="' + (s * u + 20) + '">' + svg + '</svg>'; }
+      else { const d = 9; for (let k = s - 1; k >= 0; k--) for (let i = 0; i < s; i++) for (let j = 0; j < s; j++) { const x = 10 + i * u + k * d, y = 10 + (s - 1 - j) * u + (s - 1 - k) * d; svg += '<rect x="' + x + '" y="' + y + '" width="' + u + '" height="' + u + '" fill="' + (k ? '#EDE4FD' : '#DCE6FD') + '" stroke="' + (k ? '#7C3AED' : '#1D4ED8') + '" stroke-width="1"/>'; } const W = s * u + 20 + s * d; svg = '<svg viewBox="0 0 ' + W + ' ' + W + '" width="' + W + '">' + svg + '</svg>'; }
+      const idx = m === 1 ? '\\frac{1}{' + sh + '}' : '\\frac{' + m + '}{' + sh + '}';
+      $('#zpic').innerHTML = svg + '<p>' + (sh === 2 ? 'Area' : 'Volume') + ' = ' + M(s + '^{' + sh + '}=' + A) + ', so the side is ' + M(A + '^{\\frac{1}{' + sh + '}}=' + (sh === 2 ? '\\sqrt{' + A + '}' : '\\sqrt[3]{' + A + '}') + '=' + s) + '.</p><div class="res">' + M(A + '^{' + idx + '}=\\left(' + (sh === 2 ? '\\sqrt{' + A + '}' : '\\sqrt[3]{' + A + '}') + '\\right)^{' + m + '}=' + s + '^{' + m + '}=' + nL(Math.pow(s, m))) + '</div><p class="blurb">Bottom of the index = the root. Top = the power. Take the root first: the numbers stay small.</p>';
+    };
+    segWire('zb', k => { b = +k; lad(); }); segWire('zr', k => { sh = +k; pic(); }); wireRanges(['zk'], lad); wireRanges(['zs', 'zm'], pic); lad(); pic();
+  },
+  mixed(el) {
+    const L = { 2: [2, 4, 8, 16, 32, 64, 128], 3: [3, 9, 27, 81, 243], 5: [5, 25, 125, 625] };
+    el.innerHTML = '<h2>Explore: same base, equal indices</h2><p class="blurb">To solve an equation with the unknown in the index, write both sides as powers of the same prime. Then the indices must be equal.</p><div class="ctl">' + segHTML('mp', [['2', 'prime 2'], ['3', 'prime 3'], ['5', 'prime 5']], '2') + '<label>Left base <select id="mL"></select></label><label>Right side <select id="mR"></select></label></div><div class="exgrid"><div class="card" id="mBlocks"></div><div class="card" id="mSolve"></div></div>';
+    let g = 2;
+    const opts = () => { const xs = L[g]; $('#mL').innerHTML = xs.slice(1).map(v => '<option>' + v + '</option>').join(''); $('#mR').innerHTML = [...xs.map(v => [v, v]), ...xs.slice(0, 3).map(v => ['1/' + v, -Math.round(Math.log(v) / Math.log(g))]), ['1', 0]].map(([l, v]) => '<option value="' + (typeof v === 'number' && String(l).includes('/') ? 'n' + (-v) : l) + '">' + l + '</option>').join(''); $('#mR').selectedIndex = 4; draw(); };
+    const lg = v => Math.round(Math.log(v) / Math.log(g));
+    const draw = () => {
+      const B = +$('#mL').value, rv = $('#mR').value, u = lg(B);
+      const k = rv[0] === 'n' ? -lg(+rv.slice(1)) : lg(+rv), R = rv[0] === 'n' ? '\\frac{1}{' + rv.slice(1) + '}' : rv;
+      $('#mBlocks').innerHTML = '<h3>Break it into prime factors</h3><div class="tiles">' + tiles(u, g, 'p') + '</div><p>' + M(B + '=' + Array(u).fill(g).join('\\times ') + '=' + g + '^{' + u + '}') + '</p><div class="tiles">' + (k ? tiles(Math.abs(k), g, 'b') : '<span class="tile b">1</span>') + '</div><p>' + M(R + '=' + g + '^{' + k + '}') + (k < 0 ? ' (one over, so a negative index)' : k === 0 ? ' (anything to the power 0 is 1)' : '') + '</p>';
+      $('#mSolve').innerHTML = '<h3>Solve ' + M(B + '^{x}=' + R) + '</h3><div class="sol"><div class="sl">' + M('\\left(' + g + '^{' + u + '}\\right)^{x}=' + g + '^{' + k + '}') + '<span class="nt">same base</span></div><div class="sl">' + M(g + '^{' + u + 'x}=' + g + '^{' + k + '}') + '<span class="nt">Law 3</span></div><div class="sl">' + M(u + 'x=' + k) + '<span class="nt">equate the indices</span></div><div class="sl">' + M('x=' + expL(k, u)) + '</div></div>';
+    };
+    segWire('mp', k => { g = +k; opts(); }); $('#mL').addEventListener('change', draw); $('#mR').addEventListener('change', draw); opts();
+  },
+  ci(el) {
+    el.innerHTML = '<h2>Explore: compounding</h2><p class="blurb">Change the numbers. The rate per period and the number of periods change with how often the interest is compounded. Watch the formula.</p><div class="ctl">' + rng('cP', 'Principal $', 1000, 20000, 5000, 500) + rng('cr', 'Rate % p.a.', 0.5, 12, 4, 0.1) + rng('cy', 'Years', 1, 15, 5) + segHTML('cf', [['1', 'yearly'], ['2', 'half-yearly'], ['4', 'quarterly'], ['12', 'monthly']], '1') + '</div><div class="exgrid"><div class="card" id="cForm" style="display:grid;gap:8px"></div><div class="card" id="cChart"></div></div><div class="card" id="cTab"></div>';
+    let k = 1;
+    const draw = () => {
+      const P = val('cP'), r = val('cr'), y = val('cy'), R = r / k, n = y * k, A = P * Math.pow(1 + R / 100, n), S = P * (1 + r * y / 100);
+      $('#cForm').innerHTML = '<div class="formula">' + M(FORMULA) + '</div><table class="t"><tr><td>times a year</td><td>' + k + '</td></tr><tr><td>rate per period</td><td>' + M(k === 1 ? nL(r) + '\\%' : '\\frac{' + nL(r) + '}{' + k + '}\\%=' + nL(sig(R, 5)) + '\\%') + '</td></tr><tr><td>number of periods <i>n</i></td><td>' + M(k === 1 ? String(n) : k + '\\times' + y + '=' + n) + '</td></tr></table><div class="res">' + M('A=' + nL(P) + '\\left(1+\\frac{' + nL(sig(R, 5)) + '}{100}\\right)^{' + n + '}=\\$' + nL(A, 2)) + '</div><p>Compound interest ' + M('=A-P=\\$' + nL(A - P, 2)) + '. Simple interest at the same rate would be ' + M('\\$' + nL(S - P, 2)) + '.</p>';
+      const W = 460, H = 220, mx = Math.max(A, S) * 1.05, bw = (W - 50) / y; let s = '<line x1="40" y1="190" x2="' + W + '" y2="190" stroke="#56657D"/>';
+      for (let t = 1; t <= y; t++) { const a = P * Math.pow(1 + R / 100, t * k), si = P * (1 + r * t / 100), x = 40 + (t - 1) * bw, h1 = 170 * a / mx, h2 = 170 * si / mx;
+        s += '<rect x="' + (x + bw * 0.12) + '" y="' + (190 - h2) + '" width="' + bw * 0.36 + '" height="' + h2 + '" fill="#FDE6D8" stroke="#C2410C"/><rect x="' + (x + bw * 0.5) + '" y="' + (190 - h1) + '" width="' + bw * 0.36 + '" height="' + h1 + '" fill="#DCE6FD" stroke="#1D4ED8"/><text x="' + (x + bw / 2) + '" y="206" font-size="11" text-anchor="middle">' + t + '</text>'; }
+      s += '<text x="40" y="14" font-size="12" fill="#1D4ED8">■ compound</text><text x="140" y="14" font-size="12" fill="#C2410C">■ simple</text><text x="' + (W - 4) + '" y="218" font-size="11" text-anchor="end">years</text>';
+      $('#cChart').innerHTML = '<h3>Amount at the end of each year</h3><svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="bar chart of the amount each year">' + s + '</svg>';
+      $('#cTab').innerHTML = '<h3>Same principal, rate and time: how often is interest added?</h3><table class="t"><tr><th>compounded</th><th>rate per period</th><th><i>n</i></th><th>amount</th></tr>' + [[1, 'yearly'], [2, 'half-yearly'], [4, 'quarterly'], [12, 'monthly']].map(([kk, w]) => '<tr' + (kk === k ? ' class="hl" style="background:var(--sel-soft);font-weight:700"' : '') + '><td>' + w + '</td><td>' + M(kk === 1 ? nL(r) + '\\%' : '\\frac{' + nL(r) + '}{' + kk + '}\\%') + '</td><td>' + y * kk + '</td><td>' + M('\\$' + nL(P * Math.pow(1 + r / kk / 100, y * kk), 2)) + '</td></tr>').join('') + '</table><p class="blurb">The more often interest is added, the more you earn, but only a little more.</p>';
+    };
+    segWire('cf', v => { k = +v; draw(); }); wireRanges(['cP', 'cr', 'cy'], draw); draw();
+  },
+  sf(el) {
+    el.innerHTML = '<h2>Explore: moving the decimal point</h2><div class="exgrid"><div class="card" style="display:grid;gap:10px"><h3>Slide the decimal point</h3><p class="blurb">Type any number, then move the decimal point until exactly one non-zero digit is in front of it. Each move to the left adds 1 to the power of 10; each move to the right takes 1 away.</p><div class="ctl"><label>Number <input id="sNum" value="149600000" style="width:180px;padding:6px 8px;border-radius:8px;border:1.5px solid var(--line);font:18px var(--f-math)"></label><button class="btn sm" id="sL">◀ move point left</button><button class="btn sm" id="sR">move point right ▶</button></div><div id="sOut" style="display:grid;gap:10px"></div></div>' +
+      '<div class="card" style="display:grid;gap:10px"><h3>SI prefixes</h3><p class="blurb">Click a prefix to see what it means.</p><div class="chips" id="siC"></div><div id="siOut" class="res"></div></div></div>';
+    let digits = '', point = 0, shift = 0;
+    const load = () => { let s = ($('#sNum').value || '').replace(/[\s,]/g, ''); if (!/^\d*\.?\d+$|^\d+\.?\d*$/.test(s)) { $('#sOut').innerHTML = '<p class="bad-tag">Type a positive number, like 0.00038 or 5850000.</p>'; digits = ''; return; }
+      if (!s.includes('.')) s += '.'; const [a, b] = s.split('.'); digits = (a + b).replace(/^0+(?=\d)/, ''); const lead = (a + b).length - (a + b).replace(/^0+/, '').length; point = a.length - lead; digits = (a + b).slice(lead) || '0'; shift = 0; draw(); };
+    const draw = () => {
+      if (!digits) return; const p = point - shift; // decimal point after p digits of `digits`
+      const sig = digits.replace(/0+$/, '') || '0';
+      let shown, A;
+      const pad = p <= 0 ? '0.' + '0'.repeat(-p) + sig : p >= sig.length ? sig + '0'.repeat(p - sig.length) : sig.slice(0, p) + '.' + sig.slice(p);
+      A = +pad; shown = pad.split('').map(c => c === '.' ? '<span class="pt">.</span>' : '<span>' + c + '</span>').join('');
+      if (!pad.includes('.')) shown += '<span class="pt">.</span>';
+      const ok = A >= 1 && A < 10;
+      $('#sOut').innerHTML = '<div class="dig">' + shown + '</div><div class="res">' + M(nL(+((+$('#sNum').value.replace(/[\s,]/g, '')).toPrecision(12))) + '=' + (Math.abs(A) < 1e-6 || A > 1e9 ? '\\ldots' : nL(A)) + '\\times10^{' + shift + '}') + '</div><p>' + (ok ? '<span class="ok-tag">Standard form! ' + M(nL(A) + '\\times10^{' + shift + '}') + '</span>, because ' + M('1\\le ' + nL(A) + '<10') + '.' : A >= 10 ? 'A is 10 or more: move the point <b>left</b>.' : 'A is less than 1: move the point <b>right</b>.') + '</p>';
+    };
+    $('#sL').addEventListener('click', () => { shift++; draw(); }); $('#sR').addEventListener('click', () => { shift--; draw(); }); $('#sNum').addEventListener('input', load); load();
+    const ex = { tera: '4 TB hard drive', giga: '512 GB phone storage', mega: '250 MW power plant', kilo: '5 km run', milli: '250 mg tablet', micro: '80 µm human hair', nano: '5 nm transistor', pico: '47 pF capacitor' }, sym = { tera: 'T', giga: 'G', mega: 'M', kilo: 'k', milli: 'm', micro: 'µ', nano: 'n', pico: 'p' };
+    $('#siC').innerHTML = Object.keys(PREFIX).map(k => '<button type="button" class="chip" data-k="' + k + '">' + k + ' (' + sym[k] + ')</button>').join('');
+    const si = k => { $('#siC').querySelectorAll('.chip').forEach(b => b.classList.toggle('good', b.dataset.k === k)); $('#siOut').innerHTML = '<b>' + k + '</b> = ' + M('10^{' + PREFIX[k] + '}') + ' = ' + M(PREFIX[k] > 0 ? nL(Math.pow(10, PREFIX[k])) : '\\frac{1}{' + nL(Math.pow(10, -PREFIX[k])) + '}') + '<br><span style="font-size:15px">Example: ' + ex[k] + '</span>'; };
+    $('#siC').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) si(b.dataset.k); }); si('mega');
+  }
+};
+</script>
+<script>
+/* ================= app shell: tabs, levels, practice, explore ================= */
+const TABS = [
+  { id: 'laws', name: 'Laws of Indices', ic: 'aᵐ·aⁿ', gen: genLaws, keys: 'idx', blurb: ['Laws 1 to 5 one at a time: pick the law, then use it.', 'Numbers and letters together: deal with the numbers, then each letter.', 'Several laws in one question, and finding an unknown index.'] },
+  { id: 'zneg', name: 'Zero, Negative & Rational', ic: 'a⁻ⁿ', gen: genZneg, keys: 'num', blurb: ['What a⁰, a⁻ⁿ and a^(1/n) mean, and evaluating them.', 'Fractional powers like 8^(2/3), and writing answers in positive index form.', 'Roots, fractional and negative indices together, in positive index form.'] },
+  { id: 'mixed', name: 'Put It Together', ic: 'aˣ=b', gen: genMixed, keys: 'idx', blurb: ['Simple equations like 2ˣ = 32, and evaluating with the laws.', 'Equations with a common base, evaluating, and O-Level simplifying.', 'O-Level and prelim style: find k, simultaneous index equations, factorising powers.'] },
+  { id: 'ci', name: 'Compound Interest', ic: '%', gen: genCI, keys: 'money', blurb: ['Every question starts the same way: how often is interest added? Then the rate per period and n.', 'Finding the interest, comparing simple and compound interest, and comparing banks.', 'Working backwards: find the principal, the rate, or the sum borrowed.'] },
+  { id: 'sf', name: 'Standard Form', ic: '×10ⁿ', gen: genSF, keys: 'sf', blurb: ['Converting large and small numbers, and SI prefixes like mega and nano.', 'Multiplying, dividing, adding and subtracting numbers in standard form.', 'Real-world problems from O-Level papers and the textbook.'] }
+];
+const LVLN = { 1: 'Easy', 2: 'Medium', 3: 'Hard', explore: 'Explore' };
+const STORE = 'indexlab.v1';
+let P = (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })();
+P.done = P.done || {}; P.tests = P.tests || {};
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(P)); } catch (e) { } };
+let cur = { tab: 'laws', lvl: '1' };
+if (P.cur && TABS.some(t => t.id === P.cur.tab)) cur = P.cur;
+const tabOf = id => TABS.find(t => t.id === id);
+
+function renderTabs() {
+  $('#tabs').innerHTML = TABS.map((t, i) => '<button role="tab" type="button" data-t="' + t.id + '" aria-selected="' + (t.id === cur.tab) + '"><span class="ic">' + t.ic + '</span>' + (i + 1) + '. ' + t.name + '</button>').join('');
+  document.querySelectorAll('#lv button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lvl === String(cur.lvl))));
+  const t = tabOf(cur.tab);
+  $('#blurb').textContent = cur.lvl === 'explore' ? 'Explore: play with the picture first, then try Easy, Medium and Hard.' : t.blurb[+cur.lvl - 1];
+}
+function updateProg() {
+  let solved = 0, got = 0;
+  TABS.forEach(t => [1, 2, 3].forEach(l => { const n = (P.done[t.id] || {})[l] || 0; solved += n; got += Math.min(n, 3); }));
+  $('#prog').textContent = solved + ' solved';
+  $('#pbar').style.width = (100 * got / 45) + '%';
+}
+let PST = null;
+function show() {
+  P.cur = cur; save(); renderTabs();
+  const ex = cur.lvl === 'explore';
+  $('#practice').hidden = ex; $('#explore').hidden = !ex;
+  if (ex) EXPLORE[cur.tab]($('#explore'));
+  else newQuestion();
+}
+function newQuestion() {
+  const t = tabOf(cur.tab), l = +cur.lvl;
+  let Q, g = 0; do { Q = t.gen(l); } while ((!Q || !Q.parts) && g++ < 20);
+  Q.keys = Q.keys || t.keys;
+  const host = document.createElement('div'); host.className = 'grid';
+  $('#practice').innerHTML = ''; $('#practice').appendChild(host);
+  PST = mount(Q, host, { practice: true, label: t.name + ' · ' + LVLN[l], onNew: newQuestion, autofocus: false,
+    onDone: () => {
+      P.done[cur.tab] = P.done[cur.tab] || {}; P.done[cur.tab][l] = (P.done[cur.tab][l] || 0) + 1; save(); updateProg();
+      const f = host.querySelector('.finbox'); f.innerHTML = '<div class="note done"><span>✅ Question complete. Well done!</span><button class="btn pri sm" type="button">New question</button></div>';
+      f.querySelector('button').addEventListener('click', newQuestion);
+    } });
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur.tab = b.dataset.t; if (cur.lvl === 'explore') { } show(); });
+$('#lv').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur.lvl = b.dataset.lvl; show(); });
+
+/* ================= Test yourself ================= */
+const TESTNAME = 'Indices and Standard Form test';
+const TPLAN = [
+  { tab: 'laws', l: 1, label: 'Laws of indices' }, { tab: 'laws', l: 2, label: 'Laws with numbers and letters' },
+  { tab: 'zneg', l: 1, label: 'Zero, negative and rational indices' }, { tab: 'zneg', l: 2, label: 'Positive index form' },
+  { tab: 'mixed', l: 2, label: 'Equations with a common base' }, { tab: 'mixed', l: 3, label: 'Exam-style indices' },
+  { tab: 'ci', l: 1, label: 'Compound interest' }, { tab: 'ci', l: 3, label: 'Compound interest: working backwards' },
+  { tab: 'sf', l: 1, label: 'Standard form' }, { tab: 'sf', l: 2, label: 'Standard form calculations' }];
+let TEST = null, tConfirm = 0, qConfirm = 0;
+function tView(v) {
+  document.body.classList.toggle('intest', v !== 'none'); document.body.classList.toggle('testing', v === 'run');
+  $('#tintro').hidden = v !== 'pick'; $('#tres').hidden = v !== 'result'; $('#tbar').hidden = v !== 'run';
+  if (v === 'none') show();
+  window.scrollTo({ top: 0 });
+}
+function tOpen() {
+  const L = P.tests.last;
+  $('#tLast').textContent = L ? 'Last time: ' + L.score + ' / ' + L.n + ' (' + new Date(L.when).toLocaleDateString('en-SG') + ').' : 'Not taken yet.';
+  if (!$('#tName').value) $('#tName').value = P.name || ''; if (!$('#tClass').value) $('#tClass').value = P.cls || '';
+  tCanStart(); tView('pick');
+}
+function tCanStart() { $('#tStart').disabled = !($('#tName').value.trim() && $('#tClass').value.trim()); }
+['#tName', '#tClass'].forEach(s => $(s).addEventListener('input', tCanStart));
+$('#tOpenBtn').addEventListener('click', tOpen);
+$('#tCancel').addEventListener('click', () => tView('none'));
+$('#tStart').addEventListener('click', () => {
+  P.name = $('#tName').value.trim(); P.cls = $('#tClass').value.trim(); save();
+  TEST = { i: 0, slots: [], name: P.name, cls: P.cls };
+  $('#practice').hidden = false; $('#explore').hidden = true; $('#practice').innerHTML = '';
+  tView('run'); tOpenQ(0);
+});
+function tOpenQ(j) {
+  TEST.slots.forEach(s => s && (s.host.hidden = true));
+  TEST.i = j;
+  let s = TEST.slots[j];
+  if (!s) {
+    const pl = TPLAN[j], t = tabOf(pl.tab); let Q, g = 0; do { Q = t.gen(pl.l); } while ((!Q || !Q.parts) && g++ < 20); Q.keys = Q.keys || t.keys;
+    const host = document.createElement('div'); host.className = 'grid'; $('#practice').appendChild(host);
+    s = TEST.slots[j] = { host, help: {}, finished: false, Q };
+    const H = k => (s.help[k] = s.help[k] || { wrong: 0, hint: 0, shown: 0 });
+    s.st = mount(Q, host, { practice: false, label: 'Test question ' + (j + 1) + ' of ' + TPLAN.length + ' · ' + pl.label, autofocus: true,
+      onWrong: k => { H(k).wrong = 1; tDots(); }, onShown: k => { H(k).shown = 1; },
+      onDone: () => { s.finished = true; tDone(j); } });
+    s.H = H;
+  }
+  s.host.hidden = false; tDots(); $('#tMsg').textContent = '';
+  window.scrollTo({ top: 0 });
+}
+function allKeys(Q) { const o = []; Q.parts.forEach((p, pi) => p.steps.forEach((x, si) => o.push(pi + '.' + si))); return o; }
+function tPoints(s) {
+  if (!s) return 0;
+  const keys = allKeys(s.Q), share = 10 / keys.length, done = new Set(s.st.doneKeys()); let lost = 0;
+  keys.forEach(k => { const h = s.help[k] || {}; if (!done.has(k)) { lost += share; return; } let d = h.shown ? share : (h.wrong ? share / 4 : 0) + (h.hint ? share / 2 : 0); lost += Math.min(d, share); });
+  return Math.max(0, Math.round((10 - lost) * 2) / 2);
+}
+function tState(s) { if (!s) return ''; const p = tPoints(s); if (!s.finished) { const any = Object.values(s.help).some(h => h.wrong || h.hint || h.shown); return any ? 'p' : ''; } return p >= 10 ? 'c' : p >= 5 ? 'p' : 'x'; }
+function tDots() {
+  $('#tTitle').textContent = 'Question ' + (TEST.i + 1) + ' of ' + TPLAN.length;
+  $('#tDots').innerHTML = TPLAN.map((p, j) => '<span class="dot ' + tState(TEST.slots[j]) + (j === TEST.i ? ' now' : '') + '" role="button" tabindex="0" data-j="' + j + '" title="' + esc(p.label) + '">' + (j + 1) + '</span>').join('');
+  $('#tPrev').disabled = TEST.i === 0; $('#tNext').disabled = TEST.i === TPLAN.length - 1;
+}
+$('#tDots').addEventListener('click', e => { const d = e.target.closest('.dot'); if (d) tOpenQ(+d.dataset.j); });
+$('#tDots').addEventListener('keydown', e => { const d = e.target.closest('.dot'); if (d && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tOpenQ(+d.dataset.j); } });
+$('#tPrev').addEventListener('click', () => TEST.i > 0 && tOpenQ(TEST.i - 1));
+$('#tNext').addEventListener('click', () => TEST.i < TPLAN.length - 1 && tOpenQ(TEST.i + 1));
+$('#tHint').addEventListener('click', () => { const s = TEST.slots[TEST.i]; if (!s || s.finished) return; const k = s.st.hint(); if (k) { s.H(k).hint = 1; tDots(); } });
+$('#tSol').addEventListener('click', () => { const s = TEST.slots[TEST.i]; if (!s || s.finished) return; s.st.show(); tDots(); });
+const allFinished = () => TPLAN.every((p, j) => TEST.slots[j] && TEST.slots[j].finished);
+function helpSummary(s) {
+  const hs = Object.values(s.help), w = hs.filter(h => h.wrong).length, h = hs.filter(h => h.hint).length, sh = hs.filter(h => h.shown).length, parts = [];
+  if (w) parts.push(w + ' wrong attempt' + (w > 1 ? 's' : '')); if (h) parts.push(h + ' hint' + (h > 1 ? 's' : '')); if (sh) parts.push(sh + ' step' + (sh > 1 ? 's' : '') + ' shown');
+  return parts.length ? parts.join(', ') + '.' : 'No help needed.';
+}
+function tDone(j) {
+  const s = TEST.slots[j], last = allFinished();
+  const nextJ = TPLAN.findIndex((p, k) => !(TEST.slots[k] && TEST.slots[k].finished));
+  s.host.querySelector('.finbox').innerHTML = '<div class="note done"><span>Question ' + (j + 1) + ' done: <b>' + tPoints(s) + ' / 10</b>. ' + helpSummary(s) + '</span><button class="btn pri sm tNextQ" type="button">' + (last ? 'See my results' : 'Next question') + '</button></div>';
+  s.host.querySelector('.tNextQ').addEventListener('click', () => { if (allFinished()) tFinish(); else tOpenQ(TPLAN.findIndex((p, k) => !(TEST.slots[k] && TEST.slots[k].finished))); });
+  tDots();
+  if (last) TEST.slots.forEach(x => { const b = x.host.querySelector('.tNextQ'); if (b) b.textContent = 'See my results'; });
+}
+$('#tSubmit').addEventListener('click', () => {
+  const left = TPLAN.filter((p, j) => !(TEST.slots[j] && TEST.slots[j].finished)).length;
+  if (left && Date.now() - tConfirm > 4000) { tConfirm = Date.now(); $('#tMsg').textContent = left + ' question' + (left > 1 ? 's' : '') + ' not finished. Click Submit test again to submit.'; return; }
+  tFinish();
+});
+$('#tQuit').addEventListener('click', () => {
+  if (Date.now() - qConfirm > 4000) { qConfirm = Date.now(); $('#tMsg').textContent = 'Click Quit test again to quit (no marks saved).'; return; }
+  TEST = null; tView('none');
+});
+function tFinish() {
+  const rows = TPLAN.map((p, j) => { const s = TEST.slots[j]; return { p, s, pts: s ? tPoints(s) : 0 }; });
+  const score = rows.reduce((t, r) => t + r.pts, 0), max = TPLAN.length * 10;
+  P.tests.last = { score, n: max, when: Date.now() }; save();
+  try { window.HubProgress && HubProgress.test(score, max, TESTNAME); } catch (_hp) { }
+  const tips = [];
+  rows.forEach(r => {
+    if (r.pts >= 8 || tips.length >= 4) return; const t = tabOf(r.p.tab), lv = LVLN[r.p.l];
+    if (!r.s || !r.s.finished) tips.push('Finish a few <b>' + t.name + '</b> questions on ' + lv + ': "' + r.p.label + '" was not finished.');
+    else { const hs = Object.values(r.s.help); const why = hs.some(h => h.shown) ? 'you needed the solution' : hs.some(h => h.hint) ? 'you needed hints' : 'you made some mistakes';
+      tips.push('In "' + r.p.label + '" ' + why + '. Practise <b>' + t.name + '</b> on ' + lv + (r.p.tab === 'ci' ? ', and always start by working out the rate per period and n.' : r.p.tab === 'sf' ? ', and check A is between 1 and 10.' : '.') + ' The Explore mode in that tab shows the idea in pictures.'); }
+  });
+  if (!tips.length) tips.push(score === max ? 'Full marks! Try the Hard level of Put It Together and Standard Form for O-Level style questions.' : 'Great work. Push on to the Hard level in each tab.');
+  $('#tresBody').innerHTML = '<p class="eyebrow">Test yourself results</p><h2 style="margin:4px 0;font:700 28px var(--f-display)">' + esc(TEST.name) + ' · ' + esc(TEST.cls) + '</h2><p style="margin:0 0 12px;color:var(--ink-soft)">' + new Date().toLocaleString('en-SG') + '</p>' +
+    '<p style="font-size:26px;margin:0 0 12px"><b>' + score + ' / ' + max + '</b> points</p>' +
+    '<table class="rtab"><tr><th>#</th><th>Question type</th><th>Question</th><th>Points</th><th>Help needed</th></tr>' + rows.map((r, j) => '<tr><td>' + (j + 1) + '</td><td>' + esc(r.p.label) + '</td><td>' + (r.s ? tx(r.s.Q.text) : '<i>not opened</i>') + '</td><td class="pts">' + r.pts + ' / 10</td><td>' + (r.s ? (r.s.finished ? '' : 'Not finished. ') + helpSummary(r.s) : 'Not attempted.') + '</td></tr>').join('') + '</table>' +
+    '<h3 style="margin:16px 0 6px">Revise next</h3><ul>' + tips.map(t => '<li>' + t + '</li>').join('') + '</ul><div class="row" style="margin-top:12px"><button class="btn pri" id="tAgain" type="button">Try again</button><button class="btn" id="tBack" type="button">Back to practice</button></div>';
+  $('#tAgain').addEventListener('click', tOpen); $('#tBack').addEventListener('click', () => tView('none'));
+  TEST = null; $('#practice').innerHTML = ''; tView('result');
+}
+
+/* ================= start ================= */
+(function init() {
+  const sp = new URLSearchParams(location.search), tb = sp.get('tab'), lv = sp.get('level');
+  if (tb && tabOf(tb)) cur.tab = tb; if (lv && LVLN[lv]) cur.lvl = lv;
+  cur.lvl = String(cur.lvl);
+  updateProg(); show();
+})();
+</script>
+</body></html>

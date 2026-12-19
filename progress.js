@@ -194,7 +194,7 @@
   var CH = { 'prime-factors': [1, 1], 'negative-numbers': [1, 2], approximation: [1, 3], algebra: [1, 4], 'linear-equations': [1, 5], 'linear-graphs': [1, 6],
     'number-patterns': [1, 7], percentage: [1, 8], 'ratio-rate': [1, 9], 'angles-polygons': [1, 10], 'area-volume': [1, 12], 'data-handling': [1, 14],
     'simultaneous-equations': [2, 1], inequalities: [2, 2], 'expansion-factorisation': [2, 3], proportion: [2, 7], 'pyramids-cones-spheres': [2, 11], 'statistical-diagrams': [2, 13],
-    'quadratic-equations': [3, 1], 'graphs-of-functions': [3, 5], trigonometry: [3, 6], 'similarity-congruence': [3, 9], 'circle-properties': [3, 11],
+    'quadratic-equations': [3, 1], indices: [3, 3], 'graphs-of-functions': [3, 5], trigonometry: [3, 6], 'similarity-congruence': [3, 9], 'circle-properties': [3, 11],
     sets: [4, 1], probability: [4, 2], 'data-analysis': [4, 3], matrices: [4, 4], vectors: [4, 5], prwc: [4, 6] };
   function secChapter(part) {
     var folder = ID.split('/')[1], base = CH[folder]; if (!base) return null;
