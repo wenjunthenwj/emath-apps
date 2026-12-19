@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found · E Math Revision Hub</title>
+<script>
+  // Old hub links (and cached copies of the hub) went to /emath-apps/emath-apps/<folder>/.
+  // Send those to the right address straight away.
+  (function () {
+    var p = location.pathname, fixed = p.replace(/\/emath-apps\/(emath-apps\/)+/, '/emath-apps/');
+    if (fixed !== p) location.replace(fixed + location.search + location.hash);
+  })();
+</script>
+<style>
+  body { font-family: system-ui, sans-serif; background: #f7f9fc; color: #1f2937; text-align: center; padding: 15vh 1.5rem; font-size: 1.25rem; }
+  h1 { font-size: 2.2rem; margin-bottom: .5rem; }
+  a { display: inline-block; margin-top: 1.5rem; padding: .7rem 1.4rem; background: #2563eb; color: #fff; border-radius: .6rem; text-decoration: none; }
+</style>
+</head>
+<body>
+  <h1>Page not found</h1>
+  <p>This app may have moved. Open it from the hub.</p>
+  <a href="/emath-apps/">Go to the E Math Revision Hub</a>
+</body>
+</html>
