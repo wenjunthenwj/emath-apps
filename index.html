@@ -398,7 +398,7 @@ th { color: var(--muted); font-weight: 700; }
       '<div class="conf" role="group" aria-label="How confident do you feel?"><span>I feel:</span>' +
       CONF.map(function (c, i) { return '<button type="button" data-conf="' + i + '" data-id="' + T.id + '" aria-pressed="' + (I.conf === i) + '">' + c + '</button>'; }).join('') + '</div>' +
       '<div class="t-foot">' + (I.tests.length ? '<details><summary>Test history (' + I.tests.length + ')</summary><table><tr><th>Date</th><th>Test</th><th>Marks</th><th>%</th><th>Stars</th></tr>' + rows + '</table></details>' : '') +
-      '<a class="btn primary" href="' + T.id + '/">Open app</a></div>' +
+      '<a class="btn primary" href="' + T.id.replace(/^emath-apps\//, '') + '/">Open app</a></div>' +
       '</article>';
   }
 
@@ -418,7 +418,7 @@ th { color: var(--muted); font-weight: 700; }
     var box = $('next');
     if (!pick) { box.innerHTML = '<div class="txt"><h2>Every topic is strong. Well done!</h2><p>Keep it fresh with a Hard-level test in any topic.</p></div>'; return; }
     box.innerHTML = '<div class="txt"><h2>Suggested next: Sec ' + pick.T.sec + ' Chapter ' + pick.T.ch + ' · ' + esc(pick.T.title) + '</h2><p>' + esc(why) + '</p></div>' +
-      '<a class="btn primary" href="' + pick.T.id + '/">Open ' + esc(pick.T.app) + '</a>';
+      '<a class="btn primary" href="' + pick.T.id.replace(/^emath-apps\//, '') + '/">Open ' + esc(pick.T.app) + '</a>';
   }
 
   function render() {
