@@ -58,6 +58,7 @@ button,input,select{font:inherit;color:inherit}
 .exgrid>.card,.step,.card{min-width:0}
 @media(max-width:560px){.ctl input[type=range]{width:110px}.formula{display:flex;flex-wrap:wrap}}
 body.intest #prog,body.intest .pbar{visibility:hidden}
+@media(max-width:560px){.tbar{position:static}.ex .res{font-size:17px}}
 .steps,.step,.steps-col,.pbox,.qcard,.parts{grid-template-columns:minmax(0,1fr)}
 .sp .ml,.qtext .ml,.ptext .ml,.note .ml,.fb .ml{max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;padding:2px 0}
 .blurb{margin:0;color:var(--ink-soft);font-size:15px}
@@ -369,9 +370,10 @@ const LET = 'abcdefghjkmnpqrstuvwxyz'.split('');
 function envs() { return VALS.map(row => { const e = {}; LET.forEach((l, k) => e[l] = row[k % row.length] + k * 0.013); return e; }); }
 const close = (a, b, tol) => isFinite(a) && isFinite(b) && Math.abs(a - b) <= (tol || 1e-7) * Math.max(1, Math.abs(a), Math.abs(b));
 function sameValue(ast, target) { const T = typeof target === 'string' ? parseLatex(target) : target; return envs().every(e => { let a, b; try { a = ev(ast, e); b = ev(T, e); } catch (x) { return false; } return isFinite(a) && isFinite(b) && close(a, b, 1e-7); }); }
+const rclose = (a, b) => isFinite(a) && isFinite(b) && (b === 0 ? Math.abs(a) < 1e-12 : Math.abs(a - b) <= 1e-9 * Math.abs(b));
 function readAst(latex) { try { return parseLatex(latex); } catch (e) { return null; } }
 const supTip = l => /\^\{?\d\}?(\\left\(|\(|[a-z])/.test(String(l).replace(/\s/g, '')) ? ' Tip: the cursor may have left the power box. For an index like $2x+2$ or $\\frac{1}{5}$, press ^ then type ( … ) or use the fraction key inside the power.' : '';
-const NOREAD = 'I can\'t read that yet. Check for empty boxes or a missing bracket.';
+const NOREAD = 'I can\'t read that yet. Check for empty boxes or a missing bracket. If you made a fraction or a power, press → to come out of it before typing more.';
 const CK = {
   /* algebraic expression equal to target; form: 'simp' (simplified), pos (positive indices), index (no roots) */
   expr(target, o) {
@@ -404,9 +406,9 @@ const CK = {
       if (unev && !o.allowPow && close(x, v, 1e-6)) return 'Right value, but work it out fully: no powers or roots left in the answer.';
       const wr = o.wrong || (close(x, -v, 1e-9) && v ? 'Not quite. Check the sign.' : Math.abs(x - v) <= 0.1 * Math.abs(v) ? 'Close, but not quite. Check your working.' : 'Not quite. Check your working, or open the hint.');
       if (o.tol != null) return Math.abs(x - v) <= o.tol + 1e-9 ? true : wr;
-      if (o.sf) { if (Math.abs(x - v) <= 0.5 * Math.pow(10, Math.floor(Math.log10(Math.abs(v))) - o.sf + 1) * 1.0001) { if (close(sig(x, o.sf), sig(v, o.sf), 1e-9) || Math.abs(x - v) < 1e-9 * Math.abs(v)) return true; } return Math.abs(x - v) / Math.abs(v) < 0.02 ? 'Very close. Give your answer correct to ' + o.sf + ' significant figures.' : wr; }
+      if (o.sf) { if (Math.abs(x - v) <= 0.5 * Math.pow(10, Math.floor(Math.log10(Math.abs(v))) - o.sf + 1) * 1.0001) { if (rclose(sig(x, o.sf), sig(v, o.sf)) || Math.abs(x - v) < 1e-9 * Math.abs(v)) return true; } return Math.abs(x - v) / Math.abs(v) < 0.02 ? 'Very close. Give your answer correct to ' + o.sf + ' significant figures.' : wr; }
       if (o.dp != null) { const t = 0.5 * Math.pow(10, -o.dp) + 1e-9; return Math.abs(x - v) <= t ? true : (Math.abs(x - v) / Math.abs(v || 1) < 0.01 ? 'Very close. Check your rounding: give ' + o.dp + ' decimal places.' : wr); }
-      return close(x, v, 1e-9) ? true : wr;
+      return rclose(x, v) ? true : wr;
     };
   },
   /* b^e written as a single power of the given base */
@@ -427,7 +429,7 @@ const CK = {
       const a = readAst(latex); if (!a) return NOREAD;
       let x; try { x = ev(a, {}); } catch (e) { return 'Type numbers only.'; }
       if (!isFinite(x)) return 'Not quite. Check the power of 10.';
-      const okVal = s ? (close(sig(x, s), sig(v, s), 1e-9) && Math.abs(x - v) <= 0.5 * Math.pow(10, Math.floor(Math.log10(Math.abs(v))) - s + 1) * 1.0001) : close(x, v, 1e-9);
+      const okVal = s ? (rclose(sig(x, s), sig(v, s)) && Math.abs(x - v) <= 0.5 * Math.pow(10, Math.floor(Math.log10(Math.abs(v))) - s + 1) * 1.0001) : rclose(x, v);
       if (!okVal) return s && Math.abs(x - v) / Math.abs(v) < 0.02 ? 'Very close. Give your answer correct to ' + s + ' significant figures.' : (o.wrong || 'Not quite. Check the number and the power of 10.');
       let A = null, E = null;
       if (a[0] === '*' && a[1][0] === 'n' && a[2][0] === '^' && a[2][1][0] === 'n' && a[2][1][1] === 10) { A = a[1][1]; try { E = ev(a[2][2], {}); } catch (e) { } }
@@ -441,8 +443,8 @@ const CK = {
   ord(v) {
     return latex => {
       const a = readAst(latex); if (!a) return NOREAD;
-      if (a[0] !== 'n') { let x; try { x = ev(a, {}); } catch (e) { return 'Type a number only.'; } return close(x, v, 1e-9) ? 'Correct value, but write it as an ordinary number, with all the zeros.' : 'Not quite. Count the places the decimal point moves.'; }
-      return close(a[1], v, 1e-9) ? true : 'Not quite. Count the places the decimal point moves.';
+      if (a[0] !== 'n') { let x; try { x = ev(a, {}); } catch (e) { return 'Type a number only.'; } return rclose(x, v) ? 'Correct value, but write it as an ordinary number, with all the zeros.' : 'Not quite. Count the places the decimal point moves.'; }
+      return rclose(a[1], v) ? true : 'Not quite. Count the places the decimal point moves.';
     };
   }
 };
