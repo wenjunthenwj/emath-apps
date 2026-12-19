@@ -31,6 +31,7 @@ Same setup as the A Math hub ([math-apps](https://github.com/wenjunthenwj/math-a
 | `proportion/` | Sec 2 Ch 7 | Direct and Inverse Proportion (Proportion Finder) |
 | `pyramids-cones-spheres/` | Sec 2 Ch 11 | Volume and Surface Area of Pyramids, Cones and Spheres (3D Solids Studio) |
 | `statistical-diagrams/` | Sec 2 Ch 13–14 | Statistical Diagrams, Averages (Stat Diagram Quest) |
+| `quadratic-equations/` | Sec 3 Ch 1 | Quadratic Equations and Functions (Quadratic Lab) |
 | `graphs-of-functions/` | Sec 3 Ch 5 | Graphs of Functions and Graphical Solution (Graphing Simulator) |
 | `trigonometry/` | Sec 3 Ch 6–7 | Trigonometry, Bearings and 3D Problems (Triangle Trig Explorer) |
 | `similarity-congruence/` | Sec 3 Ch 9 | Congruence and Similarity Tests (Similarity and Congruency Proofs Lab) |

@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../progress.js"></script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quadratic Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css">
+<script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
+<style>
+/* Quadratic Lab: Sec 3 Chapter 1 Quadratic equations and functions.
+   Question and written working on the left (sticky on wide screens), the scaffolded steps on the right. */
+:root{
+ --bg:#F1F4F7;--paper:#F8FAFC;--card:#FFFFFF;--ink:#14243A;--ink-soft:#56657D;--line:#D5DDE8;--grid:#E3E9F1;
+ --acc:#0B6E99;--acc-ink:#FFFFFF;--acc-soft:#DDF0F8;--sel:#D97706;--sel-soft:#FDEFD3;
+ --ok:#15803D;--ok-soft:#E1F3E7;--bad:#C42842;--bad-soft:#FBE5E9;--slot:#FFF8E6;--focus:#0B6E99;
+ --l1:#1D4ED8;--l1-soft:#DCE6FD;--l2:#C2410C;--l2-soft:#FDE6D8;--pur:#7C3AED;--pur-soft:#EDE4FD;
+ --f-display:'Fraunces',Georgia,serif;--f-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;--f-math:'STIX Two Text','Cambria','Times New Roman',serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.page{width:100%;max-width:1400px;margin-inline:auto;padding-block:22px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-start;justify-content:space-between}
+.brand{min-width:0;flex:1 1 320px}
+.brand h1{margin:0;font:700 clamp(28px,4.2vw,42px)/1.05 var(--f-display);letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+.brand h1 svg{width:58px;height:40px;flex:none}
+.brand p{margin:6px 0 0;color:var(--ink-soft)}
+.topR{display:grid;gap:12px;min-width:min(100%,300px);justify-items:end}
+.toprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.tbtn{min-height:44px;background:var(--acc-soft);border-color:var(--acc);color:var(--acc)}
+.overall{width:100%;display:grid;gap:6px}
+.overall .t{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.overall .t span:last-child{color:var(--ink-soft);font-weight:500}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--sel));transition:width .4s}
+/* tabs bar with the level buttons on the right */
+.tabsbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--line)}
+.tabs{display:flex;gap:2px;flex-wrap:wrap;align-items:flex-end}
+.tabs button{border:0;background:transparent;padding:10px 14px 9px;font-weight:600;font-size:15.5px;cursor:pointer;color:var(--ink-soft);border-bottom:3px solid transparent;margin-bottom:-2px;display:inline-flex;align-items:center;gap:8px}
+.tabs .ic{font:700 12px/1 var(--f-body);min-width:24px;height:24px;display:inline-grid;place-items:center;border:1.5px solid currentColor;border-radius:50%}
+.tabs button[aria-selected="true"]{color:var(--acc);border-bottom-color:var(--acc)}
+.tabs button:hover{color:var(--ink)}
+.lvwrap{display:flex;align-items:center;gap:8px;padding-bottom:6px;margin-left:auto}
+.lvl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.modes{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);padding:3px;gap:2px}
+.modes button{border:0;background:transparent;padding:8px 16px;font-weight:600;font-size:14px;cursor:pointer;border-radius:9px;min-height:38px}
+.modes button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+.modes button.xp{color:var(--pur)}
+.modes button.xp[aria-pressed="true"]{background:var(--pur);color:#fff}
+@media(max-width:860px){.tabs{flex-wrap:nowrap;overflow-x:auto;flex-basis:100%}.tabs button{padding:9px 10px;font-size:14px;white-space:nowrap}.lvwrap{margin-left:0}}
+.modeblurb{margin:-6px 0 0;color:var(--ink-soft);font-size:14.5px}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}.paper{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain}}
+body.testing .paper{top:84px;max-height:calc(100vh - 96px)}
+.paper{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;gap:12px;min-width:0;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(20,40,80,.35);align-content:start}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center}
+.eyebrow .from{text-transform:none;letter-spacing:0;font-weight:600;font-style:italic;color:var(--l2)}
+.paper h2{margin:0;font:700 clamp(21px,2.6vw,26px)/1.2 var(--f-display)}
+.qtext{font-size:17px;line-height:1.65}
+.qtext p{margin:0 0 8px}
+.ML__latex{font-size:1.08em}
+.parts{display:flex;gap:6px;flex-wrap:wrap}
+.parts button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 14px;font-weight:700;cursor:pointer;min-height:36px;display:inline-flex;gap:6px;align-items:center}
+.parts button.done{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.parts button.cur{border-color:var(--acc);color:var(--acc);background:var(--acc-soft)}
+.parts button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--acc-soft);border-color:var(--acc)}
+.parts button:disabled{opacity:.45;cursor:default}
+.ptext{font-size:16.5px;padding:8px 12px;border-left:3px solid var(--acc);background:var(--paper);border-radius:0 10px 10px 0}
+.board{grid-template-columns:minmax(0,1fr);border-radius:14px;background-color:var(--paper);background-image:radial-gradient(var(--grid) 1.2px,transparent 1.3px);background-size:16px 16px;border:1px solid var(--line);padding:12px 14px;display:grid;gap:2px;min-width:0}
+.board .empty{color:var(--ink-soft);font-size:14px;text-align:center;padding:10px}
+.board .bh{font:700 13px var(--f-body);letter-spacing:.04em;color:var(--ink-soft);margin-top:4px}
+.wl{font-size:20px;line-height:1.9;border-bottom:1px dotted var(--line);overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.wl.fin{color:var(--acc);font-weight:600}
+.trick{border:1.5px dashed var(--pur);background:var(--pur-soft);border-radius:12px;padding:10px 14px;font-size:14.5px}
+.trick b{color:var(--pur)}
+.trick ol{margin:6px 0 0;padding-left:20px}
+.gwrap{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;overflow:hidden}
+.gwrap svg{width:100%;height:auto;display:block}
+.cap{margin:0;font-size:13.5px;color:var(--ink-soft);text-align:center}
+/* steps */
+.steps{grid-template-columns:minmax(0,1fr);display:grid;gap:12px;min-width:0;align-content:start}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;min-width:0}
+.step.locked{opacity:.55}
+.step.now{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.step-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 18px}
+.num{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;font:600 14px var(--f-body);background:var(--paper);border:1px solid var(--line)}
+.step.now .num{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.step.done .num{background:var(--ok);color:var(--card);border-color:var(--ok)}
+.step-h h3{margin:0;font:600 17px/1.45 var(--f-body);flex:1;min-width:0}
+.pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft);white-space:nowrap}
+.step.done .pill{color:var(--ok);border-color:var(--ok)}
+.step-b{grid-template-columns:minmax(0,1fr);padding:0 18px 18px;display:grid;gap:12px;min-width:0}
+.help{font-size:14.5px;color:var(--ink-soft);margin:0}
+.help b{color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools{justify-content:flex-end;border-top:1px dashed var(--line);padding-top:10px}
+.mrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;font-size:22px;line-height:2.1}
+.mrow .st{white-space:nowrap}
+math-field.mf{display:inline-block;min-width:88px;max-width:100%;padding:2px 8px;border:2px dashed var(--acc);border-radius:9px;background:var(--slot);font-size:22px;vertical-align:middle;--caret-color:var(--acc);--selection-background-color:#C7D2FE;--contains-highlight-background-color:transparent}
+math-field.mf:focus-within{outline:none;border-style:solid;background:var(--card);box-shadow:0 0 0 3px var(--acc-soft)}
+math-field.mf.bad{border-color:var(--bad);background:var(--bad-soft)}
+math-field.mf.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+math-field.mf::part(virtual-keyboard-toggle),math-field.mf::part(menu-toggle){display:none}
+.keys{display:flex;gap:6px;flex-wrap:wrap;padding:8px;border-radius:12px;background:var(--paper);border:1px solid var(--line)}
+.keys button{min-width:48px;min-height:42px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:18px;cursor:pointer;display:inline-grid;place-items:center;padding:2px 8px}
+.keys button:hover{border-color:var(--acc)}
+.keys button .ML__latex{font-size:17px;pointer-events:none}
+.keys .kw{font:600 13px var(--f-body)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips.col{flex-direction:column;align-items:stretch}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;cursor:pointer;min-height:46px;display:inline-flex;align-items:center;gap:8px;font:16px/1.45 var(--f-body);max-width:100%;text-align:left}
+.chip .ML__latex{font-size:19px}
+.chip:hover:not(:disabled){border-color:var(--acc)}
+.chip.good{border-color:var(--ok);background:var(--ok-soft)}
+.chip.bad{border-color:var(--bad);background:var(--bad-soft);opacity:.85}
+.chip svg{width:40px;height:30px;flex:none}
+.fb{font-size:15px;border-radius:8px;padding:9px 12px;margin:0}
+.fb:empty{display:none}
+.fb.bad{background:var(--bad-soft);border:1px solid var(--bad)}
+.fb.good{background:var(--ok-soft);border:1px solid var(--ok)}
+.fb.hint{background:var(--sel-soft);border:1px solid var(--sel)}
+.fb.info{background:var(--acc-soft);border:1px solid var(--acc)}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.doneline{font-size:19px;padding:6px 12px;border-radius:8px;background:var(--ok-soft);overflow-x:auto}
+.doneline.txt{font:15.5px/1.55 var(--f-body)}
+.btn{font-family:var(--f-body);padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14.5px;cursor:pointer;min-height:42px}
+.btn:hover{border-color:var(--ink-soft)}
+.btn.primary{background:var(--acc);border-color:transparent;color:var(--acc-ink);padding-inline:20px}
+.btn.soft{background:transparent;color:var(--ink-soft)}
+.btn.small{padding:5px 11px;font-size:13px;min-height:34px}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn.hintb{background:#FEF3C7;border-color:#E3B341}.btn.showb{background:#FDE2E4;border-color:#E58A95}
+.finish{border:1.5px solid var(--ok);border-radius:14px;padding:16px 18px;display:grid;gap:10px;background:var(--ok-soft)}
+.finish h3{margin:0;font:700 19px var(--f-display)}
+.finish p{margin:0;font-size:14.5px}
+.credit{margin:12px 0 0;text-align:center;font-size:13px;color:var(--ink-soft);letter-spacing:.04em}
+.foot{display:flex;justify-content:flex-end}.link{background:none;border:0;padding:4px 0;color:var(--ink-soft);text-decoration:underline;cursor:pointer;font-size:13px}
+.newq{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+/* drag and drop */
+.dtpl{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:22px;line-height:2.2;padding:6px 10px;border-radius:12px;background:var(--paper);border:1px solid var(--line);overflow-x:auto}
+.dtpl .st{white-space:nowrap}
+.dslot{display:inline-flex;align-items:center;justify-content:center;min-width:64px;min-height:46px;border:2px dashed var(--sel);border-radius:10px;background:var(--card);vertical-align:middle;padding:0 6px;cursor:pointer;transition:background .15s}
+.dslot.hov{background:var(--sel-soft);border-style:solid}
+.dslot.full{border-style:solid;border-color:var(--acc);background:var(--acc-soft)}
+.dslot.bad{border-color:var(--bad);background:var(--bad-soft)}
+.dslot.good{border-color:var(--ok);background:var(--ok-soft)}
+.dslot.sm{min-width:48px;min-height:40px}
+.tray{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-radius:12px;border:1.5px dashed var(--line);background:var(--card)}
+.tray .lab{font:700 12px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);width:100%}
+.tile{display:inline-flex;align-items:center;justify-content:center;min-width:56px;min-height:46px;padding:0 12px;border-radius:10px;background:#FFF;border:2px solid var(--sel);box-shadow:0 2px 0 var(--sel);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:20px}
+.tile.on{background:var(--sel-soft);box-shadow:0 0 0 3px var(--sel)}
+.tile.ghost{position:fixed;z-index:9999;pointer-events:none;opacity:.92;transform:translate(-50%,-50%) rotate(-3deg);cursor:grabbing}
+.dslot .tile{box-shadow:none;border:0;background:transparent;min-height:0;padding:0 2px;cursor:pointer}
+/* fraction and radical shells for templates with slots inside */
+.hfr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em}
+.hfr>.n{display:flex;align-items:center;gap:3px;padding:0 4px 4px;border-bottom:2px solid currentColor}
+.hfr>.d{display:flex;align-items:center;gap:3px;padding:4px 4px 0}
+.hrad{display:inline-flex;align-items:stretch;vertical-align:middle}
+.hrad>.rs{font-size:1.5em;line-height:1;display:flex;align-items:flex-end;transform:scaleY(1.25);transform-origin:bottom}
+.hrad>.rc{display:flex;align-items:center;gap:3px;border-top:2px solid currentColor;padding:3px 3px 0 3px;margin-top:4px}
+/* graph sketcher */
+.sk{display:grid;gap:10px}
+.sktools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.shapeb{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:6px 12px;cursor:pointer;font-weight:600;min-height:48px}
+.shapeb svg{width:34px;height:34px}
+.shapeb[aria-pressed="true"]{border-color:var(--acc);background:var(--acc-soft)}
+.skwrap{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;position:relative;touch-action:manipulation}
+.skwrap svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.skwrap.live svg{cursor:crosshair}
+.g-grid{stroke:#E6ECF3;stroke-width:1}
+.g-ax{stroke:var(--ink);stroke-width:1.8}
+.g-tk{font:14px var(--f-body);fill:var(--ink-soft)}
+.g-lab{font:italic 17px var(--f-math);fill:var(--ink)}
+.g-curve{fill:none;stroke:var(--l1);stroke-width:3;stroke-linecap:round}
+.g-curve.sad{stroke:var(--l2)}
+.g-pt{fill:var(--sel);stroke:#fff;stroke-width:2}
+.g-pt.ok{fill:var(--ok)}
+.g-ptl{font:600 18px var(--f-math);fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:4px}
+.g-sym{stroke:var(--pur);stroke-width:1.6;stroke-dasharray:6 5}
+.g-drop{fill:#fff;stroke:var(--sel);stroke-width:1.6;stroke-dasharray:4 3}
+.g-drop.full{stroke:var(--acc);stroke-dasharray:none;fill:var(--acc-soft)}
+.g-drop.bad{stroke:var(--bad);fill:var(--bad-soft)}
+.g-drop.hov{fill:var(--sel-soft)}
+.g-dropt{font:600 17px var(--f-math);fill:var(--ink);text-anchor:middle;pointer-events:none}
+/* explore */
+.xp{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.xp{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}}
+.xpctl{display:grid;gap:12px}
+.sl{display:grid;gap:4px}
+.sl label{font-weight:600;display:flex;justify-content:space-between}
+.sl input{width:100%;accent-color:var(--acc)}
+.stagebtns{display:flex;flex-wrap:wrap;gap:6px}
+.stagebtns button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-weight:600;font-size:13.5px;cursor:pointer;min-height:36px}
+.stagebtns button[aria-pressed="true"]{background:var(--pur);border-color:var(--pur);color:#fff}
+.xpsay{font-size:16px;padding:10px 14px;border-radius:12px;background:var(--pur-soft);border:1px solid var(--pur)}
+.xpeq{display:grid;gap:4px}
+.xpeq .wl{font-size:21px}
+.xpsvg{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:14px}
+.xpsvg .mv{transition:transform 1.1s cubic-bezier(.4,.1,.2,1)}
+.xpsvg text{font-family:var(--f-math)}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+/* test */
+.tpanel,.tbar{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 20px;display:grid;gap:10px}
+.tpanel h2{margin:0;font:700 24px var(--f-display)}.tpanel p{margin:0}
+.tpanel .flds{display:flex;flex-wrap:wrap;gap:12px}
+.tpanel label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.tpanel label input{padding:8px 10px;border-radius:9px;border:1.5px solid var(--line);min-width:200px}
+.tbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 16px;position:sticky;top:8px;z-index:6}
+.tqn{font-weight:700}
+.tdots{display:flex;gap:6px;flex-wrap:wrap}
+.tdots span{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:var(--card);font:600 12px/22px var(--f-body);text-align:center;cursor:pointer;color:var(--ink)}
+.tdots span.c{background:var(--ok);border-color:var(--ok);color:#fff}.tdots span.p{background:var(--sel);border-color:var(--sel);color:#fff}.tdots span.x{background:var(--bad);border-color:var(--bad);color:#fff}
+.tdots span.now{box-shadow:0 0 0 3px var(--acc)}
+.tres{display:grid;gap:10px}
+.trow{border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:grid;gap:4px;background:var(--paper)}
+.trow .h{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:600}
+.trow .pts.c{color:var(--ok)}.trow .pts.p{color:var(--sel)}.trow .pts.x{color:var(--bad)}
+.trow .d{font-size:14px;color:var(--ink-soft)}
+.tscore{font:700 30px var(--f-display)}
+.revise{margin:0;padding-left:20px;display:grid;gap:6px}
+.tdone{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:14px;border:1.5px solid var(--ok);background:var(--ok-soft)}
+body.testing .tabsbar,body.testing .modeblurb,body.testing #tOpen,body.testing .foot,body.testing .newq,body.testing .step .tools .hintb,body.testing .step .tools .showb{display:none!important}
+body.intest .tabsbar,body.intest .modeblurb,body.intest #tOpen{display:none!important}
+@media(max-width:560px){.mrow,.dtpl{font-size:19px}.paper{padding:14px 12px}.step-b{padding:0 12px 14px}.step-h{padding:12px}.wl{font-size:18px}}
+@media(max-width:700px){.tbar{position:static}body.testing .paper{top:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="page">
+  <header class="top">
+    <div class="brand">
+      <h1>Quadratic Lab<svg viewBox="0 0 58 40" aria-hidden="true"><path d="M4 30H56M10 4V38" stroke="var(--ink)" stroke-width="1.8" opacity=".6"/><path d="M14 6C22 44 40 44 50 6" stroke="var(--l1)" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="32" cy="34" r="3.6" fill="var(--sel)"/><rect x="38" y="4" width="16" height="16" rx="2" fill="var(--pur-soft)" stroke="var(--pur)" stroke-width="1.6"/></svg></h1>
+      <p>Sec 3 · Chapter 1 Quadratic equations and functions</p>
+    </div>
+    <div class="topR">
+      <div class="toprow"><button class="btn tbtn" id="tOpen" type="button">Test yourself</button></div>
+      <div class="overall" aria-live="polite">
+        <div class="t"><span id="overallText"></span><span id="overallSub"></span></div>
+        <div class="bar"><i id="overallBar"></i></div>
+      </div>
+    </div>
+  </header>
+  <section class="tpanel" id="tIntro" hidden>
+    <h2>Test yourself</h2>
+    <p>One mixed test on the whole chapter: <b>8 questions</b> on completing the square, solving by completing the square, the quadratic formula (including an equation with fractions), sketching and finding the equation of a quadratic graph, and a real-world problem.</p>
+    <p>Each question is worth <b>10 points</b>. You lose a little for a wrong attempt, more for a hint, and a step’s share if you ask for its solution. Use the numbered dots to move between questions in any order.</p>
+    <p class="help" id="tLast"></p>
+    <div class="flds"><label>Name<input id="tName" autocomplete="off"></label><label>Class<input id="tClass" autocomplete="off"></label></div>
+    <div class="row"><button class="btn primary" id="tStart" type="button" disabled>Start</button><button class="btn" id="tCancel" type="button">Back to practice</button></div>
+  </section>
+  <section class="tpanel" id="tResult" hidden>
+    <h2>Your results</h2><p id="tWho"></p><p class="tscore" id="tScore"></p>
+    <div class="tres" id="tRows"></div>
+    <h3 style="margin:6px 0 0;font:700 18px var(--f-display)">Revise next</h3><ul class="revise" id="tRevise"></ul>
+    <div class="row"><button class="btn primary" id="tRetry" type="button">Try again</button><button class="btn" id="tBack" type="button">Back to practice</button></div>
+  </section>
+  <section class="tbar" id="tBar" hidden>
+    <span class="tqn" id="tQn"></span>
+    <div class="row"><button class="btn small" id="tPrev" type="button">‹ Prev</button><div class="tdots" id="tDots"></div><button class="btn small" id="tNext" type="button">Next ›</button></div>
+    <div class="row"><button class="btn small hintb" id="tHint" type="button">Hint</button><button class="btn small showb" id="tShow" type="button">Show solution</button></div>
+    <div class="row" style="margin-left:auto"><button class="btn small primary" id="tSubmit" type="button">Submit test</button><button class="btn small soft" id="tQuit" type="button">Quit test</button></div>
+  </section>
+  <div class="tabsbar">
+    <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
+    <div class="lvwrap"><span class="lvl">Level</span>
+      <div class="modes" role="group" aria-label="Difficulty" id="levels"></div>
+    </div>
+  </div>
+  <p class="modeblurb" id="modeblurb"></p>
+  <div id="main"></div>
+  <div class="foot"><button class="link" id="reset" type="button">Reset my progress</button></div>
+  <p class="credit">Made By WONJON</p>
+</div>
+<script>
+'use strict';
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const nz=(a,b)=>{let x;do x=ri(a,b);while(!x);return x};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+const isSq=n=>n>=0&&Number.isInteger(Math.sqrt(n));
+function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function shake(e){if(!e)return;e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
+const LS={get:(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+try{if(window.MathfieldElement){MathfieldElement.fontsDirectory='https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/';MathfieldElement.soundsDirectory=null;}}catch(e){}
+
+/* ---- exact fractions ---- */
+class F{constructor(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d);this.n=n/g;this.d=d/g}
+ add(o){o=FF(o);return new F(this.n*o.d+o.n*this.d,this.d*o.d)}
+ sub(o){o=FF(o);return this.add(o.neg())}
+ mul(o){o=FF(o);return new F(this.n*o.n,this.d*o.d)}
+ div(o){o=FF(o);return new F(this.n*o.d,this.d*o.n)}
+ neg(){return new F(-this.n,this.d)}
+ abs(){return new F(Math.abs(this.n),this.d)}
+ get v(){return this.n/this.d}
+ isInt(){return this.d===1}
+ tex(){const s=this.n<0?'-':'';const a=Math.abs(this.n);return this.d===1?s+a:s+'\\frac{'+a+'}{'+this.d+'}'}
+ dec(){return fmtNum(this.v)}}
+const FF=x=>x instanceof F?x:new F(x,1);
+const V=x=>x instanceof F?x.v:+x;
+/* number to plain text with a real minus sign */
+function fmtNum(x,dp){let s=dp==null?String(+x.toPrecision(10)):x.toFixed(dp);if(s==='-0'||/^-0\.?0*$/.test(s))s=s.slice(1);return s.replace('-','−')}
+const T=x=>x instanceof F?x.tex():String(x).replace('−','-'); // latex for a number
+/* signed term: +3, -\frac{5}{2} */
+function sg(x){x=FF(x);return x.n<0?'-'+x.abs().tex():'+'+x.tex()}
+/* coefficient * variable term */
+function term(c,v,first){c=FF(c);if(c.n===0)return '';let s=c.n<0?'-':(first?'':'+');const a=c.abs();s+=(v&&a.n===1&&a.d===1)?'':a.tex();return s+(v||'')}
+function poly(a,b,c,v='x'){let s=term(a,v+'^2',true);s+=term(b,v,!s);s+=term(c,'',!s);return s||'0'}
+/* (x - h)^2 written nicely */
+function sqB(p,v='x'){p=FF(p);return p.n===0?v+'^2':'\\left('+v+sg(p)+'\\right)^2'}
+function linB(p,v='x'){p=FF(p);return p.n===0?v:'\\left('+v+sg(p)+'\\right)'}
+
+/* ---- rounding ---- */
+function roundAcc(t,acc){if(!acc)return t;if(acc.dp!=null)return +t.toFixed(acc.dp);const sf=acc.sf;if(t===0)return 0;const p=sf-1-Math.floor(Math.log10(Math.abs(t)));return +(Math.round(t*10**p)/10**p).toFixed(Math.max(0,p))}
+function accStr(t,acc){if(!acc)return fmtNum(t);if(acc.dp!=null)return fmtNum(t,acc.dp);const sf=acc.sf;if(t===0)return '0';const p=sf-1-Math.floor(Math.log10(Math.abs(roundAcc(t,acc))));return fmtNum(roundAcc(t,acc),Math.max(0,p))}
+const accName=acc=>!acc?'exact':acc.dp!=null?(acc.dp===1?'1 decimal place':acc.dp+' decimal places'):acc.sf+' significant figures';
+const accShort=acc=>!acc?'':acc.dp!=null?acc.dp+' d.p.':acc.sf+' s.f.';
+
+/* ---- maths display (MathLive static markup) ---- */
+function ML(t,inline){try{return MathLive.convertLatexToMarkup(t,{mathstyle:inline?'textstyle':'displaystyle'})}catch(e){return esc(t)}}
+/* text with @latex@ pieces */
+function R(s){return String(s==null?'':s).replace(/@([^@]+)@/g,(m,t)=>ML(t,true))}
+
+/* ---- reading a typed answer ---- */
+function parseAns(s){
+ s=String(s||'').replace(/−/g,'-').replace(/\s+/g,'').replace(/\\,|\\;|\\!/g,'');
+ s=s.replace(/^[a-zA-Z]=/,'');            // allow "x=..."
+ if(!s)return NaN;
+ if(/\+-|±/.test(s))return NaN;
+ let i=0;const toks=[];
+ while(i<s.length){const c=s[i];
+  if(/[0-9.]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;toks.push({t:'n',v:parseFloat(s.slice(i,j))});i=j;continue}
+  if(s.startsWith('sqrt',i)){toks.push({t:'f',v:'sqrt'});i+=4;continue}
+  if(s.startsWith('pi',i)){toks.push({t:'n',v:Math.PI});i+=2;continue}
+  if(s.startsWith('xx',i)){toks.push({t:'*'});i+=2;continue}
+  if('+-*/^()'.includes(c)){toks.push({t:c});i++;continue}
+  if(c==='·'||c==='×'){toks.push({t:'*'});i++;continue}
+  if(c==='÷'){toks.push({t:'/'});i++;continue}
+  return NaN}
+ let p=0;const peek=()=>toks[p],eat=t=>{if(toks[p]&&toks[p].t===t){p++;return true}return false};
+ const startsAtom=k=>k&&(k.t==='n'||k.t==='f'||k.t==='(');
+ function expr(){let v=termP();for(;;){if(eat('+'))v+=termP();else if(eat('-'))v-=termP();else return v}}
+ function termP(){let v=unary();for(;;){if(eat('*'))v*=unary();else if(eat('/'))v/=unary();else if(startsAtom(peek()))v*=powP();else return v}}
+ function unary(){if(eat('-'))return -unary();if(eat('+'))return unary();return powP()}
+ function powP(){let b=atom();if(eat('^')){const e=unary();return Math.pow(b,e)}return b}
+ function atom(){const k=peek();if(!k)throw 0;
+  if(k.t==='n'){p++;return k.v}
+  if(k.t==='f'){p++;return Math.sqrt(atom())}
+  if(eat('(')){const v=expr();if(!eat(')'))throw 0;return v}
+  throw 0}
+ try{const v=expr();if(p!==toks.length)return NaN;return v}catch(e){return NaN}
+}
+const HAS_ML=()=>!!(window.customElements&&customElements.get('math-field'));
+function mfVal(m){if(!m)return '';try{return m.tagName==='MATH-FIELD'?m.getValue('ascii-math'):m.value}catch(e){return m.value||''}}
+function mfRaw(m){try{return m.tagName==='MATH-FIELD'?m.getValue('latex'):m.value}catch(e){return ''}}
+const near=(a,b)=>Math.abs(a-b)<=1e-7*Math.max(1,Math.abs(b));
+/* compare a typed value with a target; returns {ok, msg} */
+function judge(v,t,acc){
+ if(isNaN(v))return {ok:false,msg:'I can’t read that. Type a single number (fractions and square roots are fine).'};
+ if(!acc){if(near(v,t))return {ok:true};return {ok:false}}
+ const r=roundAcc(t,acc);if(near(v,r))return {ok:true};
+ const unit=acc.dp!=null?10**-acc.dp:Math.abs(r)*10**(1-acc.sf);
+ if(Math.abs(v-t)<unit/10)return {ok:false,msg:`Right value, now round it to ${accName(acc)}.`};
+ if(Math.abs(v-t)<unit*1.01)return {ok:false,msg:`Close. Check your rounding: the answer must be correct to ${accName(acc)}.`};
+ if(Math.abs(v-t)<Math.max(1e-4,Math.abs(t)*1e-3))return {ok:false,msg:`Right value, now round it to ${accName(acc)}.`};
+ return {ok:false};
+}
+
+/* ================= keypad for the maths boxes ================= */
+const KEYS={
+ x:{t:'x',c:'x'},y:{t:'y',c:'y'},
+ frac:{t:'\\frac{\\square}{\\square}',c:'\\frac{#@}{#?}',lab:'fraction'},
+ sq:{t:'\\square^2',c:'#@^{2}',lab:'squared'},
+ pow:{t:'\\square^{\\square}',c:'#@^{#?}',lab:'power'},
+ sqrt:{t:'\\sqrt{\\square}',c:'\\sqrt{#0}',lab:'square root'},
+ pm:{t:'\\pm',c:'\\pm'},neg:{t:'-',c:'-',lab:'minus'},
+ par:{t:'(\\,)',c:'\\left(#0\\right)',lab:'brackets'},
+ dot:{t:'.',c:'.'},pi:{t:'\\pi',c:'\\pi'}
+};
+function keypad(keys,host){
+ const k=el('div','keys');k.setAttribute('aria-label','Maths keys');
+ keys.forEach(id=>{const d=KEYS[id];if(!d)return;const b=el('button','',ML(d.t,true));b.type='button';b.title=d.lab||id;b.setAttribute('aria-label',d.lab||id);
+  b.addEventListener('pointerdown',e=>e.preventDefault());
+  b.addEventListener('click',()=>{const m=targetMF(host);if(!m)return;m.focus();try{m.executeCommand(['insert',d.c,{focus:true,selectionMode:'placeholder'}])}catch(e){m.insert&&m.insert(d.c)}});k.appendChild(b)});
+ [['←','moveToPreviousChar','left'],['→','moveToNextChar','right'],['⌫','deleteBackward','delete']].forEach(([t,c,l])=>{const b=el('button','kw',t);b.type='button';b.setAttribute('aria-label',l);b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>{const m=targetMF(host);if(!m)return;m.focus();try{m.executeCommand(c)}catch(e){}});k.appendChild(b)});
+ return k}
+function targetMF(host){const all=[...host.querySelectorAll('math-field')];return all.find(m=>m===host._lastMF)||all.find(m=>!m.classList.contains('good'))||all[0]}
+function makeMF(w){
+ if(!HAS_ML()){const i=el('input','mf');i.style.width=(w||110)+'px';return i}
+ const m=document.createElement('math-field');m.className='mf';
+ m.setAttribute('math-virtual-keyboard-policy','manual');
+ if(w)m.style.minWidth=w+'px';
+ try{m.smartFence=true;m.popoverPolicy='off';m.menuItems=[];}catch(e){}
+ return m}
+
+/* ================= drag and drop (drag, or tap a tile then tap a box) ================= */
+let SELT=null; // {key,tex,node}
+function clearSel(){if(SELT&&SELT.node)SELT.node.classList.remove('on');SELT=null}
+function makeTile(key,tex){
+ const t=el('span','tile',ML(tex,true));t.dataset.k=key;t._tex=tex;t.tabIndex=0;t.setAttribute('role','button');t.setAttribute('aria-label','tile '+tex);
+ let sx=0,sy=0,gh=null,moved=false,pid=null;
+ t.addEventListener('pointerdown',e=>{if(e.button)return;sx=e.clientX;sy=e.clientY;moved=false;pid=e.pointerId;try{t.setPointerCapture(pid)}catch(_){}});
+ t.addEventListener('pointermove',e=>{if(pid!==e.pointerId)return;if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)>6){moved=true;gh=el('span','tile ghost',t.innerHTML);document.body.appendChild(gh)}
+  if(gh){gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px';$$('.dz.hov').forEach(z=>z.classList.remove('hov'));const z=dzAt(e.clientX,e.clientY);if(z)z.classList.add('hov')}});
+ const end=e=>{if(pid!==e.pointerId)return;pid=null;if(gh){gh.remove();gh=null;$$('.dz.hov').forEach(z=>z.classList.remove('hov'));const z=dzAt(e.clientX,e.clientY);if(z&&z._drop){clearSel();z._drop(key,tex)}}
+  else if(!moved&&e.type==='pointerup'){if(SELT&&SELT.node===t){clearSel()}else{clearSel();SELT={key,tex,node:t};t.classList.add('on')}}};
+ t.addEventListener('pointerup',end);t.addEventListener('pointercancel',end);
+ t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clearSel();SELT={key,tex,node:t};t.classList.add('on')}});
+ return t}
+function dzAt(x,y){const els=document.elementsFromPoint(x,y);for(const e of els){const z=e.closest&&e.closest('.dz');if(z)return z}return null}
+function makeDZ(node,onDrop,onClear){node.classList.add('dz');node._drop=onDrop;
+ node.addEventListener('click',()=>{if(SELT){const s=SELT;clearSel();onDrop(s.key,s.tex)}else if(onClear)onClear()});
+ node.tabIndex=0;node.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&SELT){e.preventDefault();const s=SELT;clearSel();onDrop(s.key,s.tex)}})}
+
+/* a static piece of a template may open a bracket that a later piece closes: use plain brackets then */
+function fixLR(t){let d=0,bad=false;(t.match(/\\left|\\right/g)||[]).forEach(m=>{d+=m==='\\left'?1:-1;if(d<0)bad=true});if(d)bad=true;return bad?t.replace(/\\left\(/g,'(').replace(/\\right\)/g,')'):t}
+/* template nodes: 'latex' | {s:id} slot | {fr:[num,den]} | {rt:[...]} | {sup:[...]} */
+function tplNode(nodes,slots){const frag=el('span','');frag.style.display='inline-flex';frag.style.alignItems='center';frag.style.gap='4px';frag.style.flexWrap='wrap';
+ nodes.forEach(n=>{
+  if(typeof n==='string'){frag.appendChild(el('span','st',ML(fixLR(n),true)))}
+  else if(n.s){const d=el('span','dslot'+(n.sm?' sm':''));d.dataset.s=n.s;slots.push(d);frag.appendChild(d)}
+  else if(n.fr){const f=el('span','hfr');const a=el('span','n'),b=el('span','d');a.appendChild(tplNode(n.fr[0],slots));b.appendChild(tplNode(n.fr[1],slots));f.append(a,b);frag.appendChild(f)}
+  else if(n.rt){const r=el('span','hrad');r.append(el('span','rs','√'));const c=el('span','rc');c.appendChild(tplNode(n.rt,slots));r.appendChild(c);frag.appendChild(r)}
+ });return frag}
+
+/* ================= graphs (SVG) ================= */
+const GW=560,GH=420,GP=34;
+function niceStep(range,target){const raw=range/target;const p=10**Math.floor(Math.log10(raw));for(const m of [1,2,5,10])if(m*p>=raw)return m*p;return 10*p}
+function viewFor(pts,extra){const xs=pts.map(p=>p.x).concat([0]),ys=pts.map(p=>p.y).concat([0]);
+ let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ if(extra){y0=Math.min(y0,extra.y0??y0);y1=Math.max(y1,extra.y1??y1)}
+ const sx=niceStep(Math.max(x1-x0,2),8),sy=niceStep(Math.max(y1-y0,2),8);
+ x0=Math.floor(x0/sx)*sx-sx;x1=Math.ceil(x1/sx)*sx+sx;y0=Math.floor(y0/sy)*sy-sy;y1=Math.ceil(y1/sy)*sy+sy;
+ return {x0,x1,y0,y1,sx,sy}}
+function mapper(v){return {X:x=>GP+(x-v.x0)/(v.x1-v.x0)*(GW-2*GP),Y:y=>GH-GP-(y-v.y0)/(v.y1-v.y0)*(GH-2*GP),
+ ix:px=>v.x0+(px-GP)/(GW-2*GP)*(v.x1-v.x0),iy:py=>v.y0+(GH-GP-py)/(GH-2*GP)*(v.y1-v.y0)}}
+const tx=s=>String(s).replace(/-/g,'−');
+function axesSVG(v,grid){const m=mapper(v);let s='';
+ if(grid){for(let x=v.x0;x<=v.x1+1e-9;x+=v.sx){s+=`<line class="g-grid" x1="${m.X(x)}" y1="${GP-10}" x2="${m.X(x)}" y2="${GH-GP+10}"/>`}
+  for(let y=v.y0;y<=v.y1+1e-9;y+=v.sy){s+=`<line class="g-grid" x1="${GP-10}" y1="${m.Y(y)}" x2="${GW-GP+10}" y2="${m.Y(y)}"/>`}}
+ const ox=m.X(0),oy=m.Y(0);
+ s+=`<line class="g-ax" x1="${GP-14}" y1="${oy}" x2="${GW-GP+14}" y2="${oy}"/><path d="M${GW-GP+20} ${oy}l-9 -5v10z" fill="var(--ink)"/>`;
+ s+=`<line class="g-ax" x1="${ox}" y1="${GH-GP+14}" x2="${ox}" y2="${GP-14}"/><path d="M${ox} ${GP-20}l-5 9h10z" fill="var(--ink)"/>`;
+ s+=`<text class="g-lab" x="${GW-GP+12}" y="${oy+22}">x</text><text class="g-lab" x="${ox+10}" y="${GP-10}">y</text><text class="g-lab" x="${ox-16}" y="${oy+18}">O</text>`;
+ if(grid){for(let x=v.x0+v.sx;x<v.x1-1e-9;x+=v.sx){if(Math.abs(x)<1e-9)continue;s+=`<text class="g-tk" x="${m.X(x)}" y="${oy+15}" text-anchor="middle">${tx(+x.toFixed(6))}</text>`}
+  for(let y=v.y0+v.sy;y<v.y1-1e-9;y+=v.sy){if(Math.abs(y)<1e-9)continue;s+=`<text class="g-tk" x="${ox-6}" y="${m.Y(y)+4}" text-anchor="end">${tx(+y.toFixed(6))}</text>`}}
+ return s}
+function curveSVG(v,f,cls){const m=mapper(v);let d='';const N=160;for(let i=0;i<=N;i++){const x=v.x0+(v.x1-v.x0)*i/N;const y=f(x);d+=(i?'L':'M')+m.X(x).toFixed(1)+' '+m.Y(y).toFixed(1)}
+ const id='c'+Math.random().toString(36).slice(2,7);
+ return `<clipPath id="${id}"><rect x="${GP-12}" y="${GP-12}" width="${GW-2*GP+24}" height="${GH-2*GP+24}"/></clipPath><path class="g-curve ${cls||''}" clip-path="url(#${id})" d="${d}"/>`}
+/* a labelled sketch: pts [{x,y,lab,pos}] lab is plain text like (2, 9) */
+function sketchSVG(G,opts={}){const v=G.view,m=mapper(v);let s=`<svg viewBox="0 0 ${GW} ${GH}" role="img" aria-label="${esc(opts.aria||'Sketch of a quadratic graph')}">`;
+ s+=axesSVG(v,opts.grid);
+ if(opts.sym&&G.h!=null)s+=`<line class="g-sym" x1="${m.X(G.h)}" y1="${GP-6}" x2="${m.X(G.h)}" y2="${GH-GP+6}"/>`;
+ s+=curveSVG(v,G.f,G.a<0?'sad':'');
+ (opts.pts||G.key||[]).forEach(p=>{const X=m.X(p.x),Y=m.Y(p.y);s+=`<circle class="g-pt ok" cx="${X}" cy="${Y}" r="5.5"/>`;
+  if(p.lab){const [dx,dy,anc]=labPos(p,G,m);s+=`<text class="g-ptl" x="${X+dx}" y="${Y+dy}" text-anchor="${anc}">${tx(p.lab)}</text>`}});
+ if(opts.extra)s+=opts.extra;
+ return s+'</svg>'}
+function labPos(p,G,m){const top=(p.kind==='tp')?(G.a>0?1:-1):(p.y===0?(G.a>0?-1:1):(G.a>0?-1:1));
+ // turning point: label below a minimum, above a maximum; intercepts: away from the curve
+ if(p.kind==='tp')return [0,G.a>0?24:-14,'middle'];
+ if(p.kind==='y')return [p.x===0?10:0,G.a>0?(p.y>0?-10:20):(p.y<0?20:-10),'start'];
+ if(p.kind==='x'){const left=p.x<(G.h??0);return [left?-8:8,G.a>0?-10:20,left?'end':'start']}
+ return [8,top>0?20:-10,'start']}
+
+/* the key points of y = a(x-h)^2 + k  (a = +1 or -1, or any a) */
+function quadInfo(a,h,k,opt={}){const f=x=>a*(x-h)**2+k;const key=[];const add=(x,y,kind,lab)=>{if(key.some(q=>Math.abs(q.x-x)<1e-9&&Math.abs(q.y-y)<1e-9))return;key.push({x,y,kind,lab})};
+ const L=(x,y,acc)=>'('+(acc?accStr(x,acc):fmtNum(x))+', '+fmtNum(y)+')';
+ const Lt=opt.lab||((x,y)=>'('+fmtNum(x)+', '+fmtNum(y)+')');
+ add(h,k,'tp',Lt(h,k));
+ const d=-k/a;if(d>=0){const r=Math.sqrt(d);if(r<1e-9)key[0].kind='tp';else{add(h-r,0,'x',L(h-r,0,opt.racc));add(h+r,0,'x',L(h+r,0,opt.racc))}}
+ const y0=f(0);add(0,y0,'y',Lt(0,y0));
+ const view=viewFor(key.concat([{x:2*h,y:y0}]));return {a,h,k,f,key,view}}
+
+/* ================= state ================= */
+const TABS=[
+ {id:'cts',ic:'1',name:'Completing the Square',blurb:{easy:'Halve the coefficient of @x@, then add and subtract its square. Even coefficients of @x@.',medium:'Odd coefficients of @x@ (fractions), terms in any order, and the turning point.',hard:'O-Level style: find unknowns, the turning point and the line of symmetry.',explore:'Teacher demo: build @x^2+bx@ with algebra tiles, move half the strip and complete the square.'}},
+ {id:'solve',ic:'2',name:'Solving by Completing the Square',blurb:{easy:'Complete the square, move the constant, take ± square roots. Even coefficients of @x@.',medium:'Odd coefficients of @x@ and equations that need rearranging first.',hard:'Prelim and O-Level questions, word for word.'}},
+ {id:'formula',ic:'3',name:'Quadratic Formula',blurb:{easy:'Identify @a@, @b@ and @c@, substitute into the formula and evaluate.',medium:'Rearrange into @ax^2+bx+c=0@ first, then use the formula.',hard:'Equations with algebraic fractions, and working backwards from the formula.'}},
+ {id:'graphs',ic:'4',name:'Graphs of Quadratics',blurb:{easy:'Factorised form: smiley or sad, intercepts, turning point, then sketch it.',medium:'Vertex form @y=\\pm(x-h)^2+k@: turning point, line of symmetry, intercepts, sketch.',hard:'Find the equation of a curve from its graph.'}},
+ {id:'apps',ic:'5',name:'Applications',blurb:{easy:'Area, paths and height problems: form the equation, solve, reject the impossible answer.',medium:'Speed and cost problems with algebraic fractions.',hard:'Full prelim questions in real-world contexts.'}}
+];
+const TABN=Object.fromEntries(TABS.map(t=>[t.id,t]));
+const LVN={easy:'Easy',medium:'Medium',hard:'Hard',explore:'Explore'};
+let TAB=LS.get('quadLab.tab','cts');if(!TABN[TAB])TAB='cts';
+let LVL=LS.get('quadLab.lvl','easy');if(!LVN[LVL]||(LVL==='explore'&&TAB!=='cts'))LVL='easy';
+let P=LS.get('quadLab.v1',{done:{},tests:{}});if(!P.done)P.done={};if(!P.tests)P.tests={};
+const save=()=>LS.set('quadLab.v1',P);
+let Q=null,VIEW=0,TEST=null;
+
+/* ================= question engine ================= */
+/* Q = {tab,lvl,title,src,text,given,parts:[{lab,text,steps,work:[],graph,done}],pi,pen:{wrong,hint,shown}}
+   step kinds: mf (typed maths boxes), chips (pick one), drag (tiles into boxes), sketch (graph sketcher) */
+function newQuestion(tab,lvl){const g=GEN[tab][lvl];const q=g();return prepQ(q,tab,lvl)}
+function prepQ(q,tab,lvl){q.tab=tab;q.lvl=lvl;q.pi=0;q.pen={wrong:0,hint:0,shown:0};q.parts.forEach(p=>{p.work=p.work||[];p.done=false;p.steps.forEach(s=>s.st={done:false,shown:false,tries:0,hinted:false})});return q}
+function curStep(){if(!Q)return null;const p=Q.parts[Q.pi];if(!p)return null;return p.steps.find(s=>!s.st.done)||null}
+function qDone(q){return q&&q.parts.every(p=>p.done)}
+function nSteps(q){return q.parts.reduce((a,p)=>a+p.steps.length,0)}
+
+function renderQ(){const main=$('#main');main.innerHTML='';
+ const g=el('div','grid');const paper=el('section','paper');paper.setAttribute('aria-label','Question');const steps=el('section','steps');steps.setAttribute('aria-label','Working');
+ g.append(paper,steps);main.appendChild(g);renderPaper(paper);renderSteps(steps)}
+function renderPaper(pp){pp=pp||$('.paper');if(!pp)return;pp.innerHTML='';
+ const eb=el('p','eyebrow');eb.innerHTML=`<span>${TEST?'Test yourself · Question '+(TEST.i+1):esc(TABN[Q.tab].name)+' · '+LVN[Q.lvl]}</span><span class="from">${esc(Q.src||'Practice question')}</span>`;pp.appendChild(eb);
+ if(Q.title)pp.appendChild(el('h2','',R(Q.title)));
+ const qt=el('div','qtext');qt.id='qText';qt.innerHTML=R(Q.text);pp.appendChild(qt);
+ if(Q.given){const gw=el('div','gwrap',Q.given);pp.appendChild(gw);if(Q.givenCap)pp.appendChild(el('p','cap',R(Q.givenCap)))}
+ if(Q.parts.length>1){const pr=el('div','parts');Q.parts.forEach((p,i)=>{const b=el('button',(p.done?'done':i===Q.pi?'cur':''),(p.done?'✓ ':'')+esc(p.lab));b.type='button';b.setAttribute('aria-pressed',String(i===VIEW));b.disabled=!(p.done||i===Q.pi);b.title=p.done?'Look at this part again':'';b.onclick=()=>{VIEW=i;renderQ()};pr.appendChild(b)});pp.appendChild(pr)}
+ const part=Q.parts[VIEW];
+ if(part.text)pp.appendChild(el('div','ptext',(Q.parts.length>1?'<b>'+esc(part.lab)+'</b> ':'')+R(part.text)));
+ const bd=el('div','board');bd.appendChild(el('div','bh','Working'+(Q.parts.length>1?' for part '+esc(part.lab):'')));
+ if(!part.work.length&&!part.graph)bd.appendChild(el('div','empty','Your working appears here as you finish each step.'));
+ part.work.forEach((w,i)=>{const d=el('div','wl'+(part.done&&i===part.work.length-1?' fin':''),ML(w));bd.appendChild(d)});
+ if(part.graph){bd.appendChild(el('div','gwrap',part.graph))}
+ pp.appendChild(bd);
+ if(Q.trick&&!TEST)pp.appendChild(el('div','trick','<b>The trick for @x^2+bx+c@</b><ol><li>Halve the coefficient of @x@: @\\frac{b}{2}@.</li><li>Add and subtract its square: @x^2+bx+\\left(\\frac{b}{2}\\right)^2-\\left(\\frac{b}{2}\\right)^2+c@.</li><li>The first three terms make a perfect square: @\\left(x+\\frac{b}{2}\\right)^2@.</li><li>Tidy up the numbers at the end.</li></ol>'.replace(/@([^@]+)@/g,(m,t)=>ML(t,true))));
+}
+function renderSteps(box){box=box||$('.steps');if(!box)return;box.innerHTML='';
+ if(!TEST){const nb=el('div','newq');nb.innerHTML='<span></span>';const b=el('button','btn','New question');b.type='button';b.onclick=()=>{fresh();};nb.appendChild(b);box.appendChild(nb)}
+ const part=Q.parts[VIEW];const cur=VIEW===Q.pi?curStep():null;
+ part.steps.forEach((s,i)=>{const st=s.st;const c=el('div','step '+(st.done?'done':s===cur?'now':'locked'));
+  const h=el('div','step-h');h.innerHTML=`<span class="num">${st.done?'✓':i+1}</span><h3>${R(s.h)}</h3>${st.done?`<span class="pill">${st.shown?'Shown':'Done'}</span>`:''}`;c.appendChild(h);
+  if(st.done){const b=el('div','step-b');b.appendChild(el('div','doneline'+(s.doneTxt?' txt':''),s.doneTxt?R(s.doneTxt):ML(s.done)));if(s.after)b.appendChild(el('p','fb info',R(s.after)));c.appendChild(b)}
+  else if(s===cur){const b=el('div','step-b');c.appendChild(b);buildStep(s,b)}
+  box.appendChild(c)});
+ if(part.done&&VIEW===Q.pi-1&&Q.pi<Q.parts.length){const nx=el('div','finish');nx.innerHTML=`<h3>Part ${esc(part.lab)} done</h3>`;const b=el('button','btn primary','On to part '+esc(Q.parts[Q.pi].lab)+' ›');b.type='button';b.onclick=()=>{VIEW=Q.pi;renderQ();scrollSteps()};nx.appendChild(b);box.appendChild(nx)}
+ else if(part.done&&VIEW!==Q.pi&&!qDone(Q)){const nx=el('div','row');const b=el('button','btn primary','Back to part '+esc(Q.parts[Q.pi].lab)+' ›');b.type='button';b.onclick=()=>{VIEW=Q.pi;renderQ()};nx.appendChild(b);box.appendChild(nx)}
+ if(qDone(Q)){if(TEST){testStepDone(box)}else{const f=el('div','finish');f.innerHTML=`<h3>Question complete</h3><p>${Q.parts.length>1?'Click any part above to look at its working again. ':''}${Q.pen.shown?'You looked at some solutions: try another one on your own.':Q.pen.wrong?'Well done. Try another to make it stick.':'Excellent, no mistakes!'}</p>`;const b=el('button','btn primary','New question');b.type='button';b.onclick=fresh;f.appendChild(b);box.appendChild(f)}}
+}
+function scrollSteps(){const n=$('.step.now');if(n&&n.getBoundingClientRect().top>window.innerHeight*0.7)n.scrollIntoView({behavior:'smooth',block:'center'})}
+
+function tools(s,b,check){const t=el('div','row tools');
+ if(check){const c=el('button','btn primary','Check');c.type='button';c.onclick=check;t.appendChild(c)}
+ const h=el('button','btn hintb','Hint');h.type='button';h.onclick=()=>doHint(s);const sh=el('button','btn showb','Show solution');sh.type='button';sh.onclick=()=>doShow(s);
+ t.append(h,sh);b.appendChild(t)}
+function fbBox(b){const f=el('p','fb');f.setAttribute('role','status');b.appendChild(f);return f}
+function setFB(s,cls,html){const f=s._fb;if(!f)return;f.className='fb '+cls;f.innerHTML=R(html)}
+function doHint(s){if(!s||s.st.done)return;if(!s.st.hinted){s.st.hinted=true;Q.pen.hint++}setFB(s,'hint','💡 '+(s.hint||'Look back at the working on the left.'));if(TEST)tDots()}
+function doShow(s){if(!s||s.st.done)return;s.st.shown=true;Q.pen.shown+=1/nSteps(Q);complete(s)}
+function wrong(s,msg,node){s.st.tries++;Q.pen.wrong++;setFB(s,'bad',msg||'Not quite. Try again, or press Hint.');shake(node||s._body);if(TEST)tDots()}
+function complete(s){s.st.done=true;const part=Q.parts[Q.pi];
+ if(s.onDone)s.onDone(s);
+ (Array.isArray(s.work)?s.work:s.work?[s.work]:[]).forEach(w=>part.work.push(w));
+ if(s.graph)part.graph=typeof s.graph==='function'?s.graph():s.graph;
+ if(part.steps.every(x=>x.st.done)){part.done=true;Q.pi++;if(Q.pi>=Q.parts.length)onQDone()}
+ VIEW=Math.min(Q.pi,Q.parts.length-1);if(part.done&&Q.pi<Q.parts.length)VIEW=Q.pi-1;
+ renderQ();if(!TEST)updOverall();
+ setTimeout(()=>{scrollSteps();const m=$('.step.now math-field');if(m&&window.matchMedia('(pointer:fine)').matches)m.focus({preventScroll:true})},60)}
+function onQDone(){if(TEST){tDots();return}const k=Q.tab+'.'+Q.lvl;P.done[k]=(P.done[k]||0)+1;save()}
+
+function buildStep(s,b){s._body=b;if(s.help)b.appendChild(el('p','help',R(s.help)));
+ if(s.kind==='mf')buildMF(s,b);else if(s.kind==='chips')buildChips(s,b);else if(s.kind==='drag')buildDrag(s,b);else if(s.kind==='sketch')buildSketch(s,b)}
+
+/* ---- typed maths boxes ---- */
+function buildMF(s,b){const row=el('div','mrow');const boxes=[];
+ s.row.forEach(it=>{if(typeof it==='string'){row.appendChild(el('span','st',ML(fixLR(it),true)))}else{const m=makeMF(it.w);m._it=it;boxes.push(m);row.appendChild(m);
+  m.addEventListener('focusin',()=>{b._lastMF=m});m.addEventListener('input',()=>{m.classList.remove('bad','good')});
+  m.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}})}});
+ b.appendChild(row);b.appendChild(keypad(s.keys||['neg','frac','sqrt','sq','dot'],b));s._fb=fbBox(b);
+ function check(){const vals=boxes.map(m=>parseAns(mfVal(m)));
+  if(boxes.some(m=>!String(mfRaw(m)).trim())){setFB(s,'bad','Fill in every box first.');shake(row);return}
+  if(s.prop){const pr=s.prop;if(!pr.every((t,i)=>near(vals[i],t))){const k=vals[0]/pr[0];if(k>0&&pr.every((t,i)=>near(vals[i],k*t))){setFB(s,'hint','That equation is correct, but every term has a common factor. Divide by @'+fmtNum(k).replace('−','-')+'@ to keep the numbers small.');shake(row);return}}}
+  let ok=true,msgs=[];const used=new Set();
+  boxes.forEach((m,i)=>{const it=m._it;let r;
+   if(it.grp){const peers=boxes.map((x,j)=>j).filter(j=>boxes[j]._it.grp===it.grp);const tgs=peers.map(j=>boxes[j]._it.ans);
+    // match against any unused target in the group
+    let best=null;for(let k=0;k<tgs.length;k++){if(used.has(it.grp+k))continue;const jr=judge(vals[i],V(tgs[k]),it.acc);if(jr.ok){best={k,jr};break}if(!best||jr.msg)best={k:-1,jr}}
+    if(best&&best.k>=0){used.add(it.grp+best.k);r={ok:true}}else r=best?best.jr:{ok:false}}
+   else if(Array.isArray(it.ans))r=it.ans.map(t=>judge(vals[i],V(t),it.acc)).find(x=>x.ok)||judge(vals[i],V(it.ans[0]),it.acc);
+   else r=judge(vals[i],V(it.ans),it.acc);
+   m.classList.toggle('good',r.ok);m.classList.toggle('bad',!r.ok);if(!r.ok){ok=false;if(r.msg)msgs.push(r.msg)}});
+  if(ok){complete(s);return}
+  const why=s.why&&s.why(vals,boxes);wrong(s,why||msgs[0]||'Not quite. Check the boxes in red, or press Hint.',row)}
+ s._check=check;tools(s,b,check)}
+
+/* ---- pick one ---- */
+function buildChips(s,b){const c=el('div','chips'+(s.col?' col':''));const opts=s.noShuffle?s.opts:shuffleOnce(s);
+ opts.forEach(o=>{const ch=el('button','chip',o.icon?(o.icon+'<span>'+R(o.h)+'</span>'):R(o.h));ch.type='button';
+  ch.onclick=()=>{if(o.ok){ch.classList.add('good');setTimeout(()=>complete(s),250)}else{ch.classList.add('bad');ch.disabled=true;wrong(s,o.why||'Not this one.',ch)}};c.appendChild(ch)});
+ b.appendChild(c);s._fb=fbBox(b);tools(s,b,null)}
+function shuffleOnce(s){if(!s._ord)s._ord=shuffle(s.opts);return s._ord}
+
+/* ---- drag tiles into boxes ---- */
+function buildDrag(s,b){const slots=[];const tp=el('div','dtpl');tp.appendChild(tplNode(s.tpl,slots));b.appendChild(tp);
+ const fill={};
+ slots.forEach(d=>{const id=d.dataset.s;makeDZ(d,(k,tex)=>{fill[id]=k;d.innerHTML='';d.appendChild(el('span','tile',ML(tex,true)));d.classList.add('full');d.classList.remove('bad','good');setFB(s,'','')},()=>{delete fill[id];d.innerHTML='';d.classList.remove('full','bad','good')})});
+ const tr=el('div','tray');tr.appendChild(el('span','lab','Drag a tile into a box, or tap a tile then tap a box'));
+ shuffleTiles(s).forEach(t=>tr.appendChild(makeTile(t.k,t.tex)));b.appendChild(tr);s._fb=fbBox(b);
+ function check(){if(slots.some(d=>!fill[d.dataset.s])){setFB(s,'bad','Fill every box first.');shake(tp);return}
+  let ok=true;slots.forEach(d=>{const a=s.ans[d.dataset.s];const good=Array.isArray(a)?a.includes(fill[d.dataset.s]):a===fill[d.dataset.s];d.classList.toggle('good',good);d.classList.toggle('bad',!good);if(!good)ok=false});
+  if(ok){complete(s);return}wrong(s,(s.why&&s.why(fill))||'Some tiles are in the wrong place (red). Tap a red box to empty it.',tp)}
+ tools(s,b,check)}
+function shuffleTiles(s){if(!s._tiles){const seen=new Set();s._tiles=shuffle(s.tiles.filter(t=>{if(seen.has(t.k))return false;seen.add(t.k);return true}))}return s._tiles}
+/* tile helper: key = latex */
+const tiles=arr=>arr.map(x=>({k:x,tex:x}));
+
+/* ================= graph sketcher ================= */
+const FACE={
+ up:'<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#FFF6D6" stroke="#B88A00" stroke-width="2"/><circle cx="14" cy="15" r="2.2" fill="#14243A"/><circle cx="26" cy="15" r="2.2" fill="#14243A"/><path d="M11 22c3 9 15 9 18 0" fill="none" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round"/></svg>',
+ down:'<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#FDE6D8" stroke="#C2410C" stroke-width="2"/><circle cx="14" cy="15" r="2.2" fill="#14243A"/><circle cx="26" cy="15" r="2.2" fill="#14243A"/><path d="M11 30c3 -9 15 -9 18 0" fill="none" stroke="#C2410C" stroke-width="3" stroke-linecap="round"/></svg>'};
+const labTex=s=>String(s).replace(/−/g,'-').replace(/, /g,',\\ ');
+const KN={tp:'the turning point',x:'a point where the curve cuts the x-axis',y:'the point where the curve cuts the y-axis'};
+function distractLabels(G){const out=new Set();const ok=new Set(G.key.map(p=>p.lab));
+ const L=(x,y)=>'('+fmtNum(x)+', '+fmtNum(y)+')';
+ G.key.forEach(p=>{const c=[L(-p.x,p.y),L(p.y,p.x),L(p.x,-p.y)];c.forEach(z=>{if(!ok.has(z)&&!/NaN/.test(z))out.add(z)})});
+ return shuffle([...out]).slice(0,Math.min(4,Math.max(2,G.key.length)))}
+function buildSketch(s,b){const G=s.G,v=G.view,m=mapper(v);
+ const S=s.sk||(s.sk={shape:0,pts:[],phase:'place',lab:{}});
+ const tl=el('div','sktools');
+ const bu=el('button','shapeb',FACE.up+'<span>Smiley<br><small>min. point</small></span>'),bd=el('button','shapeb',FACE.down+'<span>Sad<br><small>max. point</small></span>');
+ [bu,bd].forEach((x,i)=>{x.type='button';x.setAttribute('aria-pressed',String(S.shape===(i?-1:1)));x.onclick=()=>{if(S.phase!=='place')return;S.shape=i?-1:1;bu.setAttribute('aria-pressed',String(S.shape===1));bd.setAttribute('aria-pressed',String(S.shape===-1));draw();say()}});
+ const clr=el('button','btn small','Clear points');clr.type='button';clr.onclick=()=>{if(S.phase!=='place')return;S.pts=[];draw();say()};
+ tl.append(bu,bd,clr);b.appendChild(tl);
+ const info=el('p','help');b.appendChild(info);
+ const wrap=el('div','skwrap live');b.appendChild(wrap);
+ const tray=el('div','tray');tray.hidden=true;b.appendChild(tray);
+ s._fb=fbBox(b);
+ function say(){info.innerHTML=S.phase==='place'?(S.shape?`<b>Click on the grid</b> to mark the key points: the turning point and every point where the curve meets an axis. Click a dot again to remove it. It is a sketch, so roughly in the right place is fine. <b>${S.pts.length}</b> point${S.pts.length===1?'':'s'} marked.`:'<b>First choose the shape</b> of the curve: smiley (it opens upwards) or sad (it opens downwards).')
+  :'<b>Now label the key points.</b> Drag each coordinate label to the box next to its point (or tap a label, then tap a box).'}
+ function draw(){let h=`<svg viewBox="0 0 ${GW} ${GH}" role="img" aria-label="Grid for your sketch">`+axesSVG(v,true);
+  if(S.phase==='place'){
+   if(S.shape&&S.pts.length){// light preview through the most extreme point
+    const ex=S.pts.reduce((a,p)=>(S.shape>0?p.y<a.y:p.y>a.y)?p:a,S.pts[0]);const others=S.pts.filter(p=>p!==ex&&Math.abs(p.x-ex.x)>1e-6);
+    let A=S.shape*Math.abs(G.a);if(others.length){const o=others[0];const aa=(o.y-ex.y)/((o.x-ex.x)**2);if(aa*S.shape>0)A=aa}
+    h+=`<g opacity=".35">${curveSVG(v,x=>A*(x-ex.x)**2+ex.y,S.shape<0?'sad':'')}</g>`}
+   S.pts.forEach(p=>{h+=`<circle class="g-pt" cx="${m.X(p.x)}" cy="${m.Y(p.y)}" r="7"/>`})}
+  else{h+=`<line class="g-sym" x1="${m.X(G.h)}" y1="${GP-6}" x2="${m.X(G.h)}" y2="${GH-GP+6}"/>`+curveSVG(v,G.f,G.a<0?'sad':'');
+   G.key.forEach((p,i)=>{const X=m.X(p.x),Y=m.Y(p.y);h+=`<circle class="g-pt ok" cx="${X}" cy="${Y}" r="6"/>`;const [dx,dy,anc]=labPos(p,G,m);const w=134,hh=32;const rx=anc==='middle'?X+dx-w/2:anc==='end'?X+dx-w:X+dx;const ry=Y+dy-22;
+    const val=S.lab[i];h+=`<g class="dzg" data-i="${i}"><rect class="g-drop${val?' full':''}" x="${rx}" y="${ry}" width="${w}" height="${hh}" rx="7"/><text class="g-dropt" x="${rx+w/2}" y="${ry+22}">${val?esc(tx(val)):''}</text></g>`})}
+  h+='</svg>';wrap.innerHTML=h;
+  const svg=wrap.querySelector('svg');
+  if(S.phase==='place'){wrap.classList.add('live');svg.addEventListener('click',e=>{if(!S.shape){setFB(s,'hint','Choose smiley or sad first.');return}const pt=svgPt(svg,e);const hit=S.pts.findIndex(p=>Math.hypot(m.X(p.x)-pt.x,m.Y(p.y)-pt.y)<14);if(hit>=0)S.pts.splice(hit,1);else if(S.pts.length<7)S.pts.push({x:m.ix(pt.x),y:m.iy(pt.y)});draw();say();setFB(s,'','')})}
+  else{wrap.classList.remove('live');svg.querySelectorAll('.dzg').forEach(g=>{const i=+g.dataset.i;const r=g.querySelector('rect');g.classList.add('dz');g._drop=(k)=>{S.lab[i]=k;draw()};g.addEventListener('click',()=>{if(SELT){const t=SELT;clearSel();S.lab[i]=t.key;draw()}else if(S.lab[i]){delete S.lab[i];draw()}});g.style.cursor='pointer';
+    // use the rect for hover styling
+    const ob=new MutationObserver(()=>r.classList.toggle('hov',g.classList.contains('hov')));ob.observe(g,{attributes:true,attributeFilter:['class']})})}}
+ function check(){if(S.phase==='place'){
+   if(!S.shape){wrong(s,'Choose the shape first: smiley or sad?',tl);return}
+   if(S.shape!==Math.sign(G.a)){wrong(s,G.a>0?'Look at the coefficient of @x^2@: it is positive, so the curve is a smiley face (∪) with a minimum point.':'Look at the coefficient of @x^2@: it is negative, so the curve is a sad face (∩) with a maximum point.',tl);return}
+   const used=new Set();const miss=[];
+   G.key.forEach(k=>{let bi=-1,bd=1e9;S.pts.forEach((p,i)=>{if(used.has(i))return;const d=Math.hypot(m.X(p.x)-m.X(k.x),m.Y(p.y)-m.Y(k.y));if(d<bd){bd=d;bi=i}});if(bi>=0&&bd<26)used.add(bi);else miss.push(k)});
+   const extra=S.pts.length-used.size;
+   if(miss.length){const k=miss[0];wrong(s,`You still need ${KN[k.kind]}${miss.length>1?' (and '+(miss.length-1)+' more key point'+(miss.length>2?'s':'')+')':''}. Use the working on the left for its coordinates.`,wrap);return}
+   if(extra>0){wrong(s,'You have marked '+extra+' point'+(extra>1?'s':'')+' that '+(extra>1?'are not key points':'is not a key point')+'. Click '+(extra>1?'them':'it')+' to remove '+(extra>1?'them':'it')+'.',wrap);return}
+   S.phase='label';setFB(s,'good','Shape and points are right. The curve is drawn through them.');
+   tray.hidden=false;tray.innerHTML='';tray.appendChild(el('span','lab','Coordinate labels'));
+   shuffle(G.key.map(p=>p.lab).concat(s.distract||distractLabels(G))).forEach(L=>tray.appendChild(makeTile(L,labTex(L))));draw();say();return}
+  const bad=G.key.filter((p,i)=>S.lab[i]!==p.lab);
+  if(G.key.some((p,i)=>!S.lab[i])){setFB(s,'bad','Put a label in every box first.');shake(wrap);return}
+  if(bad.length){wrong(s,'Some labels are on the wrong point. Remember: a point on the x-axis has y = 0, and a point on the y-axis has x = 0.',wrap);return}
+  complete(s)}
+ s._check=check;draw();say();tools(s,b,check);
+ if(S.phase==='label'){tray.hidden=false;tray.appendChild(el('span','lab','Coordinate labels'));shuffle(G.key.map(p=>p.lab).concat(s.distract||distractLabels(G))).forEach(L=>tray.appendChild(makeTile(L,labTex(L))))}}
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+/* a sketch step for curve G */
+function sketchStep(G,extra){return Object.assign({kind:'sketch',h:'Sketch the graph',help:'Choose the shape, mark the key points, then label them.',G,hint:'Mark '+G.key.length+' points: '+G.key.map(p=>p.lab).join(', ')+'. '+(G.a>0?'Smiley face: the turning point is a minimum.':'Sad face: the turning point is a maximum.'),
+ doneTxt:'Sketch done: shape, '+G.key.length+' key points and their labels.',graph:()=>sketchSVG(G,{sym:true})},extra||{})}
+
+/* ================= step builders ================= */
+const pv=x=>{x=FF(x);return x.n<0?'\\left('+x.tex()+'\\right)':x.tex()};   // wrap negatives in brackets
+const KS_FR=['neg','frac','dot'], KS_RT=['neg','frac','sqrt','dot'];
+const SRC=s=>'Adapted from '+s;
+
+/* completing the square on x^2 + bx + c ; returns steps (form: 'std' (x+p)^2+q or 'qfirst' q+(x+p)^2) */
+function ctsSteps(b,c,v='x',opt={}){const p=new F(b,2),p2=p.mul(p),q=FF(c).sub(p2);const ex=poly(1,b,c,v),ex2=poly(1,b,0,v);
+ const fin=opt.form==='qfirst'?(q.n?q.tex()+'+':'')+sqB(p,v):sqB(p,v)+(q.n?sg(q):'');
+ const st=[];
+ st.push({kind:'mf',h:'Halve the coefficient of @'+v+'@',help:'The coefficient of @'+v+'@ is the number in front of @'+v+'@, sign included.',
+  row:['b=',{ans:b,w:70},',\\quad\\frac{b}{2}=',{ans:p,w:80}],keys:KS_FR,
+  why:vals=>near(vals[0],-b)?'Keep the sign: in @'+ex+'@ the coefficient of @'+v+'@ is @'+b+'@.':near(vals[1],b*b/4)?'Halve @b@, don’t square it (yet).':null,
+  hint:'The coefficient of @'+v+'@ is @'+b+'@. Half of it is @\\frac{'+b+'}{2}@.',done:'b='+b+',\\quad\\frac{b}{2}='+p.tex(),work:'\\frac{b}{2}=\\frac{'+b+'}{2}'+(p.isInt()?'='+p.tex():'')});
+ st.push({kind:'drag',h:'Add and subtract the square of @\\frac{b}{2}@',help:'Adding and taking away the same number does not change the value of the expression.',
+  tpl:[ex+'='+ex2+'+\\left(',{s:'A'},'\\right)^2-\\left(',{s:'B'},'\\right)^2'+(c?sg(c):'')],
+  tiles:tiles([p.tex(),p.neg().tex(),T(b),p2.tex(),FF(2*b).tex()].filter((x,i,a)=>a.indexOf(x)===i)),ans:{A:p.tex(),B:p.tex()},
+  why:f=>Object.values(f).includes(T(b))?'Use half of @b@, not @b@ itself.':Object.values(f).includes(p2.tex())?'The box is already squared by the little 2 outside the bracket, so drag @\\frac{b}{2}@ itself.':Object.values(f).includes(p.neg().tex())?'Keep the sign of @\\frac{b}{2}@: it is @'+p.tex()+'@.':null,
+  hint:'Both boxes take @\\frac{b}{2}='+p.tex()+'@.',done:ex+'='+ex2+'+\\left('+p.tex()+'\\right)^2-\\left('+p.tex()+'\\right)^2'+(c?sg(c):''),work:ex+'='+ex2+'+\\left('+p.tex()+'\\right)^2-\\left('+p.tex()+'\\right)^2'+(c?sg(c):'')});
+ st.push({kind:'drag',h:'The first three terms make a perfect square',help:'@'+v+'^2+b'+v+'+\\left(\\frac{b}{2}\\right)^2=\\left('+v+'+\\frac{b}{2}\\right)^2@',
+  tpl:[ex2+'+\\left('+p.tex()+'\\right)^2=\\left('+v,{s:'A'},'\\right)^2'],tiles:tiles([sg(p),sg(p.neg()),sg(b),sg(-b),sg(p2)].filter((x,i,a)=>a.indexOf(x)===i)),ans:{A:sg(p)},
+  why:f=>f.A===sg(p.neg())?'The sign inside the bracket matches the sign of @b@.':f.A===sg(b)||f.A===sg(-b)?'Inside the bracket goes @\\frac{b}{2}@, not @b@.':null,
+  hint:'@\\left('+v+sg(p)+'\\right)^2@ expands to @'+ex2+'+'+p2.tex()+'@.',done:'='+sqB(p,v)+'-'+p2.tex()+(c?sg(c):''),work:'='+sqB(p,v)+'-'+p2.tex()+(c?sg(c):'')});
+ st.push({kind:'mf',h:'Tidy up the numbers at the end',help:'Type the sign too, for example @+2@ or @-7@. Fractions are fine.',
+  row:[sqB(p,v)+'-'+p2.tex()+(c?sg(c):'')+'='+sqB(p,v),{ans:q,w:90}],keys:KS_FR,
+  why:vals=>near(vals[0],-q.v)?'Check the sign.':near(vals[0],FF(c).add(p2).v)?'You must take away @'+p2.tex()+'@, not add it.':null,
+  hint:'Work out @-'+p2.tex()+(c?sg(c):'')+'@.',done:'='+fin,work:(opt.form==='qfirst'?['='+sqB(p,v)+(q.n?sg(q):''),'='+fin]:'='+fin)});
+ if(opt.tp)st.push(tpStep(p.neg(),q,v,opt.tp));
+ if(opt.sym)st.push({kind:'mf',h:'Write down the equation of the line of symmetry',row:[v+'=',{ans:p.neg(),w:80}],keys:KS_FR,hint:'The line of symmetry passes through the turning point, so it is @'+v+'=@ the @'+v+'@-coordinate of the turning point.',done:v+'='+p.neg().tex(),work:'\\text{Line of symmetry: }'+v+'='+p.neg().tex()});
+ return st}
+function tpStep(h,k,v='x',what='min'){h=FF(h);k=FF(k);return {kind:'mf',h:what==='value'?'Write down the minimum value and where it happens':'Write down the coordinates of the minimum point',
+ help:'@'+sqB(h.neg(),v)+'\\ge 0@, so the smallest value happens when the bracket is @0@.',
+ row:['\\left(',{ans:h,w:70},',\\ ',{ans:k,w:70},'\\right)'],keys:KS_FR,
+ why:vals=>near(vals[0],-h.v)?'Careful with the sign: @'+sqB(h.neg(),v)+'=0@ when @'+v+'='+h.tex()+'@.':null,
+ hint:'Make the bracket zero: @'+v+'='+h.tex()+'@. Then @y='+k.tex()+'@.',done:'\\text{Minimum point }\\left('+h.tex()+',\\ '+k.tex()+'\\right)',work:'\\text{Minimum point }=\\left('+h.tex()+',\\ '+k.tex()+'\\right)'}}
+
+/* rearrange into x^2 + bx + c = 0 (a = 1) */
+function rearr1(b,c,v,from){return {kind:'mf',h:'Rearrange into the form @'+v+'^2+b'+v+'+c=0@',help:'Expand any brackets and bring every term to the left-hand side. Type a negative number with its minus sign.',
+ row:[v+'^2+',{ans:b,w:70},v+'+',{ans:c,w:70},'=0'],keys:KS_FR,why:vals=>near(vals[0],-b)&&near(vals[1],-c)?'Make the @'+v+'^2@ term positive: multiply every term by @-1@.':(near(vals[0],-b)||near(vals[1],-c))?'A term changes sign when it moves to the other side.':null,
+ hint:'Move everything to the left: @'+from+'@ becomes @'+poly(1,b,c,v)+'=0@.',done:poly(1,b,c,v)+'=0',work:poly(1,b,c,v)+'=0'}}
+
+/* solving x^2 + bx + c = 0 by completing the square */
+function solveSteps(b,c,acc,v='x'){const p=new F(b,2),p2=p.mul(p),r=p2.sub(c);const lhs=v+sg(p);const rt='\\sqrt{'+r.tex()+'}';
+ const x1=-p.v+Math.sqrt(r.v),x2=-p.v-Math.sqrt(r.v);const st=[];
+ st.push({kind:'drag',h:'Complete the square on the left-hand side',help:'Halve the coefficient of @'+v+'@: @\\frac{'+b+'}{2}='+p.tex()+'@.',
+  tpl:[poly(1,b,c,v)+'=0\\;\\Rightarrow\\;\\left('+v,{s:'A'},'\\right)^2-',{s:'B'},(c?sg(c):'')+'=0'],
+  tiles:tiles([sg(p),sg(p.neg()),sg(b),p2.tex(),p.abs().tex(),FF(b*b).tex()].filter((x,i,a)=>a.indexOf(x)===i)),ans:{A:sg(p),B:p2.tex()},
+  why:f=>f.B===p.abs().tex()?'Subtract the <b>square</b> of @\\frac{b}{2}@.':f.A===sg(p.neg())?'The sign in the bracket matches the sign of @b@.':null,
+  hint:'@'+poly(1,b,0,v)+'=\\left('+lhs+'\\right)^2-'+p2.tex()+'@',done:sqB(p,v)+'-'+p2.tex()+(c?sg(c):'')+'=0',work:sqB(p,v)+'-'+p2.tex()+(c?sg(c):'')+'=0'});
+ st.push({kind:'mf',h:'Move the numbers to the right-hand side',row:[sqB(p,v)+'=',{ans:r,w:90}],keys:KS_FR,
+  why:vals=>near(vals[0],-r.v)?'Each number changes sign when it moves across the equals sign.':null,
+  hint:'@'+sqB(p,v)+'='+p2.tex()+(c?sg(-c):'')+'@',done:sqB(p,v)+'='+r.tex(),work:sqB(p,v)+'='+r.tex()});
+ st.push({kind:'chips',h:'Take the square root of both sides',opts:[
+  {h:'@'+lhs+'=\\pm'+rt+'@',ok:true},
+  {h:'@'+lhs+'='+rt+'@',why:'A positive number has <b>two</b> square roots, one positive and one negative. Both give @'+r.tex()+'@ when squared, so use @\\pm@.'},
+  {h:'@'+lhs+'=\\pm\\left('+r.tex()+'\\right)^2@',why:'Undo the square with a square root, not another square.'},
+  {h:'@'+lhs+'=\\pm\\frac{'+r.tex()+'}{2}@',why:'Undo a square with a square root, not by halving.'}],
+  hint:'If @A^2='+r.tex()+'@ then @A=\\pm'+rt+'@.',done:lhs+'=\\pm'+rt,work:lhs+'=\\pm'+rt});
+ st.push({kind:'chips',h:'Make @'+v+'@ the subject',opts:[
+  {h:'@'+v+'='+p.neg().tex()+'\\pm'+rt+'@',ok:true},{h:'@'+v+'='+p.tex()+'\\pm'+rt+'@',why:'@'+sg(p)+'@ moves across the equals sign and changes sign.'},{h:'@'+v+'=\\pm'+rt+sg(p)+'@',why:'@'+sg(p)+'@ moves across the equals sign and changes sign.'}],
+  hint:p.n<0?'Add @'+p.abs().tex()+'@ to both sides.':'Subtract @'+p.tex()+'@ from both sides.',done:v+'='+p.neg().tex()+'\\pm'+rt,work:v+'='+p.neg().tex()+'\\pm'+rt});
+ st.push(rootsStep(x1,x2,acc,v,'Use your calculator: @'+v+'='+p.neg().tex()+'+'+rt+'@ and @'+v+'='+p.neg().tex()+'-'+rt+'@.'));
+ return st}
+function rootsStep(x1,x2,acc,v='x',hint,h){return {kind:'mf',h:h||('Work out both solutions'+(acc?', correct to '+accName(acc):'')),help:acc?'Round only at the very end.':'Give the exact values.',
+ row:[v+'=',{ans:x1,acc,grp:'r',w:100},'\\quad\\text{or}\\quad '+v+'=',{ans:x2,acc,grp:'r',w:100}],keys:KS_RT,
+ hint:hint||'Use your calculator for each sign of @\\pm@.',
+done:v+'='+accStr(x1,acc).replace('−','-')+'\\quad\\text{or}\\quad '+v+'='+accStr(x2,acc).replace('−','-')+(acc?'\\ \\left('+accShort(acc).replace(/ /g,'\\ ')+'\\right)':''),
+ work:v+'='+accStr(x1,acc).replace('−','-')+'\\text{ or }'+v+'='+accStr(x2,acc).replace('−','-')}}
+
+/* quadratic formula on ax^2+bx+c=0 */
+function idStep(a,b,c,v='x'){return {kind:'mf',h:'Identify @a@, @b@ and @c@',help:'Compare with @a'+v+'^2+b'+v+'+c=0@. Each one takes its sign with it.',
+ row:['a=',{ans:a,w:64},',\\quad b=',{ans:b,w:64},',\\quad c=',{ans:c,w:64}],keys:['neg','frac','dot'],
+ why:vals=>(near(vals[1],-b)&&b)||(near(vals[2],-c)&&c)?'Keep the signs: in @'+poly(a,b,c,v)+'=0@, @b='+b+'@ and @c='+c+'@.':null,
+ hint:'@a@ goes with @'+v+'^2@, @b@ goes with @'+v+'@ and @c@ is the number on its own.',done:'a='+a+',\\quad b='+b+',\\quad c='+c,work:'a='+a+',\\ b='+b+',\\ c='+c}}
+function subStep(a,b,c,v='x'){const ks=[T(a),T(b),T(c),T(-b),T(-c)].filter((x,i,arr)=>arr.indexOf(x)===i);
+ return {kind:'drag',h:'Substitute into the quadratic formula',help:'@'+v+'=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}@ . Each box gets the value of @a@, @b@ or @c@, sign included.',
+ tpl:[v+'=',{fr:[['-\\left(',{s:'b1',sm:1},'\\right)\\pm',{rt:['\\left(',{s:'b2',sm:1},'\\right)^2-4\\left(',{s:'a1',sm:1},'\\right)\\left(',{s:'c1',sm:1},'\\right)']}],['2\\left(',{s:'a2',sm:1},'\\right)']]}],
+ tiles:tiles(ks),ans:{b1:T(b),b2:T(b),a1:T(a),c1:T(c),a2:T(a)},
+ why:f=>(f.b1===T(-b)&&b)?'The formula already has the minus in front of @b@: put @b='+b+'@ itself in the bracket.':null,
+ hint:'@a='+a+'@, @b='+b+'@, @c='+c+'@. Put @b@ in both @b@ boxes and @a@ in both @a@ boxes.',
+ done:v+'=\\frac{-'+pv(b)+'\\pm\\sqrt{'+pv(b)+'^2-4\\left('+T(a)+'\\right)\\left('+T(c)+'\\right)}}{2\\left('+T(a)+'\\right)}',work:v+'=\\frac{-'+pv(b)+'\\pm\\sqrt{'+pv(b)+'^2-4\\left('+T(a)+'\\right)\\left('+T(c)+'\\right)}}{2\\left('+T(a)+'\\right)}'}}
+function discStep(a,b,c,v='x'){const D=b*b-4*a*c;return {kind:'mf',h:'Work out the value under the square root',row:['b^2-4ac=',{ans:D,w:100}],keys:['neg','dot'],
+ why:vals=>near(vals[0],b*b+4*a*c)?'Careful: @-4\\left('+a+'\\right)\\left('+c+'\\right)@'+(c<0?' is positive because @c@ is negative.':' is negative.'):near(vals[0],-b*b-4*a*c)?'@\\left('+b+'\\right)^2@ is positive.':null,
+ hint:'@'+pv(b)+'^2-4\\left('+T(a)+'\\right)\\left('+T(c)+'\\right)='+(b*b)+sg(-4*a*c)+'@',done:'b^2-4ac='+D,work:v+'=\\frac{'+(-b)+'\\pm\\sqrt{'+D+'}}{'+(2*a)+'}'}}
+function formulaSteps(a,b,c,acc,v='x',o={}){const D=b*b-4*a*c;const x1=(-b+Math.sqrt(D))/(2*a),x2=(-b-Math.sqrt(D))/(2*a);const st=[];
+ if(!o.skipId)st.push(idStep(a,b,c,v));st.push(subStep(a,b,c,v));st.push(discStep(a,b,c,v));
+ st.push(rootsStep(x1,x2,acc,v,'Work out @\\frac{'+(-b)+'+\\sqrt{'+D+'}}{'+(2*a)+'}@ and @\\frac{'+(-b)+'-\\sqrt{'+D+'}}{'+(2*a)+'}@ on your calculator.'));return st}
+/* rearrange into ax^2+bx+c=0 (accepts the same equation multiplied by a positive number, but asks for the simplest) */
+function rearrA(a,b,c,v,from){return {kind:'mf',h:'Rearrange into the form @a'+v+'^2+b'+v+'+c=0@',help:'Expand, bring every term to one side and keep the @'+v+'^2@ term positive. Type a negative number with its minus sign.',
+ row:[{ans:a,w:60},v+'^2+',{ans:b,w:70},v+'+',{ans:c,w:70},'=0'],keys:['neg','dot'],prop:[a,b,c],
+ why:vals=>near(vals[0],-a)&&near(vals[1],-b)&&near(vals[2],-c)?'Multiply every term by @-1@ so that @a@ is positive.':null,
+ hint:'@'+from+'@ simplifies to @'+poly(a,b,c,v)+'=0@.',done:poly(a,b,c,v)+'=0',work:poly(a,b,c,v)+'=0'}}
+function canon(a,b,c){let g=gcd(gcd(a,b),c);if(a<0)g=-g;return [a/g,b/g,c/g]}
+function goodQuad(a,b,c,needIrr=true){const D=b*b-4*a*c;return D>0&&(!needIrr||!isSq(D))}
+const shapeStep=(a,eq)=>({kind:'chips',h:'Smiley face or sad face?',help:'Look at the sign of the @x^2@ term when @'+eq+'@ is expanded.',noShuffle:true,opts:[
+ {icon:FACE.up,h:'Smiley (∪): opens upwards, minimum point',ok:a>0,why:'The @x^2@ term is negative, so the curve opens downwards.'},
+ {icon:FACE.down,h:'Sad (∩): opens downwards, maximum point',ok:a<0,why:'The @x^2@ term is positive, so the curve opens upwards.'}],
+ hint:a>0?'The coefficient of @x^2@ is positive.':'The coefficient of @x^2@ is negative.',doneTxt:a>0?'Smiley face (∪): coefficient of @x^2@ is positive, so there is a minimum point.':'Sad face (∩): coefficient of @x^2@ is negative, so there is a maximum point.',work:a>0?'\\text{Coefficient of }x^2>0\\Rightarrow\\text{ minimum point (∪)}':'\\text{Coefficient of }x^2<0\\Rightarrow\\text{ maximum point (∩)}'});
+
+/* ================= question banks ================= */
+const A=(x,acc)=>accStr(x,acc).replace('−','-');
+const DP2={dp:2},DP1={dp:1},DP3={dp:3},SF3={sf:3};
+const usePaper=()=>Math.random()<0.45;
+
+/* ---------- 1. Completing the square ---------- */
+const CTS_PAPERS={
+ easy:[
+  ()=>({src:SRC('2025 3E SPS EOY P1 Q15(a)'),text:'Express @x^2-6x+11@ in the form @(x+a)^2+b@.',b:-6,c:11}),
+  ()=>({src:SRC('2024 BVSS Prelim P1 Q13(a)'),text:'Express @x^2+4x+7@ in the form @(x+p)^2+q@.',b:4,c:7})],
+ medium:[
+  ()=>({src:SRC('2020 O-Level P1 Q10'),text:'(a) Express @x^2+9x-4@ in the form @(x+q)^2+p@.<br>(b) Write down the coordinates of the minimum point of the graph of @y=x^2+9x-4@.',b:9,c:-4,tp:1}),
+  ()=>({src:SRC('2019 O-Level P2 Q1(c)'),text:'(i) Express @9-7x+x^2@ in the form @p+(q+x)^2@.<br>(ii) Write down the coordinates of the minimum point of the graph of @y=9-7x+x^2@.',b:-7,c:9,tp:1,rev:true}),
+  ()=>({src:SRC('2016 O-Level P1 Q11'),text:'(a) Express @9-8x+x^2@ in the form @p+(x+q)^2@.<br>(b) Write down the coordinates of the minimum point of the graph of @y=9-8x+x^2@.',b:-8,c:9,tp:1,rev:true})]
+};
+function ctsFrom(o,lvl){const v='x';const st=[];
+ if(o.rev)st.push({kind:'chips',h:'Write it in descending powers of @x@ first',opts:[{h:'@'+poly(1,o.b,o.c)+'@',ok:true},{h:'@'+poly(1,-o.b,o.c)+'@',why:'Each term keeps its own sign when you reorder.'},{h:'@'+poly(1,o.b,-o.c)+'@',why:'Each term keeps its own sign when you reorder.'}],hint:'Same three terms, just reordered: @x^2@ term first, then the @x@ term, then the number.',done:poly(1,o.b,o.c),work:poly(o.c?0:0,0,0)==='0'?poly(1,o.b,o.c):''});
+ ctsSteps(o.b,o.c,v,{form:o.rev?'qfirst':'std'}).forEach(s=>st.push(s));
+ if(o.rev){st[0].work='\\text{Rewrite: }'+poly(1,o.b,o.c)}
+ if(!o.tp)return {title:'Completing the square',src:o.src,text:o.text,trick:true,parts:[{lab:'',steps:st}]};
+ const p=new F(o.b,2),q=FF(o.c).sub(p.mul(p));const bits=o.text.split('<br>').map(t=>{const m=t.match(/^\(([a-z]+)\)\s*/);return {lab:m?'('+m[1]+')':'',text:m?t.slice(m[0].length):t}});
+ return {title:'Completing the square',src:o.src,text:'',trick:true,parts:[{lab:bits[0].lab||'(a)',text:bits[0].text,steps:st},{lab:bits[1].lab||'(b)',text:bits[1].text,steps:[tpStep(p.neg(),q,v)]}]}}
+const CTS_GEN={
+ easy(){if(usePaper())return ctsFrom(pick(CTS_PAPERS.easy)(),'easy');
+  const b=pick([-12,-10,-8,-6,-4,-2,2,4,6,8,10,12]);let c=nz(-12,15);
+  const v=pick(['x','x','x','y','p']);const st=ctsSteps(b,c,v);
+  return {title:'Completing the square',text:'Express @'+poly(1,b,c,v)+'@ in the form @('+v+'+p)^2+q@.',trick:true,parts:[{lab:'',steps:st}]}},
+ medium(){if(usePaper())return ctsFrom(pick(CTS_PAPERS.medium)(),'medium');
+  const b=pick([-11,-9,-7,-5,-3,-1,1,3,5,7,9,11]),c=nz(-10,12);const rev=Math.random()<0.3;
+  const o={b,c,tp:1,rev,text:rev?'(a) Express @'+(T(c))+term(b,'x',false)+'+x^2@ in the form @p+(x+q)^2@.<br>(b) Write down the coordinates of the minimum point of @y='+T(c)+term(b,'x',false)+'+x^2@.':'(a) Express @'+poly(1,b,c)+'@ in the form @(x+p)^2+q@.<br>(b) Hence write down the coordinates of the minimum point of the curve @y='+poly(1,b,c)+'@.'};
+  return ctsFrom(o,'medium')},
+ hard(){const r=Math.random();
+  if(r<0.3){// 2023 O-Level P1 Q6 style: x^2 + Bx + c == (x+a)^2 + k
+   const P=Math.random()<0.5;const a=P?-7:nz(-9,9),k=P?-25:nz(-30,20),B=2*a,c=a*a+k;const p=new F(B,2);
+   const parts=[{lab:'(a)',text:'Find @a@ and @b@.',steps:[
+    {kind:'mf',h:'Compare the @x@ terms to find @a@',help:'@(x+a)^2=x^2+2ax+a^2@, so @2a@ is the coefficient of @x@.',row:['2a='+B+'\\;\\Rightarrow\\;a=',{ans:a,w:70}],keys:KS_FR,why:v=>near(v[0],-a)?'Keep the sign: @2a='+B+'@.':null,hint:'@a=\\frac{'+B+'}{2}@',done:'a='+a,work:['(x+a)^2'+sg(k)+'=x^2+2ax+a^2'+sg(k),'2a='+B+'\\Rightarrow a='+a]},
+    {kind:'mf',h:'Expand @'+sqB(a)+sg(k)+'@ and compare the constants',row:[sqB(a)+sg(k)+'=x^2'+sg(B)+'x+',{ans:c,w:80}],keys:KS_FR,why:v=>near(v[0],a*a-k)?'Check the sign of @'+k+'@.':near(v[0],k)?'Don’t forget @a^2='+(a*a)+'@.':null,hint:'@'+pv(a)+'^2'+sg(k)+'='+(a*a)+sg(k)+'@',done:'b='+c,work:'b='+(a*a)+sg(k)+'='+c}]},
+   {lab:'(b)',text:'Write down the equation of the line of symmetry of the graph of @y=x^2'+sg(B)+'x+b@.',steps:[{kind:'mf',h:'Line of symmetry',help:'The turning point of @y='+sqB(a)+sg(k)+'@ is @('+(-a)+',\\ '+k+')@.',row:['x=',{ans:-a,w:70}],keys:KS_FR,why:v=>near(v[0],a)?'@'+sqB(a)+'=0@ when @x='+(-a)+'@.':null,hint:'The line of symmetry passes through the turning point.',done:'x='+(-a),work:'\\text{Line of symmetry: }x='+(-a)}]}];
+   return {title:'Finding unknowns',src:P?SRC('2023 O-Level P1 Q6'):'Practice question (O-Level style)',text:'The expression @x^2'+sg(B)+'x+b@ is equivalent to @(x+a)^2'+sg(k)+'@.',trick:true,parts}}
+  if(r<0.55){const P=Math.random()<0.5;const b=P?6:pick([-9,-7,-5,-3,3,5,7,9]),c=P?11:nz(-8,12);
+   return {title:'Turning point by completing the square',src:P?SRC('2025 O-Level P1 Q19'):'Practice question (O-Level style)',text:'By completing the square, find the coordinates of the minimum point of the curve @y='+poly(1,b,c)+'@. Show all your working.',trick:true,parts:[{lab:'',steps:ctsSteps(b,c,'x',{tp:1})}]}}
+  if(r<0.75){// Kiasu compilation Q23(a): why k - (x-h)^2 has a maximum at x = h
+   const h=nz(-6,6),k=ri(10,45);
+   return {title:'Maximum value',src:SRC('2026 Sec 4 E-Math prelim compilation, Q23(a)'),text:'It is given that @y='+k+'-'+sqB(-h)+'@.',trick:false,parts:[
+    {lab:'(a)',text:'Explain why @y@ has its maximum value when @x='+h+'@.',steps:[{kind:'chips',col:1,h:'Choose the best explanation',opts:[
+     {h:'@'+sqB(-h)+'\\ge0@ for every @x@, so @y='+k+'-'+sqB(-h)+'\\le '+k+'@. The bracket is @0@ only when @x='+h+'@, so that is where @y@ is largest.',ok:true},
+     {h:'Because @'+k+'@ is positive, @y@ is always positive.',why:'That does not say where the maximum is.'},
+     {h:'When @x='+h+'@, @y=0@.',why:'Substitute: when @x='+h+'@, @y='+k+'@.'},
+     {h:'Because @'+sqB(-h)+'@ is largest when @x='+h+'@.',why:'@'+sqB(-h)+'@ is <b>smallest</b> (zero) when @x='+h+'@.'}],hint:'A square can never be negative.',doneTxt:'@'+sqB(-h)+'\\ge0@, so @y\\le'+k+'@, with equality only when @x='+h+'@.',work:sqB(-h)+'\\ge0\\Rightarrow y\\le '+k}]},
+    {lab:'(b)',text:'Write down the maximum value of @y@ and the coordinates of the maximum point.',steps:[{kind:'mf',h:'Maximum point',row:['\\left(',{ans:h,w:70},',\\ ',{ans:k,w:70},'\\right)'],keys:KS_FR,why:v=>near(v[0],-h)?'The bracket @'+sqB(-h)+'@ is zero when @x='+h+'@.':null,hint:'Put @x='+h+'@: the bracket becomes @0@.',done:'\\text{Maximum point }('+h+',\\ '+k+')',work:'\\text{Maximum value }'+k+'\\text{ at }('+h+',\\ '+k+')'}]}]}}
+  // random 3-part
+  const b=pick([-11,-9,-7,-5,-3,3,5,7,9,11]),c=nz(-10,10);const p=new F(b,2),q=FF(c).sub(p.mul(p));
+  const parts=[{lab:'(a)',text:'Express @y='+poly(1,b,c)+'@ in the form @y=(x-h)^2+k@.',steps:ctsSteps(b,c)},
+   {lab:'(b)',text:'Write down the minimum value of @y@ and the value of @x@ at which it occurs.',steps:[{kind:'mf',h:'Minimum value and where it happens',row:['y_{\\min}=',{ans:q,w:80},',\\quad\\text{when }x=',{ans:p.neg(),w:80}],keys:KS_FR,why:v=>near(v[1],p.v)?'The bracket is zero when @x='+p.neg().tex()+'@.':null,hint:'@'+sqB(p)+'\\ge0@, so @y\\ge'+q.tex()+'@.',done:'y_{\\min}='+q.tex()+'\\text{ when }x='+p.neg().tex(),work:'y_{\\min}='+q.tex()+'\\text{ when }x='+p.neg().tex()}]},
+   {lab:'(c)',text:'Write down the equation of the line of symmetry of the curve.',steps:[{kind:'mf',h:'Line of symmetry',row:['x=',{ans:p.neg(),w:80}],keys:KS_FR,hint:'It is a vertical line through the minimum point.',done:'x='+p.neg().tex(),work:'\\text{Line of symmetry: }x='+p.neg().tex()}]}];
+  return {title:'Completing the square',src:'Practice question (O-Level style)',text:'It is given that @y='+poly(1,b,c)+'@.',trick:true,parts}}
+};
+
+/* ---------- 2. Solving by completing the square ---------- */
+const SOLVE_PAPERS={
+ easy:[[SRC('2026 GMS Prelim P1 Q16'),-10,-2,DP2],[SRC('2025 SST Prelim P1 Q4(a)'),-4,-11,DP2],[SRC('2026 CCHMS (Main) Prelim P2 Q5(b)'),10,-7,DP1],[SRC('2024 O-Level P1 Q25'),-12,17,DP2]],
+ medium:[[SRC('2026 GDLSS Prelim P1 Q24'),-5,-11,DP2],[SRC('2025 CCHY Prelim P2 Q1(a)'),5,-32,DP2],[SRC('2022 O-Level P2'),9,-16,DP2],[SRC('2025 AISS Prelim P1 Q25'),17,-30,DP2,'a']]
+};
+function solveQ(src,b,c,acc,v='x',pre,text){const st=[];if(pre)st.push(pre);solveSteps(b,c,acc,v).forEach(s=>st.push(s));
+ return {title:'Solving by completing the square',src,text:text||('Solve @'+poly(1,b,c,v)+'=0@ by completing the square. Give your solutions correct to '+accName(acc)+'.'),parts:[{lab:'',steps:st}]}}
+function solvable(b,c){const r=b*b/4-c;return r>0&&!isSq(r*4)}
+const SOLVE_GEN={
+ easy(){if(usePaper()){const p=pick(SOLVE_PAPERS.easy);return solveQ(p[0],p[1],p[2],p[3])}
+  let b,c;do{b=pick([-10,-8,-6,-4,-2,2,4,6,8,10]);c=nz(-15,12)}while(!solvable(b,c));return solveQ('Practice question',b,c,pick([DP2,DP2,DP1,SF3]))},
+ medium(){const r=Math.random();
+  if(r<0.4){const p=pick(SOLVE_PAPERS.medium);return solveQ(p[0],p[1],p[2],p[3],p[4]||'x')}
+  if(r<0.55)return solveQ(SRC('2026 MSHS Prelim P1 Q16'),7,-9,DP2,'x',rearr1(7,-9,'x','x^2=9-7x'),'Solve @x^2=9-7x@ by completing the square. Give your solutions correct to 2 decimal places.');
+  let b,c;do{b=pick([-9,-7,-5,-3,-1,1,3,5,7,9]);c=nz(-15,10)}while(!solvable(b,c));
+  if(Math.random()<0.5){// needs rearranging: x(x + m) = k
+   const m=b,k=-c;return solveQ('Practice question',b,c,DP2,'x',rearr1(b,c,'x','x'+linB(m)+'='+k),'Solve @x'+linB(m)+'='+k+'@ by completing the square, giving your answers correct to 2 decimal places.')}
+  return solveQ('Practice question',b,c,DP2)},
+ hard(){const r=Math.random();
+  if(r<0.3){// Kiasu Q23(b): 41 - 12x - x^2 = 0
+   const pre={kind:'mf',h:'Rearrange so the @x^2@ term is positive',help:'Multiply every term by @-1@ and write it in descending powers of @x@.',row:['x^2+',{ans:12,w:70},'x+',{ans:-41,w:70},'=0'],keys:KS_FR,why:v=>near(v[0],-12)?'@-12x@ becomes @+12x@ when you multiply by @-1@.':null,hint:'@41-12x-x^2=0\\Rightarrow x^2+12x-41=0@',done:'x^2+12x-41=0',work:'x^2+12x-41=0'};
+   return solveQ(SRC('2026 Sec 4 E-Math prelim compilation, Q23(b)'),12,-41,DP2,'x',pre,'Solve @41-12x-x^2=0@ by completing the square, giving your answers correct to 2 decimal places.')}
+  if(r<0.55){// MSHS 2025 Q22: solve, then sketch
+   const G=quadInfo(1,0.5,-5.25,{racc:DP2});
+   return {title:'Solve, then sketch',src:SRC('2025 MSHS Prelim P1 Q22'),text:'It is given that @y=x^2-x-5@.',parts:[
+    {lab:'(a)',text:'Solve @x^2-x-5=0@ by completing the square, giving your answers correct to 2 decimal places.',steps:solveSteps(-1,-5,DP2)},
+    {lab:'(b)',text:'Hence sketch the graph of @y=x^2-x-5@, indicating all intercepts and the turning point clearly.',steps:[
+     {kind:'mf',h:'Turning point from the completed square',help:'From part (a): @x^2-x-5=\\left(x-\\frac{1}{2}\\right)^2-\\frac{21}{4}@.',row:['\\left(',{ans:0.5,w:70},',\\ ',{ans:-5.25,w:80},'\\right)'],keys:KS_FR,hint:'The bracket is zero when @x=\\frac12@, and then @y=-\\frac{21}{4}=-5.25@.',done:'\\text{Turning point }\\left(0.5,\\ -5.25\\right)',work:'\\text{Turning point }(0.5,\\ -5.25),\\ y\\text{-intercept }-5'},
+     sketchStep(G)]}]}}
+  // random harder: (x + m)^2 = n x + k with odd b
+  let m,n,k,b,c;do{m=nz(-5,5);n=nz(-6,6);k=nz(-9,9);b=2*m-n;c=m*m-k}while(!(b%2)||!solvable(b,c)||Math.abs(b)>11);
+  const from=sqB(m)+'='+term(n,'x',true)+sg(k);
+  return solveQ('Practice question',b,c,DP2,'x',rearr1(b,c,'x',from),'Solve @'+from+'@ by completing the square, giving your answers correct to 2 decimal places.')}
+};
+
+/* ---------- 3. Quadratic formula ---------- */
+const FORM_PAPERS={
+ easy:[[SRC('2026 Sec 4 E-Math prelim compilation, Q8'),3,-7,1,DP2],[SRC('2026 Sec 4 E-Math prelim compilation'),2,-29,30,DP3],[SRC('2026 Canberra Sec Prelim P2 Q15(d)'),6,-15,-900,DP2]],
+ medium:[[SRC('2022 NHHS Prelim P2'),3,-7,-4,SF3],[SRC('2025 Chung Cheng High (Main) Prelim'),6,3,-10,{dp:5}]]
+};
+function formulaQ(src,a,b,c,acc,v='x',pre,text){const st=[];if(pre)st.push(pre);formulaSteps(a,b,c,acc,v).forEach(s=>st.push(s));
+ return {title:'Using the quadratic formula',src,text:text||('Use the quadratic formula to solve @'+poly(a,b,c,v)+'=0@'+(acc?', giving your answers correct to '+accName(acc):'')+'.'),parts:[{lab:'',steps:st}]}}
+const FORM_GEN={
+ easy(){if(usePaper()){const p=pick(FORM_PAPERS.easy);return formulaQ(p[0],p[1],p[2],p[3],p[4])}
+  let a,b,c;do{a=ri(1,5);b=nz(-9,9);c=nz(-9,9)}while(!goodQuad(a,b,c)||gcd(gcd(a,b),c)>1);return formulaQ('Practice question',a,b,c,pick([DP2,DP2,SF3]))},
+ medium(){if(Math.random()<0.3){const p=pick(FORM_PAPERS.medium);return formulaQ(p[0],p[1],p[2],p[3],p[4])}
+  // (px + q)(rx + s) = tx + u
+  let p,q,r,s,t,u,a,b,c;do{p=pick([1,1,2,3]);q=nz(-5,5);r=pick([1,1,2]);s=nz(-5,5);t=ri(-6,6);u=ri(-9,9);[a,b,c]=canon(p*r,p*s+q*r-t,q*s-u)}while(!goodQuad(a,b,c)||Math.abs(b)>20||Math.abs(c)>30);
+  const lhs=(p===1?linB(q):'\\left('+p+'x'+sg(q)+'\\right)')+(r===1?linB(s):'\\left('+r+'x'+sg(s)+'\\right)');
+  const rhs=t?term(t,'x',true)+(u?sg(u):''):T(u);const from=lhs+'='+rhs;const acc=pick([DP2,DP2,SF3]);
+  return formulaQ('Practice question',a,b,c,acc,'x',rearrA(a,b,c,'x',from),'Solve the equation @'+from+'@, giving your answers correct to '+accName(acc)+'.')},
+ hard(){const r=Math.random();
+  if(r<0.18){// 2019 O-Level P2 Q1(d): 1/(x-3) + 6/(x-1) = 2  -> 2x^2 - 15x + 25 = 0 (exact)
+   return fracQ(SRC('2019 O-Level P2 Q1(d)'),'\\frac{1}{x-3}+\\frac{6}{x-1}=2','(x-3)(x-1)','1(x-1)+6(x-3)=2(x-3)(x-1)',[['(x-3)+(x-1)','Adding the denominators does not clear the fractions.'],['x-3','That clears only the first fraction.'],['2(x-3)(x-1)','The 2 on the right is not a denominator.']],2,-15,25,null,[3,1])}
+  if(r<0.36){// Kiasu Q9: 9x/(x^2-9) - 3/(x+3) = 1 -> x^2 - 6x - 18 = 0
+   return fracQ(SRC('2026 Sec 4 E-Math prelim compilation, Q9'),'\\frac{9x}{x^2-9}-\\frac{3}{x+3}=1','(x+3)(x-3)','9x-3(x-3)=(x+3)(x-3)',[['(x^2-9)(x+3)','That works, but it is not the simplest. Factorise first: @x^2-9=(x+3)(x-3)@, so @(x+3)(x-3)@ is enough.'],['x+3','That clears only the second fraction.'],['x^2-9+x+3','Multiply, don’t add.']],1,-6,-18,DP2,[3,-3],'Note: @x^2-9=(x+3)(x-3)@.')}
+  if(r<0.52){// Zhenghua 2023: working backwards from the formula
+   let a,b,c;const P=Math.random()<0.5;if(P){a=3;b=9;c=4}else{do{a=ri(1,5);b=nz(-9,9);c=nz(-8,8)}while(!goodQuad(a,b,c)||gcd(gcd(a,b),c)>1)}
+   const disp='x=\\frac{'+(-b)+'\\pm\\sqrt{'+(b*b)+sg(-4*a*c)+'}}{'+(2*a)+'}';
+   return {title:'Working backwards from the formula',src:P?SRC('2023 Zhenghua Sec Prelim P1'):'Practice question (prelim style)',text:'Jamie correctly substitutes the values of @a@, @b@ and @c@ into the quadratic formula and gets<br>@'+disp+'@.<br>Find the quadratic equation in the form @ax^2+bx+c=0@, where @a@, @b@ and @c@ are integers.',parts:[{lab:'',steps:[
+    {kind:'mf',h:'Compare the denominators to find @a@',help:'The formula is @x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}@.',row:['2a='+(2*a)+'\\;\\Rightarrow\\;a=',{ans:a,w:70}],keys:KS_FR,hint:'Halve the denominator.',done:'a='+a,work:'2a='+(2*a)+'\\Rightarrow a='+a},
+    {kind:'mf',h:'Compare the start of the numerator to find @b@',row:['-b='+(-b)+'\\;\\Rightarrow\\;b=',{ans:b,w:70}],keys:KS_FR,why:v=>near(v[0],-b)?'If @-b='+(-b)+'@ then @b='+b+'@.':null,hint:'Change the sign.',done:'b='+b,work:'-b='+(-b)+'\\Rightarrow b='+b},
+    {kind:'mf',h:'Compare what is under the square root to find @c@',help:'Under the root: @b^2-4ac='+(b*b)+sg(-4*a*c)+'@.',row:['-4ac='+(-4*a*c)+'\\;\\Rightarrow\\;c=',{ans:c,w:70}],keys:KS_FR,why:v=>near(v[0],-c)?'@-4('+a+')c='+(-4*a*c)+'@, so check the sign of @c@.':null,hint:'@-4\\times'+a+'\\times c='+(-4*a*c)+'@',done:'c='+c,work:['-4('+a+')c='+(-4*a*c)+'\\Rightarrow c='+c,poly(a,b,c)+'=0']}]}]}}
+  // random: A/(x+u) + B/(x+w) = R
+  let A_,B_,u,w,R,a,b,c;do{A_=ri(1,9);B_=nz(-9,9);u=nz(-6,6);w=nz(-6,6);R=ri(1,3);[a,b,c]=canon(R,R*(u+w)-A_-B_,R*u*w-A_*w-B_*u)}
+   while(u===w||!goodQuad(a,b,c)||Math.abs(b)>25||Math.abs(c)>40);
+  const eq='\\frac{'+A_+'}{x'+sg(u)+'}'+(B_<0?'-':'+')+'\\frac{'+Math.abs(B_)+'}{x'+sg(w)+'}='+R;
+  const D1='(x'+sg(u)+')',D2='(x'+sg(w)+')';
+  return fracQ('Practice question (prelim style)',eq,D1+D2,A_+D2+(B_<0?'-':'+')+Math.abs(B_)+D1+'='+(R===1?'':R)+D1+D2,[[D1+'+'+D2,'Adding the denominators does not clear the fractions.'],[D1,'That clears only the first fraction.'],[(R===1?'':R)+D1,'You need both denominators.']],a,b,c,DP2,[-u,-w])}
+};
+function fracQ(src,eq,lcd,expanded,wrongs,a,b,c,acc,bad,note){const st=[];
+ const seen=new Set([lcd]);const wr=wrongs.filter(([h])=>{if(seen.has(h))return false;seen.add(h);return true});
+ st.push({kind:'chips',h:'Clear the fractions: multiply every term by…',help:note||'Choose the expression that both denominators divide into.',opts:[{h:'@'+lcd+'@',ok:true}].concat(wr.map(([h,why])=>({h:'@'+h+'@',why}))),hint:'Multiply by the product of the different denominators.',done:'\\times'+lcd+':\\quad '+expanded,work:expanded});
+ st.push(rearrA(a,b,c,'x',expanded));formulaSteps(a,b,c,acc,'x',{skipId:true}).forEach(s=>st.push(s));
+ return {title:'Equations with algebraic fractions',src,text:'Solve @'+eq+'@'+(acc?', giving your solutions correct to '+accName(acc):'')+'. Show all your working.',parts:[{lab:'',steps:st}]}}
+
+/* ---------- 4. Graphs ---------- */
+function givenSVG(G,labs){return sketchSVG(G,{pts:labs,aria:'Graph given in the question (not drawn to scale)'})}
+const GRAPH_GEN={
+ easy(){let p,q,a,src='Practice question',eq;
+  if(Math.random()<0.25){p=-5;q=3;a=-1;src=SRC('2025 CCHY Prelim P1 Q18');eq='(x+5)(3-x)'}
+  else{do{p=ri(-6,5);q=ri(p+1,7)}while(p===0||q===0||q-p<2);a=Math.random()<0.4?-1:1;eq=a>0?linB(-p)+linB(-q):pick([linB(-p)+'\\left('+q+(p?'':'')+'-x\\right)','-'+linB(-p)+linB(-q)])}
+  const h=new F(p+q,2),k=new F(a*(h.v-p)*(h.v-q)*4,4),y0=a*p*q;const G=quadInfo(a,h.v,k.v,{lab:(x,y)=>'('+fmtNum(x)+', '+fmtNum(y)+')'});
+  const st=[shapeStep(a,'y='+eq),
+   {kind:'mf',h:'Find where the curve cuts the @x@-axis',help:'On the @x@-axis, @y=0@: set each bracket equal to zero.',row:['x=',{ans:p,grp:'r',w:70},'\\quad\\text{or}\\quad x=',{ans:q,grp:'r',w:70}],keys:KS_FR,why:v=>(near(v[0],-p)||near(v[1],-q)||near(v[0],-q)||near(v[1],-p))?'Solve each bracket @=0@: for example @x'+sg(-p)+'=0@ gives @x='+p+'@.':null,hint:'Solve @'+eq+'=0@.',done:'x='+p+'\\text{ or }x='+q,work:'y=0:\\ x='+p+'\\text{ or }x='+q},
+   {kind:'mf',h:'Find where the curve cuts the @y@-axis',help:'On the @y@-axis, @x=0@.',row:['y=',{ans:y0,w:80}],keys:KS_FR,hint:'Put @x=0@ into @y='+eq+'@.',done:'y\\text{-intercept}='+y0,work:'x=0:\\ y='+y0},
+   {kind:'mf',h:'Find the turning point',help:'The line of symmetry is halfway between the @x@-intercepts.',row:['x=\\frac{'+p+sg(q)+'}{2}=',{ans:h,w:70},',\\quad y=',{ans:k,w:80}],keys:KS_FR,why:v=>near(v[0],h.v)&&!near(v[1],k.v)?'Substitute @x='+h.tex()+'@ into @y='+eq+'@.':null,hint:'@x='+h.tex()+'@, then substitute it into the equation.',done:'\\text{Turning point }\\left('+h.tex()+',\\ '+k.tex()+'\\right)',work:'\\text{Turning point }\\left('+h.tex()+',\\ '+k.tex()+'\\right)'},
+   sketchStep(G)];
+  return {title:'Sketching @y=(x-p)(x-q)@',src,text:'Sketch the graph of @y='+eq+'@. Indicate clearly the coordinates of the points where the graph crosses the axes and the '+(a>0?'minimum':'maximum')+' point.',parts:[{lab:'',steps:st}]}},
+ medium(){const r=Math.random();
+  if(r<0.22){// SPS 3E EOY Q15: complete the square, then sketch
+   const G=quadInfo(1,3,2);
+   return {title:'Complete the square, then sketch',src:SRC('2025 3E SPS EOY P1 Q15'),text:'',trick:true,parts:[
+    {lab:'(a)',text:'Express @x^2-6x+11@ in the form @(x+a)^2+b@.',steps:ctsSteps(-6,11)},
+    {lab:'(b)',text:'Sketch the graph of @y=x^2-6x+11@. Indicate the @y@-intercept and the turning point.',steps:[
+     {kind:'chips',h:'Does the curve cut the @x@-axis?',help:'@y=(x-3)^2+2@',opts:[{h:'No: @(x-3)^2\\ge0@, so @y\\ge2@ and the curve stays above the @x@-axis.',ok:true},{h:'Yes, at @x=3@.',why:'At @x=3@, @y=2@, not @0@.'},{h:'Yes, at @x=-3@ and @x=3@.',why:'@y@ is never less than @2@.'}],hint:'What is the smallest possible value of @y@?',doneTxt:'No @x@-intercepts: the minimum value of @y@ is @2@.',work:'y\\ge2\\Rightarrow\\text{no }x\\text{-intercepts}'},
+     {kind:'mf',h:'Turning point and @y@-intercept',row:['\\text{TP}\\left(',{ans:3,w:60},',\\ ',{ans:2,w:60},'\\right),\\quad y\\text{-int}=',{ans:11,w:70}],keys:KS_FR,hint:'Turning point from part (a); for the @y@-intercept put @x=0@.',done:'(3,\\ 2),\\ y\\text{-intercept }11',work:'\\text{TP }(3,\\ 2),\\ y\\text{-intercept }11'},
+     sketchStep(G)]}]}}
+  let a,h,k,src='Practice question';const cross=Math.random()<0.65;
+  if(r<0.42){a=-1;h=2;k=9;src=SRC('2019 O-Level P1 Q15')}else{a=Math.random()<0.5?1:-1;h=nz(-5,5);k=cross?-a*pick([1,4,9,16]):a*ri(1,8)}
+  const G=quadInfo(a,h,k);const eq=(a<0?'-':'')+sqB(-h)+sg(k);const y0=a*h*h+k;const crosses=-k/a>0;const rt=Math.sqrt(Math.max(0,-k/a));
+  const tps=[[h,k],[-h,k],[h,-k],[-h,-k]].filter((t,i,arr)=>arr.findIndex(u=>u[0]===t[0]&&u[1]===t[1])===i);
+  const st=[shapeStep(a,'y='+eq),
+   {kind:'chips',h:'Pick the turning point',help:'The turning point of @y=\\pm(x-h)^2+k@ is @(h,\\ k)@.',opts:tps.map(t=>({h:'@('+t[0]+',\\ '+t[1]+')@',ok:t[0]===h&&t[1]===k,why:t[0]!==h?'The bracket @'+sqB(-h)+'@ is zero when @x='+h+'@, so the @x@-coordinate is @'+h+'@.':'The @y@-coordinate is the number added at the end: @'+k+'@.'})),hint:'Which value of @x@ makes the bracket zero?',done:'\\text{Turning point }('+h+',\\ '+k+')',work:'\\text{Turning point }('+h+',\\ '+k+')'},
+   {kind:'mf',h:'Line of symmetry',row:['x=',{ans:h,w:70}],keys:KS_FR,hint:'A vertical line through the turning point.',done:'x='+h,work:'\\text{Line of symmetry }x='+h},
+   {kind:'mf',h:'@y@-intercept',help:'Put @x=0@.',row:['y=',{ans:y0,w:80}],keys:KS_FR,why:v=>near(v[0],a*h*h-k)||near(v[0],-y0)?'Work carefully: @'+(a<0?'-':'')+'(0'+sg(-h)+')^2'+sg(k)+'@.':null,hint:'@y='+(a<0?'-':'')+'(0'+sg(-h)+')^2'+sg(k)+'@',done:'y\\text{-intercept}='+y0,work:'x=0:\\ y='+y0},
+   {kind:'chips',h:'Does the curve cut the @x@-axis?',noShuffle:true,opts:[{h:'Yes, twice',ok:crosses,why:a>0?'The minimum point is above the @x@-axis, and the curve goes up from there.':'The maximum point is below the @x@-axis, and the curve goes down from there.'},{h:'No, never',ok:!crosses,why:a>0?'The minimum point is below the @x@-axis, so the curve must cross it.':'The maximum point is above the @x@-axis, so the curve must cross it.'}],hint:'Think about where the turning point is and which way the curve opens.',doneTxt:crosses?'Yes: the curve cuts the @x@-axis twice.':'No: the curve never reaches the @x@-axis.',work:crosses?'':'\\text{No }x\\text{-intercepts}'}];
+  if(crosses){const irr=!isSq(-k/a);st.push({kind:'mf',h:'Find the @x@-intercepts',help:'Put @y=0@: @'+eq+'=0\\Rightarrow '+sqB(-h)+'='+fmtNum(-k/a)+'@.',row:['x=',{ans:h-rt,grp:'r',acc:irr?DP2:null,w:80},'\\quad\\text{or}\\quad x=',{ans:h+rt,grp:'r',acc:irr?DP2:null,w:80}],keys:KS_RT,hint:'@x'+sg(-h)+'=\\pm'+(irr?'\\sqrt{'+fmtNum(-k/a)+'}':fmtNum(rt))+'@',done:'x='+A(h-rt,irr?DP2:null)+'\\text{ or }x='+A(h+rt,irr?DP2:null),work:'y=0:\\ x='+A(h-rt,irr?DP2:null)+'\\text{ or }x='+A(h+rt,irr?DP2:null)})}
+  st.push(sketchStep(G));
+  return {title:'Sketching @y=\\pm(x-h)^2+k@',src,text:'Sketch the graph of @y='+eq+'@. Indicate clearly the coordinates of the points where the graph crosses the axes and the '+(a>0?'minimum':'maximum')+' point.',parts:[{lab:'',steps:st}]}},
+ hard(){const r=Math.random();
+  if(r<0.3){// 2025 O-Level P1 Q15
+   const P=Math.random()<0.5;let p=2,q=8,N=32;if(!P){do{p=ri(1,4);q=ri(p+2,8)}while((p+q)%2);N=p*q*pick([2,3])}
+   const k2=N/(p*q);const G=quadInfo(1,(p+q)/2,-(((q-p)/2)**2));
+   return {title:'Finding the equation from roots',src:P?SRC('2025 O-Level P1 Q15'):'Practice question (O-Level style)',text:'The diagram shows the graph of a quadratic curve. The curve cuts the @x@-axis at @x='+p+'@ and @x='+q+'@.',given:givenSVG(G,G.key.filter(k=>k.kind==='x').map(k=>({x:k.x,y:0,kind:'x',lab:String(k.x)})).concat([{x:0,y:p*q,kind:'y',lab:''}])),givenCap:'Not drawn to scale',parts:[
+    {lab:'(a)',text:'It is given that the equation of the curve is of the form @y=x^2+bx+c@. Find @b@ and @c@.',steps:[
+     {kind:'chips',h:'Use the roots to write the equation',opts:[{h:'@y=(x-'+p+')(x-'+q+')@',ok:true},{h:'@y=(x+'+p+')(x+'+q+')@',why:'If the root is @x='+p+'@, the bracket is @(x-'+p+')@, which is zero when @x='+p+'@.'},{h:'@y=(x-'+p+')+(x-'+q+')@',why:'The brackets are multiplied, not added.'}],hint:'A root @x=r@ gives a factor @(x-r)@.',done:'y=(x-'+p+')(x-'+q+')',work:'y=(x-'+p+')(x-'+q+')'},
+     {kind:'mf',h:'Expand to find @b@ and @c@',row:['y=x^2+',{ans:-(p+q),w:70},'x+',{ans:p*q,w:70}],keys:KS_FR,why:v=>near(v[0],p+q)?'@-'+p+'x-'+q+'x=-'+(p+q)+'x@.':null,hint:'@(x-'+p+')(x-'+q+')=x^2-'+q+'x-'+p+'x+'+(p*q)+'@',done:'b='+(-(p+q))+',\\ c='+p*q,work:'y=x^2-'+(p+q)+'x+'+p*q+'\\Rightarrow b='+(-(p+q))+',\\ c='+p*q}]},
+    {lab:'(b)',text:'A different quadratic curve also has roots @x='+p+'@ and @x='+q+'@. The intercept on the @y@-axis is @'+N+'@. Find an equation for this curve.',steps:[
+     {kind:'chips',h:'Choose the general form',opts:[{h:'@y=k(x-'+p+')(x-'+q+')@',ok:true},{h:'@y=(x-'+p+')(x-'+q+')+k@',why:'Adding a number moves the curve up or down, so the roots would change.'},{h:'@y=(kx-'+p+')(x-'+q+')@',why:'That changes one of the roots.'}],hint:'Same roots, different stretch: multiply by a constant.',done:'y=k(x-'+p+')(x-'+q+')',work:'y=k(x-'+p+')(x-'+q+')'},
+     {kind:'mf',h:'Use the @y@-intercept to find @k@',help:'At the @y@-intercept, @x=0@ and @y='+N+'@.',row:[N+'=k(0-'+p+')(0-'+q+')\\;\\Rightarrow\\;k=',{ans:k2,w:70}],keys:KS_FR,hint:'@'+N+'='+(p*q)+'k@',done:'k='+k2,work:N+'='+(p*q)+'k\\Rightarrow k='+k2},
+     {kind:'mf',h:'Write the equation',row:['y=',{ans:k2,w:60},'x^2+',{ans:-k2*(p+q),w:70},'x+',{ans:N,w:70}],keys:KS_FR,hint:'Expand @'+k2+'(x^2-'+(p+q)+'x+'+(p*q)+')@.',done:'y='+poly(k2,-k2*(p+q),N),work:'y='+poly(k2,-k2*(p+q),N)}]}]}}
+  if(r<0.6){// from the turning point (Crescent Girls' 2025 Q11 style)
+   const P=Math.random()<0.4;let a=1,h=-2,k=-8;if(!P){a=Math.random()<0.65?1:-1;h=nz(-4,4);k=nz(-9,9)}
+   const c=a*h*h+k,b=-2*a*h;const G=quadInfo(a,h,k);
+   return {title:'Finding the equation from the turning point',src:P?SRC('2025 Crescent Girls’ Prelim P1 Q11'):'Practice question (prelim style)',text:'The diagram shows the graph of @y=@'+(a>0?'@x^2+px+q@':'@-x^2+px+q@')+'. The '+(a>0?'minimum':'maximum')+' point is @('+h+',\\ '+k+')@ and the curve cuts the @y@-axis at @(0,\\ '+c+')@. Find the equation of the graph.',
+    given:givenSVG(G,[{x:h,y:k,kind:'tp',lab:'('+fmtNum(h)+', '+fmtNum(k)+')'},{x:0,y:c,kind:'y',lab:'(0, '+fmtNum(c)+')'}]),givenCap:'Not drawn to scale',parts:[{lab:'',steps:[
+    {kind:'chips',h:'Which form uses the turning point?',opts:[{h:'@y='+(a<0?'-':'')+'(x-h)^2+k@',ok:true},{h:'@y=(x-p)(x-q)@',why:'That form needs the @x@-intercepts, which we are not given.'},{h:'@y='+(a<0?'-':'')+'(x+h)^2+k@',why:'The turning point of @(x+h)^2+k@ is @(-h,\\ k)@.'}],hint:'The vertex form shows the turning point directly.',done:'y='+(a<0?'-':'')+'(x-h)^2+k',work:''},
+    {kind:'mf',h:'Put in the turning point',help:'Type each number with its sign: @h@ then @k@.',row:['y='+(a<0?'-':'')+'\\left(x-\\left(',{ans:h,w:60},'\\right)\\right)^2+',{ans:k,w:60}],keys:KS_FR,why:v=>near(v[0],-h)?'@h@ is the @x@-coordinate of the turning point: @'+h+'@.':null,hint:'@h='+h+'@, @k='+k+'@',done:'y='+(a<0?'-':'')+sqB(-h)+sg(k),work:'y='+(a<0?'-':'')+sqB(-h)+sg(k)},
+    {kind:'mf',h:'Expand to the form @y='+(a>0?'':'-')+'x^2+px+q@',row:['y='+(a>0?'':'-')+'x^2+',{ans:b,w:70},'x+',{ans:c,w:70}],keys:KS_FR,why:v=>near(v[1],c)?null:'Check: the @y@-intercept is @'+c+'@, so @q='+c+'@.',hint:'@'+sqB(-h)+'=x^2'+sg(-2*h)+'x+'+(h*h)+'@',done:'y='+poly(a,b,c),work:'y='+poly(a,b,c)}]}]}}
+  // roots and one more point
+  let p,q,k2,x1;do{p=ri(-5,3);q=ri(p+2,6);k2=pick([-3,-2,-1,1,2,3]);x1=ri(-4,7)}while(x1===p||x1===q||x1===0||p===0||q===0);
+  const y1=k2*(x1-p)*(x1-q);const G=quadInfo(k2,(p+q)/2,k2*(-(((q-p)/2)**2)));G.view=viewFor(G.key.concat([{x:x1,y:y1}]));
+  return {title:'Finding the equation from three points',src:'Practice question (prelim style)',text:'The curve @y=a(x-h_1)(x-h_2)@ cuts the @x@-axis at @('+p+',\\ 0)@ and @('+q+',\\ 0)@, and passes through the point @('+x1+',\\ '+y1+')@. Find the equation of the curve in the form @y=ax^2+bx+c@.',
+   given:givenSVG(G,[{x:p,y:0,kind:'x',lab:'('+fmtNum(p)+', 0)'},{x:q,y:0,kind:'x',lab:'('+fmtNum(q)+', 0)'},{x:x1,y:y1,kind:'pt',lab:'('+fmtNum(x1)+', '+fmtNum(y1)+')'}]),givenCap:'Not drawn to scale',parts:[{lab:'',steps:[
+   {kind:'mf',h:'Write the factors from the roots',row:['y=a\\left(x-\\left(',{ans:p,grp:'f',w:60},'\\right)\\right)\\left(x-\\left(',{ans:q,grp:'f',w:60},'\\right)\\right)'],keys:KS_FR,hint:'Root @x=r@ gives the factor @(x-r)@.',done:'y=a'+linB(-p)+linB(-q),work:'y=a'+linB(-p)+linB(-q)},
+   {kind:'mf',h:'Substitute the point @('+x1+',\\ '+y1+')@ to find @a@',row:[y1+'=a\\left('+x1+sg(-p)+'\\right)\\left('+x1+sg(-q)+'\\right)\\;\\Rightarrow\\;a=',{ans:k2,w:70}],keys:KS_FR,hint:'@'+y1+'='+((x1-p)*(x1-q))+'a@',done:'a='+k2,work:y1+'='+((x1-p)*(x1-q))+'a\\Rightarrow a='+k2},
+   {kind:'mf',h:'Expand',row:['y=',{ans:k2,w:60},'x^2+',{ans:-k2*(p+q),w:70},'x+',{ans:k2*p*q,w:70}],keys:KS_FR,hint:'Multiply out @'+linB(-p)+linB(-q)+'@ first, then multiply by @'+k2+'@.',done:'y='+poly(k2,-k2*(p+q),k2*p*q),work:'y='+poly(k2,-k2*(p+q),k2*p*q)}]}]}}
+};
+
+/* ---------- 5. Applications ---------- */
+/* o: {title,src,text,v,eqs:[{h,ok,why}],from (latex of chosen equation), a,b,c (simplest form), acc, keep:(root)=>bool, rejectWhy, final:{h,row,ans,acc,hint,done}} */
+function appQ(o){const v=o.v||'x';const [a,b,c]=[o.a,o.b,o.c];const D=b*b-4*a*c;const r1=(-b+Math.sqrt(D))/(2*a),r2=(-b-Math.sqrt(D))/(2*a);const st=[];let cutA=0,cutB=0;
+ st.push({kind:'chips',col:1,h:o.eqH||'Which equation describes the situation?',help:o.eqHelp,opts:o.eqs,hint:o.eqHint,done:o.from,work:o.from});
+ if(o.showThat)st.push({kind:'chips',h:'To clear the fractions, multiply both sides by…',opts:o.showThat,hint:'Use the product of the denominators.',done:o.cleared,work:o.cleared});
+ st.push(rearrA(a,b,c,v,o.from));cutA=st.length;
+ st.push(discStep(a,b,c,v));
+ st.push(rootsStep(r1,r2,o.acc,v,'@'+v+'=\\frac{'+(-b)+'\\pm\\sqrt{'+D+'}}{'+(2*a)+'}@'));
+ const good=[r1,r2].filter(o.keep),badR=[r1,r2].filter(x=>!o.keep(x));
+ if(badR.length){st.push({kind:'chips',col:1,h:'Which solution do you reject?',opts:[
+  {h:'Reject @'+v+'='+A(badR[0],o.acc)+'@ because '+o.rejectWhy,ok:true},
+  {h:'Reject @'+v+'='+A(good[0],o.acc)+'@ because it is not a whole number.',why:'Answers do not have to be whole numbers here.'},
+  {h:'Keep both solutions.',why:'One of them does not make sense in this situation. '+o.rejectWhy.replace(/^./,ch=>ch.toUpperCase())}],hint:'Which value makes no sense in real life?',doneTxt:'Reject @'+v+'='+A(badR[0],o.acc)+'@: '+o.rejectWhy+' So @'+v+'='+A(good[0],o.acc)+'@.',work:'\\text{Reject }'+v+'='+A(badR[0],o.acc)+',\\ \\therefore\\ '+v+'='+A(good[0],o.acc)})}
+ else if(o.both)st.push(o.both(r1,r2));
+ cutB=st.length;
+ if(o.final){const f=o.final(good.length===1?good[0]:Math.max(r1,r2),Math.min(r1,r2));st.push(Object.assign({kind:'mf',keys:KS_RT},f))}
+ const parts=[{lab:'(a)',text:o.pa||('Form an equation in @'+v+'@ and simplify it to the form @a'+v+'^2+b'+v+'+c=0@.'),steps:st.slice(0,cutA)},
+  {lab:'(b)',text:o.pb||('Solve the equation, giving your answers correct to '+accName(o.acc)+'.'),steps:st.slice(cutA,cutB)}];
+ if(st.length>cutB)parts.push({lab:'(c)',text:st[cutB].h+'.',steps:st.slice(cutB)});
+ return {title:o.title,src:o.src,text:o.text.split('<br>')[0],parts}}
+/* acceptable final answers: from the unrounded root and from the root rounded to the asked accuracy */
+const alts=(fn,x,acc)=>[fn(x),fn(roundAcc(x,acc))];
+const APP_GEN={
+ easy(){const r=Math.random();
+  if(r<0.34){// rectangle
+   let w,m,Ar,a,b,c;do{m=ri(2,9);Ar=ri(20,90);[a,b,c]=[1,m,-Ar]}while(!goodQuad(a,b,c));
+   return appQ({title:'Area of a rectangle',src:'Practice question',text:'A rectangle is @x@ cm wide and @(x+'+m+')@ cm long. Its area is @'+Ar+'@ cm@^2@.<br>Form an equation in @x@ and solve it, then find the perimeter of the rectangle.',
+    eqs:[{h:'@x(x+'+m+')='+Ar+'@',ok:true},{h:'@2x+2(x+'+m+')='+Ar+'@',why:'That is the perimeter, not the area.'},{h:'@x+(x+'+m+')='+Ar+'@',why:'Area = length × width.'},{h:'@x^2+'+m+'='+Ar+'@',why:'Multiply @x@ by the whole bracket @(x+'+m+')@.'}],eqHint:'Area of a rectangle = length × width.',from:'x(x+'+m+')='+Ar,a,b,c,acc:DP2,keep:x=>x>0,rejectWhy:'a length cannot be negative.',
+    final:x=>({h:'Find the perimeter of the rectangle, correct to 3 significant figures',help:'Perimeter @=2x+2(x+'+m+')=4x+'+(2*m)+'@. Use the unrounded value of @x@ from your calculator.',row:['\\text{Perimeter}=',{ans:alts(t=>4*t+2*m,x,DP2),acc:SF3,w:100},'\\text{ cm}'],hint:'@4('+A(x,DP2)+')+'+(2*m)+'@',done:'\\text{Perimeter}='+A(4*x+2*m,SF3)+'\\text{ cm}',work:'\\text{Perimeter}=4x+'+(2*m)+'='+A(4*x+2*m,SF3)+'\\text{ cm}'})})}
+  if(r<0.67){// path around a garden
+   let L,W,T_,a,b,c;do{L=ri(8,20);W=ri(5,L-1);T_=L*W+ri(30,150);[a,b,c]=canon(4,2*(L+W),L*W-T_)}while(!goodQuad(a,b,c));
+   return appQ({title:'Path around a garden',src:'Practice question',text:'A rectangular garden measures @'+L+'@ m by @'+W+'@ m. A path of uniform width @x@ m is built all around it. The total area of the garden and the path is @'+T_+'@ m@^2@.<br>Find the width of the path.',
+    eqs:[{h:'@('+L+'+2x)('+W+'+2x)='+T_+'@',ok:true},{h:'@('+L+'+x)('+W+'+x)='+T_+'@',why:'The path is on <b>both</b> sides, so each length grows by @2x@.'},{h:'@'+L+'\\times'+W+'+2x='+T_+'@',why:'Find the outer length and width first, then multiply.'},{h:'@2('+L+'+2x)+2('+W+'+2x)='+T_+'@',why:'That is a perimeter, not an area.'}],eqHint:'Draw it: the outer rectangle is @('+L+'+2x)@ by @('+W+'+2x)@.',from:'('+L+'+2x)('+W+'+2x)='+T_,a,b,c,acc:DP2,keep:x=>x>0,rejectWhy:'the width of a path cannot be negative.',
+    final:x=>({h:'Find the outer perimeter of the path, correct to 3 significant figures',help:'Outer perimeter @=2('+L+'+2x)+2('+W+'+2x)@.',row:['\\text{Perimeter}=',{ans:alts(t=>2*(L+W)+8*t,x,DP2),acc:SF3,w:100},'\\text{ m}'],hint:'@'+(2*(L+W))+'+8('+A(x,DP2)+')@',done:'\\text{Perimeter}='+A(2*(L+W)+8*x,SF3)+'\\text{ m}',work:'\\text{Outer perimeter}='+A(2*(L+W)+8*x,SF3)+'\\text{ m}'})})}
+  // height of a ball
+  let u,H,a,b,c;do{u=pick([15,18,20,22,24,25,28,30]);H=ri(5,Math.floor(u*u/20)-2);[a,b,c]=canon(5,-u,H)}while(!goodQuad(a,b,c));
+  return appQ({title:'Height of a ball',src:'Practice question',v:'t',text:'A ball is thrown upwards. Its height, @h@ metres, after @t@ seconds is given by @h='+u+'t-5t^2@.<br>Find the times when the ball is @'+H+'@ m above the ground, and how long it stays above @'+H+'@ m.',
+   eqs:[{h:'@'+u+'t-5t^2='+H+'@',ok:true},{h:'@'+u+'t-5t^2=0@',why:'That gives the times when the ball is on the ground.'},{h:'@'+u+'('+H+')-5('+H+')^2=h@',why:'@'+H+'@ is the height @h@, not the time @t@.'}],eqHint:'Replace @h@ with the height.',from:u+'t-5t^2='+H,a,b,c,acc:DP2,keep:()=>true,
+   both:(t1,t2)=>({kind:'chips',col:1,h:'Why are there two answers?',opts:[{h:'The ball passes @'+H+'@ m twice: once on the way up and once on the way down.',ok:true},{h:'One of them must be rejected because it is too big.',why:'Both times are positive and the ball is in the air at both.'},{h:'There are two balls.',why:'There is only one ball.'}],hint:'Picture the path of the ball.',doneTxt:'Both are valid: up at @t='+A(Math.min(t1,t2),DP2)+'@ s and down at @t='+A(Math.max(t1,t2),DP2)+'@ s.',work:''}),
+   final:(t2,t1)=>({h:'How long is the ball above @'+H+'@ m? Give your answer correct to 3 significant figures',row:['\\text{Time}=',{ans:[t2-t1,roundAcc(t2,DP2)-roundAcc(t1,DP2)],acc:SF3,w:100},'\\text{ s}'],hint:'Subtract the smaller time from the larger time.',done:'\\text{Time above }'+H+'\\text{ m}='+A(t2-t1,SF3)+'\\text{ s}',work:'\\text{Time}='+A(t2-t1,SF3)+'\\text{ s}'})})},
+ medium(){const r=Math.random();
+  if(r<0.5){// journey there and back
+   let D,x0,s,t,a,b,c;do{D=pick([12,15,18,20,24,30,36,40]);s=pick([2,3,4,5,6]);t=pick([10,12,15,20,24,30]);[a,b,c]=canon(t,t*s,-60*D*s)}while(!goodQuad(a,b,c)||Math.abs(c)>9999);
+   return appQ({title:'Journey there and back',src:'Practice question (prelim style)',text:'Wei Ming cycles @'+D+'@ km from his home to a park at an average speed of @x@ km/h. On the way back he cycles @'+s+'@ km/h faster and takes @'+t+'@ minutes less.<br>Form an equation in @x@, solve it, and find the time he takes for the journey back.',
+    eqs:[{h:'@\\frac{'+D+'}{x}-\\frac{'+D+'}{x+'+s+'}=\\frac{'+t+'}{60}@',ok:true},{h:'@\\frac{'+D+'}{x+'+s+'}-\\frac{'+D+'}{x}=\\frac{'+t+'}{60}@',why:'The slower trip takes longer, so subtract the faster time from the slower time.'},{h:'@\\frac{'+D+'}{x}-\\frac{'+D+'}{x+'+s+'}='+t+'@',why:'Speeds are in km/h, so change @'+t+'@ minutes into hours.'},{h:'@\\frac{x}{'+D+'}-\\frac{x+'+s+'}{'+D+'}=\\frac{'+t+'}{60}@',why:'Time = distance ÷ speed.'}],eqHint:'Time = distance ÷ speed, and @'+t+'@ minutes @=\\frac{'+t+'}{60}@ h.',from:'\\frac{'+D+'}{x}-\\frac{'+D+'}{x+'+s+'}=\\frac{'+t+'}{60}',
+    showThat:[{h:'@60x(x+'+s+')@',ok:true},{h:'@x(x+'+s+')@',why:'There is also a 60 in a denominator.'},{h:'@60+x+(x+'+s+')@',why:'Multiply, don’t add.'}],cleared:'60('+D+')(x+'+s+')-60('+D+')x='+t+'x(x+'+s+')',a,b,c,acc:DP2,keep:x=>x>0,rejectWhy:'a speed cannot be negative.',
+    final:x=>({h:'Find the time taken for the journey back, in minutes, correct to 3 significant figures',help:'Time back @=\\frac{'+D+'}{x+'+s+'}@ hours. Multiply by 60 for minutes.',row:['\\text{Time}=',{ans:alts(v=>60*D/(v+s),x,DP2),acc:SF3,w:100},'\\text{ min}'],hint:'@\\frac{'+D+'}{'+A(x,DP2)+'+'+s+'}\\times60@',done:'\\text{Time back}='+A(60*D/(x+s),SF3)+'\\text{ min}',work:'\\text{Time back}=\\frac{'+D+'}{x+'+s+'}\\times60='+A(60*D/(x+s),SF3)+'\\text{ min}'})})}
+  // running race (GDLSS 2026 P2 Q6 style)
+  let Dm,d,t,a,b,c;do{Dm=pick([400,800,1200,1500]);d=pick([0.5,1]);t=ri(20,80);[a,b,c]=d===1?canon(t,-t,-Dm):canon(2*t,-t,-Dm)}while(!goodQuad(a,b,c));
+  const ds=d===1?'1':'0.5';
+  return appQ({title:'Running race',src:'Practice question (prelim style)',text:'Bella runs @'+Dm+'@ m at an average speed of @x@ m/s. Tina runs the same distance at @(x-'+ds+')@ m/s and takes @'+t+'@ seconds longer.<br>Form an equation in @x@, solve it and find Tina’s time.',
+   eqs:[{h:'@\\frac{'+Dm+'}{x-'+ds+'}-\\frac{'+Dm+'}{x}='+t+'@',ok:true},{h:'@\\frac{'+Dm+'}{x}-\\frac{'+Dm+'}{x-'+ds+'}='+t+'@',why:'Tina is slower, so her time is the larger one.'},{h:'@'+Dm+'x-'+Dm+'(x-'+ds+')='+t+'@',why:'Time = distance ÷ speed.'}],eqHint:'Tina’s time − Bella’s time = @'+t+'@ s.',from:'\\frac{'+Dm+'}{x-'+ds+'}-\\frac{'+Dm+'}{x}='+t,
+   showThat:[{h:'@x(x-'+ds+')@',ok:true},{h:'@x+(x-'+ds+')@',why:'Multiply, don’t add.'},{h:'@'+t+'x@',why:'You need both denominators.'}],cleared:Dm+'x-'+Dm+'(x-'+ds+')='+t+'x(x-'+ds+')',a,b,c,acc:DP3,keep:x=>x>d,rejectWhy:'a speed cannot be negative.',
+   final:x=>({h:'Find Tina’s time, correct to 3 significant figures',row:['\\text{Time}=',{ans:alts(v=>Dm/(v-d),x,DP3),acc:SF3,w:100},'\\text{ s}'],hint:'@\\frac{'+Dm+'}{'+A(x,DP3)+'-'+ds+'}@',done:'\\text{Tina’s time}='+A(Dm/(x-d),SF3)+'\\text{ s}',work:'\\text{Tina’s time}='+A(Dm/(x-d),SF3)+'\\text{ s}'})})},
+ hard(){const r=Math.random();
+  if(r<0.34)return appQ({title:'Filling a water tank',src:SRC('2026 NAS Prelim P2 Q6'),text:'An empty water tank has a capacity of @4.8@ m@^3@. An inlet pipe pumps water into the tank at a constant rate of @x@ cm@^3@/s. On a particular day the tank took 1 hour 40 minutes longer than usual to fill, because water leaked out through a crack at @1500@ cm@^3@/s.<br>(a) Show that @x^2-1500x-1\\,200\\,000=0@. (b) Solve the equation, giving your answers correct to 2 decimal places.',
+   pa:'Show that @x^2-1500x-1\\,200\\,000=0@.',eqH:'Which equation matches the information? (@4.8@ m@^3=4\\,800\\,000@ cm@^3@, 1 h 40 min @=6000@ s)',eqs:[{h:'@\\frac{4\\,800\\,000}{x-1500}-\\frac{4\\,800\\,000}{x}=6000@',ok:true},{h:'@\\frac{4\\,800\\,000}{x}-\\frac{4\\,800\\,000}{x-1500}=6000@',why:'With the leak the tank fills more slowly, so that time is larger.'},{h:'@\\frac{4.8}{x-1500}-\\frac{4.8}{x}=6000@',why:'Change @4.8@ m@^3@ into cm@^3@ first: @1@ m@^3=1\\,000\\,000@ cm@^3@.'},{h:'@\\frac{4\\,800\\,000}{x-1500}-\\frac{4\\,800\\,000}{x}=140@',why:'1 hour 40 minutes is @6000@ seconds.'}],
+   eqHint:'Time = volume ÷ rate. With the leak, water goes in at @(x-1500)@ cm@^3@/s.',from:'\\frac{4\\,800\\,000}{x-1500}-\\frac{4\\,800\\,000}{x}=6000',showThat:[{h:'@x(x-1500)@ (after dividing by 6000)',ok:true},{h:'@x+(x-1500)@',why:'Multiply, don’t add.'},{h:'@6000x@',why:'You need both denominators.'}],cleared:'800x-800(x-1500)=x(x-1500)',a:1,b:-1500,c:-1200000,acc:DP2,keep:x=>x>1500,rejectWhy:'the rate of flow cannot be negative.'});
+  if(r<0.67)return appQ({title:'Two journeys',pa:'Show that @x^2+4x-592=0@.',src:SRC('2017 PLMGS Prelim P2 Q7(b)'),text:'Rahim drives @37@ km at @x@ km/h. On another day he drives the same @37@ km at @(x+4)@ km/h and the journey takes 15 minutes less.<br>Show that @x^2+4x-592=0@, solve it, and find the time taken on the faster day.',
+   eqs:[{h:'@\\frac{37}{x}-\\frac{37}{x+4}=\\frac{1}{4}@',ok:true},{h:'@\\frac{37}{x}-\\frac{37}{x+4}=15@',why:'15 minutes @=\\frac14@ hour.'},{h:'@\\frac{37}{x+4}-\\frac{37}{x}=\\frac14@',why:'The faster journey takes less time.'}],eqHint:'Time = distance ÷ speed; 15 minutes is @\\frac14@ hour.',from:'\\frac{37}{x}-\\frac{37}{x+4}=\\frac{1}{4}',
+   showThat:[{h:'@4x(x+4)@',ok:true},{h:'@x(x+4)@',why:'There is also a 4 in a denominator.'},{h:'@4+x+(x+4)@',why:'Multiply, don’t add.'}],cleared:'148(x+4)-148x=x(x+4)',a:1,b:4,c:-592,acc:DP2,keep:x=>x>0,rejectWhy:'a speed cannot be negative.',
+   final:x=>({h:'Find the time taken on the faster day, in minutes, correct to 3 significant figures',row:['\\text{Time}=',{ans:alts(v=>60*37/(v+4),x,DP2),acc:SF3,w:100},'\\text{ min}'],hint:'@\\frac{37}{'+A(x,DP2)+'+4}\\times60@',done:'\\text{Time}='+A(60*37/(x+4),SF3)+'\\text{ min}',work:'\\text{Time}='+A(60*37/(x+4),SF3)+'\\text{ min}'})});
+  return appQ({title:'Running race',src:SRC('2026 GDLSS Prelim P2 Q6'),pa:'Show that @31x^2-31x-400=0@.',text:'Bella runs @800@ m at an average speed of @x@ m/s. Tina runs the same @800@ m at @(x-1)@ m/s and takes @62@ seconds longer than Bella.<br>Show that @31x^2-31x-400=0@ and solve it, giving your answers correct to 3 decimal places. Then find Bella’s time.',
+   eqs:[{h:'@\\frac{800}{x-1}-\\frac{800}{x}=62@',ok:true},{h:'@\\frac{800}{x}-\\frac{800}{x-1}=62@',why:'Tina is slower, so her time is larger.'},{h:'@800x-800(x-1)=62@',why:'Time = distance ÷ speed.'}],eqHint:'Tina’s time − Bella’s time @=62@.',from:'\\frac{800}{x-1}-\\frac{800}{x}=62',
+   showThat:[{h:'@x(x-1)@',ok:true},{h:'@62x@',why:'You need both denominators.'},{h:'@x+(x-1)@',why:'Multiply, don’t add.'}],cleared:'800x-800(x-1)=62x(x-1)',a:31,b:-31,c:-400,acc:DP3,keep:x=>x>1,rejectWhy:'a speed cannot be negative.',
+   final:x=>({h:'Find Bella’s time, correct to 3 significant figures',row:['\\text{Time}=',{ans:alts(v=>800/v,x,DP3),acc:SF3,w:100},'\\text{ s}'],hint:'@\\frac{800}{'+A(x,DP3)+'}@',done:'\\text{Bella’s time}='+A(800/x,SF3)+'\\text{ s}',work:'\\text{Bella’s time}='+A(800/x,SF3)+'\\text{ s}'})})}
+};
+const GEN={cts:CTS_GEN,solve:SOLVE_GEN,formula:FORM_GEN,graphs:GRAPH_GEN,apps:APP_GEN};
+
+/* ================= Explore: completing the square with algebra tiles ================= */
+const XS={b:6,c:5,stage:0};
+const XSTAGES=[
+ {n:'Build',say:'Start with @x^2+bx@: one big @x@ by @x@ square, and @b@ thin strips, each @x@ long and @1@ wide.'},
+ {n:'Split',say:'Split the strips into two equal groups. Each group is @\\frac{b}{2}x@.'},
+ {n:'Move',say:'Move one group underneath the square. The area has not changed, it is still @x^2+bx@.'},
+ {n:'Missing corner',say:'Something is missing! The shape is <b>almost</b> a square. The gap in the corner is a @\\frac{b}{2}@ by @\\frac{b}{2}@ square.'},
+ {n:'Complete',say:'Fill the corner by <b>adding</b> @\\left(\\frac{b}{2}\\right)^2@. Now we have a full square with side @x+\\frac{b}{2}@.'},
+ {n:'Balance',say:'We added @\\left(\\frac{b}{2}\\right)^2@, so we must <b>take it away</b> again to keep the expression the same. Then bring back @c@.'}];
+function renderExplore(){const main=$('#main');main.innerHTML='';const w=el('div','xp');
+ const L=el('section','paper');L.setAttribute('aria-label','Explore controls');
+ L.innerHTML='<p class="eyebrow"><span>Completing the Square · Explore</span><span class="from">Teacher demo</span></p><h2>Completing the square with tiles</h2>';
+ const say=el('div','xpsay');say.id='xpSay';
+ const sb=el('div','stagebtns');XSTAGES.forEach((s,i)=>{const b=el('button','',(i+1)+'. '+s.n);b.type='button';b.onclick=()=>{XS.stage=i;applyStage()};sb.appendChild(b)});
+ const nav=el('div','row');const bk=el('button','btn','‹ Back');bk.type='button';bk.onclick=()=>{if(XS.stage>0){XS.stage--;applyStage()}};const nx=el('button','btn primary','Next step ›');nx.type='button';nx.id='xpNext';nx.onclick=()=>{if(XS.stage<XSTAGES.length-1){XS.stage++;applyStage()}};nav.append(bk,nx);
+ const s1=el('div','sl');s1.innerHTML='<label for="xpB"><span>Coefficient of @x@: @b@</span><b id="xpBv"></b></label><input type="range" id="xpB" min="1" max="12" step="1">'.replace(/@([^@]+)@/g,(m,t)=>ML(t,true));
+ const s2=el('div','sl');s2.innerHTML='<label for="xpC"><span>Constant: @c@</span><b id="xpCv"></b></label><input type="range" id="xpC" min="-10" max="12" step="1">'.replace(/@([^@]+)@/g,(m,t)=>ML(t,true));
+ const eq=el('div','board xpeq');eq.id='xpEq';
+ L.append(say,sb,nav,s1,s2,eq);
+ const Rt=el('section','');const sv=el('div','');sv.id='xpSvg';Rt.appendChild(sv);Rt.appendChild(el('p','cap','Blue: @x^2@. Orange: the @bx@ strips. Green: the corner @\\left(\\frac{b}{2}\\right)^2@ that completes the square.'.replace(/@([^@]+)@/g,(m,t)=>ML(t,true))));
+ w.append(L,Rt);main.appendChild(w);
+ const bi=$('#xpB'),ci=$('#xpC');bi.value=XS.b;ci.value=XS.c;
+ bi.oninput=()=>{XS.b=+bi.value;drawX(true)};ci.oninput=()=>{XS.c=+ci.value;drawX(true)};
+ drawX(true)}
+function fo(x,y,w,h,tex,cls,col){return `<foreignObject x="${x}" y="${y}" width="${w}" height="${h}" class="${cls||''}" style="overflow:visible"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${w}px;height:${h}px;display:flex;align-items:center;justify-content:center;font-size:19px;color:${col||'#14243A'}">${ML(tex,true)}</div></foreignObject>`}
+function drawX(noAnim){const b=XS.b,p=new F(b,2),u=18,X=230,s=p.v*u,O={x:56,y:56};
+ $('#xpBv').textContent=b;$('#xpCv').textContent=fmtNum(XS.c);
+ const W=O.x+X+2*s+70,H=O.y+X+s+70;
+ const strips=(x0,n)=>{let r='';for(let i=1;i<n;i++)r+=`<line x1="${x0+i*u}" y1="${O.y}" x2="${x0+i*u}" y2="${O.y+X}" stroke="#B45309" stroke-width="1"/>`;return r};
+ const P={x:O.x+(X+s)/2,y:O.y+(X-s)/2};const bx=term(b,'x',true);
+ const pt=p.tex(),p2=p.mul(p).tex(),sqP=p.isInt()?pt+'^2':'\\left('+pt+'\\right)^2';
+ let g=`<svg class="xpsvg" viewBox="0 0 ${W} ${H+16}" role="img" aria-label="Algebra tiles for completing the square">`;
+ g+=`<rect x="${O.x}" y="${O.y}" width="${X}" height="${X}" fill="#DCE6FD" stroke="#1D4ED8" stroke-width="2"/>`+fo(O.x,O.y+X/2-20,X,40,'x^2','','#1D4ED8');
+ g+=fo(O.x,O.y-34,X,30,'x','xl0')+fo(O.x-40,O.y+X/2-15,36,30,'x','');
+ // corner
+ let cg='';for(let i=1;i<Math.ceil(p.v);i++){cg+=`<line x1="${O.x+X+i*u}" y1="${O.y+X}" x2="${O.x+X+i*u}" y2="${O.y+X+s}" stroke="#15803D" stroke-width=".8"/><line x1="${O.x+X}" y1="${O.y+X+i*u}" x2="${O.x+X+s}" y2="${O.y+X+i*u}" stroke="#15803D" stroke-width=".8"/>`}
+ g+=`<g id="xCorner" style="transition:opacity .6s"><rect id="xCornerR" x="${O.x+X}" y="${O.y+X}" width="${s}" height="${s}" fill="#E1F3E7" stroke="#15803D" stroke-width="2"/>${cg}</g>`;
+ g+=`<g id="xCornerL" style="transition:opacity .6s">${fo(O.x+X-10,O.y+X+s+4,s+20,34,sqP+'='+p2,'','#15803D')}</g>`;
+ // strip groups
+ g+=`<g id="xG1"><rect x="${O.x+X}" y="${O.y}" width="${s}" height="${X}" fill="#FDE6D8" stroke="#C2410C" stroke-width="2"/>${strips(O.x+X,Math.ceil(p.v))}</g>`;
+ g+=`<g id="xG2" class="mv" style="transform-box:view-box;transform-origin:${P.x}px ${P.y}px"><rect x="${O.x+X+s}" y="${O.y}" width="${s}" height="${X}" fill="#FDE6D8" stroke="#C2410C" stroke-width="2"/>${strips(O.x+X+s,Math.ceil(p.v))}</g>`;
+ // labels
+ g+=`<g id="xL0" style="transition:opacity .5s">${fo(O.x+X,O.y-34,2*s,30,String(b))}${fo(O.x+X,O.y+X/2-18,2*s,36,bx,'','#C2410C')}</g>`;
+ g+=`<g id="xL1" style="transition:opacity .5s">${fo(O.x+X,O.y-34,s,30,pt)}${fo(O.x+X,O.y+X/2+30,s,36,pt+'x','','#C2410C')}</g>`;
+ g+=`<g id="xL1b" style="transition:opacity .5s">${fo(O.x+X+s,O.y-34,s,30,pt)}${fo(O.x+X+s,O.y+X/2+30,s,36,pt+'x','','#C2410C')}</g>`;
+ g+=`<g id="xL2" style="transition:opacity .5s">${fo(O.x,O.y+X+s/2-18,X,36,pt+'x','','#C2410C')}${fo(O.x-46,O.y+X+s/2-15,42,30,pt)}</g>`;
+ g+=`<g id="xL4" style="transition:opacity .5s"><rect x="${O.x}" y="${O.y}" width="${X+s}" height="${X+s}" fill="none" stroke="#7C3AED" stroke-width="3.5" stroke-dasharray="10 6"/>${fo(O.x,O.y+X+s+46,X+s,32,'\\text{side }=x+'+pt,'','#7C3AED')}</g>`;
+ g+='</svg>';
+ const box=$('#xpSvg');box.innerHTML=g;if(noAnim){box.querySelectorAll('.mv').forEach(e=>e.style.transition='none')}
+ applyStage(true);if(noAnim)requestAnimationFrame(()=>requestAnimationFrame(()=>box.querySelectorAll('.mv').forEach(e=>e.style.transition='')))}
+function applyStage(skipDraw){const st=XS.stage,b=XS.b,c=XS.c,p=new F(b,2),pt=p.tex(),p2=p.mul(p),q=FF(c).sub(p2),sqP=p.isInt()?pt+'^2':'\\left('+pt+'\\right)^2';
+ const g2=$('#xG2');if(!g2)return;
+ g2.style.transform=st>=2?'rotate(90deg)':st===1?'translate(14px,0)':'none';
+ const op=(id,v)=>{const e=document.getElementById(id);if(e)e.style.opacity=v?1:0};
+ op('xL0',st===0);op('xL1',st>=1);op('xL1b',st===1);op('xL2',st>=2);op('xCorner',st>=3);op('xCornerL',st>=3);op('xL4',st>=4);
+ const cr=$('#xCornerR');if(cr){cr.setAttribute('fill',st>=4?'#BBE5C8':'#FFFFFF');cr.setAttribute('stroke-dasharray',st===3?'6 4':'none');cr.parentNode.classList.toggle('pulse',st===3)}
+ $$('.stagebtns button').forEach((x,i)=>x.setAttribute('aria-pressed',String(i===st)));
+ $('#xpSay').innerHTML=R(XSTAGES[st].say);$('#xpNext').disabled=st>=XSTAGES.length-1;
+ const lines=[];const C='\\textcolor{#C2410C}',G='\\textcolor{#15803D}',B='\\textcolor{#1D4ED8}';
+ lines.push(B+'{x^2}+'+C+'{'+term(b,'x',true)+'}');
+ if(st>=1)lines.push('='+B+'{x^2}+'+C+'{'+pt+'x}+'+C+'{'+pt+'x}');
+ if(st>=4)lines.push(B+'{x^2}+'+C+'{'+term(b,'x',true)+'}+'+G+'{'+sqP+'}=\\left(x+'+pt+'\\right)^2');
+ if(st>=5){lines.push(B+'{x^2}+'+C+'{'+term(b,'x',true)+'}=\\left(x+'+pt+'\\right)^2-'+G+'{'+sqP+'}');
+  lines.push('x^2'+term(b,'x')+(c?sg(c):'')+'=\\left(x+'+pt+'\\right)^2-'+p2.tex()+(c?sg(c):''));
+  lines.push('\\phantom{x^2'+term(b,'x')+(c?sg(c):'')+'}=\\left(x+'+pt+'\\right)^2'+(q.n?sg(q):''))}
+ const eq=$('#xpEq');eq.innerHTML='<div class="bh">What the tiles show</div>'+lines.map((l,i)=>`<div class="wl${st>=5&&i===lines.length-1?' fin':''}">${ML(l)}</div>`).join('')}
+
+/* ================= tabs, levels, progress ================= */
+function renderTabs(){const t=$('#tabs');t.innerHTML='';TABS.forEach(x=>{const b=el('button','',`<span class="ic">${x.ic}</span>${esc(x.name)}`);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(x.id===TAB));b.dataset.tab=x.id;
+ b.onclick=()=>{if(TAB===x.id)return;TAB=x.id;if(LVL==='explore'&&TAB!=='cts')LVL='easy';LS.set('quadLab.tab',TAB);LS.set('quadLab.lvl',LVL);renderTabs();renderLevels();fresh()};t.appendChild(b)})}
+function renderLevels(){const m=$('#levels');m.innerHTML='';const lv=['easy','medium','hard'].concat(TAB==='cts'?['explore']:[]);
+ lv.forEach(l=>{const b=el('button',l==='explore'?'xp':'',LVN[l]);b.type='button';b.dataset.lvl=l;b.setAttribute('aria-pressed',String(l===LVL));b.onclick=()=>{LVL=l;LS.set('quadLab.lvl',LVL);renderLevels();fresh()};m.appendChild(b)});
+ $('#modeblurb').innerHTML=R(TABN[TAB].blurb[LVL]||'')}
+function fresh(){clearSel();if(LVL==='explore'){Q=null;renderExplore();return}Q=newQuestion(TAB,LVL);VIEW=0;renderQ();window.scrollTo({top:Math.min(window.scrollY,$('.tabsbar').offsetTop-10)})}
+function updOverall(){let n=0,lv=0;TABS.forEach(t=>['easy','medium','hard'].forEach(l=>{const d=P.done[t.id+'.'+l]||0;n+=d;if(d)lv++}));
+ $('#overallText').textContent=n?n+' question'+(n===1?'':'s')+' completed':'Pick a tab and start.';$('#overallSub').textContent=Math.round(lv/15*100)+'% of the levels practised';$('#overallBar').style.width=Math.round(lv/15*100)+'%'}
+
+/* ================= Test yourself: one mixed chapter test ================= */
+const TPLAN=[['cts','medium','Completing the square'],['cts','hard','Completing the square: turning point and unknowns'],['solve',null,'Solving by completing the square'],['formula','easy','Quadratic formula'],['formula','hard','Equations with algebraic fractions'],['graphs',null,'Sketching quadratic graphs'],['graphs','hard','Finding the equation of a curve'],['apps',null,'Real-world problems']];
+const TNAME='Quadratic equations and functions';
+function hubProfile(){try{return window.HubProgress&&HubProgress.profile&&HubProgress.profile()||null}catch(e){return null}}
+function tView(v){$('#tIntro').hidden=v!=='intro';$('#tResult').hidden=v!=='result';$('#tBar').hidden=v!=='run';document.body.classList.toggle('testing',v==='run');document.body.classList.toggle('intest',v==='intro'||v==='result');$('#main').hidden=v==='intro'||v==='result'}
+function tIntro(){const pr=hubProfile();if(pr){if(!$('#tName').value)$('#tName').value=pr.name||'';if(!$('#tClass').value)$('#tClass').value=pr.cls||''}
+ const last=P.tests.main;$('#tLast').textContent=last?'Your best so far: '+last.best+' / '+last.n+'. Last try: '+last.score+' / '+last.n+'.':'';tCanStart();tView('intro');window.scrollTo({top:0})}
+function tCanStart(){$('#tStart').disabled=!($('#tName').value.trim()&&$('#tClass').value.trim())}
+function tStart(){const name=$('#tName').value.trim(),cls=$('#tClass').value.trim();
+ const qs=TPLAN.map(([t,l])=>{const lv=l||pick(t==='graphs'?['easy','medium']:['easy','medium']);const q=newQuestion(t,lv);return q});
+ TEST={qs,i:0,name,cls,done:false};tView('run');tOpen(0)}
+function tOpen(j){if(!TEST||j<0||j>=TEST.qs.length)return;TEST.i=j;Q=TEST.qs[j];VIEW=Math.min(Q.pi,Q.parts.length-1);renderQ();tDots();window.scrollTo({top:0})}
+function qPts(q){const tot=nSteps(q);const doneN=q.parts.reduce((a,p)=>a+p.steps.filter(s=>s.st.done).length,0);
+ const lost=0.5*q.pen.wrong+1*q.pen.hint+10*q.pen.shown;const base=10*doneN/tot;return Math.max(0,Math.round((base-lost)*2)/2)}
+function tDots(){const d=$('#tDots');if(!TEST||!d)return;d.innerHTML='';TEST.qs.forEach((q,j)=>{const s=el('span','',String(j+1));const pt=qPts(q);
+  if(qDone(q))s.className=pt>=8?'c':pt>=4?'p':'x';if(j===TEST.i)s.classList.add('now');s.title='Question '+(j+1)+(qDone(q)?': '+pt+' / 10':'');s.tabIndex=0;s.setAttribute('role','button');s.onclick=()=>tOpen(j);s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tOpen(j)}};d.appendChild(s)});
+ $('#tQn').textContent='Question '+(TEST.i+1)+' of '+TEST.qs.length;const busy=!qDone(Q);$('#tHint').disabled=!busy;$('#tShow').disabled=!busy}
+function tNextOpen(){for(let k=1;k<=TEST.qs.length;k++){const j=(TEST.i+k)%TEST.qs.length;if(!qDone(TEST.qs[j]))return j}return -1}
+function testStepDone(box){const pt=qPts(Q);const bits=[];if(Q.pen.wrong)bits.push(Q.pen.wrong+' wrong attempt'+(Q.pen.wrong>1?'s':''));if(Q.pen.hint)bits.push(Q.pen.hint+' hint'+(Q.pen.hint>1?'s':''));if(Q.pen.shown)bits.push('some steps shown');
+ const nx=tNextOpen();const d=el('div','tdone',`<span><b>Question ${TEST.i+1} done: ${pt} / 10.</b> ${bits.length?bits.join(', ').replace(/^./,c=>c.toUpperCase())+'.':'No help needed. Excellent!'}</span>`);
+ const b=el('button','btn primary',nx<0?'See my results':'Next question ›');b.type='button';b.onclick=()=>{const j=tNextOpen();if(j<0)tSubmit();else tOpen(j)};d.appendChild(b);box.appendChild(d)}
+function tSubmit(){if(!TEST)return;const rows=TEST.qs.map((q,j)=>({j,pts:qDone(q)?qPts(q):Math.min(qPts(q),qPts(q)),done:qDone(q),q}));
+ const score=rows.reduce((a,r)=>a+r.pts,0),n=TEST.qs.length*10;
+ const last=P.tests.main||{best:0};P.tests.main={score,n,best:Math.max(last.best||0,score),when:Date.now()};save();
+ try{window.HubProgress&&HubProgress.test(score,n,TNAME)}catch(e){}
+ $('#tWho').textContent=TEST.name+' ('+TEST.cls+')';$('#tScore').textContent=score+' / '+n;
+ const tr=$('#tRows');tr.innerHTML='';rows.forEach(r=>{const cls=r.pts>=8?'c':r.pts>=4?'p':'x';const d=el('div','trow',`<div class="h"><span>Q${r.j+1}. ${esc(TPLAN[r.j][2])}</span><span class="pts ${cls}">${r.pts} / 10</span></div><div class="d">${r.done?'':'Not finished. '}${r.q.pen.wrong} wrong attempt${r.q.pen.wrong===1?'':'s'}, ${r.q.pen.hint} hint${r.q.pen.hint===1?'':'s'}${r.q.pen.shown?', some steps shown':''}.</div>`);tr.appendChild(d)});
+ const rv=$('#tRevise');rv.innerHTML='';const weak=rows.filter(r=>r.pts<7);
+ if(!weak.length)rv.appendChild(el('li','','Nothing urgent. Try the Hard level in each tab.'));
+ [...new Set(weak.map(r=>r.q.tab))].forEach(t=>{const li=el('li','');const b=el('button','link','<b>'+esc(TABN[t].name)+'</b>: practise the '+(t==='cts'||t==='solve'?'Medium':'Easy and Medium')+' levels');b.type='button';b.style.fontSize='15px';b.onclick=()=>{tQuitTo(t)};li.appendChild(b);rv.appendChild(li)});
+ TEST.done=true;tView('result');window.scrollTo({top:0})}
+function tQuitTo(t){TEST=null;tView('none');if(t){TAB=t;LVL=t==='cts'||t==='solve'?'medium':'easy';renderTabs();renderLevels()}fresh()}
+function tQuit(){tQuitTo(null)}
+
+/* owner tools: swap the current test question */
+window.__ownerReroll=function(){if(!TEST)return false;const j=TEST.i,[t,l]=TPLAN[j];TEST.qs[j]=newQuestion(t,l||'easy');tOpen(j);return true};
+
+/* ================= init ================= */
+$('#tOpen').onclick=tIntro;$('#tName').oninput=tCanStart;$('#tClass').oninput=tCanStart;$('#tStart').onclick=tStart;$('#tCancel').onclick=()=>{tView('none');fresh()};
+$('#tPrev').onclick=()=>tOpen(TEST.i-1);$('#tNext').onclick=()=>tOpen(TEST.i+1);$('#tHint').onclick=()=>doHint(curStep());$('#tShow').onclick=()=>doShow(curStep());$('#tSubmit').onclick=tSubmit;$('#tQuit').onclick=tQuit;
+$('#tRetry').onclick=tStart;$('#tBack').onclick=tQuit;
+$('#reset').onclick=()=>{P={done:{},tests:{}};save();updOverall()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')clearSel()});
+function boot(){renderTabs();renderLevels();updOverall();fresh()}
+if(window.customElements&&!customElements.get('math-field')&&window.MathLive===undefined){boot()}else boot();
+</script>
+</body></html>
