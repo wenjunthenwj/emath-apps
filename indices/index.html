@@ -2,12 +2,12 @@
 <html lang="en"><head>
 <script src="../progress.js"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Index Lab</title>
+<title>Power Up: Indices and Standard Form</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css">
 <style>
-/* Index Lab: Sec 3 Chapter 3 Indices and Standard Form (laws of indices, zero, negative and rational indices,
+/* Power Up: Sec 3 Chapter 3 Indices and Standard Form (laws of indices, zero, negative and rational indices,
    equations involving indices, compound interest, standard form). Tabs follow the textbook order.
    Every tab has Easy / Medium / Hard practice and an Explore mode (CPA visuals) in the tabs bar. */
 :root{
@@ -58,6 +58,7 @@ button,input,select{font:inherit;color:inherit}
 .exgrid>.card,.step,.card{min-width:0}
 @media(max-width:560px){.ctl input[type=range]{width:110px}.formula{display:flex;flex-wrap:wrap}}
 body.intest #prog,body.intest .pbar{visibility:hidden}
+body.testing #csOpen{display:none}
 @media(max-width:560px){.tbar{position:static}.ex .res{font-size:17px}}
 .steps,.step,.steps-col,.pbox,.qcard,.parts{grid-template-columns:minmax(0,1fr)}
 .sp .ml,.qtext .ml,.ptext .ml,.note .ml,.fb .ml{max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;padding:2px 0}
@@ -144,6 +145,27 @@ table.t{border-collapse:collapse;font-size:15px}table.t th,table.t td{border:1px
 .opx{font:600 24px var(--f-math);padding:0 4px;color:var(--ink-soft)}
 .res{font-size:22px;padding:8px 12px;background:var(--paper);border-radius:10px;border:1px solid var(--line)}
 .ladder td.hl{background:var(--sel-soft);font-weight:700}
+/* ---- cheat sheet ---- */
+.cs{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.csbox{background:#fff;border-radius:16px;border-top:5px solid var(--acc);max-width:1120px;width:100%;padding:18px 22px 24px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.csh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.csh h2{margin:0}
+.csg{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.csc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper);display:grid;gap:8px;align-content:start;min-width:0}
+.csc h3{margin:0;font-size:16px;color:var(--acc)}
+.csc p{margin:0;font-size:15px}.csc .m{font-size:19px;overflow-x:auto}.csc .csx{font-size:14px;color:var(--ink-soft)}
+.csc .warn{font-size:14px;color:var(--bad)}
+.csc table{border-collapse:collapse;font-size:14px;width:100%}.csc td,.csc th{border:1px solid var(--line);padding:3px 6px;text-align:center}
+body.csopen{overflow:hidden}
+@media print{body.csopen>*:not(.cs){display:none!important}.cs{position:static;background:none;padding:0}.csbox{box-shadow:none;border:0}.csh .row{display:none}}
+.sfstrip-wrap{overflow-x:auto;max-width:100%;padding-bottom:4px}
+.sfstrip{position:relative;height:100px;margin:0 auto}
+.sfarcs{position:absolute;left:0;top:0;overflow:visible}
+.sfc{position:absolute;top:50px;width:30px;text-align:center;font:600 34px var(--f-math);color:var(--ink);transition:opacity .3s,color .3s}
+.sfc.lz{color:var(--ink-soft)}
+.sfc.gone{opacity:.15}
+.sfpt{position:absolute;top:50px;width:10px;text-align:center;font:800 40px var(--f-math);color:var(--bad);transition:left .45s ease-in-out}
+.sfpt.hop{animation:sfhop .45s ease-in-out}
+@keyframes sfhop{0%{transform:translateY(0)}50%{transform:translateY(-30px) scale(1.25)}100%{transform:translateY(0)}}
 .dig{display:inline-flex;align-items:flex-end;font:600 34px var(--f-math);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 14px;gap:0;overflow-x:auto;max-width:100%}
 .dig span{min-width:.62em;text-align:center}
 .dig .pt{color:var(--bad);min-width:.3em}
@@ -175,9 +197,12 @@ body.testing #practice{display:grid!important}
 </head><body>
 <div class="page">
  <header class="top">
-  <div class="brand"><h1><span class="logo">a<sup>n</sup></span>Index Lab</h1><p>Sec 3 Chapter 3: Indices and Standard Form. Practise the laws of indices step by step, then put them together, then compound interest and standard form.</p></div>
-  <div class="topR"><div class="row"><span class="pill" id="prog"></span><button class="btn pri" id="tOpenBtn">📝 Test yourself</button></div><div class="pbar"><i id="pbar"></i></div></div>
+  <div class="brand"><h1><span class="logo">a<sup>n</sup></span>Power Up</h1><p>Sec 3 Chapter 3: Indices and Standard Form. Practise the laws of indices step by step, then put them together, then compound interest and standard form.</p></div>
+  <div class="topR"><div class="row"><span class="pill" id="prog"></span><button class="btn" id="csOpen">📋 Cheat sheet</button><button class="btn pri" id="tOpenBtn">📝 Test yourself</button></div><div class="pbar"><i id="pbar"></i></div></div>
  </header>
+ <div class="cs" id="cs" hidden role="dialog" aria-modal="true" aria-labelledby="csH"><div class="csbox">
+  <div class="csh"><h2 id="csH">Indices and Standard Form cheat sheet</h2><div class="row"><button class="btn sm" type="button" id="csPrint">Print</button><button class="btn sm pri" type="button" id="csClose">Close</button></div></div>
+  <div class="csg" id="csBody"></div></div></div>
 
  <div id="browse"><div class="tabbar">
   <nav class="tabs" id="tabs" role="tablist" aria-label="Topic"></nav>
@@ -403,6 +428,7 @@ const CK = {
       let x; try { x = ev(a, {}); } catch (e) { return 'Type a number only (no letters).'; }
       if (!isFinite(x)) return 'Not quite.';
       const unev = (function f(n) { if (!Array.isArray(n)) return false; if (n[0] === 'root') return true; if (n[0] === '^' && !(n[1][0] === 'n' && n[1][1] === 10)) return true; return n.slice(1).some(f); })(a);
+      if (o.work && unev && o.tol != null && Math.abs(x - v) <= o.tol + 1e-9) return { ok: true, work: true };
       if (unev && !o.allowPow && close(x, v, 1e-6)) return 'Right value, but work it out fully: no powers or roots left in the answer.';
       const wr = o.wrong || (close(x, -v, 1e-9) && v ? 'Not quite. Check the sign.' : Math.abs(x - v) <= 0.1 * Math.abs(v) ? 'Close, but not quite. Check your working.' : 'Not quite. Check your working, or open the hint.');
       if (o.tol != null) return Math.abs(x - v) <= o.tol + 1e-9 ? true : wr;
@@ -561,7 +587,7 @@ function mount(Q, host, ctx) {
         const v = fieldValue(f).trim();
         if (!v) { fb.className = 'fb bad'; fb.textContent = 'Type your answer in the box first.'; return; }
         let r; try { r = s.ck(v); } catch (e) { r = NOREAD; }
-        if (r === true) { fb.textContent = ''; complete(pi, si, el, false); }
+        if (r === true || (r && r.ok)) { fb.textContent = ''; complete(pi, si, el, false, r && r.work ? v : null); }
         else { fb.className = 'fb bad'; fb.innerHTML = tx(r); f.classList && f.classList.add('bad'); if (r !== NOREAD && !/^Type /.test(r)) ctx.onWrong && ctx.onWrong(key(pi, si)); }
       };
       cb.addEventListener('click', check);
@@ -573,12 +599,12 @@ function mount(Q, host, ctx) {
     if (ctx.autofocus !== false && st.field && s.k !== 'choice') setTimeout(() => { try { st.field.focus({ preventScroll: true }); } catch (e) { } }, 40);
   }
   function showHint(el, s) { const hb = el.querySelector('.hintbox'); hb.innerHTML = '<div class="note hint">💡 ' + tx(s.hint || 'Look back at the steps above.') + '</div>'; }
-  function complete(pi, si, el, shown) {
+  function complete(pi, si, el, shown, work) {
     const s = Q.parts[pi].steps[si];
     el.classList.remove('now'); el.classList.add('done'); if (shown) el.classList.add('shown');
     const body = el.querySelector('.body');
     if (s.k === 'choice') { if (shown) { body.querySelectorAll('.chip').forEach(b => { b.disabled = true; if (+b.dataset.i === s.c) b.classList.add('good'); }); } }
-    else body.innerHTML = '<div class="done-ans">' + (shown ? '<span style="font-size:14px">Answer:</span>' : '✓') + ' ' + M((s.pre || '') + ' ' + s.ans + ' ' + (s.post || '')) + '</div>';
+    else body.innerHTML = '<div class="done-ans">' + (shown ? '<span style="font-size:14px">Answer:</span>' : '✓') + ' ' + M((s.pre || '') + ' ' + (work ? work + '=' + (/\\\$\s*$/.test(s.pre || '') ? '\\$' : '') : '') + s.ans + ' ' + (s.post || '')) + '</div>' + (work ? '<div class="note why">Good working. Worked out on the calculator: ' + M((s.pre || '') + s.ans) + (s.ans.includes('.') ? ' (to the nearest cent)' : '') + '.</div>' : '');
     el.querySelector('.srow') && el.querySelector('.srow').remove();
     el.querySelector('.fb').textContent = '';
     if (s.why) el.insertAdjacentHTML('beforeend', '<div class="note why">' + tx(s.why) + '</div>');
@@ -712,7 +738,7 @@ function genLaws(l) {
 
 /* ---------- Tab 2: zero, negative and rational indices ---------- */
 const ROOTS = [[2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [9, 2], [10, 2], [2, 3], [3, 3], [4, 3], [5, 3], [10, 3], [2, 4], [3, 4], [2, 5], [3, 5], [2, 6]]; // [r, n]: r^n
-function genZneg(l) {
+function genZneg(l, force) {
   if (l === 1) {
     const t = pick(['zero', 'neg', 'neg', 'negf', 'rat', 'rat', 'toIdx']);
     if (t === 'zero') {
@@ -736,7 +762,7 @@ function genZneg(l) {
         mstep('Now write $\\frac{1}{' + rl + '}$ in index form.', '\\frac{1}{' + rl + '}=', V + '^{' + expL(-m, n) + '}', CK.expr(V + '^{' + expL(-m, n) + '}'), 'One over a power gives a negative index.', { keys: 'idx' })]); }
   }
   if (l === 2) {
-    const t = pick(['rp', 'rp', 'rpf', 'pos', 'pos', 'negbr']);
+    const t = force || pick(['rp', 'rp', 'rpf', 'pos', 'pos', 'negbr']);
     if (t === 'rp') {
       const [r, n] = pick(ROOTS.filter(x => x[0] <= 5 && Math.pow(x[0], x[1]) <= 1024 && x[1] >= 2)), b = Math.pow(r, n), m = pick([2, 3, 4, 5].filter(z => gcd(z, n) === 1).filter(z => Math.pow(r, z) <= 1100)), neg = Math.random() < 0.45;
       const e = (neg ? '-' : '') + '\\frac{' + m + '}{' + n + '}', rl = (n === 2 ? '\\sqrt{' + b + '}' : '\\sqrt[' + n + ']{' + b + '}'), val = Math.pow(r, neg ? -m : m);
@@ -761,9 +787,9 @@ function genZneg(l) {
       const div = Math.random() < 0.5;
       for (let g = 0; g < 50; g++) {
         const a = ri(-6, 6), b = ri(-6, 6); if (!a || !b || (a > 0 && b > 0)) continue;
-        const res = div ? a - b : a + b; if (!res) continue;
+        const res = div ? a - b : a + b; if (!res || (force && res > 0)) continue;
         const c1 = ri(2, 8), c2 = div ? pick([2, 3, 4].filter(z => true)) : ri(2, 5);
-        const q = div ? '\\frac{' + c1 + V + '^{' + a + '}}{' + c2 + V + '^{' + b + '}}' : c1 + V + '^{' + a + '}\\times ' + c2 + V + '^{' + b + '}';
+        const e1 = a === 1 ? V : V + '^{' + a + '}', e2 = b === 1 ? V : V + '^{' + b + '}', q = div ? '\\frac{' + c1 + e1 + '}{' + c2 + e2 + '}' : c1 + e1 + '\\times ' + c2 + e2;
         const [cn, cd] = div ? [c1, c2] : [c1 * c2, 1], ans = posForm(cn, cd, [[V, res]]);
         return one('Simplify $' + q + '$, expressing your answer in positive index form.', [
           mstep('Work out the index of $' + V + '$ first' + (div ? ' (Law 2: subtract).' : ' (Law 1: add).'), V + '^{' + a + '}' + (div ? '\\div ' : '\\times ') + V + '^{' + b + '}=' + V + '^{\\square}\\quad\\square=', String(res), CK.num(res), div ? '$' + a + '-(' + b + ')$. Careful with the signs.' : '$' + a + '+(' + b + ')$.'),
@@ -936,7 +962,7 @@ function nStep(years, k, months) {
 }
 const Rper = (r, k, pp) => pp ? r : r / k;
 function amtStep(P, R, n, A, p) {
-  return mstep(p || 'Substitute into $' + FORMULA + '$. Give the amount to the nearest cent.', 'A=\\$', nL(A, 2), CK.num(A, { tol: 0.011, wrong: 'Not quite. Check that you used the rate per period and n, and that the whole bracket is raised to the power n.' }), '$A=' + nL(P) + '\\left(1+\\frac{' + nL(R) + '}{100}\\right)^{' + n + '}$. Type it into your calculator in one go.', { keys: 'money' });
+  return mstep(p || 'Substitute into $' + FORMULA + '$. Give the amount to the nearest cent.', 'A=\\$', nL(A, 2), CK.num(A, { work: true, tol: 0.011, wrong: 'Not quite. Check that you used the rate per period and n, and that the whole bracket is raised to the power n.' }), '$A=' + nL(P) + '\\left(1+\\frac{' + nL(R) + '}{100}\\right)^{' + n + '}$. Type it into your calculator in one go.', { keys: 'money' });
 }
 function genCI(l) {
   const name = pick(NAMES);
@@ -953,16 +979,16 @@ function genCI(l) {
     if (t === 'int') {
       const F = pick(FREQ), P = pick([3000, 4000, 5000, 6500, 9000, 12000]), r = pick([2, 2.35, 2.8, 3, 3.2, 3.5, 4, 5]), y = ri(2, 8), R = r / F.k, n = y * F.k, A = P * Math.pow(1 + R / 100, n), I = A - P;
       return one('Find the compound interest on ' + mT(P) + ' for ' + y + ' years at ' + r + '% per annum, ' + F.w + '. Give your answer to the nearest cent.', [freqStep(F.k), rateStep(r, F.k), nStep(y, F.k), amtStep(P, R, n, A, 'Find the total amount A first (to the nearest cent).'),
-        mstep('Compound interest = amount − principal.', 'I=\\$', nL(I, 2), CK.num(I, { tol: 0.011, wrong: 'Not quite. Interest is the amount minus what was put in.' }), '$I=A-P=' + nL(A, 2) + '-' + nL(P) + '$.', { keys: 'money' })], { src: 'Textbook Worked Example 14 (style)' });
+        mstep('Compound interest = amount − principal.', 'I=\\$', nL(I, 2), CK.num(I, { work: true, tol: 0.011, wrong: 'Not quite. Interest is the amount minus what was put in.' }), '$I=A-P=' + nL(A, 2) + '-' + nL(P) + '$.', { keys: 'money' })], { src: 'Textbook Worked Example 14 (style)' });
     }
     if (t === 'cmp') {
       const P = pick([5000, 8000, 10000, 12000]), y = ri(3, 5), rs = pick([4.9, 3.5, 2.6, 4.2]), rc = sig(rs - pick([0.1, 0.2]), 3), F = pick([FREQ[2], FREQ[3], FREQ[4]]);
       const Is = P * rs * y / 100, R = rc / F.k, n = y * F.k, A = P * Math.pow(1 + R / 100, n), Ic = A - P, better = Ic > Is ? 1 : 0;
       return { text: name + ' has ' + mT(P) + ' to invest for ' + y + ' years.<br>Company A: ' + rs + '% per annum <b>simple</b> interest.<br>Company B: ' + rc + '% per annum <b>compound</b> interest, ' + F.w + '.', src: 'Textbook Exercise 3B Q23 (style)', parts: [
         { label: '(a)', text: 'Which company should ' + name + ' choose? Explain your answer.', steps: [
-          mstep('Company A: simple interest $I=\\frac{PRT}{100}$.', 'I_A=\\$', nL(Is, 2), CK.num(Is, { tol: 0.011 }), '$\\frac{' + nL(P) + '\\times' + rs + '\\times' + y + '}{100}$.', { keys: 'money' }),
+          mstep('Company A: simple interest $I=\\frac{PRT}{100}$.', 'I_A=\\$', nL(Is, 2), CK.num(Is, { work: true, tol: 0.011 }), '$\\frac{' + nL(P) + '\\times' + rs + '\\times' + y + '}{100}$.', { keys: 'money' }),
           freqStep(F.k), rateStep(rc, F.k), nStep(y, F.k), amtStep(P, R, n, A, 'Company B: find the total amount (nearest cent).'),
-          mstep('Company B: the compound interest.', 'I_B=\\$', nL(Ic, 2), CK.num(Ic, { tol: 0.011 }), 'Amount minus principal.', { keys: 'money' }),
+          mstep('Company B: the compound interest.', 'I_B=\\$', nL(Ic, 2), CK.num(Ic, { work: true, tol: 0.011 }), 'Amount minus principal.', { keys: 'money' }),
           { k: 'choice', p: 'So which company should ' + name + ' choose?', opts: ['Company A, because it earns more interest', 'Company B, because it earns more interest'], c: better, noShuffle: true, hint: 'Compare $I_A$ and $I_B$.' }] },
         { label: '(b)', text: 'Calculate the difference in the interest earned.', steps: [
           mstep('Subtract the smaller interest from the larger.', '\\text{difference}=\\$', nL(Math.abs(Ic - Is), 2), CK.num(Math.abs(r2(Ic) - r2(Is)), { tol: 0.021 }), 'Use your answers from part (a).', { keys: 'money' })] }] };
@@ -1123,13 +1149,21 @@ function wireRanges(ids, cb) { ids.forEach(id => document.getElementById(id).add
 const EXPLORE = {
   laws(el) {
     el.innerHTML = '<h2>Explore: why the laws work</h2><p class="blurb">Each tile is one factor of <i>a</i>. Change the indices and watch how the tiles combine. This is the concrete picture behind each law.</p>' +
-      '<div class="ctl">' + segHTML('lawSeg', [['mul', 'Law 1  ×'], ['div', 'Law 2  ÷'], ['pow', 'Law 3  power of a power'], ['prod', 'Law 4  (ab)ⁿ'], ['quot', 'Law 5  (a/b)ⁿ']], 'mul') + rng('lm', '<i>m</i>', 1, 7, 3) + rng('ln', '<i>n</i>', 1, 5, 2) + '</div><div id="lawOut" class="card" style="display:grid;gap:12px"></div>';
+      '<div class="ctl">' + segHTML('lawSeg', [['mul', 'Law 1  ×'], ['div', 'Law 2  ÷'], ['pow', 'Law 3  power of a power'], ['prod', 'Law 4  (ab)ⁿ'], ['quot', 'Law 5  (a/b)ⁿ']], 'mul') + rng('lm', '<i>m</i>', 1, 7, 3) + rng('ln', '<i>n</i>', 1, 7, 2) + '</div><div id="lawOut" class="card" style="display:grid;gap:12px"></div>';
     let law = 'mul';
     const draw = () => {
       const m = val('lm'), n = val('ln'), o = $('#lawOut'); let h = '';
       const ex = (k, v) => Array.from({ length: k }, () => v).join('\\times ');
       if (law === 'mul') h = '<div class="res">' + M('a^{' + m + '}\\times a^{' + n + '}') + '</div><div class="tiles"><span class="tgroup">' + tiles(m, 'a') + '</span><span class="opx">×</span><span class="tgroup">' + tiles(n, 'a', 'b') + '</span></div><p>Count all the tiles: ' + m + ' + ' + n + ' = <b>' + (m + n) + '</b> factors of <i>a</i>.</p><div class="res">' + M('(' + ex(m, 'a') + ')\\times(' + ex(n, 'a') + ')=a^{' + m + '+' + n + '}=a^{' + (m + n) + '}') + '</div>';
-      if (law === 'div') { const k = Math.min(n, m); h = '<div class="res">' + M('\\frac{a^{' + m + '}}{a^{' + k + '}}') + '</div><div style="display:inline-grid;gap:6px;justify-items:center"><div class="tiles">' + tiles(k, 'a', 'x') + tiles(m - k, 'a') + '</div><div style="height:3px;background:var(--ink);width:100%"></div><div class="tiles">' + tiles(k, 'a', 'b x') + '</div></div><p>Each <i>a</i> on the bottom cancels one <i>a</i> on top. ' + k + ' pairs cancel, so ' + m + ' − ' + k + ' = <b>' + (m - k) + '</b> are left.' + (m === k ? ' Everything cancels to 1, so <b>a⁰ = 1</b>. This is where the zero index comes from!' : '') + '</p><div class="res">' + M('\\frac{a^{' + m + '}}{a^{' + k + '}}=a^{' + m + '-' + k + '}=' + (m - k === 0 ? 'a^{0}=1' : 'a^{' + (m - k) + '}')) + '</div>' + (n > m ? '<p class="blurb">(n is limited to m here. Try the negative indices Explore to see what happens when the bottom has more.)</p>' : ''); }
+      if (law === 'div') { const k = Math.min(n, m), top = m - k, bot = n - k, d = m - n;
+        const resL = d > 0 ? 'a^{' + d + '}' : d === 0 ? 'a^{0}=1' : 'a^{' + d + '}=\\frac{1}{a^{' + (-d) + '}}';
+        h = '<div class="res">' + M('\\frac{a^{' + m + '}}{a^{' + n + '}}') + '</div><div style="display:inline-grid;gap:6px;justify-items:center"><div class="tiles" style="justify-content:center">' + tiles(k, 'a', 'x') + tiles(top, 'a') + '</div><div style="height:3px;background:var(--ink);width:100%"></div><div class="tiles" style="justify-content:center">' + tiles(k, 'a', 'b x') + tiles(bot, 'a', 'b') + '</div></div>' +
+          '<p>Each <i>a</i> on the bottom cancels one <i>a</i> on top. ' + k + (k === 1 ? ' pair cancels. ' : ' pairs cancel. ') +
+          (d > 0 ? top + ' ' + (top === 1 ? '<i>a</i> is' : '<i>a</i>s are') + ' left on top: ' + m + ' − ' + n + ' = <b>' + d + '</b>.' :
+           d === 0 ? 'Everything cancels to 1, so <b>' + M('a^{0}=1') + '</b>. This is where the zero index comes from!' :
+           'Nothing is left on top (just 1), and ' + bot + ' ' + (bot === 1 ? '<i>a</i> is' : '<i>a</i>s are') + ' left on the <b>bottom</b>. Law 2 still works: ' + m + ' − ' + n + ' = <b>−' + (-d) + '</b>, and a negative index means the leftover factors sit on the bottom. In <b>positive index form</b> we write ' + M('\\frac{1}{a^{' + (-d) + '}}') + '.') + '</p>' +
+          '<div class="res">' + M('\\frac{a^{' + m + '}}{a^{' + n + '}}=a^{' + m + '-' + n + '}=' + resL) + '</div>';
+        }
       if (law === 'pow') h = '<div class="res">' + M('\\left(a^{' + m + '}\\right)^{' + n + '}') + '</div><div class="tiles">' + Array.from({ length: n }, (z, i) => '<span class="tgroup">' + tiles(m, 'a', i % 2 ? 'b' : '') + '</span>').join('<span class="opx">×</span>') + '</div><p>' + n + ' groups of ' + m + ' tiles: ' + n + ' × ' + m + ' = <b>' + m * n + '</b> factors of <i>a</i>.</p><div class="res">' + M('\\left(a^{' + m + '}\\right)^{' + n + '}=a^{' + m + '\\times' + n + '}=a^{' + m * n + '}') + '</div>';
       if (law === 'prod') h = '<div class="res">' + M('\\left(ab\\right)^{' + n + '}') + '</div><div class="tiles">' + Array.from({ length: n }, () => '<span class="tgroup"><span class="tile">a</span><span class="tile b">b</span></span>').join('<span class="opx">×</span>') + '</div><p>Regroup: put all the <i>a</i>s together and all the <i>b</i>s together.</p><div class="tiles"><span class="tgroup">' + tiles(n, 'a') + '</span><span class="opx">×</span><span class="tgroup">' + tiles(n, 'b', 'b') + '</span></div><div class="res">' + M('\\left(ab\\right)^{' + n + '}=a^{' + n + '}b^{' + n + '}') + '</div>';
       if (law === 'quot') h = '<div class="res">' + M('\\left(\\frac{a}{b}\\right)^{' + n + '}') + '</div><div class="tiles">' + Array.from({ length: n }, () => '<span class="tgroup" style="flex-direction:column;align-items:center"><span class="tile">a</span><span style="height:2px;width:30px;background:var(--ink)"></span><span class="tile b">b</span></span>').join('<span class="opx">×</span>') + '</div><p>Multiply the fractions: tops together, bottoms together.</p><div class="res">' + M('\\left(\\frac{a}{b}\\right)^{' + n + '}=\\frac{' + ex(n, 'a') + '}{' + ex(n, 'b') + '}=\\frac{a^{' + n + '}}{b^{' + n + '}}') + '</div>';
@@ -1140,6 +1174,7 @@ const EXPLORE = {
   },
   zneg(el) {
     el.innerHTML = '<h2>Explore: zero, negative and fractional indices</h2><div class="exgrid"><div class="card" style="display:grid;gap:10px"><h3>Follow the pattern</h3><p class="blurb">Going down one row divides by the base each time. Keep going past index 1 and the pattern tells you what <i>a</i>⁰ and negative indices must be.</p><div class="ctl">' + segHTML('zb', [['2', 'base 2'], ['3', 'base 3'], ['10', 'base 10']], '2') + rng('zk', 'stop at index', -4, 4, 0) + '</div><div id="zlad"></div></div>' +
+      '<div class="card" style="display:grid;gap:10px"><h3>Leave it in positive index form</h3><p class="blurb">A factor with a negative index belongs on the <b>bottom</b>. Slide the indices below 0 and watch the tiles move under the line. The number stays where it is.</p><div class="ctl">' + rng('pc', 'number', 1, 9, 5) + rng('px', 'index of <i>x</i>', -4, 4, -2) + rng('py', 'index of <i>y</i>', -4, 4, 3) + '</div><div id="ppic"></div></div>' +
       '<div class="card" style="display:grid;gap:10px"><h3>A fractional index is a root</h3><p class="blurb">A square of area <i>A</i> has side <i>A</i><sup>½</sup>. A cube of volume <i>V</i> has side <i>V</i><sup>⅓</sup>.</p><div class="ctl">' + segHTML('zr', [['2', 'square'], ['3', 'cube']], '2') + rng('zs', 'side', 1, 6, 3) + rng('zm', 'then power m', 1, 4, 1) + '</div><div id="zpic"></div></div></div>';
     let b = 2, sh = 2;
     const lad = () => {
@@ -1156,6 +1191,17 @@ const EXPLORE = {
       const idx = m === 1 ? '\\frac{1}{' + sh + '}' : '\\frac{' + m + '}{' + sh + '}';
       $('#zpic').innerHTML = svg + '<p>' + (sh === 2 ? 'Area' : 'Volume') + ' = ' + M(s + '^{' + sh + '}=' + A) + ', so the side is ' + M(A + '^{\\frac{1}{' + sh + '}}=' + (sh === 2 ? '\\sqrt{' + A + '}' : '\\sqrt[3]{' + A + '}') + '=' + s) + '.</p><div class="res">' + M(A + '^{' + idx + '}=\\left(' + (sh === 2 ? '\\sqrt{' + A + '}' : '\\sqrt[3]{' + A + '}') + '\\right)^{' + m + '}=' + s + '^{' + m + '}=' + nL(Math.pow(s, m))) + '</div><p class="blurb">Bottom of the index = the root. Top = the power. Take the root first: the numbers stay small.</p>';
     };
+    const ppic = () => {
+      const c = val('pc'), x = val('px'), y = val('py');
+      const term = (v, e) => e === 0 ? '' : e === 1 ? v : v + '^{' + e + '}';
+      const q = (c === 1 && (x || y) ? '' : String(c)) + term('x', x) + term('y', y) || '1';
+      const topT = (x > 0 ? tiles(x, 'x') : '') + (y > 0 ? tiles(y, 'y', 'b') : ''), botT = (x < 0 ? tiles(-x, 'x') : '') + (y < 0 ? tiles(-y, 'y', 'b') : '');
+      const ans = posForm(c, 1, [['x', x], ['y', y]]);
+      const negs = [x < 0 ? M('x^{' + x + '}=\\frac{1}{x^{' + (-x) + '}}') : '', y < 0 ? M('y^{' + y + '}=\\frac{1}{y^{' + (-y) + '}}') : ''].filter(Boolean);
+      $('#ppic').innerHTML = '<div class="res">' + M(q) + '</div><div style="display:inline-grid;gap:6px;justify-items:center;min-width:160px"><div class="tiles" style="justify-content:center"><span class="tile p" style="font-style:normal">' + c + '</span>' + topT + '</div>' + (botT ? '<div style="height:3px;background:var(--ink);width:100%"></div><div class="tiles" style="justify-content:center">' + botT + '</div>' : '') + '</div>' +
+        '<p>' + (negs.length ? negs.join(' and ') + ', so ' + (negs.length > 1 ? 'those factors move' : 'that factor moves') + ' to the bottom. The number ' + c + ' has no negative index, so it stays on top.' : 'No negative indices, so everything stays on top.') + (x === 0 || y === 0 ? ' An index of 0 gives 1, so that letter disappears.' : '') + '</p><div class="res">' + M(q + '=' + ans) + '</div><p class="blurb">Positive index form: every index in the answer is positive. Common slip: ' + M('5x^{-2}') + ' is ' + M('\\frac{5}{x^{2}}') + ', not ' + M('\\frac{1}{5x^{2}}') + '.</p>';
+    };
+    wireRanges(['pc', 'px', 'py'], ppic); ppic();
     segWire('zb', k => { b = +k; lad(); }); segWire('zr', k => { sh = +k; pic(); }); wireRanges(['zk'], lad); wireRanges(['zs', 'zm'], pic); lad(); pic();
   },
   mixed(el) {
@@ -1188,22 +1234,54 @@ const EXPLORE = {
     segWire('cf', v => { k = +v; draw(); }); wireRanges(['cP', 'cr', 'cy'], draw); draw();
   },
   sf(el) {
-    el.innerHTML = '<h2>Explore: moving the decimal point</h2><div class="exgrid"><div class="card" style="display:grid;gap:10px"><h3>Slide the decimal point</h3><p class="blurb">Type any number, then move the decimal point until exactly one non-zero digit is in front of it. Each move to the left adds 1 to the power of 10; each move to the right takes 1 away.</p><div class="ctl"><label>Number <input id="sNum" value="149600000" style="width:180px;padding:6px 8px;border-radius:8px;border:1.5px solid var(--line);font:18px var(--f-math)"></label><button class="btn sm" id="sL">◀ move point left</button><button class="btn sm" id="sR">move point right ▶</button></div><div id="sOut" style="display:grid;gap:10px"></div></div>' +
-      '<div class="card" style="display:grid;gap:10px"><h3>SI prefixes</h3><p class="blurb">Click a prefix to see what it means.</p><div class="chips" id="siC"></div><div id="siOut" class="res"></div></div></div>';
-    let digits = '', point = 0, shift = 0;
-    const load = () => { let s = ($('#sNum').value || '').replace(/[\s,]/g, ''); if (!/^\d*\.?\d+$|^\d+\.?\d*$/.test(s)) { $('#sOut').innerHTML = '<p class="bad-tag">Type a positive number, like 0.00038 or 5850000.</p>'; digits = ''; return; }
-      if (!s.includes('.')) s += '.'; const [a, b] = s.split('.'); digits = (a + b).replace(/^0+(?=\d)/, ''); const lead = (a + b).length - (a + b).replace(/^0+/, '').length; point = a.length - lead; digits = (a + b).slice(lead) || '0'; shift = 0; draw(); };
-    const draw = () => {
-      if (!digits) return; const p = point - shift; // decimal point after p digits of `digits`
-      const sig = digits.replace(/0+$/, '') || '0';
-      let shown, A;
-      const pad = p <= 0 ? '0.' + '0'.repeat(-p) + sig : p >= sig.length ? sig + '0'.repeat(p - sig.length) : sig.slice(0, p) + '.' + sig.slice(p);
-      A = +pad; shown = pad.split('').map(c => c === '.' ? '<span class="pt">.</span>' : '<span>' + c + '</span>').join('');
-      if (!pad.includes('.')) shown += '<span class="pt">.</span>';
-      const ok = A >= 1 && A < 10;
-      $('#sOut').innerHTML = '<div class="dig">' + shown + '</div><div class="res">' + M(nL(+((+$('#sNum').value.replace(/[\s,]/g, '')).toPrecision(12))) + '=' + (Math.abs(A) < 1e-6 || A > 1e9 ? '\\ldots' : nL(A)) + '\\times10^{' + shift + '}') + '</div><p>' + (ok ? '<span class="ok-tag">Standard form! ' + M(nL(A) + '\\times10^{' + shift + '}') + '</span>, because ' + M('1\\le ' + nL(A) + '<10') + '.' : A >= 10 ? 'A is 10 or more: move the point <b>left</b>.' : 'A is less than 1: move the point <b>right</b>.') + '</p>';
+    el.innerHTML = '<h2>Explore: moving the decimal point</h2><p class="blurb">Standard form is <b>A × 10<sup>n</sup></b> with 1 ≤ A &lt; 10. Press the arrows (or <b>Jump to standard form</b>) and watch the decimal point hop one place at a time. Every hop is one power of 10. You can type your own number in either box.</p><div class="exgrid"><div class="card" id="sfBig"></div><div class="card" id="sfSmall"></div></div>' +
+      '<div class="card" style="display:grid;gap:10px;margin-top:16px"><h3>SI prefixes</h3><p class="blurb">Click a prefix to see what it means.</p><div class="chips" id="siC"></div><div id="siOut" class="res"></div></div>';
+    const CW = 30;
+    const mover = (host, title, start, unit) => {
+      host.innerHTML = '<h3>' + title + '</h3><div class="ctl"><label>Number <input class="sfIn" value="' + start + '" style="width:170px;padding:6px 8px;border-radius:8px;border:1.5px solid var(--line);font:18px var(--f-math)"></label>' + (unit ? '<span class="blurb">' + unit + '</span>' : '') + '</div><div class="ctl"><button type="button" class="btn sm sfL">◀ hop left</button><button type="button" class="btn sm sfR">hop right ▶</button><button type="button" class="btn sm pri sfGo">Jump to standard form</button><button type="button" class="btn sm sfRe">Reset</button></div><div class="sfOut" style="display:grid;gap:10px"></div>';
+      const q = c => host.querySelector(c);
+      let sig = '', P0 = 0, shift = 0, lo = 0, hi = 0, timer = null, raw = 0;
+      const load = () => {
+        clearInterval(timer); let t = (q('.sfIn').value || '').replace(/[\s,]/g, '');
+        if (!/^(\d+\.?\d*|\.\d+)$/.test(t) || !/[1-9]/.test(t)) { q('.sfOut').innerHTML = '<p class="bad-tag">Type a positive number, like 0.00038 or 5850000.</p>'; sig = ''; return; }
+        raw = +t; if (!t.includes('.')) t += '.'; const [x, y] = t.split('.'), all = x + y, lead = all.length - all.replace(/^0+/, '').length;
+        sig = all.slice(lead).replace(/0+$/, ''); P0 = x.length - lead; shift = 0;
+        const Pstd = 1; lo = Math.min(0, P0, Pstd) - 1; hi = Math.max(sig.length, P0, Pstd) + 1;
+        build(); draw(false);
+      };
+      const digitAt = i => i >= 0 && i < sig.length ? sig[i] : '0';
+      const build = () => {
+        let cells = ''; for (let i = lo; i < hi; i++) cells += '<span class="sfc" style="left:' + ((i - lo) * CW) + 'px">' + digitAt(i) + '</span>';
+        q('.sfOut').innerHTML = '<div class="sfstrip-wrap"><div class="sfstrip" style="width:' + ((hi - lo) * CW + 10) + 'px"><svg class="sfarcs" width="' + ((hi - lo) * CW + 10) + '" height="46"></svg>' + cells + '<span class="sfpt">.</span></div></div><div class="res sfRes"></div><p class="sfMsg"></p>';
+      };
+      const draw = hop => {
+        if (!sig) return; const p = P0 - shift, x = (p - lo) * CW - 4;
+        const pt = q('.sfpt'); pt.style.left = x + 'px';
+        if (hop) { pt.classList.remove('hop'); void pt.offsetWidth; pt.classList.add('hop'); }
+        { const w = host.querySelector('.sfstrip-wrap'); if (w && w.scrollWidth > w.clientWidth) w.scrollTo({ left: Math.max(0, x - w.clientWidth / 2), behavior: 'smooth' }); }
+        // shade placeholder zeros: digits outside the significant figures that are not needed
+        const first = p <= 0 ? p - 1 : 0, last = Math.max(sig.length, p);
+        host.querySelectorAll('.sfc').forEach((c, j) => { const i = j + lo; c.classList.toggle('gone', i < first || i >= last); c.classList.toggle('lz', i < 0 || i >= sig.length); });
+        // arcs from the original point to the current one, numbered
+        let arcs = ''; const dir = shift > 0 ? -1 : 1;
+        for (let k = 0; k < Math.abs(shift); k++) { const from = P0 + dir * k, to = from + dir, x1 = (from - lo) * CW, x2 = (to - lo) * CW, mx = (x1 + x2) / 2;
+          arcs += '<path d="M' + x1 + ' 44 Q ' + mx + ' 6 ' + x2 + ' 44" fill="none" stroke="' + (shift > 0 ? '#1D4ED8' : '#C2410C') + '" stroke-width="2.2" marker-end="url(#ah' + (shift > 0 ? 'b' : 'o') + ')"/><text x="' + mx + '" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="' + (shift > 0 ? '#1D4ED8' : '#C2410C') + '">' + (k + 1) + '</text>'; }
+        host.querySelector('.sfarcs').innerHTML = '<defs><marker id="ahb" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#1D4ED8"/></marker><marker id="aho" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#C2410C"/></marker></defs>' + arcs;
+        const A = +((p <= 0 ? '0.' + '0'.repeat(-p) + sig : p >= sig.length ? sig + '0'.repeat(p - sig.length) : sig.slice(0, p) + '.' + sig.slice(p)));
+        const ok = A >= 1 && A < 10, Al = nL(+A.toPrecision(12));
+        q('.sfRes').innerHTML = M(nL(+raw.toPrecision(12)) + '=' + Al + '\\times10^{' + shift + '}');
+        q('.sfMsg').innerHTML = (shift ? Math.abs(shift) + (Math.abs(shift) === 1 ? ' hop ' : ' hops ') + (shift > 0 ? 'to the <b>left</b>, so the power of 10 goes <b>up</b> to ' + shift + '. ' : 'to the <b>right</b>, so the power of 10 goes <b>down</b> to −' + (-shift) + '. ') : '') +
+          (ok ? '<span class="ok-tag">Standard form! ' + M(Al + '\\times10^{' + shift + '}') + '</span>' + (shift > 0 ? ' A big number has a positive power.' : shift < 0 ? ' A small number (less than 1) has a negative power.' : '') : A >= 10 ? 'A is 10 or more: hop the point <b>left</b>.' : 'A is less than 1: hop the point <b>right</b>.');
+      };
+      const step = d => { const p = P0 - shift - d; if (p < lo || p > hi) return; if (p < lo + 1 || p > hi - 1) { lo = Math.min(lo, p - 1); hi = Math.max(hi, p + 1); build(); draw(false); } shift += d; draw(true); };
+      q('.sfL').addEventListener('click', () => { clearInterval(timer); step(1); });
+      q('.sfR').addEventListener('click', () => { clearInterval(timer); step(-1); });
+      q('.sfRe').addEventListener('click', () => { clearInterval(timer); shift = 0; draw(false); });
+      q('.sfGo').addEventListener('click', () => { clearInterval(timer); if (!sig) return; shift = 0; draw(false); const target = P0 - 1; if (!target) return; const d = target > 0 ? 1 : -1; let k = 0; timer = setInterval(() => { step(d); if (++k >= Math.abs(target)) clearInterval(timer); }, 650); });
+      q('.sfIn').addEventListener('input', load); load();
     };
-    $('#sL').addEventListener('click', () => { shift++; draw(); }); $('#sR').addEventListener('click', () => { shift--; draw(); }); $('#sNum').addEventListener('input', load); load();
+    mover($('#sfBig'), 'A very big number', '149600000', 'Distance from the Earth to the Sun, in km');
+    mover($('#sfSmall'), 'A very small number', '0.00000157', 'Width of a bacterium, in m');
     const ex = { tera: '4 TB hard drive', giga: '512 GB phone storage', mega: '250 MW power plant', kilo: '5 km run', milli: '250 mg tablet', micro: '80 µm human hair', nano: '5 nm transistor', pico: '47 pF capacitor' }, sym = { tera: 'T', giga: 'G', mega: 'M', kilo: 'k', milli: 'm', micro: 'µ', nano: 'n', pico: 'p' };
     $('#siC').innerHTML = Object.keys(PREFIX).map(k => '<button type="button" class="chip" data-k="' + k + '">' + k + ' (' + sym[k] + ')</button>').join('');
     const si = k => { $('#siC').querySelectorAll('.chip').forEach(b => b.classList.toggle('good', b.dataset.k === k)); $('#siOut').innerHTML = '<b>' + k + '</b> = ' + M('10^{' + PREFIX[k] + '}') + ' = ' + M(PREFIX[k] > 0 ? nL(Math.pow(10, PREFIX[k])) : '\\frac{1}{' + nL(Math.pow(10, -PREFIX[k])) + '}') + '<br><span style="font-size:15px">Example: ' + ex[k] + '</span>'; };
@@ -1269,7 +1347,7 @@ $('#lv').addEventListener('click', e => { const b = e.target.closest('button'); 
 const TESTNAME = 'Indices and Standard Form test';
 const TPLAN = [
   { tab: 'laws', l: 1, label: 'Laws of indices' }, { tab: 'laws', l: 2, label: 'Laws with numbers and letters' },
-  { tab: 'zneg', l: 1, label: 'Zero, negative and rational indices' }, { tab: 'zneg', l: 2, label: 'Positive index form' },
+  { tab: 'zneg', l: 1, label: 'Zero, negative and rational indices' }, { tab: 'zneg', l: 2, label: 'Positive index form', force: () => pick(['pos', 'pos', 'negbr']) },
   { tab: 'mixed', l: 2, label: 'Equations with a common base' }, { tab: 'mixed', l: 3, label: 'Exam-style indices' },
   { tab: 'ci', l: 1, label: 'Compound interest' }, { tab: 'ci', l: 3, label: 'Compound interest: working backwards' },
   { tab: 'sf', l: 1, label: 'Standard form' }, { tab: 'sf', l: 2, label: 'Standard form calculations' }];
@@ -1301,7 +1379,7 @@ function tOpenQ(j) {
   TEST.i = j;
   let s = TEST.slots[j];
   if (!s) {
-    const pl = TPLAN[j], t = tabOf(pl.tab); let Q, g = 0; do { Q = t.gen(pl.l); } while ((!Q || !Q.parts) && g++ < 20); Q.keys = Q.keys || t.keys;
+    const pl = TPLAN[j], t = tabOf(pl.tab); let Q, g = 0; do { Q = t.gen(pl.l, pl.force && pl.force()); } while ((!Q || !Q.parts) && g++ < 20); Q.keys = Q.keys || t.keys;
     const host = document.createElement('div'); host.className = 'grid'; $('#practice').appendChild(host);
     s = TEST.slots[j] = { host, help: {}, finished: false, Q };
     const H = k => (s.help[k] = s.help[k] || { wrong: 0, hint: 0, shown: 0 });
@@ -1383,5 +1461,33 @@ function tFinish() {
   cur.lvl = String(cur.lvl);
   updateProg(); show();
 })();
+
+/* ================= cheat sheet ================= */
+function csHTML() {
+  const C = (h, body) => '<section class="csc"><h3>' + h + '</h3>' + body + '</section>', m = l => '<p class="m">' + M(l) + '</p>', ex = t => '<p class="csx">' + tx(t) + '</p>';
+  return [
+    C('Index notation', m('a^{n}=\\underbrace{a\\times a\\times\\cdots\\times a}_{n\\text{ factors}}') + '<p>' + M('a') + ' is the <b>base</b>, ' + M('n') + ' is the <b>index</b> (power).</p>'),
+    C('Law 1: multiply, add the indices', m('a^{m}\\times a^{n}=a^{m+n}') + ex('Example: $3x^{4}\\times5x^{2}=15x^{6}$ (multiply the numbers, add the indices).')),
+    C('Law 2: divide, subtract the indices', m('a^{m}\\div a^{n}=a^{m-n}') + ex('Example: $\\frac{a^{7}}{a^{3}}=a^{4}$ and $\\frac{a^{2}}{a^{5}}=a^{-3}=\\frac{1}{a^{3}}$ (more on the bottom: the leftover stays on the bottom).')),
+    C('Law 3: power of a power, multiply', m('\\left(a^{m}\\right)^{n}=a^{mn}') + ex('Example: $\\left(2x^{3}\\right)^{4}=16x^{12}$. Every factor in the bracket gets the power.')),
+    C('Laws 4 and 5: products and quotients', m('\\left(ab\\right)^{n}=a^{n}b^{n}') + m('\\left(\\frac{a}{b}\\right)^{n}=\\frac{a^{n}}{b^{n}}') + '<p class="warn">' + M('\\left(a+b\\right)^{2}\\neq a^{2}+b^{2}') + ': the laws are for × and ÷ only.</p>'),
+    C('Zero index', m('a^{0}=1,\\quad a\\neq0') + ex('Example: $5x^{0}=5$ but $\\left(5x\\right)^{0}=1$.')),
+    C('Negative index', m('a^{-n}=\\frac{1}{a^{n}}') + m('\\left(\\frac{a}{b}\\right)^{-n}=\\left(\\frac{b}{a}\\right)^{n}') + ex('Example: $2^{-3}=\\frac{1}{8}$, $\\left(\\frac{2}{3}\\right)^{-2}=\\frac{9}{4}$.')),
+    C('Positive index form', '<p>Every index in the answer must be positive. A factor with a negative index moves to the bottom; the number stays where it is.</p>' + m('5x^{-2}y^{3}=\\frac{5y^{3}}{x^{2}}') + '<p class="warn">Not ' + M('\\frac{1}{5x^{2}}') + ': only ' + M('x') + ' has the negative index.</p>'),
+    C('Rational (fractional) indices', m('a^{\\frac{1}{n}}=\\sqrt[n]{a}') + m('a^{\\frac{m}{n}}=\\left(\\sqrt[n]{a}\\right)^{m}=\\sqrt[n]{a^{m}}') + ex('Bottom = root, top = power. Take the root first: $8^{\\frac{2}{3}}=\\left(\\sqrt[3]{8}\\right)^{2}=2^{2}=4$.')),
+    C('Solving index equations', '<p>Write both sides as powers of the <b>same base</b>, then equate the indices.</p>' + m('4^{x}=\\frac{1}{8}') + m('2^{2x}=2^{-3}') + m('2x=-3,\\quad x=-\\frac{3}{2}')),
+    C('Compound interest', m('A=P\\left(1+\\frac{r}{100}\\right)^{n}') + '<p>' + M('P') + ' principal, ' + M('A') + ' amount, ' + M('r') + ' % rate <b>per period</b>, ' + M('n') + ' number of <b>periods</b>.</p>' + m('\\text{interest}\\;=\\;A-P') + ex('Simple interest, for comparison: $I=\\frac{PRT}{100}$.')),
+    C('Rate per period and n', '<table><tr><th>compounded</th><th>times a year</th><th>' + M('r') + '</th><th>' + M('n') + '</th></tr><tr><td>yearly</td><td>1</td><td>' + M('R') + '</td><td>years</td></tr><tr><td>half-yearly</td><td>2</td><td>' + M('\\frac{R}{2}') + '</td><td>years × 2</td></tr><tr><td>quarterly</td><td>4</td><td>' + M('\\frac{R}{4}') + '</td><td>years × 4</td></tr><tr><td>monthly</td><td>12</td><td>' + M('\\frac{R}{12}') + '</td><td>years × 12</td></tr></table>' + ex('$R$ is the yearly (per annum) rate. If the rate is already given per month, do not divide it.')),
+    C('Standard form', m('A\\times10^{n},\\quad1\\le A<10') + ex('Big numbers have a positive power: $149\\,600\\,000=1.496\\times10^{8}$.') + ex('Small numbers have a negative power: $0.000\\,001\\,57=1.57\\times10^{-6}$.') + '<p>Each hop of the decimal point is one power of 10.</p>'),
+    C('Calculating in standard form', m('\\left(a\\times10^{m}\\right)\\times\\left(b\\times10^{n}\\right)=ab\\times10^{m+n}') + m('\\frac{a\\times10^{m}}{b\\times10^{n}}=\\frac{a}{b}\\times10^{m-n}') + ex('To add or subtract, first write both with the same power of 10. Then re-write the answer so that $1\\le A<10$.')),
+    C('SI prefixes', '<table><tr><th>prefix</th><th>value</th><th>prefix</th><th>value</th></tr><tr><td>tera (T)</td><td>' + M('10^{12}') + '</td><td>milli (m)</td><td>' + M('10^{-3}') + '</td></tr><tr><td>giga (G)</td><td>' + M('10^{9}') + '</td><td>micro (µ)</td><td>' + M('10^{-6}') + '</td></tr><tr><td>mega (M)</td><td>' + M('10^{6}') + '</td><td>nano (n)</td><td>' + M('10^{-9}') + '</td></tr><tr><td>kilo (k)</td><td>' + M('10^{3}') + '</td><td>pico (p)</td><td>' + M('10^{-12}') + '</td></tr></table>'),
+    C('Exam checklist', '<p>• "Positive index form": no negative or zero indices left.</p><p>• Money to the nearest cent; other answers to 3 s.f. unless told otherwise.</p><p>• Keep 5 s.f. in working, or type the whole calculation in one go.</p><p>• Standard form answers must have ' + M('1\\le A<10') + '.</p>')
+  ].join('');
+}
+function csOpen() { $('#csBody').innerHTML = csHTML(); $('#cs').hidden = false; document.body.classList.add('csopen'); $('#csClose').focus(); }
+function csClose() { $('#cs').hidden = true; document.body.classList.remove('csopen'); $('#csOpen').focus(); }
+$('#csOpen').addEventListener('click', csOpen); $('#csClose').addEventListener('click', csClose); $('#csPrint').addEventListener('click', () => print());
+$('#cs').addEventListener('click', e => { if (e.target.id === 'cs') csClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#cs').hidden) csClose(); });
 </script>
 </body></html>
