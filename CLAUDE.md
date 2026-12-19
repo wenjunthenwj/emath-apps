@@ -22,6 +22,7 @@ For a headless check, use the pre-installed Playwright (`require('playwright')`,
 - Pages opened with `?mb=1` (Math Battles) never record progress.
 - `owner.js` is injected by `progress.js` only for the owner's hub sign-in. It drives an app through the app's own buttons, so it finds them by selector and button text: tabs `#tabs button`; levels `[data-l]`, `[data-level]`, `[data-lvl]`, `#lv button`; question text `#qText`, `.qtext`, `.stem`, `.prompt`; buttons labelled "Show solution", "Next step", "New question" and similar (see the regexes at the top of `owner.js`). Reuse these ids and labels in new apps, or add a per-app entry to `CFG` in `owner.js`.
 - `battles/` is the Math Battles game (Firebase, deployed separately on Netlify; see `battles/SETUP.md`). Its `apps/` holds separate battle copies of some apps that talk to the game through `battle-bridge.js`; updating an app here does not update its battle copy.
+- One app can serve two topics: `inequalities/` is both Sec 2 Ch 2 and Sec 3 Ch 2. Its two `TOPICS` entries share `id` and add `key` (unique card id), `href` (`inequalities/?sec=2` or `?sec=3`) and `test` (a regex on the test name, so each card shows only its own Test yourself results). In the app, `?sec=` or the signed-in student's class picks the first tab and the default test; the test name ("Sec 3: ...") makes `progress.js` send the stars to the Sec 3 tab.
 - `circle-properties/` comes from the A Math repo (amath-apps), which shares the sign-in (`mathhub.profile`) and the same tracker design.
 
 ## Adding or updating an app
