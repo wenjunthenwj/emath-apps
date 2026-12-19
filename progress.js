@@ -185,7 +185,8 @@
      3 stars above 90%, 2 stars above 50%, 1 star above 20%.
      When the student is signed in on the hub, the result is also sent to the
      teacher's Star Tracker sheet (Google Apps Script web app at STARS_URL),
-     which keeps each student's best stars in column "<chapter>A", e.g. 11A. */
+     which keeps each student's best stars in column "<chapter>A", e.g. 11A
+     (Sec 4 uses E1 to E6, because the S4 tab is shared with A Math). */
   var STARS_URL = 'https://script.google.com/macros/s/AKfycbx_knMmVfLbVoeQFuoUsRaoLhwaG8rj0ZJHBrT12Z-XZqGeoE8IX7pJ0mG0UgxH2iQ/exec';
   var OUTBOX = 'emathhub.starsOutbox';
   function starsFor(p) { return p > 90 ? 3 : p > 50 ? 2 : p > 20 ? 1 : 0; }
@@ -202,6 +203,9 @@
     if (folder === 'inequalities' && /sec\s*3/i.test(part || '')) sec = 3;
     return { sec: sec, ch: ch };
   }
+  // Star Tracker column: <chapter>A (11A), except Sec 4, whose tab is shared with A Math,
+  // so E Math Sec 4 chapters go to their own columns E1 to E6.
+  function colFor(sc) { return sc.sec === 4 ? 'E' + sc.ch : sc.ch + 'A'; }
   function chapterOf(part) { var s = secChapter(part); return s ? s.ch : null; }
   function bestStars(part) {
     var d = load(), a = d.apps[ID], b = 0;
@@ -233,7 +237,7 @@
     var lvl = (String(p.cls || '').match(/\d/) || [''])[0];
     if (!lvl || +lvl !== sc.sec) { otherLevel = sc.sec; return false; }
     var q = outbox();
-    q.push({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), name: p.name, cls: p.cls || '', col: ch + 'A', stars: stars, pct: pct, app: 'emath/' + ID.split('/')[1], part: part || '', when: new Date().toISOString() });
+    q.push({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), name: p.name, cls: p.cls || '', col: colFor(sc), stars: stars, pct: pct, app: 'emath/' + ID.split('/')[1], part: part || '', when: new Date().toISOString() });
     setOutbox(q);
     flushOutbox();
     return true;

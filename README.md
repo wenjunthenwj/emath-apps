@@ -76,6 +76,6 @@ This is a convenience switch, not security: the check runs in the browser.
 After every Test yourself the student gets 1 to 3 stars: 3 stars above 90%, 2 above 50%, 1 above 20%.
 If they are signed in on the hub, their best stars are also sent to the teacher's Star Tracker Google Sheet
 (the same Apps Script web app as the A Math hub, `stars-sync.gs` in the amath-apps repo).
-The column is `<chapter>A`, e.g. `11A`, on the `S<level> ... data` tab, where the level is the first digit of the class
+The column is `<chapter>A`, e.g. `11A` (Sec 4 uses `E1` to `E6`, because the S4 tab is shared with A Math), on the `S<level> ... data` tab, where the level is the first digit of the class
 (1C2 goes to Sec 1, 4E1 to Sec 4). Stars are only sent when the topic's Sec level matches the student's class,
 and only when they beat the student's previous best. If the name or the column is not in the sheet, nothing is written.
