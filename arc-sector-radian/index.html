@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../progress.js"></script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Slice of Pi: Arc Length, Sector Area and Radian Measure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css">
+<style>
+/* Slice of Pi: Sec 3 Chapter 8 Arc Length, Area of Sector and Radian Measure.
+   Tabs: Arc Length, Area of a Sector, Radian Measure, Problem Solving. Each has Easy / Medium / Hard and Explore in the tabs bar.
+   Diagrams flash the region each step is about (blue = add, red = subtract); some steps ask students to click a region. */
+:root{
+ --bg:#F1F4F7;--paper:#F8FAFC;--card:#FFFFFF;--ink:#14243A;--ink-soft:#56657D;--line:#D5DDE8;--grid:#E3E9F1;
+ --acc:#0B6E99;--acc-ink:#FFFFFF;--acc-soft:#DDF0F8;--sel:#D97706;--sel-soft:#FDEFD3;
+ --ok:#15803D;--ok-soft:#E1F3E7;--bad:#C42842;--bad-soft:#FBE5E9;--slot:#FFF8E6;--focus:#0B6E99;
+ --l1:#1D4ED8;--l1-soft:#DCE6FD;--l2:#C2410C;--l2-soft:#FDE6D8;--pur:#7C3AED;--pur-soft:#EDE4FD;
+ --f-display:'Fraunces',Georgia,serif;--f-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;--f-math:'STIX Two Text','Cambria','Times New Roman',serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.page{width:100%;max-width:1240px;margin-inline:auto;padding:22px max(16px,env(safe-area-inset-left,0px)) 44px;display:grid;gap:18px}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-start;justify-content:space-between}
+.brand{min-width:0;flex:1 1 320px}
+.brand h1{margin:0;font:700 clamp(28px,4.2vw,42px)/1.05 var(--f-display);letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+.brand h1 .logo{font:italic 600 30px/1 var(--f-math);color:var(--acc);border:2px solid var(--acc);border-radius:10px;padding:2px 8px 6px}
+.brand h1 .logo sup{font-size:.6em}
+.brand p{margin:6px 0 0;color:var(--ink-soft)}
+.topR{display:grid;gap:10px;min-width:min(100%,300px);justify-items:end}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{font-size:13px;font-weight:600;padding:4px 11px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft);background:var(--card);white-space:nowrap}
+.pbar{width:100%;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--sel));transition:width .4s}
+.btn{min-height:42px;padding:8px 16px;border-radius:11px;border:1.5px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover:not(:disabled){border-color:var(--acc)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.sm{min-height:36px;padding:5px 12px;font-size:14px}
+.btn.hintb{background:#FFF6D6;border-color:#EBCB6B;color:#6B4E00}
+.btn.solb{background:var(--bad-soft);border-color:#E8A5B1;color:#8E1B30}
+/* tabs bar: tabs on the left, Easy / Medium / Hard / Explore on the right */
+.tabbar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:2px solid var(--line)}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;padding:10px 12px 9px;font-weight:600;font-size:15px;cursor:pointer;color:var(--ink-soft);border-bottom:3px solid transparent;margin-bottom:-2px;display:inline-flex;align-items:center;gap:8px}
+.tabs .ic{font:italic 600 14px/1 var(--f-math);min-width:26px;height:22px;display:inline-grid;place-items:center;border:1.5px solid currentColor;border-radius:6px;padding:0 4px;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--acc);border-bottom-color:var(--acc)}
+.tabs button:hover{color:var(--ink)}
+.lv{display:inline-flex;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:3px;gap:2px;margin-bottom:6px}
+.lv button{border:0;background:transparent;padding:7px 14px;font-weight:600;font-size:14px;cursor:pointer;border-radius:9px;color:var(--ink-soft)}
+.lv button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+.lv button[data-lvl="explore"]{border-left:1px solid var(--line);border-radius:0 9px 9px 0;margin-left:3px}
+.lv button[data-lvl="explore"][aria-pressed="true"]{background:var(--pur);border-radius:9px}
+.page>*{min-width:0}
+@media(max-width:860px){.tabs{width:100%;min-width:0;max-width:100%}.tabs button{padding:7px 8px;font-size:14px}.tabs .ic{display:none}}
+.res,.formula,.dig,.done-ans,.big,.sol{max-width:100%;overflow-x:auto;overflow-y:hidden;padding-bottom:4px}
+.ex table,.ex svg{max-width:100%}.ex table{display:block;overflow-x:auto}
+.exgrid>.card,.step,.card{min-width:0}
+@media(max-width:560px){.ctl input[type=range]{width:110px}.formula{display:flex;flex-wrap:wrap}}
+body.intest #prog,body.intest .pbar{visibility:hidden}
+body.testing #csOpen{display:none}
+@media(max-width:560px){.tbar{position:static}.ex .res{font-size:17px}}
+.steps,.step,.steps-col,.pbox,.qcard,.parts{grid-template-columns:minmax(0,1fr)}
+.sp .ml,.qtext .ml,.ptext .ml,.note .ml,.fb .ml{max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;padding:2px 0}
+.blurb{margin:0;color:var(--ink-soft);font-size:15px}
+/* question layout */
+.grid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.grid{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:start}.qcard{position:sticky;top:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(20,40,80,.35);min-width:0}
+.qcard{display:grid;gap:12px}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center}
+.eyebrow .from{text-transform:none;letter-spacing:0;font-style:italic;color:var(--l2)}
+.qtext{font-size:18px;line-height:1.65}
+.qtext p{margin:0 0 8px}
+.big{font-size:24px;padding:8px 14px;border-left:3px solid var(--acc);background:var(--paper);border-radius:0 10px 10px 0;overflow-x:auto;margin:4px 0}
+.ml{display:inline-block;vertical-align:middle;font-size:1.08em}
+.ml .ML__latex{font-size:1em}
+.ptabs{display:flex;flex-wrap:wrap;gap:6px}
+.ptabs button{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:5px 12px;font-weight:600;cursor:pointer}
+.ptabs button.on{border-color:var(--acc);background:var(--acc-soft);color:var(--acc)}
+.ptabs button.fin::after{content:" ✓";color:var(--ok)}
+.ptabs button:disabled{opacity:.45;cursor:not-allowed}
+.ptext{font-size:17px;margin:0 0 4px}
+.actbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-top:1px dashed var(--line);padding-top:12px}
+.steps{display:grid;gap:12px;min-width:0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;display:grid;gap:10px;min-width:0}
+.step.now{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.step.done{background:#FBFDFB}
+.sh{display:flex;gap:12px;align-items:flex-start}
+.num{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;font:600 14px var(--f-body);background:var(--paper);border:1px solid var(--line)}
+.step.now .num{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.step.done .num{background:var(--ok);color:#fff;border-color:var(--ok)}
+.step.shown .num{background:#B45309;border-color:#B45309}
+.sp{flex:1;min-width:0;font-size:16.5px;line-height:1.6}
+.ansrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:20px}
+.ansrow .pre,.ansrow .post{font-size:20px}
+math-field.mf{display:inline-block;min-width:150px;max-width:100%;padding:4px 10px;border:2px dashed var(--acc);border-radius:10px;background:var(--slot);font-size:22px;--caret-color:var(--acc);--selection-background-color:#C7D2FE}
+math-field.mf:focus-within{outline:none;border-style:solid;background:#fff;box-shadow:0 0 0 3px var(--acc-soft)}
+math-field.mf.bad{border-color:var(--bad);background:var(--bad-soft)}
+math-field.mf::part(virtual-keyboard-toggle),math-field.mf::part(menu-toggle){display:none}
+input.mfb{font:20px var(--f-math);padding:6px 10px;border:2px dashed var(--acc);border-radius:10px;background:var(--slot);min-width:150px}
+.done-ans{font-size:20px;color:var(--ok);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.step.shown .done-ans{color:#92400E}
+.keys{display:flex;gap:6px;flex-wrap:wrap}
+.keys button{min-width:46px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--paper);font:18px var(--f-math);cursor:pointer;padding:2px 8px}
+.keys button:hover{border-color:var(--acc)}
+.keys button .ML__latex{pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:6px;font:16px/1.45 var(--f-body);max-width:100%;text-align:left}
+.chip:hover:not(:disabled){border-color:var(--acc)}
+.chip.good{border-color:var(--ok);background:var(--ok-soft)}
+.chip.bad{border-color:var(--bad);background:var(--bad-soft);opacity:.8}
+.chip:disabled{cursor:default}
+.fb{font-size:15px;margin:0;min-height:0}
+.fb.bad{color:var(--bad);font-weight:600}
+.fb.good{color:var(--ok);font-weight:600}
+.note{border-radius:10px;padding:9px 13px;font-size:15px}
+.note.hint{background:#FFF6D6;border:1px solid #EBCB6B;color:#5B4300}
+.note.why{background:var(--acc-soft);border:1px solid #A9D6EA;color:#0A4A66}
+.note.done{background:var(--ok-soft);border:1px solid #9BD3AE;color:#0E5A2B;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.srow{display:flex;flex-wrap:wrap;gap:8px}
+.sol{display:grid;gap:6px;font-size:18px}
+.sol .sl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;border-bottom:1px dotted var(--line);padding:3px 0}
+.sol .sl .nt{font:14px var(--f-body);color:var(--ink-soft)}
+.formula{display:inline-flex;gap:10px;align-items:center;background:var(--sel-soft);border:1px solid #F2C877;border-radius:10px;padding:6px 12px;font-size:15px}
+table.t{border-collapse:collapse;font-size:15px}table.t th,table.t td{border:1px solid var(--line);padding:4px 10px;text-align:center}table.t th{background:var(--paper)}
+/* explore */
+.ex{display:grid;gap:16px}
+.ex h2{margin:0;font:700 24px var(--f-display)}
+.ex h3{margin:0 0 4px;font:700 18px var(--f-body)}
+.exgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:15px}
+.ctl label{display:inline-flex;gap:8px;align-items:center;font-weight:600}
+.ctl input[type=range]{width:150px;accent-color:var(--acc)}
+.ctl output{font:600 18px var(--f-math);min-width:28px;display:inline-block;text-align:center}
+#seeFig{position:fixed;right:14px;bottom:14px;z-index:50;box-shadow:0 4px 14px rgba(0,0,0,.18)}#seeFig[hidden]{display:none}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;padding:7px 12px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--acc);color:#fff}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:52px}
+.tile{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font:italic 600 22px var(--f-math);border:2px solid var(--l1);background:var(--l1-soft);color:var(--l1);transition:transform .35s,opacity .35s}
+.tile.b{border-color:var(--l2);background:var(--l2-soft);color:var(--l2)}
+.tile.p{border-color:var(--pur);background:var(--pur-soft);color:var(--pur)}
+.tile.x{opacity:.25;text-decoration:line-through;transform:scale(.85)}
+.tgroup{display:inline-flex;gap:4px;padding:4px;border:1.5px dashed var(--ink-soft);border-radius:12px}
+.opx{font:600 24px var(--f-math);padding:0 4px;color:var(--ink-soft)}
+.res{font-size:22px;padding:8px 12px;background:var(--paper);border-radius:10px;border:1px solid var(--line)}
+/* ---- cheat sheet ---- */
+.cs{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.csbox{background:#fff;border-radius:16px;border-top:5px solid var(--acc);max-width:1120px;width:100%;padding:18px 22px 24px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.csh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.csh h2{margin:0}
+.csg{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.csc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper);display:grid;gap:8px;align-content:start;min-width:0}
+.csc h3{margin:0;font-size:16px;color:var(--acc)}
+.csc p{margin:0;font-size:15px}.csc .m{font-size:19px;overflow-x:auto}.csc .csx{font-size:14px;color:var(--ink-soft)}
+.csc .warn{font-size:14px;color:var(--bad)}
+.rtab,.csc table{display:block;overflow-x:auto}
+.csc table{border-collapse:collapse;font-size:14px;width:100%}.csc td,.csc th{border:1px solid var(--line);padding:3px 6px;text-align:center}
+body.csopen{overflow:hidden}
+@media print{body.csopen>*:not(.cs){display:none!important}.cs{position:static;background:none;padding:0}.csbox{box-shadow:none;border:0}.csh .row{display:none}}
+.ok-tag{color:var(--ok);font-weight:700}.bad-tag{color:var(--bad);font-weight:700}
+svg text{font-family:var(--f-body)}
+/* test yourself */
+.tbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 20px -14px rgba(20,40,80,.4)}
+.tbar .ttl{font-weight:700}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:1.5px solid var(--line);background:var(--paper);cursor:pointer}
+.dot.c{background:var(--ok);border-color:var(--ok);color:#fff}.dot.p{background:#F59E0B;border-color:#F59E0B;color:#fff}.dot.x{background:var(--bad);border-color:var(--bad);color:#fff}
+.dot.now{box-shadow:0 0 0 3px var(--acc)}
+.tbtns{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.tmsg{font-size:14px;color:var(--bad);font-weight:600;width:100%}
+.tmsg:empty{display:none}
+.tform{display:flex;flex-wrap:wrap;gap:12px}
+.tform label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.tform input{padding:8px 10px;border-radius:9px;border:1.5px solid var(--line);min-width:200px}
+.rtab{width:100%;border-collapse:collapse;font-size:15px}.rtab th,.rtab td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.rtab td.pts{font-weight:700;white-space:nowrap}
+body.testing #browse,body.testing .blurb,body.testing #tOpenBtn,body.testing .prac,body.testing .src{display:none!important}
+body.intest #browse,body.intest .blurb,body.intest #practice,body.intest #explore{display:none!important}
+body.testing #practice{display:grid!important}
+#practice{display:grid;gap:18px}
+.foot{text-align:center;color:var(--ink-soft);font-size:13px;margin-top:10px}
+/* diagrams */
+.fig{display:flex;justify-content:center;background:#FCFDFE;border:1px solid var(--line);border-radius:14px;padding:6px;min-width:0;overflow:hidden}
+.fig svg{display:block}
+.fig.picking{border-color:var(--sel);box-shadow:0 0 0 3px var(--sel-soft)}
+.flab{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:18px;color:#0B4F6E}
+.flab .ML__latex{font-size:1em}
+.fig .hlp{fill:rgba(37,99,235,.36);stroke:#1D4ED8;stroke-width:3;animation:fl .5s ease-in-out 6 alternate}
+.fig .hlm{fill:rgba(220,38,38,.5);stroke:#C42842;stroke-width:3;stroke-dasharray:7 4;animation:fl .5s ease-in-out 6 alternate}
+.fig .hlL{fill:none;stroke:#EA580C;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;animation:fl .5s ease-in-out 6 alternate}
+.fig .hlLm{fill:none;stroke:#C42842;stroke-width:6;stroke-dasharray:8 6;animation:fl .5s ease-in-out 6 alternate}
+@keyframes fl{from{opacity:1}to{opacity:.15}}
+@media (prefers-reduced-motion:reduce){.fig .hlp,.fig .hlm,.fig .hlL,.fig .hlLm{animation:none}}
+.fig .hit{fill:rgba(255,255,255,0);cursor:pointer;pointer-events:all}
+.fig .hit:hover{fill:rgba(217,119,6,.28)}
+.fig .hitL{fill:none;stroke:rgba(255,255,255,0);stroke-width:22;cursor:pointer;pointer-events:stroke;stroke-linecap:round}
+.fig .hitL:hover{stroke:rgba(217,119,6,.45)}
+.figkey{font-size:14px;color:var(--ink-soft);display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin:0;min-height:0}
+.figkey:empty{display:none}
+.figkey .a{color:#1D4ED8;font-weight:700}.figkey .s{color:#C42842;font-weight:700}
+.note.pickn{background:var(--sel-soft);border:1px solid #F2C877;color:#7A4A00;font-weight:600}
+.btn.eyeb{justify-self:start;min-height:32px;font-size:13px;padding:4px 10px;background:var(--acc-soft);border-color:#A9D6EA;color:#0A4A66}
+.sol .sl b{min-width:110px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
+</head><body>
+<div class="page">
+ <header class="top">
+  <div class="brand"><h1><span class="logo">rθ</span>Slice of Pi</h1><p>Sec 3 Chapter 8: Arc Length, Area of Sector and Radian Measure. Use radians to find arcs and sectors, then solve shaded-region problems piece by piece.</p></div>
+  <div class="topR"><div class="row"><span class="pill" id="prog"></span><button class="btn" id="csOpen">📋 Cheat sheet</button><button class="btn pri" id="tOpenBtn">📝 Test yourself</button></div><div class="pbar"><i id="pbar"></i></div></div>
+ </header>
+ <div class="cs" id="cs" hidden role="dialog" aria-modal="true" aria-labelledby="csH"><div class="csbox">
+  <div class="csh"><h2 id="csH">Arc length, sector area and radians cheat sheet</h2><div class="row"><button class="btn sm" type="button" id="csPrint">Print</button><button class="btn sm pri" type="button" id="csClose">Close</button></div></div>
+  <div class="csg" id="csBody"></div></div></div>
+
+ <div id="browse"><div class="tabbar">
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Topic"></nav>
+  <div class="lv" id="lv" role="group" aria-label="Difficulty">
+   <button data-lvl="1" aria-pressed="true">Easy</button><button data-lvl="2" aria-pressed="false">Medium</button><button data-lvl="3" aria-pressed="false">Hard</button><button data-lvl="explore" aria-pressed="false">🔍 Explore</button>
+  </div>
+ </div></div>
+ <p class="blurb" id="blurb"></p>
+
+ <section class="card" id="tintro" hidden>
+  <p class="eyebrow">Test yourself</p>
+  <h2 style="margin:2px 0 6px;font:700 26px var(--f-display)">Arc length, sector area and radian measure test</h2>
+  <p style="margin:0 0 6px">Ten questions across the whole chapter: radians, arc length, sector area and shaded-region problems. Each question is worth <b>10 points</b>. Wrong attempts, hints and shown solutions cost points, so try each step yourself first.</p>
+  <p class="muted" id="tLast" style="margin:0 0 10px;color:var(--ink-soft)"></p>
+  <div class="tform"><label>Name <input id="tName" autocomplete="name" placeholder="Your name"></label><label>Class <input id="tClass" placeholder="e.g. 3E2"></label></div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" id="tStart" disabled>Start test</button><button class="btn" id="tCancel">Back to practice</button></div>
+ </section>
+ <section class="card" id="tres" hidden><div id="tresBody"></div></section>
+ <div class="tbar" id="tbar" hidden>
+  <span class="ttl" id="tTitle"></span><div class="dots" id="tDots"></div>
+  <div class="tbtns"><button class="btn sm" id="tPrev">◀ Prev</button><button class="btn sm" id="tNext">Next ▶</button><button class="btn sm hintb" id="tHint">💡 Hint</button><button class="btn sm solb" id="tSol">Show solution</button><button class="btn sm pri" id="tSubmit">Submit test</button><button class="btn sm" id="tQuit">Quit test</button></div>
+  <span class="tmsg" id="tMsg" aria-live="polite"></span>
+ </div>
+
+ <section id="practice"></section>
+ <section id="explore" class="card ex" hidden></section>
+ <p class="foot">Made By WONJON</p>
+</div>
+<script>
+'use strict';
+/* ================= utilities ================= */
+const $ = s => document.querySelector(s);
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/* round to s significant figures, half up, ignoring binary noise (1.095 -> 1.10) */
+const sig = (x, s) => { x = Number(x); if (!x || !isFinite(x)) return x; const e = Math.floor(Math.log10(Math.abs(x))), f = Math.pow(10, s - 1 - e), r = Math.round(Number((x * f).toFixed(6))); return Number((f >= 1 ? r / f : r * Math.pow(10, e - s + 1)).toPrecision(15)); };
+const r2 = x => Math.round(x * 100) / 100;
+/* number to LaTeX with thin-space thousands groups (Singapore style 15 000) */
+function nL(x, dp) {
+  let s = dp == null ? String(+Number(x).toPrecision(12)) : Number(x).toFixed(dp);
+  let neg = s[0] === '-'; if (neg) s = s.slice(1);
+  let [a, b] = s.split('.');
+  if (a.length > 4) a = a.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,');
+  if (b && b.length > 4) b = b.replace(/(\d{3})(?=\d)/g, '$1\\,');
+  return (neg ? '-' : '') + a + (b ? '.' + b : '');
+}
+const nT = (x, dp) => nL(x, dp).replace(/\\,/g, ' ');              // plain-text version
+const money = x => '\\$' + nL(x, 2);
+const mT = x => '&#36;' + (Number.isInteger(x) ? nT(x) : nT(x, 2));
+/* standard form LaTeX of x to s significant figures */
+function sfParts(x, s) { let e = Math.floor(Math.log10(Math.abs(x))); let m = sig(x / Math.pow(10, e), s); if (Math.abs(m) >= 10) { m = sig(m / 10, s); e++; } return [m, e]; }
+function sfL(x, s) { const [m, e] = sfParts(x, s || 3); return (m === 1 ? '1' : nL(m)) + '\\times10^{' + e + '}'; }
+function fracL(p, q) { const g = gcd(p, q); p /= g; q /= g; if (q < 0) { p = -p; q = -q; } return q === 1 ? String(p) : (p < 0 ? '-' : '') + '\\frac{' + Math.abs(p) + '}{' + q + '}'; }
+/* exponent LaTeX for a rational p/q */
+function expL(p, q) { q = q || 1; const g = gcd(p, q); p /= g; q /= g; if (q < 0) { p = -p; q = -q; } return q === 1 ? String(p) : (p < 0 ? '-' : '') + '\\frac{' + Math.abs(p) + '}{' + q + '}'; }
+/* x^e with e=1 dropped, e=0 gives '' */
+function pw(v, p, q) { q = q || 1; if (p === 0) return ''; if (p === q) return v; return v + '^{' + expL(p, q) + '}'; }
+/* monomial c x^a y^b ... (integer powers, may be negative) */
+function mono(c, pairs) { let s = c === 1 && pairs.some(p => p[1]) ? '' : c === -1 && pairs.some(p => p[1]) ? '-' : String(c); pairs.forEach(([v, e, q]) => { s += pw(v, e, q); }); return s || '1'; }
+/* positive index form of c * prod v^e : split positives up, negatives down; c = [num, den] */
+function posForm(cn, cd, pairs) {
+  const g = gcd(cn, cd); cn /= g; cd /= g;
+  let top = cn === 1 ? '' : String(cn), bot = cd === 1 ? '' : String(cd);
+  pairs.forEach(([v, p, q]) => { q = q || 1; if (p * q > 0) top += pw(v, Math.abs(p), Math.abs(q)); else if (p) bot += pw(v, Math.abs(p), Math.abs(q)); });
+  if (!top) top = '1';
+  return bot ? '\\frac{' + top + '}{' + bot + '}' : top;
+}
+
+/* ================= math display (MathLive static markup) ================= */
+const HAS_ML = () => !!(window.MathLive && MathLive.convertLatexToMarkup);
+function M(latex, cls) {
+  if (HAS_ML()) { try { return '<span class="ml' + (cls ? ' ' + cls : '') + '">' + MathLive.convertLatexToMarkup(latex) + '</span>'; } catch (e) { } }
+  return '<span class="ml">' + esc(latex) + '</span>';
+}
+/* text with $...$ inline math */
+function tx(s) { return String(s).replace(/\\\$/g, '\u0001').split(/(\$[^$]*\$)/).map(p => p[0] === '$' && p.length > 1 ? M(p.slice(1, -1).replace(/\u0001/g, '\\$')) : p.replace(/\u0001/g, '&#36;')).join(''); }
+
+/* ================= LaTeX expression parser (for checking answers) ================= */
+function prep(s) {
+  return String(s).replace(/\^\{\\circ\}|\^\\circ|\\degree|\\circ|°/g, '°')
+    .replace(/\\(?:m?left|m?right|bigl|bigr|Bigl|Bigr|big|Big)(?![a-zA-Z])/g, '')
+    .replace(/\\lparen/g, '(').replace(/\\rparen/g, ')').replace(/\\lbrack/g, '[').replace(/\\rbrack/g, ']')
+    .replace(/\\placeholder(\[[^\]]*\])?\{[^}]*\}/g, '?')
+    .replace(/\{,\}/g, '').replace(/\\[,;:! ]|~/g, '').replace(/\\(?:d|t)frac/g, '\\frac')
+    .replace(/\\mathrm\{([^}]*)\}|\\operatorname\{([^}]*)\}|\\mathit\{([^}]*)\}/g, (m, a, b, c) => a || b || c || '')
+    .replace(/\\text\{[^}]*\}/g, '').replace(/\\displaystyle/g, '')
+    .replace(/×/g, '\\times ').replace(/÷/g, '\\div ').replace(/[−–]/g, '-').replace(/·/g, '\\cdot ')
+    .replace(/\\exponentialE/g, 'e').replace(/,/g, '')
+    .replace(/\s+/g, '');
+}
+function tokenize(s) {
+  const t = [], re = /\\[a-zA-Z]+|\d+\.?\d*|\.\d+|[a-zA-Z]|[-+*/^_(){}\[\]?!|=<>°]/g; let m, last = 0;
+  while ((m = re.exec(s))) { if (m.index !== last) throw new Error('bad'); t.push(m[0]); last = re.lastIndex; }
+  if (last !== s.length) throw new Error('bad');
+  return t;
+}
+function parseLatex(src) {
+  const T = tokenize(prep(src)); let i = 0;
+  const peek = () => T[i], next = () => T[i++];
+  const expect = c => { if (T[i] !== c) throw new Error('expected ' + c); i++; };
+  const isNum = t => t != null && /^(\d|\.\d)/.test(t);
+  const starts = t => t != null && (isNum(t) || /^[a-zA-Z]$/.test(t) || t === '(' || t === '{' || t === '\\frac' || t === '\\sqrt' || t === '\\pi' || t === '?' || t === '\\sin' || t === '\\cos' || t === '\\tan');
+  function expr() { let a = term(); while (peek() === '+' || peek() === '-') { const o = next(); a = [o, a, term()]; } return a; }
+  function term() {
+    let a = unary();
+    for (;;) {
+      const t = peek();
+      if (t === '\\times' || t === '\\cdot' || t === '*' || t === '\\ast') { next(); a = ['*', a, unary()]; }
+      else if (t === '\\div' || t === '/') { next(); a = ['/', a, unary()]; }
+      else if (starts(t)) a = ['*', a, power()];
+      else return a;
+    }
+  }
+  function unary() { if (peek() === '-') { next(); return ['neg', unary()]; } if (peek() === '+') { next(); return unary(); } return power(); }
+  function power() { let b = primary(); while (peek() === '^' || peek() === '_' || peek() === '°') { const o = next(); if (o === '°') { b = ['deg', b]; continue; } const e = expo(); if (o === '^') b = ['^', b, e]; } return b; }
+  function expo() {
+    const t = peek();
+    if (t === '{') { next(); const e = expr(); expect('}'); return e; }
+    if (t === '-') { next(); return ['neg', expo()]; }
+    if (isNum(t)) { next(); return ['n', parseFloat(t)]; }
+    return primary();
+  }
+  function single() { // one argument of \frac or \sqrt without braces: \frac23
+    const t = peek();
+    if (t === '{') { next(); const e = expr(); expect('}'); return e; }
+    if (isNum(t) && t.length > 1 && !t.startsWith('.')) { T[i] = t.slice(1); return ['n', +t[0]]; }
+    return primary();
+  }
+  function primary() {
+    const t = next();
+    if (t == null) throw new Error('end');
+    if (isNum(t)) return ['n', parseFloat(t)];
+    if (/^[a-zA-Z]$/.test(t)) return ['v', t];
+    if (t === '(' || t === '[') { const e = expr(); expect(t === '(' ? ')' : ']'); return ['()', e]; }
+    if (t === '{') { const e = expr(); expect('}'); return e; }
+    if (t === '\\frac') { const a = single(), b = single(); return ['/', a, b, 'f']; }
+    if (t === '\\sqrt') { let n = ['n', 2]; if (peek() === '[') { next(); n = expr(); expect(']'); } return ['root', single(), n]; }
+    if (t === '\\sin' || t === '\\cos' || t === '\\tan') { let inv = false; if (peek() === '^') { next(); const e = expo(); try { inv = ev(e, {}) === -1; } catch (x) { } if (!inv) throw new Error('trig power'); } const arg = peek() === '(' ? primary() : power(); return ['fn', t.slice(1) + (inv ? 'i' : ''), arg]; }
+    if (t === '\\pi') return ['n', Math.PI];
+    if (t === '?') throw new Error('empty');
+    throw new Error('token ' + t);
+  }
+  if (!T.length) throw new Error('empty');
+  const r = expr(); if (i < T.length) throw new Error('extra');
+  return r;
+}
+function ev(n, env) {
+  switch (n[0]) {
+    case 'n': return n[1];
+    case 'v': if (!(n[1] in env)) throw new Error('var ' + n[1]); return env[n[1]];
+    case '()': return ev(n[1], env);
+    case 'neg': return -ev(n[1], env);
+    case '+': return ev(n[1], env) + ev(n[2], env);
+    case '-': return ev(n[1], env) - ev(n[2], env);
+    case '*': return ev(n[1], env) * ev(n[2], env);
+    case '/': return ev(n[1], env) / ev(n[2], env);
+    case '^': { const b = ev(n[1], env), e = ev(n[2], env); return Math.pow(b, e); }
+    case 'deg': return ev(n[1], env);
+    case 'fn': { const isD = m => m[0] === 'deg' || (m[0] === '()' && isD(m[1])); let a = ev(n[2], env); const f = n[1]; if (f.endsWith('i')) return f === 'sini' ? Math.asin(a) : f === 'cosi' ? Math.acos(a) : Math.atan(a); if (isD(n[2]) || Math.abs(a) > 7) a = a * Math.PI / 180; return Math[f](a); }
+    case 'root': { const a = ev(n[1], env), k = ev(n[2], env); return a < 0 && k % 2 === 1 ? -Math.pow(-a, 1 / k) : Math.pow(a, 1 / k); }
+  }
+  throw new Error('node');
+}
+const isConst = n => { try { ev(n, {}); return true; } catch (e) { return false; } };
+/* structure facts used by the form checks */
+function facts(ast) {
+  const f = { vars: {}, negExp: false, root: false, brPow: false, numPow: false, nums: [], hasVar: false, ops: {} };
+  (function walk(n, inExp) {
+    if (!Array.isArray(n)) return;
+    f.ops[n[0]] = (f.ops[n[0]] || 0) + 1;
+    if (n[0] === 'v') { if (!inExp) { f.vars[n[1]] = (f.vars[n[1]] || 0) + 1; f.hasVar = true; } }
+    if (n[0] === 'n' && !inExp && !n.base) f.nums.push(n[1]);
+    if (n[0] === 'root') f.root = true;
+    if (n[0] === '^') {
+      const b = n[1]; let e = null; try { e = ev(n[2], {}); } catch (x) { }
+      if (e != null && e < 0) f.negExp = true;
+      if (e == null && n[2][0] === 'neg') f.negExp = true;
+      if (b[0] !== 'v' && b[0] !== 'n') f.brPow = true;
+      if (b[0] === 'n') { f.numPow = true; b.base = 1; }
+      walk(n[1], inExp); walk(n[2], true); return;
+    }
+    for (let k = 1; k < n.length; k++) walk(n[k], inExp);
+  })(ast, false);
+  return f;
+}
+
+/* ================= answer checkers: return true, or a message ================= */
+const VALS = [[1.37, 0.83, 2.21, 1.71, 0.59, 1.13, 2.57, 0.71], [0.62, 1.94, 1.29, 0.77, 2.43, 1.52, 0.88, 1.66], [2.08, 1.41, 0.69, 2.31, 1.17, 0.93, 1.83, 2.66]];
+const LET = 'abcdefghjkmnpqrstuvwxyz'.split('');
+function envs() { return VALS.map(row => { const e = {}; LET.forEach((l, k) => e[l] = row[k % row.length] + k * 0.013); return e; }); }
+const close = (a, b, tol) => isFinite(a) && isFinite(b) && Math.abs(a - b) <= (tol || 1e-7) * Math.max(1, Math.abs(a), Math.abs(b));
+function sameValue(ast, target) { const T = typeof target === 'string' ? parseLatex(target) : target; return envs().every(e => { let a, b; try { a = ev(ast, e); b = ev(T, e); } catch (x) { return false; } return isFinite(a) && isFinite(b) && close(a, b, 1e-7); }); }
+const rclose = (a, b) => isFinite(a) && isFinite(b) && (b === 0 ? Math.abs(a) < 1e-12 : Math.abs(a - b) <= 1e-9 * Math.abs(b));
+function readAst(latex) { try { return parseLatex(latex); } catch (e) { return null; } }
+
+/* ================= answer checkers: return true, {ok,work}, or a message ================= */
+const NOREAD = 'I can\'t read that yet. Check for empty boxes or a missing bracket. If you made a fraction or a power, press → to come out of it before typing more.';
+const UNIT = '(?:cm|mm|km|m|rad|radians?|units?)';
+const stripU = l => { let t = String(l).replace(/\\\$/g, '').replace(/\\operatorname\{\\mathrm\{([a-z]+)\}\}/g, '\\mathrm{$1}').replace(/\\operatorname\{([a-z]+)\}/g, '\\mathrm{$1}')
+    .replace(new RegExp('\\\\(?:mathrm|text|operatorname)\\{\\s*' + UNIT + '\\s*\\}(?:\\^\\{?[23]\\}?)?', 'g'), '').replace(new RegExp(UNIT + '(?:\\^\\{?[23]\\}?)?\\s*$'), '').replace(/\\[,;: ]|\\!/g, '').trim();
+  const segs = t.split(/=|\\approx/).map(x => x.trim()).filter(x => x); return segs.length ? segs[segs.length - 1] : t; };
+const isPlain = a => a[0] === 'n' || (a[0] === 'neg' && a[1][0] === 'n') || (a[0] === 'deg' && a[1][0] === 'n');
+const decs = l => { const m = String(l).replace(/\\[,;: ]/g, '').match(/\.(\d+)/); return m ? m[1].length : 0; };
+const CK = {
+  num(v, o) {
+    o = o || {};
+    return latex0 => {
+      const latex = stripU(latex0), a = readAst(latex); if (!a) return NOREAD;
+      let x; try { x = ev(a, {}); } catch (e) { return 'Type a number only (no letters). For $\\pi$ use the $\\pi$ key.'; }
+      if (!isFinite(x)) return 'Not quite. Check your working.';
+      const isDeg = o.deg || o.post === DEG;
+      if (a[0] === 'deg' && !isDeg) return 'This answer is in radians, so leave out the degree sign.';
+      const plain = isPlain(a), ok = () => plain ? true : { ok: true, work: true };
+      const near = y => y && Math.abs(x - y) <= 0.006 * Math.abs(y), PIf = '$\\frac{\\pi}{180}$', IPf = '$\\frac{180}{\\pi}$';
+      const spec = !v || near(v) ? '' : near(v * 180 / PI) ? (isDeg ? 'Check the conversion. To change radians to degrees, multiply by ' + IPf + ' once only.' : 'That looks like you used the angle in degrees in a radian formula. Change the angle to radians first (multiply by ' + PIf + ').') : near(v * PI / 180) ? (isDeg ? 'That is still in radians, or you multiplied by ' + PIf + '. To change radians to degrees, multiply by ' + IPf + '.' : 'Too small. Did you change to radians twice? Multiply degrees by ' + PIf + ' only once.') : near(2 * v) ? 'That is double the answer. Did you forget the $\\frac{1}{2}$ in $\\frac{1}{2}r^{2}\\theta$, or use the diameter instead of the radius?' : near(v / 2) ? 'That is half the answer. Check the formula and that you used the radius (not half of it).' : (near(v * PI) || near(v / PI)) ? 'Check where $\\pi$ belongs in your working.' : '';
+      const wr = o.wrong || spec || (v && close(x, -v, 1e-9) ? 'Not quite. Check the sign.' : Math.abs(x - v) <= 0.1 * Math.abs(v || 1) ? 'Close, but not quite. Check your working.' : 'Not quite. Check your working, or open the hint.');
+      if (o.simpFrac) { const m = latex.match(/^\\frac\{?(\d+)\}?\{?(\d+)\}?$/); if (m && gcd(+m[1], +m[2]) > 1 && close(x, v, 1e-9)) return 'Correct value, but simplify the fraction fully.'; }
+      if (o.exact) return close(x, v, 1e-9) ? ok() : wr;
+      if (o.dp != null) {
+        if (Math.abs(x - v) <= 0.5 * Math.pow(10, -o.dp) + 2e-4 * Math.abs(v) + 1e-9) return (!plain || Math.abs(x - v) < 1e-9 || decs(latex) === o.dp) ? ok() : 'Give your answer correct to ' + o.dp + ' decimal place' + (o.dp > 1 ? 's' : '') + '.';
+        return Math.abs(x - v) / Math.abs(v || 1) < 0.01 ? 'Very close. Check your rounding: give ' + o.dp + ' decimal place' + (o.dp > 1 ? 's' : '') + ', and keep 5 s.f. in your working.' : wr;
+      }
+      const sf = o.sf || 3, half = 0.5 * Math.pow(10, Math.floor(Math.log10(Math.abs(v))) - sf + 1) * 1.0001;
+      if (Math.abs(x - v) <= half + 2e-4 * Math.abs(v) || close(x, v, 1e-9)) return ok();
+      if (Math.abs(x - v) / Math.abs(v) < 0.012) return sf >= 5 ? 'Very close. In working, keep 5 significant figures (or type the whole calculation).' : 'Very close. Give your answer correct to ' + sf + ' significant figures, and keep 5 s.f. in your working.';
+      return wr;
+    };
+  },
+  /* exact answer in terms of pi */
+  pi(v) {
+    return latex0 => {
+      const latex = stripU(latex0), a = readAst(latex); if (!a) return NOREAD;
+      let x; try { x = ev(a, {}); } catch (e) { return 'Type your answer in terms of $\\pi$ (use the $\\pi$ key).'; }
+      if (!close(x, v, 1e-9)) return Math.abs(x - v) < 0.006 * Math.abs(v) ? 'That is a decimal approximation. Give the exact answer in terms of $\\pi$.' : close(x, v * 180 / Math.PI, 1e-6) ? 'That is in degrees. Give the answer in radians, in terms of $\\pi$.' : 'Not quite. Check your working, or open the hint.';
+      if (!/\\pi/.test(latex)) return 'Correct value, but leave the answer in terms of $\\pi$.';
+      if (/\d\.\d/.test(latex)) return 'Use fractions, not decimals, in an exact answer.';
+      if (a[0] === 'deg') return 'This answer is in radians, so leave out the degree sign.';
+      if (/\\times|\\cdot|\\div|[+]|[^{\s]\s*-/.test(latex)) return { ok: true, work: true };
+      const ints = (latex.match(/\d+/g) || []).map(Number); if (ints.length === 2 && gcd(ints[0], ints[1]) > 1) return 'Correct, but simplify the fraction.';
+      return true;
+    };
+  }
+};
+
+/* ================= on-screen keypad ================= */
+try { if (window.MathfieldElement) { MathfieldElement.fontsDirectory = 'https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/'; MathfieldElement.soundsDirectory = null; } } catch (e) { }
+const KEYDEF = {
+  pi: { l: '\\pi', ins: '\\pi', t: 'pi', tip: 'pi' },
+  frac: { l: '\\frac{\\square}{\\square}', ins: '\\frac{#?}{#?}', t: '/', tip: 'fraction' },
+  sq: { l: '\\square^{2}', ins: '#@^{2}', t: '^2', tip: 'squared' },
+  pow: { l: '\\square^{n}', ins: '#@^{#?}', t: '^', tip: 'power' },
+  root: { l: '\\sqrt{\\square}', ins: '\\sqrt{#?}', t: 'sqrt(', tip: 'square root' },
+  croot: { l: '\\sqrt[3]{\\square}', ins: '\\sqrt[3]{#?}', t: 'cbrt(', tip: 'cube root' },
+  times: { l: '\\times', ins: '\\times', t: '*', tip: 'times' },
+  paren: { l: '(\\square)', ins: '\\left(#?\\right)', t: '(', tip: 'brackets' },
+  deg: { l: '\\square^{\\circ}', ins: '^{\\circ}', t: '°', tip: 'degrees' },
+  sin: { l: '\\sin', ins: '\\sin\\left(#?\\right)', t: 'sin(', tip: 'sine' },
+  cos: { l: '\\cos', ins: '\\cos\\left(#?\\right)', t: 'cos(', tip: 'cosine' },
+  tan: { l: '\\tan', ins: '\\tan\\left(#?\\right)', t: 'tan(', tip: 'tangent' },
+  neg: { l: '-', ins: '-', t: '-', tip: 'minus' },
+  lt: { l: '\\leftarrow', cmd: 'moveToPreviousChar', tip: 'move left' },
+  rt: { l: '\\rightarrow', cmd: 'moveToNextChar', tip: 'move right' },
+  bk: { txt: '⌫', cmd: 'deleteBackward', tip: 'delete' }
+};
+const KEYSETS = {
+  arc: ['pi', 'frac', 'sq', 'root', 'times', 'paren', 'sin', 'cos', 'tan', 'deg', 'lt', 'rt', 'bk'],
+  deg: ['pi', 'frac', 'deg', 'times', 'paren', 'lt', 'rt', 'bk'],
+  vol: ['pi', 'frac', 'sq', 'pow', 'root', 'croot', 'times', 'paren', 'lt', 'rt', 'bk']
+};
+function keypad(set, getField) {
+  const box = document.createElement('div'); box.className = 'keys'; box.setAttribute('aria-label', 'Maths keypad');
+  (KEYSETS[set] || KEYSETS.arc).forEach(k => {
+    const d = KEYDEF[k], b = document.createElement('button'); b.type = 'button'; b.title = d.tip; b.setAttribute('aria-label', d.tip);
+    b.innerHTML = d.txt ? d.txt : M(d.l);
+    b.addEventListener('mousedown', e => e.preventDefault());
+    b.addEventListener('click', () => {
+      const f = getField(); if (!f) return;
+      if (f.tagName === 'MATH-FIELD') { if (d.cmd) f.executeCommand(d.cmd); else f.executeCommand(['insert', d.ins, { focus: true, selectionMode: 'placeholder' }]); f.focus(); }
+      else { if (d.cmd === 'deleteBackward') f.value = f.value.slice(0, -1); else if (!d.cmd) f.value += d.t; f.focus(); }
+    });
+    box.appendChild(b);
+  });
+  return box;
+}
+const COARSE = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+function seeFig(el, on) {
+  let b = document.getElementById('seeFig');
+  if (!b) { b = document.createElement('button'); b.id = 'seeFig'; b.type = 'button'; b.className = 'btn sm pri'; b.textContent = '👁 See the diagram ↑'; b.hidden = true; document.body.appendChild(b);
+    b.addEventListener('click', () => { b.hidden = true; b._el && b._el.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+    window.addEventListener('scroll', () => { if (!b.hidden && b._el) { const r = b._el.getBoundingClientRect(); if (r.bottom > 40 && r.top < innerHeight - 40) b.hidden = true; } }, { passive: true }); }
+  b._el = el; if (!on || !el || innerWidth >= 980 || !el.isConnected) { b.hidden = true; return; }
+  const r = el.getBoundingClientRect(); b.hidden = r.bottom > 60 && r.top < innerHeight - 60;
+}
+function makeField() {
+  if (window.customElements && customElements.get('math-field')) {
+    const f = document.createElement('math-field'); f.className = 'mf'; f.setAttribute('math-virtual-keyboard-policy', COARSE ? 'auto' : 'manual'); f.setAttribute('aria-label', 'answer');
+    try { f.inlineShortcuts = { pi: '\\pi', sin: '\\sin', cos: '\\cos', tan: '\\tan', theta: '\\theta' }; f.smartFence = true; f.menuItems = []; } catch (e) { }
+    return f;
+  }
+  const f = document.createElement('input'); f.className = 'mfb'; f.setAttribute('autocomplete', 'off'); f.setAttribute('aria-label', 'answer'); return f;
+}
+
+/* ================= diagram engine =================
+   A figure F = { R: {id: {d: segs, n: name, line?: 1, eo?: 1}}, draw: [{d: segs, c, w, dash}], lab: [...], dots: [...], shade: [ids] }
+   segs are path pieces in maths coordinates (y up): {M:p} {L:p} {A:[centre, r, a1, a2]} (anticlockwise if a2 > a1) {Z:1}.
+   hl: region ids to flash; '-id' flashes red (to subtract). pick: ids made clickable. */
+const PI = Math.PI;
+const pt = (c, r, a) => [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)];
+const vsub = (a, b) => [a[0] - b[0], a[1] - b[1]], vadd = (a, b) => [a[0] + b[0], a[1] + b[1]], vmul = (a, k) => [a[0] * k, a[1] * k], vlen = a => Math.hypot(a[0], a[1]), vnorm = a => vmul(a, 1 / vlen(a));
+const S = {
+  sec: (c, r, a1, a2) => [{ M: c }, { L: pt(c, r, a1) }, { A: [c, r, a1, a2] }, { Z: 1 }],
+  seg: (c, r, a1, a2) => [{ M: pt(c, r, a1) }, { A: [c, r, a1, a2] }, { Z: 1 }],
+  ann: (c, r1, r2, a1, a2) => [{ M: pt(c, r2, a1) }, { A: [c, r2, a1, a2] }, { L: pt(c, r1, a2) }, { A: [c, r1, a2, a1] }, { Z: 1 }],
+  poly: ps => [{ M: ps[0] }].concat(ps.slice(1).map(p => ({ L: p })), [{ Z: 1 }]),
+  path: ps => [{ M: ps[0] }].concat(ps.slice(1).map(p => ({ L: p }))),
+  arc: (c, r, a1, a2) => [{ M: pt(c, r, a1) }, { A: [c, r, a1, a2] }],
+  line: (a, b) => [{ M: a }, { L: b }],
+  circ: (c, r) => [{ M: pt(c, r, 0) }, { A: [c, r, 0, 2 * PI] }, { Z: 1 }]
+};
+const cat = (...a) => [].concat(...a);
+const tail = s => s.slice(1);
+const PL = (p, t, o) => ({ p, t, o });
+const ML = (p, m, o) => ({ p, m, o });
+const dirOff = (a, k) => [(k || 16) * Math.cos(a), -(k || 16) * Math.sin(a)];
+function rightMark(P, U, V, k) { const u = vnorm(vsub(U, P)), v = vnorm(vsub(V, P)), a = vadd(P, vmul(u, k)), c = vadd(P, vmul(v, k)), b = vadd(a, vmul(v, k)); return { d: S.path([a, b, c]), w: 1.5 }; }
+let FIGN = 0;
+function figSVG(F, hl, pick) {
+  hl = hl || [];
+  const W = F.w || 440, pad = F.pad || 42, maxH = F.maxH || 330, all = [];
+  const scan = segs => segs.forEach(g => { if (g.M) all.push(g.M); else if (g.L) all.push(g.L); else if (g.A) { const [c, r, a1, a2] = g.A; for (let k = 0; k <= 36; k++) all.push(pt(c, r, a1 + (a2 - a1) * k / 36)); } });
+  F.draw.forEach(d => scan(d.d)); (F.shade || []).forEach(k => F.R[k] && scan(F.R[k].d)); (F.dots || []).forEach(p => all.push(p)); (F.extra || []).forEach(p => all.push(p));
+  if (!all.length) Object.values(F.R).forEach(r => scan(r.d));
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  all.forEach(([x, y]) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; });
+  const bw = Math.max(x1 - x0, 1e-6), bh = Math.max(y1 - y0, 1e-6), s = Math.min((W - 2 * pad) / bw, (maxH - 2 * pad) / bh);
+  const H = Math.round(bh * s + 2 * pad), ox = (W - bw * s) / 2;
+  const TX = p => [ox + (p[0] - x0) * s, pad + (y1 - p[1]) * s], T = p => { const q = TX(p); return q[0].toFixed(1) + ' ' + q[1].toFixed(1); };
+  const D = segs => segs.map(g => {
+    if (g.M) return 'M' + T(g.M); if (g.L) return 'L' + T(g.L); if (g.Z) return 'Z';
+    const [c, r, a1, a2] = g.A, n = Math.max(1, Math.ceil(Math.abs(a2 - a1) / (PI * 0.98))), rs = (r * s).toFixed(1); let o = '';
+    for (let i = 1; i <= n; i++) o += 'A' + rs + ' ' + rs + ' 0 0 ' + (a2 > a1 ? 0 : 1) + ' ' + T(pt(c, r, a1 + (a2 - a1) * i / n));
+    return o;
+  }).join('');
+  const id = 'hatch' + (++FIGN), fr = r => ' fill-rule="' + (r.eo ? 'evenodd' : 'nonzero') + '"';
+  let o = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="diagram">';
+  o += '<defs><pattern id="' + id + '" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#E6ECF4"/><line x1="0" y1="0" x2="0" y2="9" stroke="#8FA3BF" stroke-width="2.4"/></pattern></defs>';
+  (F.fills || []).forEach(f => { o += '<path d="' + D(f.d) + '" fill="' + f.c + '"' + fr(f) + ' stroke="none"/>'; });
+  (F.shade || []).forEach(k => { const r = F.R[k]; if (r) o += '<path d="' + D(r.d) + '" fill="url(#' + id + ')"' + fr(r) + ' stroke="none"/>'; });
+  hl.forEach(h => { const neg = h[0] === '-', r = F.R[neg ? h.slice(1) : h]; if (!r) return; o += '<path class="' + (r.line ? (neg ? 'hlLm' : 'hlL') : (neg ? 'hlm' : 'hlp')) + '" d="' + D(r.d) + '"' + fr(r) + '/>'; });
+  F.draw.forEach(d => { o += '<path d="' + D(d.d) + '" fill="none" stroke="' + (d.c || '#14243A') + '" stroke-width="' + (d.w || 2.4) + '"' + (d.dash ? ' stroke-dasharray="6 5"' : '') + ' stroke-linejoin="round" stroke-linecap="round"/>'; });
+  (F.dots || []).forEach(p => { const q = TX(p); o += '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="3.2" fill="#14243A"/>'; });
+  (F.lab || []).forEach(l => {
+    const q = TX(l.p), X = q[0] + (l.o ? l.o[0] : 0), Y = q[1] + (l.o ? l.o[1] : 0);
+    if (l.t != null) { if (l.t !== '') o += '<text x="' + X.toFixed(1) + '" y="' + (Y + 6).toFixed(1) + '" text-anchor="middle" font-size="19" font-weight="600" fill="#14243A" style="font-family:var(--f-math)">' + esc(l.t) + '</text>'; }
+    else o += '<foreignObject x="' + (X - 80).toFixed(1) + '" y="' + (Y - 26).toFixed(1) + '" width="160" height="52" style="pointer-events:none"><div xmlns="http://www.w3.org/1999/xhtml" class="flab">' + M(l.m) + '</div></foreignObject>';
+  });
+  if (pick) pick.forEach(k => { const r = F.R[k]; if (r) o += '<path class="' + (r.line ? 'hitL' : 'hit') + '" data-r="' + k + '" d="' + D(r.d) + '"' + fr(r) + '/>'; });
+  return o + '</svg>';
+}
+const hasSub = hl => (hl || []).some(h => h[0] === '-');
+const figKey = hl => hasSub(hl) ? '<span class="a">■ blue: add</span><span class="s">▨ red: subtract</span>' : '';
+
+/* ================= question engine =================
+   Q = { src, text, fig, parts:[{ label, text, hl, steps:[step] }] }
+   step = { k:'math', p, pre, post, ans, ck, hint, why, keys, hl, after }
+        | { k:'choice', p, opts, c, bad, hint, hl, after }
+        | { k:'pick', p, opts:[region ids], c, hint, bad } */
+function mount(Q, host, ctx) {
+  const st = { Q, ctx, pi: 0, view: 0, si: Q.parts.map(() => 0), pdone: Q.parts.map(() => false), done: false, cur: null, field: null, curHl: [] };
+  const multi = Q.parts.length > 1;
+  host.innerHTML = '<div class="card qcard"><p class="eyebrow"><span class="lab"></span><span class="from src"></span></p><div class="qtext"></div>' + (Q.fig ? '<div class="fig"></div><p class="figkey"></p>' : '') + '<div class="ptabs"></div></div><div class="steps-col" style="display:grid;gap:12px;min-width:0"><div class="parts"></div><div class="actbar prac"><button class="btn newq" type="button">New question</button><span class="row"><button class="btn nexts" type="button">Next step</button><button class="btn solb showsol" type="button">Show solution</button></span></div><div class="finbox"></div></div>';
+  const qt = host.querySelector('.qtext'), ptabs = host.querySelector('.ptabs'), partsEl = host.querySelector('.parts'), figEl = host.querySelector('.fig'), keyEl = host.querySelector('.figkey');
+  host.querySelector('.lab').textContent = ctx.label || '';
+  host.querySelector('.src').textContent = Q.src ? 'Adapted from ' + Q.src : '';
+  qt.innerHTML = tx(Q.text);
+  if (ctx.practice) qt.id = 'qText';
+  let flashT = null, holdUntil = 0, pickCb = null;
+  function setFig(hl, pick) { if (!figEl) return; clearTimeout(flashT); figEl.innerHTML = figSVG(Q.fig, hl, pick); figEl.classList.toggle('picking', !!pick); keyEl.innerHTML = pick ? '<span>👆 Click on the diagram</span>' : figKey(hl); seeFig(figEl, (hl && hl.length) || pick); }
+  function stepFig(hl, pick) { const w = holdUntil - Date.now(); clearTimeout(flashT); if (w > 0) flashT = setTimeout(() => setFig(hl, pick), w); else setFig(hl, pick); }
+  if (figEl) { setFig([]); figEl.addEventListener('click', e => { const h = e.target.closest && e.target.closest('[data-r]'); if (h && pickCb) pickCb(h.getAttribute('data-r')); }); }
+  const pboxes = Q.parts.map((p, i) => {
+    const d = document.createElement('div'); d.className = 'pbox'; d.hidden = i > 0; d.style.display = 'grid'; d.style.gap = '12px';
+    d.innerHTML = (p.text ? '<p class="ptext">' + (p.label ? '<b>' + p.label + '</b> ' : '') + tx(p.text) + '</p>' : '') + '<div class="steps"></div>';
+    partsEl.appendChild(d); return d;
+  });
+  if (multi) Q.parts.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Part ' + (p.label || i + 1); b.disabled = i > 0; b.addEventListener('click', () => showPart(i, true)); ptabs.appendChild(b); });
+  else ptabs.hidden = true;
+  const partHl = i => { const p = Q.parts[i]; if (p.hl) return p.hl; for (let k = p.steps.length - 1; k >= 0; k--) { const s = p.steps[k]; if (s.after || s.hl) return s.after || s.hl; } return []; };
+  function showPart(i, user) {
+    st.view = i; pboxes.forEach((d, k) => d.hidden = k !== i); [...ptabs.children].forEach((b, k) => b.classList.toggle('on', k === i));
+    if (!user) return;
+    if (st.pdone[i]) { setFig(partHl(i)); pickCb = null; }
+    else if (st.cur && st.cur.pi === i) { const s = Q.parts[i].steps[st.cur.si]; setFig(s.k === 'pick' ? [] : s.hl, s.k === 'pick' ? s.opts : null); }
+  }
+  showPart(0);
+  host.querySelector('.newq').addEventListener('click', () => ctx.onNew && ctx.onNew());
+  host.querySelector('.showsol').addEventListener('click', () => { if (st.view !== st.pi && !st.done) showPart(st.pi, true); solvePart(st.pi); });
+  host.querySelector('.nexts').addEventListener('click', () => { showStep(); });
+  if (ctx.practice === false) host.querySelector('.actbar').remove();
+
+  const key = (pi, si) => pi + '.' + si;
+  function renderStep(pi, si) {
+    const s = Q.parts[pi].steps[si], box = pboxes[pi].querySelector('.steps');
+    const n = Q.parts.slice(0, pi).reduce((t, p) => t + p.steps.length, 0) + si + 1;
+    const el = document.createElement('div'); el.className = 'step now'; el.dataset.k = key(pi, si);
+    el.innerHTML = '<div class="sh"><span class="num">' + n + '</span><div class="sp">' + tx(s.p) + '</div></div><div class="body"></div><p class="fb" aria-live="polite"></p><div class="hintbox"></div><div class="srow prac"><button class="btn sm hintb" type="button">💡 Hint</button></div>';
+    const body = el.querySelector('.body'), fb = el.querySelector('.fb');
+    el.querySelector('.hintb').addEventListener('click', () => showHint(el, s));
+    pickCb = null; st.field = null;
+    if (s.k === 'choice') {
+      const ch = document.createElement('div'); ch.className = 'chips';
+      const order = s.noShuffle ? s.opts.map((o, i) => i) : shuffle(s.opts.map((o, i) => i));
+      order.forEach(i => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.i = i; b.innerHTML = tx(s.opts[i]);
+        b.addEventListener('click', () => {
+          if (el.classList.contains('done')) return;
+          if (i === s.c) { b.classList.add('good'); ch.querySelectorAll('.chip').forEach(x => x.disabled = true); fb.textContent = ''; complete(pi, si, el, false); }
+          else { b.classList.add('bad'); b.disabled = true; fb.className = 'fb bad'; fb.innerHTML = tx((s.bad && s.bad[i]) || 'Not this one. Think again.'); ctx.onWrong && ctx.onWrong(key(pi, si)); }
+        });
+        ch.appendChild(b);
+      });
+      body.appendChild(ch);
+      stepFig(s.hl);
+    } else if (s.k === 'pick') {
+      body.innerHTML = '<div class="note pickn">👆 Click on the diagram' + (window.innerWidth < 980 ? ' (above)' : '') + '.</div>';
+      pickCb = id => {
+        if (el.classList.contains('done') || st.cur.el !== el) return;
+        if (id === s.c) { fb.textContent = ''; complete(pi, si, el, false); }
+        else { const nm = Q.fig.R[id] && Q.fig.R[id].n; fb.className = 'fb bad'; fb.innerHTML = tx((s.bad && s.bad[id]) || ('Not that one' + (nm ? ': that is ' + nm : '') + '. Try again.')); setFig(['-' + id], s.opts); ctx.onWrong && ctx.onWrong(key(pi, si)); }
+      };
+      stepFig([], s.opts);
+    } else {
+      const row = document.createElement('div'); row.className = 'ansrow';
+      if (s.pre) row.insertAdjacentHTML('beforeend', '<span class="pre">' + M(s.pre) + '</span>');
+      const f = makeField(); row.appendChild(f);
+      if (s.post) row.insertAdjacentHTML('beforeend', '<span class="post">' + M(s.post) + '</span>');
+      const cb = document.createElement('button'); cb.type = 'button'; cb.className = 'btn sm pri'; cb.textContent = 'Check'; row.appendChild(cb);
+      body.appendChild(row); body.appendChild(keypad(s.keys || 'arc', () => f));
+      const check = () => {
+        if (el.classList.contains('done')) return;
+        const v = (f.value || '').trim();
+        if (!v) { fb.className = 'fb bad'; fb.textContent = 'Type your answer in the box first.'; return; }
+        let r; try { r = s.ck(v); } catch (e) { r = NOREAD; }
+        if (r === true || (r && r.ok)) { fb.textContent = ''; complete(pi, si, el, false, r && r.work ? v : null); }
+        else { fb.className = 'fb bad'; fb.innerHTML = tx(r); f.classList && f.classList.add('bad'); if (r !== NOREAD && !/^Type /.test(r)) ctx.onWrong && ctx.onWrong(key(pi, si)); }
+      };
+      cb.addEventListener('click', check);
+      f.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+      f.addEventListener('beforeinput', e => { if (e.inputType === 'insertLineBreak') { e.preventDefault(); check(); } });
+      f.addEventListener('input', () => { f.classList && f.classList.remove('bad'); });
+      st.field = f;
+      stepFig(s.hl);
+    }
+    box.appendChild(el); st.cur = { pi, si, el };
+    if (ctx.autofocus !== false && st.field) setTimeout(() => { try { st.field.focus({ preventScroll: true }); } catch (e) { } }, 40);
+  }
+  function showHint(el, s) { el.querySelector('.hintbox').innerHTML = '<div class="note hint">💡 ' + tx(s.hint || 'Look back at the question and the diagram.') + '</div>'; }
+  function complete(pi, si, el, shown, work) {
+    const s = Q.parts[pi].steps[si];
+    el.classList.remove('now'); el.classList.add('done'); if (shown) el.classList.add('shown');
+    const body = el.querySelector('.body');
+    if (s.k === 'choice') { if (shown) body.querySelectorAll('.chip').forEach(b => { b.disabled = true; if (+b.dataset.i === s.c) b.classList.add('good'); }); }
+    else if (s.k === 'pick') body.innerHTML = '<div class="done-ans">' + (shown ? '<span style="font-size:14px">Answer:</span> ' : '✓ ') + tx(Q.fig.R[s.c].n || '') + '</div>';
+    else body.innerHTML = '<div class="done-ans">' + (shown ? '<span style="font-size:14px">Answer:</span>' : '✓') + ' ' + M((s.pre || '') + ' ' + (work ? stripU(work) + (/=\s*$/.test(s.pre || '') ? '' : '') + '=' : '') + s.ans + ' ' + (s.post || '')) + '</div>' + (work ? '<div class="note why">Good working. It comes to ' + M(s.ans) + '.</div>' : '');
+    el.querySelector('.srow') && el.querySelector('.srow').remove();
+    el.querySelector('.fb').textContent = '';
+    if (s.why) el.insertAdjacentHTML('beforeend', '<div class="note why">' + tx(s.why) + '</div>');
+    const eye = s.after || (s.k === 'pick' ? [s.c] : s.hl);
+    if (eye && eye.length && figEl) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm eyeb'; b.textContent = '👁 Show on diagram'; b.addEventListener('click', () => { setFig(eye); figEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }); el.appendChild(b); }
+    st.field = null; pickCb = null;
+    if (eye && eye.length && (s.after || s.k === 'pick')) { setFig(eye); holdUntil = Date.now() + 1900; }
+    st.si[pi] = si + 1;
+    if (si + 1 < Q.parts[pi].steps.length) renderStep(pi, si + 1);
+    else partDone(pi);
+  }
+  function partDone(pi) {
+    st.pdone[pi] = true; if (multi) ptabs.children[pi].classList.add('fin');
+    if (pi + 1 < Q.parts.length) { st.pi = pi + 1; if (multi) ptabs.children[pi + 1].disabled = false; showPart(pi + 1); renderStep(pi + 1, 0); }
+    else { st.done = true; st.cur = null; stepFig(Q.hlEnd || partHl(pi)); ctx.onDone && ctx.onDone(st); }
+  }
+  function solvePart(pi) { if (st.done) return; let guard = 60; while (!st.done && st.pi === pi && guard--) showStep(); }
+  function showStep() { if (st.done || !st.cur) return; const { pi, si, el } = st.cur; if (st.view !== pi) showPart(pi, true); ctx.onShown && ctx.onShown(key(pi, si)); complete(pi, si, el, true); }
+  st.hint = () => { if (st.done || !st.cur) return null; const { pi, si, el } = st.cur; if (st.view !== pi) showPart(pi, true); showHint(el, Q.parts[pi].steps[si]); return key(pi, si); };
+  st.show = () => { if (st.done || !st.cur) return null; const k = key(st.cur.pi, st.cur.si); showStep(); return k; };
+  st.doneKeys = () => { const out = []; Q.parts.forEach((p, pi) => { for (let si = 0; si < st.si[pi]; si++) out.push(key(pi, si)); }); return out; };
+  st.pickNow = id => pickCb && pickCb(id);
+  renderStep(0, 0);
+  return st;
+}
+
+
+/* ================= figure builders ================= */
+function sectorFig(r, th, o) {
+  o = o || {};
+  const c = [0, 0], dir = o.dir == null ? (th <= 1.3 ? th / 2 + 0.2 : PI / 2) : o.dir, a1 = dir - th / 2, a2 = dir + th / 2, A = pt(c, r, a1), B = pt(c, r, a2), N = o.names || ['O', 'A', 'B'];
+  const nm = s => '$' + s + '$';
+  const R = {
+    sec: { d: S.sec(c, r, a1, a2), n: 'sector ' + nm(N.join('')) },
+    major: { d: S.sec(c, r, a2, a1 + 2 * PI), n: 'the major sector' },
+    tri: { d: S.poly([c, A, B]), n: 'triangle ' + nm(N.join('')) },
+    seg: { d: S.seg(c, r, a1, a2), n: 'the segment' },
+    arc: { d: S.arc(c, r, a1, a2), line: 1, n: 'the minor arc ' + nm(N[1] + N[2]) },
+    majarc: { d: S.arc(c, r, a2, a1 + 2 * PI), line: 1, n: 'the major arc ' + nm(N[1] + N[2]) },
+    oa: { d: S.line(c, A), line: 1, n: 'the radius ' + nm(N[0] + N[1]) },
+    ob: { d: S.line(c, B), line: 1, n: 'the radius ' + nm(N[0] + N[2]) },
+    chord: { d: S.line(A, B), line: 1, n: 'the chord ' + nm(N[1] + N[2]) },
+    perim: { d: cat(S.line(B, c), tail(S.line(c, A)), tail(S.arc(c, r, a1, a2))), line: 1, n: 'the perimeter of the sector' },
+    perimMaj: { d: cat(S.line(A, c), tail(S.line(c, B)), tail(S.arc(c, r, a2, a1 + 2 * PI))), line: 1, n: 'the perimeter of the major sector' },
+    segPerim: { d: cat(S.line(B, A), tail(S.arc(c, r, a1, a2))), line: 1, n: 'the perimeter of the segment' }
+  };
+  const draw = [];
+  if (o.full) draw.push({ d: S.circ(c, r), dash: 1, c: '#7D8FA8', w: 1.7 });
+  draw.push({ d: cat(S.line(B, c), tail(S.line(c, A))) }, { d: S.arc(c, r, a1, a2) });
+  if (o.chord) draw.push({ d: S.line(A, B) });
+  if (o.angle !== false) draw.push({ d: S.arc(c, r * (th < 0.5 ? 0.32 : 0.2), a1, a2), w: 1.5 });
+  const lab = [PL(c, N[0], dirOff(dir + PI, 20)), PL(A, N[1], dirOff(a1, 20)), PL(B, N[2], dirOff(a2, 20))];
+  if (o.rL) lab.push(ML(pt(c, r / 2, a1), o.rL, dirOff(a1 - PI / 2, 22)));
+  if (o.rL2) lab.push(ML(pt(c, r / 2, a2), o.rL2, dirOff(a2 + PI / 2, 22)));
+  if (o.thL) lab.push(ML(pt(c, r * (th < 0.5 ? 0.62 : th < 1.6 ? 0.52 : 0.36), dir), o.thL, [0, 0]));
+  if (o.sL) lab.push(ML(pt(c, r, dir), o.sL, dirOff(dir, 24)));
+  return { R, draw, lab, dots: [c, A, B], shade: o.shade || [], P: { c, A, B, a1, a2 } };
+}
+function ringFig(Ro, ri, th, o) {
+  o = o || {};
+  const c = [0, 0], dir = o.dir == null ? (th <= 1.3 ? th / 2 + 0.2 : PI / 2) : o.dir, a1 = dir - th / 2, a2 = dir + th / 2, A = pt(c, Ro, a1), B = pt(c, Ro, a2), C = pt(c, ri, a1), D = pt(c, ri, a2), N = o.names || ['O', 'A', 'B', 'C', 'D'];
+  const R = {
+    big: { d: S.sec(c, Ro, a1, a2), n: 'sector $' + N[0] + N[1] + N[2] + '$' },
+    small: { d: S.sec(c, ri, a1, a2), n: 'sector $' + N[0] + N[3] + N[4] + '$' },
+    ann: { d: S.ann(c, ri, Ro, a1, a2), n: 'the shaded region' },
+    rest: { d: S.sec(c, Ro, a2, a1 + 2 * PI) },
+    arcBig: { d: S.arc(c, Ro, a1, a2), line: 1, n: 'arc $' + N[1] + N[2] + '$' },
+    arcSmall: { d: S.arc(c, ri, a1, a2), line: 1, n: 'arc $' + N[3] + N[4] + '$' },
+    ca: { d: S.line(C, A), line: 1 }, db: { d: S.line(D, B), line: 1 },
+    perimAnn: { d: S.ann(c, ri, Ro, a1, a2), line: 1, n: 'the perimeter of the shaded region' },
+    perimSmall: { d: cat(S.line(D, c), tail(S.line(c, C)), tail(S.arc(c, ri, a1, a2))), line: 1, n: 'the perimeter of the small sector' }
+  };
+  const draw = [{ d: cat(S.line(B, c), tail(S.line(c, A))) }, { d: S.arc(c, Ro, a1, a2) }, { d: S.arc(c, ri, a1, a2) }, { d: S.arc(c, ri * 0.25, a1, a2), w: 1.5 }];
+  const lab = [PL(c, N[0], dirOff(dir + PI, 20)), PL(A, N[1], dirOff(a1, 20)), PL(B, N[2], dirOff(a2, 20)), PL(C, N[3], dirOff(a1 - PI / 2, 18)), PL(D, N[4], dirOff(a2 + PI / 2, 18))];
+  if (o.rL) lab.push(ML(pt(c, ri / 2, a1), o.rL, dirOff(a1 - PI / 2, 22)));
+  if (o.RL) lab.push(ML(pt(c, (ri + Ro) / 2, a1), o.RL, dirOff(a1 - PI / 2, 24)));
+  if (o.thL) lab.push(ML(pt(c, ri * 0.5, dir), o.thL, [0, 0]));
+  return { R, draw, lab, dots: [c, A, B, C, D], shade: o.shade || ['ann'] };
+}
+function kiteFig(r, th, o) {
+  o = o || {};
+  const c = [0, 0], h = th / 2, P = pt(c, r, h), Q = pt(c, r, -h), Rr = [r / Math.cos(h), 0];
+  const R = {
+    kite: { d: S.poly([c, P, Rr, Q]), n: 'the kite $OPRQ$' },
+    sec: { d: S.sec(c, r, -h, h), n: 'sector $OPQ$' },
+    shd: { d: cat(S.poly([c, P, Rr, Q]), S.sec(c, r, -h, h)), eo: 1, n: 'the shaded region' },
+    tri: { d: S.poly([c, P, Rr]), n: 'triangle $OPR$' },
+    pr: { d: S.line(P, Rr), line: 1, n: '$PR$' },
+    arc: { d: S.arc(c, r, -h, h), line: 1, n: 'arc $PQ$' },
+    perim: { d: cat(S.line(Q, Rr), tail(S.line(Rr, P)), tail(S.arc(c, r, h, -h))), line: 1 }
+  };
+  const draw = [{ d: S.circ(c, r), dash: 1, c: '#7D8FA8', w: 1.6 }, { d: S.path([P, c, Q]) }, { d: S.path([P, Rr, Q]) }, { d: S.arc(c, r, -h, h) }, { d: S.line(c, Rr), dash: 1, c: '#7D8FA8', w: 1.5 },
+    rightMark(P, c, Rr, r * 0.1), rightMark(Q, c, Rr, r * 0.1), { d: S.arc(c, r * 0.22, -h, h), w: 1.5 }];
+  const lab = [PL(c, 'O', [-18, 0]), PL(P, 'P', dirOff(h, 20)), PL(Q, 'Q', dirOff(-h, 20)), PL(Rr, 'R', [18, 0])];
+  if (o.rL) lab.push(ML(pt(c, r / 2, h), o.rL, dirOff(h + PI / 2, 22)));
+  if (o.thL) lab.push(ML(pt(c, r * 0.42, 0), o.thL, [0, -14]));
+  return { R, draw, lab, dots: [c, P, Q, Rr], shade: ['shd'] };
+}
+function sqFig(a, o) {
+  o = o || {};
+  const A = [0, 0], B = [a, 0], C = [a, a], D = [0, a];
+  const R = {
+    sq: { d: S.poly([A, B, C, D]), n: 'the square $ABCD$' },
+    q: { d: S.sec(A, a, 0, PI / 2), n: 'sector $ABD$' },
+    shd: { d: [{ M: B }, { L: C }, { L: D }, { A: [A, a, PI / 2, 0] }, { Z: 1 }], n: 'the shaded region' },
+    arc: { d: S.arc(A, a, 0, PI / 2), line: 1, n: 'arc $BD$' },
+    perim: { d: [{ M: B }, { L: C }, { L: D }, { A: [A, a, PI / 2, 0] }], line: 1 }
+  };
+  const draw = [{ d: S.poly([A, B, C, D]) }, { d: S.arc(A, a, 0, PI / 2) }, rightMark(A, B, D, a * 0.08)];
+  const lab = [PL(A, 'A', [-14, 14]), PL(B, 'B', [14, 14]), PL(C, 'C', [14, -12]), PL(D, 'D', [-14, -12]), ML([a / 2, 0], a + '\\text{ cm}', [0, 22])];
+  return { R, draw, lab, dots: [A, B, C, D], shade: ['shd'] };
+}
+function leafFig(a) {
+  const A = [0, 0], B = [a, 0], C = [a, a], D = [0, a];
+  const R = {
+    sq: { d: S.poly([A, B, C, D]), n: 'the square' },
+    q1: { d: S.sec(A, a, 0, PI / 2), n: 'sector $ABD$' },
+    q2: { d: S.sec(C, a, PI, 1.5 * PI), n: 'sector $CDB$' },
+    leaf: { d: [{ M: B }, { A: [A, a, 0, PI / 2] }, { A: [C, a, PI, 1.5 * PI] }, { Z: 1 }], n: 'the leaf' },
+    tri: { d: S.poly([A, B, D]) }
+  };
+  const draw = [{ d: S.poly([A, B, C, D]) }, { d: S.arc(A, a, 0, PI / 2) }, { d: S.arc(C, a, PI, 1.5 * PI) }];
+  const lab = [PL(A, 'A', [-14, 14]), PL(B, 'B', [14, 14]), PL(C, 'C', [14, -12]), PL(D, 'D', [-14, -12]), ML([a / 2, 0], a + '\\text{ cm}', [0, 22])];
+  return { R, draw, lab, dots: [A, B, C, D], shade: ['leaf'] };
+}
+function triTanFig(r, th, o) {
+  o = o || {};
+  const O = [0, 0], A = [r, 0], B = [r, r * Math.tan(th)], C = pt(O, r, th);
+  const R = {
+    tri: { d: S.poly([O, A, B]), n: 'triangle $OAB$' },
+    sec: { d: S.sec(O, r, 0, th), n: 'sector $OAC$' },
+    shd: { d: [{ M: A }, { L: B }, { L: C }, { A: [O, r, th, 0] }, { Z: 1 }], n: 'the shaded region' },
+    ab: { d: S.line(A, B), line: 1, n: '$AB$' }, bc: { d: S.line(B, C), line: 1, n: '$BC$' }, ob: { d: S.line(O, B), line: 1, n: '$OB$' },
+    arc: { d: S.arc(O, r, 0, th), line: 1, n: 'arc $AC$' },
+    perim: { d: [{ M: A }, { L: B }, { L: C }, { A: [O, r, th, 0] }], line: 1 }
+  };
+  const draw = [{ d: S.poly([O, A, B]) }, { d: S.arc(O, r, 0, th) }, rightMark(A, O, B, r * 0.08), { d: S.arc(O, r * 0.2, 0, th), w: 1.5 }];
+  const lab = [PL(O, 'O', [-16, 8]), PL(A, 'A', [14, 14]), PL(B, 'B', [14, -8]), PL(C, 'C', dirOff(th + PI / 2, 18))];
+  if (o.rL) lab.push(ML([r / 2, 0], o.rL, [0, 22]));
+  if (o.thL) lab.push(ML(pt(O, r * 0.42, th / 2), o.thL, [0, 0]));
+  return { R, draw, lab, dots: [O, A, B, C], shade: ['shd'] };
+}
+function bumpFig(r, th, w, h) {
+  const F = sectorFig(r, th, { chord: 1, shade: ['seg'], rL: 'r\\text{ cm}', angle: true, dir: PI / 2 });
+  const { c, A, B } = F.P, X = [0, r], Cm = [0, r * Math.cos(th / 2)];
+  F.R.triOCA = { d: S.poly([c, Cm, A]), n: 'triangle $OCA$' };
+  F.draw.push({ d: S.line(c, X), dash: 1, c: '#56657D', w: 1.6 }, rightMark(Cm, A, X, r * 0.06));
+  F.lab.push(PL(X, 'X', [0, -16]), PL(Cm, 'C', [-14, 16]), ML(vadd(Cm, vmul(vsub(A, Cm), 0.5)), 'AB=' + w + '\\text{ cm}', [4, 20]), ML(vmul(vadd(Cm, X), 0.5), h + '\\text{ cm}', [30, 0]));
+  F.dots.push(X, Cm);
+  return F;
+}
+function cchyFig(Rr, al) {
+  const O = [0, 0], C = [0, Rr], AC = 2 * Rr * Math.cos(al / 2), aA = -PI / 2 - al, aB = -PI / 2 + al, A = pt(O, Rr, aA), B = pt(O, Rr, aB), P = [0, Rr - AC], Q = [0, -Rr], Mm = [0, -Rr * Math.cos(al)], cA = -PI / 2 - al / 2, cB = -PI / 2 + al / 2;
+  const R = {
+    shd: { d: [{ M: A }, { A: [O, Rr, aA, aB] }, { A: [C, AC, cB, cA] }, { Z: 1 }], n: 'the shaded region' },
+    aqb: { d: S.arc(O, Rr, aA, aB), line: 1, n: 'arc $AQB$' },
+    apb: { d: S.arc(C, AC, cA, cB), line: 1, n: 'arc $APB$' },
+    secO: { d: S.sec(O, Rr, aA, aB), n: 'sector $OAQB$' },
+    secC: { d: S.sec(C, AC, cA, cB), n: 'sector $CAPB$' },
+    perim: { d: [{ M: A }, { A: [O, Rr, aA, aB] }, { A: [C, AC, cB, cA] }], line: 1 },
+    ac: { d: S.line(A, C), line: 1, n: '$AC$' }, triOAC: { d: S.poly([O, A, C]), n: 'triangle $OAC$' }
+  };
+  const draw = [{ d: S.circ(O, Rr) }, { d: S.path([A, C, B]) }, { d: S.arc(C, AC, cA, cB) }, { d: S.line(C, Q), dash: 1, c: '#56657D', w: 1.6 }, { d: S.path([A, O, B]), dash: 1, c: '#7D8FA8', w: 1.5 }, { d: S.line(A, B), dash: 1, c: '#7D8FA8', w: 1.3 }, { d: S.arc(C, Rr * 0.22, cA, cB), w: 1.5 }];
+  const lab = [PL(O, 'O', [16, -4]), PL(C, 'C', [0, -16]), PL(A, 'A', dirOff(aA, 20)), PL(B, 'B', dirOff(aB, 20)), PL(P, 'P', [14, 14]), PL(Q, 'Q', [0, 22]), PL(Mm, 'M', [-16, 14]), ML(pt(C, Rr * 0.42, -PI / 2), nL(al) + '\\text{ rad}', [36, 0])];
+  return { R, draw, lab, dots: [O, C, A, B, P, Q, Mm], shade: ['shd'] };
+}
+function gesFig(r, ph, d) {
+  const O = [0, 0], C = [r, 0], A = pt(O, r, ph), D = [r + d, 0], B = pt(O, r, ph + (2 * PI - ph) / 2);
+  const R = {
+    maj: { d: S.arc(O, r, ph, 2 * PI), line: 1, n: 'the major arc $ABC$' },
+    minAC: { d: S.arc(O, r, 0, ph), line: 1, n: 'the minor arc $AC$' },
+    ad: { d: S.line(A, D), line: 1, n: '$AD$' }, cd: { d: S.line(C, D), line: 1, n: '$CD$' },
+    perim: { d: [{ M: A }, { A: [O, r, ph, 2 * PI] }, { L: D }, { Z: 1 }], line: 1, n: 'the perimeter of $ABCDA$' },
+    secM: { d: S.sec(O, r, ph, 2 * PI), n: 'sector $ABCO$' },
+    triAOD: { d: S.poly([A, O, D]), n: 'triangle $AOD$' }
+  };
+  const draw = [{ d: S.arc(O, r, ph, 2 * PI) }, { d: S.arc(O, r, 0, ph), dash: 1, c: '#A9B6C8', w: 1.4 }, { d: S.path([A, O, D]) }, { d: S.line(A, D) }, { d: S.arc(O, r * 0.18, 0, ph), w: 1.5 }];
+  const lab = [PL(O, 'O', [-6, 20]), PL(A, 'A', dirOff(ph, 20)), PL(B, 'B', dirOff(ph + (2 * PI - ph) / 2, 20)), PL(C, 'C', [-14, 18]), PL(D, 'D', [16, 4]), ML(pt(O, r * 0.4, ph / 2), nL(ph) + '\\text{ rad}', [0, 0]), ML([r / 2, 0], r + '\\text{ cm}', [0, 18]), ML([r + d / 2, 0], nL(d) + '\\text{ cm}', [8, 18])];
+  return { R, draw, lab, dots: [O, A, B, C, D], shade: [] };
+}
+function lensFig(r, d) {
+  const A = [0, 0], B = [d, 0], be = Math.acos(d / 2 / r), P = pt(A, r, be), Q = pt(A, r, -be);
+  const R = {
+    lens: { d: [{ M: Q }, { A: [A, r, -be, be] }, { A: [B, r, PI - be, PI + be] }, { Z: 1 }], n: 'the shaded region' },
+    secA: { d: S.sec(A, r, -be, be), n: 'sector $APQ$' }, triA: { d: S.poly([A, P, Q]), n: 'triangle $APQ$' }, segA: { d: S.seg(A, r, -be, be), n: 'segment' },
+    secB: { d: S.sec(B, r, PI - be, PI + be), n: 'sector $BPQ$' }, triB: { d: S.poly([B, P, Q]), n: 'triangle $BPQ$' }, segB: { d: S.seg(B, r, PI - be, PI + be) }
+  };
+  const draw = [{ d: S.circ(A, r) }, { d: S.circ(B, r) }, { d: S.path([P, A, Q]), w: 1.8 }, { d: S.line(P, Q), dash: 1, c: '#56657D', w: 1.5 }, { d: S.line(A, B), dash: 1, c: '#7D8FA8', w: 1.4 }];
+  const lab = [PL(A, 'A', [-16, 4]), PL(B, 'B', [16, 4]), PL(P, 'P', [0, -16]), PL(Q, 'Q', [0, 24]), ML(vmul(vadd(A, P), 0.5), r + '\\text{ cm}', [-24, -6])];
+  return { R, draw, lab, dots: [A, B, P, Q], shade: ['lens'] };
+}
+function chordsFig(r, al) {
+  const O = [0, 0], a = PI / 2 + 0.3, A = pt(O, r, a), B = pt(O, r, a - al), c0 = -PI / 2 + 0.35, C = pt(O, r, c0), D = pt(O, r, c0 - al);
+  const R = {
+    minAB: { d: S.arc(O, r, a - al, a), line: 1, n: 'the minor arc $AB$' },
+    majAB: { d: S.arc(O, r, a, a - al + 2 * PI), line: 1, n: 'the major arc $AB$' }
+  };
+  const draw = [{ d: S.circ(O, r) }, { d: S.line(A, B) }, { d: S.line(C, D) }, { d: S.path([A, O, B]), w: 1.6, c: '#56657D' }, { d: S.path([C, O, D]), w: 1.6, c: '#56657D' }, { d: S.arc(O, r * 0.2, c0 - al, c0), w: 1.5 }];
+  const lab = [PL(O, 'O', [-14, -10]), PL(A, 'A', dirOff(a, 20)), PL(B, 'B', dirOff(a - al, 20)), PL(C, 'C', dirOff(c0, 20)), PL(D, 'D', dirOff(c0 - al, 20)), ML(pt(O, r * 0.42, c0 - al / 2), nL(al) + '\\text{ rad}', [0, 0])];
+  return { R, draw, lab, dots: [O, A, B, C, D], shade: [] };
+}
+function triFig(a, b, la, lb, lc) {
+  const P = [0, 0], Q = [1, 0], t = Math.sin(b) / Math.sin(a + b), Rr = pt(P, t, a);
+  const draw = [{ d: S.poly([P, Q, Rr]) }, { d: S.arc(P, 0.13, 0, a), w: 1.5 }, { d: S.arc(Q, 0.13, PI - b, PI), w: 1.5 }];
+  const ang = Math.atan2(P[1] - Rr[1], P[0] - Rr[0]), angQ = Math.atan2(Q[1] - Rr[1], Q[0] - Rr[0]);
+  draw.push({ d: S.arc(Rr, 0.11, ang, angQ < ang ? angQ + 2 * PI : angQ), w: 1.5 });
+  const lab = [PL(P, 'P', [-14, 12]), PL(Q, 'Q', [14, 12]), PL(Rr, 'R', [0, -16]), ML(pt(P, 0.3, a / 2), la), ML(pt(Q, 0.2, PI - b / 2), lb), ML(pt(Rr, 0.16, (ang + (angQ < ang ? angQ + 2 * PI : angQ)) / 2), lc)];
+  return { R: {}, draw, lab, dots: [P, Q, Rr], shade: [], w: 400 };
+}
+function dialFig(th, label) {
+  const F = sectorFig(1, th, { dir: th / 2, full: 1, thL: label, shade: ['sec'], names: ['O', '', ''] });
+  F.draw.push({ d: S.line([0, 0], [1.15, 0]), dash: 1, c: '#7D8FA8', w: 1.4 });
+  F.maxH = 300; return F;
+}
+function clockFig(t, L) {
+  const th = t / 60 * 2 * PI, F = sectorFig(L, th, { dir: PI / 2 - th / 2, full: 1, names: ['', '', ''], angle: true, rL2: L + '\\text{ cm}' });
+  for (let k = 0; k < 12; k++) { const a = PI / 2 - k * PI / 6; F.draw.push({ d: S.line(pt([0, 0], L * 0.9, a), pt([0, 0], L, a)), w: k % 3 ? 1.4 : 2.6 }); }
+  [['12', PI / 2], ['3', 0], ['6', -PI / 2], ['9', PI]].forEach(([s, a]) => F.lab.push(PL(pt([0, 0], L * 0.76, a), s)));
+  F.shade = ['sec']; return F;
+}
+function polyFig(n) {
+  const c = [0, 0], V = Array.from({ length: n }, (z, k) => pt(c, 1, -PI / 2 - PI / n + k * 2 * PI / n));
+  const a0 = Math.atan2(V[1][1] - V[0][1], V[1][0] - V[0][0]); let a1 = Math.atan2(V[2][1] - V[1][1], V[2][0] - V[1][0]); while (a1 < a0) a1 += 2 * PI;
+  let e = a0 + PI; while (e < a1) e += 2 * PI; while (e - a1 > 2 * PI) e -= 2 * PI;
+  const ext = vadd(V[1], vmul(vnorm(vsub(V[1], V[0])), 0.6));
+  const draw = [{ d: S.poly(V) }, { d: S.line(V[1], ext), dash: 1, c: '#C2410C', w: 2 }, { d: S.arc(V[1], 0.24, a0, a1), c: '#C2410C', w: 2.2 }, { d: S.arc(V[1], 0.15, a1, e), w: 1.6, c: '#1D4ED8' }];
+  return { R: {}, draw, lab: [ML(pt(V[1], 0.5, (a0 + a1) / 2), '\\text{exterior}'), ML(pt(V[1], 0.42, (a1 + e) / 2), '\\text{interior}')], dots: [], shade: [], maxH: 300 };
+}
+
+
+/* ================= question helpers ================= */
+const RR = [4, 5, 6, 7, 8, 9, 10, 12, 15];
+const THS = [0.6, 0.8, 0.9, 1.2, 1.4, 1.5, 1.8, 2.1, 2.4, 2.5];
+const PIF = [[1, 6], [1, 4], [1, 3], [2, 5], [1, 2], [3, 5], [2, 3], [3, 4], [5, 6], [4, 5], [5, 12], [7, 12]];
+const fx = x => +Number(x).toFixed(9);
+const f5 = x => nL(sig(x, 5));
+function sfL(v, k) { const x = sig(v, k); if (!x) return nL(x); return Math.abs(x) >= Math.pow(10, k - 1) ? nL(x) : nL(x, Math.max(0, k - 1 - Math.floor(Math.log10(Math.abs(x))))); }
+function piL(n, d) { n = Math.round(n); d = Math.round(d); const sg = (n < 0) !== (d < 0) && n !== 0 ? '-' : ''; n = Math.abs(n); d = Math.abs(d); const g = gcd(n, d) || 1; n /= g; d /= g; const top = (n === 1 ? '' : n) + '\\pi'; return n === 0 ? '0' : sg + (d === 1 ? top : '\\frac{' + top + '}{' + d + '}'); }
+const radL = th => nL(th) + '\\text{ rad}';
+const CM = '\\text{ cm}', CM2 = '\\text{ cm}^{2}', RAD = '\\text{ rad}', DEG = '^{\\circ}';
+const SECT = r => 'The diagram shows a sector $OAB$ of a circle with centre $O$ and radius $' + nL(r) + '$ cm. ';
+const NUM = (p, pre, v, o) => { o = o || {}; return Object.assign({ k: 'math', p, pre, ans: o.ansL || (o.dp != null ? nL(v, o.dp) : sfL(v, o.sf || 3)), ck: CK.num(v, o) }, o); };
+const PIN = (p, pre, n, d, o) => Object.assign({ k: 'math', p, pre, ans: piL(n, d), ck: CK.pi(n / d * PI) }, o || {});
+const CH = (p, opts, c, o) => Object.assign({ k: 'choice', p, opts, c }, o || {});
+const PK = (p, opts, c, o) => Object.assign({ k: 'pick', p, opts, c }, o || {});
+const Q1 = (text, fig, steps, o) => Object.assign({ text, fig, parts: [{ steps }] }, o || {});
+const FML = {
+  arcDeg: '$s=\\frac{\\theta}{360^{\\circ}}\\times2\\pi r$, with $\\theta$ in degrees', arcRad: '$s=r\\theta$, with $\\theta$ in radians',
+  secDeg: '$A=\\frac{\\theta}{360^{\\circ}}\\times\\pi r^{2}$, with $\\theta$ in degrees', secRad: '$A=\\frac{1}{2}r^{2}\\theta$, with $\\theta$ in radians'
+};
+function fpick(want) {
+  const keys = ['arcDeg', 'arcRad', 'secDeg', 'secRad'], c = keys.indexOf(want), isArc = want.startsWith('arc'), isRad = want.endsWith('Rad'), bad = {};
+  keys.forEach((k, i) => { if (i !== c) bad[i] = k.startsWith('arc') !== isArc ? (isArc ? 'That formula gives an area. We want a length (the arc).' : 'That formula gives an arc length. We want an area.') : (isRad ? 'That version needs the angle in degrees. Here $\\theta$ is in radians.' : 'That version needs the angle in radians. Here the angle is in degrees.'); });
+  return CH('Which formula do you use?', keys.map(k => FML[k]), c, { bad, noShuffle: true, hint: isRad ? 'The angle is given in radians, so use the radian formula.' : 'The angle is given in degrees: the sector is $\\frac{\\theta}{360^{\\circ}}$ of the whole circle.' });
+}
+const toRadStep = () => CH('To change degrees to radians, multiply by', ['$\\frac{\\pi}{180^{\\circ}}$', '$\\frac{180^{\\circ}}{\\pi}$', '$2\\pi$', '$\\frac{1}{360^{\\circ}}$'], 0, { noShuffle: true, hint: '$180^{\\circ}=\\pi$ radians, so $1^{\\circ}=\\frac{\\pi}{180}$ radians.', bad: { 1: 'That changes radians into degrees.' } });
+const toDegStep = () => CH('To change radians to degrees, multiply by', ['$\\frac{\\pi}{180^{\\circ}}$', '$\\frac{180^{\\circ}}{\\pi}$', '$2\\pi$', '$360^{\\circ}$'], 1, { noShuffle: true, hint: '$\\pi$ radians $=180^{\\circ}$, so $1$ radian $=\\frac{180^{\\circ}}{\\pi}$.', bad: { 0: 'That changes degrees into radians.' } });
+const pickDeg = () => pick([20, 24, 30, 36, 40, 45, 50, 60, 72, 75, 80, 100, 108, 120, 135, 140, 150, 160]);
+
+/* ================= Tab 1: Arc length ================= */
+function genArc(l, force) {
+  const LV = { 1: ['rad', 'rad', 'radpi', 'conv', 'deg'], 2: ['perim', 'findTh', 'findR', 'major', 'perimTh'], 3: ['ratio', 'chords', 'cone', 'pend', 'findRP'] };
+  const v = force || pick(LV[l]); let r = pick(RR); const th = pick(THS);
+  if (v === 'rad') {
+    const s = fx(r * th), steps = [fpick('arcRad'), NUM('Find the length of arc $AB$.', 's=r\\theta=', s, { post: CM, hl: ['arc'], hint: '$s=' + r + '\\times' + nL(th) + '$' })];
+    if (Math.random() < 0.6) steps.unshift(PK('First, click the arc $AB$ on the diagram.', ['arc', 'oa', 'ob'], 'arc', { hint: 'The arc is the curved part of the boundary.' }));
+    return Q1(SECT(r) + '$\\angle AOB=' + nL(th) + '$ radians. Find the length of the arc $AB$.', sectorFig(r, th, { rL: r + CM, thL: radL(th) }), steps);
+  }
+  if (v === 'radpi') {
+    const [p, q] = pick(PIF); r = pick([3, 4, 6, 8, 9, 10, 12, 15]);
+    return Q1(SECT(r) + '$\\angle AOB=' + piL(p, q) + '$ radians. Find the exact length of arc $AB$, leaving your answer in terms of $\\pi$.', sectorFig(r, p / q * PI, { rL: r + CM, thL: piL(p, q) + RAD }),
+      [fpick('arcRad'), PIN('Use $s=r\\theta$. Leave your answer in terms of $\\pi$.', 's=', r * p, q, { post: CM, hl: ['arc'], hint: '$s=' + r + '\\times' + piL(p, q) + '$. Multiply ' + r + ' by the top of the fraction, then simplify.' })]);
+  }
+  if (v === 'conv') {
+    const d = pick([20, 30, 36, 40, 45, 60, 72, 80, 100, 120, 135, 150]); r = pick([3, 4, 5, 6, 8, 9, 10, 12]);
+    return Q1(SECT(r) + '$\\angle AOB=' + d + '^{\\circ}$. Convert the angle to radians, then use $s=r\\theta$ to find the exact length of arc $AB$ in terms of $\\pi$.', sectorFig(r, d * PI / 180, { rL: r + CM, thL: d + DEG }), [
+      toRadStep(),
+      PIN('Write $\\angle AOB$ in radians, in terms of $\\pi$.', '\\theta=' + d + '\\times\\frac{\\pi}{180}=', d, 180, { post: RAD, hint: 'Simplify $\\frac{' + d + '}{180}$ first, then put $\\pi$ on top.' }),
+      PIN('Now find the arc length.', 's=r\\theta=', r * d, 180, { post: CM, hl: ['arc'], hint: '$s=' + r + '\\times' + piL(d, 180) + '$' })]);
+  }
+  if (v === 'deg') {
+    const d = pick([24, 30, 40, 45, 50, 60, 72, 75, 80, 100, 108, 120, 135, 140, 150, 160, 210, 240]), s = d / 360 * 2 * PI * r;
+    return Q1(SECT(r) + '$\\angle AOB=' + d + '^{\\circ}$. Find the length of arc $AB$, correct to 3 significant figures.', sectorFig(r, d * PI / 180, { rL: r + CM, thL: d + DEG, full: d > 180 }), [
+      fpick('arcDeg'),
+      NUM('What fraction of the whole circle is the sector? Give a simplified fraction.', '\\frac{' + d + '^{\\circ}}{360^{\\circ}}=', d / 360, { exact: 1, simpFrac: 1, ansL: fracL(d, 360), hint: 'Divide the top and bottom by a common factor.', hl: ['sec'] }),
+      NUM('Find the arc length.', 's=' + fracL(d, 360) + '\\times2\\pi\\times' + r + '=', s, { post: CM, hl: ['arc'], hint: 'The arc is $' + fracL(d, 360) + '$ of the circumference $2\\pi\\times' + r + '$.', why: 'Radian check: $' + d + '^{\\circ}=' + piL(d, 180) + '$ rad, and $s=r\\theta=' + r + '\\times' + piL(d, 180) + '$ gives the same answer. The radian formula is quicker!' })]);
+  }
+  if (v === 'perim') {
+    const s = fx(r * th);
+    return Q1(SECT(r) + '$\\angle AOB=' + nL(th) + '$ radians. Find the perimeter of the sector $OAB$.', sectorFig(r, th, { rL: r + CM, thL: radL(th) }), [
+      NUM('Find the length of arc $AB$.', 's=r\\theta=', s, { sf: 5, post: CM, hl: ['arc'], hint: '$s=' + r + '\\times' + nL(th) + '$' }),
+      CH('The perimeter of the sector is', ['$OA+OB+\\text{arc }AB$', 'arc $AB$ only', '$OA+\\text{arc }AB$', '$2\\pi r$'], 0, { after: ['perim'], hint: 'Perimeter means the whole boundary. Trace it with your finger.' }),
+      NUM('Find the perimeter.', '\\text{Perimeter}=' + r + '+' + r + '+' + nL(s) + '=', 2 * r + s, { post: CM, hl: ['perim'], hint: 'Add the two radii and the arc.' })]);
+  }
+  if (v === 'findTh') {
+    const s = fx(r * th);
+    return { text: SECT(r) + 'The length of arc $AB$ is $' + nL(s) + '$ cm.', fig: sectorFig(r, th, { rL: r + CM, thL: '\\theta', sL: nL(s) + CM }), parts: [
+      { label: '(a)', text: 'Find $\\angle AOB$ in radians.', steps: [CH('Rearrange $s=r\\theta$ to make $\\theta$ the subject.', ['$\\theta=\\frac{s}{r}$', '$\\theta=sr$', '$\\theta=\\frac{r}{s}$', '$\\theta=\\frac{s}{2\\pi r}$'], 0, { hint: 'Divide both sides by $r$.' }), NUM('Find $\\theta$.', '\\theta=\\frac{' + nL(s) + '}{' + r + '}=', th, { post: RAD, hl: ['arc'] })] },
+      { label: '(b)', text: 'Express $\\angle AOB$ in degrees, correct to 1 decimal place.', steps: [toDegStep(), NUM('Convert to degrees.', '\\theta=' + nL(th) + '\\times\\frac{180^{\\circ}}{\\pi}=', th * 180 / PI, { dp: 1, post: DEG, keys: 'deg', hl: ['sec'] })] }] };
+  }
+  if (v === 'findR') {
+    const s = fx(r * th);
+    return Q1('An arc $AB$ of a circle, centre $O$, has length $' + nL(s) + '$ cm. The arc subtends an angle of $' + nL(th) + '$ radians at $O$. Find the radius of the circle.', sectorFig(r, th, { rL: 'r', thL: radL(th), sL: nL(s) + CM }), [
+      CH('Rearrange $s=r\\theta$ to make $r$ the subject.', ['$r=\\frac{s}{\\theta}$', '$r=s\\theta$', '$r=\\frac{\\theta}{s}$', '$r=\\frac{s}{2\\pi}$'], 0, { hint: 'Divide both sides by $\\theta$.' }),
+      NUM('Find $r$.', 'r=\\frac{' + nL(s) + '}{' + nL(th) + '}=', r, { post: CM, hl: ['oa', 'ob'] })]);
+  }
+  if (v === 'major') {
+    const ma = 2 * PI - th;
+    return Q1('$A$ and $B$ are points on a circle with centre $O$ and radius $' + r + '$ cm. The minor angle $AOB$ is $' + nL(th) + '$ radians. Find the length of the major arc $AB$.', sectorFig(r, th, { rL: r + CM, thL: radL(th), full: 1 }), [
+      PK('Click the major arc $AB$ on the diagram.', ['arc', 'majarc'], 'majarc', { hint: 'Major means the longer of the two arcs.' }),
+      CH('The angle of the major sector (reflex $\\angle AOB$) is', ['$2\\pi-' + nL(th) + '$', '$\\pi-' + nL(th) + '$', '$360-' + nL(th) + '$', '$2\\times' + nL(th) + '$'], 0, { bad: { 2: 'The angle is in radians, so a full turn is $2\\pi$, not 360.', 1: 'Angles at a point add up to $2\\pi$, not $\\pi$.' }, hint: 'A full turn is $2\\pi$ radians.' }),
+      NUM('Find the reflex angle in radians.', '2\\pi-' + nL(th) + '=', ma, { sf: 5, post: RAD, hl: ['major'], hint: 'Use the $\\pi$ key, or $2\\pi\\approx6.2832$.' }),
+      NUM('Find the length of the major arc.', 's=r\\theta=' + r + '\\times' + f5(ma) + '=', r * ma, { post: CM, hl: ['majarc'] })]);
+  }
+  if (v === 'perimTh') {
+    const s = fx(r * th), P = fx(2 * r + s);
+    return Q1(SECT(r) + 'The perimeter of the sector is $' + nL(P) + '$ cm. Find $\\angle AOB$ in radians.', sectorFig(r, th, { rL: r + CM, thL: '\\theta' }), [
+      CH('Which equation is true?', ['$' + r + '+' + r + '+' + r + '\\theta=' + nL(P) + '$', '$' + r + '\\theta=' + nL(P) + '$', '$2\\pi\\times' + r + '+' + r + '\\theta=' + nL(P) + '$', '$' + r + '+' + r + '\\theta=' + nL(P) + '$'], 0, { after: ['perim'], hint: 'Perimeter = two radii + arc, and the arc is $r\\theta$.' }),
+      NUM('Find the length of the arc.', 's=' + nL(P) + '-' + 2 * r + '=', s, { post: CM, hl: ['arc'], sf: 5 }),
+      NUM('Find $\\theta$.', '\\theta=\\frac{' + nL(s) + '}{' + r + '}=', th, { post: RAD, hl: ['sec'] })]);
+  }
+  if (v === 'ratio') {
+    const k = pick([2, 3]), ans = (2 * PI + 2 - 2 * k) / (k + 1), w = k === 2 ? 'twice' : 'three times';
+    return Q1('The diagram shows a circle with radius $r$ cm. The circle is divided into two sectors. The angle of the minor sector is $\\theta$ radians. The perimeter of the major sector is ' + w + ' the perimeter of the minor sector. Find the value of $\\theta$. Give your answer correct to three decimal places.', sectorFig(5, ans, { full: 1, rL: 'r', thL: '\\theta', names: ['', '', ''] }), [
+      CH('The perimeter of the minor sector is', ['$2r+r\\theta$', '$r\\theta$', '$2r+\\theta$', '$\\frac{1}{2}r^{2}\\theta$'], 0, { hl: ['perim'], hint: 'Two radii plus the arc.' }),
+      CH('The perimeter of the major sector is', ['$2r+r\\left(2\\pi-\\theta\\right)$', '$r\\left(2\\pi-\\theta\\right)$', '$2r+2\\pi r$', '$2r+r\\left(\\pi-\\theta\\right)$'], 0, { hl: ['perimMaj'], hint: 'The major sector has the same two radii, and its angle is $2\\pi-\\theta$.' }),
+      CH('Form the equation.', ['$2r+r\\left(2\\pi-\\theta\\right)=' + k + '\\left(2r+r\\theta\\right)$', '$' + k + '\\left(2r+r\\left(2\\pi-\\theta\\right)\\right)=2r+r\\theta$', '$2r+r\\left(2\\pi-\\theta\\right)=2r+' + k + 'r\\theta$', '$r\\left(2\\pi-\\theta\\right)=' + k + 'r\\theta$'], 0, { hint: 'Major perimeter $=' + k + '\\times$ minor perimeter.' }),
+      NUM('Divide every term by $r$, then solve for $\\theta$ (3 decimal places).', '\\theta=', ans, { dp: 3, post: RAD, hint: '$2+2\\pi-\\theta=' + k + '\\left(2+\\theta\\right)$, so $' + (k + 1) + '\\theta=2\\pi+2-' + 2 * k + '$.', hl: ['sec'] })], { src: '2018 O-Level Paper 1 Q16' });
+  }
+  if (v === 'chords') {
+    r = pick([4, 5, 6, 7]); const al = pick([1.2, 1.5, 1.8, 2]);
+    return Q1('$A$, $B$, $C$ and $D$ are points on the circle, centre $O$. $AB=CD$. The radius of the circle is $' + r + '$ cm and $\\angle COD=' + nL(al) + '$ radians. Calculate the length of the major arc $AB$.', chordsFig(r, al), [
+      CH('Why is $\\angle AOB=\\angle COD$?', ['Equal chords subtend equal angles at the centre.', 'Angles in the same segment are equal.', 'The angle at the centre is twice the angle at the circumference.', 'Vertically opposite angles are equal.'], 0, { hint: 'Triangles $AOB$ and $COD$ are congruent (SSS): all the radii are equal and $AB=CD$.' }),
+      PK('Click the major arc $AB$.', ['minAB', 'majAB'], 'majAB', { hint: 'Major means the longer arc.' }),
+      NUM('Find the length of the major arc $AB$.', 's=' + r + '\\left(2\\pi-' + nL(al) + '\\right)=', r * (2 * PI - al), { post: CM, hl: ['majAB'], hint: 'The major arc has angle $2\\pi-' + nL(al) + '$ at the centre.' })], { src: '2024 O-Level Paper 2 Q8(a)(ii)' });
+  }
+  if (v === 'cone') {
+    const L = pick([8.2, 9, 10, 12, 15]), t = pick([2.2, 2.5, 1.8, 3]), s = fx(L * t);
+    return { src: '4052 Specimen Paper 1 Q21', text: 'The diagram shows a sector of a circle with a sector angle of $' + nL(t) + '$ radians and radius $' + nL(L) + '$ cm.', fig: sectorFig(L, t, { rL: nL(L) + CM, thL: radL(t) }), parts: [
+      { label: '(a)', text: 'Calculate the perimeter of the sector.', steps: [NUM('Find the arc length.', 's=r\\theta=', s, { sf: 5, post: CM, hl: ['arc'] }), NUM('Find the perimeter.', '2\\times' + nL(L) + '+' + nL(s) + '=', 2 * L + s, { post: CM, hl: ['perim'] })] },
+      { label: '(b)', text: 'The sector is used to make a cone by joining $OA$ and $OB$. Calculate the base radius $r$ of the cone.', steps: [
+        CH('When the cone is made, the arc $AB$ becomes', ['the circumference of the base of the cone', 'the slant height of the cone', 'the height of the cone', 'the diameter of the base'], 0, { hl: ['arc'], hint: 'The curved edge wraps round to form the circle at the bottom.' }),
+        NUM('Find the base radius $r$.', '2\\pi r=' + nL(s) + ',\\quad r=', s / (2 * PI), { post: CM, hint: '$r=\\frac{' + nL(s) + '}{2\\pi}$', hl: ['arc'] })] }] };
+  }
+  if (v === 'pend') {
+    const d = pick([16, 20, 24, 30, 36, 40]), L = pick([40, 45, 50, 60, 75, 80]), n = pick([20, 30, 40]), s = L * d / 180 * PI;
+    return { text: 'A pendulum $OA$ of length $' + L + '$ cm swings from $A$ to $B$ through an angle of $' + d + '^{\\circ}$.', fig: sectorFig(L, d * PI / 180, { dir: -PI / 2, rL: L + CM, thL: d + DEG }), parts: [
+      { label: '(a)', text: 'Find the length of the arc $AB$ travelled by the bob, in terms of $\\pi$.', steps: [toRadStep(), PIN('Write the angle in radians.', '\\theta=' + d + '\\times\\frac{\\pi}{180}=', d, 180, { post: RAD }), PIN('Find the arc length.', 's=r\\theta=', L * d, 180, { post: CM, hl: ['arc'] })] },
+      { label: '(b)', text: 'The pendulum makes ' + n + ' swings (from $A$ to $B$ or back) every minute. Find the total distance the bob travels in one minute, in metres, correct to 3 significant figures.', steps: [NUM('Total distance in metres.', '\\frac{' + n + '\\times' + piL(L * d, 180) + '}{100}=', n * s / 100, { post: '\\text{ m}', hl: ['arc'], hint: 'Multiply the arc length by ' + n + ', then divide by 100 to change cm to m.' })] }] };
+  }
+  /* findRP */
+  { const P = fx(r * (2 + th));
+    return { text: 'A sector of a circle has an angle of $' + nL(th) + '$ radians and a perimeter of $' + nL(P) + '$ cm.', fig: sectorFig(r, th, { rL: 'r', thL: radL(th) }), parts: [
+      { label: '(a)', text: 'Find the radius of the sector.', steps: [
+        CH('Which equation is true?', ['$2r+' + nL(th) + 'r=' + nL(P) + '$', '$' + nL(th) + 'r=' + nL(P) + '$', '$2r+' + nL(th) + '=' + nL(P) + '$', '$r+' + nL(th) + 'r=' + nL(P) + '$'], 0, { after: ['perim'], hint: 'Perimeter = $r+r+r\\theta$.' }),
+        NUM('Factorise and solve for $r$.', 'r\\left(2+' + nL(th) + '\\right)=' + nL(P) + ',\\quad r=', r, { post: CM, hl: ['oa', 'ob'], hint: '$r=\\frac{' + nL(P) + '}{2+' + nL(th) + '}$' })] },
+      { label: '(b)', text: 'Hence find the area of the sector.', steps: [NUM('Use $A=\\frac{1}{2}r^{2}\\theta$.', 'A=\\frac{1}{2}\\times' + r + '^{2}\\times' + nL(th) + '=', r * r * th / 2, { post: CM2, hl: ['sec'] })] }] }; }
+}
+
+/* ================= Tab 2: Area of a sector ================= */
+function genSec(l, force) {
+  const LV = { 1: ['rad', 'rad', 'radpi', 'conv', 'deg'], 2: ['findTh', 'findR', 'major', 'arcArea'], 3: ['PA', 'metal', 'fan', 'garden'] };
+  const v = force || pick(LV[l]); let r = pick(RR); const th = pick(THS);
+  if (v === 'rad') {
+    const A = fx(r * r * th / 2), pk = Math.random() < 0.6, steps = [fpick('secRad'), NUM('Find the area of sector $OAB$.', 'A=\\frac{1}{2}r^{2}\\theta=', A, { post: CM2, hl: ['sec'], hint: '$A=\\frac{1}{2}\\times' + r + '^{2}\\times' + nL(th) + '$' })];
+    if (pk) steps.unshift(PK('First, click the sector $OAB$ on the diagram.', ['sec', 'major'], 'sec', { hint: 'Sector $OAB$ is the slice marked with the angle $' + nL(th) + '$ rad.' }));
+    return Q1(SECT(r) + '$\\angle AOB=' + nL(th) + '$ radians. Find the area of the sector $OAB$.', sectorFig(r, th, { rL: r + CM, thL: radL(th), full: pk }), steps);
+  }
+  if (v === 'radpi') {
+    const [p, q] = pick(PIF); r = pick([2, 3, 4, 6, 8, 9, 10, 12]);
+    return Q1(SECT(r) + '$\\angle AOB=' + piL(p, q) + '$ radians. Find the exact area of the sector, leaving your answer in terms of $\\pi$.', sectorFig(r, p / q * PI, { rL: r + CM, thL: piL(p, q) + RAD }),
+      [fpick('secRad'), PIN('Use $A=\\frac{1}{2}r^{2}\\theta$. Leave your answer in terms of $\\pi$.', 'A=', r * r * p, 2 * q, { post: CM2, hl: ['sec'], hint: '$A=\\frac{1}{2}\\times' + r + '^{2}\\times' + piL(p, q) + '$' })]);
+  }
+  if (v === 'conv') {
+    const d = pick([20, 30, 36, 40, 45, 60, 72, 90, 120, 135, 150]); r = pick([2, 3, 4, 6, 8, 9, 10, 12]);
+    return Q1(SECT(r) + '$\\angle AOB=' + d + '^{\\circ}$. Convert the angle to radians, then use $A=\\frac{1}{2}r^{2}\\theta$ to find the exact area of the sector in terms of $\\pi$.', sectorFig(r, d * PI / 180, { rL: r + CM, thL: d + DEG }), [
+      toRadStep(),
+      PIN('Write $\\angle AOB$ in radians, in terms of $\\pi$.', '\\theta=' + d + '\\times\\frac{\\pi}{180}=', d, 180, { post: RAD }),
+      PIN('Now find the area.', 'A=\\frac{1}{2}r^{2}\\theta=', r * r * d, 360, { post: CM2, hl: ['sec'], hint: '$A=\\frac{1}{2}\\times' + r + '^{2}\\times' + piL(d, 180) + '$' })]);
+  }
+  if (v === 'deg') {
+    const d = pickDeg(), A = d / 360 * PI * r * r;
+    return Q1(SECT(r) + '$\\angle AOB=' + d + '^{\\circ}$. Find the area of the sector, correct to 3 significant figures.', sectorFig(r, d * PI / 180, { rL: r + CM, thL: d + DEG }), [
+      fpick('secDeg'),
+      NUM('What fraction of the whole circle is the sector? Give a simplified fraction.', '\\frac{' + d + '^{\\circ}}{360^{\\circ}}=', d / 360, { exact: 1, simpFrac: 1, ansL: fracL(d, 360), hl: ['sec'] }),
+      NUM('Find the area.', 'A=' + fracL(d, 360) + '\\times\\pi\\times' + r + '^{2}=', A, { post: CM2, hl: ['sec'], why: 'Radian check: $\\theta=' + piL(d, 180) + '$ and $\\frac{1}{2}\\times' + r + '^{2}\\times' + piL(d, 180) + '$ gives the same area.' })]);
+  }
+  if (v === 'findTh') {
+    const A = fx(r * r * th / 2);
+    return { text: SECT(r) + 'The area of the sector is $' + nL(A) + '\\text{ cm}^{2}$.', fig: sectorFig(r, th, { rL: r + CM, thL: '\\theta' }), parts: [
+      { label: '(a)', text: 'Find $\\angle AOB$ in radians.', steps: [CH('Rearrange $A=\\frac{1}{2}r^{2}\\theta$ to make $\\theta$ the subject.', ['$\\theta=\\frac{2A}{r^{2}}$', '$\\theta=\\frac{A}{2r^{2}}$', '$\\theta=\\frac{A}{r^{2}}$', '$\\theta=2Ar^{2}$'], 0, { hint: 'Multiply both sides by 2, then divide by $r^{2}$.' }), NUM('Find $\\theta$.', '\\theta=\\frac{2\\times' + nL(A) + '}{' + r + '^{2}}=', th, { post: RAD, hl: ['sec'] })] },
+      { label: '(b)', text: 'Find the perimeter of the sector.', steps: [NUM('Arc length', 's=r\\theta=', r * th, { sf: 5, post: CM, hl: ['arc'] }), NUM('Perimeter', '2\\times' + r + '+' + f5(r * th) + '=', 2 * r + r * th, { post: CM, hl: ['perim'] })] }] };
+  }
+  if (v === 'findR') {
+    const A = fx(r * r * th / 2);
+    return Q1('A sector of a circle has an angle of $' + nL(th) + '$ radians and an area of $' + nL(A) + '\\text{ cm}^{2}$. Find the radius of the circle.', sectorFig(r, th, { rL: 'r', thL: radL(th) }), [
+      CH('Rearrange $A=\\frac{1}{2}r^{2}\\theta$ to make $r$ the subject.', ['$r=\\sqrt{\\frac{2A}{\\theta}}$', '$r=\\frac{2A}{\\theta}$', '$r=\\sqrt{2A\\theta}$', '$r=\\frac{A}{2\\theta}$'], 0, { hint: 'First get $r^{2}$ on its own, then take the square root.' }),
+      NUM('Find $r^{2}$.', 'r^{2}=\\frac{2\\times' + nL(A) + '}{' + nL(th) + '}=', r * r, { sf: 5, hl: ['sec'] }),
+      NUM('Find $r$.', 'r=\\sqrt{' + r * r + '}=', r, { post: CM, hl: ['oa', 'ob'] })]);
+  }
+  if (v === 'major') {
+    const ma = 2 * PI - th;
+    return Q1(SECT(r) + 'The minor angle $AOB$ is $' + nL(th) + '$ radians. Find the area of the major sector $OAB$.', sectorFig(r, th, { rL: r + CM, thL: radL(th), full: 1 }), [
+      PK('Click the major sector on the diagram.', ['sec', 'major'], 'major', { hint: 'Major means the bigger part.' }),
+      NUM('Find the angle of the major sector.', '2\\pi-' + nL(th) + '=', ma, { sf: 5, post: RAD, hl: ['major'], hint: 'A full turn is $2\\pi$ radians.' }),
+      NUM('Find the area of the major sector.', 'A=\\frac{1}{2}\\times' + r + '^{2}\\times' + f5(ma) + '=', r * r * ma / 2, { post: CM2, hl: ['major'] })]);
+  }
+  if (v === 'arcArea') {
+    const s = fx(r * th);
+    return { text: SECT(r) + 'The length of the arc $AB$ is $' + nL(s) + '$ cm.', fig: sectorFig(r, th, { rL: r + CM, thL: '\\theta', sL: nL(s) + CM }), parts: [
+      { label: '(a)', text: 'Find $\\angle AOB$ in radians.', steps: [NUM('Use $s=r\\theta$.', '\\theta=\\frac{' + nL(s) + '}{' + r + '}=', th, { post: RAD, hl: ['arc'] })] },
+      { label: '(b)', text: 'Find the area of the sector.', steps: [NUM('Use $A=\\frac{1}{2}r^{2}\\theta$.', 'A=\\frac{1}{2}\\times' + r + '^{2}\\times' + nL(th) + '=', r * r * th / 2, { post: CM2, hl: ['sec'], why: 'Shortcut: $A=\\frac{1}{2}r^{2}\\theta=\\frac{1}{2}r\\left(r\\theta\\right)=\\frac{1}{2}rs=\\frac{1}{2}\\times' + r + '\\times' + nL(s) + '$.' })] }] };
+  }
+  if (v === 'PA') {
+    const [r2, t2] = pick([[8, 0.5], [10, 0.4], [6, 0.5], [12, 0.5], [10, 0.6], [5, 0.4]]), P = fx(r2 * (2 + t2)), A = fx(r2 * r2 * t2 / 2), r1 = fx(P / 2 - r2), t1 = fx((P - 2 * r1) / r1), h = fx(P / 2);
+    return Q1('A sector of a circle has radius $r$ cm and angle $\\theta$ radians. Its perimeter is $' + nL(P) + '$ cm and its area is $' + nL(A) + '\\text{ cm}^{2}$. Find the value of $r$ and of $\\theta$.', sectorFig(r2, t2, { rL: 'r', thL: '\\theta' }), [
+      CH('The perimeter gives', ['$2r+r\\theta=' + nL(P) + '$', '$r\\theta=' + nL(P) + '$', '$2\\pi r=' + nL(P) + '$', '$r+r\\theta=' + nL(P) + '$'], 0, { after: ['perim'] }),
+      CH('The area gives', ['$\\frac{1}{2}r^{2}\\theta=' + nL(A) + '$', '$r^{2}\\theta=' + nL(A) + '$', '$\\pi r^{2}=' + nL(A) + '$', '$\\frac{1}{2}r\\theta=' + nL(A) + '$'], 0, { after: ['sec'] }),
+      CH('From the perimeter, $r\\theta=' + nL(P) + '-2r$. Substitute it into $\\frac{1}{2}r\\left(r\\theta\\right)=' + nL(A) + '$. Which equation do you get?', ['$r^{2}-' + nL(h) + 'r+' + nL(A) + '=0$', '$r^{2}+' + nL(h) + 'r+' + nL(A) + '=0$', '$r^{2}-' + nL(P) + 'r+' + nL(A) + '=0$', '$2r^{2}-' + nL(P) + 'r-' + nL(A) + '=0$'], 0, { hint: '$\\frac{1}{2}r\\left(' + nL(P) + '-2r\\right)=' + nL(A) + '$ gives $' + nL(h) + 'r-r^{2}=' + nL(A) + '$.' }),
+      CH('Solve the quadratic.', ['$r=' + nL(r1) + '$ or $r=' + r2 + '$', '$r=-' + nL(r1) + '$ or $r=-' + r2 + '$', '$r=' + nL(2 * r1) + '$ or $r=' + nL(r2 / 2) + '$', '$r=' + nL(h) + '$ only'], 0, { hint: 'Factorise, or use the quadratic formula.' }),
+      CH('Which value of $r$ gives a real sector?', ['$r=' + r2 + '$', '$r=' + nL(r1) + '$', 'Both values work.'], 0, { bad: { 1: 'If $r=' + nL(r1) + '$ then $\\theta=' + nL(t1) + '$ rad, which is more than $2\\pi\\approx6.28$: more than a full turn! Reject it.', 2: 'Check $\\theta$ for each value. A sector angle must be less than $2\\pi$.' }, hint: 'Work out $\\theta=\\frac{' + nL(P) + '-2r}{r}$ for each value. It must be less than $2\\pi$.' }),
+      NUM('Find $\\theta$.', '\\theta=\\frac{' + nL(P) + '-2\\times' + r2 + '}{' + r2 + '}=', t2, { post: RAD, hl: ['sec'] })]);
+  }
+  if (v === 'metal') {
+    const r0 = pick([20, 15, 12, 10]), t0 = pick([0.2, 0.4, 0.5, 0.6]), k = pick([50, 40, 25, 20]), A0 = fx(r0 * r0 * t0 / 2), V = fx(A0 * k), Rs = Math.cbrt(3 * V / (4 * PI));
+    return { src: 'Anglican High Prelim 2025 Paper 1 Q21', text: 'The cross-section of a piece of metal is a sector $POQ$ of a circle with centre $O$ and radius $' + r0 + '$ cm. The piece of metal is $' + k + '$ cm thick. The volume of the piece of metal is $' + nL(V) + '\\text{ cm}^{3}$.', fig: sectorFig(r0, t0, { names: ['O', 'P', 'Q'], rL: r0 + CM, thL: '\\theta' }), parts: [
+      { label: '(a)', text: 'Find angle $POQ$ in radians.', steps: [
+        NUM('Area of the cross-section = volume ÷ thickness.', 'A=\\frac{' + nL(V) + '}{' + k + '}=', A0, { post: CM2, hl: ['sec'], sf: 5 }),
+        NUM('Use $A=\\frac{1}{2}r^{2}\\theta$ to find $\\theta$.', '\\theta=\\frac{2\\times' + nL(A0) + '}{' + r0 + '^{2}}=', t0, { post: RAD, hl: ['sec'] })] },
+      { label: '(b)', text: 'The piece of metal is melted and recast into a sphere. Find the radius of the sphere.', steps: [
+        NUM('Volume of a sphere $=\\frac{4}{3}\\pi R^{3}$. Find $R$.', '\\frac{4}{3}\\pi R^{3}=' + nL(V) + ',\\quad R=', Rs, { post: CM, keys: 'vol', hint: '$R=\\sqrt[3]{\\frac{3\\times' + nL(V) + '}{4\\pi}}$' })] }] };
+  }
+  if (v === 'fan') {
+    const [ri, Ro] = pick([[10, 40], [8, 30], [12, 36], [10, 25]]), t = pick([2.6, 2.2, 1.8, 2.4]), P = fx(2 * (Ro - ri) + (Ro + ri) * t);
+    const big = Ro * Ro * t / 2, sm = ri * ri * t / 2;
+    return { src: 'Montfort Secondary Prelim 2025 Paper 2', text: 'The diagram shows a folding fan $ABCD$. $AD$ and $BC$ are arcs of circles with centre $O$ and radii $' + ri + '$ cm and $' + Ro + '$ cm. The perimeter of the fan is $' + nL(P) + '$ cm.', fig: ringFig(Ro, ri, t, { names: ['O', 'B', 'C', 'A', 'D'], rL: ri + CM, RL: (Ro - ri) + CM, thL: '\\theta' }), parts: [
+      { label: '(i)', text: 'Calculate angle $AOD$ in radians.', steps: [
+        CH('The perimeter of the fan gives', ['$2\\times' + (Ro - ri) + '+' + ri + '\\theta+' + Ro + '\\theta=' + nL(P) + '$', '$' + ri + '\\theta+' + Ro + '\\theta=' + nL(P) + '$', '$2\\times' + Ro + '+' + Ro + '\\theta=' + nL(P) + '$', '$' + (Ro - ri) + '+' + Ro + '\\theta=' + nL(P) + '$'], 0, { after: ['perimAnn'], hint: 'Go round the fan: $AB$, arc $BC$, $CD$, arc $DA$. $AB=CD=' + Ro + '-' + ri + '$.' }),
+        NUM('Solve for $\\theta$.', '\\theta=\\frac{' + nL(P) + '-' + 2 * (Ro - ri) + '}{' + (Ro + ri) + '}=', t, { post: RAD, hl: ['ann'] })] },
+      { label: '(ii)', text: 'Calculate the area of the fan.', steps: [
+        CH('The area of the fan is', ['sector $OBC$ − sector $OAD$', 'sector $OBC$ + sector $OAD$', 'sector $OAD$ − sector $OBC$', '$\\frac{1}{2}\\left(' + Ro + '-' + ri + '\\right)^{2}\\theta$'], 0, { after: ['big', '-small'], hint: 'Take the big sector and remove the small one.' }),
+        NUM('Area of the big sector $OBC$', '\\frac{1}{2}\\times' + Ro + '^{2}\\times' + nL(t) + '=', big, { sf: 5, post: CM2, hl: ['big'] }),
+        NUM('Area of the small sector $OAD$', '\\frac{1}{2}\\times' + ri + '^{2}\\times' + nL(t) + '=', sm, { sf: 5, post: CM2, hl: ['small'] }),
+        NUM('Area of the fan', nL(fx(big)) + '-' + nL(fx(sm)) + '=', big - sm, { post: CM2, hl: ['big', '-small'], after: ['ann'] })] }] };
+  }
+  /* garden */
+  { r = pick([4, 5, 6, 8]); const t = pick([1.2, 1.5, 1.8, 2.4]), c = pick([12, 15, 18, 25]), f = pick([8, 9.5, 12, 14]), A = r * r * t / 2, P = 2 * r + r * t, cost = A * c + P * f;
+    return Q1('A flower bed is in the shape of a sector $OAB$ of a circle with radius $' + r + '$ m and angle $' + nL(t) + '$ radians. Turf costs $\\$' + c + '$ per square metre and fencing costs $\\$' + nL(f, f % 1 ? 2 : 0) + '$ per metre. The whole bed is covered with turf and fenced all the way round its edge. Find the total cost, correct to the nearest cent.', sectorFig(r, t, { rL: r + '\\text{ m}', thL: radL(t) }), [
+      NUM('Area of the bed (needs turf)', 'A=\\frac{1}{2}\\times' + r + '^{2}\\times' + nL(t) + '=', A, { sf: 5, post: '\\text{ m}^{2}', hl: ['sec'] }),
+      NUM('Perimeter of the bed (needs fencing)', '' + r + '+' + r + '+' + r + '\\times' + nL(t) + '=', P, { sf: 5, post: '\\text{ m}', hl: ['perim'] }),
+      NUM('Total cost', '\\$', cost, { dp: 2, hint: 'Cost $=' + nL(fx(A)) + '\\times' + c + '+' + nL(fx(P)) + '\\times' + nL(f) + '$', ansL: nL(cost, 2) })]); }
+}
+
+/* ================= Tab 3: Radian measure ================= */
+function genRad(l, force) {
+  const LV = { 1: ['d2r', 'd2r', 'r2d', 'r2d', 'turn'], 2: ['dec', 'compare', 'frac'], 3: ['tri', 'clock', 'poly', 'kiteAng'] };
+  const v = force || pick(LV[l]);
+  if (v === 'd2r') {
+    const d = pick([15, 18, 20, 30, 36, 40, 45, 60, 72, 75, 90, 108, 120, 135, 150, 210, 225, 240, 270, 300, 315, 330]);
+    return Q1('Express $' + d + '^{\\circ}$ in radians, leaving your answer in terms of $\\pi$.', dialFig(d * PI / 180, d + DEG), [
+      toRadStep(),
+      PIN('Convert and simplify.', d + '^{\\circ}=' + d + '\\times\\frac{\\pi}{180}=', d, 180, { post: RAD, keys: 'deg', hint: 'Simplify the fraction $\\frac{' + d + '}{180}$, then put $\\pi$ on top.', hl: ['sec'] })]);
+  }
+  if (v === 'r2d') {
+    const [p, q] = pick(PIF.concat([[3, 2], [5, 4], [4, 3], [7, 6], [5, 3], [11, 6]])), d = 180 * p / q;
+    return Q1('Express $' + piL(p, q) + '$ radians in degrees.', dialFig(p / q * PI, piL(p, q)), [
+      toDegStep(),
+      NUM('Convert.', piL(p, q) + '\\times\\frac{180^{\\circ}}{\\pi}=', d, { exact: 1, ansL: String(d), post: DEG, keys: 'deg', hint: 'The $\\pi$ cancels. Work out $\\frac{' + p + '\\times180}{' + q + '}$. Quick way: replace $\\pi$ by $180^{\\circ}$.', hl: ['sec'] })]);
+  }
+  if (v === 'turn') {
+    const [kn, kd] = pick([[1, 4], [1, 2], [3, 4], [3, 2], [2, 1], [5, 2], [3, 1], [1, 3], [1, 6], [5, 4]]), w = kd === 1 ? kn + ' complete revolutions' : kn < kd ? '$\\frac{' + kn + '}{' + kd + '}$ of a revolution' : '$' + nL(kn / kd) + '$ revolutions';
+    return Q1('A wheel turns through ' + w + '. Find the angle it turns through in radians, in terms of $\\pi$.', dialFig(Math.min(kn / kd, 0.999) * 2 * PI, '\\theta'), [
+      CH('One complete revolution is', ['$2\\pi$ radians', '$\\pi$ radians', '$360$ radians', '$180$ radians'], 0, { hint: '$360^{\\circ}=2\\pi$ radians.' }),
+      PIN('Find the angle.', '\\theta=' + (kd === 1 ? kn : '\\frac{' + kn + '}{' + kd + '}') + '\\times2\\pi=', 2 * kn, kd, { post: RAD, hl: ['sec'] })]);
+  }
+  if (v === 'dec') {
+    const d = pick([25, 38, 47, 53, 64, 82, 105, 127, 143, 162, 200, 248]) + pick([0, 0, 0.5]), t = pick([0.5, 0.75, 1, 1.2, 1.75, 2.3, 2.5, 3, 4, 5]);
+    return { text: 'Give each answer correct to the accuracy stated.', fig: dialFig(d * PI / 180, nL(d) + DEG), parts: [
+      { label: '(a)', text: 'Express $' + nL(d) + '^{\\circ}$ in radians, correct to 3 significant figures.', steps: [toRadStep(), NUM('Convert.', nL(d) + '\\times\\frac{\\pi}{180}=', d * PI / 180, { post: RAD, hl: ['sec'], hint: 'Type $' + nL(d) + '\\times\\pi\\div180$ into your calculator.' })] },
+      { label: '(b)', text: 'Express $' + nL(t) + '$ radians in degrees, correct to 1 decimal place.', steps: [toDegStep(), NUM('Convert.', nL(t) + '\\times\\frac{180^{\\circ}}{\\pi}=', t * 180 / PI, { dp: 1, post: DEG, keys: 'deg', hint: 'One radian is about $57.3^{\\circ}$.' })] }] };
+  }
+  if (v === 'compare') {
+    const t = pick([1, 1.5, 2, 2.5, 0.8, 1.2, 3]), dd = t * 180 / PI, d = Math.round(dd + pick([-1, 1]) * ri(2, 9)), big = dd > d;
+    return Q1('Which angle is larger: $' + nL(t) + '$ radians or $' + d + '^{\\circ}$?', dialFig(t, radL(t)), [
+      NUM('Convert $' + nL(t) + '$ radians to degrees (1 decimal place).', nL(t) + '\\times\\frac{180^{\\circ}}{\\pi}=', dd, { dp: 1, post: DEG, keys: 'deg', hl: ['sec'] }),
+      CH('So the larger angle is', ['$' + nL(t) + '$ radians', '$' + d + '^{\\circ}$', 'They are equal'], big ? 0 : 1, { noShuffle: true, hint: 'Compare $' + nL(dd, 1) + '^{\\circ}$ with $' + d + '^{\\circ}$.' })]);
+  }
+  if (v === 'frac') {
+    const t = pick([0.9, 1.2, 1.5, 2.4, 3, 3.6, 4.2]), fr = t / (2 * PI);
+    return Q1('A sector has an angle of $' + nL(t) + '$ radians. What fraction of the whole circle is the sector? Give your answer correct to 3 significant figures.', dialFig(t, radL(t)), [
+      CH('The fraction of the circle is', ['$\\frac{\\theta}{2\\pi}$', '$\\frac{\\theta}{360}$', '$\\frac{\\theta}{\\pi}$', '$2\\pi\\theta$'], 0, { bad: { 1: '$\\theta$ is in radians. A full turn is $2\\pi$ radians, not 360.' }, hint: 'A full turn is $2\\pi$ radians.' }),
+      NUM('Work it out.', '\\frac{' + nL(t) + '}{2\\pi}=', fr, { hl: ['sec'], why: 'This is why $A=\\frac{\\theta}{2\\pi}\\times\\pi r^{2}=\\frac{1}{2}r^{2}\\theta$ and $s=\\frac{\\theta}{2\\pi}\\times2\\pi r=r\\theta$.' })]);
+  }
+  if (v === 'tri') {
+    const a = pick([30, 45, 60, 75, 36]), b = pick([30, 45, 60, 15, 72, 90].filter(x => a + x <= 150)), c = 180 - a - b;
+    return { text: 'In triangle $PQR$, $\\angle P=' + piL(a, 180) + '$ radians and $\\angle Q=' + piL(b, 180) + '$ radians.', fig: triFig(a * PI / 180, b * PI / 180, piL(a, 180), piL(b, 180), '?'), parts: [
+      { label: '(a)', text: 'Find $\\angle R$ in radians, in terms of $\\pi$.', steps: [
+        CH('The angles of a triangle add up to', ['$\\pi$ radians', '$2\\pi$ radians', '$\\frac{\\pi}{2}$ radians', '$180$ radians'], 0, { hint: '$180^{\\circ}=\\pi$ radians.' }),
+        PIN('Find $\\angle R$.', '\\angle R=\\pi-' + piL(a, 180) + '-' + piL(b, 180) + '=', c, 180, { post: RAD, hint: 'Use a common denominator, or work in degrees and convert back.' })] },
+      { label: '(b)', text: 'Express $\\angle R$ in degrees.', steps: [NUM('Convert.', piL(c, 180) + '\\times\\frac{180^{\\circ}}{\\pi}=', c, { exact: 1, ansL: String(c), post: DEG, keys: 'deg' })] }] };
+  }
+  if (v === 'clock') {
+    const t = pick([5, 10, 15, 20, 25, 35, 40, 45]), L = pick([6, 7, 8, 9, 10, 12]);
+    return { text: 'The minute hand of a clock is $' + L + '$ cm long.', fig: clockFig(t, L), parts: [
+      { label: '(a)', text: 'Find the angle, in radians, that the minute hand turns through in ' + t + ' minutes. Leave your answer in terms of $\\pi$.', steps: [
+        CH('In 60 minutes the minute hand turns through', ['$2\\pi$ radians', '$\\pi$ radians', '$360$ radians', '$\\frac{\\pi}{2}$ radians'], 0),
+        PIN('Find the angle.', '\\theta=\\frac{' + t + '}{60}\\times2\\pi=', t, 30, { post: RAD, hl: ['sec'] })] },
+      { label: '(b)', text: 'Find the distance moved by the tip of the minute hand in that time, correct to 3 significant figures.', steps: [
+        NUM('Use $s=r\\theta$.', 's=' + L + '\\times' + piL(t, 30) + '=', L * t / 30 * PI, { post: CM, hl: ['arc'] })] }] };
+  }
+  if (v === 'poly') {
+    const n = pick([5, 6, 8, 9, 10, 12]), nm = { 5: 'pentagon', 6: 'hexagon', 8: 'octagon', 9: 'nonagon', 10: 'decagon', 12: 'dodecagon' }[n];
+    return Q1('A regular ' + nm + ' has ' + n + ' sides. Find, in radians and in terms of $\\pi$, (a) each exterior angle, (b) each interior angle.', polyFig(n), [
+      CH('The exterior angles of any polygon add up to', ['$2\\pi$ radians', '$\\pi$ radians', '$4\\pi$ radians', '$\\frac{\\pi}{2}$ radians'], 0, { hint: '$360^{\\circ}=2\\pi$ radians.' }),
+      PIN('(a) Each exterior angle', '\\frac{2\\pi}{' + n + '}=', 2, n, { post: RAD }),
+      PIN('(b) Each interior angle (interior + exterior $=\\pi$)', '\\pi-' + piL(2, n) + '=', n - 2, n, { post: RAD })]);
+  }
+  /* kiteAng */
+  { const d = pick([60, 70, 80, 100, 110, 120]), r = pick([5, 6, 8, 9, 10]), th = d * PI / 180;
+    return { src: 'Presbyterian HS Prelim 2025 Paper 1 Q26', text: '$PQ$ is an arc of a circle, centre $O$, radius $' + r + '$ cm. The tangents to the circle at $P$ and $Q$ meet at $R$. $\\angle POQ=' + piL(d, 180) + '$ radians.', fig: kiteFig(r, th, { rL: r + CM, thL: piL(d, 180) }), parts: [
+      { label: '(a)', text: 'Show that $\\angle PRQ=' + piL(180 - d, 180) + '$ radians.', steps: [
+        CH('$\\angle OPR=\\angle OQR=$', ['$\\frac{\\pi}{2}$: a tangent is perpendicular to the radius', '$\\pi$: angles on a straight line', '$\\frac{\\pi}{4}$: the kite is symmetric', '$' + piL(d, 180) + '$: alternate angles'], 0),
+        CH('The angles in quadrilateral $OPRQ$ add up to', ['$2\\pi$', '$\\pi$', '$360$', '$4\\pi$'], 0, { hint: '$360^{\\circ}$ in radians.' }),
+        PIN('Find $\\angle PRQ$.', '2\\pi-\\frac{\\pi}{2}-\\frac{\\pi}{2}-' + piL(d, 180) + '=', 180 - d, 180, { post: RAD, hl: ['kite'] })] },
+      { label: '(b)', text: 'Find the length of the arc $PQ$.', steps: [NUM('Use $s=r\\theta$.', 's=' + r + '\\times' + piL(d, 180) + '=', r * th, { post: CM, hl: ['arc'] })] }] }; }
+}
+
+/* ================= Tab 4: Problem solving ================= */
+function genPS(l, force) {
+  const LV = { 1: ['segment', 'segment', 'ring', 'sqq'], 2: ['kite', 'tritan', 'leaf', 'segPerim', 'ring2'], 3: ['bump', 'cchy', 'ges', 'lens'] };
+  const v = force || pick(LV[l]);
+  if (v === 'segment') {
+    const r = pick(RR), th = pick([0.8, 1.2, 1.4, 1.5, 1.8, 2.1, 2.4]), Sx = r * r * th / 2, Tx = r * r * Math.sin(th) / 2;
+    return Q1(SECT(r) + '$\\angle AOB=' + nL(th) + '$ radians. Find the area of the shaded segment.', sectorFig(r, th, { rL: r + CM, thL: radL(th), chord: 1, shade: ['seg'] }), [
+      CH('The shaded segment is', ['sector $OAB$ − triangle $OAB$', 'sector $OAB$ + triangle $OAB$', 'triangle $OAB$ − sector $OAB$', 'circle − sector $OAB$'], 0, { after: ['sec', '-tri'], hint: 'Start with the whole slice, then take away the part you do not want.' }),
+      NUM('Area of sector $OAB$', '\\frac{1}{2}\\times' + r + '^{2}\\times' + nL(th) + '=', Sx, { sf: 5, post: CM2, hl: ['sec'] }),
+      NUM('Area of triangle $OAB$', '\\frac{1}{2}\\times' + r + '\\times' + r + '\\times\\sin' + nL(th) + '=', Tx, { sf: 5, post: CM2, hl: ['tri'], hint: 'Use $\\frac{1}{2}ab\\sin C$ with $a=b=' + r + '$. Put your calculator in <b>radian</b> mode (or use $' + nL(th * 180 / PI, 2) + '^{\\circ}$ in degree mode).' }),
+      NUM('Area of the shaded segment', f5(Sx) + '-' + f5(Tx) + '=', Sx - Tx, { post: CM2, hl: ['sec', '-tri'], after: ['seg'] })]);
+  }
+  if (v === 'ring' || v === 'ring2') {
+    const ri = pick([3, 4, 5, 6]), dR = pick([2, 3, 4, 5]), Ro = ri + dR, th = pick([0.8, 1.2, 1.5, 1.8, 2.2]);
+    const big = Ro * Ro * th / 2, sm = ri * ri * th / 2, area = [
+      CH('The shaded region is', ['sector $OAB$ − sector $OCD$', 'sector $OAB$ + sector $OCD$', 'sector $OCD$ − sector $OAB$', 'sector $OAB$ − triangle $OCD$'], 0, { after: ['big', '-small'], hint: 'Big sector, take away the small sector.' }),
+      NUM('Area of sector $OAB$', '\\frac{1}{2}\\times' + Ro + '^{2}\\times' + nL(th) + '=', big, { sf: 5, post: CM2, hl: ['big'], hint: '$OA=OC+CA=' + ri + '+' + dR + '=' + Ro + '$ cm.' }),
+      NUM('Area of sector $OCD$', '\\frac{1}{2}\\times' + ri + '^{2}\\times' + nL(th) + '=', sm, { sf: 5, post: CM2, hl: ['small'] }),
+      NUM('Shaded area', f5(big) + '-' + f5(sm) + '=', big - sm, { post: CM2, hl: ['big', '-small'], after: ['ann'] })];
+    if (v === 'ring') return { text: '$OAB$ and $OCD$ are sectors of circles with centre $O$. $OC=' + ri + '$ cm, $CA=' + dR + '$ cm and $\\angle AOB=' + nL(th) + '$ radians.', fig: ringFig(Ro, ri, th, { rL: ri + CM, RL: dR + CM, thL: radL(th) }), parts: [
+      { label: '(a)', text: 'Find the area of the shaded region $ABDC$.', steps: area },
+      { label: '(b)', text: 'Find the perimeter of the shaded region.', steps: [
+        CH('The perimeter of $ABDC$ is', ['arc $AB$ + arc $CD$ + $AC$ + $BD$', 'arc $AB$ + arc $CD$', 'arc $AB$ + $OA$ + $OB$', 'arc $AB$ − arc $CD$'], 0, { after: ['perimAnn'] }),
+        NUM('Arc $AB$', Ro + '\\times' + nL(th) + '=', Ro * th, { sf: 5, post: CM, hl: ['arcBig'] }),
+        NUM('Arc $CD$', ri + '\\times' + nL(th) + '=', ri * th, { sf: 5, post: CM, hl: ['arcSmall'] }),
+        NUM('Perimeter', nL(fx(Ro * th)) + '+' + nL(fx(ri * th)) + '+' + dR + '+' + dR + '=', Ro * th + ri * th + 2 * dR, { post: CM, hl: ['perimAnn'] })] }] };
+    const p = fx(2 * ri + ri * th);
+    area[1].hint = '$OR=' + Ro + '$ cm.'; area[0].opts = ['sector $ORS$ − sector $OPQ$', 'sector $ORS$ + sector $OPQ$', 'sector $OPQ$ − sector $ORS$', 'sector $ORS$ − triangle $OPQ$']; area[1].p = 'Area of sector $ORS$'; area[2].p = 'Area of sector $OPQ$';
+    return { src: '2019 O-Level Paper 2 Q6(b)', text: '$P$ and $Q$ are points on the circle centre $O$ with radius $' + ri + '$ cm. $R$ and $S$ are points on the circle centre $O$ with radius $' + Ro + '$ cm. $OPR$ and $OQS$ are straight lines. The perimeter of the minor sector $OPQ$ is $' + nL(p) + '$ cm.', fig: ringFig(Ro, ri, th, { names: ['O', 'R', 'S', 'P', 'Q'], rL: ri + CM, thL: '\\theta' }), parts: [
+      { label: '(i)', text: 'Calculate angle $POQ$ in radians.', steps: [
+        CH('The perimeter of sector $OPQ$ gives', ['$2\\times' + ri + '+' + ri + '\\theta=' + nL(p) + '$', '$' + ri + '\\theta=' + nL(p) + '$', '$2\\times' + Ro + '+' + ri + '\\theta=' + nL(p) + '$', '$' + ri + '+' + ri + '\\theta=' + nL(p) + '$'], 0, { after: ['perimSmall'] }),
+        NUM('Solve for $\\theta$.', '\\theta=\\frac{' + nL(p) + '-' + 2 * ri + '}{' + ri + '}=', th, { post: RAD, hl: ['small'] })] },
+      { label: '(ii)', text: 'Calculate the area of the shaded region $PRSQ$.', steps: area }] };
+  }
+  if (v === 'sqq') {
+    const a = pick([4, 5, 6, 7, 8, 10, 12, 14]), q = PI * a * a / 4, arc = a * PI / 2;
+    return { text: '$ABCD$ is a square of side $' + a + '$ cm. $BD$ is an arc of a circle with centre $A$.', fig: sqFig(a), parts: [
+      { label: '(a)', text: 'Find the area of the shaded region $BCD$.', steps: [
+        CH('The angle of sector $ABD$, in radians, is', ['$\\frac{\\pi}{2}$', '$\\frac{\\pi}{4}$', '$\\pi$', '$90$'], 0, { bad: { 3: 'That is in degrees. Give it in radians.' }, hl: ['q'] }),
+        NUM('Area of sector $ABD$', '\\frac{1}{2}\\times' + a + '^{2}\\times\\frac{\\pi}{2}=', q, { sf: 5, post: CM2, hl: ['q'] }),
+        NUM('Shaded area = square − sector', a + '^{2}-' + f5(q) + '=', a * a - q, { post: CM2, hl: ['sq', '-q'], after: ['shd'] })] },
+      { label: '(b)', text: 'Find the perimeter of the shaded region.', steps: [
+        NUM('Arc $BD$', a + '\\times\\frac{\\pi}{2}=', arc, { sf: 5, post: CM, hl: ['arc'] }),
+        NUM('Perimeter = $BC+CD+$ arc $BD$', a + '+' + a + '+' + f5(arc) + '=', 2 * a + arc, { post: CM, hl: ['perim'] })] }] };
+  }
+  if (v === 'kite') {
+    const d = pick([60, 70, 80, 100, 110, 120]), r = pick([5, 6, 8, 9, 10]), th = d * PI / 180, PR = r * Math.tan(th / 2), K = r * PR, Sx = r * r * th / 2;
+    return Q1('$PQ$ is an arc of a circle, centre $O$, radius $' + r + '$ cm. The tangents at $P$ and $Q$ meet at $R$. $\\angle POQ=' + piL(d, 180) + '$ radians. Find the area of the shaded region.', kiteFig(r, th, { rL: r + CM, thL: piL(d, 180) }), [
+      CH('The shaded region is', ['kite $OPRQ$ − sector $OPQ$', 'sector $OPQ$ − kite $OPRQ$', 'triangle $OPR$ − sector $OPQ$', 'kite $OPRQ$ + sector $OPQ$'], 0, { after: ['kite', '-sec'] }),
+      CH('$\\angle OPR=$', ['$\\frac{\\pi}{2}$: a tangent is perpendicular to the radius', '$' + piL(d, 180) + '$', '$\\frac{\\pi}{4}$', '$\\pi-' + piL(d, 180) + '$'], 0),
+      NUM('Find $PR$. In right-angled triangle $OPR$, $\\angle POR$ is half of $\\angle POQ$.', 'PR=' + r + '\\tan' + piL(d, 360) + '=', PR, { sf: 5, post: CM, hl: ['tri'], hint: '$\\tan\\angle POR=\\frac{PR}{OP}$. Calculator in radian mode.' }),
+      NUM('Area of kite $OPRQ$ (two triangles like $OPR$)', '2\\times\\frac{1}{2}\\times' + r + '\\times' + f5(PR) + '=', K, { sf: 5, post: CM2, hl: ['kite'] }),
+      NUM('Area of sector $OPQ$', '\\frac{1}{2}\\times' + r + '^{2}\\times' + piL(d, 180) + '=', Sx, { sf: 5, post: CM2, hl: ['sec'] }),
+      NUM('Shaded area', f5(K) + '-' + f5(Sx) + '=', K - Sx, { post: CM2, hl: ['kite', '-sec'], after: ['shd'] })], { src: 'Presbyterian HS Prelim 2025 Paper 1 Q26' });
+  }
+  if (v === 'tritan') {
+    const r = pick([5, 6, 8, 10, 12]), th = pick([0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1]), AB = r * Math.tan(th), OB = r / Math.cos(th), Tx = r * AB / 2, Sx = r * r * th / 2;
+    return { text: 'In the diagram, $OAB$ is a triangle with $\\angle OAB=\\frac{\\pi}{2}$ radians. $AC$ is an arc of a circle with centre $O$ and radius $' + r + '$ cm, and $C$ lies on $OB$. $\\angle AOB=' + nL(th) + '$ radians.', fig: triTanFig(r, th, { rL: r + CM, thL: radL(th) }), parts: [
+      { label: '(a)', text: 'Find the area of the shaded region $ABC$.', steps: [
+        NUM('Find $AB$.', 'AB=' + r + '\\tan' + nL(th) + '=', AB, { sf: 5, post: CM, hl: ['ab'], hint: '$\\tan\\theta=\\frac{\\text{opp}}{\\text{adj}}=\\frac{AB}{OA}$. Radian mode!' }),
+        NUM('Area of triangle $OAB$', '\\frac{1}{2}\\times' + r + '\\times' + f5(AB) + '=', Tx, { sf: 5, post: CM2, hl: ['tri'] }),
+        NUM('Area of sector $OAC$', '\\frac{1}{2}\\times' + r + '^{2}\\times' + nL(th) + '=', Sx, { sf: 5, post: CM2, hl: ['sec'] }),
+        NUM('Shaded area', f5(Tx) + '-' + f5(Sx) + '=', Tx - Sx, { post: CM2, hl: ['tri', '-sec'], after: ['shd'] })] },
+      { label: '(b)', text: 'Find the perimeter of the shaded region.', steps: [
+        NUM('Find $OB$.', 'OB=\\frac{' + r + '}{\\cos' + nL(th) + '}=', OB, { sf: 5, post: CM, hl: ['ob'] }),
+        NUM('Find $BC$.', 'BC=OB-OC=' + f5(OB) + '-' + r + '=', OB - r, { sf: 5, post: CM, hl: ['bc'] }),
+        NUM('Arc $AC$', r + '\\times' + nL(th) + '=', r * th, { sf: 5, post: CM, hl: ['arc'] }),
+        NUM('Perimeter $=AB+BC+$ arc $AC$', f5(AB) + '+' + f5(OB - r) + '+' + nL(fx(r * th)) + '=', AB + OB - r + r * th, { post: CM, hl: ['perim'] })] }] };
+  }
+  if (v === 'leaf') {
+    const a = pick([4, 6, 8, 10, 12]), q = PI * a * a / 4;
+    return Q1('$ABCD$ is a square of side $' + a + '$ cm. $BD$ is an arc of a circle with centre $A$, and another arc $BD$ has centre $C$. Find the area of the shaded leaf shape.', leafFig(a), [
+      CH('Overlapping sectors: the leaf is', ['sector $ABD$ + sector $CDB$ − square $ABCD$', 'square $ABCD$ − sector $ABD$', 'sector $ABD$ − triangle $ABD$', 'square $ABCD$ − 2 × sector $ABD$'], 0, { bad: { 2: 'That gives only half of the leaf.', 1: 'That is the corner piece outside the arc, not the leaf.' }, after: ['q1', 'q2', '-sq'], hint: 'Add the two sectors: together they cover the square, but the leaf is covered twice.' }),
+      NUM('Area of one sector, e.g. $ABD$', '\\frac{1}{2}\\times' + a + '^{2}\\times\\frac{\\pi}{2}=', q, { sf: 5, post: CM2, hl: ['q1'] }),
+      NUM('Area of the leaf', '2\\times' + f5(q) + '-' + a + '^{2}=', 2 * q - a * a, { post: CM2, hl: ['q1', 'q2', '-sq'], after: ['leaf'], why: 'The two sectors together cover the square once and the leaf twice, so removing the square once leaves the leaf.' })]);
+  }
+  if (v === 'segPerim') {
+    const r = pick(RR), th = pick([0.8, 1.2, 1.5, 1.8, 2.1, 2.4]), s = r * th, ch = 2 * r * Math.sin(th / 2);
+    return Q1(SECT(r) + '$\\angle AOB=' + nL(th) + '$ radians. Find the perimeter of the shaded segment.', sectorFig(r, th, { rL: r + CM, thL: radL(th), chord: 1, shade: ['seg'] }), [
+      CH('The perimeter of the segment is', ['arc $AB$ + chord $AB$', 'arc $AB$ + $OA$ + $OB$', 'chord $AB$ + $OA$ + $OB$', 'arc $AB$ only'], 0, { after: ['segPerim'] }),
+      NUM('Arc $AB$', 's=' + r + '\\times' + nL(th) + '=', s, { sf: 5, post: CM, hl: ['arc'] }),
+      NUM('Chord $AB$', 'AB=2\\times' + r + '\\sin\\frac{' + nL(th) + '}{2}=', ch, { sf: 5, post: CM, hl: ['chord'], hint: 'The perpendicular from $O$ cuts the angle and the chord in half: $\\frac{1}{2}AB=' + r + '\\sin\\frac{' + nL(th) + '}{2}$. Or use the cosine rule $AB^{2}=' + r + '^{2}+' + r + '^{2}-2\\times' + r + '\\times' + r + '\\cos' + nL(th) + '$.' }),
+      NUM('Perimeter', nL(fx(s)) + '+' + f5(ch) + '=', s + ch, { post: CM, hl: ['segPerim'] })]);
+  }
+  if (v === 'bump') {
+    const [w, h] = pick([[42, 5], [24, 4], [48, 8], [30, 5], [40, 10]]), r = (w * w / 4 + h * h) / (2 * h), th = 2 * Math.asin(w / 2 / r), Sx = r * r * th / 2, Tx = 0.5 * w * (r - h), nh = 1.5 * h, ok = nh <= 10;
+    return { src: 'Chung Cheng High (Main) Prelim 2025 Paper 2 Q5', text: 'The cross-section of a speed bump, $AXB$, is formed by removing triangle $AOB$ from sector $OAXB$. The sector, centre $O$, has a radius of $r$ cm. The width of the speed bump, $AB$, is $' + w + '$ cm and the height $CX$ is $' + h + '$ cm.', fig: bumpFig(r, th, w, h), parts: [
+      { label: '(a)', text: 'Find $r$.', steps: [
+        CH('In right-angled triangle $OCA$, which equation is true?', ['$r^{2}=' + w / 2 + '^{2}+\\left(r-' + h + '\\right)^{2}$', '$r^{2}=' + w / 2 + '^{2}+' + h + '^{2}$', '$\\left(r-' + h + '\\right)^{2}=r^{2}+' + w / 2 + '^{2}$', '$r=' + w / 2 + '+' + h + '$'], 0, { hl: ['triOCA'], hint: '$OA=r$ (a radius), $AC=\\frac{1}{2}AB=' + w / 2 + '$, and $OC=OX-CX=r-' + h + '$. $OA$ is the hypotenuse.' }),
+        NUM('Solve for $r$.', 'r=', r, { sf: 5, post: CM, hl: ['triOCA'], hint: 'Expand: $r^{2}=' + w * w / 4 + '+r^{2}-' + 2 * h + 'r+' + h * h + '$. The $r^{2}$ terms cancel, so $' + 2 * h + 'r=' + (w * w / 4 + h * h) + '$.' })] },
+      { label: '(b)(i)', text: 'Calculate angle $AOB$ in radians.', steps: [
+        NUM('In triangle $OCA$, $\\sin\\angle AOC=\\frac{' + w / 2 + '}{' + nL(r) + '}$. Find $\\angle AOB=2\\angle AOC$.', '\\angle AOB=2\\sin^{-1}\\frac{' + w / 2 + '}{' + nL(r) + '}=', th, { post: RAD, hl: ['sec'], hint: 'Calculator in radian mode: $\\sin^{-1}$ then double it.' })] },
+      { label: '(b)(ii)', text: 'Calculate the cross-sectional area of the speed bump.', steps: [
+        NUM('Area of sector $OAXB$', '\\frac{1}{2}\\times' + nL(r) + '^{2}\\times' + f5(th) + '=', Sx, { sf: 5, post: CM2, hl: ['sec'] }),
+        NUM('Area of triangle $AOB$', '\\frac{1}{2}\\times' + w + '\\times' + nL(r - h) + '=', Tx, { sf: 5, post: CM2, hl: ['tri'], hint: 'Base $AB=' + w + '$, height $OC=r-' + h + '$.' }),
+        NUM('Cross-sectional area', f5(Sx) + '-' + f5(Tx) + '=', Sx - Tx, { post: CM2, hl: ['sec', '-tri'], after: ['seg'] })] },
+      { label: '(c)', text: 'Safety rules: the height of a speed bump cannot exceed 10 cm. A new, geometrically similar speed bump has a cross-sectional area that is 225% of this one. Does it meet the safety rules?', steps: [
+        NUM('Area ratio $=2.25$. Find the length scale factor.', '\\sqrt{2.25}=', 1.5, { exact: 1, ansL: '1.5' }),
+        NUM('Height of the new speed bump', '1.5\\times' + h + '=', nh, { exact: 1, ansL: nL(nh), post: CM }),
+        CH('Does it meet the safety rules?', ['Yes, because ' + nL(nh) + ' cm is not more than 10 cm.', 'No, because ' + nL(nh) + ' cm is more than 10 cm.'], ok ? 0 : 1, { noShuffle: true })] }] };
+  }
+  if (v === 'cchy') {
+    const [R, al] = pick([[20, 1.4], [15, 1.2], [18, 1.3], [12, 1.5]]), AC = 2 * R * Math.cos(al / 2), apb = AC * al, aqb = 2 * R * al, sec = R * R * al;
+    return { src: 'CCHY Prelim 2025 Paper 2 Q4', text: '$O$ is the centre of a circular picture $ACBQ$ of radius $' + R + '$ m. $APB$ is an arc of a circle with centre $C$ and radii $AC$ and $BC$. $COQ$ is a diameter of the picture, and $COQ$ bisects $AB$ at $M$. $\\angle ACB=' + nL(al) + '$ radians.', fig: cchyFig(R, al), parts: [
+      { label: '(a)', text: 'Find $AC$, correct to 5 significant figures.', steps: [
+        CH('$\\angle AOB=$', ['$2\\times' + nL(al) + '$ rad: the angle at the centre is twice the angle at the circumference', '$' + nL(al) + '$ rad: angles in the same segment', '$\\pi-' + nL(al) + '$ rad: angles in opposite segments', '$\\frac{' + nL(al) + '}{2}$ rad'], 0, { after: ['secO'] }),
+        NUM('Find $AC$. In isosceles triangle $OAC$, $OA=OC=' + R + '$ and $\\angle AOC=\\pi-' + nL(al) + '$.', 'AC=', AC, { sf: 5, post: '\\text{ m}', hl: ['triOAC'], hint: 'Cosine rule: $AC^{2}=' + R + '^{2}+' + R + '^{2}-2\\times' + R + '\\times' + R + '\\cos\\left(\\pi-' + nL(al) + '\\right)$. Or $AC=2\\times' + R + '\\cos\\frac{' + nL(al) + '}{2}$.' })] },
+      { label: '(b)', text: 'Calculate the perimeter of the shaded region.', steps: [
+        NUM('Arc $APB$ (centre $C$, radius $AC$)', f5(AC) + '\\times' + nL(al) + '=', apb, { sf: 5, post: '\\text{ m}', hl: ['apb'] }),
+        NUM('Arc $AQB$ (centre $O$, angle $AOB$)', R + '\\times' + nL(2 * al) + '=', aqb, { sf: 5, post: '\\text{ m}', hl: ['aqb'] }),
+        NUM('Perimeter of the shaded region', f5(apb) + '+' + nL(fx(aqb)) + '=', apb + aqb, { post: '\\text{ m}', hl: ['perim'] })] },
+      { label: '(c)', text: 'Calculate the total cost of painting the sector $OAQB$ if painting costs $\\$0.50$ per square metre.', steps: [
+        NUM('Area of sector $OAQB$', '\\frac{1}{2}\\times' + R + '^{2}\\times' + nL(2 * al) + '=', sec, { sf: 5, post: '\\text{ m}^{2}', hl: ['secO'] }),
+        NUM('Cost', '0.5\\times' + nL(fx(sec)) + '=\\$', sec / 2, { dp: 2, ansL: nL(sec / 2, 2), hl: ['secO'] })] }] };
+  }
+  if (v === 'ges') {
+    const [r, ph, d] = pick([[8, 2.18, 3.6], [6, 2, 3], [10, 1.9, 4], [7, 2.3, 2.5]]), maj = r * (2 * PI - ph), OD = r + d, AD = Math.sqrt(r * r + OD * OD - 2 * r * OD * Math.cos(ph)), secA = r * r * (2 * PI - ph) / 2, tri = r * OD * Math.sin(ph) / 2;
+    return { src: 'Gan Eng Seng Prelim 2025 Paper 2 Q16(b)', text: '$O$ is the centre of the circle and $ABCO$ is a sector, with $B$ on the major arc. $\\angle AOC=' + nL(ph) + '$ radians, $OA=OC=' + r + '$ cm and $CD=' + nL(d) + '$ cm, where $D$ lies on $OC$ produced.', fig: gesFig(r, ph, d), parts: [
+      { label: '(i)', text: 'Calculate the perimeter of $ABCDA$.', steps: [
+        PK('Click the arc $ABC$ (it passes through $B$).', ['minAC', 'maj'], 'maj'),
+        NUM('Length of the major arc $ABC$', r + '\\left(2\\pi-' + nL(ph) + '\\right)=', maj, { sf: 5, post: CM, hl: ['maj'] }),
+        NUM('Find $AD$ (cosine rule in triangle $AOD$, $OD=' + nL(OD) + '$).', 'AD=', AD, { sf: 5, post: CM, hl: ['ad'], hint: '$AD^{2}=' + r + '^{2}+' + nL(OD) + '^{2}-2\\times' + r + '\\times' + nL(OD) + '\\cos' + nL(ph) + '$. Radian mode!' }),
+        NUM('Perimeter $=$ arc $ABC+CD+DA$', f5(maj) + '+' + nL(d) + '+' + f5(AD) + '=', maj + d + AD, { post: CM, hl: ['perim'] })] },
+      { label: '(ii)', text: 'Find the value of $\\frac{\\text{area of sector }ABCO}{\\text{area of triangle }AOD}$, correct to 2 decimal places.', steps: [
+        NUM('Area of sector $ABCO$', '\\frac{1}{2}\\times' + r + '^{2}\\times\\left(2\\pi-' + nL(ph) + '\\right)=', secA, { sf: 5, post: CM2, hl: ['secM'] }),
+        NUM('Area of triangle $AOD$', '\\frac{1}{2}\\times' + r + '\\times' + nL(OD) + '\\times\\sin' + nL(ph) + '=', tri, { sf: 5, post: CM2, hl: ['triAOD'] }),
+        NUM('The ratio', '\\frac{' + f5(secA) + '}{' + f5(tri) + '}=', secA / tri, { dp: 2 })] }] };
+  }
+  /* lens */
+  { const r = pick([5, 6, 8, 10]), m = pick([1, 1, 1.2, 1.5]), d = fx(r * m), be = Math.acos(d / 2 / r), ang = 2 * be, Sx = r * r * ang / 2, Tx = r * r * Math.sin(ang) / 2, seg = Sx - Tx;
+    return Q1('Two circles, each of radius $' + r + '$ cm, have centres $A$ and $B$ where $AB=' + nL(d) + '$ cm. The circles meet at $P$ and $Q$. Find the area of the shaded region that is inside both circles.', lensFig(r, d), [
+      NUM('Find $\\angle PAQ$ in radians.' + (m === 1 ? ' (Hint: triangle $APB$ has three equal sides.)' : ''), '\\angle PAQ=', ang, { sf: 5, post: RAD, hl: ['secA'], hint: m === 1 ? 'Triangles $APB$ and $AQB$ are equilateral, so $\\angle PAB=\\frac{\\pi}{3}$ and $\\angle PAQ=\\frac{2\\pi}{3}$.' : 'The line $PQ$ cuts $AB$ in half at $M$. In right-angled triangle $APM$, $\\cos\\angle PAM=\\frac{' + nL(d / 2) + '}{' + r + '}$. Then double it.' }),
+      NUM('Area of sector $APQ$', '\\frac{1}{2}\\times' + r + '^{2}\\times' + f5(ang) + '=', Sx, { sf: 5, post: CM2, hl: ['secA'] }),
+      NUM('Area of triangle $APQ$', '\\frac{1}{2}\\times' + r + '^{2}\\times\\sin' + f5(ang) + '=', Tx, { sf: 5, post: CM2, hl: ['triA'] }),
+      NUM('Area of the segment cut off by $PQ$', f5(Sx) + '-' + f5(Tx) + '=', seg, { sf: 5, post: CM2, hl: ['secA', '-triA'], after: ['segA'] }),
+      CH('The shaded region is', ['2 × this segment (one from each circle)', 'this segment only', 'sector $APQ$ + sector $BPQ$', 'the circle − this segment'], 0, { after: ['segA', 'segB'], bad: { 2: 'The two sectors overlap: that counts the rhombus $APBQ$ twice.' } }),
+      NUM('Shaded area', '2\\times' + f5(seg) + '=', 2 * seg, { post: CM2, hl: ['lens'] })]); }
+}
+
+
+/* ================= Explore modes (concrete -> pictorial -> abstract), for teacher demos ================= */
+const rng = (id, lab, min, max, val, step) => '<label>' + lab + ' <input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + (step || 1) + '" value="' + val + '"><output id="' + id + 'o">' + val + '</output></label>';
+function segHTML(id, items, on) { return '<div class="seg" id="' + id + '">' + items.map(([k, l]) => '<button type="button" data-k="' + k + '" class="' + (k === on ? 'on' : '') + '">' + l + '</button>').join('') + '</div>'; }
+function segWire(id, cb) { const s = document.getElementById(id); s.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; s.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); cb(b.dataset.k); }); }
+const val = id => +document.getElementById(id).value;
+function wireRanges(ids, cb) { ids.forEach(id => document.getElementById(id).addEventListener('input', () => { document.getElementById(id + 'o').textContent = document.getElementById(id).value; cb(); })); }
+const setR = (id, v) => { const e = document.getElementById(id); e.value = v; document.getElementById(id + 'o').textContent = e.value; };
+let EXT = [];
+const exClear = () => { EXT.forEach(t => { clearInterval(t); clearTimeout(t); }); EXT = []; };
+const niceRad = d => Number.isInteger(d) ? piL(d, 180) : nL(sig(d * PI / 180, 4));
+
+const EXPLORE = {
+  arc(el) {
+    el.innerHTML = '<h2>Explore: arc length and the radian</h2><div class="exgrid">' +
+      '<div class="card" style="display:grid;gap:10px"><h3>What is one radian?</h3><p class="blurb">Take the radius and bend it onto the circle. The angle that makes an arc exactly <b>one radius long</b> is <b>1 radian</b>. Each coloured piece of the arc below is one radius long.</p><div class="ctl">' + rng('xa', 'angle θ (rad)', 0, 6.28, 1, 0.01) + '<button class="btn sm pri" id="xWrap" type="button">▶ Lay radii round the circle</button></div><div id="xRadFig" class="fig"></div><div id="xRadOut" class="res"></div></div>' +
+      '<div class="card" style="display:grid;gap:10px"><h3>Two ways, same answer</h3><p class="blurb">Choose a radius and an angle in degrees. The ratio method and the radian method give the same arc length, but the radian way is shorter.</p><div class="ctl">' + rng('xr', 'radius r', 2, 15, 8) + rng('xd', 'angle (°)', 10, 350, 72) + '</div><div class="ctl"><button class="btn sm" id="xs1" type="button">1. Flash the sector</button><button class="btn sm" id="xs2" type="button">2. Flash the arc</button><button class="btn sm" id="xs3" type="button">3. Flash the perimeter</button></div><div id="xFig2" class="fig"></div><div id="xWork" class="sol"></div></div></div>';
+    const radFig = () => {
+      const th = val('xa'), c = [0, 0], n = Math.floor(th + 1e-9), cols = ['#1D4ED8', '#EA580C'], draw = [{ d: S.circ(c, 1), dash: 1, c: '#A9B6C8', w: 1.5 }, { d: S.line(c, [1, 0]), c: cols[0], w: 4 }];
+      if (th > 0.001) draw.push({ d: S.line(c, pt(c, 1, th)), w: 2.2 });
+      const lab = [PL(c, 'O', [-12, 14]), ML([0.5, 0], 'r', [0, 16])];
+      for (let k = 0; k < Math.ceil(th - 1e-9); k++) { const a2 = Math.min(k + 1, th); draw.push({ d: S.arc(c, 1, k, a2), c: cols[k % 2], w: 6 }); if (a2 - k > 0.35) lab.push(ML(pt(c, 1, k + (a2 - k) / 2), String(k + 1), dirOff(k + (a2 - k) / 2, 24))); }
+      if (th > 0.05) draw.push({ d: S.arc(c, 0.18, 0, th), w: 1.5 });
+      $('#xRadFig').innerHTML = figSVG({ R: { all: { d: S.circ(c, 1.12) } }, draw, lab, dots: [c], shade: [], maxH: 320 }, []);
+      $('#xRadOut').innerHTML = M('\\theta=' + nL(th) + '\\text{ rad}\\approx' + nL(th * 180 / PI, 1) + '^{\\circ}') + '<p style="margin:6px 0 0;font-size:16px">The arc is ' + nL(th) + (th === 1 ? ' radius' : ' radii') + ' long. ' + (n >= 6 ? '<b>About 6.28 radii fit round the whole circle: that is ' + M('2\\pi') + ', so ' + M('2\\pi\\text{ rad}=360^{\\circ}') + ' and ' + M('\\pi\\text{ rad}=180^{\\circ}') + '.</b>' : 'Since the arc is θ radii long: ' + M('s=r\\theta') + '.') + '</p>';
+    };
+    const fig2 = hl => {
+      const r = val('xr'), d = val('xd'), th = d * PI / 180, s = r * th;
+      $('#xFig2').innerHTML = figSVG(sectorFig(r, th, { rL: r + CM, thL: d + DEG, full: d > 180 }), hl || []);
+      $('#xWork').innerHTML = '<div class="sl"><b>Ratio method</b>' + M('s=\\frac{' + d + '}{360}\\times2\\pi\\times' + r + '=' + nL(sig(s, 3))) + '<span class="nt">fraction of the circumference</span></div>' +
+        '<div class="sl"><b>Radian method</b>' + M('\\theta=' + d + '\\times\\frac{\\pi}{180}=' + niceRad(d) + (Number.isInteger(d) ? '\\approx' + nL(sig(th, 5)) : '')) + '</div><div class="sl">' + M('s=r\\theta=' + r + '\\times' + nL(sig(th, 5)) + '=' + nL(sig(s, 3))) + '<span class="nt">same answer</span></div>' +
+        '<div class="sl">' + M('\\text{Area}=\\frac{1}{2}r^{2}\\theta=' + nL(sig(r * r * th / 2, 3))) + '<span class="nt">and the perimeter is ' + M('2r+r\\theta=' + nL(sig(2 * r + s, 3))) + '</span></div>';
+    };
+    wireRanges(['xa'], radFig); wireRanges(['xr', 'xd'], () => fig2());
+    $('#xWrap').addEventListener('click', () => { exClear(); let t = 0; setR('xa', 0); radFig(); EXT.push(setInterval(() => { t = Math.min(6.28, t + 0.04); setR('xa', t.toFixed(2)); radFig(); if (t >= 6.28) exClear(); }, 40)); });
+    $('#xs1').addEventListener('click', () => fig2(['sec'])); $('#xs2').addEventListener('click', () => fig2(['arc'])); $('#xs3').addEventListener('click', () => fig2(['perim']));
+    radFig(); fig2();
+  },
+  sec(el) {
+    el.innerHTML = '<h2>Explore: area of a sector</h2><div class="exgrid">' +
+      '<div class="card" style="display:grid;gap:10px"><h3>A sector is a fraction of the circle</h3><p class="blurb">The sector is the fraction ' + M('\\frac{\\theta}{2\\pi}') + ' of the whole circle, so its area is that fraction of ' + M('\\pi r^{2}') + '.</p><div class="ctl">' + rng('ya', 'angle θ (rad)', 0.1, 6.2, 1.2, 0.05) + rng('yr', 'radius r', 2, 12, 6) + '</div><div class="ctl"><button class="btn sm" id="yc" type="button">Flash the whole circle</button><button class="btn sm" id="ys" type="button">Flash the sector</button></div><div id="yFig" class="fig"></div><div id="yWork" class="sol"></div></div>' +
+      '<div class="card" style="display:grid;gap:10px"><h3>Cut it up and rearrange</h3><p class="blurb">Cut the sector into thin slices and put them top to tail. The shape becomes almost a parallelogram with height ' + M('r') + ' and base half the arc, ' + M('\\frac{1}{2}r\\theta') + '.</p><div class="ctl">' + rng('yn', 'slices', 4, 40, 8, 2) + rng('ya2', 'angle θ (rad)', 0.5, 6.2, 2.4, 0.1) + '</div><div id="ySlice" style="overflow-x:auto"></div><div class="res" id="yOut"></div></div></div>';
+    const draw1 = hl => {
+      const th = val('ya'), r = val('yr'), A = r * r * th / 2;
+      const F = sectorFig(r, th, { full: 1, rL: r + CM, thL: nL(th) + RAD, dir: PI / 2 }); F.fills = [{ d: F.R.sec.d, c: '#FDEFD3' }]; $('#yFig').innerHTML = figSVG(F, hl || []);
+      $('#yWork').innerHTML = '<div class="sl">' + M('\\text{fraction}=\\frac{' + nL(th) + '}{2\\pi}=' + nL(sig(th / 2 / PI, 3))) + '</div><div class="sl">' + M('A=\\frac{\\theta}{2\\pi}\\times\\pi r^{2}=\\frac{1}{2}r^{2}\\theta') + '</div><div class="sl">' + M('A=\\frac{1}{2}\\times' + r + '^{2}\\times' + nL(th) + '=' + nL(sig(A, 3))) + '<span class="nt">circle ' + M('=' + nL(sig(PI * r * r, 3))) + '</span></div>';
+    };
+    const draw2 = () => {
+      const n = val('yn'), th = val('ya2'), dl = th / n, R = 120, w = 2 * R * Math.sin(dl / 2), hgt = R * Math.cos(dl / 2), x0 = 20, y0 = 20;
+      let sv = '';
+      for (let k = 0; k < n; k++) {
+        const up = k % 2 === 0, cx = x0 + w / 2 + k * w / 2, col = up ? '#DCE6FD' : '#FDE6D8', st = up ? '#1D4ED8' : '#C2410C';
+        if (up) sv += '<path d="M' + cx + ' ' + y0 + 'L' + (cx - w / 2) + ' ' + (y0 + hgt) + 'A' + R + ' ' + R + ' 0 0 0 ' + (cx + w / 2) + ' ' + (y0 + hgt) + 'Z" fill="' + col + '" stroke="' + st + '" stroke-width="1.2"/>';
+        else sv += '<path d="M' + cx + ' ' + (y0 + R) + 'L' + (cx - w / 2) + ' ' + (y0 + R - hgt) + 'A' + R + ' ' + R + ' 0 0 1 ' + (cx + w / 2) + ' ' + (y0 + R - hgt) + 'Z" fill="' + col + '" stroke="' + st + '" stroke-width="1.2"/>';
+      }
+      const W = x0 * 2 + w / 2 * (n + 1), base = R * th / 2;
+      sv += '<line x1="' + x0 + '" y1="' + (y0 + R + 22) + '" x2="' + (x0 + base) + '" y2="' + (y0 + R + 22) + '" stroke="#14243A" stroke-width="2"/><text x="' + (x0 + base / 2) + '" y="' + (y0 + R + 42) + '" text-anchor="middle" font-size="15">base ≈ half the arc</text><line x1="' + (W - 8) + '" y1="' + y0 + '" x2="' + (W - 8) + '" y2="' + (y0 + R) + '" stroke="#14243A" stroke-width="2"/><text x="' + (W - 14) + '" y="' + (y0 + R / 2) + '" text-anchor="end" font-size="15">r</text>';
+      $('#ySlice').innerHTML = '<svg viewBox="0 0 ' + Math.max(W + 10, 300) + ' ' + (R + 80) + '" width="' + Math.max(W + 10, 300) + '" style="max-width:100%;height:auto">' + sv + '</svg>';
+      $('#yOut').innerHTML = M('A\\approx\\text{base}\\times\\text{height}=\\frac{1}{2}r\\theta\\times r=\\frac{1}{2}r^{2}\\theta') + '<p style="margin:6px 0 0;font-size:15px">More slices make the edges straighter, so the area gets closer to exactly ' + M('\\frac{1}{2}r^{2}\\theta') + '.</p>';
+    };
+    wireRanges(['ya', 'yr'], () => draw1()); wireRanges(['yn', 'ya2'], draw2);
+    $('#yc').addEventListener('click', () => { const F = sectorFig(val('yr'), val('ya'), { full: 1, rL: val('yr') + CM, thL: nL(val('ya')) + RAD, dir: PI / 2 }); F.R.circle = { d: S.circ([0, 0], val('yr')) }; $('#yFig').innerHTML = figSVG(F, ['circle']); });
+    $('#ys').addEventListener('click', () => draw1(['sec']));
+    draw1(); draw2();
+  },
+  rad(el) {
+    const SP = [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 270, 360];
+    el.innerHTML = '<h2>Explore: degrees and radians</h2><div class="exgrid">' +
+      '<div class="card" style="display:grid;gap:10px"><h3>Angle dial</h3><p class="blurb">Turn the dial. ' + M('180^{\\circ}=\\pi') + ' radians, so 1 radian is about ' + M('57.3^{\\circ}') + '.</p><div class="ctl">' + rng('zd', 'angle (°)', 0, 360, 60) + '</div><div class="chips" id="zchips">' + SP.map(d => '<button type="button" class="chip" data-d="' + d + '">' + d + '°</button>').join('') + '</div><div id="zFig" class="fig"></div><div id="zOut" class="res"></div></div>' +
+      '<div class="card" style="display:grid;gap:10px"><h3>Two scales, one line</h3><p class="blurb">Degrees on top, radians underneath. ' + M('360^{\\circ}') + ' lines up with ' + M('2\\pi') + '.</p><div id="zLine"></div><h3 style="margin-top:8px">Converter</h3><div class="ctl"><label>degrees <input id="zIn1" value="72" style="width:110px;padding:6px 8px;border-radius:8px;border:1.5px solid var(--line);font:18px var(--f-math)"></label></div><div class="res" id="zC1"></div><div class="ctl"><label>radians <input id="zIn2" value="1.5" style="width:110px;padding:6px 8px;border-radius:8px;border:1.5px solid var(--line);font:18px var(--f-math)"></label></div><div class="res" id="zC2"></div></div></div>';
+    const draw = () => {
+      const d = val('zd'), th = d * PI / 180;
+      $('#zFig').innerHTML = figSVG(dialFig(Math.max(th, 0.0001), d + DEG), []);
+      $('#zOut').innerHTML = M(d + '^{\\circ}=' + d + '\\times\\frac{\\pi}{180}=' + (d ? piL(d, 180) : '0') + '\\approx' + nL(sig(th, 3) || 0) + '\\text{ rad}');
+      const W = 440, x = 20 + (W - 40) * d / 360; let s = '<line x1="20" y1="40" x2="' + (W - 20) + '" y2="40" stroke="#14243A" stroke-width="2"/>';
+      [0, 90, 180, 270, 360].forEach(t => { const xx = 20 + (W - 40) * t / 360; s += '<line x1="' + xx + '" y1="32" x2="' + xx + '" y2="48" stroke="#14243A" stroke-width="2"/><text x="' + xx + '" y="24" text-anchor="middle" font-size="14">' + t + '°</text>'; });
+      [['0', 0], ['π/2', 90], ['π', 180], ['3π/2', 270], ['2π', 360]].forEach(([t, v]) => { const xx = 20 + (W - 40) * v / 360; s += '<text x="' + xx + '" y="70" text-anchor="middle" font-size="15" fill="#1D4ED8" font-style="italic">' + t + '</text>'; });
+      s += '<circle cx="' + x + '" cy="40" r="7" fill="#EA580C"/><line x1="' + x + '" y1="40" x2="' + x + '" y2="84" stroke="#EA580C" stroke-dasharray="4 3"/><text x="' + Math.min(Math.max(x, 50), W - 50) + '" y="100" text-anchor="middle" font-size="14" fill="#EA580C" font-weight="700">' + d + '° = ' + nL(sig(th, 3) || 0) + ' rad</text>';
+      $('#zLine').innerHTML = '<svg viewBox="0 0 ' + W + ' 108" width="100%" style="max-width:' + W + 'px">' + s + '</svg>';
+      $('#zchips').querySelectorAll('.chip').forEach(b => b.classList.toggle('good', +b.dataset.d === d));
+    };
+    const conv = () => {
+      const a = parseFloat($('#zIn1').value), b = parseFloat($('#zIn2').value);
+      $('#zC1').innerHTML = isFinite(a) ? M(nL(a) + '^{\\circ}=' + nL(a) + '\\times\\frac{\\pi}{180}=' + (Number.isInteger(a) && a ? piL(a, 180) + '\\approx' : '') + nL(sig(a * PI / 180, 3) || 0) + '\\text{ rad}') : 'Type a number of degrees.';
+      $('#zC2').innerHTML = isFinite(b) ? M(nL(b) + '\\text{ rad}=' + nL(b) + '\\times\\frac{180^{\\circ}}{\\pi}=' + nL(+(b * 180 / PI).toFixed(1)) + '^{\\circ}\\ (1\\text{ d.p.})') : 'Type a number of radians.';
+    };
+    wireRanges(['zd'], draw); $('#zchips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { setR('zd', b.dataset.d); draw(); } });
+    $('#zIn1').addEventListener('input', conv); $('#zIn2').addEventListener('input', conv); draw(); conv();
+  },
+  ps(el) {
+    const TPL = {
+      seg: { n: 'Segment', ctl: ['r', 'th'], fig: (r, t) => sectorFig(r, t, { chord: 1, shade: ['seg'], rL: r + CM, thL: radL(t) }), rec: (r, t) => [['sec', '+', 'sector $OAB$', '\\frac{1}{2}r^{2}\\theta', r * r * t / 2], ['tri', '-', 'triangle $OAB$', '\\frac{1}{2}r^{2}\\sin\\theta', r * r * Math.sin(t) / 2]], res: 'seg' },
+      ring: { n: 'Sector minus sector', ctl: ['r', 'th', 'k'], fig: (r, t, k) => ringFig(r + k, r, t, { rL: r + CM, RL: k + CM, thL: radL(t) }), rec: (r, t, k) => [['big', '+', 'sector $OAB$', '\\frac{1}{2}R^{2}\\theta', (r + k) * (r + k) * t / 2], ['small', '-', 'sector $OCD$', '\\frac{1}{2}r^{2}\\theta', r * r * t / 2]], res: 'ann' },
+      kite: { n: 'Kite minus sector', ctl: ['r', 'th'], fig: (r, t) => kiteFig(r, Math.min(t, 2.4), { rL: r + CM, thL: radL(Math.min(t, 2.4)) }), rec: (r, t) => { t = Math.min(t, 2.4); const pr = r * Math.tan(t / 2); return [['kite', '+', 'kite $OPRQ$', 'r\\times PR', r * pr], ['sec', '-', 'sector $OPQ$', '\\frac{1}{2}r^{2}\\theta', r * r * t / 2]]; }, res: 'shd' },
+      sqq: { n: 'Square minus quarter circle', ctl: ['r'], fig: r => sqFig(r), rec: r => [['sq', '+', 'square $ABCD$', 'a^{2}', r * r], ['q', '-', 'sector $ABD$', '\\frac{1}{2}a^{2}\\times\\frac{\\pi}{2}', PI * r * r / 4]], res: 'shd' },
+      leaf: { n: 'Leaf (two sectors overlap)', ctl: ['r'], fig: r => leafFig(r), rec: r => [['q1', '+', 'sector $ABD$', '\\frac{\\pi}{4}a^{2}', PI * r * r / 4], ['q2', '+', 'sector $CDB$', '\\frac{\\pi}{4}a^{2}', PI * r * r / 4], ['sq', '-', 'square $ABCD$', 'a^{2}', r * r]], res: 'leaf' },
+      lens: { n: 'Two circles overlap', ctl: ['r', 'k'], fig: (r, t, k) => lensFig(r, Math.min(r * 1.8, r * 0.6 + k)), rec: (r, t, k) => { const d = Math.min(r * 1.8, r * 0.6 + k), a = 2 * Math.acos(d / 2 / r); return [['secA', '+', 'sector $APQ$', '\\frac{1}{2}r^{2}\\theta', r * r * a / 2], ['triA', '-', 'triangle $APQ$', '\\frac{1}{2}r^{2}\\sin\\theta', r * r * Math.sin(a) / 2], ['secB', '+', 'sector $BPQ$', '\\frac{1}{2}r^{2}\\theta', r * r * a / 2], ['triB', '-', 'triangle $BPQ$', '\\frac{1}{2}r^{2}\\sin\\theta', r * r * Math.sin(a) / 2]]; }, res: 'lens' }
+    };
+    let cur = 'seg', step = -1;
+    el.innerHTML = '<h2>Explore: build a shaded region</h2><p class="blurb">Most problems are "this piece minus that piece". Pick a shape, then press <b>Play</b> (or <b>Next piece</b>) to see each piece flash on the diagram as the working builds up. Blue pieces are added, red pieces are taken away.</p>' +
+      '<div class="ctl">' + segHTML('wT', Object.keys(TPL).map(k => [k, TPL[k].n]), 'seg') + '</div><div class="ctl">' + rng('wr', 'radius r', 3, 12, 8) + rng('wt', 'angle θ (rad)', 0.4, 2.8, 1.4, 0.1) + rng('wk', 'ring width', 1, 8, 4) + '</div>' +
+      '<div class="ctl"><button class="btn sm pri" id="wPlay" type="button">▶ Play</button><button class="btn sm" id="wNext" type="button">Next piece</button><button class="btn sm" id="wReset" type="button">Reset</button></div><div class="exgrid"><div class="card"><div id="wFig" class="fig"></div><p class="figkey" id="wKey"></p></div><div class="card"><div class="sol" id="wWork"></div></div></div>';
+    const args = () => [val('wr'), val('wt'), val('wk')];
+    const render = () => {
+      const T = TPL[cur], a = args(), F = T.fig(...a), rec = T.rec(...a); let hl = [];
+      if (step >= 0 && step < rec.length) hl = [(rec[step][1] === '-' ? '-' : '') + rec[step][0]];
+      if (step >= rec.length) hl = [T.res];
+      $('#wFig').innerHTML = figSVG(F, hl); $('#wKey').innerHTML = step >= 0 && step < rec.length ? (rec[step][1] === '-' ? '<span class="s">▨ take this away</span>' : '<span class="a">■ add this</span>') : step >= rec.length ? '<span class="a">The shaded region</span>' : '';
+      let tot = 0, h = '';
+      rec.forEach((p, i) => { if (i > step) return; tot += (p[1] === '-' ? -1 : 1) * p[4]; h += '<div class="sl"><b style="color:' + (p[1] === '-' ? 'var(--bad)' : 'var(--l1)') + '">' + (p[1] === '-' ? '−' : '+') + '</b> ' + tx(p[2]) + M('=' + p[3] + '=' + nL(sig(p[4], 5))) + '</div>'; });
+      if (step >= rec.length) h += '<div class="sl"><b>Shaded area</b>' + M('=' + nL(sig(tot, 3))) + '<span class="nt">(3 s.f.)</span></div>';
+      $('#wWork').innerHTML = h || '<p class="blurb">Press Play to start.</p>';
+      ['wt', 'wk'].forEach(id => $('#' + id).closest('label').style.display = T.ctl.includes(id === 'wt' ? 'th' : 'k') ? '' : 'none');
+      $('#wt').max = cur === 'kite' ? 2.4 : 2.8; $('#wk').closest('label').firstChild.textContent = cur === 'lens' ? 'centres apart ' : 'ring width ';
+    };
+    const next = () => { const n = TPL[cur].rec(...args()).length; step = Math.min(step + 1, n); render(); return step < n; };
+    segWire('wT', k => { exClear(); cur = k; step = -1; render(); });
+    wireRanges(['wr', 'wt', 'wk'], render);
+    $('#wNext').addEventListener('click', () => { exClear(); next(); });
+    $('#wReset').addEventListener('click', () => { exClear(); step = -1; render(); });
+    $('#wPlay').addEventListener('click', () => { exClear(); step = -1; render(); EXT.push(setInterval(() => { if (!next()) exClear(); }, 2200)); next(); });
+    render();
+  }
+};
+
+
+/* ================= app shell: tabs, levels, practice, explore ================= */
+const TABS = [
+  { id: 'arc', name: 'Arc Length', ic: 's=rθ', gen: genArc, blurb: ['Arc length with θ in radians (s = rθ), in terms of π, and the degree version as a fraction of the circle.', 'Perimeter of a sector, finding θ or r, and major arcs.', 'O-Level style: perimeter equations, equal chords, making a cone, pendulums.'] },
+  { id: 'sec', name: 'Area of a Sector', ic: '½r²θ', gen: genSec, blurb: ['Sector area with θ in radians (A = ½r²θ), in terms of π, and the degree version.', 'Finding θ or r from the area, major sectors, and area from the arc length.', 'Perimeter and area together, a metal prism, a folding fan and a costing problem.'] },
+  { id: 'rad', name: 'Radian Measure', ic: 'π=180°', gen: genRad, blurb: ['Converting between degrees and radians in terms of π.', 'Converting to 3 s.f. and 1 d.p., comparing angles, fractions of a turn.', 'Triangles, clocks, polygons and tangents with angles in radians.'] },
+  { id: 'ps', name: 'Problem Solving', ic: '▨', gen: genPS, blurb: ['Shaded regions: segment = sector − triangle, sector − sector, square − quarter circle. Watch each piece flash.', 'Tangent kites, right-angled triangles, overlapping sectors and the perimeter of a segment.', 'Exam questions from O-Level and prelim papers: speed bump, circular picture, sector with a triangle, overlapping circles.'] }
+];
+const LVLN = { 1: 'Easy', 2: 'Medium', 3: 'Hard', explore: 'Explore' };
+const STORE = 'sliceofpi.v1';
+let PG = (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })();
+PG.done = PG.done || {}; PG.tests = PG.tests || {};
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(PG)); } catch (e) { } };
+let cur = { tab: 'arc', lvl: '1' };
+if (PG.cur && TABS.some(t => t.id === PG.cur.tab)) cur = PG.cur;
+const tabOf = id => TABS.find(t => t.id === id);
+
+function renderTabs() {
+  $('#tabs').innerHTML = TABS.map((t, i) => '<button role="tab" type="button" data-t="' + t.id + '" aria-selected="' + (t.id === cur.tab) + '"><span class="ic">' + t.ic + '</span>' + (i + 1) + '. ' + t.name + '</button>').join('');
+  document.querySelectorAll('#lv button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lvl === String(cur.lvl))));
+  const t = tabOf(cur.tab);
+  $('#blurb').textContent = cur.lvl === 'explore' ? 'Explore: demonstrate the idea with the sliders and buttons, then try Easy, Medium and Hard.' : t.blurb[+cur.lvl - 1];
+}
+function updateProg() {
+  let solved = 0, got = 0;
+  TABS.forEach(t => [1, 2, 3].forEach(l => { const n = (PG.done[t.id] || {})[l] || 0; solved += n; got += Math.min(n, 3); }));
+  $('#prog').textContent = solved + ' solved';
+  $('#pbar').style.width = (100 * got / 36) + '%';
+}
+let PST = null;
+function show() {
+  seeFig(null, false);
+  exClear(); PG.cur = cur; save(); renderTabs();
+  const ex = cur.lvl === 'explore';
+  $('#practice').hidden = ex; $('#explore').hidden = !ex;
+  if (ex) EXPLORE[cur.tab]($('#explore'));
+  else newQuestion();
+}
+function newQuestion() {
+  const t = tabOf(cur.tab), l = +cur.lvl;
+  let Q, g = 0; do { Q = t.gen(l); } while ((!Q || !Q.parts) && g++ < 20);
+  const host = document.createElement('div'); host.className = 'grid';
+  $('#practice').innerHTML = ''; $('#practice').appendChild(host);
+  let helped = false;
+  PST = mount(Q, host, { practice: true, label: t.name + ' · ' + LVLN[l], onNew: newQuestion, autofocus: false, onShown: () => { helped = true; },
+    onDone: () => {
+      if (!helped) { PG.done[cur.tab] = PG.done[cur.tab] || {}; PG.done[cur.tab][l] = (PG.done[cur.tab][l] || 0) + 1; save(); updateProg(); }
+      const f = host.querySelector('.finbox'); f.innerHTML = '<div class="note done"><span>✅ Question complete. Well done!' + (Q.parts.length > 1 ? ' Click any part above to see its working and diagram again.' : '') + '</span><button class="btn pri sm" type="button">New question</button></div>';
+      f.querySelector('button').addEventListener('click', newQuestion);
+    } });
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur.tab = b.dataset.t; show(); });
+$('#lv').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur.lvl = b.dataset.lvl; show(); });
+
+/* ================= Test yourself ================= */
+const TESTNAME = 'Arc Length, Sector Area and Radian Measure test';
+const TPLAN = [
+  { tab: 'arc', l: 1, label: 'Arc length' }, { tab: 'sec', l: 1, label: 'Area of a sector' },
+  { tab: 'rad', l: 1, label: 'Degrees and radians' }, { tab: 'rad', l: 2, label: 'Converting to 3 s.f. or 1 d.p.' },
+  { tab: 'arc', l: 2, label: 'Perimeter, θ or r' }, { tab: 'sec', l: 2, label: 'Sector area: finding θ or r' },
+  { tab: 'ps', l: 1, label: 'Shaded regions' }, { tab: 'ps', l: 2, label: 'Problem solving' },
+  { tab: 'sec', l: 3, label: 'Exam-style sector problem' }, { tab: 'ps', l: 3, label: 'Exam-style shaded region' }];
+let TEST = null, tConfirm = 0, qConfirm = 0;
+function tView(v) {
+  seeFig(null, false);
+  document.body.classList.toggle('intest', v !== 'none'); document.body.classList.toggle('testing', v === 'run');
+  $('#tintro').hidden = v !== 'pick'; $('#tres').hidden = v !== 'result'; $('#tbar').hidden = v !== 'run';
+  if (v === 'none') show(); else exClear();
+  window.scrollTo({ top: 0 });
+}
+function tOpen() {
+  const L = PG.tests.last;
+  $('#tLast').textContent = L ? 'Last time: ' + L.score + ' / ' + L.n + ' (' + new Date(L.when).toLocaleDateString('en-SG') + ').' : 'Not taken yet.';
+  if (!$('#tName').value) $('#tName').value = PG.name || ''; if (!$('#tClass').value) $('#tClass').value = PG.cls || '';
+  tCanStart(); tView('pick');
+}
+function tCanStart() { $('#tStart').disabled = !($('#tName').value.trim() && $('#tClass').value.trim()); }
+['#tName', '#tClass'].forEach(s => $(s).addEventListener('input', tCanStart));
+$('#tOpenBtn').addEventListener('click', tOpen);
+$('#tCancel').addEventListener('click', () => tView('none'));
+$('#tStart').addEventListener('click', () => {
+  PG.name = $('#tName').value.trim(); PG.cls = $('#tClass').value.trim(); save();
+  TEST = { i: 0, slots: [], name: PG.name, cls: PG.cls };
+  $('#practice').hidden = false; $('#explore').hidden = true; $('#practice').innerHTML = '';
+  tView('run'); tOpenQ(0);
+});
+function tOpenQ(j) {
+  seeFig(null, false);
+  TEST.slots.forEach(s => s && (s.host.hidden = true));
+  TEST.i = j;
+  let s = TEST.slots[j];
+  if (!s) {
+    const pl = TPLAN[j], t = tabOf(pl.tab); let Q, g = 0; do { Q = t.gen(pl.l); } while ((!Q || !Q.parts) && g++ < 20);
+    const host = document.createElement('div'); host.className = 'grid'; $('#practice').appendChild(host);
+    s = TEST.slots[j] = { host, help: {}, finished: false, Q };
+    const H = k => (s.help[k] = s.help[k] || { wrong: 0, hint: 0, shown: 0 });
+    s.st = mount(Q, host, { practice: false, label: 'Test question ' + (j + 1) + ' of ' + TPLAN.length + ' · ' + pl.label, autofocus: true,
+      onWrong: k => { H(k).wrong = 1; tDots(); }, onShown: k => { H(k).shown = 1; },
+      onDone: () => { s.finished = true; tDone(j); } });
+    s.H = H;
+  }
+  s.host.hidden = false; tDots(); $('#tMsg').textContent = '';
+  window.scrollTo({ top: 0 });
+}
+function allKeys(Q) { const o = []; Q.parts.forEach((p, pi) => p.steps.forEach((x, si) => o.push(pi + '.' + si))); return o; }
+function tPoints(s) {
+  if (!s) return 0;
+  const keys = allKeys(s.Q), share = 10 / keys.length, done = new Set(s.st.doneKeys()); let lost = 0;
+  keys.forEach(k => { const h = s.help[k] || {}; if (!done.has(k)) { lost += share; return; } const d = h.shown ? share : (h.wrong ? share / 4 : 0) + (h.hint ? share / 2 : 0); lost += Math.min(d, share); });
+  return Math.max(0, Math.round((10 - lost) * 2) / 2);
+}
+function tState(s) { if (!s) return ''; const p = tPoints(s); if (!s.finished) { const any = Object.values(s.help).some(h => h.wrong || h.hint || h.shown); return any ? 'p' : ''; } return p >= 10 ? 'c' : p >= 5 ? 'p' : 'x'; }
+function tDots() {
+  $('#tTitle').textContent = 'Question ' + (TEST.i + 1) + ' of ' + TPLAN.length;
+  $('#tDots').innerHTML = TPLAN.map((p, j) => '<span class="dot ' + tState(TEST.slots[j]) + (j === TEST.i ? ' now' : '') + '" role="button" tabindex="0" data-j="' + j + '" title="' + esc(p.label) + '">' + (j + 1) + '</span>').join('');
+  $('#tPrev').disabled = TEST.i === 0; $('#tNext').disabled = TEST.i === TPLAN.length - 1;
+}
+$('#tDots').addEventListener('click', e => { const d = e.target.closest('.dot'); if (d) tOpenQ(+d.dataset.j); });
+$('#tDots').addEventListener('keydown', e => { const d = e.target.closest('.dot'); if (d && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tOpenQ(+d.dataset.j); } });
+$('#tPrev').addEventListener('click', () => TEST.i > 0 && tOpenQ(TEST.i - 1));
+$('#tNext').addEventListener('click', () => TEST.i < TPLAN.length - 1 && tOpenQ(TEST.i + 1));
+$('#tHint').addEventListener('click', () => { const s = TEST.slots[TEST.i]; if (!s || s.finished) return; const k = s.st.hint(); if (k) { s.H(k).hint = 1; tDots(); } });
+$('#tSol').addEventListener('click', () => { const s = TEST.slots[TEST.i]; if (!s || s.finished) return; s.st.show(); tDots(); });
+const allFinished = () => TPLAN.every((p, j) => TEST.slots[j] && TEST.slots[j].finished);
+function helpSummary(s) {
+  const hs = Object.values(s.help), w = hs.filter(h => h.wrong).length, h = hs.filter(h => h.hint).length, sh = hs.filter(h => h.shown).length, parts = [];
+  if (w) parts.push(w + ' wrong attempt' + (w > 1 ? 's' : '')); if (h) parts.push(h + ' hint' + (h > 1 ? 's' : '')); if (sh) parts.push(sh + ' step' + (sh > 1 ? 's' : '') + ' shown');
+  return parts.length ? parts.join(', ') + '.' : 'No help needed.';
+}
+function tDone(j) {
+  const s = TEST.slots[j], last = allFinished();
+  s.host.querySelector('.finbox').innerHTML = '<div class="note done"><span>Question ' + (j + 1) + ' done: <b>' + tPoints(s) + ' / 10</b>. ' + helpSummary(s) + '</span><button class="btn pri sm tNextQ" type="button">' + (last ? 'See my results' : 'Next question') + '</button></div>';
+  s.host.querySelector('.tNextQ').addEventListener('click', () => { if (allFinished()) tFinish(); else tOpenQ(TPLAN.findIndex((p, k) => !(TEST.slots[k] && TEST.slots[k].finished))); });
+  tDots();
+  if (last) TEST.slots.forEach(x => { const b = x.host.querySelector('.tNextQ'); if (b) b.textContent = 'See my results'; });
+}
+$('#tSubmit').addEventListener('click', () => {
+  const left = TPLAN.filter((p, j) => !(TEST.slots[j] && TEST.slots[j].finished)).length;
+  if (left && Date.now() - tConfirm > 4000) { tConfirm = Date.now(); $('#tMsg').textContent = left + ' question' + (left > 1 ? 's' : '') + ' not finished. Click Submit test again to submit.'; return; }
+  tFinish();
+});
+$('#tQuit').addEventListener('click', () => {
+  if (Date.now() - qConfirm > 4000) { qConfirm = Date.now(); $('#tMsg').textContent = 'Click Quit test again to quit (no marks saved).'; return; }
+  TEST = null; tView('none');
+});
+function tFinish() {
+  const rows = TPLAN.map((p, j) => { const s = TEST.slots[j]; return { p, s, pts: s ? tPoints(s) : 0 }; });
+  const score = rows.reduce((t, r) => t + r.pts, 0), max = TPLAN.length * 10;
+  PG.tests.last = { score, n: max, when: Date.now() }; save();
+  try { window.HubProgress && HubProgress.test(score, max, TESTNAME); } catch (_hp) { }
+  const tips = [];
+  rows.forEach(r => {
+    if (r.pts >= 8 || tips.length >= 4) return; const t = tabOf(r.p.tab), lv = LVLN[r.p.l];
+    if (!r.s || !r.s.finished) tips.push('Finish a few <b>' + t.name + '</b> questions on ' + lv + ': "' + r.p.label + '" was not finished.');
+    else { const hs = Object.values(r.s.help); const why = hs.some(h => h.shown) ? 'you needed the solution' : hs.some(h => h.hint) ? 'you needed hints' : 'you made some mistakes';
+      tips.push('In "' + r.p.label + '" ' + why + '. Practise <b>' + t.name + '</b> on ' + lv + (r.p.tab === 'ps' ? ', and always decide first which pieces to add and which to take away.' : r.p.tab === 'rad' ? ': remember $\\pi$ rad $=180^{\\circ}$.' : ', and check your calculator is in radian mode.') + ' The Explore mode in that tab shows the idea in pictures.'); }
+  });
+  if (!tips.length) tips.push(score === max ? 'Full marks! Try the Hard level of Problem Solving for O-Level style questions.' : 'Great work. Push on to the Hard level in each tab.');
+  $('#tresBody').innerHTML = '<p class="eyebrow">Test yourself results</p><h2 style="margin:4px 0;font:700 28px var(--f-display)">' + esc(TEST.name) + ' · ' + esc(TEST.cls) + '</h2><p style="margin:0 0 12px;color:var(--ink-soft)">' + new Date().toLocaleString('en-SG') + '</p>' +
+    '<p style="font-size:26px;margin:0 0 12px"><b>' + score + ' / ' + max + '</b> points</p>' +
+    '<table class="rtab"><tr><th>#</th><th>Question type</th><th>Question</th><th>Points</th><th>Help needed</th></tr>' + rows.map((r, j) => '<tr><td>' + (j + 1) + '</td><td>' + esc(r.p.label) + '</td><td>' + (r.s ? tx(r.s.Q.text) : '<i>not opened</i>') + '</td><td class="pts">' + r.pts + ' / 10</td><td>' + (r.s ? (r.s.finished ? '' : 'Not finished. ') + helpSummary(r.s) : 'Not attempted.') + '</td></tr>').join('') + '</table>' +
+    '<h3 style="margin:16px 0 6px">Revise next</h3><ul>' + tips.map(t => '<li>' + tx(t) + '</li>').join('') + '</ul><div class="row" style="margin-top:12px"><button class="btn pri" id="tAgain" type="button">Try again</button><button class="btn" id="tBack" type="button">Back to practice</button></div>';
+  $('#tAgain').addEventListener('click', tOpen); $('#tBack').addEventListener('click', () => tView('none'));
+  TEST = null; $('#practice').innerHTML = ''; tView('result');
+}
+
+/* ================= cheat sheet ================= */
+function csHTML() {
+  const C = (h, body) => '<section class="csc"><h3>' + h + '</h3>' + body + '</section>', m = l => '<p class="m">' + M(l) + '</p>', ex = t => '<p class="csx">' + tx(t) + '</p>';
+  return [
+    C('What is a radian?', '<p>1 radian is the angle at the centre when the arc is exactly <b>one radius</b> long.</p>' + m('\\pi\\text{ rad}=180^{\\circ}') + m('2\\pi\\text{ rad}=360^{\\circ}') + ex('So 1 rad $\\approx57.3^{\\circ}$.')),
+    C('Converting', m('\\text{degrees}\\to\\text{radians: }\\times\\frac{\\pi}{180^{\\circ}}') + m('\\text{radians}\\to\\text{degrees: }\\times\\frac{180^{\\circ}}{\\pi}') + ex('$135^{\\circ}=135\\times\\frac{\\pi}{180}=\\frac{3\\pi}{4}$ rad.  $\\frac{5\\pi}{6}$ rad $=\\frac{5\\times180^{\\circ}}{6}=150^{\\circ}$.')),
+    C('Common angles', '<table><tr><th>degrees</th><td>30°</td><td>45°</td><td>60°</td><td>90°</td><td>180°</td><td>270°</td><td>360°</td></tr><tr><th>radians</th><td>' + M('\\frac{\\pi}{6}') + '</td><td>' + M('\\frac{\\pi}{4}') + '</td><td>' + M('\\frac{\\pi}{3}') + '</td><td>' + M('\\frac{\\pi}{2}') + '</td><td>' + M('\\pi') + '</td><td>' + M('\\frac{3\\pi}{2}') + '</td><td>' + M('2\\pi') + '</td></tr></table>'),
+    C('Arc length', m('s=r\\theta\\quad(\\theta\\text{ in radians})') + '<p>Degree version: ' + M('s=\\frac{\\theta}{360^{\\circ}}\\times2\\pi r') + '</p>' + ex('$r=8$, $\\theta=1.2$: $s=8\\times1.2=9.6$ cm.')),
+    C('Area of a sector', m('A=\\frac{1}{2}r^{2}\\theta\\quad(\\theta\\text{ in radians})') + '<p>Degree version: ' + M('A=\\frac{\\theta}{360^{\\circ}}\\times\\pi r^{2}') + '</p>' + ex('Also $A=\\frac{1}{2}rs$ when you know the arc length $s$.')),
+    C('Perimeter of a sector', m('P=2r+r\\theta') + ex('Two radii plus the arc. Do not forget the radii!')),
+    C('Major arc and major sector', '<p>Reflex angle ' + M('=2\\pi-\\theta') + '.</p>' + m('\\text{major arc}=r\\left(2\\pi-\\theta\\right)') + m('\\text{major sector}=\\frac{1}{2}r^{2}\\left(2\\pi-\\theta\\right)')),
+    C('Segment', m('\\text{segment}=\\frac{1}{2}r^{2}\\theta-\\frac{1}{2}r^{2}\\sin\\theta') + m('\\text{chord}=2r\\sin\\frac{\\theta}{2}') + ex('Sector minus triangle. Calculator in <b>radian</b> mode for $\\sin\\theta$.')),
+    C('Shaded regions: add and subtract', '<p>Break the shape into pieces you know: sectors, triangles, squares. Decide which to <b>add</b> and which to <b>take away</b>.</p>' + ex('Ring piece = big sector − small sector. Tangent kite − sector. Leaf = 2 sectors − square.')),
+    C('Useful facts', '<p>• Tangent ⟂ radius: ' + M('\\angle=\\frac{\\pi}{2}') + '.</p><p>• Angle at centre = 2 × angle at circumference.</p><p>• Equal chords subtend equal angles at the centre.</p><p>• Angles in a triangle add up to ' + M('\\pi') + '; at a point, ' + M('2\\pi') + '.</p>'),
+    C('Finding θ or r', m('\\theta=\\frac{s}{r}\\qquad\\theta=\\frac{2A}{r^{2}}') + m('r=\\frac{s}{\\theta}\\qquad r=\\sqrt{\\frac{2A}{\\theta}}') + ex('A sector angle must be less than $2\\pi$: reject any $\\theta$ bigger than that.')),
+    C('Exam checklist', '<p>• Is the angle in degrees or radians? Use the matching formula.</p><p>• Calculator in <b>radian</b> mode for sin, cos, tan of radian angles.</p><p>• Keep 5 s.f. in working; final answers to 3 s.f. (angles in degrees to 1 d.p.).</p><p>• "In terms of ' + M('\\pi') + '" means exact: keep the ' + M('\\pi') + '.</p>')
+  ].join('');
+}
+function csOpen() { $('#csBody').innerHTML = csHTML(); $('#cs').hidden = false; document.body.classList.add('csopen'); $('#csClose').focus(); }
+function csClose() { $('#cs').hidden = true; document.body.classList.remove('csopen'); $('#csOpen').focus(); }
+$('#csOpen').addEventListener('click', csOpen); $('#csClose').addEventListener('click', csClose); $('#csPrint').addEventListener('click', () => print());
+$('#cs').addEventListener('click', e => { if (e.target.id === 'cs') csClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#cs').hidden) csClose(); });
+
+/* ================= start ================= */
+(function init() {
+  const sp = new URLSearchParams(location.search), tb = sp.get('tab'), lv = sp.get('level');
+  if (tb && tabOf(tb)) cur.tab = tb; if (lv && LVLN[lv]) cur.lvl = lv;
+  cur.lvl = String(cur.lvl);
+  updateProg();
+  show();
+})();
+
+</script>
+</body></html>
