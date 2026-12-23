@@ -163,7 +163,7 @@ button.chip { cursor: pointer; line-height: 1.5; }
 [hidden] { display: none !important; }
 .tabs { justify-self: start; }
 .tabRow { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
-.btn.test { padding: 10px 18px; font-size: 15px; margin-left: auto; }
+.btn.test { padding: 9px 18px; font-size: 14px; }
 body.testing .notest { display: none !important; }
 .testBar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; background: var(--card); border: 1px solid var(--ink); border-radius: 8px; padding: 12px 16px; }
 .testBar .tb1 { display: grid; gap: 6px; min-width: 0; }
@@ -348,6 +348,18 @@ body.testing .notest { display: none !important; }
 .csBox.bad { border-color: var(--bad); background: var(--bad-soft); }
 @media (max-width: 700px) { .csEx { grid-template-columns: minmax(0, 1fr); } .csEx .csFig { max-width: 320px; } .csTbl { font-size: 13px; } }
 
+/* Explore */
+#dExp { color: var(--cheat); } #dExp[aria-pressed="true"] { background: var(--cheat); color: var(--cheat-ink); }
+.exView { gap: 14px; } .exPick { display: flex; flex-wrap: wrap; gap: 8px; } .exPick .btn { padding: 8px 12px; font-size: 14px; } .exPick .btn.on { border-color: var(--cheat); box-shadow: inset 0 0 0 1px var(--cheat); } .exPick .btn.no { opacity: .55; text-decoration: line-through; }
+.exGrid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.exLive { display: grid; gap: 10px; } .exLive .csFig svg { max-height: 62vh; } .exLive .csRead { font-size: 16px; }
+.exSide { display: grid; gap: 12px; } .exSide p, .exSide h2 { margin: 0; } .exSide h2 { font: 700 clamp(22px, 3vw, 28px)/1.15 var(--f-display); }
+.exSide .why { padding: 6px 10px; border-radius: 6px; background: var(--paper); border: 1px dashed var(--ink-soft); } .exSide .why b { font-family: var(--f-math); font-weight: 600; }
+.exTry { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--cheat); } .exTry ol { margin: 4px 0 0; padding-left: 20px; display: grid; gap: 4px; } .exWarn b, p.exWarn { color: var(--bad); } .exSide p.exWarn { color: var(--ink); }
+.exSide .csTbl { font-size: 15px; } .exSide .csTbl .m { font-size: 17px; } .exNow td { background: var(--paper); } #exSteps { display: grid; gap: 12px; }
+.hf { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.1; font-size: .82em; margin: 0 2px; font-family: var(--f-math); } .hf > span { padding: 1px 3px; } .hf > span:first-child { border-bottom: 1.2px solid currentColor; }
+@media (max-width: 800px) { .exGrid { grid-template-columns: minmax(0, 1fr); } }
+
 /* cheat sheet button and interactive diagrams */
 :root { --cheat: #6A3DD6; --cheat-ink: #FFFFFF; }
 @media (prefers-color-scheme: dark) and (max-width: 0px) { :root:not([data-theme="light"]) { --cheat: #B79BFF; --cheat-ink: #1B1238; } }
@@ -395,15 +407,12 @@ body.csNoScroll { overflow: hidden; }
   <header class="top">
     <div class="brand">
       <h1>Circle Theorems and Proofs</h1>
-      <p>Drill the ten theorems, then put them together in click-to-build proofs for A-Math plane geometry.</p>
+      <p>Sec 3 · Chapter 11 Geometrical properties of circles. Drill the properties, then put them together in click-to-build proofs.</p>
     </div>
     <div class="topR notest">
       <div class="topNav">
         <button type="button" class="cheatBtn" id="tabCheat" aria-pressed="false">Cheat sheet</button>
-        <div class="modes tabs" role="group" aria-label="Section">
-          <button type="button" id="tabDrill" aria-pressed="true">Theorem drills</button>
-          <button type="button" id="tabProof" aria-pressed="false">Proof builder</button>
-        </div>
+        <button type="button" class="btn primary test" id="bTestMe">Test yourself</button>
       </div>
       <div class="overall" id="drillTop" aria-live="polite">
         <div class="t"><span id="overallText"></span><span id="overallSub"></span></div>
@@ -413,12 +422,16 @@ body.csNoScroll { overflow: hidden; }
   </header>
 
   <div class="tabRow notest" id="tabRowBox">
+    <div class="modes tabs" role="group" aria-label="Section">
+      <button type="button" id="tabDrill" aria-pressed="true">Theorem drills</button>
+      <button type="button" id="tabProof" aria-pressed="false">Proof builder</button>
+    </div>
     <div class="modes tabs" id="diffBox" role="group" aria-label="Difficulty">
       <button type="button" id="dEasy" aria-pressed="true">Easy</button>
       <button type="button" id="dMed" aria-pressed="false">Medium</button>
       <button type="button" id="dHard" aria-pressed="false">Hard</button>
+      <button type="button" id="dExp" aria-pressed="false">Explore</button>
     </div>
-    <button type="button" class="btn primary test" id="bTestMe">Test yourself</button>
   </div>
 
   <div class="testBar" id="testBar" hidden>
@@ -576,6 +589,8 @@ body.csNoScroll { overflow: hidden; }
       <div id="csPresBody"></div>
     </div>
   </div>
+
+  <div id="exView" class="cs exView" hidden></div>
 
   <div id="drillView" style="display:grid;gap:22px">
   <section class="practice" aria-label="Practice">
@@ -7187,7 +7202,7 @@ function drillTestBuild(t, level) {
     equalchords: {
       init: { A: 140, B: 70, C: 230, D: 300, lock: true }, anim: 'C',
       opts: [{ k: 'lock', label: 'Keep CD = AB' }],
-      onOpt: function (S, k) { if (k === 'lock' && !S.lock) S.D = getD(S); /* freeze D where it was */ },
+      onOpt: function (S, k) { if (k === 'lock' && !S.lock) S.D = norm(S.C + (S.B - S.A)); /* leave D where it is */ },
       drag: function (S) { return S.lock ? ['A', 'B', 'C'] : ['A', 'B', 'C', 'D']; },
       set: function (S, n, v) {
         var T = Object.assign({}, S); T[n] = v;
@@ -7250,7 +7265,8 @@ function drillTestBuild(t, level) {
       draw: function (d, S) {
         var g = PROPS.tangentsext.geo(S), o = g.o, T = g.T, A = g.A, B = g.B;
         d.arc(T, A, o, 28, 0, d1(angle(T, A, o)), 42).arc(T, o, B, 28, 0, d1(angle(T, o, B)), 42);
-        d.arc(o, A, T, 16, 1, d1(angle(o, A, T)), 29).arc(o, T, B, 16, 1, d1(angle(o, T, B)), 29);
+        var roomy = g.dd > 104; /* close to the circle the labels would overlap, so only the read-out gives the angles at O */
+        d.arc(o, A, T, 16, 1, roomy ? d1(angle(o, A, T)) : '', 29).arc(o, T, B, 16, 1, roomy ? d1(angle(o, T, B)) : '', 29);
         d.circle(g.C).seg(T, A, 'tan').seg(T, B, 'tan').seg(o, A).seg(o, B).seg(o, T, 'soft').tick(A, T, 1).tick(B, T, 1).right(A, T, o, 8).right(B, T, o, 8);
         var u = unit(o, T);
         d.lab(A, 'A').lab(B, 'B').lab(T, 'T', u.x * 15, u.y * 15).dot(o).text(o.x - u.x * 13, o.y - u.y * 13 + 4, 'O', 'pl');
@@ -7605,7 +7621,7 @@ function drillTestBuild(t, level) {
   function open() {
     if (!built) { build(); built = true; }
     view.hidden = false;
-    ['drillView', 'proofView', 'drillTop', 'diffBox', 'testPick', 'testResult'].forEach(function (id) { $(id).hidden = true; });
+    ['drillView', 'proofView', 'exView', 'drillTop', 'diffBox', 'testPick', 'testResult'].forEach(function (id) { $(id).hidden = true; });
     $('tabRowBox').hidden = false;
     tab.setAttribute('aria-pressed', 'true');
     $('tabDrill').setAttribute('aria-pressed', 'false');
@@ -7625,7 +7641,151 @@ function drillTestBuild(t, level) {
     e.preventDefault();
     $(a.getAttribute('data-cs')).scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
+
+  /* ================= Explore: one property at a time (Theorem drills) and proofs built line by line (Proof builder) ================= */
+  var X = { on: false, thm: 0, ex: 0, tab: 'drill', L: null };
+  var TRY = {
+    chordbisect: ['Drag A and B close together, then far apart. Does ∠OMB change?', 'Make AB as long as you can. Where is M now?'],
+    equalchords: ['Turn off “Keep CD = AB” and make CD longer. Which chord is nearer to O?', 'Turn it on again. Compare OM and ON.'],
+    tangentradius: ['Drag A all the way round. Does the angle between OA and the tangent ever change?', 'Imagine tilting the tangent a little. It would cut the circle at a second point.'],
+    tangentsext: ['Drag T far away, then close to the circle. What happens to ∠ATB?', 'Add ∠ATO and ∠AOT. Why is the total always 90°?'],
+    anglecentre: ['Drag P along the major arc. Which angles stay the same?', 'Drag P onto the minor arc. Which angle at O is twice ∠APB now?', 'Make ∠AOB = 180°. What is ∠APB?'],
+    semicircle: ['Drag P anywhere on the circle. What is ∠APB?', 'Turn off “Keep AB a diameter” and move B. Is ∠APB still 90°?'],
+    samesegment: ['Drag P or Q along the arc. When are the two angles equal?', 'Drag Q to the other side of the chord. What do the two angles add up to?'],
+    opposite: ['Drag any vertex. Which pairs of angles add up to 180°?', 'Can you make all four angles 90°?'],
+    midpoint: ['Drag the points. What stays half of the third side?', 'Which angles show that the two lines are parallel?'],
+    tangentchord: ['Drag B round the circle. Which two angles always match?', 'Make the chord a diameter. What is the angle now?']
+  };
+  function pmOK(S, min) { return far(S.P, [S.A, S.B], min) && cdist(S.A, S.B) >= min; }
+  /* each proof: goal, a live figure and lines. A line has a statement, its reason, two wrong reasons, and hl: which parts to colour */
+  var CQ = circ(130, 112, 80), CT = circ(80, 115, 50);
+  PROPS.px1 = {
+    init: { A: 215, B: 325, C: 90, n: 0 }, drag: function () { return ['A', 'B', 'C']; }, anim: 'C',
+    set: function (S, n, v) { var T = Object.assign({}, S); T[n] = v; var s = norm(T.B - T.A); if (s < 30 || s > 160 || inArc(T.C, T.A, T.B) || !far(T.C, [T.A, T.B], 10)) return false; S[n] = v; return true; },
+    draw: function (d, S) {
+      var A = on(CR, S.A), B = on(CR, S.B), C = on(CR, S.C), x = angle(A, O, B), k = S.n;
+      if (k >= 2) d.arc(A, O, B, 26, 0, k > 2 ? d0(x) : 'x', 39).arc(B, A, O, 26, 0, k > 2 ? d0(x) : 'x', 39);
+      if (k >= 3) d.arc(O, A, B, 16, 1, d0(angle(O, A, B)), 30);
+      if (k >= 4) d.arc(C, A, B, 24, 2, d0(angle(C, A, B)), 38);
+      d.circle(CR).seg(A, B).seg(O, A).seg(O, B).seg(C, A).seg(C, B); if (k >= 1) d.tick(O, A, 1).tick(O, B, 1);
+      d.lab(A, 'A').lab(B, 'B').lab(C, 'C').dot(O).text(O.x, O.y - 11, 'O', 'pl');
+    },
+    read: function (S) { var A = on(CR, S.A), B = on(CR, S.B), C = on(CR, S.C), a = angle(A, O, B), c = angle(C, A, B); return [m('∠OAB') + ' + ' + m('∠ACB') + ' = ' + d0(a) + ' + ' + d0(c) + ' = <b>' + d0(a + c) + '</b>']; }
+  };
+  PROPS.px2 = {
+    init: { T: { x: 226, y: 118 }, n: 0 }, drag: function () { return ['T']; }, free: { T: true },
+    set: function (S, n, p) { var x = Math.max(14, Math.min(244, p.x)), y = Math.max(16, Math.min(214, p.y)), dd = Math.hypot(x - CT.x, y - CT.y); if (dd < 124) { var u = dd > 0.01 ? { x: (x - CT.x) / dd, y: (y - CT.y) / dd } : { x: 1, y: 0 }; x = CT.x + u.x * 124; y = CT.y + u.y * 124; } S.T = { x: x, y: y }; return true; },
+    animStep: function (S) { S.ph = (S.ph || 0) + 0.06; S.T = { x: 210 + 22 * Math.cos(S.ph), y: 115 + 50 * Math.sin(S.ph) }; return true; },
+    geo: function (S) { var o = { x: CT.x, y: CT.y }, dd = dist(o, S.T), th = Math.acos(CT.r / dd) * 180 / Math.PI, ph = degOf(CT, S.T); return { o: o, A: on(CT, ph + th), B: on(CT, ph - th), T: S.T, t: 2 * (90 - th), c: 2 * th }; },
+    draw: function (d, S) {
+      var g = PROPS.px2.geo(S), k = S.n, u = unit(g.o, g.T);
+      if (k >= 4) d.arc(g.o, g.A, g.B, 18, 1, d1(g.c), 34).arc(g.T, g.A, g.B, 24, 0, d1(g.t), 42);
+      d.circle(CT).seg(g.T, g.A, 'tan').seg(g.T, g.B, 'tan').seg(g.o, g.A).seg(g.o, g.B); if (k >= 1) d.right(g.A, g.T, g.o, 9); if (k >= 2) d.right(g.B, g.T, g.o, 9);
+      d.lab(g.A, 'A').lab(g.B, 'B').lab(g.T, 'T', u.x * 15, u.y * 15).dot(g.o).text(g.o.x - u.x * 13, g.o.y - u.y * 13, 'O', 'pl');
+    },
+    read: function (S) { var g = PROPS.px2.geo(S); return [m('∠AOB') + ' + ' + m('∠ATB') + ' = ' + d1(g.c) + ' + ' + d1(Math.round((180 - Math.round(g.c * 10) / 10) * 10) / 10) + ' = <b>180°</b>']; }
+  };
+  PROPS.px3 = {
+    init: { A: 150, B: 330, C: 60, D: 222, n: 0 }, drag: function () { return ['A', 'B', 'C', 'D']; }, anim: 'C',
+    set: function (S, n, v) { var T = Object.assign({}, S); T[n] = v; if (!far(T[n], ['A', 'B', 'C', 'D'].filter(function (q) { return q !== n; }).map(function (q) { return T[q]; }), 24) || inArc(T.C, T.A, T.B) === inArc(T.D, T.A, T.B)) return false; S[n] = v; return true; },
+    geo: function (S) { var A = on(CR, S.A), B = on(CR, S.B), C = on(CR, S.C), D = on(CR, S.D), r = { x: B.x - A.x, y: B.y - A.y }, s = { x: D.x - C.x, y: D.y - C.y }, t = ((C.x - A.x) * s.y - (C.y - A.y) * s.x) / (r.x * s.y - r.y * s.x); return { A: A, B: B, C: C, D: D, X: { x: A.x + t * r.x, y: A.y + t * r.y } }; },
+    draw: function (d, S) {
+      var g = PROPS.px3.geo(S), k = S.n;
+      if (k >= 1) d.arc(g.A, g.C, g.B, 24, 0, d0(angle(g.A, g.C, g.B)), 37).arc(g.D, g.C, g.B, 24, 0, d0(angle(g.D, g.C, g.B)), 37);
+      if (k >= 2) d.arc(g.X, g.A, g.C, 13, 1).arc(g.X, g.D, g.B, 13, 1);
+      d.circle(CR).seg(g.A, g.B).seg(g.C, g.D).seg(g.A, g.C).seg(g.D, g.B);
+      var v = unit(mid(g.A, g.C), mid(g.D, g.B)), w = { x: -v.y, y: v.x };
+      d.lab(g.A, 'A').lab(g.B, 'B').lab(g.C, 'C').lab(g.D, 'D').lab(g.X, 'X', w.x * 17, w.y * 17);
+    },
+    read: function (S) { var g = PROPS.px3.geo(S), q = function (a, b) { return dist(a, b) / PX; }, s3 = function (z) { return String(Number(z.toPrecision(3))); }, a = q(g.A, g.X), b = q(g.B, g.X), c = q(g.C, g.X), e = q(g.D, g.X);
+      return [m('AX') + ' = ' + s3(a) + ' cm, ' + m('BX') + ' = ' + s3(b) + ' cm, ' + m('CX') + ' = ' + s3(c) + ' cm, ' + m('DX') + ' = ' + s3(e) + ' cm', m('AX × BX') + ' ≈ <b>' + s3(a * b) + '</b>, ' + m('CX × DX') + ' ≈ <b>' + s3(c * e) + '</b>']; }
+  };
+  var fq = function (a, b) { return '<span class="hf"><span>' + a + '</span><span>' + b + '</span></span>'; };
+  var PX_LIST = [
+    { id: 'px1', name: 'Radii and the angle at the centre', given: 'A, B and C lie on a circle with centre O.', goal: '∠OAB + ∠ACB = 90°', lines: [
+      ['OA = OB', 'radii of the circle', ['tangents from ext. pt.', 'equal chords']],
+      ['∠OBA = ∠OAB = x', 'base ∠s of isosceles △OAB', ['∠s in same segment', 'alt. ∠s']],
+      ['∠AOB = 180° − 2x', '∠ sum of △OAB', ['∠s in opp. segments', '∠s on a straight line']],
+      ['∠ACB = ' + fq('∠AOB', '2') + ' = 90° − x', '∠ at centre = 2∠ at circumference', ['rt. ∠ in semicircle', '∠s in same segment']]], end: '∠OAB + ∠ACB = x + 90° − x = 90°' },
+    { id: 'px2', name: 'Two tangents', given: 'TA and TB are tangents to a circle with centre O.', goal: '∠AOB + ∠ATB = 180°', lines: [
+      ['∠OAT = 90°', 'tangent ⊥ radius', ['rt. ∠ in semicircle', '⊥ from centre bisects chord']],
+      ['∠OBT = 90°', 'tangent ⊥ radius', ['base ∠s of isosceles △', 'tangents from ext. pt.']],
+      ['∠AOB + ∠OBT + ∠ATB + ∠OAT = 360°', '∠ sum of quadrilateral', ['∠s in opp. segments', '∠ sum of triangle']],
+      ['∠AOB + ∠ATB = 360° − 90° − 90°', 'subtract the two right angles', ['vert. opp. ∠s', 'corr. ∠s']]], end: '∠AOB + ∠ATB = 180°' },
+    { id: 'px3', name: 'Two chords that cross', given: 'Chords AB and CD of a circle meet at X.', goal: 'AX × BX = CX × DX', lines: [
+      ['∠CAX = ∠BDX', '∠s in same segment', ['∠s in opp. segments', '∠ at centre = 2∠ at circumference']],
+      ['∠AXC = ∠DXB', 'vert. opp. ∠s', ['∠s in same segment', 'alt. ∠s']],
+      ['△AXC is similar to △DXB', 'AA (2 pairs of equal ∠s)', ['SSS congruence', 'RHS congruence']],
+      [fq('AX', 'DX') + ' = ' + fq('CX', 'BX'), 'ratios of corresponding sides', ['equal chords', 'tangents from ext. pt.']]], end: 'AX × BX = CX × DX' }
+  ];
+  var exV = $('exView');
+  function liveBox(id, label) {
+    var sp = PROPS[id], opts = (sp.opts || []).map(function (o) { return '<button type="button" class="btn tgl" data-act="opt" data-k="' + o.k + '" aria-pressed="false">' + o.label + '</button>'; }).join('');
+    return '<div class="csLive exLive"><div class="csFig"><svg viewBox="0 0 260 230" role="group" aria-label="' + label + ': interactive diagram"></svg></div><div class="csCtl"><button type="button" class="btn" data-act="anim" aria-pressed="false">Animate</button><button type="button" class="btn" data-act="reset">Reset</button>' + opts + '</div><p class="small">Drag the blue points, or tab to one and use the arrow keys.</p><div class="csRead" aria-live="polite"></div></div>';
+  }
+  function chipsRow(list, cur, key) { return '<div class="exPick" role="group" aria-label="Choose">' + list.map(function (t, i) { return '<button type="button" class="btn' + (i === cur ? ' on' : '') + '" data-' + key + '="' + i + '" aria-pressed="' + (i === cur) + '">' + t + '</button>'; }).join('') + '</div>'; }
+  function drawEx() {
+    if (X.L) { X.L.stop(); X.L = null; }
+    if (X.tab === 'drill') {
+      var t = THEOREMS[X.thm], I = INFO[t.id];
+      exV.innerHTML = chipsRow(THEOREMS.map(function (q, i) { return (i + 1) + '. ' + q.name; }), X.thm, 'xt') + '<div class="exGrid">' + liveBox(t.id, t.name) +
+        '<div class="panel exSide"><p class="eyebrow"><span>Property ' + (X.thm + 1) + ' of ' + THEOREMS.length + '</span></p><h2>' + t.name + '</h2><div class="exTry"><b>Try this</b><ol>' + (TRY[t.id] || []).map(function (q) { return '<li>' + q + '</li>'; }).join('') + '</ol></div><p>' + I.say + '</p><p class="why">Write: <b>(' + I.why + ')</b></p><p><b>Look for:</b> ' + I.see + '</p><p class="exWarn"><b>Careful:</b> ' + I.warn + '</p><div class="actions"><button type="button" class="btn primary" data-xp="' + X.thm + '">Practise this</button></div></div></div>';
+      X.L = new Live(t.id, exV.querySelector('.exLive'));
+    } else {
+      var p = PX_LIST[X.ex]; X.n = 0; X.bad = [];
+      exV.innerHTML = chipsRow(PX_LIST.map(function (q) { return q.name; }), X.ex, 'xe') + '<div class="exGrid">' + liveBox(p.id, p.name) + '<div class="panel exSide"><p>' + p.given + '</p><div class="goalBox"><p>Prove that ' + p.goal + '.</p></div><div id="exSteps" aria-live="polite"></div></div></div>';
+      X.L = new Live(p.id, exV.querySelector('.exLive')); X.ord = {}; drawSteps();
+    }
+    X.L.title = '';
+  }
+  function drawSteps() {
+    var p = PX_LIST[X.ex], h = '<table class="csTbl"><tbody>' + p.lines.slice(0, X.n).map(function (l, i) { return '<tr><td>' + (i + 1) + '</td><td class="m">' + l[0] + '</td><td>' + l[1] + '</td></tr>'; }).join('');
+    if (X.n >= p.lines.length) h += '<tr class="qed"><td></td><td class="m" colspan="2">Therefore ' + p.end + '.</td></tr></tbody></table><p>Drag the points. The diagram changes but the proof still works, because no line depends on one particular angle.</p><div class="actions"><button type="button" class="btn" data-xr="1">Start again</button><button type="button" class="btn primary" data-xe="' + (X.ex + 1) % PX_LIST.length + '">Next proof</button></div>';
+    else {
+      var l = p.lines[X.n]; X.ord[X.n] = X.ord[X.n] || [l[1]].concat(l[2]).sort(function () { return Math.random() - .5; });
+      h += '<tr class="exNow"><td>' + (X.n + 1) + '</td><td class="m">' + l[0] + '</td><td>?</td></tr></tbody></table><p><b>Which reason fits line ' + (X.n + 1) + '?</b></p><div class="exPick">' + X.ord[X.n].map(function (r) { return '<button type="button" class="btn' + (X.bad.indexOf(r) >= 0 ? ' no' : '') + '"' + (X.bad.indexOf(r) >= 0 ? ' disabled' : '') + ' data-xy="' + r + '">' + r + '</button>'; }).join('') + '</div>' + (X.bad.length ? '<p class="exWarn">Not this one. Look at the diagram again: what do you know about these lines or angles?</p>' : '');
+    }
+    $('exSteps').innerHTML = h; X.L.sp.init.n = X.L.S.n = X.n; X.L.render();
+  }
+  function exOn(yes) {
+    if (yes === X.on) return; X.on = yes;
+    if (yes) { X.tab = $('proofView').hidden ? 'drill' : 'proof'; $('drillView').hidden = true; $('proofView').hidden = true; $('drillTop').hidden = true; exV.hidden = false; ['dEasy', 'dMed', 'dHard'].forEach(function (id) { $(id).setAttribute('aria-pressed', 'false'); }); drawEx(); }
+    else { if (X.L) X.L.stop(); X.L = null; exV.hidden = true; exV.innerHTML = ''; $(X.tab === 'proof' ? 'proofView' : 'drillView').hidden = false; $('drillTop').hidden = X.tab === 'proof'; }
+    $('dExp').setAttribute('aria-pressed', yes ? 'true' : 'false');
+  }
+  $('dExp').addEventListener('click', function () { exOn(true); });
+  /* any other button in the header or tabs bar first puts the practice view back; changing tab stays in Explore */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#tabCheat,#bTestMe,#dEasy,#dMed,#dHard,#tabDrill,#tabProof');
+    if (!b || !X.on) return;
+    exOn(false);
+    if (b.id === 'tabDrill' || b.id === 'tabProof') setTimeout(function () { exOn(true); }, 0);
+  }, true);
+  exV.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; var a = function (k) { return b.getAttribute('data-' + k); };
+    if (a('xt') != null) { X.thm = +a('xt'); drawEx(); }
+    else if (a('xe') != null) { X.ex = +a('xe'); drawEx(); }
+    else if (a('xr') != null) drawEx();
+    else if (a('xy') != null) { if (a('xy') === PX_LIST[X.ex].lines[X.n][1]) { X.n++; X.bad = []; } else X.bad.push(a('xy')); drawSteps(); }
+    else if (a('xp') != null) { var i = +a('xp'); exOn(false); $('dEasy').click(); var cards = document.querySelectorAll('#map .tc'); if (cards[i]) cards[i].click(); window.scrollTo(0, 0); }
+  });
   window.__cheat = { LIVE: LIVE, PROPS: PROPS, open: open };
+})();
+</script>
+
+<script>
+/* write every ½ on the page as a stacked fraction (diagram labels are left alone) */
+(function () {
+  function fix(n) {
+    if (n.nodeType === 3) {
+      if (n.data.indexOf('½') < 0 || !n.parentElement || n.parentElement.closest('svg,script,style,textarea,.hf')) return;
+      var f = document.createDocumentFragment();
+      n.data.split('½').forEach(function (t, i) { if (i) { var s = document.createElement('span'); s.className = 'hf'; s.setAttribute('aria-label', 'half'); s.innerHTML = '<span>1</span><span>2</span>'; f.appendChild(s); } if (t) f.appendChild(document.createTextNode(t)); });
+      n.parentNode.replaceChild(f, n);
+    } else if (n.nodeType === 1 && !/^(svg|script|style)$/i.test(n.tagName)) Array.prototype.slice.call(n.childNodes).forEach(fix);
+  }
+  fix(document.body);
+  new MutationObserver(function (l) { l.forEach(function (m) { if (m.type === 'characterData') fix(m.target); else m.addedNodes.forEach(fix); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
 })();
 </script>
 

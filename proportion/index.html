@@ -5,6 +5,9 @@
 <title>Proportion Finder</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css">
+<script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
 <style>
 /* Proportion Finder: Sec 2 Chapter 7 Direct and Inverse Proportions.
    CPA: Explore (concrete objects you can change) -> pictures (tables, double number lines, area models, graphs) -> abstract (y = kx, y = k/x). */
@@ -146,22 +149,8 @@ sub{font-size:.66em;line-height:0;vertical-align:-.3em;font-family:var(--f-body)
 .kfr i{display:block;width:11px;height:8px;border:1.3px solid var(--ink-soft);border-radius:2px}
 .kfr b{display:block;width:17px;height:1.6px;background:var(--ink)}
 .ni.fx{display:none}
-.mbox{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:110px;min-height:42px;padding:4px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);font:20px/1.25 var(--f-math);cursor:text;vertical-align:middle;white-space:nowrap}
-.mbox.focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
-.ni.ok+.mbox{border-color:var(--ok);background:var(--ok-soft)}
-.ni.bad+.mbox{border-color:var(--bad);background:var(--bad-soft)}
-.ni:disabled+.mbox{cursor:default}
-.mview{display:inline-block;min-height:1.3em;line-height:1.5}
-.mcap{position:absolute;left:8px;top:50%;width:2px;height:1em;opacity:0;border:0;padding:0;margin:0;font-size:16px;pointer-events:none;caret-color:transparent}
 .mc.mo{margin:0 .18em}
-.mph{display:inline-block;min-width:.75em;height:1em;border:1.3px dashed var(--ink-soft);border-radius:3px;vertical-align:middle;position:relative;opacity:.7}
-.mph.on{border-color:var(--acc);opacity:1}
-.mcar{display:inline-block;width:0;height:1.15em;border-left:1.6px solid var(--acc);margin:0 -.8px;vertical-align:middle;animation:blink 1s steps(1) infinite}
-.mph .mcar{position:absolute;left:2px;top:-.05em}
 @keyframes blink{50%{opacity:0}}
-.msup{font-size:.68em;vertical-align:.62em;line-height:1;margin-left:.04em}
-.mbox .fr{font-size:.82em}
-.mbox .fr>span{min-width:.8em;min-height:1.1em}
 .kpw{display:inline-flex;align-items:flex-start;gap:1px}
 .kpw i{display:block;width:11px;height:11px;border:1.3px solid var(--ink-soft);border-radius:2px;margin-top:5px}
 .kpw i.s{width:7px;height:7px;margin-top:0}
@@ -280,6 +269,81 @@ svg .mt{font-family:var(--f-math);font-style:italic}
 @media(max-width:560px){.paper{padding:14px 12px}.step-b{padding:0 12px 14px}.step-h{padding:12px}.big{font-size:20px}.preview{font-size:22px}.wline{font-size:16.5px}.chain td.v{min-width:70px}.chain td{padding:5px 6px}.chain{font-size:16px}}
 @media(max-width:700px){.tbar{position:static}body.testing .paper{top:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---- shared maths kit: tabs bar with the level row, maths answer boxes, keypad, Explore and cheat sheet ---- */
+html,body{font-size:16px}
+.page{grid-template-columns:minmax(0,1fr)}
+.tabsbar{display:flex;flex-wrap:wrap;gap:0 16px;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--line);min-width:0}
+.tabsbar .tabs{border-bottom:0;margin:0;flex:1 1 100%;min-width:0}
+.lvwrap{display:flex;align-items:center;gap:8px;padding:8px 0;margin-left:auto}
+.lvwrap .lvl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.modes{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);padding:3px;gap:2px}
+.modes button{border:0;background:transparent;padding:8px 16px;font-weight:600;font-size:14px;cursor:pointer;border-radius:9px;min-height:38px}
+.modes button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+.modes button.xpb{color:#7C3AED}.modes button.xpb[aria-pressed="true"]{background:#7C3AED;color:#fff}
+@media(max-width:700px){.lvwrap{margin-left:0;width:100%}.lvwrap .lvl{display:none}.modes button{padding:8px 13px}}
+.btn.hintb{background:#FEF3C7;border-color:#E3B341}.btn.showb{background:#FDE2E4;border-color:#E58A95}
+m-box{display:inline-block;vertical-align:middle;min-width:84px;max-width:100%;border:2px dashed var(--acc);border-radius:9px;background:#FFF8E6;color:var(--ink);text-align:center;margin:2px 4px;line-height:1.2;transition:border-color .15s}
+m-box math-field{display:block;width:100%;min-width:0;border:0;outline:none;background:transparent;font-size:21px;padding:3px 6px;--caret-color:var(--acc);--selection-background-color:#C7D2FE;--contains-highlight-background-color:transparent;--placeholder-color:#8A97AA;--placeholder-opacity:1}
+m-box math-field::part(virtual-keyboard-toggle),m-box math-field::part(menu-toggle){display:none}
+m-box input.plain{width:100%;border:0;background:transparent;font:19px var(--f-math);text-align:center;padding:6px 8px;outline:none}
+m-box:focus-within{border-style:solid;background:var(--card);box-shadow:0 0 0 3px var(--acc-soft)}
+m-box.sm{min-width:66px}m-box.lg{min-width:130px}m-box.xl{min-width:min(100%,260px)}
+m-box.bad{border-color:var(--bad);background:var(--bad-soft)}m-box.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+m-box[disabled]{opacity:.85}
+.mkeys{display:inline-flex;gap:6px;flex-wrap:wrap;padding:6px;border-radius:12px;background:var(--paper);border:1px solid var(--line);vertical-align:middle;max-width:100%}
+.mkeys button{min-width:44px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--card);font:18px var(--f-math);cursor:pointer;display:inline-grid;place-items:center;padding:2px 8px}
+.mkeys button:hover{border-color:var(--acc)}
+.mkeys button .ML__latex{font-size:16px;pointer-events:none}
+.mkeys .kw{font:600 14px var(--f-body);min-width:38px}
+/* explore */
+.xp{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.xp{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}}
+.xpc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;gap:12px;min-width:0;align-content:start;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(20,40,80,.35)}
+.xpc h2{margin:0;font:700 clamp(21px,2.6vw,26px)/1.2 var(--f-display)}
+.xpc p{margin:0}
+.xps{display:grid;gap:3px}
+.xps label{font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.xps input{width:100%;accent-color:#7C3AED;height:26px}
+.xpb2{display:flex;flex-wrap:wrap;gap:6px}
+.xpb2 button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-weight:600;font-size:14.5px;cursor:pointer;min-height:40px}
+.xpb2 button[aria-pressed="true"]{background:#7C3AED;border-color:#7C3AED;color:#fff}
+.xpsay{font-size:16.5px;padding:10px 14px;border-radius:12px;background:#F3ECFE;border:1px solid #7C3AED;overflow-x:auto;overflow-y:hidden}
+.xpsay p+p{margin-top:6px}
+.xptry{font-size:15px;color:var(--ink-soft)}.xptry b{color:var(--ink)}
+.xpv{min-width:0}.xpv svg{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:14px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.xpv svg text{font-family:var(--f-math);font-size:16px;fill:var(--ink)}
+.xpv svg .drag{cursor:grab;touch-action:none}
+.xpv svg .tap{cursor:pointer}
+body.cheat #explore,body.cheat #types,body.cheat .blurb,body.cheat nav.tabs{display:none!important}
+.tblwrap{position:relative}
+.sheet .figs>div{flex:1 1 150px}
+.step-b,.prompt,.ctl{min-width:0;grid-template-columns:minmax(0,1fr);max-width:100%}
+.fields .nf m-box,.dtbl m-box{margin:0 2px}.ni{display:none}.pred .ni:not(.fx){display:inline-block}
+.ni.ok+m-box{border-color:var(--ok);background:var(--ok-soft);border-style:solid}.ni.bad+m-box{border-color:var(--bad);background:var(--bad-soft)}
+/* cheat sheet */
+.sheet{columns:3 380px;column-gap:16px}
+.sheet .sec{break-inside:avoid;margin:0 0 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;gap:9px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.sheet .sec h3{margin:0;font:700 19px var(--f-display)}
+.sheet .sec p,.sheet .sec li{margin:0;font-size:15.5px}
+.sheet .sec ul,.sheet .sec ol{margin:0;padding-left:20px;display:grid;gap:5px}
+.sheet .key{padding:9px 12px;border-radius:10px;background:var(--acc-soft);border:1px solid var(--acc);overflow-x:auto;overflow-y:hidden;font-size:18px;text-align:center}
+.sheet .eg{padding:9px 12px;border-radius:10px;background:var(--paper);border:1px dashed var(--line);overflow-x:auto;overflow-y:hidden;font-size:17px;display:grid;gap:5px}
+.sheet .eg>div{line-height:1.7}
+.sheet .warn{padding:8px 12px;border-radius:10px;background:var(--sel-soft);border:1px solid var(--sel);font-size:15px}
+.sheet .fig svg{display:block;margin:0 auto;width:100%;max-width:340px;height:auto}
+.sheet .fig svg text,.sheet .figs svg text{font-family:var(--f-math);font-size:15px;fill:var(--ink)}
+.sheet .figs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.sheet .figs>div{flex:1 1 120px;max-width:190px;text-align:center;font-size:14px}.sheet .figs svg{width:100%;height:auto;display:block}
+.sheet table{border-collapse:collapse;width:100%;font-size:15px}.sheet td,.sheet th{border:1px solid var(--line);padding:6px 8px;text-align:left}.sheet th{background:var(--paper)}
+.sheethead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.sheethead h2{margin:0;font:700 26px var(--f-display)}
+body.cheat #tOpen{display:none!important}
+body.testing #cOpen,body.intest #cOpen,body.testing .tabsbar,body.intest .tabsbar{display:none!important}
+@media(max-width:560px){.sheet .key{font-size:15px}.sheet .eg{font-size:15px}.xpc{padding:14px 12px}m-box math-field{font-size:19px}}
+@media print{.tabsbar,.topR,.credit,.foot,#hubHome,.sheethead button{display:none!important}.sheet .sec{break-inside:avoid}}
+#xpHost,#shHost{display:none;min-width:0}
+body.xpon:not(.intest):not(.cheat) #xpHost,body.cheat #shHost{display:block}
+body.xpon:not(.intest):not(.cheat) #main,body.cheat #main,body.cheat .tabsbar,body.cheat .modeblurb,body.cheat .foot{display:none!important}
+#main,#main>*,#main>*>*,.paper,.paper>*{min-width:0}.paper .work{overflow-x:auto}
 </style></head><body>
 <div class="page">
   <header class="top">
@@ -288,6 +352,7 @@ svg .mt{font-family:var(--f-math);font-style:italic}
       <p>Sec 2 · Chapter 7 Direct and Inverse Proportions</p>
     </div>
     <div class="topR">
+      <button class="btn tbtn" id="cOpen" type="button" aria-pressed="false">Cheat sheet</button>
       <button class="btn tbtn" id="tOpen" type="button">Test yourself</button>
       <div class="overall" aria-live="polite">
         <div class="t"><span id="overallText"></span><span id="overallSub"></span></div>
@@ -324,6 +389,7 @@ svg .mt{font-family:var(--f-math);font-style:italic}
       <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
       <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
       <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+      <button type="button" class="xpb" data-mode="explore" aria-pressed="false">Explore</button>
     </div>
   </nav>
   <div class="types" id="types"></div>
@@ -338,6 +404,128 @@ svg .mt{font-family:var(--f-math);font-style:italic}
 </div>
 <script>
 'use strict';
+/* ================= shared maths kit =================
+   <m-box>: an answer box that is a MathLive editor. .value reads as plain text the app's checks understand:
+   3/4, -2, 2 1/2, 6x^2-5x, sqrt(136), 3pi. Any [data-mk] button types into the box last used.
+   KIT.evalNum works out typed working such as 2(-3)+1. KIT.explore / KIT.sheet draw the Explore view and the cheat sheet. */
+const KIT=(()=>{
+ const HAS=()=>!!(window.customElements&&customElements.get('math-field'));
+ try{if(window.MathfieldElement){MathfieldElement.fontsDirectory='https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/';MathfieldElement.soundsDirectory=null}}catch(e){}
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const ml=(t,display)=>{try{return MathLive.convertLatexToMarkup(t,{mathstyle:display?'displaystyle':'textstyle'})}catch(e){return esc(t)}};
+ const r=s=>String(s==null?'':s).replace(/@([^@]+)@/g,(m,t)=>ml(t));      // @latex@ inside ordinary text
+ /* ---- latex to plain text ---- */
+ function plain(L){
+  let s=String(L||'').replace(/\\(?:placeholder|mathrm|text|operatorname)(?:\[[^\]]*\])?\{([^{}]*)\}/g,'$1').replace(/\\(?:left|right|,|;|:|!|displaystyle|bigl|bigr)/g,'').replace(/\\ /g,' ').replace(/\{,\}/g,',').replace(/\\lbrack/g,'[').replace(/\\rbrack/g,']');
+  let i=0;
+  const arg=()=>{while(s[i]===' ')i++;if(s[i]==='{'){i++;const o=run('}');i++;return o}if(s[i]==='\\'){const m=/^\\[a-zA-Z]+/.exec(s.slice(i));if(m)return cmd()}return s[i++]||''};
+  const wrap=a=>/^-?[\d.]+$|^[a-zA-Z]$/.test(a)?a:'('+a+')';
+  function cmd(){const m=/^\\([a-zA-Z]+|.)/.exec(s.slice(i));i+=m[0].length;const c=m[1];
+   if(c==='frac'||c==='dfrac'||c==='tfrac'){const a=arg(),b=arg();return '\u0001'+wrap(a)+'/'+wrap(b)+'\u0002'}
+   if(c==='sqrt'){if(s[i]==='['){const j=s.indexOf(']',i),n=s.slice(i+1,j);i=j+1;return (n==='3'?'cbrt(':'sqrt(')+arg()+')'}return 'sqrt('+arg()+')'}
+   return ({pi:'pi',times:'*',cdot:'*',div:'/',degree:'°',circ:'°',lt:'<',gt:'>',le:'<=',leq:'<=',ge:'>=',geq:'>=',ne:'≠',theta:'θ','%':'%'})[c]||''}
+  function run(stop){let o='';while(i<s.length&&s[i]!==stop){const c=s[i];
+    if(c==='\\'){o+=cmd();continue}
+    if(c==='^'){i++;const a=arg();o+=a==='°'?'°':'^'+(/^\w$|^\d+$/.test(a)?a:'('+a+')');continue}
+    if(c==='_'){i++;arg();continue}
+    if(c==='{'){i++;o+=run('}');i++;continue}
+    o+=c;i++}return o}
+  let out=run('\u0003');
+  // 2\frac12 is a mixed number; (a)/(b) next to a letter or bracket needs its own brackets
+  out=out.replace(/(\d)\u0001(\d+\/\d+)\u0002/g,'$1 $2').replace(/\u0001([^\u0001\u0002]*)\u0002(?=[a-zA-Z(\d])/g,'($1)').replace(/([a-zA-Z)\d/])\u0001([^\u0001\u0002]*)\u0002/g,'$1($2)').replace(/[\u0001\u0002]/g,'');
+  return out.replace(/\s+/g,' ').trim()}
+ /* ---- numbers and working: 3, -2, 4.5, 2/3, 2 1/2, 2(-3)+1, 1/2 pi 4^2, sqrt(136) ---- */
+ function evalNum(raw){let s=String(raw==null?'':raw).replace(/[−–—]/g,'-').replace(/×|·/g,'*').replace(/÷/g,'/').replace(/π/g,'pi').replace(/²/g,'^2').replace(/³/g,'^3').replace(/(\d) (\d+)\/(\d+)/g,(m,w,n,d)=>'('+w+'+'+n+'/'+d+')');
+  s=s.replace(/(\d+)\((\d+)\+(\d+)\/(\d+)\)/g,(m,a,w,n,d)=>'('+a+w+'+'+n+'/'+d+')').replace(/\s+/g,'').replace(/^[a-zA-Z]=/,'');if(!s)return NaN;
+  const t=[];let i=0;while(i<s.length){let m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));if(m){t.push(+m[0]);i+=m[0].length;continue}if(s.startsWith('sqrt',i)){t.push('r');i+=4;continue}if(s.startsWith('pi',i)){t.push(Math.PI);i+=2;continue}if('+-*/^()'.includes(s[i])){t.push(s[i++]);continue}return NaN}
+  let p=0;const eat=c=>t[p]===c?(p++,true):false,atomNext=()=>typeof t[p]==='number'||t[p]==='('||t[p]==='r';
+  const sum=()=>{let v=prod();for(;;){if(eat('+'))v+=prod();else if(eat('-'))v-=prod();else return v}};
+  const prod=()=>{let v=un();for(;;){if(eat('*'))v*=un();else if(eat('/'))v/=un();else if(atomNext())v*=pow();else return v}};
+  const un=()=>eat('-')?-un():eat('+')?un():pow();
+  const pow=()=>{const b=atom();return eat('^')?Math.pow(b,un()):b};
+  const atom=()=>{if(typeof t[p]==='number')return t[p++];if(eat('r'))return Math.sqrt(atom());if(eat('(')){const v=sum();if(!eat(')'))throw 0;return v}throw 0};
+  try{const v=sum();return p===t.length&&isFinite(v)?v:NaN}catch(e){return NaN}}
+ const isWorking=raw=>/sqrt|pi|π|[\d)]\s*[+*×÷(^]|[\d)]\s*[-−]/.test(String(raw).replace(/^\s*[-−]/,''));
+ /* ---- the answer box ---- */
+ let last=null;
+ class MBox extends HTMLElement{
+  connectedCallback(){if(this._f)return;const ph=this.getAttribute('placeholder')||'',lab=this.getAttribute('aria-label')||'answer';
+   let f;if(HAS()){f=document.createElement('math-field');f.setAttribute('math-mode-space','\\,');f.setAttribute('math-virtual-keyboard-policy',matchMedia('(pointer: coarse)').matches?'auto':'manual');
+     if(ph)f.setAttribute('placeholder','\\text{'+ph+'}')}
+   else{f=document.createElement('input');f.className='plain';f.placeholder=ph;f.autocomplete='off'}
+   f.setAttribute('aria-label',lab);this._f=f;this.appendChild(f);
+   if(HAS())try{f.smartFence=true;f.popoverPolicy='off';f.menuItems=[];f.inlineShortcuts={pi:'\\pi',sqrt:'\\sqrt{#?}','*':'\\times'}}catch(e){}
+   f.addEventListener('focusin',()=>{last=this;this.dispatchEvent(new Event('focus'))});f.addEventListener('focus',()=>{last=this});
+   f.addEventListener('focusout',()=>this.dispatchEvent(new Event('blur')));
+   const v=this._v!=null?this._v:this.getAttribute('value'),L=this.getAttribute('data-latex');if(L&&HAS())f.setValue(L,{silenceNotifications:true});else if(v)this.value=v;
+   if(this.hasAttribute('disabled'))this.disabled=true}
+  get value(){const f=this._f;if(!f)return this._v||'';return f.tagName==='INPUT'?f.value:plain(f.getValue('latex'))}
+  set value(v){v=String(v==null?'':v);this._v=v;const f=this._f;if(!f)return;if(f.tagName==='INPUT'){f.value=v;return}
+   f.setValue(toTex(v),{silenceNotifications:true})}
+  get latex(){const f=this._f;return f&&f.tagName!=='INPUT'?f.getValue('latex'):this.value}
+  get disabled(){return this.hasAttribute('disabled')}
+  set disabled(b){this.toggleAttribute('disabled',!!b);const f=this._f;if(f){if(f.tagName==='INPUT')f.disabled=!!b;else f.readOnly=!!b}}
+  focus(){if(this._f&&!this.disabled)this._f.focus({preventScroll:true})}
+  select(){try{this._f.select()}catch(e){}}
+  key(k){const f=this._f;if(!f||this.disabled)return;const d=KEYS[k]||{c:k,p:k};this.focus();
+   if(f.tagName==='INPUT'){if(k==='del'){f.value=f.value.slice(0,-1)}else f.value+=d.p||''}
+   else if(d.x)f.executeCommand(d.x);else f.executeCommand(['insert',d.c,{focus:true,selectionMode:'placeholder'}]);
+   this.dispatchEvent(new Event('input',{bubbles:true}))}
+ }
+ customElements.define('m-box',MBox);
+ /* plain text to latex, for values the app fills in */
+ function toTex(v){let s=String(v).replace(/[−–]/g,'-').replace(/π|pi/g,'\\pi ').replace(/²/g,'^2').replace(/³/g,'^3').replace(/⁴/g,'^4');
+  let q;do{q=s;s=s.replace(/sqrt\(([^()]*)\)/g,'\\sqrt{$1}').replace(/cbrt\(([^()]*)\)/g,'\\sqrt[3]{$1}').replace(/\(([^()]+)\)\/\(([^()]+)\)/g,'\\frac{$1}{$2}').replace(/([\d.]+|[a-z])\/([\d.]+|[a-z])/g,'\\frac{$1}{$2}')}while(q!==s);
+  return s.replace(/\^\(([^()]*)\)/g,'^{$1}').replace(/\^(\d\d+)/g,'^{$1}').replace(/\*/g,'\\times ')}
+ const KEYS={neg:{h:'−',t:'-',c:'-',p:'-',l:'minus'},plus:{h:'+',t:'+',c:'+',p:'+',l:'plus'},times:{t:'\\times',c:'\\times ',p:'*',l:'times'},div:{t:'\\div',c:'\\div ',p:'/',l:'divide'},
+  frac:{t:'\\frac{\\square}{\\square}',c:'\\frac{#@}{#?}',p:'/',l:'fraction'},sq:{t:'\\square^2',c:'#@^{2}',p:'^2',l:'squared'},cube:{t:'\\square^3',c:'#@^{3}',p:'^3',l:'cubed'},pow:{t:'\\square^{\\square}',c:'#@^{#?}',p:'^',l:'power'},
+  cbrt:{t:'\\sqrt[3]{\\square}',c:'\\sqrt[3]{#0}',p:'cbrt(',l:'cube root'},
+  sqrt:{t:'\\sqrt{\\square}',c:'\\sqrt{#0}',p:'sqrt(',l:'square root'},pi:{t:'\\pi',c:'\\pi ',p:'pi',l:'pi'},deg:{t:'\\square^{\\circ}',c:'^{\\circ}',p:'°',l:'degrees'},
+  par:{t:'(\\,)',c:'\\left(#0\\right)',p:'(',l:'brackets'},dot:{t:'.',c:'.',p:'.',l:'decimal point'},comma:{t:',',c:',',p:',',l:'comma'},pct:{t:'\\%',c:'\\%',p:'%',l:'percent'},
+  left:{x:'moveToPreviousChar',l:'move left',w:'←'},right:{x:'moveToNextChar',l:'move right',w:'→'},del:{x:'deleteBackward',l:'delete',w:'⌫'}};
+ const keysH=(ids,o)=>'<span class="mkeys" role="group" aria-label="Maths keys">'+ids.concat(['left','right','del']).map(k=>{const d=KEYS[k]||{t:k,l:k};return `<button type="button" class="${d.w?'kw':''}" data-mk="${k}" tabindex="-1" title="${d.l}" aria-label="${d.l}">${d.w||d.h||ml(d.t)}</button>`}).join('')+'</span>';
+ const vis=b=>b&&b.isConnected&&!b.disabled&&b.getClientRects().length>0;
+ function target(btn){const host=btn.closest('.step,.xpc,.steps,.paper,#main')||document;if(vis(last)&&(host===document||host.contains(last)||!host.querySelector('m-box')))return last;
+  const all=[...host.querySelectorAll('m-box')].filter(vis);const pool=all.length?all:[...document.querySelectorAll('#main m-box')].filter(vis);return pool.find(b=>!b.classList.contains('good'))||pool[0]}
+ document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('[data-mk]'))e.preventDefault()});
+ document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('[data-mk]'))e.preventDefault()});
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mk]');if(!b)return;const m=target(b);if(m)m.key(b.dataset.mk)});
+ /* ---- Explore view: {title, intro, controls:[...], draw(state)->svg string, say(state)->html, tryIt} ----
+    controls: {k,label,min,max,step,fmt} slider | {k,opts:[[value,label],...]} buttons
+    drag: element with class "drag" and data-d="name" calls d.drag(state,name,x,y) in svg units; class "tap" data-t="name" calls d.tap(state,name) */
+ function explore(host,d){const S=d.S||(d.S=d.init());host.innerHTML='';const w=document.createElement('div');w.className='xp';host.appendChild(w);
+  const L=document.createElement('section');L.className='xpc';const V=document.createElement('section');V.className='xpc xpv';w.append(L,V);
+  L.innerHTML=`<h2>${r(d.title)}</h2><p>${r(d.intro)}</p><div class="xpctl" style="display:grid;gap:12px"></div><div class="xpsay" aria-live="polite"></div>${d.tryIt?`<p class="xptry"><b>Try this:</b> ${r(d.tryIt)}</p>`:''}`;
+  const ctl=L.querySelector('.xpctl'),say=L.querySelector('.xpsay');const syncs=[];
+  const paint=()=>{if(d.fix)d.fix(S);V.innerHTML=d.draw(S);say.innerHTML=r(d.say(S));syncs.forEach(f=>f())};
+  d.controls.forEach(c=>{if(c.opts){const g=document.createElement('div');g.className='xpb2';if(c.label){const s=document.createElement('b');s.innerHTML=r(c.label);s.style.alignSelf='center';g.appendChild(s)}
+     c.opts.forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.innerHTML=r(l);b.onclick=()=>{if(c.act)c.act(S,v);else S[c.k]=v;paint()};g.appendChild(b);syncs.push(()=>{if(c.k){b.setAttribute('aria-pressed',String(S[c.k]===v))}if(c.show)g.hidden=!c.show(S)})});ctl.appendChild(g)}
+    else{const g=document.createElement('div');g.className='xps';g.innerHTML=`<label><span>${r(typeof c.label==='function'?c.label(S):c.label)}</span><span class="xv"></span></label><input type="range" min="${c.min}" max="${c.max}" step="${c.step||1}" aria-label="${esc(String(c.aria||c.k))}">`;
+     const i=g.querySelector('input'),xv=g.querySelector('.xv');i.oninput=()=>{S[c.k]=+i.value;if(c.on)c.on(S);paint()};syncs.push(()=>{if(+i.value!==S[c.k])i.value=S[c.k];xv.innerHTML=r(c.fmt?c.fmt(S[c.k],S):'@'+String(S[c.k])+'@');if(c.show)g.hidden=!c.show(S)});ctl.appendChild(g)}});
+  let dg=null;const pt=e=>{const svg=V.querySelector('svg');const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+  V.addEventListener('pointerdown',e=>{const t=e.target.closest('.drag');if(t){dg=t.dataset.d;e.preventDefault();try{V.setPointerCapture(e.pointerId)}catch(_){}}});
+  V.addEventListener('pointermove',e=>{if(dg==null)return;const p=pt(e);d.drag(S,dg,p.x,p.y);paint()});
+  const end=()=>{dg=null};V.addEventListener('pointerup',end);V.addEventListener('pointercancel',end);
+  V.addEventListener('click',e=>{const t=e.target.closest('.tap');if(t){const p=pt(e);d.tap(S,t.dataset.t,p.x,p.y);paint()}});
+  paint()}
+ /* a small coordinate grid for Explore pictures: g.X, g.Y map to svg units */
+ function grid(o){const W=o.W||560,H=o.H||440,P=30;const X=x=>P+(x-o.x0)*(W-2*P)/(o.x1-o.x0),Y=y=>H-P-(y-o.y0)*(H-2*P)/(o.y1-o.y0);const f=n=>n.toFixed(1);let s='';
+  for(let x=Math.ceil(o.x0);x<=o.x1;x++)s+=`<line x1="${f(X(x))}" x2="${f(X(x))}" y1="${P}" y2="${H-P}" stroke="#E6ECF3"/>`+(x&&x%(o.sx||2)===0?`<text x="${f(X(x))}" y="${f(Y(0)+17)}" text-anchor="middle" style="font-size:13px">${String(x).replace('-','−')}</text>`:'');
+  for(let y=Math.ceil(o.y0);y<=o.y1;y++)s+=`<line y1="${f(Y(y))}" y2="${f(Y(y))}" x1="${P}" x2="${W-P}" stroke="#E6ECF3"/>`+(y&&y%(o.sy||2)===0?`<text x="${f(X(0)-7)}" y="${f(Y(y)+4)}" text-anchor="end" style="font-size:13px">${String(y).replace('-','−')}</text>`:'');
+  s+=`<path d="M${P-8} ${f(Y(0))}H${W-P+8}M${f(X(0))} ${H-P+8}V${P-8}" stroke="#14243A" stroke-width="1.7" fill="none"/><text x="${W-P+10}" y="${f(Y(0)-8)}" font-style="italic">x</text><text x="${f(X(0)+9)}" y="${P-8}" font-style="italic">y</text><text x="${f(X(0)-7)}" y="${f(Y(0)+17)}" text-anchor="end" style="font-size:13px" font-style="italic">O</text>`;
+  const line=(m,c,col,ex)=>{let a=o.x0,b=o.x1;if(m){const t=[(o.y0-c)/m,(o.y1-c)/m].sort((p,q)=>p-q);a=Math.max(a,t[0]);b=Math.min(b,t[1])}else if(c<o.y0||c>o.y1)return '';if(a>=b)return '';return `<line x1="${f(X(a))}" y1="${f(Y(m*a+c))}" x2="${f(X(b))}" y2="${f(Y(m*b+c))}" stroke="${col}" stroke-width="3" stroke-linecap="round" ${ex||''}/>`};
+  return {W,H,X,Y,ix:px=>o.x0+(px-P)*(o.x1-o.x0)/(W-2*P),iy:py=>o.y0+(H-P-py)*(o.y1-o.y0)/(H-2*P),line,open:lab=>`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(lab||'Graph')}">${s}`}}
+ function sheet(host,title,secs,back){host.innerHTML='';const h=document.createElement('div');h.className='sheethead';h.innerHTML=`<h2>${title}</h2><div><button class="btn" type="button">Print</button></div>`;h.querySelector('button').onclick=()=>print();
+  const g=document.createElement('div');g.className='sheet';secs.forEach(([t,b])=>{const s=document.createElement('section');s.className='sec';s.innerHTML=`<h3>${r(t)}</h3>${r(b)}`;g.appendChild(s)});host.append(h,g)}
+ /* one host each for Explore and the cheat sheet, placed after the question area; body classes switch between them */
+ /* keep the chosen tab in view when the tab bar scrolls sideways */
+ addEventListener('DOMContentLoaded',()=>{const t=document.getElementById('tabs');if(!t)return;const go=()=>{const b=t.querySelector('[aria-selected=true]');if(!b||t.scrollWidth<=t.clientWidth)return;const d=b.getBoundingClientRect(),w=t.getBoundingClientRect();if(d.left<w.left||d.right>w.right)t.scrollLeft+=d.left-w.left-(w.width-d.width)/2};
+  new MutationObserver(()=>requestAnimationFrame(go)).observe(t,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected']});go()});
+ function hosts(title,secs){const m=document.getElementById('main');['xpHost','shHost'].forEach(id=>{if(!document.getElementById(id)){const d=document.createElement('div');d.id=id;m.after(d)}});
+  const b=document.getElementById('cOpen');let made=false;b.onclick=()=>{const on=document.body.classList.toggle('cheat');if(on&&!made){sheet(document.getElementById('shHost'),title,typeof secs==='function'?secs():secs);made=true}b.textContent=on?'Back to practice':'Cheat sheet';b.setAttribute('aria-pressed',String(on));window.scrollTo({top:0})}}
+ function xpView(d){document.body.classList.toggle('xpon',!!d);if(d){const h=document.getElementById('xpHost');if(typeof d==='function'){h.innerHTML='';d(h)}else explore(h,d)}return !!d}
+ return {hosts,xpView,ml,r,plain,evalNum,isWorking,keysH,explore,grid,sheet,toTex}})();
+
 /* ============ helpers ============ */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -492,11 +680,11 @@ function iconSVG(kind,x,y,s=1,col){
 /* ============ state ============ */
 const STORE='propfinder_v1', TSTORE='propfinder_test', WHO='propfinder_who';
 const TABS={
-  dir:{name:'Direct proportion',ic:'y = kx',types:['prove','findk','table','graph','change','explore']},
-  inv:{name:'Inverse proportion',ic:'xy = k',types:['prove','findk','table','graph','change','explore']},
-  word:{name:'Word problems',ic:'÷ ×',types:['mixed','explore']}
+  dir:{name:'Direct proportion',ic:'y = kx',types:['prove','findk','table','graph','change']},
+  inv:{name:'Inverse proportion',ic:'xy = k',types:['prove','findk','table','graph','change']},
+  word:{name:'Word problems',ic:'÷ ×',types:['mixed']}
 };
-const TYPE_NAMES={explore:'Explore',mixed:'Mixed word problems',prove:'Prove it',findk:'Find k & unknowns',table:'Complete the table',graph:'Graphs',change:'y new (% change)',direct:'Direct (unitary)',inverse:'Inverse (unitary)',more:'How many more?',three:'Three quantities'};
+const TYPE_NAMES={explore:'Explore',mixed:'Mixed word problems',prove:'Prove it',findk:'Find k & unknowns',table:'Complete the table',graph:'Graphs',change:'y<sub>new</sub> (% change)',direct:'Direct (unitary)',inverse:'Inverse (unitary)',more:'How many more?',three:'Three quantities'};
 const BLURB={
   dir:{explore:'Concrete → pictorial → abstract: change the number of items, watch the table and graph, and find the rule y = kx.',
     prove:'Show that two quantities are (or are not) in direct proportion by checking that y ÷ x stays the same.',
@@ -521,138 +709,29 @@ const LVN={easy:'Easy',medium:'Medium',hard:'Hard'};
 const SKILL={eq:'constructing the proportion equation',k:'finding the constant k',unk:'using the equation to find an unknown',test:'the ratio/product test',concl:'writing the conclusion',graph:'graphs of proportion',table:'completing a table of values',ynew:'the y-new method (expressing y<sub>new</sub> as a multiple of y)',pct:'percentage change',kind:'deciding direct or inverse',chain:'the unitary method (× and ÷ both quantities)',final:'answering the question asked'};
 function loadSt(){try{return JSON.parse(localStorage.getItem(STORE))||null;}catch(e){return null;}}
 let ST=loadSt()||{};
-ST.tab=ST.tab||'dir'; ST.type=Object.assign({dir:'prove',inv:'prove',word:'mixed'},ST.type||{}); ['dir','inv','word'].forEach(t=>{if(ST.type[t]==='explore'||!TABS[t].types.includes(ST.type[t])) ST.type[t]=TABS[t].types[0];}); ST.lv=ST.lv||'easy'; ST.solved=ST.solved||{};
+ST.tab=ST.tab||'dir'; ST.type=Object.assign({dir:'prove',inv:'prove',word:'mixed'},ST.type||{}); ['dir','inv','word'].forEach(t=>{if(!TABS[t].types.includes(ST.type[t])) ST.type[t]=TABS[t].types[0];}); ST.lv=ST.lv||'easy'; ST.solved=ST.solved||{};
 const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(ST));}catch(e){}};
 let CUR=null, TEST=null;
 const paperEl=$('#paper'), stepsEl=$('#steps');
 
 /* ============ step engine ============ */
 const helpOf=(q,s)=>q.help[s.id]||(q.help[s.id]={wrong:0,hint:false,shown:false});
-const KEYS='<div class="keys" aria-label="Maths keys"><button type="button" data-k="frac" aria-label="fraction" title="Fraction (or type /)"><span class="kfr"><i></i><b></b><i></i></span></button><button type="button" data-k="pow" aria-label="power" title="Power (or type ^)"><span class="kpw"><i></i><i class="s"></i></span></button><button type="button" data-k="sqrt" aria-label="square root" title="Square root">'+rt('<i class="kbx"></i>')+'</button><button type="button" data-k="×" aria-label="times">×</button><button type="button" data-k="−" aria-label="minus">−</button><button type="button" data-k="(" aria-label="open bracket">(</button><button type="button" data-k=")" aria-label="close bracket">)</button><button type="button" data-k="." aria-label="decimal point">.</button><button type="button" data-k="left" aria-label="move left"><svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M13 6H2M6 1.5 1.5 6 6 10.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" data-k="right" aria-label="move right"><svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M1 6h11M8 1.5 12.5 6 8 10.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
-/* ---- MathBox: a typed answer box that shows proper maths as you type (stacked fractions, raised powers, radicals with a bar).
-   The hidden <input class="ni"> it replaces keeps a plain expression (e.g. ((560)/(14))) so the checking code is unchanged. ---- */
-const mkRow=par=>{const r=[];r.par=par;return r;};
-const kids=n=>n.t==='frac'?[n.num,n.den]:n.t==='pow'?[n.e]:[n.b];
-const MOPS={'+':'+','-':'−','−':'−','*':'×','×':'×','x':'×','X':'×','÷':'÷',':':'÷'};
+const KEYS='<div>'+KIT.keysH(['frac','pow','sqrt','par','times','div','neg','dot'])+'</div>';
+/* ---- MathBox: the maths editor students type in (see the kit above). The hidden <input class="ni"> beside it
+   keeps a plain expression, e.g. (560)/(14) or s(36), for the checking code. ---- */
 class MathBox{
   constructor(inp){
     if(inp._mb) return inp._mb;
     this.inp=inp; inp._mb=this; inp.classList.add('fx');
-    this.root=mkRow(null); this.cur={row:this.root,i:0};
-    const w=document.createElement('span'); w.className='mbox';
-    w.innerHTML=`<span class="mview" aria-hidden="true"></span><input class="mcap" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${inp.getAttribute('aria-label')||'answer'}">`;
-    if(inp.style.width) w.style.minWidth=inp.style.width;
-    inp.after(w); this.w=w; this.view=w.firstChild; this.cap=w.lastChild; this.cap.value=' ';
-    const cap=this.cap;
-    cap.addEventListener('focus',()=>{w.classList.add('focus');this.render();});
-    cap.addEventListener('blur',()=>{w.classList.remove('focus');this.render();});
-    cap.addEventListener('keydown',e=>this.key(e));
-    cap.addEventListener('beforeinput',e=>{
-      if(e.inputType==='insertText'&&e.data){e.preventDefault();[...e.data].forEach(ch=>this.type(ch));this.changed();}
-      else if(e.inputType==='deleteContentBackward'){e.preventDefault();this.back();this.changed();}
-    });
-    cap.addEventListener('input',()=>{const v=cap.value.replace(/^ /,''); cap.value=' '; if(v){[...v].forEach(ch=>this.type(ch));this.changed();}});
-    w.addEventListener('pointerdown',e=>{
-      if(this.inp.disabled) return; e.preventDefault();
-      const el=e.target.closest('[data-r]');
-      if(el&&this.rid[+el.dataset.r]){ const row=this.rid[+el.dataset.r]; let i=+el.dataset.i;
-        if(el.classList.contains('mc')){const rc=el.getBoundingClientRect(); if(e.clientX>rc.left+rc.width/2) i++;}
-        this.cur={row,i}; }
-      else this.cur={row:this.root,i:this.root.length};
-      this.focus(); this.render();
-    });
-    this.render();
+    const b=document.createElement('m-box'); b.setAttribute('aria-label',inp.getAttribute('aria-label')||'answer');
+    if(inp.style.width) b.style.minWidth=inp.style.width;
+    inp.after(b); this.box=b;
+    b.addEventListener('input',()=>{ if(inp.disabled) return; inp.value=b.value.replace(/(\d+) (\d+\/\d+)/g,'($1+$2)').replace(/sqrt/g,'s'); inp.classList.remove('ok','bad'); });
   }
-  focus(){ if(!this.inp.disabled){this.cap.focus({preventScroll:true}); const n=this.cap.value.length; try{this.cap.setSelectionRange(n,n);}catch(e){}} }
-  changed(){ this.inp.value=this.ser(this.root); this.inp.classList.remove('ok','bad'); this.render(); }
-  key(e){
-    if(this.inp.disabled) return;
-    const k=e.key;
-    if(k==='Enter'||k==='Tab'||e.ctrlKey||e.metaKey||e.altKey) return;
-    const nav={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Home:'home',End:'end',Backspace:'back',Delete:'del'}[k];
-    if(nav){e.preventDefault();this.cmd(nav);return;}
-    if(k.length===1){e.preventDefault();this.type(k);this.changed();}
-  }
-  cmd(c){
-    if(this.inp.disabled) return;
-    if(c==='frac') this.frac(); else if(c==='pow') this.pow(); else if(c==='sqrt') this.sqrt();
-    else if(c==='left'||c==='right'||c==='up'||c==='down'||c==='home'||c==='end') this[c]();
-    else if(c==='back') this.back(); else if(c==='del') this.del();
-    else this.type(c);
-    this.changed(); this.focus();
-  }
-  type(ch){
-    if(ch==='/'){this.frac();return;} if(ch==='^'){this.pow();return;}
-    const m=MOPS[ch]; let c=m||ch;
-    if(!m&&!/^[0-9.()]$/.test(c)) return;
-    this.cur.row.splice(this.cur.i,0,{t:'c',ch:c}); this.cur.i++;
-  }
-  node(n){ const {row,i}=this.cur; n.par=row; row.splice(i,0,n); }
-  frac(){
-    const {row,i}=this.cur; let j=i;
-    const grab=x=>x&&((x.t==='c'&&/[0-9.]/.test(x.ch))||x.t==='pow'||x.t==='sqrt');
-    if(j>0&&row[j-1].t==='c'&&row[j-1].ch===')'){ let d=0; for(j=i-1;j>=0;j--){const x=row[j]; if(x.t==='c'&&x.ch===')')d++; else if(x.t==='c'&&x.ch==='('){d--; if(!d) break;}} if(j<0) j=i; }
-    else while(j>0&&grab(row[j-1])) j--;
-    const n={t:'frac'}; n.num=mkRow(n); n.den=mkRow(n);
-    row.splice(j,i-j).forEach(x=>{x.par=n.num;n.num.push(x);});
-    n.par=row; row.splice(j,0,n);
-    this.cur=n.num.length?{row:n.den,i:0}:{row:n.num,i:0};
-  }
-  pow(){ const n={t:'pow'}; n.e=mkRow(n); this.node(n); this.cur={row:n.e,i:0}; }
-  sqrt(){ const n={t:'sqrt'}; n.b=mkRow(n); this.node(n); this.cur={row:n.b,i:0}; }
-  left(){ const {row,i}=this.cur;
-    if(i>0){const n=row[i-1]; if(n.t!=='c'){const rs=kids(n),r=rs[rs.length-1]; this.cur={row:r,i:r.length};} else this.cur.i--;}
-    else if(row.par){const n=row.par,rs=kids(n),k=rs.indexOf(row); if(k>0){const r=rs[k-1]; this.cur={row:r,i:r.length};} else this.cur={row:n.par,i:n.par.indexOf(n)};} }
-  right(){ const {row,i}=this.cur;
-    if(i<row.length){const n=row[i]; if(n.t!=='c') this.cur={row:kids(n)[0],i:0}; else this.cur.i++;}
-    else if(row.par){const n=row.par,rs=kids(n),k=rs.indexOf(row); if(k<rs.length-1) this.cur={row:rs[k+1],i:0}; else this.cur={row:n.par,i:n.par.indexOf(n)+1};} }
-  up(){ let r=this.cur.row; while(r.par&&!(r.par.t==='frac'&&r===r.par.den)) r=r.par.par; if(r.par) this.cur={row:r.par.num,i:r.par.num.length}; }
-  down(){ let r=this.cur.row; while(r.par&&!(r.par.t==='frac'&&r===r.par.num)) r=r.par.par; if(r.par) this.cur={row:r.par.den,i:r.par.den.length}; }
-  home(){ this.cur.i=0; } end(){ this.cur.i=this.cur.row.length; }
-  back(){ const {row,i}=this.cur;
-    if(i>0){const n=row[i-1];
-      if(n.t==='c'||kids(n).every(r=>!r.length)){row.splice(i-1,1);this.cur.i--;}
-      else {const rs=kids(n),r=rs[rs.length-1]; this.cur={row:r,i:r.length};}}
-    else if(row.par){const n=row.par,pr=n.par,at=pr.indexOf(n),rs=kids(n);
-      let off=0; for(const r of rs){if(r===row)break; off+=r.length;}
-      const flat=[].concat(...rs); flat.forEach(x=>x.par=pr); pr.splice(at,1,...flat);
-      this.cur={row:pr,i:at+off};} }
-  del(){ const {row,i}=this.cur; if(i<row.length){const n=row[i]; if(n.t==='c'||kids(n).every(r=>!r.length)) row.splice(i,1); else this.right();} }
-  ser(row){ return row.map(n=>n.t==='c'?({'×':'*','÷':'/','−':'-'}[n.ch]||n.ch):n.t==='frac'?`((${this.ser(n.num)})/(${this.ser(n.den)}))`:n.t==='pow'?`^(${this.ser(n.e)})`:`s(${this.ser(n.b)})`).join(''); }
-  load(str){
-    this.root=mkRow(null); this.cur={row:this.root,i:0};
-    [...String(str??'').replace(/\s+/g,'')].forEach(ch=>this.type(ch));
-    this.cur={row:this.root,i:this.root.length};
-    this.inp.value=this.ser(this.root); this.render();
-  }
-  render(){
-    this.rid=[]; const foc=this.w.classList.contains('focus');
-    const R=row=>{
-      const id=this.rid.push(row)-1, car=foc&&this.cur.row===row?this.cur.i:-1, C='<span class="mcar"></span>';
-      if(!row.length) return `<span class="mph${car===0?' on':''}" data-r="${id}" data-i="0">${car===0?C:''}</span>`;
-      let h='';
-      row.forEach((n,k)=>{
-        if(k===car) h+=C;
-        if(n.t==='c') h+=`<span class="mc${/[0-9.]/.test(n.ch)?'':/[()]/.test(n.ch)?' mb':' mo'}" data-r="${id}" data-i="${k}">${n.ch}</span>`;
-        else if(n.t==='frac') h+=fr(R(n.num),R(n.den));
-        else if(n.t==='pow') h+=`<sup class="msup">${R(n.e)}</sup>`;
-        else h+=rt(R(n.b));
-      });
-      if(car===row.length) h+=C;
-      return h;
-    };
-    this.view.innerHTML=R(this.root);
-  }
+  load(str){ this.box.value=str; this.box.disabled=true; }
 }
-/* turn every answer box in c into a MathBox and wire the maths keys */
-function wireKeys(c){
-  let last=null;
-  $$('input.ni',c).forEach(i=>{const mb=new MathBox(i); mb.cap.addEventListener('focus',()=>last=mb);});
-  $$('.keys button',c).forEach(b=>{
-    b.addEventListener('mousedown',e=>e.preventDefault());
-    b.onclick=()=>{ const mb=(last&&c.contains(last.w)&&!last.inp.disabled)?last:$$('input.ni',c).map(i=>i._mb).find(m=>m&&!m.inp.disabled); if(mb){ if(!last){mb.cur={row:mb.root,i:mb.root.length};} last=mb; mb.cmd(b.dataset.k);} };
-  });
-}
+/* turn every answer box in c into a maths editor */
+function wireKeys(c){ $$('input.ni',c).forEach(i=>new MathBox(i)); }
 /* evaluate a typed expression: numbers, + - * / ^, brackets, s(...) for square root, implicit multiplication */
 function evalExpr(src){
   const t=src.match(/\d*\.?\d+(?:e[+-]?\d+)?|\d+\.|[-+*/^()s]/g); if(!t||t.join('')!==src) return NaN;
@@ -723,13 +802,13 @@ function stepCard(q,s){
   $('.chk',el)?.addEventListener('click',()=>check(q,s));
   $('.hintb',el).addEventListener('click',()=>hint(q,s));
   $('.solb',el).addEventListener('click',()=>showSol(q,s));
-  el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();check(q,s);}});
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('m-box,input')){e.preventDefault();check(q,s);}});
   return el;
 }
 function activate(q,i,initial){
   const s=q.steps[i]; q.cur=i;
   s.el.classList.remove('locked'); s.el.classList.add('now');
-  if(!initial){ setTimeout(()=>{ s.el.scrollIntoView({block:'nearest',behavior:'smooth'}); const inp=$('.mcap:not([disabled]),input:not([disabled]):not(.fx)',s.el); if(inp&&matchMedia('(pointer:fine)').matches) inp.focus({preventScroll:true}); },60); }
+  if(!initial){ setTimeout(()=>{ s.el.scrollIntoView({block:'nearest',behavior:'smooth'}); const inp=$('m-box:not([disabled]),input:not([disabled]):not(.fx)',s.el); if(inp&&matchMedia('(pointer:fine)').matches) inp.focus({preventScroll:true}); },60); }
 }
 function check(q,s){
   if(s.done||q.cur!==s.i) return;
@@ -2153,13 +2232,13 @@ function renderTabs(){
 }
 function renderTypes(){
   const t=TABS[ST.tab];
-  $('#types').innerHTML='<span class="lab">Question type</span>'+t.types.map(ty=>{const n=ST.solved[ST.tab+'.'+ty]||0;return `<button type="button" class="${ty==='explore'?'ex':''}" data-ty="${ty}" aria-pressed="${ty===ST.type[ST.tab]}">${ty==='explore'?'🔍 ':''}${TYPE_NAMES[ty]}${n?`<span class="n">${n}</span>`:''}</button>`;}).join('');
-  $$('#types button').forEach(b=>b.onclick=()=>{ST.type[ST.tab]=b.dataset.ty;save();renderAll();});
-  $('#blurb').innerHTML=BLURB[ST.tab][ST.type[ST.tab]];
+  $('#types').innerHTML='<span class="lab">Question type</span>'+t.types.map(ty=>{const n=ST.solved[ST.tab+'.'+ty]||0;return `<button type="button" data-ty="${ty}" aria-pressed="${ty===ST.type[ST.tab]&&ST.lv!=='explore'}">${TYPE_NAMES[ty]}${n?`<span class="n">${n}</span>`:''}</button>`;}).join('');
+  $$('#types button').forEach(b=>b.onclick=()=>{ST.type[ST.tab]=b.dataset.ty;if(ST.lv==='explore')ST.lv='easy';save();renderAll();});
+  $('#blurb').innerHTML=BLURB[ST.tab][ST.lv==='explore'?'explore':ST.type[ST.tab]];
 }
 function renderModes(){$$('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===ST.lv));}
 function updateOverall(){
-  const all=[];Object.entries(TABS).forEach(([k,t])=>t.types.forEach(ty=>{if(ty!=='explore') all.push(k+'.'+ty);}));
+  const all=[];Object.entries(TABS).forEach(([k,t])=>t.types.forEach(ty=>{all.push(k+'.'+ty);}));
   const done=all.filter(k=>ST.solved[k]).length, tot=Object.values(ST.solved).reduce((a,b)=>a+b,0);
   $('#overallText').textContent=`Question types tried: ${done} of ${all.length}`;
   $('#overallSub').textContent=`${tot} solved`;
@@ -2167,11 +2246,11 @@ function updateOverall(){
 }
 function renderAll(){
   renderTabs(); renderTypes(); renderModes(); updateOverall();
-  const ex=ST.type[ST.tab]==='explore';
+  const ex=ST.lv==='explore';
   $('#explore').hidden=!ex; $('#main').hidden=ex;
   if(ex) renderExplore(ST.tab); else newQuestion();
 }
-$$('#modes button').forEach(b=>b.onclick=()=>{if(TEST)return;ST.lv=b.dataset.mode;save();renderModes();if(ST.type[ST.tab]==='explore'){ST.type[ST.tab]=TABS[ST.tab].types[0];save();renderAll();}else newQuestion();});
+$$('#modes button').forEach(b=>b.onclick=()=>{if(TEST)return;ST.lv=b.dataset.mode;save();renderAll();});
 let resetArm=0;
 $('#reset').onclick=()=>{const b=$('#reset');if(Date.now()-resetArm<4000){ST.solved={};save();renderAll();b.textContent='Progress reset';setTimeout(()=>b.textContent='Reset my progress',2000);resetArm=0;return;}resetArm=Date.now();b.textContent='Click again to reset (cannot be undone)';setTimeout(()=>{if(Date.now()-resetArm>=3900)b.textContent='Reset my progress';},4000);};
 
@@ -2184,7 +2263,7 @@ const TPLAN=[
   {tab:'dir',type:'graph',lv:'medium',label:'Graphs of proportion'},
   {tab:'word',type:'inverse',lv:'medium',label:'Word problem (unitary method)'},
   {tab:'word',type:'three',lv:'medium',label:'Word problem (three quantities)'},
-  {tab:'inv',type:'change',lv:'hard',label:'y new method (% change)'},
+  {tab:'inv',type:'change',lv:'hard',label:'The y<sub>new</sub> method (% change)'},
 ];
 function tView(v){
   $('#tIntro').hidden=v!=='pick'; $('#tResult').hidden=v!=='result'; $('#tBar').hidden=v!=='run';
@@ -2252,7 +2331,7 @@ function tDots(){
     let c='';
     if(TEST.rows[i]) c=tCls(TEST.rows[i].pts);
     else{const q=i===TEST.i?CUR:TEST.qs[i]; if(q&&Object.values(q.help).some(h=>h.wrong||h.hint||h.shown)) c='p';}
-    return `<span role="button" tabindex="0" class="${c} ${i===TEST.i?'now':''}" data-i="${i}" aria-label="Question ${i+1}: ${p.label}">${i+1}</span>`;}).join('');
+    return `<span role="button" tabindex="0" class="${c} ${i===TEST.i?'now':''}" data-i="${i}" aria-label="Question ${i+1}: ${p.label.replace(/<[^>]+>/g,'')}">${i+1}</span>`;}).join('');
   $$('#tDots span').forEach(d=>{d.onclick=()=>tGo(+d.dataset.i);d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tGo(+d.dataset.i);}};});
   $('#tPrev').disabled=TEST.i===0; $('#tNext').disabled=TEST.i===TPLAN.length-1;
 }
@@ -2282,8 +2361,8 @@ function tFinish(){
   TPLAN.forEach((p,i)=>{
     const q=T.qs[i]; const pts=T.rows[i]?T.rows[i].pts:tPoints(q); total+=pts;
     const hs=q?tHelpSum(q):{txt:'Not attempted',first:0,n:0};
-    const qt=q?q.text.replace(/<table[\s\S]*?<\/table>/g,' [table] ').replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim():'';
-    rows.push(`<div class="trow"><div class="h"><span>${i+1}. ${p.label}</span><span class="pts ${tCls(pts)}">${pts} / 10</span></div><div class="qq">${esc(qt.length>170?qt.slice(0,167)+'…':qt)}</div><div class="d">${q?`Right first time: ${hs.first} of ${hs.n} steps. `:''}${hs.txt}.</div></div>`);
+    const qt=q?q.text.replace(/<table[\s\S]*?<\/table>/g,' [table] ').replace(/<svg(?! class="rth")[\s\S]*?<\/svg>/g,'').replace(/<\/?(p|div)[^>]*>/g,' ').trim():'';
+    rows.push(`<div class="trow"><div class="h"><span>${i+1}. ${p.label}</span><span class="pts ${tCls(pts)}">${pts} / 10</span></div><div class="qq">${qt}</div><div class="d">${q?`Right first time: ${hs.first} of ${hs.n} steps. `:''}${hs.txt}.</div></div>`);
     if(q) q.steps.forEach(s=>{const h=q.help[s.id]||{}; if(!s.done||h.wrong||h.hint||h.shown){const k=s.skill||'final'; weak[k]=weak[k]||{n:0,shown:0,tab:p.tab,type:p.type}; weak[k].n++; if(h.shown||!s.done) weak[k].shown++;}});
     else {weak.final=weak.final||{n:0,shown:0,tab:p.tab,type:p.type};weak.final.n++;}
   });
@@ -2294,7 +2373,7 @@ function tFinish(){
   $('#tScore').textContent=`${total} / ${n*10}`;
   $('#tRows').innerHTML=rows.join('');
   const tips=Object.entries(weak).sort((a,b)=>b[1].shown-a[1].shown||b[1].n-a[1].n).slice(0,4).map(([k,w])=>`<li>You needed ${w.shown?'the solution':'help'} for <b>${SKILL[k]||k}</b> ${w.n>1?`in ${w.n} steps`:'once'}. Practise <b>${TYPE_NAMES[w.tab==='word'?'mixed':w.type]}</b> in the <b>${TABS[w.tab].name}</b> tab.</li>`);
-  $('#tRevise').innerHTML=tips.length?tips.join(''):`<li>Full marks! Next, try the <b>Hard</b> level of <b>y new (% change)</b> in both proportion tabs, and <b>Three quantities</b> in Word problems.</li>`;
+  $('#tRevise').innerHTML=tips.length?tips.join(''):`<li>Full marks! Next, try the <b>Hard</b> level of <b>y<sub>new</sub> (% change)</b> in both proportion tabs, and <b>Three quantities</b> in Word problems.</li>`;
   TEST=null; $('#tSubmit').textContent='Submit test';
   tView('result');
 }
@@ -2304,7 +2383,27 @@ $('#tPrev').onclick=()=>tGo(TEST.i-1); $('#tNext').onclick=()=>tGo(TEST.i+1);
 $('#tHint').onclick=()=>tHelp('hint'); $('#tShow').onclick=()=>tHelp('show');
 $('#tSubmit').onclick=tSubmit; $('#tQuit').onclick=tQuit;
 
+/* ============ cheat sheet ============ */
+function sheetSecs(){
+  const D='#0E7C66',V='#C2410C';
+  const ax=(w,h,xl,yl)=>`<path d="M30 ${h-28}H${w-14}M30 ${h-28}V16" fill="none" stroke="#14243A" stroke-width="1.8"/><path d="M${w-10} ${h-28}l-8 -4v8zM30 10l-4 8h8z" fill="#14243A"/><text x="22" y="${h-13}" font-style="italic">O</text>${xl}${yl}`;
+  const it=(x,y,t,s)=>{const [b,e]=t.split('^');return `<text x="${x}" y="${y}"${s||''} font-style="italic">${b}${e?`<tspan dy="-6" font-style="normal" style="font-size:11px">${e}</tspan>`:''}</text>`;};
+  const oneOver=(x,y)=>`<text x="${x}" y="${y}" text-anchor="middle">1</text><path d="M${x-7} ${y+4}h14" stroke="#14243A"/><text x="${x}" y="${y+18}" text-anchor="middle" font-style="italic">x</text>`;
+  const g=(b,cap,l)=>`<div><svg viewBox="0 0 180 166" role="img" aria-label="${l}">${b}</svg><div>${cap}</div></div>`;
+  const line=c=>`<path d="M30 122L146 28" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
+  return [
+  ['Direct proportion',`<p>Both quantities change by the <b>same factor</b>: double one, and the other doubles.</p><div class="key">@y=kx@ &nbsp; so &nbsp; @\\dfrac{y}{x}=k@</div><table><tr><th>@x@</th><td>2</td><td>4</td><td>6</td></tr><tr><th>@y@</th><td>10</td><td>20</td><td>30</td></tr><tr><th>@y\\div x@</th><td><b>5</b></td><td><b>5</b></td><td><b>5</b></td></tr></table><div class="warn">Both increasing is not enough. @y\\div x@ must stay the <b>same</b> every time.</div>`],
+  ['Inverse proportion',`<p>The changes are <b>opposite</b>: double one, and the other is halved.</p><div class="key">@y=\\dfrac{k}{x}@ &nbsp; so &nbsp; @xy=k@</div><table><tr><th>@x@</th><td>2</td><td>4</td><td>6</td></tr><tr><th>@y@</th><td>30</td><td>15</td><td>10</td></tr><tr><th>@x\\times y@</th><td><b>60</b></td><td><b>60</b></td><td><b>60</b></td></tr></table><div class="warn">One goes up and one goes down is not enough. @x\\times y@ must stay the <b>same</b> every time.</div>`],
+  ['Graphs',`<div class="figs">${g(ax(180,150,it(158,140,'x'),it(6,24,'y'))+line(D),'@y=kx@<br>straight line through @O@','Straight line through the origin')}${g(ax(180,150,it(158,140,'x'),it(6,24,'y'))+`<path d="M40 24C46 84 76 108 156 114" fill="none" stroke="${V}" stroke-width="3" stroke-linecap="round"/>`,'@y=\\dfrac{k}{x}@<br>never touches the axes','Hyperbola')}${g(ax(180,150,oneOver(158,138),it(6,24,'y'))+line(V),'@y=\\dfrac{k}{x}@, drawn with @\\dfrac{1}{x}@ across','Straight line of y against one over x')}${g(ax(180,150,it(152,142,'x^2'),it(6,24,'y'))+line(D),'@y=kx^2@, drawn with @x^2@ across','Straight line of y against x squared')}</div><p>A straight line through @O@ means the quantity up is <b>directly proportional</b> to the quantity across. The gradient is @k@.</p>`],
+  ['Writing the equation',`<table><tr><th>Words</th><th>Equation</th></tr><tr><td>@y@ is directly proportional to @x@</td><td>@y=kx@</td></tr><tr><td>@y@ is directly proportional to the square of @x@</td><td>@y=kx^2@</td></tr><tr><td>@y@ is directly proportional to the square root of @x@</td><td>@y=k\\sqrt{x}@</td></tr><tr><td>@y@ is inversely proportional to @x@</td><td>@y=\\dfrac{k}{x}@</td></tr><tr><td>@y@ is inversely proportional to the cube of @x@</td><td>@y=\\dfrac{k}{x^3}@</td></tr><tr><td>@y@ is inversely proportional to @(x+1)@</td><td>@y=\\dfrac{k}{x+1}@</td></tr></table>`],
+  ['Finding @k@ and an unknown',`<ol><li>Write the equation with @k@.</li><li>Substitute the pair you know and find @k@.</li><li>Write the equation again with the value of @k@.</li><li>Substitute to find the unknown.</li></ol><div class="eg"><div>@y@ is inversely proportional to @x^2@. When @x=2@, @y=9@. Find @y@ when @x=3@.</div><div>@y=\\dfrac{k}{x^2}@</div><div>@9=\\dfrac{k}{2^2}@, so @k=36@</div><div>@y=\\dfrac{36}{x^2}=\\dfrac{36}{3^2}=4@</div></div><div class="warn">@x^2=16@ has two answers: @x=\\pm4@. Keep both unless @x@ must be positive.</div>`],
+  ['@y_{\\text{new}}@ and percentage change',`<ol><li>Write @y=kx^2@ (or the equation given).</li><li>Write @x_{\\text{new}}@ as a multiple of @x@: up 20% is @1.2x@, down 20% is @0.8x@.</li><li>Substitute, then write @y_{\\text{new}}@ as a multiple of @y@.</li></ol><div class="eg"><div>@y=kx^2@ and @x@ increases by 20%.</div><div>@y_{\\text{new}}=k(1.2x)^2=1.44kx^2=1.44y@</div><div>@y@ increases by 44%.</div></div><div class="eg"><div>@y=\\dfrac{k}{x}@ and @x@ is doubled.</div><div>@y_{\\text{new}}=\\dfrac{k}{2x}=\\dfrac{1}{2}y@</div><div>@y@ decreases by 50%.</div></div>`],
+  ['Word problems: go to 1 first',`<p><b>Direct</b> (items and cost): do the <b>same</b> to both.</p><table><tr><th>Pens</th><th>Cost</th></tr><tr><td>5</td><td>$8</td></tr><tr><td>1 &nbsp;(@\\div5@)</td><td>$1.60 &nbsp;(@\\div5@)</td></tr><tr><td>12 &nbsp;(@\\times12@)</td><td>$19.20 &nbsp;(@\\times12@)</td></tr></table><p><b>Inverse</b> (workers and time): do the <b>opposite</b>.</p><table><tr><th>Workers</th><th>Days</th></tr><tr><td>6</td><td>10</td></tr><tr><td>1 &nbsp;(@\\div6@)</td><td>60 &nbsp;(@\\times6@)</td></tr><tr><td>4 &nbsp;(@\\times4@)</td><td>15 &nbsp;(@\\div4@)</td></tr></table>`],
+  ['Three quantities',`<p>Change <b>one quantity at a time</b> and keep the others fixed.</p><div class="eg"><div>4 printers print 600 pages in 5 minutes. How long do 6 printers take for 1800 pages?</div></div><table><tr><th>Printers</th><th>Pages</th><th>Minutes</th></tr><tr><td>4</td><td>600</td><td>5</td></tr><tr><td>1</td><td>600</td><td>20 &nbsp;(@\\times4@)</td></tr><tr><td>6</td><td>600</td><td>@\\dfrac{10}{3}@ &nbsp;(@\\div6@)</td></tr><tr><td>6</td><td>1800</td><td>10 &nbsp;(@\\times3@)</td></tr></table><p>Printers and time: inverse. Pages and time: direct.</p>`]];
+}
+
 /* ============ start ============ */
+KIT.hosts('Proportion',sheetSecs);
 renderAll();
 </script>
 </body></html>
