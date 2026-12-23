@@ -5,6 +5,7 @@
 <title>Balance Lab: Linear Equations</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css">
 <style>
 :root{
  --bg:#F1F4F7;--paper:#F8FAFC;--card:#FFFFFF;--ink:#14243A;--ink-soft:#56657D;--line:#D5DDE8;--grid:#E3E9F1;
@@ -219,7 +220,91 @@ body.intest:not(.testing) .grid{display:none}
 .mine{display:grid;gap:10px}
 .myin{width:min(100%,360px);text-align:left;font-size:20px}
 .mine .chip{font-size:16px;padding:6px 12px;min-height:38px}
-</style></head><body>
+/* ===== shared features: maths answer boxes, keypad, tabs bar, Explore, cheat sheet ===== */
+:root{--pur:#7C3AED;--pur-soft:#EDE4FD}
+[data-mb]{display:none!important}
+math-field.mb{display:inline-block;vertical-align:middle;min-width:110px;max-width:100%;padding:3px 8px;border:2px dashed var(--acc);border-radius:9px;background:var(--slot,#FFF8E6);color:var(--ink);font-size:21px;text-align:center;--caret-color:var(--acc);--selection-background-color:#C7D2FE;--placeholder-color:#7A879B}
+math-field.mb::part(container){justify-content:center}
+math-field.mb::part(content){justify-content:center}
+math-field.mb:focus-within{outline:none;border-style:solid;background:var(--card);box-shadow:0 0 0 3px var(--acc-soft)}
+math-field.mb::part(virtual-keyboard-toggle),math-field.mb::part(menu-toggle){display:none}
+.bad[data-mb]+math-field.mb{border-color:var(--bad);background:var(--bad-soft)}
+.good[data-mb]+math-field.mb{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+[data-mb]:disabled+math-field.mb{border-style:solid;border-color:var(--ok);background:var(--ok-soft)}
+.frin math-field.mb{min-width:78px;font-size:19px}
+.mbkeys{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-basis:100%}
+.mbkeys button{min-width:44px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:18px var(--f-math);cursor:pointer;padding:2px 8px;display:inline-flex;align-items:center;justify-content:center}
+.mbkeys button:hover{border-color:var(--acc)}
+.mbkeys .ML__latex,.mx .ML__latex{pointer-events:none}
+.mx{display:inline-block;vertical-align:middle;font-size:1.06em;max-width:100%}
+.tabbar{min-width:0;max-width:100%;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:2px solid var(--line)}
+.tabbar .tabs{border-bottom:0;flex:0 1 auto;min-width:0;max-width:100%}
+.tabbar .modes{margin:0 0 6px;flex:none}
+.tabbar .modes #xpBtn{border-left:1px solid var(--line);margin-left:3px}
+.tabbar .modes #xpBtn[aria-pressed="true"]{background:var(--pur);color:#fff}
+body:has(.tpanel:not([hidden])) .tabbar,body:has(#tBar:not([hidden])) .tabbar,body:has(#tBar:not([hidden])) #csOpen{display:none!important}
+.tabbar.noexp .modes{display:none}
+body.exploring .page>.grid,body.exploring #modeblurb,body.exploring .page>.foot{display:none!important}
+.btn.hintb,.btn[data-act="hint"],.hintbtn{background:#FFF6D6;border-color:#EBCB6B;color:#6B4E00}
+.btn.solb,.btn[data-act="show"]{background:#FBE5E9;border-color:#E8A5B1;color:#8E1B30}
+#explore{display:grid;gap:16px;min-width:0}
+#explore h2{margin:0;font:700 26px var(--f-display)}
+.xgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));align-items:start}
+.xcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;gap:12px;min-width:0;align-content:start}
+.xcard h3{margin:0;font:700 19px var(--f-body)}.xcard>p{margin:0;font-size:16px}
+.xctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.xctl label{display:inline-flex;gap:8px;align-items:center;font-weight:600;font-size:16px}
+.xctl input[type=range]{width:160px;accent-color:var(--pur);min-height:32px}
+.xctl output{font:600 20px var(--f-math);min-width:34px;text-align:center}
+.xseg{display:inline-flex;flex-wrap:wrap;gap:4px}
+.xseg button,.xbtn{min-height:42px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:16px;cursor:pointer}
+.xseg button:hover,.xbtn:hover{border-color:var(--pur)}
+.xseg button[aria-pressed="true"]{background:var(--pur);border-color:var(--pur);color:#fff}
+.xv{min-width:0;overflow-x:auto;overflow-y:hidden;display:grid;gap:10px;font-size:18px}
+.xv svg{display:block;max-width:100%;height:auto}
+.xv svg text{font-family:var(--f-body)}.xv svg .m{font-family:var(--f-math)}
+.xv [data-on]{cursor:pointer}
+.xsay{padding:10px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line);font-size:18px;line-height:1.6;overflow-x:auto}
+.xq{border-top:1px dashed var(--line);padding-top:12px;display:grid;gap:8px}
+.xq p{margin:0;font-size:17px}.xq .o{display:flex;flex-wrap:wrap;gap:8px}
+.xq .o button{min-height:44px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;cursor:pointer}
+.xq .o button:hover{border-color:var(--pur)}.xq .o button.y{border-color:var(--ok);background:var(--ok-soft)}.xq .o button.n{border-color:var(--bad);background:var(--bad-soft)}
+.xq .w{font-size:16px;font-weight:600}.xq .w:empty{display:none}.xq .w.y{color:var(--ok)}.xq .w.n{color:var(--bad)}
+.xblk{display:flex;flex-wrap:wrap;gap:5px;align-items:flex-end}
+.xb{width:42px;height:42px;border-radius:9px;display:inline-grid;place-items:center;font:600 20px var(--f-math);color:#fff;background:var(--acc);border:0;padding:0}
+.xb.off{opacity:.22}
+.xt{border-collapse:collapse;font-size:17px}.xt th,.xt td{border:1px solid var(--line);padding:5px 12px;text-align:center}.xt th{background:var(--paper)}.xt .hl{background:var(--pur-soft);font-weight:700}
+.csx-wrap{position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.csbox{background:var(--card);border-radius:16px;border-top:5px solid var(--acc);max-width:1160px;width:100%;padding:18px 22px 24px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.csh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.csh h2{margin:0;font:700 26px var(--f-display)}
+.csg{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.csc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper);display:grid;gap:8px;align-content:start;min-width:0}
+.csc h3{margin:0;font:700 17px var(--f-body);color:var(--acc)}
+.csc p{margin:0;font-size:16px;line-height:1.55}.csc .m{font-size:19px;overflow-x:auto;padding:2px 0}
+.csc .eg{color:var(--ink-soft)}.csc .warn{color:var(--bad);font-weight:600}
+.csc ol,.csc ul{margin:0;padding-left:20px;font-size:16px;line-height:1.55}
+.csc table{border-collapse:collapse;font-size:15px;width:100%}.csc td,.csc th{border:1px solid var(--line);padding:4px 6px;text-align:center}
+.csc svg{display:block;max-width:100%;height:auto;margin-inline:auto}
+.csc svg text{font-family:var(--f-body)}
+body.csopen{overflow:hidden}
+.srcline{margin:0;font-size:14px;font-style:italic;color:var(--ink-soft)}
+@media(max-width:860px){.tabbar .tabs{width:100%}.tabbar .modes{width:auto;max-width:100%;flex-wrap:wrap}}
+@media print{body.csopen .page{display:none!important}body.csopen{overflow:visible}.csx-wrap{position:static;background:none;padding:0;display:block}.csbox{box-shadow:none;border:0;max-width:none}.csh .row{display:none}.csc{break-inside:avoid}}
+.shake[data-mb]+math-field.mb{animation:shake .35s}
+.csc .m .mx{margin:3px 0}
+.fr{align-items:stretch}.fr .fn,.fr .fd{text-align:center}.fr .fn{border-bottom:0}.fr .fd{border-top:1.4px solid currentColor}
+.tabs .ic:has(.fr){height:auto;padding:2px 6px}
+
+.rad{display:inline-flex;align-items:stretch;font-family:var(--f-math);white-space:nowrap;vertical-align:middle}
+.rad .rs{width:.6em;flex:none;overflow:visible;margin-right:-1px}
+.rad .rc{border-top:1.6px solid currentColor;padding:.1em .2em 0 .15em}
+#explore .fr{font-size:.95em}
+.fr .rad{font-size:.95em;padding-top:.1em}
+.amtrow math-field.mb{min-width:120px!important}.mine math-field.mb{min-width:min(100%,360px)!important;text-align:left}
+.key .fr{font-size:.72em;pointer-events:none}
+.eyebrow .src{text-transform:none;letter-spacing:.02em;font-size:13px}
+</style><script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
+</head><body>
 <div class="page">
   <header class="top">
     <div class="brand">
@@ -227,12 +312,8 @@ body.intest:not(.testing) .grid{display:none}
       <p>Sec 1 · Chapter 5 Linear equations. Keep the scale balanced: do the same thing to both sides.</p>
     </div>
     <div class="topR">
-      <div class="toprow"><button class="btn tbtn" id="tOpen" type="button">Test yourself</button>
-      <div class="modes" role="group" aria-label="Difficulty" id="modes">
-        <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
-        <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
-        <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
-      </div></div>
+      <div class="toprow"><button class="btn" id="csOpen" type="button">📋 Cheat sheet</button><button class="btn tbtn" id="tOpen" type="button">📝 Test yourself</button>
+</div>
       <div class="overall" id="overall" aria-live="polite"></div>
     </div>
   </header>
@@ -249,7 +330,15 @@ body.intest:not(.testing) .grid{display:none}
    <button class="btn small" id="tPrev" type="button">‹ Prev</button><div class="tdots" id="tDots"></div><button class="btn small" id="tNextB" type="button">Next ›</button>
    <div class="row" style="margin-left:auto"><button class="btn small hintb" id="tHint" type="button">Hint</button><button class="btn small showb" id="tShow" type="button">Show me</button><button class="btn small soft" id="tQuit" type="button">Quit test</button></div></section>
 
-  <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
+  <div class="tabbar">
+    <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
+    <div class="modes" role="group" aria-label="Difficulty" id="modes">
+        <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
+        <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
+        <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+      <button type="button" id="xpBtn" aria-pressed="false">🔍 Explore</button>
+    </div>
+  </div>
 
   <main class="grid">
     <section class="paper" aria-label="Question and balance">
@@ -276,7 +365,7 @@ body.intest:not(.testing) .grid{display:none}
           <button type="button" data-op="mul" aria-pressed="false"><b>×</b><span>Multiply</span></button>
           <button type="button" data-op="div" aria-pressed="false"><b>÷</b><span>Divide</span></button>
         </div>
-        <div class="amtrow"><label for="amt" id="amtLab">Add</label><input class="amt" id="amt" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 3"><button class="key" type="button" id="keyX" aria-label="type the unknown">x</button><button class="key" type="button" id="keyNeg" aria-label="type minus">−</button><button class="key" type="button" id="keyBr" aria-label="type brackets" style="font-style:normal">( )</button><span class="preview" id="preview"></span></div>
+        <div class="amtrow"><label for="amt" id="amtLab">Add</label><input class="amt" id="amt" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 3"><button class="key" type="button" id="keyX" aria-label="type the unknown">x</button><button class="key" type="button" id="keyNeg" aria-label="type minus">−</button><button class="key" type="button" id="keyFr" aria-label="type a fraction"><span class="fr"><span class="fn">□</span><span class="fd">□</span></span></button><button class="key" type="button" id="keyBr" aria-label="type brackets" style="font-style:normal">( )</button><span class="preview" id="preview"></span></div>
         <div class="apply"><button class="btn" type="button" data-where="L">Left side only</button><button class="btn primary both" type="button" data-where="both">Both sides</button><button class="btn" type="button" data-where="R">Right side only</button></div>
         <p class="fb" id="opfb" aria-live="polite"></p>
       </div>
@@ -360,10 +449,10 @@ const VARS=['x','x','x','y','z','a','p','h'];
 const TABS=[
  {ic:'ax+b',name:'Linear equations',part:'5.1 Linear equations',
   text:'Whatever you do to one side, do to the other. Subtracting 2 puts a −2 weight on each pan, and +2 with −2 is a zero pair (worth 0). 3x means 3 boxes of x, so divide both sides by 3. Tap a bracket tile to expand it. <b>Easy</b>: x + b = d and ax = d. <b>Medium</b>: ax + b = d. <b>Hard</b>: x on both sides and brackets.'},
- {ic:'⅔x',name:'Fractions & decimals',part:'5.2 Fractional coefficients and decimals',
-  text:'When x has a fraction such as ⅔x, multiply both sides by the denominator (or the LCM of the denominators). Multiplying by 3 makes 3 copies of everything on each pan. Decimals can be added and subtracted directly, or multiplied by 10 to clear them.'},
- {ic:'9/(…)',name:'Fractional equations',part:'5.2 Fractional equations',
-  text:'When the unknown is in the denominator, such as 9/(2x − 5), multiply both sides by the denominator. Type it with brackets, e.g. (2x−5) or 5(2y−3). The fraction tile cancels, the other side becomes a bracket, and then you expand and solve as usual.'},
+ {ic:'<span>'+fr(2,3)+'x</span>',name:'Fractions & decimals',part:'5.2 Fractional coefficients and decimals',
+  text:'When x has a fraction such as '+fr(2,3)+'x, multiply both sides by the denominator (or the LCM of the denominators). Multiplying by 3 makes 3 copies of everything on each pan. Decimals can be added and subtracted directly, or multiplied by 10 to clear them.'},
+ {ic:fr(9,'2x'),name:'Fractional equations',part:'5.2 Fractional equations',
+  text:'When the unknown is in the denominator, such as '+fr(9,'2x − 5')+', multiply both sides by the denominator. Type it with brackets, e.g. (2x−5) or 5(2y−3). The fraction tile cancels, the other side becomes a bracket, and then you expand and solve as usual.'},
  {ic:'Let x',name:'Word problems',part:'5.3 Linear equations in real-world contexts',
   text:'Let the unknown be a letter, write the other quantities in terms of it, form an equation, solve it on the balance, then answer the question that was asked.'},
  {ic:'V=lbh',name:'Formulae',part:'5.4 Mathematical formulae',
@@ -373,7 +462,14 @@ TABS.push({ic:'✎',name:'My equation',part:'Make your own equation',text:''});
 const BAL=[{type:'bal'}];
 
 /* ---------- 5.1 linear ---------- */
+/* real exam questions: src is the paper, orig is the equation as printed */
+const REALQ=[
+ [()=>{ setVar('c'); return {L:[Xt(3),N(-4)],Rr:[Xt(9),N(17)],s:R(-7,2),v:'c',src:'2025 O-Level P1 Q5(a)'}; }],
+ [()=>{ setVar('x'); return {L:[Xt(1,5)],Rr:[B(R(1,4),[Xt(2),N(-3)])],s:R(5,2),v:'x',src:'NCHS 2026 Prelim P1 Q4',orig:fr(X,5)+' = '+fr('2'+X+' − 3',4)}; },
+  ()=>{ setVar('x'); return {L:[B(R(1,3),[Xt(1),N(-5)]),B(R(-1,2),[Xt(1),N(3)])],Rr:[N(-4)],s:R(5),v:'x',src:'Jurong Secondary 2022 Prelim P2 Q1(b)',orig:fr(X+' − 5',3)+' − '+fr(X+' + 3',2)+' = −4'}; }]];
+const realQ=(t,lvl,opt,p)=>lvl==='hard'&&!opt.sub&&Math.random()<p?pick(REALQ[t])():null;
 function genLinear(lvl,opt={}){
+  const rq=realQ(0,lvl,opt,.15); if(rq) return rq;
   const v=pick(VARS); setVar(v);
   for(let k=0;k<300;k++){
     let L,Rr,s;
@@ -396,6 +492,7 @@ function genLinear(lvl,opt={}){
 }
 /* ---------- 5.2 fractions & decimals ---------- */
 function genFracDec(lvl,opt={}){
+  const rq=realQ(1,lvl,opt,.3); if(rq) return rq;
   const sub=opt.sub||pick(['frac','frac','dec']);
   const v=pick(VARS);
   for(let k=0;k<300;k++){
@@ -493,7 +590,7 @@ const WORD={
   const dH=kH(D);
   return {text:`Ali walked at an average speed of ${w} km/h for ${wm} minutes before running for half an hour at a certain average speed. If he travelled a total distance of ${dH} km, calculate his average running speed.`,let:`Let ${X} km/h be Ali's average running speed.`,
    stages:[chipsQ('The distance Ali walked, in km, is',kH(walk),[`${w*wm}`,kH(R(w*wm,100))],`Distance = speed × time, and ${wm} minutes = ${fr(wm,60)} h.`,`Distance walked = ${w} × ${fr(wm,60)} = ${kH(walk)} km`,'Distance walked'),
-    chipsQ('The distance Ali ran, in km, is',termsH([Xt(1,2)]),[termsH([Xt(30)]),fr(X,30)],'He ran for half an hour, which is ½ h.',`Distance ran = ${termsH([Xt(1,2)])} km`,'Distance ran'),
+    chipsQ('The distance Ali ran, in km, is',termsH([Xt(1,2)]),[termsH([Xt(30)]),fr(X,30)],'He ran for half an hour, which is '+fr(1,2)+' h.',`Distance ran = ${termsH([Xt(1,2)])} km`,'Distance ran'),
     {type:'bal'},ansQ("Ali's average running speed is",R(s),'km/h')],L:[{t:'n',k:walk},Xt(1,2)],R:[{t:'n',k:D}],s:R(s)}; }
 };
 const WLV={easy:['twoNums','tripled','lorry'],medium:['consec','marks','third'],hard:['ages','agency','coins','speed']};
@@ -552,8 +649,13 @@ const FORM={
     chipsQ(`Substitute P = ${P}:`,`${P} = 4${X} + ${2*c}`,[`P = 4(${P}) + ${2*c}`,`${P} = 4${X} + ${c}`],'P is known, b is the unknown.',null,'Substitute'),
     {type:'bal'},ansQ('<i class="v">b</i> =',R(b),'')],L:[N(P)],R:[Xt(4),N(2*c)],s:R(b)}; }
 };
-const FLV={easy:['evalLin','evalP','evalV','cuboid','perim'],medium:['triangle','suvat','newton','cuboid'],hard:['temp','trap','oddSum','rect']};
-function genForm(lvl,opt={}){ const key=opt.key||pick(FLV[lvl]); const f=FORM[key](); return {key,v:V,text:f.text,stages:f.stages,L:f.L,Rr:f.R,s:f.s,dec:f.dec}; }
+const rad=h=>`<span class="rad"><svg class="rs" viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true"><path d="M2 62 L14 54 L30 94 L58 1" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><span class="rc">${h}</span></span>`;
+FORM.real=()=>{ setVar('x',true); const w=(a,b)=>fr(rad(a),b);
+  return {src:'2025 O-Level P1 Q1',text:`The formula is <span class="fx">W = ${w('a','b + c')}</span>. Calculate <i class="v">W</i> when <i class="v">a</i> = 1234, <i class="v">b</i> = 5.67 and <i class="v">c</i> = 8.9.`,
+   stages:[chipsQ('Substitute the values:',`W = ${w(1234,'5.67 + 8.9')}`,[`W = ${w('1234','5.67')} + 8.9`,`W = ${rad(fr('1234','5.67 + 8.9'))}`],'Only a is under the root sign, and the whole of b + c is in the denominator.',null,'Substitute'),
+    {...ansQ('<i class="v">W</i> =',R(241,100),'(3 s.f.)',`${rad('1234')} ≈ 35.128 and 5.67 + 8.9 = 14.57. Divide, then round to 3 significant figures.`),exact:2.410999}]}; };
+const FLV={easy:['evalLin','evalP','evalV','cuboid','perim'],medium:['triangle','suvat','newton','cuboid'],hard:['temp','trap','oddSum','rect','real']};
+function genForm(lvl,opt={}){ const key=opt.key||pick(FLV[lvl]); const f=FORM[key](); return {key,v:V,text:f.text,stages:f.stages,L:f.L,Rr:f.R,s:f.s,dec:f.dec,src:f.src}; }
 
 function gen(tab,lvl,opt={}){
   let g, q={tab,lvl};
@@ -561,7 +663,7 @@ function gen(tab,lvl,opt={}){
   else if(tab===3) g=genWord(lvl,opt); else g=genForm(lvl,opt);
   q.v=g.v; q.dec=!!g.dec; q.stages=g.stages||BAL; q.text=g.text||''; q.let=g.let||'';
   if(g.L){ q.L=g.L; q.R=g.Rr; q.sol=g.s; }
-  q.label=opt.label||'';
+  q.label=opt.label||''; q.src=g.src||''; q.orig=g.orig||'';
   return q;
 }
 
@@ -603,12 +705,12 @@ function renderTray(side,items){
 }
 function render(){
   const lv=Q.tab===5?'':' · '+Q.lvl[0].toUpperCase()+Q.lvl.slice(1);
-  $('eyebrow').textContent=TEST?`Test question ${TEST.i+1} of ${TPLAN.length} · ${TPLAN[TEST.i].label}`:`${TABS[tab].part}${lv}`;
+  $('eyebrow').textContent=TEST?`Test question ${TEST.i+1} of ${TPLAN.length} · ${TPLAN[TEST.i].label}`:`${TABS[tab].part}${lv}${Q.src?' · '+Q.src:''}`;
   const hasBal=!!Q.L, wordy=Q.tab>=3;
   if(Q.tab===5){ $('qTitle').innerHTML=Q.empty?'Your own equation':'Solve '+eqS(Q.L.map(mk),Q.R.map(mk)); $('qText').innerHTML=myPanel(); }
   else if(wordy){ $('qTitle').textContent=Q.tab===3?'Word problem':'Formula';
     $('qText').innerHTML=`<p class="problem">${Q.text}</p>`+(Q.let?`<p class="qtext">${Q.let}</p>`:''); }
-  else { $('qTitle').innerHTML='Solve '+eqS(Q.L.map(mk),Q.R.map(mk)); $('qText').innerHTML=TEST?'<p class="qtext">Use the balance to get the unknown on its own. Do the same thing to both sides.</p>':`<p class="qtext">${TABS[Q.tab].text}</p>`; }
+  else { $('qTitle').innerHTML='Solve '+(Q.orig||eqS(Q.L.map(mk),Q.R.map(mk))); $('qText').innerHTML=Q.orig?'<p class="qtext">Dividing by a number is the same as multiplying by a fraction, so '+Q.orig+' goes on the balance as '+eqS(Q.L.map(mk),Q.R.map(mk))+'. Multiply both sides by the LCM of the denominators to clear the fractions.</p>':TEST?'<p class="qtext">Use the balance to get the unknown on its own. Do the same thing to both sides.</p>':`<p class="qtext">${TABS[Q.tab].text}</p>`; }
   const bi=Q.stages.findIndex(s=>s.type==='bal'); const reached=bi>=0&&G.si>=bi;
   $('balWrap').hidden=!reached; $('eqNow').hidden=!reached;
   $('waitBal').hidden=reached; $('waitBal').textContent=Q.empty?'Type an equation above and press “Put it on the balance”.':!hasBal?'No balance needed: substitute and work out the value.':'The balance appears here once you have formed the equation.';
@@ -617,7 +719,7 @@ function render(){
   renderSteps(); renderFinish(); renderTabs(); preview();
 }
 function renderTabs(){
-  $('tabs').innerHTML=TABS.map((t,i)=>`<button role="tab" type="button" data-tab="${i}" aria-selected="${i===tab}"><span class="ic">${t.ic}</span>${t.name}${store.solved[i]?`<span class="tc">${store.solved[i]}</span>`:''}</button>`).join('');
+  $('tabs').innerHTML=TABS.map((t,i)=>`<button role="tab" type="button" data-tab="${i}" aria-selected="${i===tab}"><span class="ic">${t.ic}</span>${i<5?i+1+'. ':''}${t.name}${store.solved[i]?`<span class="tc">${store.solved[i]}</span>`:''}</button>`).join('');
   const tot=store.solved.reduce((a,b)=>a+b,0);
   $('overall').textContent=tot?`Questions solved: ${tot}`:'Pick a part and start balancing.';
 }
@@ -671,7 +773,7 @@ function label(txt,bad){ $('scalebox').querySelectorAll('.slabel').forEach(e=>e.
 const wait=ms=>new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?Math.min(ms,80):ms));
 
 /* ================= input parsing ================= */
-const clean=s=>(s||'').replace(/\s+/g,'').replace(/[−–—]/g,'-').replace(/×/g,'').replace(/[{[]/g,'(').replace(/[}\]]/g,')');
+const clean=s=>(s||'').replace(/(\d+) (\d+)\s*\/\s*(\d+)/g,(_,w,a,b)=>`${w*b+ +a}/${b}`).replace(/\s+/g,'').replace(/[−–—]/g,'-').replace(/×/g,'').replace(/[{[]/g,'(').replace(/[}\]]/g,')');
 function parseNum(s){ // "3", "-1/2", "0.7", "-", ""
   if(s===''||s==='+') return ONE; if(s==='-') return R(-1);
   const m=s.match(/^([+-]?)(\d+(?:\.\d+)?|\.\d+)(?:\/(\d+(?:\.\d+)?))?$/); if(!m) return null;
@@ -682,13 +784,14 @@ function parseTerm(s){
   if(m[3]&&m[3]!==V&&m[3].toLowerCase()!==V.toLowerCase()) return {bad:m[3]};
   const k=parseNum(m[1]+m[2]); if(!k) return null; return {t:m[3]?'x':'n',k};
 }
+const noBr=s=>s.replace(/\((\d+(?:\.\d+)?\/\d+(?:\.\d+)?)\)/g,'$1');/* (2/3)x -> 2/3x */
 function parseLin(s){
-  if(!s) return null; const parts=s.replace(/(.)([+-])/g,'$1|$2').split('|'); const out=[];
+  if(!s) return null; const parts=noBr(s).replace(/(.)([+-])/g,'$1|$2').split('|'); const out=[];
   for(const p of parts){ const t=parseTerm(p); if(!t||t.bad) return t&&t.bad?{bad:t.bad}:null; out.push(t); }
   return out;
 }
 function parseAmt(raw){
-  const s=clean(raw); if(!s) return null;
+  const s=noBr(clean(raw)); if(!s) return null;
   const m=s.match(/^([+-]?[\d./]*)\((.+)\)$/);
   if(m){ const k=parseNum(m[1]); const D=parseLin(m[2]); if(!k||!D) return null; if(D.bad) return {bad:D.bad}; return {t:'e',m:k,D}; }
   const L=parseLin(s); if(!L) return null; if(L.bad) return {bad:L.bad}; if(L.length!==1) return {multi:true}; return L[0];
@@ -705,7 +808,7 @@ function preview(){
   const a=parseAmt($('amt').value);
   $('amtLab').textContent=op==='add'?'Add':op==='sub'?'Subtract':op==='mul'?'Multiply by':'Divide by';
   $('preview').innerHTML=a&&!a.bad&&!a.multi?'→ '+opLabel(op,a,'both'):'';
-  $('amt').placeholder=(op==='mul'||op==='div')?(Q&&Q.tab===2?'e.g. (2x−5)':'e.g. 3'):`e.g. 3 or 2${V}`;
+  $('amt').placeholder=(op==='mul'||op==='div')?(Q&&Q.tab===2?'e.g. (2x−5)':'e.g. 3'):`e.g. 2${V}`;
 }
 
 /* ================= actions ================= */
@@ -857,8 +960,9 @@ function pickChip(i,j){
 function checkAns(i){
   if(i!==G.si) return; const st=Q.stages[i], g=G.st[i];
   const DECsave=DEC; const v=parseNum(clean(g.val)); DEC=DECsave;
-  if(!v){ G.fb={h:'Type a number, e.g. 12, −3, 2.5 or 7/3.',c:'bad'}; render(); return; }
+  if(!v){ G.fb={h:`Type a number, for example 12, −3, 2.5 or ${fr(7,3)}.`,c:'bad'}; render(); return; }
   if(rEq(v,st.val)){ advance(); return; }
+  if(st.exact&&Math.abs(v.n/v.d-st.exact)<.0006){ G.fb={h:'Your working is right. Now give the answer correct to 3 significant figures.',c:'hint'}; render(); return; }
   const xs=Q.sol&&rEq(v,Q.sol)&&!rEq(st.val,Q.sol);
   G.fb={h:xs?`That is the value of ${V}. Read the question again: what does it ask for? ${st.hint||''}`:'Not quite. '+(st.hint||'Check your working.'),c:'bad'}; render();
 }
@@ -925,9 +1029,10 @@ $('modes').addEventListener('click',e=>{ const b=e.target.closest('[data-mode]')
 $('opsel').addEventListener('click',e=>{ const b=e.target.closest('[data-op]'); if(b) setOp(b.dataset.op); });
 $('amt').addEventListener('input',()=>{ $('amt').classList.remove('bad'); preview(); });
 $('amt').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); doOp(op,parseAmt($('amt').value),'both'); } });
-$('keyX').onclick=()=>{ const a=$('amt'); a.value+=V; preview(); a.focus(); };
-$('keyNeg').onclick=()=>{ const a=$('amt'); a.value+='-'; preview(); a.focus(); };
-$('keyBr').onclick=()=>{ const a=$('amt'); a.value+='()'; preview(); a.focus(); try{a.setSelectionRange(a.value.length-1,a.value.length-1)}catch(e){} };
+$('keyX').onclick=()=>{ const a=$('amt'); if(a._mf) return KIT.key(a,V); a.value+=V; preview(); a.focus(); };
+$('keyNeg').onclick=()=>{ const a=$('amt'); if(a._mf) return KIT.key(a,'neg'); a.value+='-'; preview(); a.focus(); };
+$('keyFr').onclick=()=>{ const a=$('amt'); if(a._mf) return KIT.key(a,'frac'); a.value+='/'; preview(); a.focus(); };
+$('keyBr').onclick=()=>{ const a=$('amt'); if(a._mf) return KIT.key(a,'br'); a.value+='()'; preview(); a.focus(); try{a.setSelectionRange(a.value.length-1,a.value.length-1)}catch(e){} };
 document.querySelector('.apply').addEventListener('click',e=>{ const b=e.target.closest('[data-where]'); if(b) doOp(op,parseAmt($('amt').value),b.dataset.where); });
 ['trayL','trayR'].forEach(id=>$(id).addEventListener('click',e=>{ const b=e.target.closest('.tile'); if(b&&b.dataset.id) onTile(b.dataset.side,+b.dataset.id); }));
 $('steps').addEventListener('click',e=>{
@@ -991,7 +1096,7 @@ function tDots(){
 }
 function tHelp(kind){ if(!TEST||busy||complete()) return; if(kind==='hint'){ TEST.help.hint=true; hint(); } else { TEST.help.shown=true; showMe(); } tDots(); }
 function tDone(){
-  const qd=Q.tab>=3?Q.text.replace(/<[^>]+>/g,'').slice(0,60)+'…':eqS(Q.L,Q.R);
+  const qd=Q.tab>=3?Q.text:eqS(Q.L,Q.R);
   const ans=Q.stages.find(s=>s.type==='ans'); const aH=ans?`${kH(ans.val)}${ans.unit?' '+ans.unit:''}`:`${X} = ${kH(Q.sol)}`;
   TEST.rows[TEST.i]={res:tResOf(TEST.help),hint:TEST.help.hint,shown:TEST.help.shown,label:TPLAN[TEST.i].label,eq:qd,ans:aH,txt:Q.tab>=3};
   setTimeout(()=>{ tSave(); tDots(); },0);
@@ -1021,12 +1126,14 @@ $('tDots').addEventListener('keydown',e=>{ const d=e.target.closest('[data-j]');
 /* ================= My equation ================= */
 let myEq='', myErr='';
 const EXAMPLES=['2x + 3 = 11','5x + 4 = 2x − 8','3(y + 2) = 2y − 5','x/3 + 1 = 4','9/(2x − 5) = 3','2/(y − 2) = 3/(y + 6)','0.5a − 1.2 = 2.3'];
+/* an equation written as plain text, shown with stacked fractions */
+const eqP=e=>e.replace(/[a-z]/g,'\u0001$&\u0002').replace(/(\d+|\u0001.\u0002)\/(?:\(([^)]*)\)|(\d+))/g,(_,n,a,b)=>fr(n,a||b)).replace(/\u0001(.)\u0002/g,'<i class="v">$1</i>');
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 function emptyQ(){ return {tab:5,lvl:'mine',v:'x',dec:false,stages:[],empty:true,text:'',let:''}; }
 function myPanel(){ return `<div class="mine"><div class="amtrow"><input class="amt myin" id="myIn" value="${esc(myEq)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 3(x + 2) = 2x − 5" aria-label="Type your equation"><button class="btn primary" id="myGo" type="button">Put it on the balance</button></div>
  <p class="fb bad" id="myFb">${myErr}</p>
- <p class="help">Use one letter for the unknown. You can use brackets like 3(x + 2), fractions like x/3 or 9/(2x − 5), and decimals. Or try one of these:</p>
- <div class="chips">${EXAMPLES.map(e=>`<button class="chip myex" type="button" data-ex="${esc(e)}">${esc(e)}</button>`).join('')}</div></div>`; }
+ <p class="help">Use one letter for the unknown. You can use brackets like 3(x + 2), fractions like ${eqP('x/3')} or ${eqP('9/(2x − 5)')}, and decimals. Or try one of these:</p>
+ <div class="chips">${EXAMPLES.map(e=>`<button class="chip myex" type="button" data-ex="${esc(e)}">${eqP(e)}</button>`).join('')}</div></div>`; }
 function splitParen(s,i){ let d=0; for(let j=i;j<s.length;j++){ if(s[j]==='(')d++; else if(s[j]===')'){ d--; if(!d) return [s.slice(i+1,j),j+1]; } } throw 'A bracket is not closed.'; }
 function linIn(inner){ const L=parseLin(inner); if(!L||L.bad||!L.length) throw `I can't read “(${inner})”. Inside a bracket, use simple terms like 2x − 5.`; return L; }
 function parseSide(s){
@@ -1034,6 +1141,11 @@ function parseSide(s){
   const out=[]; let i=0;
   const bad=()=>{ throw i>=s.length?'There is a + or − sign with nothing after it.':`I can't read the part starting “${s.slice(i)}”.`; };
   const atom=()=>{
+    const q=s.slice(i).match(/^\((\d+(?:\.\d+)?\/\d+(?:\.\d+)?)\)/);
+    if(q){ const k=parseNum(q[1]); if(!k) throw 'You cannot divide by 0.'; i+=q[0].length;
+      if(/[a-zA-Z]/.test(s[i]||'')){ i++; return {kind:'x',k}; }
+      if(s[i]==='('){ const [inner,j]=splitParen(s,i); i=j; return {kind:'p',k,P:linIn(inner)}; }
+      return {kind:'n',k}; }
     if(s[i]==='('){ const [inner,j]=splitParen(s,i); i=j; return {kind:'p',k:ONE,P:linIn(inner)}; }
     const m=s.slice(i).match(/^(\d+(?:\.\d+)?|\.\d+)?([a-zA-Z])?/); if(!m[0]) bad(); i+=m[0].length;
     const k=m[1]?rDec(m[1]):ONE;
@@ -1072,7 +1184,7 @@ function parseEq(raw){
   if(!s) throw 'Type an equation first, e.g. 2x + 3 = 11.';
   const parts=s.split('='); if(parts.length!==2) throw 'An equation needs exactly one “=” sign.';
   const letters=[...new Set(s.match(/[a-zA-Z]/g)||[])];
-  if(/[a-zA-Z][a-zA-Z(]|\)\(|\^/.test(s)) throw `Multiplying the unknown by itself (or two brackets together) gives a squared term, like ${(s.match(/[a-zA-Z]/)||['x'])[0]}². This balance is for linear equations only.`;
+  if(/[a-zA-Z][a-zA-Z(]|\)\(|\^/.test(noBr(s))) throw `Multiplying the unknown by itself (or two brackets together) gives a squared term, like ${(s.match(/[a-zA-Z]/)||['x'])[0]}². This balance is for linear equations only.`;
   if(!letters.length) throw 'Your equation needs an unknown, such as x.';
   if(letters.length>1) throw `Use only one letter for the unknown. I found ${letters.join(', ')}.`;
   setVar(letters[0],/\d?\.\d/.test(s));
@@ -1080,7 +1192,7 @@ function parseEq(raw){
   if(L.length>6||Rr.length>6) throw 'Keep it to at most 6 terms on each side so the pans do not get too crowded.';
   const fx=[...L,...Rr].filter(t=>t.t==='f');
   if(fx.length>2) throw 'Use at most two fractions with the unknown in the denominator.';
-  if(fx.length>1&&fx.some(t=>t.N.some(u=>u.t==='x'))) throw 'With two fractions, keep the unknown only in the denominators, e.g. 2/(y − 2) = 3/(y + 6).';
+  if(fx.length>1&&fx.some(t=>t.N.some(u=>u.t==='x'))) throw 'With two fractions, keep the unknown only in the denominators, e.g. '+eqP('2/(y − 2) = 3/(y + 6)')+'.';
   for(const [a,b] of [[L,Rr],[Rr,L]]) if(a.length===1&&a[0].t==='x'&&rEq(a[0].k,ONE)&&b.length<=1&&b.every(t=>t.t==='n')) throw 'That equation is already solved! Try one like 2x + 3 = 11.';
   return {L,Rr,sol:solveEq(L,Rr)};
 }
@@ -1091,6 +1203,218 @@ function myGo(){
 }
 
 newQuestion();
+</script>
+<script>
+/* ===== shared features: maths answer boxes, keypad, Explore, cheat sheet =====
+   The same block is used by the six Sec 1 apps (Ch 1 to 6). Each app calls KIT({...}) once with its own
+   keypad, Explore demos and cheat sheet.
+   Maths answer boxes: every answer <input> the app draws is hidden and a MathLive <math-field> sits right
+   after it. What the student types is written back to the input as plain text (3/4, x^2), so the app's own
+   checking code does not change. If MathLive cannot load, the plain inputs still work. */
+const KIT=(()=>{
+const HASML=!!(window.MathfieldElement&&window.customElements&&customElements.get('math-field'));
+if(HASML){MathfieldElement.fontsDirectory='https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/';MathfieldElement.soundsDirectory=null}
+/* typeset LaTeX, used as M`\frac{1}{2}` */
+function M(s,...v){const t=typeof s==='string'?s:String.raw(s,...v);
+ try{return `<span class="mx">${window.MathLive?MathLive.convertLatexToMarkup(t,{defaultMode:'inline-math'}):MathfieldElement&&t}</span>`}catch(e){return `<span class="mx">${t}</span>`}}
+
+const MBSEEN=new Map();/* plain text -> the LaTeX the student typed, so a redrawn box shows exactly the same thing */
+function mbPlain(L){let i=0;const s=L;
+ const arg=()=>{while(s[i]===' ')i++;if(s[i]==='{'){i++;const r=run('}');i++;return r}if(s[i]==='\\'){return cmd()}return s[i++]||''};
+ const whole=t=>{if(t[0]!=='(')return false;let d=0;for(let j=0;j<t.length;j++){if(t[j]==='(')d++;if(t[j]===')'&&--d===0)return j===t.length-1}return false};
+ const wrap=t=>/^[-−]?[\w.]*$/.test(t)||whole(t)?t:`(${t})`;
+ function frac(out){const a=arg(),b=arg();if(!a&&!b)return'';const nx=s.slice(i).replace(/^(\\,|\s)+/,'');const core=wrap(a)+'/'+wrap(b);
+  if(/\d$/.test(out))return' '+core;/* mixed number */
+  return /^([a-zA-Z(]|\\left\()/.test(nx)?`(${core})`:core}
+ function cmd(out=''){const m=/^\\([a-zA-Z]+|.)/.exec(s.slice(i));i+=m?m[0].length:1;const c=m?m[1]:'';
+  if(/^[dt]?frac$/.test(c))return frac(out);
+  if(c==='sqrt'){let n='';if(s[i]==='['){const e=s.indexOf(']',i);n=s.slice(i+1,e);i=e+1}return(n==='3'?'cbrt':'sqrt')+`(${arg()})`}
+  if(c==='placeholder'){if(s[i]==='[')i=s.indexOf(']',i)+1;arg();return''}
+  if(/^(text|mathrm|operatorname|mathit|mathbf)$/.test(c))return arg();
+  return{times:'×',cdot:'×',ast:'×',div:'÷',lbrace:'{',rbrace:'}',lbrack:'[',rbrack:']',lparen:'(',rparen:')',' ':' ',':':' ',';':' ',colon:':',degree:'°',circ:'°',pi:'π',minus:'-','%':'%','$':'$'}[c]||''}
+ function run(end){let o='';while(i<s.length&&s[i]!==end){const ch=s[i];
+   if(ch==='\\')o+=cmd(o);
+   else if(ch==='^'){i++;const p=arg();if(p)o+=p==='°'?p:'^'+(/^\d+$|^[a-z]$/.test(p)?p:`(${p})`)}
+   else if(ch==='{'){i++;o+=run('}');i++}
+   else if(ch==='~'){o+=' ';i++}
+   else if(ch==='*'){o+='×';i++}
+   else{if(ch!==' ')o+=ch;i++}}
+  return o}
+ return run('').replace(/\s+/g,' ').trim()}
+function mbLatex(t){t=String(t==null?'':t);if(!t)return'';if(MBSEEN.has(t))return MBSEEN.get(t);
+ const atom='(\\((?:[^()]|\\([^()]*\\))*\\)|[\\d.]+[a-z]?|[a-z])',un=x=>/^\(.*\)$/.test(x)?x.slice(1,-1):x;
+ return t.replace(/−/g,'-').replace(/\^\(([^()]*)\)/g,'^{$1}').replace(/\^(-?\w+)/g,'^{$1}')
+  .replace(/(\d) (?=\d+\s*\/)/g,'$1')
+  .replace(new RegExp(atom+'\\s*/\\s*'+atom,'gi'),(m,a,b)=>`\\frac{${un(a)}}{${un(b)}}`)
+  .replace(/×/g,'\\times ').replace(/÷/g,'\\div ').replace(/π/g,'\\pi ')}
+const mbPh=t=>!t?'':/[a-z]{2,}/i.test(t.replace(/^e\.g\.\s*/,''))?`\\text{${t}}`:/^e\.g\./.test(t)?`\\text{e.g. }${mbLatex(t.replace(/^e\.g\.\s*/,''))}`:mbLatex(t);
+
+const IVAL=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+const COARSE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+function mbUpgrade(inp,cfg){
+ if(inp._mf||!inp.isConnected)return;
+ const cs=getComputedStyle(inp),w=inp.offsetWidth,h=inp.offsetHeight,had=document.activeElement===inp;
+ const mf=document.createElement('math-field');inp._mf=mf;mf._inp=inp;mf.className='mb';
+ mf.setAttribute('math-virtual-keyboard-policy',COARSE?'auto':'manual');
+ mf.setAttribute('aria-label',inp.getAttribute('aria-label')||'Your answer');if(inp.title)mf.title=inp.title;
+ if(w)mf.style.minWidth=Math.min(w,320)+'px';if(h)mf.style.minHeight=h+'px';if(w)mf.style.fontSize=cs.fontSize;
+ if(inp.placeholder)mf.setAttribute('placeholder',mbPh(inp.placeholder));
+ inp.setAttribute('data-mb','');inp.tabIndex=-1;inp.insertAdjacentElement('afterend',mf);
+ try{mf.inlineShortcuts={};mf.smartFence=true;mf.smartMode=false;mf.mathModeSpace='\\ ';mf.menuItems=[];mf.popoverPolicy='off';mf.environmentPopoverPolicy='off'}catch(e){}
+ const set=v=>{const p=mf.value;if(mbPlain(p)!==v)mf.setValue(mbLatex(v),{silenceNotifications:true})};
+ if(IVAL.get.call(inp))set(IVAL.get.call(inp));
+ if(inp.disabled||inp.readOnly)mf.readOnly=true;
+ Object.defineProperty(inp,'value',{configurable:true,get(){return IVAL.get.call(inp)},set(v){v=String(v==null?'':v);IVAL.set.call(inp,v);set(v)}});
+ Object.defineProperty(inp,'placeholder',{configurable:true,get(){return inp.getAttribute('placeholder')||''},set(v){if(v===inp.getAttribute('placeholder'))return;inp.setAttribute('placeholder',v);mf.setAttribute('placeholder',mbPh(v))}});
+ inp.focus=()=>mf.focus();inp.select=()=>mf.executeCommand('selectAll');inp.setSelectionRange=()=>{};
+ /* MathLive reports typing a moment late, so the box is read again on Enter and when it loses focus */
+ const sync=()=>{const L=mf.value,p=mbPlain(L);MBSEEN.set(p,L);if(p===IVAL.get.call(inp))return;IVAL.set.call(inp,p);inp.dispatchEvent(new Event('input',{bubbles:true}))};
+ mf.addEventListener('input',e=>{e.stopPropagation();sync()});mf.addEventListener('focusout',()=>{if(inp.isConnected)sync()});
+ mf.addEventListener('change',e=>e.stopPropagation());
+ mf.addEventListener('keydown',e=>e.stopPropagation());
+ mf.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();sync();inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))}},true);
+ mf.addEventListener('focusin',()=>{KITLAST=mf});
+ if(had)mf.focus();
+}
+let KITLAST=null;
+const KEYS={neg:['-','-','minus sign'],frac:['\\frac{\\square}{\\square}','\\frac{#@}{#?}','fraction'],mixed:['1\\frac{\\square}{\\square}','\\frac{#?}{#?}','fraction part of a mixed number'],sq:['\\square^{2}','#@^{2}','squared'],pow:['\\square^{n}','#@^{#?}','power'],
+ times:['\\times','\\times','times'],plus:['+','+','plus'],br:['(\\;)','\\left(#?\\right)','brackets'],eq:['=','=','equals'],comma:[',',',','comma'],colon:[':',':','colon'],dot:['.','.','decimal point'],
+ lt:['\\leftarrow',null,'move left','moveToPreviousChar'],rt:['\\rightarrow',null,'move right','moveToNextChar'],bk:['⌫',null,'delete','deleteBackward']};
+function mbKeys(list,scope){const b=document.createElement('div');b.className='mbkeys';b.setAttribute('role','group');b.setAttribute('aria-label','Maths keypad');
+ list.forEach(k=>{const d=KEYS[k]||[k,k,k];const x=document.createElement('button');x.type='button';x.title=d[2];x.setAttribute('aria-label',d[2]);x.innerHTML=k==='bk'?'⌫':M(d[0]);
+  x.addEventListener('pointerdown',e=>e.preventDefault());x.addEventListener('mousedown',e=>e.preventDefault());
+  x.addEventListener('click',e=>{e.stopPropagation();const all=[...scope.querySelectorAll('math-field.mb')].filter(f=>!f.readOnly);if(!all.length)return;
+   const f=all.includes(KITLAST)?KITLAST:all.find(f=>!f.value)||all[0];f.focus();KITLAST=f;
+   if(d[3])f.executeCommand(d[3]);else f.executeCommand(['insert',d[1],{focus:true,selectionMode:'placeholder'}])});b.appendChild(x)});
+ return b}
+function mbSweep(cfg){
+ const ins=[...document.querySelectorAll('.page input')].filter(i=>!i._mf&&i.matches(cfg.boxes)&&!i.closest('#explore,.csx-wrap,.twho')&&i.id!=='tName'&&i.id!=='tClass'&&i.offsetWidth);
+ ins.forEach(i=>mbUpgrade(i,cfg));
+ const scopes=new Set(ins.map(i=>i.closest(cfg.scope)).filter(Boolean));
+ scopes.forEach(sc=>{let ks=[];sc.querySelectorAll('input[data-mb]').forEach(i=>{if(!i.disabled)cfg.keys(i).forEach(k=>{if(!ks.includes(k))ks.push(k)})});
+  const old=sc.querySelector('.mbkeys');if(old)old.remove();if(!ks.length)return;
+  const pad=mbKeys([...ks,'lt','rt','bk'],sc);const last=[...sc.querySelectorAll('math-field.mb')].pop();
+  let at=last;const stop=cfg.row||'.eqrow,.frow,.row,.amtrow,.ansrow,table,.tblw,p,label';let r=last.closest(stop);while(r&&sc.contains(r)&&r!==sc){at=r;r=r.parentElement&&r.parentElement.closest(stop)}
+  at.insertAdjacentElement('afterend',pad)})}
+
+/* ---- Explore: small demos with sliders and buttons ----
+   demo = {t:title, p:instruction, s:{start values}, c:[controls], v:S=>picture, on:{action(S,arg)}, q:[{a:question,o:[options],k:correct,w:why}]}
+   controls: ['r',key,label,min,max,step]  ['s',key,label,[[value,text]...]]  ['b',action,label] */
+const fmN=n=>String(n).replace('-','−');
+function xDemo(d){const S=JSON.parse(JSON.stringify(d.s||{}));const c=document.createElement('section');c.className='xcard';
+ c.innerHTML=`<h3>${d.t}</h3><p>${d.p}</p><div class="xctl"></div><div class="xv" aria-live="polite"></div>${d.q?`<div class="xq"><p></p><div class="o"></div><p class="w" aria-live="polite"></p></div>`:''}`;
+ const ctl=c.querySelector('.xctl'),v=c.querySelector('.xv');
+ const draw=()=>{v.innerHTML=d.v(S);ctl.querySelectorAll('[data-r]').forEach(i=>{i.nextElementSibling.textContent=fmN(S[i.dataset.r]);if(+i.value!==S[i.dataset.r])i.value=S[i.dataset.r]});
+  ctl.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(S[b.dataset.s])===b.dataset.v))};
+ (d.c||[]).forEach(k=>{
+  if(k[0]==='r'){const l=document.createElement('label');l.innerHTML=`<span>${k[2]}</span><input type="range" data-r="${k[1]}" min="${k[3]}" max="${k[4]}" step="${k[5]||1}"><output></output>`;const i=l.querySelector('input');i.value=S[k[1]];i.oninput=()=>{S[k[1]]=+i.value;if(d.fix)d.fix(S,k[1]);draw()};ctl.appendChild(l)}
+  else if(k[0]==='s'){const g=document.createElement('div');g.className='xseg';g.setAttribute('role','group');g.setAttribute('aria-label',(k[2]||'Choose').replace(/<[^>]+>/g,''));g.innerHTML=k[3].map(o=>`<button type="button" data-s="${k[1]}" data-v="${o[0]}">${o[1]}</button>`).join('');
+   g.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const o=k[3].find(o=>String(o[0])===b.dataset.v);S[k[1]]=o[0];if(d.fix)d.fix(S,k[1]);draw()};ctl.appendChild(g)}
+  else{const b=document.createElement('button');b.type='button';b.className='xbtn';b.innerHTML=k[2];b.onclick=()=>{d.on[k[1]](S,k[3]);draw()};ctl.appendChild(b)}});
+ if(!ctl.children.length)ctl.remove();
+ v.addEventListener('click',e=>{const x=e.target.closest('[data-on]');if(!x)return;const[a,...r]=x.dataset.on.split(':');d.on[a](S,r.join(':'));draw()});
+ v.addEventListener('keydown',e=>{const x=e.target.closest('[data-on]');if(x&&x.tagName!=='BUTTON'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const[a,...r]=x.dataset.on.split(':');d.on[a](S,r.join(':'));draw()}});
+ if(d.q){let n=0;const box=c.querySelector('.xq'),show=()=>{const q=d.q[n%d.q.length];box.querySelector('p').innerHTML='<b>Predict:</b> '+q.a;const w=box.querySelector('.w');w.className='w';w.textContent='';
+   box.querySelector('.o').innerHTML=q.o.map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join('');};
+  box.querySelector('.o').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.nx){n++;show();return}const q=d.q[n%d.q.length],ok=+b.dataset.i===q.k,w=box.querySelector('.w');b.className=ok?'y':'n';w.className='w '+(ok?'y':'n');w.innerHTML=ok?'Yes. '+q.w:'Not quite. Try it on the picture above, then choose again.';
+   if(ok){box.querySelectorAll('.o button').forEach(x=>x.disabled=true);if(d.q.length>1)box.querySelector('.o').insertAdjacentHTML('beforeend','<button type="button" data-nx="1">Another one</button>')}};show()}
+ draw();return c}
+
+const TEX=M;
+function KIT(cfg){
+ const page=document.querySelector('.page'),$k=s=>document.querySelector(s);
+ cfg.boxes=cfg.boxes||'input.box,input.amt,input.exp';cfg.scope=cfg.scope||'.step';cfg.keys=cfg.keys||(()=>[]);
+ /* Explore */
+ const xp=document.createElement('section');xp.id='explore';xp.hidden=true;xp.setAttribute('aria-label','Explore');$k('.page>.grid').insertAdjacentElement('beforebegin',xp);
+ const btn=$k('#xpBtn'),modes=btn.parentElement;let on=false,shown=null,lastMode=null;
+ const fill=()=>{const t=cfg.tab(),e=cfg.explore[t];$k('.tabbar').classList.toggle('noexp',!e);if(!on||shown===t)return;if(!e){leave();return}shown=t;xp.innerHTML=`<h2>Explore: ${e.h}</h2><div class="xgrid"></div>`;const g=xp.querySelector('.xgrid');e.d.forEach(d=>g.appendChild(xDemo(d)))};
+ const enter=()=>{if(on)return;on=true;shown=null;lastMode=modes.querySelector('[data-mode][aria-pressed="true"]');document.body.classList.add('exploring');xp.hidden=false;btn.setAttribute('aria-pressed','true');modes.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed','false'));fill()};
+ function leave(b){if(!on)return;on=false;document.body.classList.remove('exploring');xp.hidden=true;btn.setAttribute('aria-pressed','false');const m=b||lastMode;modes.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===m))}
+ btn.onclick=e=>{e.stopPropagation();enter()};
+ document.addEventListener('click',e=>{const m=e.target.closest('[data-mode]');if(m&&on)leave(m);if(e.target.closest('#tOpen,#tBtn'))leave();});
+ /* the apps redraw the tabs bar on every click, so look at the click on its way down and act once the app has finished */
+ document.addEventListener('click',e=>{if(e.target.closest('#tabs button'))setTimeout(()=>{if(on&&cfg.explore[cfg.tab()])modes.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed','false'));fill()})},true);
+ fill();
+ /* cheat sheet */
+ const cs=document.createElement('div');cs.className='csx-wrap';cs.hidden=true;cs.setAttribute('role','dialog');cs.setAttribute('aria-modal','true');cs.setAttribute('aria-labelledby','csH');
+ cs.innerHTML=`<div class="csbox"><div class="csh"><h2 id="csH">${cfg.cheat.h}</h2><div class="row"><button class="btn small" type="button" id="csPrint">Print</button><button class="btn small primary" type="button" id="csClose">Close</button></div></div><div class="csg">${cfg.cheat.c.map(([h,b])=>`<section class="csc"><h3>${h}</h3>${b}</section>`).join('')}</div></div>`;
+ document.body.appendChild(cs);
+ const csOff=()=>{cs.hidden=true;document.body.classList.remove('csopen');$k('#csOpen').focus()};
+ $k('#csOpen').onclick=()=>{cs.hidden=false;document.body.classList.add('csopen');cs.scrollTop=0;$k('#csClose').focus()};
+ cs.onclick=e=>{if(e.target===cs||e.target.id==='csClose')csOff();if(e.target.id==='csPrint')window.print()};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!cs.hidden)csOff()});
+ /* maths answer boxes */
+ if(HASML){let q=false;const go=()=>{q=false;mbSweep(cfg)};
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes'){const i=m.target;if(i._mf)i._mf.readOnly=i.disabled||i.readOnly;else q=true}else if(m.addedNodes.length)q=true}if(q)go()}).observe(page,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','readonly','hidden','open']});go()}
+}
+KIT.M=TEX;
+/* put a key into one box: KIT.key(input,'frac') */
+KIT.key=(inp,k)=>{const f=inp._mf,d=KEYS[k]||[k,k,k];if(!f)return false;f.focus();KITLAST=f;f.executeCommand(['insert',d[1],{focus:true,selectionMode:'placeholder'}]);return true};
+return KIT})();
+/* ---- Balance Lab: Explore and cheat sheet ---- */
+(()=>{
+const L_=KIT.M,say=h=>`<div class="xsay">${h}</div>`,hp=h=>`<br><span class="help">${h}</span>`;
+const x_='<i class="v">x</i>',nm=n=>String(n).replace('-',MINUS),q_=(n,d)=>kH(R(n,d)),rpt=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+/* a small balance: the heavier side goes down */
+function scale(l,r,lt,rt){const d=Math.max(-1,Math.min(1,(r-l)/6)),a=l===r?0:(d||0)*9+(r>l?3:-3),W=520,cx=260,cy=56,A=170,rd=a*Math.PI/180,p=s=>[cx+s*A*Math.cos(rd),cy+s*A*Math.sin(rd)];
+ const pan=(s,t,v,c)=>{const[x,y]=p(s);return `<line x1="${x}" y1="${y}" x2="${x-52}" y2="${y+58}" stroke="var(--beam)" stroke-width="2"/><line x1="${x}" y1="${y}" x2="${x+52}" y2="${y+58}" stroke="var(--beam)" stroke-width="2"/><path d="M${x-66} ${y+58}h132q-10 20 -66 20t-66 -20z" fill="${c}"/><text class="m" x="${x}" y="${y+48}" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">${nm(v)}</text><text class="m" x="${x}" y="${y+102}" text-anchor="middle" font-size="19" fill="var(--ink)">${t}</text>`};
+ const[x1,y1]=p(-1),[x2,y2]=p(1);return `<svg width="${W}" height="205" viewBox="0 0 ${W} 205" role="img" aria-label="${l===r?'The scale balances':l>r?'The left side is heavier':'The right side is heavier'}"><path d="M${cx} ${cy} L${cx+34} 196 H${cx-34} Z" fill="var(--beam)" opacity=".45"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--beam)" stroke-width="9" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="9" fill="${l===r?'var(--ok)':'var(--bad)'}"/>${pan(-1,lt,l,'var(--let)')}${pan(1,rt,r,'var(--num)')}</svg>`}
+const ix='<tspan font-style="italic">x</tspan>';
+const seg=(w,t,c,o='')=>`<span style="display:inline-grid;place-items:center;height:42px;width:${w}px;border:2px solid var(--${c});background:var(--${c}-soft);font:600 18px var(--f-math);${o}">${t}</span>`;
+const row=(l,h)=>`<div style="display:flex;align-items:center"><span style="min-width:104px;font-weight:600;font-size:16px">${l}</span>${h}</div>`;
+const steps=(S,a,why)=>`<table class="xt">${a.map((l,i)=>`<tr><td style="${i===S.n?'background:var(--pur-soft)':''}${i>S.n?';color:var(--ink-soft)':''}">${i>S.n?'?':l}</td></tr>`).join('')}</table>`+`<div class="help" style="font-size:16px">${why[S.n]||''}</div>`;
+const nx=m=>({go:S=>{S.n=Math.min(m,S.n+1)},rs:S=>{S.n=0}}),NX=[['b','go','Next step'],['b','rs','Start again']];
+const EX={
+ 0:{h:'what does it mean to solve?',d:[
+  {t:'Find the value that balances',p:`${eqP('2x + 3 = x + 8')} is only true for one value of x. Move the slider until the scale balances.`,s:{x:1},c:[['r','x','<i>x</i>',-2,8]],
+   v:S=>{const l=2*S.x+3,r=S.x+8;return scale(l,r,`2${ix} + 3`,`${ix} + 8`)+say(`2(${nm(S.x)}) + 3 = <b>${nm(l)}</b> &nbsp; and &nbsp; ${nm(S.x)} + 8 = <b>${nm(r)}</b>${hp(l===r?'Both sides are equal, so <b>x = 5</b> is the solution.':`The ${l>r?'left':'right'} side is heavier, so this is not the solution.`)}`)},
+   q:[{a:`Is ${eqP('x = 3')} the solution of ${eqP('4x − 5 = 7')}?`,o:['Yes','No'],k:0,w:'4(3) − 5 = 12 − 5 = 7, the same as the right side.'}]},
+  {t:'Undo in reverse order',p:'The machine multiplies, then adds. To find x, work backwards with the opposite operations.',s:{m:3,a:4,x:5,n:0},c:[['r','m','Multiply by',2,6],['r','a','Then add',1,9],['b','go','Undo one step'],['b','rs','Start again']],on:nx(2),fix:S=>{S.n=0},
+   v:S=>{const y=S.m*S.x+S.a,b=(t,c)=>`<span style="padding:6px 12px;border-radius:9px;border:2px solid var(--${c});background:var(--${c}-soft);font:600 19px var(--f-math)">${t}</span>`,ar=t=>`<span style="font-size:15px;font-weight:600">${t} →</span>`,bk=t=>`<span style="font-size:15px;font-weight:600;color:var(--pur)">← ${t}</span>`;
+    return `<div class="row">${b(x_,'let')}${ar('× '+S.m)}${b(S.m+x_,'let')}${ar('+ '+S.a)}${b(y,'num')}</div><div class="row">${b(S.n>1?S.x:'?','ok')}${bk('÷ '+S.m)}${b(S.n>0?y-S.a:'?','ok')}${bk('− '+S.a)}${b(y,'num')}</div>`+say(`${S.m}${x_} + ${S.a} = ${y}${S.n>0?`<br>${S.m}${x_} = ${y-S.a} <span class="help">(subtract ${S.a} from both sides)</span>`:''}${S.n>1?`<br><b>${x_} = ${S.x}</b> <span class="help">(divide both sides by ${S.m})</span>`:''}`)},
+   q:[{a:`To solve ${eqP('5x − 2 = 13')}, what is a good first step?`,o:['Add 2 to both sides','Divide 13 by 5','Subtract 2 from both sides'],k:0,w:'−2 was done last, so undo it first: 5x = 15.'}]}]},
+ 1:{h:'fractions of x',d:[
+  {t:'Bar model',p:'The whole bar is x. The shaded parts are the fraction of x. Find one part first, then the whole.',s:{p:2,q:3,m:4},c:[['r','p','Numerator',1,5],['r','q','Denominator',2,6],['r','m','One part',1,9]],fix:(S,k)=>{if(S.p>=S.q){if(k==='p')S.q=Math.min(6,S.p+1);else S.p=S.q-1}},
+   v:S=>`<div style="display:flex">${rpt(S.q,i=>seg(Math.floor(400/S.q),i<S.p?S.m:'',i<S.p?'let':'num',i<S.p?'':'background:var(--card);border-style:dashed'))}</div>`+say(`${fr(S.p,S.q)}${x_} = ${S.p*S.m}${S.p>1?`<br>${fr(1,S.q)}${x_} = ${S.p*S.m} ÷ ${S.p} = ${S.m} <span class="help">(one part)</span>`:''}<br><b>${x_} = ${S.m} × ${S.q} = ${S.m*S.q}</b> <span class="help">(${S.q} parts)</span>`),
+   q:[{a:`${fr(3,4)}${x_} = 12. What is x?`,o:['9','16','36'],k:1,w:'One part is 12 ÷ 3 = 4, so 4 parts make 16.'}]},
+  {t:'Clear the fractions',p:`Choose a number to multiply both sides of ${eqP('x/2 + 1/3 = 4')} by. Which numbers clear every fraction?`,s:{k:2},c:[['s','k','Multiply by',[[2,'2'],[3,'3'],[6,'6'],[12,'12']]]],
+   v:S=>{const k=S.k,a=kH(R(k,2)),c=kH(R(k,3));return say(`${k} × ${eqP('x/2')} + ${k} × ${fr(1,3)} = ${k} × 4<br><b>${k===2?'':a}${x_} + ${c} = ${4*k}</b>${hp(k===6?'6 is the LCM of 2 and 3, so both fractions disappear.':k===12?'12 works too, but the numbers are bigger. The LCM, 6, is neater.':'One fraction is still there. Try a multiple of both 2 and 3.')}`)},
+   q:[{a:`To clear the fractions in ${eqP('x/4 = 5/6')}, multiply both sides by …`,o:['10','12','2'],k:1,w:'12 is the LCM of 4 and 6.'},{a:'To clear the decimals in 0.3x + 1.2 = 2.7, multiply both sides by …',o:['10','100','3'],k:0,w:'One decimal place, so × 10 gives 3x + 12 = 27.'}]}]},
+ 2:{h:'the unknown is underneath',d:[
+  {t:'Sharing among x + 1 people',p:`${fr(12,x_+' + 1')} means 12 shared equally among ${x_} + 1 people. Change x until each share is 3.`,s:{x:1},c:[['r','x','<i>x</i>',-1,11]],
+   v:S=>{const d=S.x+1;return (d>0?`<div style="display:flex;gap:6px;flex-wrap:wrap">${rpt(d,()=>`<span style="padding:6px 9px;border:2px solid var(--let);border-radius:10px;background:var(--let-soft);font:600 18px var(--f-math)">${q_(12,d)}</span>`)}</div>`:'')+say(d===0?`When ${x_} = −1 the denominator is 0. <b>You cannot divide by 0</b>, so x can never be −1.`:`${fr(12,nm(S.x)+' + 1')} = ${fr(12,d)}${12%d===0||gcd(12,d)>1?' = '+q_(12,d):''}${hp(d===4?'Each share is 3, so <b>x = 3</b> is the solution of the equation.':`Each share is ${12/d>3?'more':'less'} than 3.`)}`)},
+   q:[{a:`Which value can x never be in ${eqP('5/(x − 2)')}?`,o:['0','2','5'],k:1,w:'x − 2 = 0 when x = 2.'}]},
+  {t:'Bring the unknown up',p:'Go one step at a time and see why each step is allowed.',s:{n:0},c:NX,on:nx(4),
+   v:S=>steps(S,[eqP('9/(2x − 5) = 3'),`(2${x_} − 5) × ${eqP('9/(2x − 5)')} = 3(2${x_} − 5)`,`9 = 6${x_} − 15`,`24 = 6${x_}`,`<b>${x_} = 4</b>`],['The unknown is in the denominator.','Multiply both sides by the whole denominator. On the left it cancels.','Expand the bracket. The 3 multiplies both terms.','Add 15 to both sides.','Divide both sides by 6. Check: 9 ÷ (8 − 5) = 3 ✓']),
+   q:[{a:`${eqP('6/(x + 1) = 2')} becomes …`,o:[eqP('6 = 2x + 1'),eqP('6 = 2x + 2')],k:1,w:'The 2 multiplies the whole of (x + 1).'}]}]},
+ 3:{h:'draw it, then write it',d:[
+  {t:'Bar model to equation',p:'One number is a few times another number. Change the numbers and watch the equation.',s:{k:3,x:6},c:[['r','k','Times',2,6],['r','x','Smaller number',2,12]],
+   v:S=>row('Smaller',seg(60,x_,'let'))+row('Larger',rpt(S.k,()=>seg(60,x_,'let')))+say(`Sum = ${S.x*(S.k+1)}, so ${x_} + ${S.k}${x_} = ${S.x*(S.k+1)}<br>${S.k+1}${x_} = ${S.x*(S.k+1)}, &nbsp; <b>${x_} = ${S.x}</b>${hp(`The bars have ${S.k+1} equal units. The larger number is ${S.k} × ${S.x} = ${S.k*S.x}.`)}`),
+   q:[{a:'One number is 4 times another. Their sum is 35. The equation is …',o:[eqP('4x = 35'),eqP('5x = 35'),eqP('x + 4 = 35')],k:1,w:'x + 4x = 5x, so x = 7.'}]},
+  {t:'Ages now and later',p:'A mother is 4 times as old as her son now. Move the slider to go forward in time.',s:{t:0},c:[['r','t','Years later',0,15]],
+   v:S=>{const g=S.t*9;return row('Son',seg(54,x_,'let')+(S.t?seg(Math.max(24,g),S.t,'num'):''))+row('Mother',rpt(4,()=>seg(54,x_,'let'))+(S.t?seg(Math.max(24,g),S.t,'num'):''))+say(`Son: ${x_}${S.t?' + '+S.t:''} &nbsp;&nbsp; Mother: 4${x_}${S.t?' + '+S.t:''}<br><b>Total: 5${x_}${S.t?' + '+2*S.t:''}</b>${hp(S.t?`Both people get ${S.t} year${S.t>1?'s':''} older, so the total goes up by 2 × ${S.t}.`:'This is the total of their ages today.')}`)},
+   q:[{a:'In 6 years, the total of their ages is …',o:[eqP('5x + 6'),eqP('5x + 12'),eqP('4x + 12')],k:1,w:'Each of the two people is 6 years older.'}]}]},
+ 4:{h:'put numbers into a formula',d:[
+  {t:'Perimeter of a rectangle',p:'Change the length and breadth. The formula gives the perimeter each time.',s:{l:7,b:4},c:[['r','l','<i>l</i>',1,12],['r','b','<i>b</i>',1,8]],
+   v:S=>{const u=22,w=S.l*u,h=S.b*u;return `<svg width="${w+80}" height="${h+42}" viewBox="0 0 ${w+80} ${h+42}" role="img" aria-label="Rectangle ${S.l} by ${S.b}"><rect x="4" y="4" width="${w}" height="${h}" fill="var(--let-soft)" stroke="var(--let)" stroke-width="3"/><text class="m" x="${4+w/2}" y="${h+30}" text-anchor="middle" font-size="18"><tspan font-style="italic">l</tspan> = ${S.l}</text><text class="m" x="${w+14}" y="${h/2+10}" font-size="18"><tspan font-style="italic">b</tspan> = ${S.b}</text></svg>`+say(`<i class="v">P</i> = 2(<i class="v">l</i> + <i class="v">b</i>) = 2(${S.l} + ${S.b}) = <b>${2*(S.l+S.b)}</b>`)},
+   q:[{a:'If P = 20 and l = 6, then b = …',o:['14','4','8'],k:1,w:'l + b = 10, so b = 4.'}]},
+  {t:'When the unknown is not on its own',p:`Use ${L_`v=u+at`} with v = 17, u = 5 and t = 3 to find a.`,s:{n:0},c:NX,on:nx(4),
+   v:S=>steps(S,[L_`v=u+at`,L_`17=5+a(3)`,L_`17=5+3a`,L_`12=3a`,L_`a=4`],['Write the formula first.','Replace each letter you know with its value.','a × 3 is written as 3a.','Subtract 5 from both sides.','Divide both sides by 3. Check: 5 + 4 × 3 = 17 ✓']),
+   q:[{a:`In ${L_`V=lbh`}, V = 60, b = 4 and h = 3. The equation is …`,o:[L_`60=l+7`,L_`60=12l`,L_`l=60\times 12`],k:1,w:'l × 4 × 3 = 12l, so l = 5.'}]}]}
+};
+KIT({tab:()=>tab,explore:EX,boxes:'input.amt',scope:'.step,.mine',row:'.ansrow,.amtrow',
+ keys:i=>i.id==='amt'?[]:i.id==='myIn'?['x','plus','neg','eq','frac','br']:['neg','frac','dot'],
+ cheat:{h:'Linear equations cheat sheet',c:[
+ ['The balance rule',scale(4,4,'LHS','RHS')+'<p>An equation is a balanced scale. Do the <b>same thing to both sides</b> and it stays balanced.</p><p>You may add, subtract, multiply or divide, but never divide by 0.</p>'],
+ ['Two-step equations',`<p>Undo + and − first, then × and ÷.</p><p class="m">${L_`3x+4=19`}<br>${L_`3x=15`}<br>${L_`x=5`}</p><p>Check by substituting: 3(5) + 4 = 19 ✓</p>`],
+ ['Unknown on both sides',`<p>Collect the unknown on one side and the numbers on the other.</p><p class="m">${L_`5x-7=2x+8`}<br>${L_`3x-7=8`}<br>${L_`3x=15`}<br>${L_`x=5`}</p>`],
+ ['Brackets',`<p>Expand first.</p><p class="m">${L_`3(x-2)=2x+1`}<br>${L_`3x-6=2x+1`}<br>${L_`x=7`}</p><p class="warn">${L_`-2(x-3)=-2x+6`}, not −2x − 6.</p>`],
+ ['Fractions and decimals',`<p>Multiply <b>every</b> term by the LCM of the denominators.</p><p class="m">${L_`\frac{x}{2}+\frac{x}{3}=10`}<br>${L_`3x+2x=60`} &nbsp; (× 6)<br>${L_`x=12`}</p><p>For decimals, multiply by 10, 100, …</p><p class="m">0.3<i class="v">x</i> = 1.2 → 3<i class="v">x</i> = 12</p>`],
+ ['Unknown in the denominator',`<p>Multiply both sides by the <b>whole</b> denominator.</p><p class="m">${L_`\frac{9}{2x-5}=3`}<br>${L_`9=3(2x-5)`}<br>${L_`9=6x-15`}<br>${L_`x=4`}</p><p class="warn">The denominator can never be 0.</p>`],
+ ['Two fractions',`<p>If one fraction equals another, cross multiply.</p><p class="m">${L_`\frac{2}{y-2}=\frac{3}{y+6}`}<br>${L_`2(y+6)=3(y-2)`}<br>${L_`y=18`}</p>`],
+ ['Word problems','<ol><li>Let a letter stand for the unknown.</li><li>Write the other quantities using that letter.</li><li>Form an equation.</li><li>Solve it.</li><li>Answer the question, with units.</li></ol><table><tr><th>Words</th><th>Algebra</th></tr><tr><td>5 more than <i class="v">x</i></td><td><i class="v">x</i> + 5</td></tr><tr><td>3 times <i class="v">x</i></td><td>3<i class="v">x</i></td></tr><tr><td>consecutive even numbers</td><td><i class="v">n</i>, <i class="v">n</i> + 2, <i class="v">n</i> + 4</td></tr></table>'],
+ ['Formulae',`<ol><li>Write the formula.</li><li>Substitute the values you know, using brackets.</li><li>Solve for the unknown.</li></ol><p class="m">${L_`A=\frac{1}{2}bh`}, &nbsp; ${L_`A=20`}, &nbsp; ${L_`b=8`}<br>${L_`20=\frac{1}{2}(8)h=4h`}<br>${L_`h=5`}</p>`]]}});
+})();
 </script>
 <script>
 /* Test yourself: Name and Class (added for the E Math hub) */

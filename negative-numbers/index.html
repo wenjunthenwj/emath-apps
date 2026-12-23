@@ -5,6 +5,7 @@
 <title>Negative Number Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css">
 <style>
 /* Layout: the question and its block board on the left (sticky on wide screens), the steps to answer on the right. */
 :root{
@@ -367,19 +368,95 @@ svg.nl.pick .hit:hover{fill:var(--hov)}
 .posneg span{display:inline-flex;align-items:center;gap:6px}
 .posneg i{display:inline-block;width:18px;height:8px;border-radius:3px}
 @media(max-width:560px){.qbig{font-size:22px}.dc{width:26px;height:26px;font-size:11px}.bod div{font-size:11px}.bod div b{font-size:15px}.cd .cv{min-width:38px;height:36px;font-size:17px}.cards .op{line-height:36px}}
-</style></head><body>
+/* ===== shared features: maths answer boxes, keypad, tabs bar, Explore, cheat sheet ===== */
+:root{--pur:#7C3AED;--pur-soft:#EDE4FD}
+[data-mb]{display:none!important}
+math-field.mb{display:inline-block;vertical-align:middle;min-width:110px;max-width:100%;padding:3px 8px;border:2px dashed var(--acc);border-radius:9px;background:var(--slot,#FFF8E6);color:var(--ink);font-size:21px;text-align:center;--caret-color:var(--acc);--selection-background-color:#C7D2FE;--placeholder-color:#7A879B}
+math-field.mb::part(container){justify-content:center}
+math-field.mb::part(content){justify-content:center}
+math-field.mb:focus-within{outline:none;border-style:solid;background:var(--card);box-shadow:0 0 0 3px var(--acc-soft)}
+math-field.mb::part(virtual-keyboard-toggle),math-field.mb::part(menu-toggle){display:none}
+.bad[data-mb]+math-field.mb{border-color:var(--bad);background:var(--bad-soft)}
+.good[data-mb]+math-field.mb{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+[data-mb]:disabled+math-field.mb{border-style:solid;border-color:var(--ok);background:var(--ok-soft)}
+.frin math-field.mb{min-width:78px;font-size:19px}
+.mbkeys{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-basis:100%}
+.mbkeys button{min-width:44px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:18px var(--f-math);cursor:pointer;padding:2px 8px;display:inline-flex;align-items:center;justify-content:center}
+.mbkeys button:hover{border-color:var(--acc)}
+.mbkeys .ML__latex,.mx .ML__latex{pointer-events:none}
+.mx{display:inline-block;vertical-align:middle;font-size:1.06em;max-width:100%}
+.tabbar{min-width:0;max-width:100%;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:2px solid var(--line)}
+.tabbar .tabs{border-bottom:0;flex:0 1 auto;min-width:0;max-width:100%}
+.tabbar .modes{margin:0 0 6px;flex:none}
+.tabbar .modes #xpBtn{border-left:1px solid var(--line);margin-left:3px}
+.tabbar .modes #xpBtn[aria-pressed="true"]{background:var(--pur);color:#fff}
+body:has(.tpanel:not([hidden])) .tabbar,body:has(#tBar:not([hidden])) .tabbar,body:has(#tBar:not([hidden])) #csOpen{display:none!important}
+.tabbar.noexp .modes{display:none}
+body.exploring .page>.grid,body.exploring #modeblurb,body.exploring .page>.foot{display:none!important}
+.btn.hintb,.btn[data-act="hint"],.hintbtn{background:#FFF6D6;border-color:#EBCB6B;color:#6B4E00}
+.btn.solb,.btn[data-act="show"]{background:#FBE5E9;border-color:#E8A5B1;color:#8E1B30}
+#explore{display:grid;gap:16px;min-width:0}
+#explore h2{margin:0;font:700 26px var(--f-display)}
+.xgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));align-items:start}
+.xcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;gap:12px;min-width:0;align-content:start}
+.xcard h3{margin:0;font:700 19px var(--f-body)}.xcard>p{margin:0;font-size:16px}
+.xctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.xctl label{display:inline-flex;gap:8px;align-items:center;font-weight:600;font-size:16px}
+.xctl input[type=range]{width:160px;accent-color:var(--pur);min-height:32px}
+.xctl output{font:600 20px var(--f-math);min-width:34px;text-align:center}
+.xseg{display:inline-flex;flex-wrap:wrap;gap:4px}
+.xseg button,.xbtn{min-height:42px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:16px;cursor:pointer}
+.xseg button:hover,.xbtn:hover{border-color:var(--pur)}
+.xseg button[aria-pressed="true"]{background:var(--pur);border-color:var(--pur);color:#fff}
+.xv{min-width:0;overflow-x:auto;overflow-y:hidden;display:grid;gap:10px;font-size:18px}
+.xv svg{display:block;max-width:100%;height:auto}
+.xv svg text{font-family:var(--f-body)}.xv svg .m{font-family:var(--f-math)}
+.xv [data-on]{cursor:pointer}
+.xsay{padding:10px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line);font-size:18px;line-height:1.6;overflow-x:auto}
+.xq{border-top:1px dashed var(--line);padding-top:12px;display:grid;gap:8px}
+.xq p{margin:0;font-size:17px}.xq .o{display:flex;flex-wrap:wrap;gap:8px}
+.xq .o button{min-height:44px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;cursor:pointer}
+.xq .o button:hover{border-color:var(--pur)}.xq .o button.y{border-color:var(--ok);background:var(--ok-soft)}.xq .o button.n{border-color:var(--bad);background:var(--bad-soft)}
+.xq .w{font-size:16px;font-weight:600}.xq .w:empty{display:none}.xq .w.y{color:var(--ok)}.xq .w.n{color:var(--bad)}
+.xblk{display:flex;flex-wrap:wrap;gap:5px;align-items:flex-end}
+.xb{width:42px;height:42px;border-radius:9px;display:inline-grid;place-items:center;font:600 20px var(--f-math);color:#fff;background:var(--acc);border:0;padding:0}
+.xb.off{opacity:.22}
+.xt{border-collapse:collapse;font-size:17px}.xt th,.xt td{border:1px solid var(--line);padding:5px 12px;text-align:center}.xt th{background:var(--paper)}.xt .hl{background:var(--pur-soft);font-weight:700}
+.csx-wrap{position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.csbox{background:var(--card);border-radius:16px;border-top:5px solid var(--acc);max-width:1160px;width:100%;padding:18px 22px 24px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.csh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.csh h2{margin:0;font:700 26px var(--f-display)}
+.csg{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.csc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper);display:grid;gap:8px;align-content:start;min-width:0}
+.csc h3{margin:0;font:700 17px var(--f-body);color:var(--acc)}
+.csc p{margin:0;font-size:16px;line-height:1.55}.csc .m{font-size:19px;overflow-x:auto;padding:2px 0}
+.csc .eg{color:var(--ink-soft)}.csc .warn{color:var(--bad);font-weight:600}
+.csc ol,.csc ul{margin:0;padding-left:20px;font-size:16px;line-height:1.55}
+.csc table{border-collapse:collapse;font-size:15px;width:100%}.csc td,.csc th{border:1px solid var(--line);padding:4px 6px;text-align:center}
+.csc svg{display:block;max-width:100%;height:auto;margin-inline:auto}
+.csc svg text{font-family:var(--f-body)}
+body.csopen{overflow:hidden}
+.srcline{margin:0;font-size:14px;font-style:italic;color:var(--ink-soft)}
+@media(max-width:860px){.tabbar .tabs{width:100%}.tabbar .modes{width:auto;max-width:100%;flex-wrap:wrap}}
+@media print{body.csopen .page{display:none!important}body.csopen{overflow:visible}.csx-wrap{position:static;background:none;padding:0;display:block}.csbox{box-shadow:none;border:0;max-width:none}.csh .row{display:none}.csc{break-inside:avoid}}
+.shake[data-mb]+math-field.mb{animation:shake .35s}
+.csc .m .mx{margin:3px 0}
+.fr{align-items:stretch}.fr .fn,.fr .fd{text-align:center}.fr .fn{border-bottom:0}.fr .fd{border-top:1.4px solid currentColor}
+.tabs .ic:has(.fr){height:auto;padding:2px 6px}
+.rad{display:inline-flex;align-items:stretch;font-family:var(--f-math);white-space:nowrap;vertical-align:middle;position:relative}
+.rad .rs{width:.6em;flex:none;overflow:visible;margin-right:-1px}
+.rad .rc{border-top:1.6px solid currentColor;padding:.12em .2em 0 .15em;display:inline-flex;align-items:center}
+.rad .ri{position:absolute;left:-.1em;top:.15em;font-size:.55em;line-height:1}
+.rad:has(.ri){padding-left:.25em}
+</style><script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
+</head><body>
 <div class="page">
   <header class="top">
     <div class="brand">
       <h1>Negative Number Lab<svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 18h40" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/><path d="M23 13v10" stroke="var(--ink)" stroke-width="2"/><path d="M33 12 Q23 0 13 12" fill="none" stroke="var(--neg)" stroke-width="2.4" stroke-linecap="round"/><path d="M13 12l1-5M13 12l5-1" stroke="var(--neg)" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="18" r="3.6" fill="var(--neg)"/><circle cx="33" cy="18" r="3.6" fill="var(--pos)"/></svg></h1>
     </div>
     <div class="topR">
-      <div class="toprow"><button class="btn tbtn" id="tOpen" type="button">Test yourself</button>
-      <div class="modes" role="group" aria-label="Difficulty">
-        <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
-        <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
-        <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
-      </div></div>
+      <div class="toprow"><button class="btn" id="csOpen" type="button">📋 Cheat sheet</button><button class="btn tbtn" id="tOpen" type="button">📝 Test yourself</button>
+</div>
       <div class="overall" aria-live="polite">
         <div class="t"><span id="overallText"></span><span id="overallSub"></span></div>
         <div class="bar"><i id="overallBar"></i></div>
@@ -393,7 +470,15 @@ svg.nl.pick .hit:hover{fill:var(--hov)}
    <div class="row"><button class="btn primary" id="tRetry" type="button">Try again</button><button class="btn" id="tBack" type="button">Back to practice</button></div></section>
   <section class="tbar" id="tBar" hidden><span class="tqn" id="tQn"></span><div class="tdots" id="tDots"></div>
    <div class="row"><button class="btn small" id="tPrev" type="button">‹ Prev</button><button class="btn small" id="tNextQ" type="button">Next ›</button><button class="btn small thint" id="tHint" type="button">Hint</button><button class="btn small tshow" id="tShow" type="button">Show solution</button><button class="btn small soft" id="tQuit" type="button">Quit test</button></div></section>
-  <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
+  <div class="tabbar">
+    <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
+    <div class="modes" role="group" aria-label="Difficulty">
+        <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
+        <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
+        <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+      <button type="button" id="xpBtn" aria-pressed="false">🔍 Explore</button>
+    </div>
+  </div>
   <p class="modeblurb" id="modeblurb"></p>
   <div class="grid">
     <section class="paper" id="paper" aria-label="Question"></section>
@@ -421,6 +506,8 @@ const SUP={0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',
 const sup=n=>String(n).split('').map(c=>SUP[c]).join('');
 const pInt=s=>{s=String(s).replace(/[−–—]/g,'-').replace(/\s/g,'');return /^[+-]?\d+$/.test(s)?parseInt(s,10):null};
 const strip=h=>String(h).replace(/<[^>]+>/g,'');
+/* a root sign with a bar over everything inside it */
+const rad=(k,x)=>`<span class="rad">${k===3?'<span class="ri">3</span>':''}<svg class="rs" viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true"><path d="M2 62 L14 54 L30 94 L58 1" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><span class="rc">${x}</span></span>`;
 /* fractions */
 const fr=(n,d)=>`<span class="fr"><span class="fn">${n}</span><span class="fd">${d}</span></span>`;
 const sfr=(n,d)=>n<0?'−'+fr(-n,d):fr(n,d);
@@ -466,7 +553,7 @@ const BLURB={
 const IDEAS={
  add:['Numbers to the <b>right</b> are greater. Numbers to the <b>left</b> are smaller, so −7 &lt; −2.',`<b>a − b</b> asks: starting at b, how do you get to a? Find the gap between them. Moving right means the answer is positive; moving left means it is negative.`,`Example: ${M('−2 − 5')}: from 5 to −2 is 7 to the left, so ${M('−2 − 5 = −7')}.`,`Example: ${M('−2 − (−5)')}: from −5 to −2 is 3 to the right, so ${M('−2 − (−5) = 3')}.`,`<b>a + b</b>: start at a and move b to the right. Adding a negative moves you left: ${M('4 + (−7) = 4 − 7 = −3')}.`,`Rules: ${M('+ (−b) = − b')} and ${M('− (−b) = + b')}.`,'When the two points are on opposite sides of 0, the gap is the two distances to 0 added together.'],
  mul:[`A <b>blue disc</b> is +1 and a <b>red disc</b> is −1. Flipping a disc gives its negative.`,`${M('2 × (−3)')} means 2 groups of −3, which is −6.`,`${M('(−2) × 3')} means the negative of 2 groups of 3: make the groups, then flip every disc. It is −6.`,`${M('(−2) × (−3)')} means the negative of 2 groups of −3: flip the red discs to blue. It is +6.`,'Same signs give a positive answer. Different signs give a negative answer. Division follows the same rule.','With many factors, pair up the negatives: each pair makes a positive. An odd number of negatives leaves one over, so the answer is negative.'],
- pow:[`The power only applies to what is directly in front of it. In ${M('(−3)²')} the brackets hold the sign, so it is ${M('(−3) × (−3) = 9')}.`,`In ${M('−3²')} only the 3 is squared, then we take the negative: ${M('−(3 × 3) = −9')}.`,`An <b>even</b> power of a negative number is positive; an <b>odd</b> power is negative. ${M('(−1)')} to an even power is 1, to an odd power is −1.`,`${M('∛(−64) = −4')} because ${M('(−4)³ = −64')}. A negative number has no square root.`,'Order of operations: <b>1.</b> brackets (innermost first) <b>2.</b> powers and roots <b>3.</b> × and ÷ from left to right <b>4.</b> + and − from left to right.',`${M('−(−4) = 4')}: the negative of a negative is positive.`],
+ pow:[`The power only applies to what is directly in front of it. In ${M('(−3)²')} the brackets hold the sign, so it is ${M('(−3) × (−3) = 9')}.`,`In ${M('−3²')} only the 3 is squared, then we take the negative: ${M('−(3 × 3) = −9')}.`,`An <b>even</b> power of a negative number is positive; an <b>odd</b> power is negative. ${M('(−1)')} to an even power is 1, to an odd power is −1.`,`${M(rad(3,'−64')+' = −4')} because ${M('(−4)³ = −64')}. A negative number has no square root.`,'Order of operations: <b>1.</b> brackets (innermost first) <b>2.</b> powers and roots <b>3.</b> × and ÷ from left to right <b>4.</b> + and − from left to right.',`${M('−(−4) = 4')}: the negative of a negative is positive.`],
  frac:['To add or subtract fractions, they must have the <b>same denominator</b>. Use the <b>LCM</b> of the denominators.',`Rename each fraction: multiply the top and bottom by the same number. ${M('−')}${fr(3,4)}${M(' = −')}${fr(9,12)}.`,'Keep the negative sign with the numerator, then combine the numerators using the integer rules.','Simplify the answer by dividing the numerator and denominator by their <b>HCF</b>.',`A negative mixed number like ${M(mx(2,1,3,true))} means ${M('−(2 + ')}${fr(1,3)}${M(')')} ${M('= −')}${fr(7,3)}.`,'For × and ÷: decide the sign first, turn ÷ into × by the reciprocal, then cancel with the HCF before multiplying.']};
 let mode='easy',tab='add';
 const STK='neglab-v1';let ST={done:{}};
@@ -476,7 +563,7 @@ function tabCount(t,m){return ST.done[t+'-'+m]||0}
 function showST(){let d=0;for(const t of TABS)for(const m of['easy','medium','hard'])d+=tabCount(t.id,m);
  $('overallText').textContent=`${d} question${d===1?'':'s'} completed`;$('overallSub').textContent=`${cap(mode)} · ${TABS.find(t=>t.id===tab).name}: ${tabCount(tab,mode)}`;
  $('overallBar').style.width=Math.min(100,100*(d%10)/10+(d&&d%10===0?100:0))+'%';renderTabs()}
-function renderTabs(){$('tabs').innerHTML=TABS.map(t=>`<button type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id===tab}">${IC[t.id]}${t.name}<span class="tc">${tabCount(t.id,mode)}</span></button>`).join('')}
+function renderTabs(){$('tabs').innerHTML=TABS.map((t,i)=>`<button type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id===tab}">${IC[t.id]}${i+1}. ${t.name}<span class="tc">${tabCount(t.id,mode)}</span></button>`).join('')}
 
 let G=null;
 function fb(html,kind='bad'){const el=document.querySelector('.step.now [data-fb]');if(!el)return;el.className='fb '+kind;el.innerHTML=html;if(kind==='bad'||kind==='hint'){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}}
@@ -500,7 +587,7 @@ function ideasHTML(){if(TEST)return'';return`<details class="ideas"${ideasOpen?'
 function card(o){return()=>`${eyebrow(o.topic)}<h2>${o.h}</h2><div class="qtext">${typeof o.q==='function'?o.q():o.q}</div>${o.noBoard?'':`<div class="diagram" id="board">${G.board()}</div>`}`}
 
 /* ================= common part controls ================= */
-function ctrls(s,o={}){const st=s.st;return`<div class="row">${o.noCheck?'':`<button class="btn primary" type="button" data-act="chk">${o.checkLabel||'Check'}</button>`}${o.extra||''}${(st.tries>=1||o.hintNow)&&s.hint?'<button class="btn small" type="button" data-act="hint">Hint</button>':''}${st.tries>=2?'<button class="btn small soft" type="button" data-act="show">Show answer</button>':''}</div>${st.hint&&s.hint?`<div class="fb hint">${typeof s.hint==='function'?s.hint():s.hint}</div>`:''}<p class="fb" data-fb aria-live="polite"></p>`}
+function ctrls(s,o={}){const st=s.st;return`<div class="row">${o.noCheck?'':`<button class="btn primary" type="button" data-act="chk">${o.checkLabel||'Check'}</button>`}${o.extra||''}${s.hint?'<button class="btn small" type="button" data-act="hint">Hint</button>':''}${!o.noShow?'<button class="btn small soft" type="button" data-act="show">Show answer</button>':''}</div>${st.hint&&s.hint?`<div class="fb hint">${typeof s.hint==='function'?s.hint():s.hint}</div>`:''}<p class="fb" data-fb aria-live="polite"></p>`}
 const tryHint=s=>s.hint&&s.st.tries===1?' Try the hint.':'';
 /* one integer, which may be negative; the ± button helps on phone keypads without a minus key */
 function partInt(o){const s={ans:o.ans,st:{tries:0},title:o.title,hint:o.hint,enter:o.enter,complete:o.onDone,
@@ -532,8 +619,8 @@ function partDo(o){const s={st:{tries:0},title:o.title,hint:o.hint,complete:o.on
  reveal:o.reveal,done:()=>`<div class="doneline txt">${typeof o.doneTxt==='function'?o.doneTxt():o.doneTxt}</div>`};return s}
 
 /* ================= tab 1: adding and subtracting on the number line ================= */
-function makeAdd(){const lvl=mode;const k=pick({easy:['diff','diff','diff','move','move'],medium:['diff','dneg','dneg','move'],hard:['big','big','word','chain','chain']}[lvl]);
- return k==='move'?mkMove(lvl):k==='chain'?mkChain():k==='big'||k==='word'?mkBig(k==='word'):mkDiff(lvl,k)}
+function makeAdd(){const lvl=mode;const k=pick({easy:['diff','diff','diff','move','move'],medium:['diff','dneg','dneg','move'],hard:['big','big','word','chain','chain','real']}[lvl]);
+ return k==='real'?mkReal():k==='move'?mkMove(lvl):k==='chain'?mkChain():k==='big'||k==='word'?mkBig(k==='word'):mkDiff(lvl,k)}
 const LIM={easy:10,medium:15};
 /* subtracting a positive: two arrows joined tip to tail on the number line */
 function arrowQ(a,b,o){/* a − b with b > 0 */
@@ -564,7 +651,7 @@ function bondQ(a,n,o){/* a − (−n) with n > 0 */
   return`<div class="bond"><div class="bw">${whole}</div><svg class="bln" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">${lines}</svg><div class="bps" style="grid-template-columns:repeat(${k},minmax(0,1fr))">${parts.join('')}</div></div>${tail}${show?DLEG:''}`};
  const zpBox=k=>`<input class="box sm" data-zp="${k}" inputmode="text" autocomplete="off" aria-label="Zero pair number ${k+1}">`;
  const zs={st:{tries:0},title:`We need to take away ${M('('+fm(-n)+')')}. Which zero pair do you add to ${M(fm(a))}?`,hint:`A zero pair is a number and its negative, so it adds up to 0. We want to take away ${fm(-n)}, so the pair must contain ${fm(-n)}.`,complete:()=>{S.zp=true},
-  body:()=>`<p class="help">Adding a zero pair does not change the value, because it adds 0. Type a minus sign with your keyboard for the negative number.</p><div class="eqrow"><span>${fm(a)} + </span>${zpBox(0)}<span>+</span>${zpBox(1)}</div>${ctrls(zs)}`,
+  body:()=>`<p class="help">Adding a zero pair does not change the value, because it adds 0. Use the − key below for the negative number.</p><div class="eqrow"><span>${fm(a)} + </span>${zpBox(0)}<span>+</span>${zpBox(1)}</div>${ctrls(zs)}`,
   check(){const ins=[...document.querySelectorAll('.step.now [data-zp]')];const v=ins.map(x=>pInt(x.value));if(v.some(x=>x===null))return fb('Type a whole number in both boxes, for example 4 and −4.','hint');
    if(v.includes(n)&&v.includes(-n)){completePart();return}zs.st.tries++;renderStepsKeep();document.querySelectorAll('.step.now [data-zp]').forEach(x=>x.classList.add('bad'));
    fb((v[0]+v[1]!==0?`${fm(v[0])} and ${fm(v[1])} add up to ${fm(v[0]+v[1])}, not 0, so the value would change.`:`That is a zero pair, but it has no ${fm(-n)} to take away. Use ${n} and ${fm(-n)}.`)+tryHint(zs))},
@@ -617,7 +704,7 @@ function cancelQ(a,n,o){const S=o.S,r=a-n,ex=`${a} + (${fm(-n)})`;
   const negBox=`<div class="bp ${S.cx?'zp gone':''}"><span class="bv">${fm(-n)}</span>${discRow(-n,true)}<span class="bl">${S.cx?'cancelled':'being added'}</span></div>`;
   return`<div class="cbx"><div class="bond"><div class="bw"><span class="bv">${a}</span></div><svg class="bln" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">${lines}</svg><div class="bps" style="grid-template-columns:repeat(${k},minmax(0,1fr))">${parts.join('')}</div></div><div class="cneg"><span class="cplus">+</span>${negBox}</div></div>${S.cx?`<p class="tot">+${n} and ${fm(-n)} make a zero pair, so they cancel. Left: <b>${fm(r)}</b></p>`:''}${DLEG}`};
  const sp={st:{tries:0},title:`Split ${M(a)} into two parts, so that one part cancels the ${M(fm(-n))}`,hint:`To cancel ${fm(-n)} you need +${n}. Then ${a} = ${n} + ?, so the other part is ${a} − ${n}.`,complete:()=>{S.sp=true},
-  body:()=>`<p class="help">Type the two parts of the number bond. They must add up to ${a}. Type a minus sign with your keyboard if a part is negative.</p><div class="eqrow"><span>${a} =</span><input class="box sm" data-zp="0" inputmode="text" autocomplete="off" aria-label="First part"><span>+</span><input class="box sm" data-zp="1" inputmode="text" autocomplete="off" aria-label="Second part"></div>${ctrls(sp)}`,
+  body:()=>`<p class="help">Type the two parts of the number bond. They must add up to ${a}. Use the − key below if a part is negative.</p><div class="eqrow"><span>${a} =</span><input class="box sm" data-zp="0" inputmode="text" autocomplete="off" aria-label="First part"><span>+</span><input class="box sm" data-zp="1" inputmode="text" autocomplete="off" aria-label="Second part"></div>${ctrls(sp)}`,
   check(){const v=[...document.querySelectorAll('.step.now [data-zp]')].map(x=>pInt(x.value));if(v.some(x=>x===null))return fb('Type a whole number in both boxes.','hint');
    if(v.includes(n)&&v[0]+v[1]===a){completePart();return}sp.st.tries++;renderStepsKeep();document.querySelectorAll('.step.now [data-zp]').forEach(x=>x.classList.add('bad'));
    fb((v[0]+v[1]!==a?`${fm(v[0])} + (${fm(v[1])}) = ${fm(v[0]+v[1])}, not ${a}.`:`Those add up to ${a}, but neither part cancels ${fm(-n)}. One part needs to be ${n}.`)+tryHint(sp))},
@@ -626,6 +713,16 @@ function cancelQ(a,n,o){const S=o.S,r=a-n,ex=`${a} + (${fm(-n)})`;
   body:()=>`<p class="help">Click that part in the number bond.</p>${ctrls(cx,{noCheck:true})}`,
   act(k){if(k==='p0'){completePart();return}cx.st.tries++;renderStepsKeep();fb(`${fm(r)} and ${fm(-n)} do not add up to 0.`+tryHint(cx))},reveal:()=>{},done:()=>`<div class="doneline">+${n} + (${fm(-n)}) = 0</div>`};
  return{board,steps:[sp,cx,partInt({title:'What is left? That is the answer.',lhs:ex,ans:r})],fin:`${ex} = ${fm(r)}. Split ${a} into ${n} and ${fm(r)}; the ${n} cancels the ${fm(-n)}, leaving ${fm(r)}.`}}
+/* a real prelim question, with the paper shown above it */
+function mkReal(){const S={c:0},line=()=>nl({min:-6,max:12,pts:[{v:9,c:'--pa'},{v:-4,c:'--pc'},...(S.c>1?[{v:-1,c:'--pb'}]:[])],arcs:S.c?[{f:9,t:-4,c:'--neg',arrow:true,lb:'13 lower',lvl:1},...(S.c>1?[{f:9,t:-1,c:'--pb',arrow:true,lb:'10 lower'}]:[])]:[],H:150,y:116})+NEGPOS;
+ const G_={S,board:line,finishText:'The temperature is −1 °C at 6500 m.'};
+ G_.paper=card({topic:'Adapted from Anderson Secondary 2025 Prelim P1 Q11',h:'Up the mountain',q:`<p>The temperature at the foot of a mountain is ${M('9 °C')}. At the top it is ${M('−4 °C')}.</p><p>(a) Find the difference between the two temperatures.</p><p>(b) The top is 8450 m above the foot of the mountain. The temperature changes uniformly with height. Find the height above the foot at which the temperature is ${M('−1 °C')}.</p>`});
+ G_.steps=[partMC({title:'(a) Which subtraction gives the difference?',mth:true,cls:'',opts:[{h:'9 − (−4)',ok:true},{h:'9 − 4',why:'The temperature at the top is −4, not 4. Keep the negative sign.'},{h:'−4 − 9',why:'That gives a negative number. Subtract the lower temperature from the higher one.'}]}),
+  partInt({title:'(a) Difference in temperature',lhs:'9 − (−4)',ans:13,unit:'°C',onDone:()=>S.c=1,hint:'Subtracting a negative is the same as adding: 9 + 4.'}),
+  partInt({title:'(b) How far does the temperature fall from 9 °C to −1 °C?',lhs:'9 − (−1)',ans:10,unit:'°C',onDone:()=>S.c=2,hint:'9 + 1.'}),
+  partInt({title:'(b) How many metres for each 1 °C?',lhs:'8450 ÷ 13',ans:650,pos:true,unit:'m',help:'The temperature falls 13 °C over 8450 m, by the same amount for every metre.',hint:'13 × 6 = 78, so 13 × 600 = 7800. What is left?'}),
+  partInt({title:'(b) Height for a fall of 10 °C',lhs:'650 × 10',ans:6500,pos:true,unit:'m'})];
+ return G_}
 /* hard: bigger numbers and word problems */
 function mkBig(word){let a,b,ctx=null,unit='';
  if(word){const t=pick(['temp','sea','temp2']);
@@ -795,10 +892,10 @@ function mkOne(){const k=rnd(11,99),out=Math.random()<.4,v=(k%2?-1:1)*(out?-1:1)
   partInt({title:`So ${M(`(−1)${sup(k)}`)} =`,lhs:`(−1)${sup(k)}`,ans:k%2?-1:1}));
  if(out)G_.steps.push(partInt({title:'Now apply the minus sign outside the bracket',lhs:ex,ans:v}));return G_}
 function mkRoot(){const t=Math.random()<.75;const a=rnd(2,6),S={};let G_;
- if(t){const ex=`∛(−${a**3})`;G_={S,steps:[],finishText:`${ex} = −${a} because (−${a})³ = −${a**3}.`};
+ if(t){const ex=rad(3,`−${a**3}`);G_={S,steps:[],finishText:`${ex} = −${a} because (−${a})³ = −${a**3}.`};
   G_.paper=card({topic:'Roots',h:'Work out',q:`<p class="qbig">${ex}</p>`});G_.board=()=>cardsHTML([-a,-a,-a],['×','×']);
   G_.steps.push(partMC({title:'Which number cubed gives a negative answer?',keep:true,opts:[{h:'A negative number',ok:true},{h:'A positive number',why:'A positive number cubed is positive.'}]}),partInt({title:'Find the cube root',lhs:ex,ans:-a,hint:`Which number is ${a**3} the cube of? Then make it negative.`}))}
- else{const ex=`√(−${a*a})`;G_={S,steps:[],finishText:`${ex} is not a real number: any number squared is positive or zero.`};
+ else{const ex=rad(2,`−${a*a}`);G_={S,steps:[],finishText:`${ex} is not a real number: any number squared is positive or zero.`};
   G_.paper=card({topic:'Roots',h:'Can you find it?',q:`<p class="qbig">${ex}</p>`});G_.board=()=>`${cardsHTML([a,a],['×'],{noTag:true})}${cardsHTML([-a,-a],['×'])}`;
   G_.steps.push(partMC({title:'Is there a number whose square is '+M('−'+a*a)+'?',opts:[{h:`No. ${a}² = ${a*a} and (−${a})² = ${a*a} too: a square is never negative.`,ok:true},{h:`Yes, −${a}`,why:`(−${a})² = (−${a}) × (−${a}) = +${a*a}, not −${a*a}.`},{h:`Yes, ${a}`,why:`${a}² = ${a*a}, not −${a*a}.`}]}))}
  return G_}
@@ -885,7 +982,7 @@ function partConv(o){/* rename each fraction over the LCM: type the new numerato
  check(){const ins=[...document.querySelectorAll('.step.now [data-cv]')];if(ins.some(x=>!x.value.trim()))return fb('Fill in every box.','hint');let bad=[];
   ins.forEach((x,i)=>{const v=pInt(x.value),t=o.items[i];if(v===null||Math.abs(v)!==Math.abs(t.n)*o.D/t.d)bad.push(i)});if(!bad.length){completePart();return}
   s.st.tries++;renderStepsKeep();bad.forEach(i=>ins[i]&&document.querySelectorAll('.step.now [data-cv]')[i].classList.add('bad'));
-  const t=o.items[bad[0]];fb(`For ${ftxt(t.n,t.d)}: ${t.d} × ${o.D/t.d} = ${o.D}, so multiply the top by ${o.D/t.d} as well.`+tryHint(s))},
+  const t=o.items[bad[0]];fb(`For ${sfr(t.n,t.d)}: ${t.d} × ${o.D/t.d} = ${o.D}, so multiply the top by ${o.D/t.d} as well.`+tryHint(s))},
  done:()=>`<div class="doneline">${o.items.map(t=>`<span style="display:inline-block;white-space:nowrap;margin-right:18px">${o.lhs(t)} = ${sfr(t.n*o.D/t.d,o.D)}</span>`).join('')}</div>`};return s}
 function partBoard(o){const s={bmode:o.bmode,st:{tries:0},title:o.title,hint:o.hint,complete:o.onDone,
  body:()=>`<p class="help">${o.help}</p>${ctrls(s)}`,
@@ -1031,6 +1128,209 @@ document.addEventListener('click',e=>{const t=e.target.closest('#tOpen,#tStart,#
  if(id==='tQuit'){if(Date.now()-tQuitArm<4000){TEST=null;tQuitArm=0;t.textContent='Quit test';tView('none');newQ();return}tQuitArm=Date.now();t.textContent='Click again to quit (no marks saved)';setTimeout(()=>{if(Date.now()-tQuitArm>=3900)t.textContent='Quit test'},4000)}});
 document.addEventListener('keydown',e=>{const d=e.target.closest&&e.target.closest('[data-tgo]');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tGo(+d.dataset.tgo)}});
 newQ();
+</script>
+<script>
+/* ===== shared features: maths answer boxes, keypad, Explore, cheat sheet =====
+   The same block is used by the six Sec 1 apps (Ch 1 to 6). Each app calls KIT({...}) once with its own
+   keypad, Explore demos and cheat sheet.
+   Maths answer boxes: every answer <input> the app draws is hidden and a MathLive <math-field> sits right
+   after it. What the student types is written back to the input as plain text (3/4, x^2), so the app's own
+   checking code does not change. If MathLive cannot load, the plain inputs still work. */
+const KIT=(()=>{
+const HASML=!!(window.MathfieldElement&&window.customElements&&customElements.get('math-field'));
+if(HASML){MathfieldElement.fontsDirectory='https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/';MathfieldElement.soundsDirectory=null}
+/* typeset LaTeX, used as M`\frac{1}{2}` */
+function M(s,...v){const t=typeof s==='string'?s:String.raw(s,...v);
+ try{return `<span class="mx">${window.MathLive?MathLive.convertLatexToMarkup(t,{defaultMode:'inline-math'}):MathfieldElement&&t}</span>`}catch(e){return `<span class="mx">${t}</span>`}}
+
+const MBSEEN=new Map();/* plain text -> the LaTeX the student typed, so a redrawn box shows exactly the same thing */
+function mbPlain(L){let i=0;const s=L;
+ const arg=()=>{while(s[i]===' ')i++;if(s[i]==='{'){i++;const r=run('}');i++;return r}if(s[i]==='\\'){return cmd()}return s[i++]||''};
+ const whole=t=>{if(t[0]!=='(')return false;let d=0;for(let j=0;j<t.length;j++){if(t[j]==='(')d++;if(t[j]===')'&&--d===0)return j===t.length-1}return false};
+ const wrap=t=>/^[-−]?[\w.]*$/.test(t)||whole(t)?t:`(${t})`;
+ function frac(out){const a=arg(),b=arg();if(!a&&!b)return'';const nx=s.slice(i).replace(/^(\\,|\s)+/,'');const core=wrap(a)+'/'+wrap(b);
+  if(/\d$/.test(out))return' '+core;/* mixed number */
+  return /^([a-zA-Z(]|\\left\()/.test(nx)?`(${core})`:core}
+ function cmd(out=''){const m=/^\\([a-zA-Z]+|.)/.exec(s.slice(i));i+=m?m[0].length:1;const c=m?m[1]:'';
+  if(/^[dt]?frac$/.test(c))return frac(out);
+  if(c==='sqrt'){let n='';if(s[i]==='['){const e=s.indexOf(']',i);n=s.slice(i+1,e);i=e+1}return(n==='3'?'cbrt':'sqrt')+`(${arg()})`}
+  if(c==='placeholder'){if(s[i]==='[')i=s.indexOf(']',i)+1;arg();return''}
+  if(/^(text|mathrm|operatorname|mathit|mathbf)$/.test(c))return arg();
+  return{times:'×',cdot:'×',ast:'×',div:'÷',lbrace:'{',rbrace:'}',lbrack:'[',rbrack:']',lparen:'(',rparen:')',' ':' ',':':' ',';':' ',colon:':',degree:'°',circ:'°',pi:'π',minus:'-','%':'%','$':'$'}[c]||''}
+ function run(end){let o='';while(i<s.length&&s[i]!==end){const ch=s[i];
+   if(ch==='\\')o+=cmd(o);
+   else if(ch==='^'){i++;const p=arg();if(p)o+=p==='°'?p:'^'+(/^\d+$|^[a-z]$/.test(p)?p:`(${p})`)}
+   else if(ch==='{'){i++;o+=run('}');i++}
+   else if(ch==='~'){o+=' ';i++}
+   else if(ch==='*'){o+='×';i++}
+   else{if(ch!==' ')o+=ch;i++}}
+  return o}
+ return run('').replace(/\s+/g,' ').trim()}
+function mbLatex(t){t=String(t==null?'':t);if(!t)return'';if(MBSEEN.has(t))return MBSEEN.get(t);
+ const atom='(\\((?:[^()]|\\([^()]*\\))*\\)|[\\d.]+[a-z]?|[a-z])',un=x=>/^\(.*\)$/.test(x)?x.slice(1,-1):x;
+ return t.replace(/−/g,'-').replace(/\^\(([^()]*)\)/g,'^{$1}').replace(/\^(-?\w+)/g,'^{$1}')
+  .replace(/(\d) (?=\d+\s*\/)/g,'$1')
+  .replace(new RegExp(atom+'\\s*/\\s*'+atom,'gi'),(m,a,b)=>`\\frac{${un(a)}}{${un(b)}}`)
+  .replace(/×/g,'\\times ').replace(/÷/g,'\\div ').replace(/π/g,'\\pi ')}
+const mbPh=t=>!t?'':/[a-z]{2,}/i.test(t.replace(/^e\.g\.\s*/,''))?`\\text{${t}}`:/^e\.g\./.test(t)?`\\text{e.g. }${mbLatex(t.replace(/^e\.g\.\s*/,''))}`:mbLatex(t);
+
+const IVAL=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+const COARSE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+function mbUpgrade(inp,cfg){
+ if(inp._mf||!inp.isConnected)return;
+ const cs=getComputedStyle(inp),w=inp.offsetWidth,h=inp.offsetHeight,had=document.activeElement===inp;
+ const mf=document.createElement('math-field');inp._mf=mf;mf._inp=inp;mf.className='mb';
+ mf.setAttribute('math-virtual-keyboard-policy',COARSE?'auto':'manual');
+ mf.setAttribute('aria-label',inp.getAttribute('aria-label')||'Your answer');if(inp.title)mf.title=inp.title;
+ if(w)mf.style.minWidth=Math.min(w,320)+'px';if(h)mf.style.minHeight=h+'px';if(w)mf.style.fontSize=cs.fontSize;
+ if(inp.placeholder)mf.setAttribute('placeholder',mbPh(inp.placeholder));
+ inp.setAttribute('data-mb','');inp.tabIndex=-1;inp.insertAdjacentElement('afterend',mf);
+ try{mf.inlineShortcuts={};mf.smartFence=true;mf.smartMode=false;mf.mathModeSpace='\\ ';mf.menuItems=[];mf.popoverPolicy='off';mf.environmentPopoverPolicy='off'}catch(e){}
+ const set=v=>{const p=mf.value;if(mbPlain(p)!==v)mf.setValue(mbLatex(v),{silenceNotifications:true})};
+ if(IVAL.get.call(inp))set(IVAL.get.call(inp));
+ if(inp.disabled||inp.readOnly)mf.readOnly=true;
+ Object.defineProperty(inp,'value',{configurable:true,get(){return IVAL.get.call(inp)},set(v){v=String(v==null?'':v);IVAL.set.call(inp,v);set(v)}});
+ Object.defineProperty(inp,'placeholder',{configurable:true,get(){return inp.getAttribute('placeholder')||''},set(v){if(v===inp.getAttribute('placeholder'))return;inp.setAttribute('placeholder',v);mf.setAttribute('placeholder',mbPh(v))}});
+ inp.focus=()=>mf.focus();inp.select=()=>mf.executeCommand('selectAll');inp.setSelectionRange=()=>{};
+ /* MathLive reports typing a moment late, so the box is read again on Enter and when it loses focus */
+ const sync=()=>{const L=mf.value,p=mbPlain(L);MBSEEN.set(p,L);if(p===IVAL.get.call(inp))return;IVAL.set.call(inp,p);inp.dispatchEvent(new Event('input',{bubbles:true}))};
+ mf.addEventListener('input',e=>{e.stopPropagation();sync()});mf.addEventListener('focusout',()=>{if(inp.isConnected)sync()});
+ mf.addEventListener('change',e=>e.stopPropagation());
+ mf.addEventListener('keydown',e=>e.stopPropagation());
+ mf.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();sync();inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))}},true);
+ mf.addEventListener('focusin',()=>{KITLAST=mf});
+ if(had)mf.focus();
+}
+let KITLAST=null;
+const KEYS={neg:['-','-','minus sign'],frac:['\\frac{\\square}{\\square}','\\frac{#@}{#?}','fraction'],mixed:['1\\frac{\\square}{\\square}','\\frac{#?}{#?}','fraction part of a mixed number'],sq:['\\square^{2}','#@^{2}','squared'],pow:['\\square^{n}','#@^{#?}','power'],
+ times:['\\times','\\times','times'],plus:['+','+','plus'],br:['(\\;)','\\left(#?\\right)','brackets'],eq:['=','=','equals'],comma:[',',',','comma'],colon:[':',':','colon'],dot:['.','.','decimal point'],
+ lt:['\\leftarrow',null,'move left','moveToPreviousChar'],rt:['\\rightarrow',null,'move right','moveToNextChar'],bk:['⌫',null,'delete','deleteBackward']};
+function mbKeys(list,scope){const b=document.createElement('div');b.className='mbkeys';b.setAttribute('role','group');b.setAttribute('aria-label','Maths keypad');
+ list.forEach(k=>{const d=KEYS[k]||[k,k,k];const x=document.createElement('button');x.type='button';x.title=d[2];x.setAttribute('aria-label',d[2]);x.innerHTML=k==='bk'?'⌫':M(d[0]);
+  x.addEventListener('pointerdown',e=>e.preventDefault());x.addEventListener('mousedown',e=>e.preventDefault());
+  x.addEventListener('click',e=>{e.stopPropagation();const all=[...scope.querySelectorAll('math-field.mb')].filter(f=>!f.readOnly);if(!all.length)return;
+   const f=all.includes(KITLAST)?KITLAST:all.find(f=>!f.value)||all[0];f.focus();KITLAST=f;
+   if(d[3])f.executeCommand(d[3]);else f.executeCommand(['insert',d[1],{focus:true,selectionMode:'placeholder'}])});b.appendChild(x)});
+ return b}
+function mbSweep(cfg){
+ const ins=[...document.querySelectorAll('.page input')].filter(i=>!i._mf&&i.matches(cfg.boxes)&&!i.closest('#explore,.csx-wrap,.twho')&&i.id!=='tName'&&i.id!=='tClass'&&i.offsetWidth);
+ ins.forEach(i=>mbUpgrade(i,cfg));
+ const scopes=new Set(ins.map(i=>i.closest(cfg.scope)).filter(Boolean));
+ scopes.forEach(sc=>{let ks=[];sc.querySelectorAll('input[data-mb]').forEach(i=>{if(!i.disabled)cfg.keys(i).forEach(k=>{if(!ks.includes(k))ks.push(k)})});
+  const old=sc.querySelector('.mbkeys');if(old)old.remove();if(!ks.length)return;
+  const pad=mbKeys([...ks,'lt','rt','bk'],sc);const last=[...sc.querySelectorAll('math-field.mb')].pop();
+  let at=last;const stop=cfg.row||'.eqrow,.frow,.row,.amtrow,.ansrow,table,.tblw,p,label';let r=last.closest(stop);while(r&&sc.contains(r)&&r!==sc){at=r;r=r.parentElement&&r.parentElement.closest(stop)}
+  at.insertAdjacentElement('afterend',pad)})}
+
+/* ---- Explore: small demos with sliders and buttons ----
+   demo = {t:title, p:instruction, s:{start values}, c:[controls], v:S=>picture, on:{action(S,arg)}, q:[{a:question,o:[options],k:correct,w:why}]}
+   controls: ['r',key,label,min,max,step]  ['s',key,label,[[value,text]...]]  ['b',action,label] */
+const fmN=n=>String(n).replace('-','−');
+function xDemo(d){const S=JSON.parse(JSON.stringify(d.s||{}));const c=document.createElement('section');c.className='xcard';
+ c.innerHTML=`<h3>${d.t}</h3><p>${d.p}</p><div class="xctl"></div><div class="xv" aria-live="polite"></div>${d.q?`<div class="xq"><p></p><div class="o"></div><p class="w" aria-live="polite"></p></div>`:''}`;
+ const ctl=c.querySelector('.xctl'),v=c.querySelector('.xv');
+ const draw=()=>{v.innerHTML=d.v(S);ctl.querySelectorAll('[data-r]').forEach(i=>{i.nextElementSibling.textContent=fmN(S[i.dataset.r]);if(+i.value!==S[i.dataset.r])i.value=S[i.dataset.r]});
+  ctl.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(S[b.dataset.s])===b.dataset.v))};
+ (d.c||[]).forEach(k=>{
+  if(k[0]==='r'){const l=document.createElement('label');l.innerHTML=`<span>${k[2]}</span><input type="range" data-r="${k[1]}" min="${k[3]}" max="${k[4]}" step="${k[5]||1}"><output></output>`;const i=l.querySelector('input');i.value=S[k[1]];i.oninput=()=>{S[k[1]]=+i.value;if(d.fix)d.fix(S,k[1]);draw()};ctl.appendChild(l)}
+  else if(k[0]==='s'){const g=document.createElement('div');g.className='xseg';g.setAttribute('role','group');g.setAttribute('aria-label',(k[2]||'Choose').replace(/<[^>]+>/g,''));g.innerHTML=k[3].map(o=>`<button type="button" data-s="${k[1]}" data-v="${o[0]}">${o[1]}</button>`).join('');
+   g.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const o=k[3].find(o=>String(o[0])===b.dataset.v);S[k[1]]=o[0];if(d.fix)d.fix(S,k[1]);draw()};ctl.appendChild(g)}
+  else{const b=document.createElement('button');b.type='button';b.className='xbtn';b.innerHTML=k[2];b.onclick=()=>{d.on[k[1]](S,k[3]);draw()};ctl.appendChild(b)}});
+ if(!ctl.children.length)ctl.remove();
+ v.addEventListener('click',e=>{const x=e.target.closest('[data-on]');if(!x)return;const[a,...r]=x.dataset.on.split(':');d.on[a](S,r.join(':'));draw()});
+ v.addEventListener('keydown',e=>{const x=e.target.closest('[data-on]');if(x&&x.tagName!=='BUTTON'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const[a,...r]=x.dataset.on.split(':');d.on[a](S,r.join(':'));draw()}});
+ if(d.q){let n=0;const box=c.querySelector('.xq'),show=()=>{const q=d.q[n%d.q.length];box.querySelector('p').innerHTML='<b>Predict:</b> '+q.a;const w=box.querySelector('.w');w.className='w';w.textContent='';
+   box.querySelector('.o').innerHTML=q.o.map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join('');};
+  box.querySelector('.o').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.nx){n++;show();return}const q=d.q[n%d.q.length],ok=+b.dataset.i===q.k,w=box.querySelector('.w');b.className=ok?'y':'n';w.className='w '+(ok?'y':'n');w.innerHTML=ok?'Yes. '+q.w:'Not quite. Try it on the picture above, then choose again.';
+   if(ok){box.querySelectorAll('.o button').forEach(x=>x.disabled=true);if(d.q.length>1)box.querySelector('.o').insertAdjacentHTML('beforeend','<button type="button" data-nx="1">Another one</button>')}};show()}
+ draw();return c}
+
+const TEX=M;
+function KIT(cfg){
+ const page=document.querySelector('.page'),$k=s=>document.querySelector(s);
+ cfg.boxes=cfg.boxes||'input.box,input.amt,input.exp';cfg.scope=cfg.scope||'.step';cfg.keys=cfg.keys||(()=>[]);
+ /* Explore */
+ const xp=document.createElement('section');xp.id='explore';xp.hidden=true;xp.setAttribute('aria-label','Explore');$k('.page>.grid').insertAdjacentElement('beforebegin',xp);
+ const btn=$k('#xpBtn'),modes=btn.parentElement;let on=false,shown=null,lastMode=null;
+ const fill=()=>{const t=cfg.tab(),e=cfg.explore[t];$k('.tabbar').classList.toggle('noexp',!e);if(!on||shown===t)return;if(!e){leave();return}shown=t;xp.innerHTML=`<h2>Explore: ${e.h}</h2><div class="xgrid"></div>`;const g=xp.querySelector('.xgrid');e.d.forEach(d=>g.appendChild(xDemo(d)))};
+ const enter=()=>{if(on)return;on=true;shown=null;lastMode=modes.querySelector('[data-mode][aria-pressed="true"]');document.body.classList.add('exploring');xp.hidden=false;btn.setAttribute('aria-pressed','true');modes.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed','false'));fill()};
+ function leave(b){if(!on)return;on=false;document.body.classList.remove('exploring');xp.hidden=true;btn.setAttribute('aria-pressed','false');const m=b||lastMode;modes.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===m))}
+ btn.onclick=e=>{e.stopPropagation();enter()};
+ document.addEventListener('click',e=>{const m=e.target.closest('[data-mode]');if(m&&on)leave(m);if(e.target.closest('#tOpen,#tBtn'))leave();});
+ /* the apps redraw the tabs bar on every click, so look at the click on its way down and act once the app has finished */
+ document.addEventListener('click',e=>{if(e.target.closest('#tabs button'))setTimeout(()=>{if(on&&cfg.explore[cfg.tab()])modes.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed','false'));fill()})},true);
+ fill();
+ /* cheat sheet */
+ const cs=document.createElement('div');cs.className='csx-wrap';cs.hidden=true;cs.setAttribute('role','dialog');cs.setAttribute('aria-modal','true');cs.setAttribute('aria-labelledby','csH');
+ cs.innerHTML=`<div class="csbox"><div class="csh"><h2 id="csH">${cfg.cheat.h}</h2><div class="row"><button class="btn small" type="button" id="csPrint">Print</button><button class="btn small primary" type="button" id="csClose">Close</button></div></div><div class="csg">${cfg.cheat.c.map(([h,b])=>`<section class="csc"><h3>${h}</h3>${b}</section>`).join('')}</div></div>`;
+ document.body.appendChild(cs);
+ const csOff=()=>{cs.hidden=true;document.body.classList.remove('csopen');$k('#csOpen').focus()};
+ $k('#csOpen').onclick=()=>{cs.hidden=false;document.body.classList.add('csopen');cs.scrollTop=0;$k('#csClose').focus()};
+ cs.onclick=e=>{if(e.target===cs||e.target.id==='csClose')csOff();if(e.target.id==='csPrint')window.print()};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!cs.hidden)csOff()});
+ /* maths answer boxes */
+ if(HASML){let q=false;const go=()=>{q=false;mbSweep(cfg)};
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes'){const i=m.target;if(i._mf)i._mf.readOnly=i.disabled||i.readOnly;else q=true}else if(m.addedNodes.length)q=true}if(q)go()}).observe(page,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','readonly','hidden','open']});go()}
+}
+KIT.M=TEX;
+/* put a key into one box: KIT.key(input,'frac') */
+KIT.key=(inp,k)=>{const f=inp._mf,d=KEYS[k]||[k,k,k];if(!f)return false;f.focus();KITLAST=f;f.executeCommand(['insert',d[1],{focus:true,selectionMode:'placeholder'}]);return true};
+return KIT})();
+/* ---- Negative Number Lab: Explore and cheat sheet ---- */
+(()=>{
+const T=KIT.M,say=h=>`<div class="xsay">${h}</div>`;
+/* a number line; o.pts [{v,c,t}], o.arcs [{f,t,c,t}], o.sub ticks per unit */
+function line(o){const W=580,p=28,u=(W-2*p)/(o.max-o.min),X=v=>p+(v-o.min)*u,y=o.y||92,sub=o.sub||1,ev=o.ev||1;let s=`<rect x="${p}" y="${y-4}" width="${X(0)-p}" height="8" fill="var(--neg-soft)"/><rect x="${X(0)}" y="${y-4}" width="${W-p-X(0)}" height="8" fill="var(--pos-soft)"/><line x1="8" y1="${y}" x2="${W-8}" y2="${y}" stroke="var(--ink)" stroke-width="2"/>`;
+ for(let i=0;i<=(o.max-o.min)*sub;i++){const v=o.min+i/sub,big=i%sub===0;s+=`<line x1="${X(v)}" y1="${y-(big?9:5)}" x2="${X(v)}" y2="${y+(big?9:5)}" stroke="var(--ink)" stroke-width="${v===0?2.6:big?1.6:1}"/>`;if(big&&v%ev===0)s+=`<text class="m" x="${X(v)}" y="${y+28}" text-anchor="middle" font-size="16" fill="var(--ink)">${fm(v)}</text>`}
+ (o.arcs||[]).forEach(a=>{if(a.f===a.t)return;const x1=X(a.f),x2=X(a.t),d=Math.sign(x2-x1),yy=y-22-(a.l||0)*24;s+=`<line x1="${x1}" y1="${yy}" x2="${x2-d*9}" y2="${yy}" stroke="${a.c}" stroke-width="5"/><path d="M${x2} ${yy}l${-d*13} -8v16z" fill="${a.c}"/><text x="${(x1+x2)/2}" y="${yy-8}" text-anchor="middle" font-size="15" font-weight="700" fill="${a.c}">${a.s||''}</text>`});
+ (o.pts||[]).forEach(a=>{s+=`<circle cx="${X(a.v)}" cy="${y}" r="8" fill="${a.c}" stroke="#fff" stroke-width="2"/>`});
+ return `<svg width="${W}" height="${y+38}" viewBox="0 0 ${W} ${y+38}" role="img" aria-label="Number line">${s}</svg>`}
+const N='var(--neg)',P='var(--pos)';
+const discs=(p,n,k=0)=>`<div class="ds" style="display:flex;flex-wrap:wrap;gap:5px">${Array.from({length:p},(_,i)=>`<span style="opacity:${i<k?.25:1}">${disc(1)}</span>`).join('')}${Array.from({length:n},(_,i)=>`<span style="opacity:${i<k?.25:1}">${disc(-1)}</span>`).join('')||''}</div>`;
+const EX={
+ add:{h:'arrows and zero pairs',d:[
+  {t:'Join two arrows',p:'The first arrow starts at 0. The second starts where the first one ends. Change the numbers and the sign.',s:{a:3,op:1,b:-5},c:[['r','a','First',-8,8],['s','op','Sign',[[1,'+'],[-1,'−']]],['r','b','Second',-8,8]],
+   v:S=>{const m=S.op*S.b,r=S.a+m;return line({min:-16,max:16,ev:4,y:104,arcs:[{f:0,t:S.a,c:'var(--pa)',s:fm(S.a),l:0},{f:S.a,t:r,c:'var(--pb)',s:(m<0?'− ':'+ ')+Math.abs(m),l:1}],pts:[{v:r,c:'var(--pc)'}]})+say(`${fm(S.a)} ${S.op>0?'+':'−'} ${fb_(S.b)}${S.b<0?` = ${fm(S.a)} ${m<0?'−':'+'} ${Math.abs(m)}`:''} = <b>${fm(r)}</b><br><span class="help">${m===0?'Adding or subtracting 0 changes nothing.':S.b<0?(S.op<0?'Subtracting a negative turns the arrow round: move right.':'Adding a negative moves left, just like subtracting.'):S.op<0?'Subtracting a positive moves left.':'Adding a positive moves right.'}</span>`)},
+   q:[{a:'−4 − (−6) ends …',o:['to the left of −4','to the right of −4'],k:1,w:'− (−6) is the same as + 6, so −4 + 6 = 2.'},{a:'2 + (−7) = …',o:['−5','5','−9'],k:0,w:'Start at 2 and move 7 to the left.'}]},
+  {t:'Zero pairs',p:'A blue +1 and a red −1 cancel to make 0. Change the number of each disc.',s:{p:4,n:7},c:[['r','p','Blue (+1)',0,10],['r','n','Red (−1)',0,10]],
+   v:S=>{const k=Math.min(S.p,S.n);return discs(S.p,S.n,k)+say(`${S.p} + ${fb_(-S.n)} = <b>${fm(S.p-S.n)}</b><br><span class="help">${k} zero pair${k===1?'':'s'} cancelled. ${S.p===S.n?'Nothing is left.':`${Math.abs(S.p-S.n)} ${S.p>S.n?'blue':'red'} left.`}</span>`)},
+   q:[{a:'5 blue discs and 8 red discs have a total of …',o:['3','−3','13'],k:1,w:'Five pairs cancel and 3 red discs are left.'}]}]},
+ mul:{h:'why do two negatives make a positive?',d:[
+  {t:'Groups and flips',p:'The first number tells you how many groups. If it is negative, flip every disc.',s:{a:-3,b:-2},c:[['r','a','Groups',-5,5],['r','b','In each group',-5,5]],
+   v:S=>{const A=Math.abs(S.a),r=S.a*S.b||0,v=Math.sign(r);const g=s=>Array.from({length:A},()=>`<span style="display:inline-flex;gap:3px;padding:5px;border:2px dashed var(--line);border-radius:10px">${Array.from({length:Math.abs(S.b)},()=>disc(s)).join('')||'0'}</span>`).join('');
+    return (S.a<0?`<div class="help">1. Make ${A} group${A===1?'':'s'} of ${fb_(S.b)}</div><div style="display:flex;flex-wrap:wrap;gap:8px;opacity:.5">${g(Math.sign(S.b))}</div><div class="help">2. Flip every disc</div>`:'')+`<div style="display:flex;flex-wrap:wrap;gap:8px">${g(v||1)||'<span class="help">no groups</span>'}</div>`+say(`${fb_(S.a)} × ${fb_(S.b)} = <b>${fm(r)}</b><br><span class="help">${r===0?'Zero groups, or groups of zero, make 0.':(S.a<0)===(S.b<0)?'Same signs: the answer is positive.':'Different signs: the answer is negative.'}</span>`)},
+   q:[{a:'(−5) × (−4) = …',o:['−20','20','−9'],k:1,w:'5 groups of −4 make −20. Flip them to get +20.'},{a:'(−2) × (−3) × (−4) is …',o:['positive','negative'],k:1,w:'Two negatives pair up and one is left over.'}]},
+  {t:'Follow the pattern',p:'Reveal one line at a time. What happens to the answer each time?',s:{n:4,b:-3},c:[['s','b','Multiply by',[[-3,'× (−3)'],[-2,'× (−2)'],[2,'× 2']]],['b','go','Reveal the next line'],['b','rs','Start again']],on:{go:S=>{S.n=Math.min(7,S.n+1)},rs:S=>{S.n=4}},
+   v:S=>`<table class="xt">${[3,2,1,0,-1,-2,-3].map((a,i)=>`<tr><td>${fb_(a)} × ${fb_(S.b)}</td><td class="${i===S.n-1?'hl':''}">${i<S.n?fm(a*S.b||0):'?'}</td></tr>`).join('')}</table>`+say(`Each answer is ${Math.abs(S.b)} ${S.b<0?'more':'less'} than the one above. ${S.n>4&&S.b<0?'To keep the pattern going, negative × negative must be <b>positive</b>.':''}`),
+   q:[{a:'(−18) ÷ (−3) = …',o:['6','−6','−15'],k:0,w:'6 × (−3) = −18, so the quotient is 6.'}]}]},
+ pow:{h:'what does the power touch?',d:[
+  {t:'Brackets make a difference',p:'Compare the two expressions as you change the number and the power.',s:{a:3,n:2},c:[['r','a','Number',1,5],['r','n','Power',1,4]],
+   v:S=>{const e1=`(−${S.a})${sup(S.n)}`,e2=`−${S.a}${sup(S.n)}`,v1=(-S.a)**S.n,v2=-(S.a**S.n);return `<table class="xt"><tr><th></th><th>means</th><th>value</th></tr><tr><td>${e1}</td><td>${Array(S.n).fill(`(−${S.a})`).join(' × ')}</td><td class="hl">${fm(v1)}</td></tr><tr><td>${e2}</td><td>−(${Array(S.n).fill(S.a).join(' × ')})</td><td class="hl">${fm(v2)}</td></tr></table>`+say(v1===v2?`The power ${S.n} is odd, so both are negative and equal.`:`The power ${S.n} is even, so the negatives in ${e1} pair up. The two values are <b>different</b>.`)},
+   q:[{a:'−5² = …',o:['25','−25','−10'],k:1,w:'Only the 5 is squared. Then take the negative.'},{a:'(−1)¹⁰⁰ = …',o:['1','−1','−100'],k:0,w:'100 is even, so all the negatives pair up.'}]},
+  {t:'Where do you put the brackets?',p:`Put brackets in different places in ${T`-2+3\times(-4)^2`} and see how the value changes.`,s:{k:0},c:[['s','k','Brackets',[[0,'none added'],[1,'(−2 + 3)'],[2,'[3 × (−4)]²']]]],
+   v:S=>say([[`−2 + 3 × <b>(−4)²</b>`,`= −2 + <b>3 × 16</b>`,`= −2 + 48`,`= <b>46</b>`],[`<b>(−2 + 3)</b> × (−4)²`,`= 1 × <b>(−4)²</b>`,`= 1 × 16`,`= <b>16</b>`],[`−2 + <b>[3 × (−4)]</b>²`,`= −2 + <b>(−12)²</b>`,`= −2 + 144`,`= <b>142</b>`]][S.k].join('<br>'))+'<div class="help">Order: brackets, then powers and roots, then × and ÷ from left to right, then + and − from left to right.</div>',
+   q:[{a:'In 8 − 6 ÷ (−2), what do you work out first?',o:['8 − 6','6 ÷ (−2)'],k:1,w:'÷ comes before −, so 8 − (−3) = 11.'}]}]},
+ frac:{h:'fractions below zero',d:[
+  {t:'Where is the fraction?',p:'Choose the denominator to cut each whole into equal parts. Then count parts from 0.',s:{d:3,n:-7},c:[['r','d','Denominator',2,8],['r','n','Numerator',-16,16]],
+   v:S=>{const[a,b]=red(S.n,S.d),w=Math.floor(Math.abs(a)/b),r=Math.abs(a)%b;return line({min:-8,max:8,sub:S.d,y:62,pts:[{v:S.n/S.d,c:S.n<0?N:P}],arcs:[{f:0,t:S.n/S.d,c:S.n<0?N:P,s:''}]})+say(S.n===0?'0 parts is <b>0</b>.':`${sfr(S.n,S.d)}${b!==S.d&&b!==1?' = '+sfr(a,b):''}${b===1?' = <b>'+fm(a)+'</b>':w?' = <b>'+mx(w,r,b,a<0)+'</b>':''}`)},
+   q:[{a:`Which is greater, ${sfr(-1,2)} or ${sfr(-3,4)}?`,o:[sfr(-1,2),sfr(-3,4)],k:0,w:'It is further to the right on the number line.'}]},
+  {t:'Find pieces that fit both',p:`We want ${sfr(-1,2)} + ${fr(1,3)}. Change the number of equal parts until both fractions line up with the cuts.`,s:{d:4},c:[['r','d','Parts in one whole',2,12]],
+   v:S=>{const W=480,bar=(f,c,y,nm)=>{const fit=Number.isInteger(+(f*S.d).toFixed(6));let s=`<text x="0" y="${y+25}" font-size="15" font-weight="700" fill="${c}">${nm}</text><rect x="70" y="${y}" width="${W}" height="38" fill="var(--paper)" stroke="var(--ink)"/><rect x="70" y="${y}" width="${W*f}" height="38" fill="${c}" opacity=".55"/>`;for(let i=1;i<S.d;i++)s+=`<line x1="${70+W*i/S.d}" y1="${y}" x2="${70+W*i/S.d}" y2="${y+38}" stroke="var(--ink)" stroke-width="1.4"/>`;return s+`<text x="${78+W}" y="${y+26}" font-size="18" fill="${fit?'var(--ok)':'var(--bad)'}">${fit?'✓':'✗'}</text>`};const ok=S.d%6===0;
+    return `<svg width="575" height="96" viewBox="0 0 575 96" role="img" aria-label="Two bars cut into ${S.d} parts">${bar(1/2,N,2,'one half')}${bar(1/3,P,52,'one third')}</svg>`+say(ok?`Both fit. ${sfr(-1,2)} + ${fr(1,3)} = ${sfr(-S.d/2,S.d)} + ${fr(S.d/3,S.d)} = ${sfr(-S.d/6,S.d)}${S.d>6?' = '+sfr(-1,6):''}${S.d===6?' &nbsp; 6 is the <b>LCM</b> of 2 and 3.':''}`:'At least one fraction does not end on a cut, so these parts are not the right size yet.')},
+   q:[{a:`To add ${sfr(-3,4)} and ${fr(5,6)}, the best number of parts is …`,o:['10','12','24'],k:1,w:'12 is the LCM of 4 and 6. (24 works too, but you must simplify more.)'}]}]}
+};
+const nlS=line({min:-6,max:6,y:50,arcs:[{f:2,t:-3,c:N,s:'− 5'}],pts:[{v:-3,c:'var(--pc)'}]});
+KIT({tab:()=>tab,explore:EX,boxes:'input.box',keys:i=>i.matches('[data-d]')||i.closest('#board')||(i.inputMode==='numeric')?[]:['neg'],cheat:{h:'Negative numbers cheat sheet',c:[
+ ['Kinds of numbers',`<table><tr><th>Name</th><th>Examples</th></tr><tr><td>Natural numbers</td><td>1, 2, 3, …</td></tr><tr><td>Integers</td><td>…, −2, −1, 0, 1, 2, …</td></tr><tr><td>Rational numbers</td><td>${T`-\tfrac{3}{4},\ 0.5,\ 0.\dot{3},\ 7`}</td></tr><tr><td>Irrational numbers</td><td>${T`\pi,\ \sqrt{2}`}</td></tr></table><p>A rational number can be written as ${T`\frac{a}{b}`} where <i>a</i> and <i>b</i> are integers and <i>b</i> ≠ 0.</p>`],
+ ['The number line',nlS+'<p>Further <b>right</b> is greater: −3 &lt; 2.</p><p class="warn">−7 is less than −2, although 7 is more than 2.</p>'],
+ ['Adding and subtracting','<table><tr><th>Signs</th><th>Same as</th><th>Example</th></tr><tr><td>+ (−)</td><td>−</td><td>4 + (−7) = 4 − 7 = −3</td></tr><tr><td>− (−)</td><td>+</td><td>−2 − (−5) = −2 + 5 = 3</td></tr></table><p>+ moves right. − moves left.</p><p>Change = final − starting.</p>'],
+ ['Multiplying and dividing','<table><tr><th>Signs</th><th>Answer</th><th>Example</th></tr><tr><td>same</td><td>positive</td><td>(−6) ÷ (−2) = 3</td></tr><tr><td>different</td><td>negative</td><td>(−6) × 2 = −12</td></tr></table><p>Many factors: an <b>even</b> number of negatives gives a positive, an <b>odd</b> number gives a negative.</p>'],
+ ['Powers and roots',`<p class="m">(−3)² = (−3) × (−3) = 9</p><p class="m">−3² = −(3 × 3) = −9</p><p class="m">(−2)³ = −8</p><p class="m">${T`\sqrt[3]{-64}`} = −4</p><p class="warn">A negative number has no real square root: ${T`\sqrt{-9}`} is not a real number.</p>`],
+ ['Order of operations','<ol><li>Brackets, innermost first</li><li>Powers and roots</li><li>× and ÷, from left to right</li><li>+ and −, from left to right</li></ol><p class="m">−2 + 3 × (−4)²<br>= −2 + 3 × 16<br>= −2 + 48 = 46</p>'],
+ ['Adding and subtracting fractions',`<ol><li>Find the LCM of the denominators.</li><li>Rename every fraction.</li><li>Combine the numerators.</li><li>Simplify.</li></ol><p class="m">${T`-\frac{3}{4}+\frac{5}{6}=\frac{-9+10}{12}=\frac{1}{12}`}</p>`],
+ ['Multiplying and dividing fractions',`<p>Decide the sign first. To divide, multiply by the reciprocal.</p><p class="m">${T`-\frac{3}{4}\div\frac{9}{8}=-\frac{3}{4}\times\frac{8}{9}=-\frac{2}{3}`}</p>`],
+ ['Negative mixed numbers',`<p>The minus sign belongs to the whole number <b>and</b> the fraction.</p><p class="m">${T`-2\frac{1}{3}=-\left(2+\frac{1}{3}\right)=-\frac{7}{3}`}</p><p class="warn">It is not ${T`-2+\frac{1}{3}`}.</p>`]]}});
+})();
 </script>
 <script>
 /* Test yourself: Name and Class (added for the E Math hub) */

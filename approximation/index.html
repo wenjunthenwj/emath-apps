@@ -5,6 +5,7 @@
 <title>Approximation Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css">
 <style>
 /* Layout: the question and its block board on the left (sticky on wide screens), the steps to answer on the right. */
 :root{
@@ -286,7 +287,88 @@ button.dg:hover b{border-color:var(--acc)}
 .trow .tOpenBtn{white-space:nowrap;padding-top:8px;padding-bottom:8px}
 .intest .trow{display:none}
 @media (max-width:430px){.trow .tOpenBtn{padding:8px 10px;font-size:13px}.trow .modes button{padding:8px 11px;font-size:13px}}
-</style></head><body>
+/* ===== shared features: maths answer boxes, keypad, tabs bar, Explore, cheat sheet ===== */
+:root{--pur:#7C3AED;--pur-soft:#EDE4FD}
+[data-mb]{display:none!important}
+math-field.mb{display:inline-block;vertical-align:middle;min-width:110px;max-width:100%;padding:3px 8px;border:2px dashed var(--acc);border-radius:9px;background:var(--slot,#FFF8E6);color:var(--ink);font-size:21px;text-align:center;--caret-color:var(--acc);--selection-background-color:#C7D2FE;--placeholder-color:#7A879B}
+math-field.mb::part(container){justify-content:center}
+math-field.mb::part(content){justify-content:center}
+math-field.mb:focus-within{outline:none;border-style:solid;background:var(--card);box-shadow:0 0 0 3px var(--acc-soft)}
+math-field.mb::part(virtual-keyboard-toggle),math-field.mb::part(menu-toggle){display:none}
+.bad[data-mb]+math-field.mb{border-color:var(--bad);background:var(--bad-soft)}
+.good[data-mb]+math-field.mb{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+[data-mb]:disabled+math-field.mb{border-style:solid;border-color:var(--ok);background:var(--ok-soft)}
+.frin math-field.mb{min-width:78px;font-size:19px}
+.mbkeys{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-basis:100%}
+.mbkeys button{min-width:44px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:18px var(--f-math);cursor:pointer;padding:2px 8px;display:inline-flex;align-items:center;justify-content:center}
+.mbkeys button:hover{border-color:var(--acc)}
+.mbkeys .ML__latex,.mx .ML__latex{pointer-events:none}
+.mx{display:inline-block;vertical-align:middle;font-size:1.06em;max-width:100%}
+.tabbar{min-width:0;max-width:100%;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:2px solid var(--line)}
+.tabbar .tabs{border-bottom:0;flex:0 1 auto;min-width:0;max-width:100%}
+.tabbar .modes{margin:0 0 6px;flex:none}
+.tabbar .modes #xpBtn{border-left:1px solid var(--line);margin-left:3px}
+.tabbar .modes #xpBtn[aria-pressed="true"]{background:var(--pur);color:#fff}
+body:has(.tpanel:not([hidden])) .tabbar,body:has(#tBar:not([hidden])) .tabbar,body:has(#tBar:not([hidden])) #csOpen{display:none!important}
+.tabbar.noexp .modes{display:none}
+body.exploring .page>.grid,body.exploring #modeblurb,body.exploring .page>.foot{display:none!important}
+.btn.hintb,.btn[data-act="hint"],.hintbtn{background:#FFF6D6;border-color:#EBCB6B;color:#6B4E00}
+.btn.solb,.btn[data-act="show"]{background:#FBE5E9;border-color:#E8A5B1;color:#8E1B30}
+#explore{display:grid;gap:16px;min-width:0}
+#explore h2{margin:0;font:700 26px var(--f-display)}
+.xgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));align-items:start}
+.xcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;gap:12px;min-width:0;align-content:start}
+.xcard h3{margin:0;font:700 19px var(--f-body)}.xcard>p{margin:0;font-size:16px}
+.xctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.xctl label{display:inline-flex;gap:8px;align-items:center;font-weight:600;font-size:16px}
+.xctl input[type=range]{width:160px;accent-color:var(--pur);min-height:32px}
+.xctl output{font:600 20px var(--f-math);min-width:34px;text-align:center}
+.xseg{display:inline-flex;flex-wrap:wrap;gap:4px}
+.xseg button,.xbtn{min-height:42px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:16px;cursor:pointer}
+.xseg button:hover,.xbtn:hover{border-color:var(--pur)}
+.xseg button[aria-pressed="true"]{background:var(--pur);border-color:var(--pur);color:#fff}
+.xv{min-width:0;overflow-x:auto;overflow-y:hidden;display:grid;gap:10px;font-size:18px}
+.xv svg{display:block;max-width:100%;height:auto}
+.xv svg text{font-family:var(--f-body)}.xv svg .m{font-family:var(--f-math)}
+.xv [data-on]{cursor:pointer}
+.xsay{padding:10px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line);font-size:18px;line-height:1.6;overflow-x:auto}
+.xq{border-top:1px dashed var(--line);padding-top:12px;display:grid;gap:8px}
+.xq p{margin:0;font-size:17px}.xq .o{display:flex;flex-wrap:wrap;gap:8px}
+.xq .o button{min-height:44px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;cursor:pointer}
+.xq .o button:hover{border-color:var(--pur)}.xq .o button.y{border-color:var(--ok);background:var(--ok-soft)}.xq .o button.n{border-color:var(--bad);background:var(--bad-soft)}
+.xq .w{font-size:16px;font-weight:600}.xq .w:empty{display:none}.xq .w.y{color:var(--ok)}.xq .w.n{color:var(--bad)}
+.xblk{display:flex;flex-wrap:wrap;gap:5px;align-items:flex-end}
+.xb{width:42px;height:42px;border-radius:9px;display:inline-grid;place-items:center;font:600 20px var(--f-math);color:#fff;background:var(--acc);border:0;padding:0}
+.xb.off{opacity:.22}
+.xt{border-collapse:collapse;font-size:17px}.xt th,.xt td{border:1px solid var(--line);padding:5px 12px;text-align:center}.xt th{background:var(--paper)}.xt .hl{background:var(--pur-soft);font-weight:700}
+.csx-wrap{position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.csbox{background:var(--card);border-radius:16px;border-top:5px solid var(--acc);max-width:1160px;width:100%;padding:18px 22px 24px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.csh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.csh h2{margin:0;font:700 26px var(--f-display)}
+.csg{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.csc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper);display:grid;gap:8px;align-content:start;min-width:0}
+.csc h3{margin:0;font:700 17px var(--f-body);color:var(--acc)}
+.csc p{margin:0;font-size:16px;line-height:1.55}.csc .m{font-size:19px;overflow-x:auto;padding:2px 0}
+.csc .eg{color:var(--ink-soft)}.csc .warn{color:var(--bad);font-weight:600}
+.csc ol,.csc ul{margin:0;padding-left:20px;font-size:16px;line-height:1.55}
+.csc table{border-collapse:collapse;font-size:15px;width:100%}.csc td,.csc th{border:1px solid var(--line);padding:4px 6px;text-align:center}
+.csc svg{display:block;max-width:100%;height:auto;margin-inline:auto}
+.csc svg text{font-family:var(--f-body)}
+body.csopen{overflow:hidden}
+.srcline{margin:0;font-size:14px;font-style:italic;color:var(--ink-soft)}
+@media(max-width:860px){.tabbar .tabs{width:100%}.tabbar .modes{width:auto;max-width:100%;flex-wrap:wrap}}
+@media print{body.csopen .page{display:none!important}body.csopen{overflow:visible}.csx-wrap{position:static;background:none;padding:0;display:block}.csbox{box-shadow:none;border:0;max-width:none}.csh .row{display:none}.csc{break-inside:avoid}}
+.shake[data-mb]+math-field.mb{animation:shake .35s}
+.csc .m .mx{margin:3px 0}
+.fr{align-items:stretch}.fr .fn,.fr .fd{text-align:center}.fr .fn{border-bottom:0}.fr .fd{border-top:1.4px solid currentColor}
+.tabs .ic:has(.fr){height:auto;padding:2px 6px}
+.rad{display:inline-flex;align-items:stretch;font-family:var(--f-math);white-space:nowrap;vertical-align:middle;position:relative}
+.rad .rs{width:.6em;flex:none;overflow:visible;margin-right:-1px}
+.rad .rc{border-top:1.6px solid currentColor;padding:.12em .2em 0 .15em;display:inline-flex;align-items:center}
+.rad .ri{position:absolute;left:-.1em;top:.15em;font-size:.55em;line-height:1}
+.rad:has(.ri){padding-left:.25em}
+.dg .dt .fr{font-size:11px;line-height:1.05;vertical-align:bottom}
+</style><script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
+</head><body>
 <div class="page">
   <header class="top">
     <div class="brand">
@@ -294,12 +376,7 @@ button.dg:hover b{border-color:var(--acc)}
     </div>
     <div class="topR">
       <div class="trow">
-      <button class="btn tOpenBtn" id="tOpen" type="button" data-t="open">Test yourself</button>
-      <div class="modes" role="group" aria-label="Difficulty">
-        <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
-        <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
-        <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
-      </div>
+      <button class="btn" id="csOpen" type="button">📋 Cheat sheet</button><button class="btn tOpenBtn" id="tOpen" type="button" data-t="open">📝 Test yourself</button>
       </div>
       <div class="overall" aria-live="polite">
         <div class="t"><span id="overallText"></span><span id="overallSub"></span></div>
@@ -326,7 +403,15 @@ button.dg:hover b{border-color:var(--acc)}
     <div class="tbl1"><b id="tQn"></b><div class="tdots" id="tDots"></div></div>
     <div class="tbtns"><button class="btn small" id="tPrev" type="button" data-t="prev">‹ Prev</button><button class="btn small" id="tNextQ" type="button" data-t="nextq">Next ›</button><button class="btn thint" type="button" data-t="hint">Hint</button><button class="btn tshow" type="button" data-t="show">Show solution</button><button class="btn soft small" id="tQuit" type="button" data-t="quit">Quit test</button></div>
   </div>
-  <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
+  <div class="tabbar">
+    <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
+    <div class="modes" role="group" aria-label="Difficulty">
+        <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
+        <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
+        <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+      <button type="button" id="xpBtn" aria-pressed="false">🔍 Explore</button>
+    </div>
+  </div>
   <p class="modeblurb" id="modeblurb"></p>
   <div class="grid">
     <section class="paper" id="paper" aria-label="Question"></section>
@@ -347,7 +432,9 @@ const M=s=>`<span class="m">${s}</span>`;
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const strip=h=>String(h).replace(/<[^>]+>/g,'');
 const fr=(n,d)=>`<span class="fr"><span class="fn">${n}</span><span class="fd">${d}</span></span>`;
-const rad=x=>`<span class="sq">√<span class="sr">${x}</span></span>`;
+/* a root sign with a bar over everything inside it */
+const rad=(x,k)=>`<span class="rad">${k===3?'<span class="ri">3</span>':''}<svg class="rs" viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true"><path d="M2 62 L14 54 L30 94 L58 1" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><span class="rc">${x}</span></span>`;
+const crt=x=>rad(x,3);
 const ORD=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
 
 /* ================= exact number strings =================
@@ -399,13 +486,13 @@ const BLURB={
  sfd:{easy:'Easy: decimals like 0.047 18. The zeros in front are not significant (Rule 3): start counting at the first non-zero digit.',medium:'Medium: zeros in the middle and at the end (0.0500 has 3 s.f.), and rounding like 0.006 0195 to 4 s.f. where you must keep the final zero (Rule 4).',hard:'Hard: carries like 0.099 96 → 0.100 and 9.9999 → 10.0 (3 s.f.), numbers like 8.004 and 41.0320, and counting s.f. in tricky decimals.'},
  real:{easy:'Easy: estimate a shopping bill by rounding each price to the nearest dollar ($7.80 ≈ $8), and see when real life needs rounding up or down instead of the usual rule.',medium:'Medium: use estimation to check a calculator answer, convert currencies without a calculator, and decide how to round in real situations.',hard:'Hard: value for money (when an estimate is too close to call, estimate more carefully), currency conversions and checking calculator answers.'},
  est:{easy:'Easy: two numbers multiplied or divided, or a square root or cube root times a number. Each question asks you to round to 1, 2, 3 or 4 s.f. Drag each rounded value under its number, then work out the estimate.',medium:'Medium: fractions with three numbers, squares, and square or cube roots in fractions. The rounded numbers under a root are always perfect squares or cubes.',hard:'Hard: four numbers in a fraction, square roots and cube roots together, and very small decimals. Show the numbers you use, as the O-Level mark scheme wants.'},
- ou:{easy:'Easy: two numbers multiplied, both rounded the same way. Decide if each number was rounded up or down, then decide if the estimate is too big or too small.',medium:'Medium: divisions too. Rounding the number you divide by UP makes the answer SMALLER, so think about each number\'s effect.',hard:'Hard: fractions and algebraic expressions rounded to the nearest whole number, nearest 10 or 1 d.p. (is the estimate of x²/y too big or too small?), "which calculation overestimates?" (2025 O-Level P1 Q4), subtractions, and cases where you cannot tell without calculating.'}};
+ ou:{easy:'Easy: two numbers multiplied, both rounded the same way. Decide if each number was rounded up or down, then decide if the estimate is too big or too small.',medium:'Medium: divisions too. Rounding the number you divide by UP makes the answer SMALLER, so think about each number\'s effect.',hard:'Hard: fractions and algebraic expressions rounded to the nearest whole number, nearest 10 or 1 d.p. (is the estimate of x² ÷ y too big or too small?), "which calculation overestimates?" (2025 O-Level P1 Q4), subtractions, and cases where you cannot tell without calculating.'}};
 const IDEAS={
  round:['<b>Step 1:</b> find the digit in the place you are rounding to (for the nearest 10, the tens digit).','<b>Step 2:</b> look at the next digit on its right (the deciding digit). If it is <b>5 or more</b>, round up by adding 1 to the digit. If it is <b>less than 5</b>, round down: the digit stays the same.','<b>Step 3:</b> put zeros as place holders after it. For decimals, drop the digits after it.',`A number exactly halfway, like ${M('275')}, is rounded up by convention: ${M('275 = 280')} (to the nearest 10).`,`Do not round twice. ${M('96.482')} to the nearest whole number is ${M('96')}, not 97 (from 96.5).`,'When the degree of accuracy is stated, we use the = sign: 275 = 280 (to the nearest 10).',`Numbers that round to ${M('400')} (to the nearest 100) go from ${M('350')} up to just below ${M('450')}.`],
  sfw:['<b>Rule 1:</b> all non-zero digits are significant. 7258 has 4 s.f.','<b>Rule 2:</b> zeros between non-zero digits are significant. 302 008 has 6 s.f.','<b>Rule 5:</b> zeros at the end of a whole number may or may not be significant, depending on how it was rounded. 7500 has 2 s.f. if it is correct to the nearest 100, but 3 s.f. if it is correct to the nearest 10.','To round to <i>n</i> s.f.: count <i>n</i> significant figures from the left, look at the next digit, round, then fill the rest of the places with zeros.',`The place holder zeros keep the size of the number: ${M('7258 = 7260')} (to 3 s.f.), not 726.`,`If a 9 is rounded up, carry 1 to the left: ${M('8982 = 9000')} (to 2 s.f.).`],
  sfd:['<b>Rule 3:</b> in a decimal, the zeros before the first non-zero digit are not significant. 0.057 has 2 s.f., the same as 5.7.','<b>Rule 4:</b> in a decimal, zeros after a non-zero digit are significant. 13.0 cm is more accurate than 13 cm, and 0.0500 has 3 s.f.','Start counting s.f. at the first non-zero digit. Every digit after it counts, including zeros.',`Keep a zero at the end if it is one of your s.f.: ${M('0.006 0195 = 0.006 020')} (to 4 s.f.).`,`After a carry, count again: ${M('0.9999 = 1.00')} (to 3 s.f.). Writing 1.000 would give 4 s.f.`,'More significant figures means more accurate. Changing units (5.7 cm = 0.057 m) does not change the accuracy.'],
  real:['<b>Approximation</b> rounds a <i>given</i> number. <b>Estimation</b> makes a sensible guess of an <i>unknown</i> quantity, so we write ≈.','In real life we sometimes always round <b>up</b> (enough buses for everyone) or always round <b>down</b> (sweets you can afford, cash bills to the nearest 5 cents, a safe maximum load).','To check a calculator answer, round each number and work it out in your head. If the answer is far away, you probably keyed something wrong.','Currency: use an easy amount. If 1 baht = S$0.041 212, then 100 baht ≈ S$4.','Value for money: compare the cost of the <b>same amount</b>. If two estimates are very close, estimate more carefully (round less).'],
- est:['O-Level: "By rounding each number to 1 (or 2, 3) significant figure(s), estimate …". Round <b>every</b> number first, then calculate.','Count significant figures from the first non-zero digit: 48.7 ≈ 50 (1 s.f.), 48.7 ≈ 49 (2 s.f.), 0.037 26 ≈ 0.0373 (3 s.f.).','Keep significant zeros: 0.7996 = 0.800 (to 3 s.f.), not 0.8.','Show the numbers you use, e.g. ≈ 125 × 0.800. The mark scheme gives a mark for this line.',`Square roots: after rounding, the number is a perfect square, e.g. ${M('√143.7 ≈ √144 = 12')} (3 s.f.).`,`Cube roots: ${M('∛1.7284 ≈ ∛1.728 = 1.2')} (4 s.f.), ${M('∛7.96 ≈ ∛8 = 2')} (1 s.f.).`,'Your estimate should be close to the calculator answer. If not, check your working.'],
+ est:['O-Level: "By rounding each number to 1 (or 2, 3) significant figure(s), estimate …". Round <b>every</b> number first, then calculate.','Count significant figures from the first non-zero digit: 48.7 ≈ 50 (1 s.f.), 48.7 ≈ 49 (2 s.f.), 0.037 26 ≈ 0.0373 (3 s.f.).','Keep significant zeros: 0.7996 = 0.800 (to 3 s.f.), not 0.8.','Show the numbers you use, e.g. ≈ 125 × 0.800. The mark scheme gives a mark for this line.',`Square roots: after rounding, the number is a perfect square, e.g. ${M(rad('143.7')+' ≈ '+rad('144')+' = 12')} (3 s.f.).`,`Cube roots: ${M(crt('1.7284')+' ≈ '+crt('1.728')+' = 1.2')} (4 s.f.), ${M(crt('7.96')+' ≈ '+crt('8')+' = 2')} (1 s.f.).`,'Your estimate should be close to the calculator answer. If not, check your working.'],
  ou:['A number that is rounded <b>up</b> got bigger. A number rounded <b>down</b> got smaller.','For × and +: making a number bigger makes the answer bigger.','For ÷: making the number you <b>divide by</b> bigger makes the answer <b>smaller</b> (12 ÷ 4 = 3 but 12 ÷ 6 = 2). For −: taking away more leaves less.','If every change makes the answer bigger, the estimate is an <b>overestimate</b>. If every change makes it smaller, it is an <b>underestimate</b>.','If the changes pull in opposite directions, you cannot tell without calculating.','In a fraction, rounding the <b>top</b> up makes the answer bigger, but rounding the <b>bottom</b> up makes it smaller. In b − c on the bottom, rounding c up makes the bottom smaller, so the answer bigger.','O-Level wording: "82.5 and 3.35 were both rounded down, so 80 × 3 = 240 is less than the actual distance. The actual distance is greater than 240 km."']};
 
 let mode='easy',tab='round';
@@ -416,7 +503,7 @@ function tabCount(t,m){return ST.done[t+'-'+m]||0}
 function showST(){let d=0;for(const t of TABS)for(const m of['easy','medium','hard'])d+=tabCount(t.id,m);
  $('overallText').textContent=`${d} question${d===1?'':'s'} completed`;$('overallSub').textContent=`${cap(mode)} · ${TABS.find(t=>t.id===tab).name}: ${tabCount(tab,mode)}`;
  $('overallBar').style.width=Math.min(100,100*(d%10)/10+(d&&d%10===0?100:0))+'%';renderTabs()}
-function renderTabs(){$('tabs').innerHTML=TABS.map(t=>`<button type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id===tab}">${IC[t.id]}${t.name}<span class="tc">${tabCount(t.id,mode)}</span></button>`).join('')}
+function renderTabs(){$('tabs').innerHTML=TABS.map((t,i)=>`<button type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id===tab}">${IC[t.id]}${i+1}. ${t.name}<span class="tc">${tabCount(t.id,mode)}</span></button>`).join('')}
 
 /* ================= step engine ================= */
 let G=null;
@@ -439,14 +526,14 @@ function finishCard(){if(TEST)return tFinishBox();return`<div class="finish"><di
 function eyebrow(topic){if(TEST)return`<p class="eyebrow"><span class="src">Test question ${TEST.i+1} of ${TPLAN.length} · ${TPLAN[TEST.i].label}</span></p>`;return`<p class="eyebrow"><span class="src">${topic} · ${cap(mode)}</span><button class="btn small" type="button" data-act="new">New question</button></p>`}
 function ideasHTML(){return`<details class="ideas"${ideasOpen?' open':''}><summary>Key ideas</summary><ul>${IDEAS[tab].map(x=>`<li>${x}</li>`).join('')}</ul></details>`}
 function card(o){return()=>`${eyebrow(o.topic)}<h2>${o.h}</h2><div class="qtext">${typeof o.q==='function'?o.q():o.q}</div>${o.noBoard?'':`<div class="diagram" id="board">${G.board()}</div>`}`}
-function ctrls(s,o={}){const st=s.st;return`<div class="row">${o.noCheck?'':`<button class="btn primary" type="button" data-act="chk">${o.checkLabel||'Check'}</button>`}${(st.tries>=1||o.hintNow)&&s.hint?'<button class="btn small" type="button" data-act="hint">Hint</button>':''}${st.tries>=2?'<button class="btn small soft" type="button" data-act="show">Show answer</button>':''}</div>${st.hint&&s.hint?`<div class="fb hint">${typeof s.hint==='function'?s.hint():s.hint}</div>`:''}<p class="fb" data-fb aria-live="polite"></p>`}
+function ctrls(s,o={}){const st=s.st;return`<div class="row">${o.noCheck?'':`<button class="btn primary" type="button" data-act="chk">${o.checkLabel||'Check'}</button>`}${s.hint?'<button class="btn small" type="button" data-act="hint">Hint</button>':''}${!o.noShow?'<button class="btn small soft" type="button" data-act="show">Show answer</button>':''}</div>${st.hint&&s.hint?`<div class="fb hint">${typeof s.hint==='function'?s.hint():s.hint}</div>`:''}<p class="fb" data-fb aria-live="polite"></p>`}
 const helpP=h=>h?`<p class="help">${h}</p>`:'';
 const DL=h=>`<div class="doneline">${h}</div>`;
 const DT=h=>`<div class="doneline txt">${h}</div>`;
 
 /* ================= digit tiles ================= */
 const PLN={'7':'ten millions','6':'millions','5':'hundred thousands','4':'ten thousands','3':'thousands','2':'hundreds','1':'tens','0':'ones','-1':'tenths','-2':'hundredths','-3':'thousandths','-4':'ten-thousandths','-5':'hundred-thousandths','-6':'millionths','-7':'ten-millionths','-8':'hundred-millionths'};
-const PAB={'7':'TM','6':'M','5':'HTh','4':'TTh','3':'Th','2':'H','1':'T','0':'O','-1':'1/10','-2':'1/100','-3':'1/1000','-4':'1/10⁴','-5':'','-6':'','-7':''};
+const PAB={'7':'TM','6':'M','5':'HTh','4':'TTh','3':'Th','2':'H','1':'T','0':'O','-1':fr(1,10),'-2':fr(1,100),'-3':fr(1,1000),'-4':fr(1,'10⁴'),'-5':'','-6':'','-7':''};
 function dRow(s,o={}){let html='',k=0,gap=false;
  for(const ch of grp(s)){if(ch===NB){gap=true;continue}if(ch==='.'){html+='<span class="dpt" aria-hidden="true">.</span>';continue}
   const i=k++;const tag=o.act?'button':'span';
@@ -830,7 +917,6 @@ MAKERS.real=makeReal;
 
 /* ================= Tab 5: estimate by rounding to 1, 2, 3 or 4 s.f. ================= */
 const pw=v=>/[.]/.test(v)?`(${v})`:v;
-const crt=x=>`<span class="sq"><sup style="font-size:.55em;margin-right:-.15em;align-self:flex-start">3</sup>√<span class="sr">${x}</span></span>`;
 const sigc=s=>String(s).replace('-','').replace('.','').replace(/^0+/,'').replace(/0+$/,'').length;
 const SM=(()=>{const smooth=m=>{for(const p of [2,3,5])while(m%p===0)m/=p;return m===1};const o={1:[1,2,3,4,5,6,7,8,9]};for(let n=2;n<=4;n++){o[n]=[];for(let m=10**(n-1);m<10**n;m++)if(smooth(m))o[n].push(m)}return o})();
 /* slot kinds: n = ordinary number, s = under a square root, c = under a cube root. g = rough size (power of ten) range */
@@ -876,7 +962,7 @@ function makeEst(){let T,key,n,vals,R,E,ok=false;
    if(!niceN(E,3))continue;if(T.top&&!(niceN(T.top(Rn),4)&&niceN(T.bot(Rn),4)))continue;
    vals=R.map(r=>estActual(r,n));if(vals.some(v=>v==null))continue;ok=true}}
  const exact=T.f(vals.map(Number)),Rn=R.map(Number);
- const roots=T.s.map((sl,i)=>sl.k?`${sl.k==='s'?'√':'∛'}${grp(R[i])} = ${gn(sl.k==='s'?Math.sqrt(Rn[i]):Math.cbrt(Rn[i]))}`:null).filter(Boolean);
+ const roots=T.s.map((sl,i)=>sl.k?`${(sl.k==='s'?rad:crt)(grp(R[i]))} = ${gn(sl.k==='s'?Math.sqrt(Rn[i]):Math.cbrt(Rn[i]))}`:null).filter(Boolean);
  G={live:true,hl:{},finishText:`A calculator gives ${gn(+exact.toPrecision(6))}…, so the estimate ${gn(E)} is close.`};
  G.board=()=>`<div class="expr"><span class="lbl">question</span>${T.html(vals.map(grp))}</div><div class="expr"><span class="lbl">numbers rounded to ${n} s.f.</span>≈ ${T.html(vals.map((v,i)=>{const lv=G.cur===0?liveVal('n'+i):R[i];return lv!=null?`<span class="rv">${grp(lv)}</span>`:'<span class="qm">?</span>'}))}${G.cur>=2?` = <span class="fin">${gn(E)}</span>`:''}</div>${G.cur>=1&&roots.length?`<p class="cap">${roots.join(' , &nbsp;')}</p>`:''}`;
  G.paper=card({topic:'O-Level style estimation',h:`Estimate by rounding to ${n} s.f.`,q:`<p>By rounding each number to ${sfw_(n)}, estimate the value of</p><div class="expr" style="font-size:26px">${T.html(vals.map(grp))}</div><p class="help">Show the numbers you use. Do not use a calculator.</p>`});
@@ -1004,8 +1090,35 @@ function makeOUW(){const C=pick(OUW);let a,b;
    {h:`${ans.lab}, because its numbers are rounded to 1 significant figure.`,ok:false,why:'How many s.f. is not the point. Say whether each number is bigger or smaller than the actual one.'}],
    done:()=>DT(`${ans.lab}: both numbers were rounded ${ask==='over'?'up':'down'}, so ${ans.e} is ${ask==='over'?'more':'less'} than ${as} × ${b}.`)})];
  return G}
+/* real O-Level and prelim questions, with the paper shown above each one */
+const OUR=[
+ {src:'Adapted from 2021 O-Level P1 Q3',lv:'mh',n:1,q:'<p>Aisha drives at an average speed of 82.5 km/h for 3.35 hours.</p><p>By writing each number correct to 1 significant figure, estimate the distance travelled. Is the actual distance greater or less than your estimate? Explain.</p>',nm:['speed','time'],v:['82.5','3.35'],r:['80','3'],op:'×',e:'240',u:'km',w:'distance'},
+ {src:"Adapted from Crescent Girls' 2025 Prelim P1 Q3",lv:'h',n:2,q:'<p>The density of a gold bar is 19.32 g/cm³ and its mass is 37.51 g. Volume = mass ÷ density.</p><p>By writing each number correct to 2 significant figures, estimate the volume. Is the actual volume greater or less than your estimate? Explain.</p>',nm:['mass','density'],v:['37.51','19.32'],r:['38','19'],op:'÷',e:'2.0',u:'cm³',w:'volume'},
+ {src:'Adapted from a 2024 school prelim P1 Q7(b)',lv:'mh',n:1,q:'<p>A car travels at an average speed of 74.5 km/h for 2.25 hours.</p><p>By writing each number correct to 1 significant figure, estimate the distance travelled. Is the actual distance greater or less than your estimate? Explain.</p>',nm:['speed','time'],v:['74.5','2.25'],r:['70','2'],op:'×',e:'140',u:'km',w:'distance'},
+ {src:'Adapted from Dunman High 2025 Prelim P1 Q7',lv:'h',n:1,q:'<p>A train travels 341 km in 1.55 hours.</p><p>By writing each number correct to 1 significant figure, estimate its average speed. Is the actual speed greater or less than your estimate? Explain.</p>',nm:['distance','time'],v:['341','1.55'],r:['300','2'],op:'÷',e:'150',u:'km/h',w:'speed'}];
+function makeOUGold(){const L=[['A','58 × 19',['down','down']],['B','60 × 20',['up','up']],['C','55 × 20',['down','up']]];
+ G={hl:{},finishText:'B overestimates, because 58.11 and 19.2 were both rounded up. (Actual: $1115.71.)'};
+ G.board=()=>`<div class="tblw"><table class="tbl"><tr><th></th><th>calculation</th><th>58.11</th><th>19.2</th></tr>${L.map(x=>`<tr><td>${x[0]}</td><td class="n">${x[1]}</td>${x[2].map(d=>`<td>${G.cur>=1?`<span class="ar ${d==='up'?'u':'d'}">${d==='up'?'↑ up':'↓ down'}</span>`:'?'}</td>`).join('')}</tr>`).join('')}</table></div>`;
+ G.paper=card({topic:'Adapted from 2025 O-Level P1 Q4',h:'Which calculation overestimates?',q:`<p>The price of gold is $58.11 per gram. Mei buys 19.2 g of gold.</p><p>Each of these calculations can be used to estimate the cost.</p><p class="expr">${L.map(x=>`${x[0]}: ${x[1]}`).join(' &nbsp;&nbsp; ')}</p><p>Which calculation <b>must</b> give an overestimate of the cost? Explain how you know.</p>`});
+ const ud=[{v:'up',h:'rounded up'},{v:'down',h:'rounded down'}];
+ G.steps=[stRows({title:'Calculation B: what happened to each number?',rows:[{k:'a',lead:'58.11 → 60',opts:ud,ans:'up',why:'60 is more than 58.11.'},{k:'b',lead:'19.2 → 20',opts:ud,ans:'up',why:'20 is more than 19.2.'}],hint:'Is the new number bigger or smaller than the old one?',done:()=>DT('In B, both numbers were rounded up. In A, both were rounded down. In C, one went down and one went up.')}),
+  stCh({title:'Which calculation must overestimate the cost?',opts:[{h:'A: 58 × 19',why:'Both numbers were rounded down, so A is an underestimate.'},{h:'B: 60 × 20',ok:true},{h:'C: 55 × 20',why:'58.11 went down and 19.2 went up, so you cannot be sure without calculating.'}],col:false,done:()=>DT('B overestimates the cost.')}),
+  stCh({title:'Choose the best explanation',opts:[{h:'Both numbers were rounded up, so their product is greater than the actual cost',ok:true},{h:'60 × 20 is easy to work out',why:'That does not tell us if it is too big.'},{h:'60 × 20 has the biggest answer of the three',why:'That compares the estimates with each other, not with the actual cost.'}],done:()=>DT('Both numbers were rounded up, so the product is greater than the actual cost.')})];
+ return G}
+function makeOUReal(){const list=OUR.filter(x=>x.lv.includes(mode[0]));if(mode==='hard'&&chance(.25))return makeOUGold();const Q=pick(list);
+ const dir=Q.v.map((v,i)=>+Q.r[i]>+v?'up':'down'),eff=dir.map((d,i)=>(d==='up'?1:-1)*(Q.op==='÷'&&i===1?-1:1)),over=eff[0]>0,act=Q.op==='×'?+Q.v[0]*+Q.v[1]:+Q.v[0]/+Q.v[1];const ex=(a,b)=>Q.op==='×'?`${a} × ${b}`:fr(a,b);
+ const why=`${Q.v[0]} was rounded ${dir[0]} and ${Q.v[1]} was rounded ${dir[1]}${Q.op==='÷'&&eff[1]!==(dir[1]==='up'?1:-1)?`, and dividing by a ${dir[1]==='up'?'bigger':'smaller'} number makes the answer ${dir[1]==='up'?'smaller':'bigger'}`:''}`;
+ G={hl:{},finishText:`${cap(Q.w)} ≈ ${Q.e} ${Q.u}. The actual ${Q.w} is ${over?'less':'greater'}: a calculator gives ${gn(+act.toPrecision(5))} ${Q.u}.`};
+ G.board=()=>`<div class="tblw"><table class="tbl"><tr><th></th><th>actual</th><th>${Q.n} s.f.</th><th>rounded</th></tr>${Q.v.map((v,i)=>`<tr><td>${Q.nm[i]}</td><td class="n">${v}</td><td class="r">${G.cur>=1?Q.r[i]:'?'}</td><td>${G.cur>=3?`<span class="ar ${dir[i]==='up'?'u':'d'}">${dir[i]==='up'?'↑ up':'↓ down'}</span>`:''}</td></tr>`).join('')}</table></div>${G.cur>=2?`<div class="expr">${Q.w} ≈ ${ex(...Q.r)} = <span class="fin">${Q.e} ${Q.u}</span></div>`:''}`;
+ G.paper=card({topic:Q.src,h:'Estimate, then compare',q:Q.q});
+ const ud=[{v:'up',h:'rounded up'},{v:'down',h:'rounded down'}];
+ G.steps=[stIn({title:`Write each number correct to ${sfw_(Q.n)}`,fields:Q.v.map((v,i)=>({k:'n'+i,pre:`${v} ≈`,ans:Q.r[i]})),hint:'Count from the first non-zero digit, then look at the next digit.',done:()=>DL(Q.v.map((v,i)=>`${v} ≈ ${Q.r[i]}`).join(' , &nbsp;'))}),
+  stIn({title:`Estimate the ${Q.w}`,fields:[{k:'e',pre:`${ex(...Q.r)} =`,post:Q.u,ans:Q.e}],hint:'Use only the rounded numbers.',done:()=>DL(`${Q.w} ≈ ${ex(...Q.r)} = ${Q.e} ${Q.u}`)}),
+  stRows({title:'Was each number rounded up or down?',rows:Q.v.map((v,i)=>({k:'r'+i,lead:`${v} → ${Q.r[i]}`,opts:ud,ans:dir[i],why:`${Q.r[i]} is ${dir[i]==='up'?'more':'less'} than ${v}.`})),hint:'Compare the rounded number with the actual number.',done:()=>DT(`${Q.v[0]} was rounded ${dir[0]} and ${Q.v[1]} was rounded ${dir[1]}.`)}),
+  stCh({title:`Is the actual ${Q.w} greater or less than ${Q.e} ${Q.u}?`,keep:true,hint:Q.op==='÷'?'Rounding the top up makes the answer bigger. Rounding the bottom up makes the answer smaller.':'If both numbers are made smaller, what happens to their product?',opts:[{h:`Greater. ${why}, so ${Q.e} is an underestimate.`,ok:!over,why:'Look at the effect of each rounding on the answer again.'},{h:`Less. ${why}, so ${Q.e} is an overestimate.`,ok:over,why:'Look at the effect of each rounding on the answer again.'}],done:()=>DT(`${over?'Less':'Greater'}. ${why}, so ${Q.e} is an ${over?'overestimate':'underestimate'}.`)})];
+ return G}
 const makeOU1=makeOU;
-MAKERS.ou=()=>mode==='hard'&&chance(.55)?(chance(.65)?makeOUX():makeOUW()):makeOU1();
+MAKERS.ou=()=>!TEST&&mode!=='easy'&&chance(.3)?makeOUReal():mode==='hard'&&chance(.55)?(chance(.65)?makeOUX():makeOUW()):makeOU1();
 
 /* ================= events ================= */
 document.addEventListener('input',e=>{const t=e.target;if(t.matches('input.box'))t.classList.remove('bad');if(t.matches('input.dbox')){t.classList.remove('bad');t.value=t.value.replace(/\D/g,'').slice(-1);if(t.value){const all=[...document.querySelectorAll('.step.now input.dbox')];const nx=all[all.indexOf(t)+1];if(nx)nx.focus()}}});
@@ -1100,6 +1213,222 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(!t
  if(!TEST)return;if(a==='hint')return tHelp('hint');if(a==='show')return tHelp('show');if(a==='prev')return tGo(TEST.i-1);if(a==='nextq')return tGo(TEST.i+1);if(a==='go')return tGo(+t.dataset.j);if(a==='next')return tNextUnfinished();if(a==='quit')return tQuit()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.tdot[data-t="go"]')){e.preventDefault();tGo(+e.target.dataset.j)}});
 newQ();
+</script>
+<script>
+/* ===== shared features: maths answer boxes, keypad, Explore, cheat sheet =====
+   The same block is used by the six Sec 1 apps (Ch 1 to 6). Each app calls KIT({...}) once with its own
+   keypad, Explore demos and cheat sheet.
+   Maths answer boxes: every answer <input> the app draws is hidden and a MathLive <math-field> sits right
+   after it. What the student types is written back to the input as plain text (3/4, x^2), so the app's own
+   checking code does not change. If MathLive cannot load, the plain inputs still work. */
+const KIT=(()=>{
+const HASML=!!(window.MathfieldElement&&window.customElements&&customElements.get('math-field'));
+if(HASML){MathfieldElement.fontsDirectory='https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/';MathfieldElement.soundsDirectory=null}
+/* typeset LaTeX, used as M`\frac{1}{2}` */
+function M(s,...v){const t=typeof s==='string'?s:String.raw(s,...v);
+ try{return `<span class="mx">${window.MathLive?MathLive.convertLatexToMarkup(t,{defaultMode:'inline-math'}):MathfieldElement&&t}</span>`}catch(e){return `<span class="mx">${t}</span>`}}
+
+const MBSEEN=new Map();/* plain text -> the LaTeX the student typed, so a redrawn box shows exactly the same thing */
+function mbPlain(L){let i=0;const s=L;
+ const arg=()=>{while(s[i]===' ')i++;if(s[i]==='{'){i++;const r=run('}');i++;return r}if(s[i]==='\\'){return cmd()}return s[i++]||''};
+ const whole=t=>{if(t[0]!=='(')return false;let d=0;for(let j=0;j<t.length;j++){if(t[j]==='(')d++;if(t[j]===')'&&--d===0)return j===t.length-1}return false};
+ const wrap=t=>/^[-−]?[\w.]*$/.test(t)||whole(t)?t:`(${t})`;
+ function frac(out){const a=arg(),b=arg();if(!a&&!b)return'';const nx=s.slice(i).replace(/^(\\,|\s)+/,'');const core=wrap(a)+'/'+wrap(b);
+  if(/\d$/.test(out))return' '+core;/* mixed number */
+  return /^([a-zA-Z(]|\\left\()/.test(nx)?`(${core})`:core}
+ function cmd(out=''){const m=/^\\([a-zA-Z]+|.)/.exec(s.slice(i));i+=m?m[0].length:1;const c=m?m[1]:'';
+  if(/^[dt]?frac$/.test(c))return frac(out);
+  if(c==='sqrt'){let n='';if(s[i]==='['){const e=s.indexOf(']',i);n=s.slice(i+1,e);i=e+1}return(n==='3'?'cbrt':'sqrt')+`(${arg()})`}
+  if(c==='placeholder'){if(s[i]==='[')i=s.indexOf(']',i)+1;arg();return''}
+  if(/^(text|mathrm|operatorname|mathit|mathbf)$/.test(c))return arg();
+  return{times:'×',cdot:'×',ast:'×',div:'÷',lbrace:'{',rbrace:'}',lbrack:'[',rbrack:']',lparen:'(',rparen:')',' ':' ',':':' ',';':' ',colon:':',degree:'°',circ:'°',pi:'π',minus:'-','%':'%','$':'$'}[c]||''}
+ function run(end){let o='';while(i<s.length&&s[i]!==end){const ch=s[i];
+   if(ch==='\\')o+=cmd(o);
+   else if(ch==='^'){i++;const p=arg();if(p)o+=p==='°'?p:'^'+(/^\d+$|^[a-z]$/.test(p)?p:`(${p})`)}
+   else if(ch==='{'){i++;o+=run('}');i++}
+   else if(ch==='~'){o+=' ';i++}
+   else if(ch==='*'){o+='×';i++}
+   else{if(ch!==' ')o+=ch;i++}}
+  return o}
+ return run('').replace(/\s+/g,' ').trim()}
+function mbLatex(t){t=String(t==null?'':t);if(!t)return'';if(MBSEEN.has(t))return MBSEEN.get(t);
+ const atom='(\\((?:[^()]|\\([^()]*\\))*\\)|[\\d.]+[a-z]?|[a-z])',un=x=>/^\(.*\)$/.test(x)?x.slice(1,-1):x;
+ return t.replace(/−/g,'-').replace(/\^\(([^()]*)\)/g,'^{$1}').replace(/\^(-?\w+)/g,'^{$1}')
+  .replace(/(\d) (?=\d+\s*\/)/g,'$1')
+  .replace(new RegExp(atom+'\\s*/\\s*'+atom,'gi'),(m,a,b)=>`\\frac{${un(a)}}{${un(b)}}`)
+  .replace(/×/g,'\\times ').replace(/÷/g,'\\div ').replace(/π/g,'\\pi ')}
+const mbPh=t=>!t?'':/[a-z]{2,}/i.test(t.replace(/^e\.g\.\s*/,''))?`\\text{${t}}`:/^e\.g\./.test(t)?`\\text{e.g. }${mbLatex(t.replace(/^e\.g\.\s*/,''))}`:mbLatex(t);
+
+const IVAL=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+const COARSE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+function mbUpgrade(inp,cfg){
+ if(inp._mf||!inp.isConnected)return;
+ const cs=getComputedStyle(inp),w=inp.offsetWidth,h=inp.offsetHeight,had=document.activeElement===inp;
+ const mf=document.createElement('math-field');inp._mf=mf;mf._inp=inp;mf.className='mb';
+ mf.setAttribute('math-virtual-keyboard-policy',COARSE?'auto':'manual');
+ mf.setAttribute('aria-label',inp.getAttribute('aria-label')||'Your answer');if(inp.title)mf.title=inp.title;
+ if(w)mf.style.minWidth=Math.min(w,320)+'px';if(h)mf.style.minHeight=h+'px';if(w)mf.style.fontSize=cs.fontSize;
+ if(inp.placeholder)mf.setAttribute('placeholder',mbPh(inp.placeholder));
+ inp.setAttribute('data-mb','');inp.tabIndex=-1;inp.insertAdjacentElement('afterend',mf);
+ try{mf.inlineShortcuts={};mf.smartFence=true;mf.smartMode=false;mf.mathModeSpace='\\ ';mf.menuItems=[];mf.popoverPolicy='off';mf.environmentPopoverPolicy='off'}catch(e){}
+ const set=v=>{const p=mf.value;if(mbPlain(p)!==v)mf.setValue(mbLatex(v),{silenceNotifications:true})};
+ if(IVAL.get.call(inp))set(IVAL.get.call(inp));
+ if(inp.disabled||inp.readOnly)mf.readOnly=true;
+ Object.defineProperty(inp,'value',{configurable:true,get(){return IVAL.get.call(inp)},set(v){v=String(v==null?'':v);IVAL.set.call(inp,v);set(v)}});
+ Object.defineProperty(inp,'placeholder',{configurable:true,get(){return inp.getAttribute('placeholder')||''},set(v){if(v===inp.getAttribute('placeholder'))return;inp.setAttribute('placeholder',v);mf.setAttribute('placeholder',mbPh(v))}});
+ inp.focus=()=>mf.focus();inp.select=()=>mf.executeCommand('selectAll');inp.setSelectionRange=()=>{};
+ /* MathLive reports typing a moment late, so the box is read again on Enter and when it loses focus */
+ const sync=()=>{const L=mf.value,p=mbPlain(L);MBSEEN.set(p,L);if(p===IVAL.get.call(inp))return;IVAL.set.call(inp,p);inp.dispatchEvent(new Event('input',{bubbles:true}))};
+ mf.addEventListener('input',e=>{e.stopPropagation();sync()});mf.addEventListener('focusout',()=>{if(inp.isConnected)sync()});
+ mf.addEventListener('change',e=>e.stopPropagation());
+ mf.addEventListener('keydown',e=>e.stopPropagation());
+ mf.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();sync();inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))}},true);
+ mf.addEventListener('focusin',()=>{KITLAST=mf});
+ if(had)mf.focus();
+}
+let KITLAST=null;
+const KEYS={neg:['-','-','minus sign'],frac:['\\frac{\\square}{\\square}','\\frac{#@}{#?}','fraction'],mixed:['1\\frac{\\square}{\\square}','\\frac{#?}{#?}','fraction part of a mixed number'],sq:['\\square^{2}','#@^{2}','squared'],pow:['\\square^{n}','#@^{#?}','power'],
+ times:['\\times','\\times','times'],plus:['+','+','plus'],br:['(\\;)','\\left(#?\\right)','brackets'],eq:['=','=','equals'],comma:[',',',','comma'],colon:[':',':','colon'],dot:['.','.','decimal point'],
+ lt:['\\leftarrow',null,'move left','moveToPreviousChar'],rt:['\\rightarrow',null,'move right','moveToNextChar'],bk:['⌫',null,'delete','deleteBackward']};
+function mbKeys(list,scope){const b=document.createElement('div');b.className='mbkeys';b.setAttribute('role','group');b.setAttribute('aria-label','Maths keypad');
+ list.forEach(k=>{const d=KEYS[k]||[k,k,k];const x=document.createElement('button');x.type='button';x.title=d[2];x.setAttribute('aria-label',d[2]);x.innerHTML=k==='bk'?'⌫':M(d[0]);
+  x.addEventListener('pointerdown',e=>e.preventDefault());x.addEventListener('mousedown',e=>e.preventDefault());
+  x.addEventListener('click',e=>{e.stopPropagation();const all=[...scope.querySelectorAll('math-field.mb')].filter(f=>!f.readOnly);if(!all.length)return;
+   const f=all.includes(KITLAST)?KITLAST:all.find(f=>!f.value)||all[0];f.focus();KITLAST=f;
+   if(d[3])f.executeCommand(d[3]);else f.executeCommand(['insert',d[1],{focus:true,selectionMode:'placeholder'}])});b.appendChild(x)});
+ return b}
+function mbSweep(cfg){
+ const ins=[...document.querySelectorAll('.page input')].filter(i=>!i._mf&&i.matches(cfg.boxes)&&!i.closest('#explore,.csx-wrap,.twho')&&i.id!=='tName'&&i.id!=='tClass'&&i.offsetWidth);
+ ins.forEach(i=>mbUpgrade(i,cfg));
+ const scopes=new Set(ins.map(i=>i.closest(cfg.scope)).filter(Boolean));
+ scopes.forEach(sc=>{let ks=[];sc.querySelectorAll('input[data-mb]').forEach(i=>{if(!i.disabled)cfg.keys(i).forEach(k=>{if(!ks.includes(k))ks.push(k)})});
+  const old=sc.querySelector('.mbkeys');if(old)old.remove();if(!ks.length)return;
+  const pad=mbKeys([...ks,'lt','rt','bk'],sc);const last=[...sc.querySelectorAll('math-field.mb')].pop();
+  let at=last;const stop=cfg.row||'.eqrow,.frow,.row,.amtrow,.ansrow,table,.tblw,p,label';let r=last.closest(stop);while(r&&sc.contains(r)&&r!==sc){at=r;r=r.parentElement&&r.parentElement.closest(stop)}
+  at.insertAdjacentElement('afterend',pad)})}
+
+/* ---- Explore: small demos with sliders and buttons ----
+   demo = {t:title, p:instruction, s:{start values}, c:[controls], v:S=>picture, on:{action(S,arg)}, q:[{a:question,o:[options],k:correct,w:why}]}
+   controls: ['r',key,label,min,max,step]  ['s',key,label,[[value,text]...]]  ['b',action,label] */
+const fmN=n=>String(n).replace('-','−');
+function xDemo(d){const S=JSON.parse(JSON.stringify(d.s||{}));const c=document.createElement('section');c.className='xcard';
+ c.innerHTML=`<h3>${d.t}</h3><p>${d.p}</p><div class="xctl"></div><div class="xv" aria-live="polite"></div>${d.q?`<div class="xq"><p></p><div class="o"></div><p class="w" aria-live="polite"></p></div>`:''}`;
+ const ctl=c.querySelector('.xctl'),v=c.querySelector('.xv');
+ const draw=()=>{v.innerHTML=d.v(S);ctl.querySelectorAll('[data-r]').forEach(i=>{i.nextElementSibling.textContent=fmN(S[i.dataset.r]);if(+i.value!==S[i.dataset.r])i.value=S[i.dataset.r]});
+  ctl.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(S[b.dataset.s])===b.dataset.v))};
+ (d.c||[]).forEach(k=>{
+  if(k[0]==='r'){const l=document.createElement('label');l.innerHTML=`<span>${k[2]}</span><input type="range" data-r="${k[1]}" min="${k[3]}" max="${k[4]}" step="${k[5]||1}"><output></output>`;const i=l.querySelector('input');i.value=S[k[1]];i.oninput=()=>{S[k[1]]=+i.value;if(d.fix)d.fix(S,k[1]);draw()};ctl.appendChild(l)}
+  else if(k[0]==='s'){const g=document.createElement('div');g.className='xseg';g.setAttribute('role','group');g.setAttribute('aria-label',(k[2]||'Choose').replace(/<[^>]+>/g,''));g.innerHTML=k[3].map(o=>`<button type="button" data-s="${k[1]}" data-v="${o[0]}">${o[1]}</button>`).join('');
+   g.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const o=k[3].find(o=>String(o[0])===b.dataset.v);S[k[1]]=o[0];if(d.fix)d.fix(S,k[1]);draw()};ctl.appendChild(g)}
+  else{const b=document.createElement('button');b.type='button';b.className='xbtn';b.innerHTML=k[2];b.onclick=()=>{d.on[k[1]](S,k[3]);draw()};ctl.appendChild(b)}});
+ if(!ctl.children.length)ctl.remove();
+ v.addEventListener('click',e=>{const x=e.target.closest('[data-on]');if(!x)return;const[a,...r]=x.dataset.on.split(':');d.on[a](S,r.join(':'));draw()});
+ v.addEventListener('keydown',e=>{const x=e.target.closest('[data-on]');if(x&&x.tagName!=='BUTTON'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const[a,...r]=x.dataset.on.split(':');d.on[a](S,r.join(':'));draw()}});
+ if(d.q){let n=0;const box=c.querySelector('.xq'),show=()=>{const q=d.q[n%d.q.length];box.querySelector('p').innerHTML='<b>Predict:</b> '+q.a;const w=box.querySelector('.w');w.className='w';w.textContent='';
+   box.querySelector('.o').innerHTML=q.o.map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join('');};
+  box.querySelector('.o').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.nx){n++;show();return}const q=d.q[n%d.q.length],ok=+b.dataset.i===q.k,w=box.querySelector('.w');b.className=ok?'y':'n';w.className='w '+(ok?'y':'n');w.innerHTML=ok?'Yes. '+q.w:'Not quite. Try it on the picture above, then choose again.';
+   if(ok){box.querySelectorAll('.o button').forEach(x=>x.disabled=true);if(d.q.length>1)box.querySelector('.o').insertAdjacentHTML('beforeend','<button type="button" data-nx="1">Another one</button>')}};show()}
+ draw();return c}
+
+const TEX=M;
+function KIT(cfg){
+ const page=document.querySelector('.page'),$k=s=>document.querySelector(s);
+ cfg.boxes=cfg.boxes||'input.box,input.amt,input.exp';cfg.scope=cfg.scope||'.step';cfg.keys=cfg.keys||(()=>[]);
+ /* Explore */
+ const xp=document.createElement('section');xp.id='explore';xp.hidden=true;xp.setAttribute('aria-label','Explore');$k('.page>.grid').insertAdjacentElement('beforebegin',xp);
+ const btn=$k('#xpBtn'),modes=btn.parentElement;let on=false,shown=null,lastMode=null;
+ const fill=()=>{const t=cfg.tab(),e=cfg.explore[t];$k('.tabbar').classList.toggle('noexp',!e);if(!on||shown===t)return;if(!e){leave();return}shown=t;xp.innerHTML=`<h2>Explore: ${e.h}</h2><div class="xgrid"></div>`;const g=xp.querySelector('.xgrid');e.d.forEach(d=>g.appendChild(xDemo(d)))};
+ const enter=()=>{if(on)return;on=true;shown=null;lastMode=modes.querySelector('[data-mode][aria-pressed="true"]');document.body.classList.add('exploring');xp.hidden=false;btn.setAttribute('aria-pressed','true');modes.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed','false'));fill()};
+ function leave(b){if(!on)return;on=false;document.body.classList.remove('exploring');xp.hidden=true;btn.setAttribute('aria-pressed','false');const m=b||lastMode;modes.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===m))}
+ btn.onclick=e=>{e.stopPropagation();enter()};
+ document.addEventListener('click',e=>{const m=e.target.closest('[data-mode]');if(m&&on)leave(m);if(e.target.closest('#tOpen,#tBtn'))leave();});
+ /* the apps redraw the tabs bar on every click, so look at the click on its way down and act once the app has finished */
+ document.addEventListener('click',e=>{if(e.target.closest('#tabs button'))setTimeout(()=>{if(on&&cfg.explore[cfg.tab()])modes.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed','false'));fill()})},true);
+ fill();
+ /* cheat sheet */
+ const cs=document.createElement('div');cs.className='csx-wrap';cs.hidden=true;cs.setAttribute('role','dialog');cs.setAttribute('aria-modal','true');cs.setAttribute('aria-labelledby','csH');
+ cs.innerHTML=`<div class="csbox"><div class="csh"><h2 id="csH">${cfg.cheat.h}</h2><div class="row"><button class="btn small" type="button" id="csPrint">Print</button><button class="btn small primary" type="button" id="csClose">Close</button></div></div><div class="csg">${cfg.cheat.c.map(([h,b])=>`<section class="csc"><h3>${h}</h3>${b}</section>`).join('')}</div></div>`;
+ document.body.appendChild(cs);
+ const csOff=()=>{cs.hidden=true;document.body.classList.remove('csopen');$k('#csOpen').focus()};
+ $k('#csOpen').onclick=()=>{cs.hidden=false;document.body.classList.add('csopen');cs.scrollTop=0;$k('#csClose').focus()};
+ cs.onclick=e=>{if(e.target===cs||e.target.id==='csClose')csOff();if(e.target.id==='csPrint')window.print()};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!cs.hidden)csOff()});
+ /* maths answer boxes */
+ if(HASML){let q=false;const go=()=>{q=false;mbSweep(cfg)};
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes'){const i=m.target;if(i._mf)i._mf.readOnly=i.disabled||i.readOnly;else q=true}else if(m.addedNodes.length)q=true}if(q)go()}).observe(page,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','readonly','hidden','open']});go()}
+}
+KIT.M=TEX;
+/* put a key into one box: KIT.key(input,'frac') */
+KIT.key=(inp,k)=>{const f=inp._mf,d=KEYS[k]||[k,k,k];if(!f)return false;f.focus();KITLAST=f;f.executeCommand(['insert',d[1],{focus:true,selectionMode:'placeholder'}]);return true};
+return KIT})();
+/* ---- Approximation Lab: Explore and cheat sheet ---- */
+(()=>{
+const T=KIT.M,say=h=>`<div class="xsay">${h}</div>`;
+/* a number line from L to U with ten parts, the halfway mark and an arrow to the nearer end */
+function zoom(v,st){const L=Math.floor(v/st)*st,U=L+st,W=560,p=46,X=x=>p+(x-L)/st*(W-2*p),y=62,up=v-L>=st/2,t=up?U:L;let s='';
+ if(v!==t){const d=up?1:-1;s+=`<line x1="${X(v)}" y1="${y}" x2="${X(t)-d*8}" y2="${y}" stroke="var(--ok)" stroke-width="8" opacity=".8"/><path d="M${X(t)} ${y}l${-d*14} -10v20z" fill="var(--ok)"/>`}
+ s+=`<line x1="${p-20}" y1="${y}" x2="${W-p+20}" y2="${y}" stroke="var(--ink)" stroke-width="2"/>`;for(let i=0;i<=10;i++)s+=`<line x1="${X(L+st*i/10)}" y1="${y-(i%10?i===5?12:6:15)}" x2="${X(L+st*i/10)}" y2="${y+(i%10?i===5?12:6:15)}" stroke="${i===5?'var(--sel)':'var(--ink)'}" stroke-width="2"/>`;
+ [[L,!up],[U,up]].forEach(([n,on])=>s+=`<text class="m" x="${X(n)}" y="${y+38}" text-anchor="middle" font-size="20" font-weight="${on?700:400}" fill="${on?'var(--ok)':'var(--ink)'}">${grp(n)}</text>`);
+ s+=`<text x="${X(L+st/2)}" y="${y+36}" text-anchor="middle" font-size="14" fill="var(--sel)">halfway ${grp(L+st/2)}</text><path d="M${X(v)} ${y-5}l-8 -14h16z" fill="var(--acc)"/><text class="m" x="${X(v)}" y="${y-26}" text-anchor="middle" font-size="20" font-weight="700" fill="var(--acc)">${grp(v)}</text>`;
+ return{h:`<svg width="${W}" height="108" viewBox="0 0 ${W} 108" role="img" aria-label="${v} between ${L} and ${U}">${s}</svg>`,t,up,half:v-L===st/2}}
+/* digits coloured as significant, or place holder */
+const sigRow=(s)=>{const D=digs(s),f=D.findIndex(x=>x.d!==0);return dRow(s,{cls:i=>i>=f?'sig':'ns'})};
+const sfRow=(R,n)=>{const f=digs(R).findIndex(x=>x.d!==0);return dRow(R,{cls:i=>i>=f&&i<f+n?'sig':'ns'})};
+/* a rectangle for the actual product and one for the estimate */
+function rects(a,b,c,d){const m=Math.max(a,c),k=Math.max(b,d),u=Math.min(380/m,190/k);const box=(x,y,col,dash)=>`<rect x="3" y="${193-y*u}" width="${x*u}" height="${y*u}" fill="${col}" fill-opacity=".22" stroke="${col}" stroke-width="3" ${dash?'stroke-dasharray="8 5"':''}/>`;return `<svg width="390" height="198" viewBox="0 0 390 198" role="img" aria-label="Actual and estimated rectangles">${box(a,b,'var(--acc)')}${box(c,d,'var(--sel)',1)}</svg><div class="help"><b style="color:var(--acc)">solid: actual</b> &nbsp; <b style="color:var(--sel)">dashed: estimate</b></div>`}
+const EX={
+ round:{h:'which end is nearer?',d:[
+  {t:'Zoom in on the number line',p:'Move the number. Which multiple is it closer to?',s:{n:2347,k:100},c:[['r','n','Number',2000,3000],['s','k','Nearest',[[10,'nearest 10'],[100,'nearest 100'],[1000,'nearest 1000']]]],
+   v:S=>{const z=zoom(S.n,S.k);return z.h+say(`${grp(S.n)} = <b>${grp(z.t)}</b> (to the nearest ${grp(S.k)})<br><span class="help">${z.half?'Exactly halfway, so we agree to round up.':S.n===z.t?'It is already a multiple.':z.up?'Past halfway, so round up.':'Before halfway, so round down.'}</span>`)},
+   q:[{a:'2650 to the nearest 100 is …',o:['2600','2700','2650'],k:1,w:'It is exactly halfway, so round up.'},{a:'2996 to the nearest 10 is …',o:['2990','3000','3010'],k:1,w:'2996 is between 2990 and 3000, and closer to 3000.'}]},
+  {t:'Which numbers round to 400?',p:'Slide the number and collect every value that rounds to 400 (to the nearest 100).',s:{n:400,lo:400,hi:400},c:[['r','n','Number',330,470]],fix:S=>{if(Math.floor((S.n+50)/100)===4){S.lo=Math.min(S.lo,S.n);S.hi=Math.max(S.hi,S.n)}},
+   v:S=>{const X=v=>20+(v-320)*3.4,ok=S.n>=350&&S.n<450;return `<svg width="560" height="84" viewBox="0 0 560 84" role="img" aria-label="Numbers that round to 400"><line x1="10" y1="44" x2="550" y2="44" stroke="var(--ink)" stroke-width="2"/><rect x="${X(S.lo)}" y="34" width="${Math.max(4,X(S.hi)-X(S.lo))}" height="20" rx="5" fill="var(--ok)" opacity=".35"/>${[350,400,450].map(v=>`<line x1="${X(v)}" y1="32" x2="${X(v)}" y2="56" stroke="var(--ink)" stroke-width="2"/><text class="m" x="${X(v)}" y="78" text-anchor="middle" font-size="18" fill="var(--ink)">${v}</text>`).join('')}<circle cx="${X(S.n)}" cy="44" r="8" fill="${ok?'var(--ok)':'var(--bad)'}"/><text class="m" x="${X(S.n)}" y="22" text-anchor="middle" font-size="18" font-weight="700" fill="${ok?'var(--ok)':'var(--bad)'}">${S.n}</text></svg>`+say(`${S.n} rounds to <b>${Math.floor((S.n+50)/100)*100}</b>.<br>Smallest found: <b>${S.lo}</b>. Largest whole number found: <b>${S.hi}</b>.`)},
+   q:[{a:'The smallest whole number that rounds to 60 (to the nearest 10) is …',o:['54','55','56'],k:1,w:'55 is halfway and rounds up.'}]}]},
+ sfw:{h:'how much detail do you keep?',d:[
+  {t:'Turn the accuracy up and down',p:'Choose a number, then change the number of significant figures.',s:{v:'62419',n:3},c:[['s','v','Number',[['7258','7258'],['62419','62 419'],['89961','89 961'],['302008','302 008']]],['r','n','Significant figures',1,5]],
+   v:S=>{const n=Math.min(S.n,S.v.length),R=roundSF(S.v,n);return `<div class="help">Actual number</div>${dRow(S.v)}<div class="help">Rounded to ${n} s.f.</div>${sfRow(R,n)}`+say(`${grp(S.v)} = <b>${grp(R)}</b> (to ${n} s.f.)<br><span class="help">Highlighted digits are significant. Any grey zeros at the end are place holders. The difference is ${grp(Math.abs(+S.v- +R))}.</span>`)},
+   q:[{a:'89 961 correct to 3 s.f. is …',o:['900','89 900','90 000'],k:2,w:'The next digit is 6, so 899 becomes 900, and two place holders keep the size.'}]},
+  {t:'Why place holders matter',p:'Compare the length of each bar with the actual number, 7258.',s:{k:0},c:[['s','k','Answer',[[0,'7260'],[1,'726'],[2,'7000'],[3,'7']]]],
+   v:S=>{const v=[7260,726,7000,7][S.k],b=(n,y,c)=>`<rect x="2" y="${y}" width="${Math.max(2,n/7300*480)}" height="28" rx="5" fill="${c}"/><text class="m" x="${n/7300*480+10}" y="${y+21}" font-size="19" fill="var(--ink)">${n}</text>`;return `<svg width="550" height="76" viewBox="0 0 550 76" role="img" aria-label="Bars for 7258 and ${v}">${b(7258,4,'var(--acc)')}${b(v,42,S.k%2?'var(--bad)':'var(--ok)')}</svg>`+say(S.k%2?`${v} is nowhere near 7258. The place holder zeros are missing.`:`${v} is close to 7258. It is correct to ${S.k?1:3} s.f.`)}}]},
+ sfd:{h:'where do you start counting?',d:[
+  {t:'Same length, different units',p:'A pencil sharpener is 5.7 cm long. Change the unit. Does the accuracy change?',s:{u:1},c:[['s','u','Unit',[[0,'mm'],[1,'cm'],[2,'m'],[3,'km']]]],
+   v:S=>{const v=['57','5.7','0.057','0.000057'][S.u];return `<svg width="420" height="70" viewBox="0 0 420 70" role="img" aria-label="Ruler">${`<rect x="10" y="6" width="${5.7*50}" height="20" rx="5" fill="var(--acc)"/><rect x="10" y="32" width="400" height="34" rx="4" fill="var(--sel-soft)" stroke="var(--sel)"/>`+Array.from({length:9},(_,i)=>`<line x1="${10+i*50}" y1="32" x2="${10+i*50}" y2="46" stroke="var(--ink)" stroke-width="1.5"/><text x="${10+i*50+(i?0:6)}" y="62" text-anchor="middle" font-size="13" fill="var(--ink)">${i}</text>`).join('')}</svg>${sigRow(v)}`+say(`5.7 cm = <b>${grp(v)} ${['mm','cm','m','km'][S.u]}</b>. It always has <b>2 s.f.</b><br><span class="help">Zeros in front only show the place value. Start counting at the first non-zero digit.</span>`)},
+   q:[{a:'How many significant figures does 0.0305 have?',o:['2','3','4'],k:1,w:'3, 0 and 5 count. The zeros in front do not.'},{a:'How many significant figures does 0.0500 have?',o:['1','3','4'],k:1,w:'Zeros at the end of a decimal show accuracy, so 5, 0 and 0 count.'}]},
+  {t:'Round a decimal',p:'Change the number of significant figures and watch which digits are kept.',s:{v:'0.0060195',n:4},c:[['s','v','Number',[['0.0060195','0.006 0195'],['0.09996','0.099 96'],['13.047','13.047']]],['r','n','Significant figures',1,5]],
+   v:S=>{const mx=digs(S.v).length-digs(S.v).findIndex(x=>x.d!==0),n=Math.min(S.n,mx),R=roundSF(S.v,n);return dRow(S.v)+sfRow(R,n)+say(`${grp(S.v)} = <b>${grp(R)}</b> (to ${n} s.f.)${/\./.test(R)&&/0$/.test(R)?'<br><span class="help">Keep the zero at the end: it is one of the significant figures.</span>':''}`)},
+   q:[{a:'0.099 96 correct to 3 s.f. is …',o:['0.1','0.100','0.0999'],k:1,w:'It rounds to 0.100. The two zeros at the end are significant.'}]}]},
+ real:{h:'does the usual rule make sense?',d:[
+  {t:'How many buses?',p:'Each bus carries 40 people. Change the number of people.',s:{n:130},c:[['r','n','People',20,200]],
+   v:S=>{const full=Math.floor(S.n/40),left=S.n%40,nd=Math.ceil(S.n/40),us=Math.round(S.n/40);return `<div style="display:flex;flex-wrap:wrap;gap:10px">${Array.from({length:nd},(_,i)=>{const k=i<full?40:left;return `<svg width="104" height="66" viewBox="0 0 104 66" role="img" aria-label="Bus with ${k} people"><rect x="2" y="4" width="100" height="46" rx="9" fill="${k===40?'var(--acc-soft)':'var(--sel-soft)'}" stroke="${k===40?'var(--acc)':'var(--sel)'}" stroke-width="2.5"/><circle cx="26" cy="53" r="9" fill="var(--ink)"/><circle cx="78" cy="53" r="9" fill="var(--ink)"/><text class="m" x="52" y="35" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">${k}</text></svg>`}).join('')}</div>`+say(`${S.n} ÷ 40 = ${gn(S.n/40)}, so we need <b>${nd} buses</b>.<br><span class="help">${us<nd?`Usual rounding gives ${us}, and ${left} people would be left behind. Here we always round <b>up</b>.`:'Here usual rounding gives the same answer.'}</span>`)},
+   q:[{a:'A lift can carry 500 kg safely. Each box is 72 kg, and 500 ÷ 72 ≈ 6.94. How many boxes can it carry?',o:['6','7'],k:0,w:'7 boxes would be too heavy, so round down.'}]},
+  {t:'Shopping estimate',p:'Round each price to the nearest dollar. Is the estimate close?',s:{a:780,b:315,c:1260},c:[['r','a','Bread (cents)',100,1000,5],['r','b','Milk (cents)',100,1000,5],['r','c','Rice (cents)',500,2000,5]],
+   v:S=>{const it=[['Bread',S.a],['Milk',S.b],['Rice',S.c]],r=x=>Math.floor(x/100+.5);const ac=S.a+S.b+S.c,es=it.reduce((t,i)=>t+r(i[1]),0);return `<table class="xt"><tr><th></th><th>actual</th><th>estimate</th></tr>${it.map(i=>`<tr><td>${i[0]}</td><td>$${(i[1]/100).toFixed(2)}</td><td>$${r(i[1])}</td></tr>`).join('')}<tr><th>Total</th><td class="hl">$${(ac/100).toFixed(2)}</td><td class="hl">$${es}</td></tr></table>`+say(`The estimate is $${Math.abs(es-ac/100).toFixed(2)} ${es>ac/100?'more':'less'} than the actual total.`)}}]},
+ est:{h:'estimates as areas',d:[
+  {t:'Estimate a product',p:'Work out 38.6 × 4.27 by rounding both numbers first. How many significant figures do you need?',s:{n:1},c:[['r','n','Significant figures',1,3]],
+   v:S=>{const a=roundSF('38.6',S.n),b=roundSF('4.27',S.n),e=+(a*b).toPrecision(8);return rects(38.6,4.27*6,+a,+b*6)+say(`38.6 × 4.27 ≈ ${a} × ${b} = <b>${gn(e)}</b><br><span class="help">Actual: 164.822. The more significant figures you keep, the closer the estimate, but the harder it is to do in your head.</span>`)},
+   q:[{a:'By rounding to 1 s.f., 61.2 × 0.387 is about …',o:['24','240','2.4'],k:0,w:'60 × 0.4 = 24.'}]},
+  {t:'Find a nearby perfect square',p:'Move the number. Which perfect square makes its root easy to estimate?',s:{n:47},c:[['r','n','Number',1,150]],
+   v:S=>{const lo=Math.floor(Math.sqrt(S.n)),L=lo*lo,U=(lo+1)**2,nr=S.n-L<=U-S.n?lo:lo+1,X=v=>40+(v-L)/(U-L)*440;return `<svg width="520" height="96" viewBox="0 0 520 96" role="img" aria-label="${S.n} between ${L} and ${U}"><line x1="20" y1="46" x2="500" y2="46" stroke="var(--ink)" stroke-width="2"/>${[L,U].map(v=>`<rect x="${X(v)-11}" y="35" width="22" height="22" rx="3" fill="${nr*nr===v?'var(--ok)':'var(--line)'}"/><text class="m" x="${X(v)}" y="82" text-anchor="middle" font-size="19" fill="var(--ink)">${v} = ${Math.sqrt(v)}²</text>`).join('')}<circle cx="${X(S.n)}" cy="46" r="8" fill="var(--acc)"/><text class="m" x="${X(S.n)}" y="26" text-anchor="middle" font-size="19" font-weight="700" fill="var(--acc)">${S.n}</text></svg>`+say(`${rad(S.n)} ${S.n===nr*nr?'=':'≈'} ${S.n===nr*nr?'':rad(nr*nr)+' ='} <b>${nr}</b><br><span class="help">Calculator: ${gn(+Math.sqrt(S.n).toPrecision(5))}</span>`)},
+   q:[{a:`${rad('80.3')} is closest to …`,o:['8','9','40'],k:1,w:'81 = 9² is very near 80.3.'}]}]},
+ ou:{h:'too big or too small?',d:[
+  {t:'Multiply: rounding both sides of a rectangle',p:'Change the actual length and width. The dashed rectangle uses whole numbers.',s:{a:6.4,b:3.3},c:[['r','a','Length',4.1,8.9,.1],['r','b','Width',2.1,5.9,.1]],
+   v:S=>{const a=S.a,b=S.b,A=Math.floor(a+.5+1e-9),B=Math.floor(b+.5+1e-9),d=(x,X)=>X>x+1e-9?1:X<x-1e-9?-1:0,p=d(a,A),q=d(b,B),t=p+q;const w=x=>x>0?'up ↑':x<0?'down ↓':'no change';return rects(a,b,A,B)+say(`${a} → ${A} (${w(p)}) &nbsp; and &nbsp; ${b} → ${B} (${w(q)})<br>Estimate ${A} × ${B} = <b>${A*B}</b>, actual ${gn(+(a*b).toFixed(2))}<br><b>${p*q<0?'One up and one down: you cannot tell without calculating.':t>0?'Overestimate':t<0?'Underestimate':'Exact'}</b>`)},
+   q:[{a:'4.8 × 9.7 ≈ 5 × 10 = 50. This is an …',o:['overestimate','underestimate'],k:0,w:'Both numbers were rounded up.'}]},
+  {t:'Divide: a bigger divisor gives a smaller answer',p:'Share 24 litres of juice equally. Change the number of cups.',s:{d:6},c:[['r','d','Cups',2,12]],
+   v:S=>`<svg width="500" height="130" viewBox="0 0 500 130" role="img" aria-label="Juice in ${S.d} cups">${Array.from({length:S.d},(_,i)=>{const h=24/S.d*9;return `<rect x="${4+i*41}" y="${122-h}" width="33" height="${h}" fill="var(--sel)" opacity=".7"/><rect x="${4+i*41}" y="8" width="33" height="114" rx="4" fill="none" stroke="var(--ink)" stroke-width="2"/>`}).join('')}</svg>`+say(`${fr(24,S.d)} = <b>${gn(+(24/S.d).toPrecision(3))}</b> litres in each cup. More cups, less juice in each.`),
+   q:[{a:`${fr('24.1','5.8')} ≈ ${fr(24,6)} = 4. The actual answer is …`,o:['greater than 4','less than 4'],k:0,w:'24.1 was rounded down and 5.8 was rounded up. Both changes make the estimate smaller.'}]}]}
+};
+KIT({tab:()=>tab,explore:EX,boxes:'input.box',cheat:{h:'Approximation and estimation cheat sheet',c:[
+ ['Rounding: three steps',`${zoom(2347,100).h}<ol><li>Find the digit in the place you are rounding to.</li><li>Look at the next digit: <b>5 or more</b>, round up. <b>Less than 5</b>, keep it.</li><li>Fill whole-number places with zeros. Drop extra decimals.</li></ol>`],
+ ['Which digits are significant?','<table><tr><th>Rule</th><th>Example</th></tr><tr><td>Non-zero digits count</td><td>7258 has 4 s.f.</td></tr><tr><td>Zeros between them count</td><td>302 008 has 6 s.f.</td></tr><tr><td>Zeros in front do not count</td><td>0.057 has 2 s.f.</td></tr><tr><td>Zeros at the end of a decimal count</td><td>0.0500 has 3 s.f.</td></tr><tr><td>Zeros at the end of a whole number depend on the rounding</td><td>7500 has 2 s.f. to the nearest 100</td></tr></table>'],
+ ['Rounding to significant figures','<p>Count from the first non-zero digit, then look at the next digit.</p><p class="m">62 419 = 62 400 (3 s.f.)<br>0.006 0195 = 0.006 020 (4 s.f.)<br>8982 = 9000 (2 s.f.)</p><p class="warn">Keep the size: 7258 to 3 s.f. is 7260, not 726.</p>'],
+ ['Decimal places or significant figures?','<table><tr><th>Number</th><th>2 d.p.</th><th>2 s.f.</th></tr><tr><td>3.146</td><td>3.15</td><td>3.1</td></tr><tr><td>0.0482</td><td>0.05</td><td>0.048</td></tr></table><p>Decimal places count from the decimal point. Significant figures count from the first non-zero digit.</p>'],
+ ['Smallest and largest values','<p>A number is 400, to the nearest 100.</p><p class="m">350 ≤ number &lt; 450</p><p>Go half a unit down and half a unit up. The largest <b>whole</b> number is 449.</p>'],
+ ['Estimation',`<p>Round <b>every</b> number first. Show the rounded numbers, then calculate.</p><p class="m">${T`\frac{61.2\times 0.387}{5.9}\approx\frac{60\times 0.4}{6}=4`}</p><p class="m">${rad('143.7')} ≈ ${rad('144')} = 12</p>`],
+ ['Overestimate or underestimate',`<table><tr><th></th><th>round up</th><th>round down</th></tr><tr><td>× or +, or the top of a fraction</td><td>bigger</td><td>smaller</td></tr><tr><td>the number you divide by</td><td>smaller</td><td>bigger</td></tr><tr><td>the number you subtract</td><td>smaller</td><td>bigger</td></tr></table><p>If the changes pull in opposite ways, you cannot tell without calculating.</p>`],
+ ['Real life','<p><b>Round up</b> when there must be enough: buses, tins of paint.</p><p><b>Round down</b> when there is a limit: money you have, a safe load.</p><p>Use <b>=</b> when the accuracy is stated and <b>≈</b> for an estimate.</p>'],
+ ['Accuracy in exams','<p>Keep <b>5 s.f.</b> in your working. Give final answers to <b>3 s.f.</b> and angles to 1 d.p., unless the question says otherwise.</p><p class="warn">Do not round twice. Round only from the original number.</p>']]}});
+})();
 </script>
 <script>
 /* Test yourself: Name and Class (added for the E Math hub) */

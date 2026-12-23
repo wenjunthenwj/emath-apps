@@ -5,6 +5,7 @@
 <title>Prime Blocks</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css">
 <style>
 /* Layout: the question and its block board on the left (sticky on wide screens), the steps to answer on the right. */
 :root{
@@ -282,7 +283,83 @@ body.testing .step [data-act="hint"],body.testing .step [data-act="show"],body.t
 body.intest .tabs,body.intest #modeblurb,body.intest .modes,body.intest #tBtn,body.intest .overall{display:none!important}
 body.intest:not(.testing) .grid,body.intest:not(.testing) .foot{display:none}
 @media(max-width:560px){.tbar{padding:8px 10px;gap:8px}.tbar .tl{width:100%;justify-content:space-between}.tbar .tr{display:flex;gap:6px;flex-wrap:wrap;width:100%}.tbar .tr .btn{flex:1}.tpanel{padding:16px 14px}.ttab th:nth-child(5),.ttab td:nth-child(5){display:none}}
-</style></head><body>
+/* ===== shared features: maths answer boxes, keypad, tabs bar, Explore, cheat sheet ===== */
+:root{--pur:#7C3AED;--pur-soft:#EDE4FD}
+[data-mb]{display:none!important}
+math-field.mb{display:inline-block;vertical-align:middle;min-width:110px;max-width:100%;padding:3px 8px;border:2px dashed var(--acc);border-radius:9px;background:var(--slot,#FFF8E6);color:var(--ink);font-size:21px;text-align:center;--caret-color:var(--acc);--selection-background-color:#C7D2FE;--placeholder-color:#7A879B}
+math-field.mb::part(container){justify-content:center}
+math-field.mb::part(content){justify-content:center}
+math-field.mb:focus-within{outline:none;border-style:solid;background:var(--card);box-shadow:0 0 0 3px var(--acc-soft)}
+math-field.mb::part(virtual-keyboard-toggle),math-field.mb::part(menu-toggle){display:none}
+.bad[data-mb]+math-field.mb{border-color:var(--bad);background:var(--bad-soft)}
+.good[data-mb]+math-field.mb{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+[data-mb]:disabled+math-field.mb{border-style:solid;border-color:var(--ok);background:var(--ok-soft)}
+.frin math-field.mb{min-width:78px;font-size:19px}
+.mbkeys{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-basis:100%}
+.mbkeys button{min-width:44px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:18px var(--f-math);cursor:pointer;padding:2px 8px;display:inline-flex;align-items:center;justify-content:center}
+.mbkeys button:hover{border-color:var(--acc)}
+.mbkeys .ML__latex,.mx .ML__latex{pointer-events:none}
+.mx{display:inline-block;vertical-align:middle;font-size:1.06em;max-width:100%}
+.tabbar{min-width:0;max-width:100%;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:2px solid var(--line)}
+.tabbar .tabs{border-bottom:0;flex:0 1 auto;min-width:0;max-width:100%}
+.tabbar .modes{margin:0 0 6px;flex:none}
+.tabbar .modes #xpBtn{border-left:1px solid var(--line);margin-left:3px}
+.tabbar .modes #xpBtn[aria-pressed="true"]{background:var(--pur);color:#fff}
+body:has(.tpanel:not([hidden])) .tabbar,body:has(#tBar:not([hidden])) .tabbar,body:has(#tBar:not([hidden])) #csOpen{display:none!important}
+.tabbar.noexp .modes{display:none}
+body.exploring .page>.grid,body.exploring #modeblurb,body.exploring .page>.foot{display:none!important}
+.btn.hintb,.btn[data-act="hint"],.hintbtn{background:#FFF6D6;border-color:#EBCB6B;color:#6B4E00}
+.btn.solb,.btn[data-act="show"]{background:#FBE5E9;border-color:#E8A5B1;color:#8E1B30}
+#explore{display:grid;gap:16px;min-width:0}
+#explore h2{margin:0;font:700 26px var(--f-display)}
+.xgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));align-items:start}
+.xcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;gap:12px;min-width:0;align-content:start}
+.xcard h3{margin:0;font:700 19px var(--f-body)}.xcard>p{margin:0;font-size:16px}
+.xctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.xctl label{display:inline-flex;gap:8px;align-items:center;font-weight:600;font-size:16px}
+.xctl input[type=range]{width:160px;accent-color:var(--pur);min-height:32px}
+.xctl output{font:600 20px var(--f-math);min-width:34px;text-align:center}
+.xseg{display:inline-flex;flex-wrap:wrap;gap:4px}
+.xseg button,.xbtn{min-height:42px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:16px;cursor:pointer}
+.xseg button:hover,.xbtn:hover{border-color:var(--pur)}
+.xseg button[aria-pressed="true"]{background:var(--pur);border-color:var(--pur);color:#fff}
+.xv{min-width:0;overflow-x:auto;overflow-y:hidden;display:grid;gap:10px;font-size:18px}
+.xv svg{display:block;max-width:100%;height:auto}
+.xv svg text{font-family:var(--f-body)}.xv svg .m{font-family:var(--f-math)}
+.xv [data-on]{cursor:pointer}
+.xsay{padding:10px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line);font-size:18px;line-height:1.6;overflow-x:auto}
+.xq{border-top:1px dashed var(--line);padding-top:12px;display:grid;gap:8px}
+.xq p{margin:0;font-size:17px}.xq .o{display:flex;flex-wrap:wrap;gap:8px}
+.xq .o button{min-height:44px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;cursor:pointer}
+.xq .o button:hover{border-color:var(--pur)}.xq .o button.y{border-color:var(--ok);background:var(--ok-soft)}.xq .o button.n{border-color:var(--bad);background:var(--bad-soft)}
+.xq .w{font-size:16px;font-weight:600}.xq .w:empty{display:none}.xq .w.y{color:var(--ok)}.xq .w.n{color:var(--bad)}
+.xblk{display:flex;flex-wrap:wrap;gap:5px;align-items:flex-end}
+.xb{width:42px;height:42px;border-radius:9px;display:inline-grid;place-items:center;font:600 20px var(--f-math);color:#fff;background:var(--acc);border:0;padding:0}
+.xb.off{opacity:.22}
+.xt{border-collapse:collapse;font-size:17px}.xt th,.xt td{border:1px solid var(--line);padding:5px 12px;text-align:center}.xt th{background:var(--paper)}.xt .hl{background:var(--pur-soft);font-weight:700}
+.csx-wrap{position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.csbox{background:var(--card);border-radius:16px;border-top:5px solid var(--acc);max-width:1160px;width:100%;padding:18px 22px 24px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.csh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.csh h2{margin:0;font:700 26px var(--f-display)}
+.csg{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.csc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper);display:grid;gap:8px;align-content:start;min-width:0}
+.csc h3{margin:0;font:700 17px var(--f-body);color:var(--acc)}
+.csc p{margin:0;font-size:16px;line-height:1.55}.csc .m{font-size:19px;overflow-x:auto;padding:2px 0}
+.csc .eg{color:var(--ink-soft)}.csc .warn{color:var(--bad);font-weight:600}
+.csc ol,.csc ul{margin:0;padding-left:20px;font-size:16px;line-height:1.55}
+.csc table{border-collapse:collapse;font-size:15px;width:100%}.csc td,.csc th{border:1px solid var(--line);padding:4px 6px;text-align:center}
+.csc svg{display:block;max-width:100%;height:auto;margin-inline:auto}
+.csc svg text{font-family:var(--f-body)}
+body.csopen{overflow:hidden}
+.srcline{margin:0;font-size:14px;font-style:italic;color:var(--ink-soft)}
+@media(max-width:860px){.tabbar .tabs{width:100%}.tabbar .modes{width:auto;max-width:100%;flex-wrap:wrap}}
+@media print{body.csopen .page{display:none!important}body.csopen{overflow:visible}.csx-wrap{position:static;background:none;padding:0;display:block}.csbox{box-shadow:none;border:0;max-width:none}.csh .row{display:none}.csc{break-inside:avoid}}
+.shake[data-mb]+math-field.mb{animation:shake .35s}
+.csc .m .mx{margin:3px 0}
+.fr{align-items:stretch}.fr .fn,.fr .fd{text-align:center}.fr .fn{border-bottom:0}.fr .fd{border-top:1.4px solid currentColor}
+.tabs .ic:has(.fr){height:auto;padding:2px 6px}
+.xv .board{justify-content:flex-start}
+</style><script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
+</head><body>
 <div class="page">
   <header class="top">
     <div class="brand">
@@ -291,12 +368,7 @@ body.intest:not(.testing) .grid,body.intest:not(.testing) .foot{display:none}
     </div>
     <div class="topR">
       <div class="toprow">
-      <button class="btn tBtn" id="tBtn" type="button">Test yourself</button>
-      <div class="modes" role="group" aria-label="Difficulty">
-        <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
-        <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
-        <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
-      </div>
+      <button class="btn" id="csOpen" type="button">📋 Cheat sheet</button><button class="btn tBtn" id="tBtn" type="button">📝 Test yourself</button>
       </div>
       <div class="overall" aria-live="polite">
         <div class="t"><span id="overallText"></span><span id="overallSub"></span></div>
@@ -307,7 +379,15 @@ body.intest:not(.testing) .grid,body.intest:not(.testing) .foot{display:none}
   <section class="tpanel" id="tIntro" hidden></section>
   <section class="tpanel" id="tRes" hidden></section>
   <div class="tbar" id="tBar" hidden></div>
-  <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
+  <div class="tabbar">
+    <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
+    <div class="modes" role="group" aria-label="Difficulty">
+        <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
+        <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
+        <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+      <button type="button" id="xpBtn" aria-pressed="false">🔍 Explore</button>
+    </div>
+  </div>
   <p class="modeblurb" id="modeblurb"></p>
   <div class="grid">
     <section class="paper" id="paper" aria-label="Question"></section>
@@ -391,7 +471,7 @@ function tabCount(t,m){return ST.done[t+'-'+m]||0}
 function showST(){let d=0;for(const t of TABS)for(const m of['easy','medium','hard'])d+=tabCount(t.id,m);
  $('overallText').textContent=`${d} question${d===1?'':'s'} completed`;$('overallSub').textContent=`${cap(mode)} · ${TABS.find(t=>t.id===tab).name}: ${tabCount(tab,mode)}`;
  $('overallBar').style.width=Math.min(100,100*(d%10)/10+(d&&d%10===0?100:0))+'%';renderTabs()}
-function renderTabs(){$('tabs').innerHTML=TABS.map(t=>`<button type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id===tab}">${IC[t.id]}${t.name}<span class="tc">${tabCount(t.id,mode)}</span></button>`).join('')}
+function renderTabs(){$('tabs').innerHTML=TABS.map((t,i)=>`<button type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id===tab}">${IC[t.id]}${i+1}. ${t.name}<span class="tc">${tabCount(t.id,mode)}</span></button>`).join('')}
 
 let G=null,TEST=null;
 function fb(html,kind='bad'){const el=document.querySelector('.step.now [data-fb]');if(!el)return;el.className='fb '+kind;el.innerHTML=html;if(kind==='bad'||kind==='hint'){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}}
@@ -419,7 +499,7 @@ const IDEAS={
 function ideasHTML(){return`<details class="ideas"${ideasOpen?' open':''}><summary>Key ideas</summary><ul>${IDEAS[tab].map(x=>`<li>${x}</li>`).join('')}</ul></details>`}
 
 /* ================= common part controls ================= */
-function ctrls(s,o={}){const st=s.st;return`<div class="row">${o.noCheck?'':`<button class="btn primary" type="button" data-act="chk">${o.checkLabel||'Check'}</button>`}${o.extra||''}${(st.tries>=1||o.hintNow)&&s.hint?'<button class="btn small" type="button" data-act="hint">Hint</button>':''}${st.tries>=2?'<button class="btn small soft" type="button" data-act="show">Show answer</button>':''}</div>${st.hint&&s.hint?`<div class="fb hint">${typeof s.hint==='function'?s.hint():s.hint}</div>`:''}<p class="fb" data-fb aria-live="polite"></p>`}
+function ctrls(s,o={}){const st=s.st;return`<div class="row">${o.noCheck?'':`<button class="btn primary" type="button" data-act="chk">${o.checkLabel||'Check'}</button>`}${o.extra||''}${s.hint?'<button class="btn small" type="button" data-act="hint">Hint</button>':''}${!o.noShow?'<button class="btn small soft" type="button" data-act="show">Show answer</button>':''}</div>${st.hint&&s.hint?`<div class="fb hint">${typeof s.hint==='function'?s.hint():s.hint}</div>`:''}<p class="fb" data-fb aria-live="polite"></p>`}
 /* one whole number */
 function partNum(o){const s={st:{tries:0},title:o.title,hint:o.hint,enter:o.enter,bd:o.bd,
  body:()=>`${o.help?`<p class="help">${o.help}</p>`:''}<div class="eqrow"><span>${o.lhs} =</span><input class="box${String(o.ans).length>6?' wide':''}" data-in inputmode="numeric" autocomplete="off" aria-label="${esc(o.lhs.replace(/<[^>]+>/g,''))}">${o.unit?`<span>${o.unit}</span>`:''}</div>${ctrls(s,{hintNow:o.hintNow})}`,
@@ -848,6 +928,23 @@ const EX={
    partIdx({title:'Find N as a product of prime factors',lhs:'N',f:Nf,pre:true,bd:'xb2',hint:()=>`For each prime: if M's stack matches the HCF, N must have the LCM's stack. If M's stack matches the LCM, N must have the HCF's stack. If the HCF and LCM match, N has that stack too.`})];
   return{title:'Find N',q,steps,finishText:`N = ${idxT(Nf)}.`,board:()=>G.cur===0?exPanels([{name:'M',f:Mf},{name:'HCF',f:H},{name:'LCM',f:L}],{cap:'For each prime, M and N share out the HCF stack and the LCM stack.'}):B2.board(G.cur===1)}},
  /* p and q are primes: a × b × p ÷ q is a perfect cube */
+ /* real exam questions, with the paper shown above the question */
+ real(){const Q=pick([
+   {src:"Adapted from Cedar Girls' 2025 Prelim P1 Q12",n:630,sq:70},
+   {src:'Adapted from 2015 O-Level P1 Q14',n:450,h:15,c:'Both numbers are smaller than 100.',ok:[5,6],bad:[[1,30],[2,15],[3,10]],why:p=>`That gives ${15*p[0]} and ${15*p[1]}, and ${15*p[1]} is not smaller than 100.`},
+   {src:'Adapted from 2021 O-Level P1 Q20(a)',n:144,h:12,c:'Both numbers are greater than 20.',ok:[3,4],bad:[[1,12],[2,6]],why:p=>p[0]===1?'That gives 12 and 144, and 12 is not greater than 20.':'2 and 6 still share a factor of 2, so the HCF would be 24, not 12.'},
+   {src:'Adapted from a 2025 school prelim P1 Q2',n:252,h:21,c:'Both numbers are smaller than 100.',ok:[3,4],bad:[[1,12],[2,6]],why:p=>p[0]===1?'That gives 21 and 252, and 252 is not smaller than 100.':'2 and 6 still share a factor of 2, so the HCF would be 42, not 21.'}]);
+  const f=fac(Q.n),fin=partIdx({title:`(a) Write ${Q.n} as a product of its prime factors`,lhs:Q.n,f,bd:'ex',hint:()=>`Use the ladder: divide by the smallest prime that goes in, again and again. ${divHint(Q.n)}`});
+  if(Q.sq){const m=fac(Q.sq);const steps=[fin,
+    partMC({title:'(b) Which stacks are not in pairs?',bd:'sq',cls:'',help:'For a perfect square, every power must be even.',hint:'Look at the powers: 2, 3² , 5 and 7.',opts:[{h:'2, 5 and 7',ok:true},{h:'3 only',why:'3² is already a pair, so it needs nothing.'},{h:'2, 3, 5 and 7',why:'3² is already a pair, so it needs nothing.'}]}),
+    partNum({title:'(b) Smallest integer m',lhs:'m',ans:Q.sq,bd:'sq',hint:'m supplies one more block for every stack that is not in pairs.',work:`<p class="help">m = ${idxT(m)} = ${Q.sq}, so ${Q.n}m = ${idxT(fac(Q.n*Q.sq))}, a perfect square.</p>`})];
+   return{src:Q.src,title:'Perfect square from a product of primes',q:`<p>(a) Express ${Q.n} as a product of its prime factors.</p><p>(b) Find the smallest integer value of ${M('m')} such that ${M(Q.n+'<i>m</i>')} is a perfect square.</p>`,steps,finishText:`m = ${Q.sq}.`,board:()=>G.cur===0?'<div class="diagram"><p class="cap">The blocks appear here after part (a).</p></div>':exPanels([{name:Q.n,f}],{k:2,cap:'Blocks grouped in pairs. A dashed group is incomplete.'})}}
+  const r=Q.n/Q.h,a=Q.h*Q.ok[0],b=Q.h*Q.ok[1];const steps=[fin,
+   partNum({title:'(b) Divide the LCM by the HCF',lhs:frac('LCM','HCF'),ans:r,bd:'hl',help:'Both numbers contain the whole HCF. This tells you what is left to share between them.',hint:`Work out ${Q.n} ÷ ${Q.h}.`}),
+   partMC({title:`Share out the ${r}`,bd:'hl',cls:'',help:`Split ${r} into two factors, one for each number. The two factors must have nothing in common. ${Q.c}`,hint:`Multiply each factor by ${Q.h} and check the condition.`,opts:shuffle([{h:`${Q.ok[0]} × ${Q.ok[1]}`,ok:true},...Q.bad.map(p=>({h:`${p[0]} × ${p[1]}`,why:Q.why(p)}))])}),
+   partNums({title:'(b) The two numbers',bd:'hl',rows:[{lhs:`${Q.h} × ${Q.ok[0]}`,ans:a},{lhs:`${Q.h} × ${Q.ok[1]}`,ans:b}]})];
+  return{src:Q.src,title:'Two numbers from their HCF and LCM',q:`<p>(a) Express ${Q.n} as a product of its prime factors.</p><p>(b) Two numbers have a highest common factor of ${Q.h} and a lowest common multiple of ${Q.n}. ${Q.c} Find the two numbers.</p>`,steps,finishText:`The numbers are ${a} and ${b}.`,
+   board:()=>G.cur===0?'<div class="diagram"><p class="cap">The blocks appear here after part (a).</p></div>':exPanels(G.cur<4?[{name:'HCF '+Q.h,f:fac(Q.h)},{name:'LCM '+Q.n,f}]:[{name:a,f:fac(a)},{name:b,f:fac(b)}],{P:keys(f)})}},
  pq(){const ps=shuffle([2,3,5,7]).slice(0,rnd(2,3));const f={};f[ps[0]]=pick([2,5]);f[ps[1]]=pick([1,4]);if(ps[2])f[ps[2]]=3;const n=valOf(f);if(n>200000||n<30)return null;
   const ds=[];for(let a=6;a*a<=n;a++)if(n%a===0&&n/a>a)ds.push(a);if(!ds.length)return null;const a=pick(ds),b=n/a;const p=ps[0],qq=ps[1];
   const ex=frac(`${a} × ${b} × p`,'q');
@@ -878,9 +975,9 @@ const EX={
    const cube=ks.every(x=>cur[x]%3===0);
    return`<div class="diagram"><div class="board">${towers}</div><p class="readout"><span><b>${dv?frac(`${a} × ${b}${mo}`,dv):`${a} × ${b}${mo}`} = ${idxT(cur)}</b></span>${live?`<span>perfect cube: ${okm(cube)}</span>`:''}</p><p class="cap">Blocks grouped in triples. A dashed group is incomplete.</p></div>`};
   return{title:'Find p and q',q,steps,finishText:`p = ${p}, q = ${qq}.`,board:()=>G.cur===0?exPanels([{name:`${a} × ${b}`,f}],{k:3,cap:'Blocks grouped in triples. A dashed group is incomplete.'}):pqBoard(G.cur===1)}}};
-function makeExam(){const lvl=mode;const T=(TEST&&TEST.ex)||{easy:['unk','word','mult'],medium:['unk','lcmx','two','cut','mult'],hard:['unk','findn','prod','build','pq']}[lvl];
+function makeExam(){const lvl=mode;const T=(TEST&&TEST.ex)||{easy:['unk','word','mult'],medium:['unk','lcmx','two','cut','mult','real'],hard:['unk','findn','prod','build','pq','real','real']}[lvl];
  let g=null;for(let t=0;t<200&&!g;t++)g=EX[pick(T)](lvl);if(!g)g=EX.unk('easy')||EX.word();
- return{steps:g.steps,board:g.board,finishText:g.finishText+' Ready for another one?',paper:()=>eyebrow('Exam-style question')+`<h2>${g.title}</h2><div class="qtext">${g.q}</div><div id="board">${G.board()}</div>`}}
+ return{steps:g.steps,board:g.board,finishText:g.finishText+' Ready for another one?',paper:()=>eyebrow(g.src||'Exam-style question')+`<h2>${g.title}</h2><div class="qtext">${g.q}</div><div id="board">${G.board()}</div>`}}
 
 /* ================= test yourself ================= */
 /* five fixed questions: two easy warm-ups, then medium exam-style questions. Hint = half mark, Show solution = no mark */
@@ -989,6 +1086,220 @@ function refocus(t){const sel=`[data-act="${t.dataset.act}"][data-p="${t.dataset
 $('reset').onclick=()=>{ST={done:{}};saveST();newQ()};
 document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
 newQ();
+</script>
+<script>
+/* ===== shared features: maths answer boxes, keypad, Explore, cheat sheet =====
+   The same block is used by the six Sec 1 apps (Ch 1 to 6). Each app calls KIT({...}) once with its own
+   keypad, Explore demos and cheat sheet.
+   Maths answer boxes: every answer <input> the app draws is hidden and a MathLive <math-field> sits right
+   after it. What the student types is written back to the input as plain text (3/4, x^2), so the app's own
+   checking code does not change. If MathLive cannot load, the plain inputs still work. */
+const KIT=(()=>{
+const HASML=!!(window.MathfieldElement&&window.customElements&&customElements.get('math-field'));
+if(HASML){MathfieldElement.fontsDirectory='https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/';MathfieldElement.soundsDirectory=null}
+/* typeset LaTeX, used as M`\frac{1}{2}` */
+function M(s,...v){const t=typeof s==='string'?s:String.raw(s,...v);
+ try{return `<span class="mx">${window.MathLive?MathLive.convertLatexToMarkup(t,{defaultMode:'inline-math'}):MathfieldElement&&t}</span>`}catch(e){return `<span class="mx">${t}</span>`}}
+
+const MBSEEN=new Map();/* plain text -> the LaTeX the student typed, so a redrawn box shows exactly the same thing */
+function mbPlain(L){let i=0;const s=L;
+ const arg=()=>{while(s[i]===' ')i++;if(s[i]==='{'){i++;const r=run('}');i++;return r}if(s[i]==='\\'){return cmd()}return s[i++]||''};
+ const whole=t=>{if(t[0]!=='(')return false;let d=0;for(let j=0;j<t.length;j++){if(t[j]==='(')d++;if(t[j]===')'&&--d===0)return j===t.length-1}return false};
+ const wrap=t=>/^[-−]?[\w.]*$/.test(t)||whole(t)?t:`(${t})`;
+ function frac(out){const a=arg(),b=arg();if(!a&&!b)return'';const nx=s.slice(i).replace(/^(\\,|\s)+/,'');const core=wrap(a)+'/'+wrap(b);
+  if(/\d$/.test(out))return' '+core;/* mixed number */
+  return /^([a-zA-Z(]|\\left\()/.test(nx)?`(${core})`:core}
+ function cmd(out=''){const m=/^\\([a-zA-Z]+|.)/.exec(s.slice(i));i+=m?m[0].length:1;const c=m?m[1]:'';
+  if(/^[dt]?frac$/.test(c))return frac(out);
+  if(c==='sqrt'){let n='';if(s[i]==='['){const e=s.indexOf(']',i);n=s.slice(i+1,e);i=e+1}return(n==='3'?'cbrt':'sqrt')+`(${arg()})`}
+  if(c==='placeholder'){if(s[i]==='[')i=s.indexOf(']',i)+1;arg();return''}
+  if(/^(text|mathrm|operatorname|mathit|mathbf)$/.test(c))return arg();
+  return{times:'×',cdot:'×',ast:'×',div:'÷',lbrace:'{',rbrace:'}',lbrack:'[',rbrack:']',lparen:'(',rparen:')',' ':' ',':':' ',';':' ',colon:':',degree:'°',circ:'°',pi:'π',minus:'-','%':'%','$':'$'}[c]||''}
+ function run(end){let o='';while(i<s.length&&s[i]!==end){const ch=s[i];
+   if(ch==='\\')o+=cmd(o);
+   else if(ch==='^'){i++;const p=arg();if(p)o+=p==='°'?p:'^'+(/^\d+$|^[a-z]$/.test(p)?p:`(${p})`)}
+   else if(ch==='{'){i++;o+=run('}');i++}
+   else if(ch==='~'){o+=' ';i++}
+   else if(ch==='*'){o+='×';i++}
+   else{if(ch!==' ')o+=ch;i++}}
+  return o}
+ return run('').replace(/\s+/g,' ').trim()}
+function mbLatex(t){t=String(t==null?'':t);if(!t)return'';if(MBSEEN.has(t))return MBSEEN.get(t);
+ const atom='(\\((?:[^()]|\\([^()]*\\))*\\)|[\\d.]+[a-z]?|[a-z])',un=x=>/^\(.*\)$/.test(x)?x.slice(1,-1):x;
+ return t.replace(/−/g,'-').replace(/\^\(([^()]*)\)/g,'^{$1}').replace(/\^(-?\w+)/g,'^{$1}')
+  .replace(/(\d) (?=\d+\s*\/)/g,'$1')
+  .replace(new RegExp(atom+'\\s*/\\s*'+atom,'gi'),(m,a,b)=>`\\frac{${un(a)}}{${un(b)}}`)
+  .replace(/×/g,'\\times ').replace(/÷/g,'\\div ').replace(/π/g,'\\pi ')}
+const mbPh=t=>!t?'':/[a-z]{2,}/i.test(t.replace(/^e\.g\.\s*/,''))?`\\text{${t}}`:/^e\.g\./.test(t)?`\\text{e.g. }${mbLatex(t.replace(/^e\.g\.\s*/,''))}`:mbLatex(t);
+
+const IVAL=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+const COARSE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+function mbUpgrade(inp,cfg){
+ if(inp._mf||!inp.isConnected)return;
+ const cs=getComputedStyle(inp),w=inp.offsetWidth,h=inp.offsetHeight,had=document.activeElement===inp;
+ const mf=document.createElement('math-field');inp._mf=mf;mf._inp=inp;mf.className='mb';
+ mf.setAttribute('math-virtual-keyboard-policy',COARSE?'auto':'manual');
+ mf.setAttribute('aria-label',inp.getAttribute('aria-label')||'Your answer');if(inp.title)mf.title=inp.title;
+ if(w)mf.style.minWidth=Math.min(w,320)+'px';if(h)mf.style.minHeight=h+'px';if(w)mf.style.fontSize=cs.fontSize;
+ if(inp.placeholder)mf.setAttribute('placeholder',mbPh(inp.placeholder));
+ inp.setAttribute('data-mb','');inp.tabIndex=-1;inp.insertAdjacentElement('afterend',mf);
+ try{mf.inlineShortcuts={};mf.smartFence=true;mf.smartMode=false;mf.mathModeSpace='\\ ';mf.menuItems=[];mf.popoverPolicy='off';mf.environmentPopoverPolicy='off'}catch(e){}
+ const set=v=>{const p=mf.value;if(mbPlain(p)!==v)mf.setValue(mbLatex(v),{silenceNotifications:true})};
+ if(IVAL.get.call(inp))set(IVAL.get.call(inp));
+ if(inp.disabled||inp.readOnly)mf.readOnly=true;
+ Object.defineProperty(inp,'value',{configurable:true,get(){return IVAL.get.call(inp)},set(v){v=String(v==null?'':v);IVAL.set.call(inp,v);set(v)}});
+ Object.defineProperty(inp,'placeholder',{configurable:true,get(){return inp.getAttribute('placeholder')||''},set(v){if(v===inp.getAttribute('placeholder'))return;inp.setAttribute('placeholder',v);mf.setAttribute('placeholder',mbPh(v))}});
+ inp.focus=()=>mf.focus();inp.select=()=>mf.executeCommand('selectAll');inp.setSelectionRange=()=>{};
+ /* MathLive reports typing a moment late, so the box is read again on Enter and when it loses focus */
+ const sync=()=>{const L=mf.value,p=mbPlain(L);MBSEEN.set(p,L);if(p===IVAL.get.call(inp))return;IVAL.set.call(inp,p);inp.dispatchEvent(new Event('input',{bubbles:true}))};
+ mf.addEventListener('input',e=>{e.stopPropagation();sync()});mf.addEventListener('focusout',()=>{if(inp.isConnected)sync()});
+ mf.addEventListener('change',e=>e.stopPropagation());
+ mf.addEventListener('keydown',e=>e.stopPropagation());
+ mf.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();sync();inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))}},true);
+ mf.addEventListener('focusin',()=>{KITLAST=mf});
+ if(had)mf.focus();
+}
+let KITLAST=null;
+const KEYS={neg:['-','-','minus sign'],frac:['\\frac{\\square}{\\square}','\\frac{#@}{#?}','fraction'],mixed:['1\\frac{\\square}{\\square}','\\frac{#?}{#?}','fraction part of a mixed number'],sq:['\\square^{2}','#@^{2}','squared'],pow:['\\square^{n}','#@^{#?}','power'],
+ times:['\\times','\\times','times'],plus:['+','+','plus'],br:['(\\;)','\\left(#?\\right)','brackets'],eq:['=','=','equals'],comma:[',',',','comma'],colon:[':',':','colon'],dot:['.','.','decimal point'],
+ lt:['\\leftarrow',null,'move left','moveToPreviousChar'],rt:['\\rightarrow',null,'move right','moveToNextChar'],bk:['⌫',null,'delete','deleteBackward']};
+function mbKeys(list,scope){const b=document.createElement('div');b.className='mbkeys';b.setAttribute('role','group');b.setAttribute('aria-label','Maths keypad');
+ list.forEach(k=>{const d=KEYS[k]||[k,k,k];const x=document.createElement('button');x.type='button';x.title=d[2];x.setAttribute('aria-label',d[2]);x.innerHTML=k==='bk'?'⌫':M(d[0]);
+  x.addEventListener('pointerdown',e=>e.preventDefault());x.addEventListener('mousedown',e=>e.preventDefault());
+  x.addEventListener('click',e=>{e.stopPropagation();const all=[...scope.querySelectorAll('math-field.mb')].filter(f=>!f.readOnly);if(!all.length)return;
+   const f=all.includes(KITLAST)?KITLAST:all.find(f=>!f.value)||all[0];f.focus();KITLAST=f;
+   if(d[3])f.executeCommand(d[3]);else f.executeCommand(['insert',d[1],{focus:true,selectionMode:'placeholder'}])});b.appendChild(x)});
+ return b}
+function mbSweep(cfg){
+ const ins=[...document.querySelectorAll('.page input')].filter(i=>!i._mf&&i.matches(cfg.boxes)&&!i.closest('#explore,.csx-wrap,.twho')&&i.id!=='tName'&&i.id!=='tClass'&&i.offsetWidth);
+ ins.forEach(i=>mbUpgrade(i,cfg));
+ const scopes=new Set(ins.map(i=>i.closest(cfg.scope)).filter(Boolean));
+ scopes.forEach(sc=>{let ks=[];sc.querySelectorAll('input[data-mb]').forEach(i=>{if(!i.disabled)cfg.keys(i).forEach(k=>{if(!ks.includes(k))ks.push(k)})});
+  const old=sc.querySelector('.mbkeys');if(old)old.remove();if(!ks.length)return;
+  const pad=mbKeys([...ks,'lt','rt','bk'],sc);const last=[...sc.querySelectorAll('math-field.mb')].pop();
+  let at=last;const stop=cfg.row||'.eqrow,.frow,.row,.amtrow,.ansrow,table,.tblw,p,label';let r=last.closest(stop);while(r&&sc.contains(r)&&r!==sc){at=r;r=r.parentElement&&r.parentElement.closest(stop)}
+  at.insertAdjacentElement('afterend',pad)})}
+
+/* ---- Explore: small demos with sliders and buttons ----
+   demo = {t:title, p:instruction, s:{start values}, c:[controls], v:S=>picture, on:{action(S,arg)}, q:[{a:question,o:[options],k:correct,w:why}]}
+   controls: ['r',key,label,min,max,step]  ['s',key,label,[[value,text]...]]  ['b',action,label] */
+const fmN=n=>String(n).replace('-','−');
+function xDemo(d){const S=JSON.parse(JSON.stringify(d.s||{}));const c=document.createElement('section');c.className='xcard';
+ c.innerHTML=`<h3>${d.t}</h3><p>${d.p}</p><div class="xctl"></div><div class="xv" aria-live="polite"></div>${d.q?`<div class="xq"><p></p><div class="o"></div><p class="w" aria-live="polite"></p></div>`:''}`;
+ const ctl=c.querySelector('.xctl'),v=c.querySelector('.xv');
+ const draw=()=>{v.innerHTML=d.v(S);ctl.querySelectorAll('[data-r]').forEach(i=>{i.nextElementSibling.textContent=fmN(S[i.dataset.r]);if(+i.value!==S[i.dataset.r])i.value=S[i.dataset.r]});
+  ctl.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(S[b.dataset.s])===b.dataset.v))};
+ (d.c||[]).forEach(k=>{
+  if(k[0]==='r'){const l=document.createElement('label');l.innerHTML=`<span>${k[2]}</span><input type="range" data-r="${k[1]}" min="${k[3]}" max="${k[4]}" step="${k[5]||1}"><output></output>`;const i=l.querySelector('input');i.value=S[k[1]];i.oninput=()=>{S[k[1]]=+i.value;if(d.fix)d.fix(S,k[1]);draw()};ctl.appendChild(l)}
+  else if(k[0]==='s'){const g=document.createElement('div');g.className='xseg';g.setAttribute('role','group');g.setAttribute('aria-label',(k[2]||'Choose').replace(/<[^>]+>/g,''));g.innerHTML=k[3].map(o=>`<button type="button" data-s="${k[1]}" data-v="${o[0]}">${o[1]}</button>`).join('');
+   g.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const o=k[3].find(o=>String(o[0])===b.dataset.v);S[k[1]]=o[0];if(d.fix)d.fix(S,k[1]);draw()};ctl.appendChild(g)}
+  else{const b=document.createElement('button');b.type='button';b.className='xbtn';b.innerHTML=k[2];b.onclick=()=>{d.on[k[1]](S,k[3]);draw()};ctl.appendChild(b)}});
+ if(!ctl.children.length)ctl.remove();
+ v.addEventListener('click',e=>{const x=e.target.closest('[data-on]');if(!x)return;const[a,...r]=x.dataset.on.split(':');d.on[a](S,r.join(':'));draw()});
+ v.addEventListener('keydown',e=>{const x=e.target.closest('[data-on]');if(x&&x.tagName!=='BUTTON'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const[a,...r]=x.dataset.on.split(':');d.on[a](S,r.join(':'));draw()}});
+ if(d.q){let n=0;const box=c.querySelector('.xq'),show=()=>{const q=d.q[n%d.q.length];box.querySelector('p').innerHTML='<b>Predict:</b> '+q.a;const w=box.querySelector('.w');w.className='w';w.textContent='';
+   box.querySelector('.o').innerHTML=q.o.map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join('');};
+  box.querySelector('.o').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.nx){n++;show();return}const q=d.q[n%d.q.length],ok=+b.dataset.i===q.k,w=box.querySelector('.w');b.className=ok?'y':'n';w.className='w '+(ok?'y':'n');w.innerHTML=ok?'Yes. '+q.w:'Not quite. Try it on the picture above, then choose again.';
+   if(ok){box.querySelectorAll('.o button').forEach(x=>x.disabled=true);if(d.q.length>1)box.querySelector('.o').insertAdjacentHTML('beforeend','<button type="button" data-nx="1">Another one</button>')}};show()}
+ draw();return c}
+
+const TEX=M;
+function KIT(cfg){
+ const page=document.querySelector('.page'),$k=s=>document.querySelector(s);
+ cfg.boxes=cfg.boxes||'input.box,input.amt,input.exp';cfg.scope=cfg.scope||'.step';cfg.keys=cfg.keys||(()=>[]);
+ /* Explore */
+ const xp=document.createElement('section');xp.id='explore';xp.hidden=true;xp.setAttribute('aria-label','Explore');$k('.page>.grid').insertAdjacentElement('beforebegin',xp);
+ const btn=$k('#xpBtn'),modes=btn.parentElement;let on=false,shown=null,lastMode=null;
+ const fill=()=>{const t=cfg.tab(),e=cfg.explore[t];$k('.tabbar').classList.toggle('noexp',!e);if(!on||shown===t)return;if(!e){leave();return}shown=t;xp.innerHTML=`<h2>Explore: ${e.h}</h2><div class="xgrid"></div>`;const g=xp.querySelector('.xgrid');e.d.forEach(d=>g.appendChild(xDemo(d)))};
+ const enter=()=>{if(on)return;on=true;shown=null;lastMode=modes.querySelector('[data-mode][aria-pressed="true"]');document.body.classList.add('exploring');xp.hidden=false;btn.setAttribute('aria-pressed','true');modes.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed','false'));fill()};
+ function leave(b){if(!on)return;on=false;document.body.classList.remove('exploring');xp.hidden=true;btn.setAttribute('aria-pressed','false');const m=b||lastMode;modes.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===m))}
+ btn.onclick=e=>{e.stopPropagation();enter()};
+ document.addEventListener('click',e=>{const m=e.target.closest('[data-mode]');if(m&&on)leave(m);if(e.target.closest('#tOpen,#tBtn'))leave();});
+ /* the apps redraw the tabs bar on every click, so look at the click on its way down and act once the app has finished */
+ document.addEventListener('click',e=>{if(e.target.closest('#tabs button'))setTimeout(()=>{if(on&&cfg.explore[cfg.tab()])modes.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed','false'));fill()})},true);
+ fill();
+ /* cheat sheet */
+ const cs=document.createElement('div');cs.className='csx-wrap';cs.hidden=true;cs.setAttribute('role','dialog');cs.setAttribute('aria-modal','true');cs.setAttribute('aria-labelledby','csH');
+ cs.innerHTML=`<div class="csbox"><div class="csh"><h2 id="csH">${cfg.cheat.h}</h2><div class="row"><button class="btn small" type="button" id="csPrint">Print</button><button class="btn small primary" type="button" id="csClose">Close</button></div></div><div class="csg">${cfg.cheat.c.map(([h,b])=>`<section class="csc"><h3>${h}</h3>${b}</section>`).join('')}</div></div>`;
+ document.body.appendChild(cs);
+ const csOff=()=>{cs.hidden=true;document.body.classList.remove('csopen');$k('#csOpen').focus()};
+ $k('#csOpen').onclick=()=>{cs.hidden=false;document.body.classList.add('csopen');cs.scrollTop=0;$k('#csClose').focus()};
+ cs.onclick=e=>{if(e.target===cs||e.target.id==='csClose')csOff();if(e.target.id==='csPrint')window.print()};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!cs.hidden)csOff()});
+ /* maths answer boxes */
+ if(HASML){let q=false;const go=()=>{q=false;mbSweep(cfg)};
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes'){const i=m.target;if(i._mf)i._mf.readOnly=i.disabled||i.readOnly;else q=true}else if(m.addedNodes.length)q=true}if(q)go()}).observe(page,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','readonly','hidden','open']});go()}
+}
+KIT.M=TEX;
+/* put a key into one box: KIT.key(input,'frac') */
+KIT.key=(inp,k)=>{const f=inp._mf,d=KEYS[k]||[k,k,k];if(!f)return false;f.focus();KITLAST=f;f.executeCommand(['insert',d[1],{focus:true,selectionMode:'placeholder'}]);return true};
+return KIT})();
+/* ---- Prime Blocks: Explore and cheat sheet ---- */
+(()=>{
+const T=(f,o={})=>`<div class="board">${(o.P||keys(f)).map(p=>towerHTML(p,f[p]||0,{k:o.k||0,who:'prime '+p,cls:o.cls?o.cls(p):'',lb:f[p]?pw(p,f[p]):'none'})).join('')||'<span class="help">No blocks yet: the number is 1.</span>'}</div>`;
+const say=h=>`<div class="xsay">${h}</div>`;
+const okm2=b=>b?'<b style="color:var(--ok)">✓ yes</b>':'<b style="color:var(--bad)">✗ no</b>';
+const gcd2=(a,b)=>b?gcd2(b,a%b):a;
+const dots=(w,h,s=13)=>`<svg width="${w*s+6}" height="${h*s+6}" viewBox="0 0 ${w*s+6} ${h*s+6}" role="img" aria-label="${h} rows of ${w}" style="background:var(--paper);border:1px solid var(--line);border-radius:8px">${Array.from({length:w*h},(_,i)=>`<circle cx="${3+s/2+i%w*s}" cy="${3+s/2+Math.floor(i/w)*s}" r="${s*.34}" fill="${h===1?'var(--p2)':'var(--p5)'}"/>`).join('')}</svg>`;
+const EX={
+ ladder:{h:'what are numbers made of?',d:[
+  {t:'Rectangles of counters',p:'Slide to choose a number of counters. Every full rectangle you can make shows a pair of factors.',s:{n:12},c:[['r','n','Counters',1,30]],
+   v:S=>{const r=[];for(let h=1;h*h<=S.n;h++)if(S.n%h===0)r.push([S.n/h,h]);return `<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end">${r.map(([w,h])=>`<div>${dots(w,h)}<span class="help">${h} × ${w}</span></div>`).join('')}</div>`+say(S.n===1?'<b>1</b> has only one factor, so it is <b>not prime</b>.':r.length===1?`Only one rectangle, so ${S.n} has exactly two factors, 1 and ${S.n}. <b>${S.n} is prime.</b>`:`${r.length} rectangles, so ${S.n} has more than two factors. <b>${S.n} is composite.</b>`)},
+   q:[{a:'How many rectangles can 23 counters make?',o:['1','2','3'],k:0,w:'23 is prime, so the only rectangle is 1 × 23.'},{a:'Is 27 prime?',o:['Yes','No'],k:1,w:'27 = 3 × 9, so it makes a second rectangle.'}]},
+  {t:'Factor tree: does the first split matter?',p:'Start 72 in different ways. Compare the primes at the ends of the branches.',s:{a:8},c:[['s','a','First split',[[2,'2 × 36'],[8,'8 × 9'],[6,'6 × 12'],[4,'4 × 18']]]],
+   v:S=>{let W=0;const lay=(n,d)=>{const p=smallestPF(n);if(p===n){const x=W++*52+30;return{x,d,n,l:1}}const L=lay(d===0?S.a:p,d+1),R=lay(d===0?72/S.a:n/p,d+1);return{x:(L.x+R.x)/2,d,n,k:[L,R]}};const t=lay(72,0);let g='';const go=t=>{(t.k||[]).forEach(k=>{g+=`<line x1="${t.x}" y1="${t.d*46+24}" x2="${k.x}" y2="${k.d*46+24}" stroke="var(--line)" stroke-width="2.5"/>`;go(k)});g+=`<circle cx="${t.x}" cy="${t.d*46+24}" r="19" fill="${t.l?`var(--p${t.n})`:'var(--card)'}" stroke="${t.l?`var(--p${t.n})`:'var(--ink-soft)'}" stroke-width="2"/><text class="m" x="${t.x}" y="${t.d*46+30}" text-anchor="middle" font-size="17" font-weight="600" fill="${t.l?'#fff':'var(--ink)'}">${t.n}</text>`};go(t);
+    return `<svg width="${W*52+10}" height="238" viewBox="0 0 ${W*52+10} 238" role="img" aria-label="Factor tree of 72">${g}</svg>`+say('The ends are always 2, 2, 2, 3 and 3. So '+M('72 = 2³ × 3²')+', whichever way you start.')},
+   q:[{a:'If you start 72 as 3 × 24, what primes will be at the ends?',o:['2, 2, 2, 3, 3','2, 2, 3, 3, 3','3, 24'],k:0,w:'Every number has only one prime factorisation.'}]}]},
+ hcf:{h:'sharing and cutting equally',d:[
+  {t:'Cut two ribbons into equal pieces',p:'Both ribbons must be cut into pieces of the same length with nothing left over. Slide to change the length of a piece.',s:{w:'24,36',k:5},c:[['s','w','Ribbons',[['24,36','24 cm and 36 cm'],['18,30','18 cm and 30 cm'],['28,42','28 cm and 42 cm']]],['r','k','Piece (cm)',1,20]],
+   v:S=>{const[a,b]=S.w.split(',').map(Number),u=11,k=S.k,row=(n,y)=>{let g='';for(let x=0;x<n;x+=k){const w=Math.min(k,n-x);g+=`<rect x="${x*u+2}" y="${y}" width="${w*u-3}" height="34" rx="6" fill="${w===k?'var(--p2)':'var(--bad)'}" opacity="${w===k?1:.55}"/><text class="m" x="${x*u+w*u/2}" y="${y+23}" text-anchor="middle" font-size="15" fill="#fff">${w}</text>`}return g};
+    const oa=a%k===0,ob=b%k===0,H=gcd2(a,b),cf=[];for(let i=1;i<=H;i++)if(H%i===0)cf.push(i);
+    return `<svg width="${b*u+6}" height="86" viewBox="0 0 ${b*u+6} 86" role="img" aria-label="Two ribbons cut into pieces of ${k} cm">${row(a,2)}${row(b,46)}</svg>`+say(`${a} ÷ ${k}: ${oa?'fits':'leftover'}. &nbsp; ${b} ÷ ${k}: ${ob?'fits':'leftover'}.<br>${oa&&ob?(k===H?`<b>${k} is the longest piece that fits both: HCF of ${a} and ${b} = ${k}.</b>`:`${k} is a common factor. Can you find a longer piece?`):'Red pieces are too short. Try another length.'}`)+`<div class="help">Pieces that fit both ribbons: ${k<=H&&oa&&ob?cf.filter(x=>x<=k).join(', ')+(k<H?', …':''):'keep looking'}</div>`},
+   q:[{a:'The longest equal piece for ribbons of 20 cm and 30 cm is …',o:['5 cm','10 cm','60 cm'],k:1,w:'5 fits both too, but 10 is the highest common factor.'}]},
+  {t:'The HCF is the blocks they share',p:'Change the blocks of A and B. Take the shorter stack of each prime.',s:{a2:3,a3:1,b2:2,b3:2},c:[['r','a2','2s in A',0,4],['r','a3','3s in A',0,3],['r','b2','2s in B',0,4],['r','b3','3s in B',0,3]],
+   v:S=>{const A={2:S.a2,3:S.a3},B={2:S.b2,3:S.b3},H=minF([A,B]);return `<div style="display:flex;flex-wrap:wrap;gap:18px"><div><b>A = ${valOf(A)}</b>${T(A,{P:[2,3]})}</div><div><b>B = ${valOf(B)}</b>${T(B,{P:[2,3]})}</div><div><b>HCF = ${valOf(H)}</b>${T(H,{P:[2,3]})}</div></div>`+say(`HCF = ${idxT(H)} = ${valOf(H)}`)},
+   q:[{a:`A = 2⁴ × 3 and B = 2² × 3³. The HCF is …`,o:['2² × 3','2⁴ × 3³','2² × 3³'],k:0,w:'Take the lesser power of each prime.'}]}]},
+ lcm:{h:'when do they meet?',d:[
+  {t:'Two buses leave together',p:'Bus A leaves every few minutes and so does Bus B. Slide the clock until they leave together again.',s:{a:6,b:8,t:0},c:[['r','a','Bus A every',2,10],['r','b','Bus B every',2,12],['r','t','Minutes',0,60]],
+   v:S=>{const u=9,L=S.a*S.b/gcd2(S.a,S.b),row=(k,y,c,n)=>`<text x="0" y="${y+5}" font-size="14" font-weight="600" fill="${c}">${n}</text>`+Array.from({length:Math.floor(S.t/k)+1},(_,i)=>`<circle cx="${50+i*k*u}" cy="${y}" r="7" fill="${(i*k)%L===0?'var(--p5)':c}"/>`).join('');
+    const tm=[];for(let x=L;x<=60;x+=L)tm.push(x);
+    return `<svg width="610" height="112" viewBox="0 0 610 112" role="img" aria-label="Bus times up to ${S.t} minutes">${row(S.a,22,'var(--p2)','Bus A')}${row(S.b,52,'var(--p7)','Bus B')}<line x1="50" y1="78" x2="${50+60*u}" y2="78" stroke="var(--ink)" stroke-width="2"/>${[0,10,20,30,40,50,60].map(x=>`<line x1="${50+x*u}" y1="73" x2="${50+x*u}" y2="83" stroke="var(--ink)" stroke-width="2"/><text x="${50+x*u}" y="102" text-anchor="middle" font-size="14" fill="var(--ink)">${x}</text>`).join('')}<line x1="${50+S.t*u}" y1="6" x2="${50+S.t*u}" y2="83" stroke="var(--p3)" stroke-width="2.5"/></svg>`+say(S.t>0&&S.t%L===0?`<b>Together at ${S.t} minutes!</b> ${S.t} is a multiple of both ${S.a} and ${S.b}.${S.t===L?` It is the first one, so the LCM is ${L}.`:''}`:S.t>=L?`They were together at ${tm.filter(x=>x<=S.t).join(', ')} minutes. The first time is the LCM: <b>${L}</b>.`:'Green dots show both buses leaving. Keep sliding the clock.')},
+   q:[{a:'Bus A leaves every 4 minutes and Bus B every 6 minutes. They next leave together after …',o:['10 minutes','12 minutes','24 minutes'],k:1,w:'24 is a common multiple too, but 12 is the lowest.'}]},
+  {t:'HCF × LCM = A × B',p:'Change the blocks. The shorter stacks make the HCF and the taller stacks make the LCM.',s:{a2:2,a3:1,b2:1,b3:2},c:[['r','a2','2s in A',0,4],['r','a3','3s in A',0,3],['r','b2','2s in B',0,4],['r','b3','3s in B',0,3]],
+   v:S=>{const A={2:S.a2,3:S.a3},B={2:S.b2,3:S.b3},H=minF([A,B]),L=maxF([A,B]);return `<div style="display:flex;flex-wrap:wrap;gap:16px">${[['A',A],['B',B],['HCF',H],['LCM',L]].map(([n,f])=>`<div><b>${n} = ${valOf(f)}</b>${T(f,{P:[2,3]})}</div>`).join('')}</div>`+say(`A × B = ${valOf(A)} × ${valOf(B)} = <b>${valOf(A)*valOf(B)}</b><br>HCF × LCM = ${valOf(H)} × ${valOf(L)} = <b>${valOf(H)*valOf(L)}</b>`)},
+   q:[{a:'Two numbers have product 180 and HCF 6. Their LCM is …',o:['30','174','1080'],k:0,w:'LCM = 180 ÷ 6 = 30.'}]}]},
+ pow:{h:'building squares and cubes',d:[
+  {t:'Can the tiles make a square?',p:'Slide to choose the number of tiles. A perfect square fills a square with none missing and none left over.',s:{n:12},c:[['r','n','Tiles',1,49]],
+   v:S=>{const r=Math.floor(Math.sqrt(S.n)),x=S.n-r*r,w=26,sd=r+(x?1:0);let g='';for(let i=0;i<sd*sd;i++){const c=i%sd,ro=Math.floor(i/sd),on=i<S.n;g+=`<rect x="${c*w+2}" y="${ro*w+2}" width="${w-3}" height="${w-3}" rx="4" fill="${on?'var(--p2)':'none'}" stroke="${on?'var(--p2)':'var(--bad)'}" stroke-width="1.5" ${on?'':'stroke-dasharray="4 3"'}/>`}
+    return `<svg width="${sd*w+4}" height="${sd*w+4}" viewBox="0 0 ${sd*w+4} ${sd*w+4}" role="img" aria-label="${S.n} tiles">${g}</svg>`+say(x?`${S.n} is not a perfect square: ${sd*sd-S.n} more needed for a ${sd} by ${sd} square.`:`<b>${S.n} is a perfect square.</b> ${rad(2,S.n)} = ${r}, the side of the square.`)},
+   q:[{a:`${rad(2,'50')} lies between which two whole numbers?`,o:['6 and 7','7 and 8','24 and 26'],k:1,w:'49 = 7² and 64 = 8², and 50 is between them.'}]},
+  {t:'Pairs for squares, triples for cubes',p:'Change the stacks. Every group must be full.',s:{k:2,a:3,b:2,c:1},c:[['s','k','Goal',[[2,'Perfect square'],[3,'Perfect cube']]],['r','a','2-blocks',0,6],['r','b','3-blocks',0,6],['r','c','5-blocks',0,6]],
+   v:S=>{const f={2:S.a,3:S.b,5:S.c},ok=keys(f).every(p=>f[p]%S.k===0)&&keys(f).length,rt={};keys(f).forEach(p=>rt[p]=f[p]/S.k);const miss=keys(f).filter(p=>f[p]%S.k),need={};miss.forEach(p=>need[p]=S.k-f[p]%S.k);
+    return T(f,{k:S.k})+say(`${idxT(f)} = ${valOf(f)}<br>`+(ok?`<b>Every group is full.</b> ${rad(S.k,idxT(f))} = ${idxT(rt)} = ${valOf(rt)}`:miss.length?`Not yet. Multiply by <b>${idxT(need)}${keys(need).length>1||need[miss[0]]>1?' = '+valOf(need):''}</b> to fill the dashed groups.`:'Add some blocks.'))},
+   q:[{a:'The smallest number to multiply 2³ × 3² by to get a perfect square is …',o:['2','3','6'],k:0,w:'The 2-stack needs one more block. The 3-stack is already a pair.'},{a:`${rad(3,'2⁶ × 5³')} = …`,o:['2² × 5','2³ × 5','2³ × 5¹·⁵'],k:0,w:'Divide each power by 3.'}]}]},
+ exam:{h:'reading the question',d:[
+  {t:'Cut a rectangle into the largest squares',p:'A sheet of card is cut into identical squares with none wasted. Change the size of the square.',s:{w:'24,18',k:4},c:[['s','w','Card',[['24,18','24 cm by 18 cm'],['30,20','30 cm by 20 cm'],['28,12','28 cm by 12 cm']]],['r','k','Square side (cm)',1,12]],
+   v:S=>{const[a,b]=S.w.split(',').map(Number),u=12,k=S.k;let g=`<rect x="1" y="1" width="${a*u}" height="${b*u}" fill="var(--bad)" opacity=".3"/>`;for(let y=0;y+k<=b;y+=k)for(let x=0;x+k<=a;x+=k)g+=`<rect x="${x*u+2}" y="${y*u+2}" width="${k*u-2}" height="${k*u-2}" rx="2" fill="var(--p5)" opacity=".85"/>`;const H=gcd2(a,b),ok=a%k===0&&b%k===0;
+    return `<svg width="${a*u+2}" height="${b*u+2}" viewBox="0 0 ${a*u+2} ${b*u+2}" role="img" aria-label="Card cut into squares">${g}</svg>`+say(ok?`No waste: ${a/k} × ${b/k} = ${a/k*b/k} squares. ${k===H?`<b>This is the largest square: the HCF of ${a} and ${b} is ${H}.</b>`:'Can the squares be larger?'}`:'Red card is wasted. The side must divide both lengths.')},
+   q:[{a:'"Find the largest identical cubes with no wood left over." You need the …',o:['HCF','LCM'],k:0,w:'The cube must fit inside every length, so it is a common factor.'},{a:'"Find the smallest cube that can be built from these bricks." You need the …',o:['HCF','LCM'],k:1,w:'The cube is a multiple of every brick length.'},{a:'"The lights flash together now. When will they next flash together?" You need the …',o:['HCF','LCM'],k:1,w:'Flash times are multiples, and "next" asks for the lowest.'}]},
+  {t:'Unknown powers',p:'N = 2ᵃ × 3ᵇ and 72 = 2³ × 3². Change a and b, and watch the HCF and LCM.',s:{a:1,b:3},c:[['r','a',M('<i>a</i>'),0,5],['r','b',M('<i>b</i>'),0,4]],
+   v:S=>{const N={2:S.a,3:S.b},K={2:3,3:2},H=minF([N,K]),L=maxF([N,K]);return `<div style="display:flex;flex-wrap:wrap;gap:16px">${[['N',N],['72',K],['HCF',H],['LCM',L]].map(([n,f])=>`<div><b>${n}</b>${T(f,{P:[2,3]})}</div>`).join('')}</div>`+say(`HCF = ${idxT(H)} &nbsp; and &nbsp; LCM = ${idxT(L)}`)},
+   q:[{a:'The HCF of N and 72 is 2 × 3². What must <i>a</i> be?',o:['1','2','3'],k:0,w:'The HCF has only one 2-block and 72 has three, so N must have exactly one.'},{a:'The LCM of N and 72 is 2⁵ × 3². What must <i>a</i> be?',o:['3','5','8'],k:1,w:'The taller stack is 5 and 72 has only 3, so N has 5.'}]}]}
+};
+const lad='<svg width="130" height="150" viewBox="0 0 130 150" role="img" aria-label="Ladder for 60">'+[[2,60],[2,30],[3,15],[5,5]].map(([p,n],i)=>`<text class="m" x="26" y="${24+i*28}" font-size="19" text-anchor="middle" font-weight="700" fill="var(--p${p})">${p}</text><path d="M42 ${6+i*28}V${32+i*28}H110" fill="none" stroke="var(--ink)" stroke-width="1.8"/><text class="m" x="76" y="${25+i*28}" font-size="19" text-anchor="middle" fill="var(--ink)">${n}</text>`).join('')+'<text class="m" x="76" y="138" font-size="19" text-anchor="middle" fill="var(--ink)">1</text></svg>';
+const st=(p,k)=>`<div class="board">${towerHTML(p,k===2?4:6,{k})}</div>`;
+KIT({tab:()=>tab,explore:EX,cheat:{h:'Primes, HCF and LCM cheat sheet',c:[
+ ['Prime and composite numbers','<p>A <b>prime</b> number has exactly two factors: 1 and itself.</p><p class="m">2, 3, 5, 7, 11, 13, 17, 19, 23, 29, …</p><p>A <b>composite</b> number has more than two factors.</p><p class="warn">1 is not prime. 2 is the only even prime.</p>'],
+ ['Quick divisibility checks','<table><tr><th>By</th><th>Check</th></tr><tr><td>2</td><td>last digit is even</td></tr><tr><td>3</td><td>digits add up to a multiple of 3</td></tr><tr><td>5</td><td>last digit is 0 or 5</td></tr><tr><td>7, 11, 13</td><td>divide and see</td></tr></table>'],
+ ['Prime factorisation (ladder)',lad+'<p>Divide by primes until you reach 1. Multiply the primes on the left.</p><p class="m">60 = 2² × 3 × 5</p><p>Write primes in ascending order, in index notation.</p>'],
+ ['HCF: take the lesser power','<ol><li>Write each number as a product of primes.</li><li>For each prime they <b>share</b>, take the <b>lesser</b> power.</li><li>Multiply.</li></ol><p class="m">72 = 2³ × 3²<br>120 = 2³ × 3 × 5<br>HCF = 2³ × 3 = 24</p>'],
+ ['LCM: take the greater power','<ol><li>Write each number as a product of primes.</li><li>For <b>every</b> prime that appears, take the <b>greater</b> power.</li><li>Multiply.</li></ol><p class="m">72 = 2³ × 3²<br>120 = 2³ × 3 × 5<br>LCM = 2³ × 3² × 5 = 360</p>'],
+ ['Two numbers: a useful link','<p class="m">HCF × LCM = A × B</p><p class="eg">Example: 24 × 360 = 72 × 120 = 8640.</p><p>Two numbers from their HCF and LCM: divide the LCM by the HCF, then share the result between the two numbers.</p><p class="warn">This works for two numbers only, not three.</p>'],
+ ['Perfect squares and square roots',st(2,2)+`<p>Every power is <b>even</b>, so the blocks make pairs. Halve each power for the square root.</p><p class="m">${rad(2,'2⁴ × 3²')} = 2² × 3 = 12</p>`],
+ ['Perfect cubes and cube roots',st(3,3)+`<p>Every power is a <b>multiple of 3</b>. Divide each power by 3 for the cube root.</p><p class="m">${rad(3,'2⁶ × 5³')} = 2² × 5 = 20</p>`],
+ ['Smallest multiplier','<p>To make a perfect square, multiply by one more of each prime with an odd power.</p><p class="m">630 = 2 × 3² × 5 × 7</p><p class="eg">630<i>m</i> is a perfect square when <i>m</i> = 2 × 5 × 7 = 70.</p><p>To divide instead, remove the extra blocks.</p>'],
+ ['Which one does the question want?','<table><tr><th>HCF</th><th>LCM</th></tr><tr><td>greatest, largest, maximum</td><td>smallest, least, earliest</td></tr><tr><td>cut or share equally, none left over</td><td>next time together</td></tr><tr><td>answer is not bigger than the numbers</td><td>answer is not smaller than the numbers</td></tr></table>']]}});
+})();
 </script>
 <script>
 /* Test yourself: Name and Class (added for the E Math hub) */
