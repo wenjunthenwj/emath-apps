@@ -5,6 +5,9 @@
 <title>3D Solids Studio: Pyramids, Cones &amp; Spheres</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css">
+<script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
 <style>
 :root{
  --bg:#FFFFFF;--paper:#FFFFFF;--card:#FFFFFF;--ink:#14243A;--ink-soft:#5B6B82;--line:#DCE3EC;--grid:#EDF1F6;
@@ -41,7 +44,6 @@ button,input,select{font:inherit;color:inherit}
 .modes button .xp{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.75;margin-right:4px}
 .subrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:-4px}
 .subrow .lab{font-size:13px;font-weight:600;color:var(--ink-soft)}
-.lvgrp{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-left:14px}.lvgrp[hidden],.lvblurb[hidden]{display:none}
 .lvblurb{font-size:13.5px;color:var(--ink-soft);flex:1 1 100%;margin:0;min-width:0}
 @media(max-width:600px){.lvgrp{margin-left:0}}
 /* sticky formula bar */
@@ -115,9 +117,6 @@ canvas.c3:active{cursor:grabbing}
 .chip:disabled{cursor:default}
 .ansrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:16px}
 .ansrow .lhs{font:18px var(--f-math)}
-.amt{width:170px;font:20px var(--f-math);padding:5px 10px;border-radius:10px;border:2px dashed var(--acc);background:var(--card);text-align:center;min-height:44px}
-.amt:focus{border-style:solid;outline:none;box-shadow:0 0 0 3px var(--acc-soft)}
-.amt.pow{box-shadow:0 0 0 3px var(--sel-soft);border-color:var(--sel)!important}
 .prev{font:16px var(--f-math);color:var(--ink-soft);min-width:5em}
 .note{margin:0;font:17px/1.55 var(--f-math);padding:6px 12px;border-radius:8px;background:var(--ok-soft)}
 .note .why{font:14px var(--f-body);color:var(--ink-soft)}
@@ -135,10 +134,6 @@ canvas.c3:active{cursor:grabbing}
 .btn.hintb{background:var(--sel-soft);border-color:var(--sel)}
 .btn.showb{background:var(--bad-soft);border-color:var(--bad)}
 .btn[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
-.keys{display:flex;flex-wrap:wrap;gap:6px}
-.keys button{min-width:42px;min-height:38px;padding:0 10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;font:18px/1 var(--f-math);cursor:pointer}
-.keys button:hover{border-color:var(--acc);color:var(--acc)}
-.keys button.on{background:var(--sel-soft);border-color:var(--sel)}
 /* drag into formula */
 .dragrow,.tray{user-select:none;-webkit-user-select:none}
 .feq{font:21px/2.2 var(--f-math);display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;padding:6px 12px;border-radius:12px;background:#FAFCFE;border:1px solid var(--line)}
@@ -209,6 +204,76 @@ body.intest:not(.testing) .grid,body.intest:not(.testing) .stick{display:none}
 .credit{margin:12px 0 0;text-align:center;font-size:13px;color:var(--ink-soft);letter-spacing:.04em}
 @media(max-width:600px){.tbar{padding:7px 9px;gap:6px}.tbar .tqn,.tbar .tl{display:none}.tbar .btn.small{padding:5px 9px;font-size:13px}.tdots{gap:3px}.tdots span{width:21px;height:21px;font-size:10px}.tbtns{margin-left:0!important;width:100%;gap:6px;flex-wrap:nowrap}.tbtns .btn{flex:1 1 auto}.tform input{min-width:0;width:100%}.tform label{flex:1 1 100%}.paper{padding:14px 12px}.step-h,.step-b{padding-left:12px;padding-right:12px}.feq{font-size:19px}.amt{width:140px}.fcard .fe{font-size:15.5px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---- shared maths kit: tabs bar with the level row, maths answer boxes, keypad, Explore and cheat sheet ---- */
+html,body{font-size:16px}
+.page{grid-template-columns:minmax(0,1fr)}
+.tabsbar{display:flex;flex-wrap:wrap;gap:0 16px;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--line);min-width:0}
+.tabsbar .tabs{border-bottom:0;margin:0;flex:1 1 100%;min-width:0}
+.lvwrap{display:flex;align-items:center;gap:8px;padding:8px 0;margin-left:auto}
+.lvwrap .lvl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.modes{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);padding:3px;gap:2px}
+.modes button{border:0;background:transparent;padding:8px 16px;font-weight:600;font-size:14px;cursor:pointer;border-radius:9px;min-height:38px}
+.modes button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+.modes button.xpb{color:#7C3AED}.modes button.xpb[aria-pressed="true"]{background:#7C3AED;color:#fff}
+@media(max-width:700px){.lvwrap{margin-left:0;width:100%}.lvwrap .lvl{display:none}.modes button{padding:8px 13px}}
+.btn.hintb{background:#FEF3C7;border-color:#E3B341}.btn.showb{background:#FDE2E4;border-color:#E58A95}
+m-box{display:inline-block;vertical-align:middle;min-width:84px;max-width:100%;border:2px dashed var(--acc);border-radius:9px;background:#FFF8E6;color:var(--ink);text-align:center;margin:2px 4px;line-height:1.2;transition:border-color .15s}
+m-box math-field{display:block;width:100%;min-width:0;border:0;outline:none;background:transparent;font-size:21px;padding:3px 6px;--caret-color:var(--acc);--selection-background-color:#C7D2FE;--contains-highlight-background-color:transparent;--placeholder-color:#8A97AA;--placeholder-opacity:1}
+m-box math-field::part(virtual-keyboard-toggle),m-box math-field::part(menu-toggle){display:none}
+m-box input.plain{width:100%;border:0;background:transparent;font:19px var(--f-math);text-align:center;padding:6px 8px;outline:none}
+m-box:focus-within{border-style:solid;background:var(--card);box-shadow:0 0 0 3px var(--acc-soft)}
+m-box.sm{min-width:66px}m-box.lg{min-width:130px}m-box.xl{min-width:min(100%,260px)}
+m-box.bad{border-color:var(--bad);background:var(--bad-soft)}m-box.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+m-box[disabled]{opacity:.85}
+.mkeys{display:inline-flex;gap:6px;flex-wrap:wrap;padding:6px;border-radius:12px;background:var(--paper);border:1px solid var(--line);vertical-align:middle;max-width:100%}
+.mkeys button{min-width:44px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--card);font:18px var(--f-math);cursor:pointer;display:inline-grid;place-items:center;padding:2px 8px}
+.mkeys button:hover{border-color:var(--acc)}
+.mkeys button .ML__latex{font-size:16px;pointer-events:none}
+.mkeys .kw{font:600 14px var(--f-body);min-width:38px}
+/* explore */
+.xp{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.xp{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}}
+.xpc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;gap:12px;min-width:0;align-content:start;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(20,40,80,.35)}
+.xpc h2{margin:0;font:700 clamp(21px,2.6vw,26px)/1.2 var(--f-display)}
+.xpc p{margin:0}
+.xps{display:grid;gap:3px}
+.xps label{font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.xps input{width:100%;accent-color:#7C3AED;height:26px}
+.xpb2{display:flex;flex-wrap:wrap;gap:6px}
+.xpb2 button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-weight:600;font-size:14.5px;cursor:pointer;min-height:40px}
+.xpb2 button[aria-pressed="true"]{background:#7C3AED;border-color:#7C3AED;color:#fff}
+.xpsay{font-size:16.5px;padding:10px 14px;border-radius:12px;background:#F3ECFE;border:1px solid #7C3AED;overflow-x:auto;overflow-y:hidden}
+.xpsay p+p{margin-top:6px}
+.xptry{font-size:15px;color:var(--ink-soft)}.xptry b{color:var(--ink)}
+.xpv{min-width:0}.xpv svg{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:14px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.xpv svg text{font-family:var(--f-math);font-size:16px;fill:var(--ink)}
+.xpv svg .drag{cursor:grab;touch-action:none}
+.xpv svg .tap{cursor:pointer}
+/* cheat sheet */
+.sheet{columns:3 380px;column-gap:16px}
+.sheet .sec{break-inside:avoid;margin:0 0 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;gap:9px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.sheet .sec h3{margin:0;font:700 19px var(--f-display)}
+.sheet .sec p,.sheet .sec li{margin:0;font-size:15.5px}
+.sheet .sec ul,.sheet .sec ol{margin:0;padding-left:20px;display:grid;gap:5px}
+.sheet .key{padding:9px 12px;border-radius:10px;background:var(--acc-soft);border:1px solid var(--acc);overflow-x:auto;overflow-y:hidden;font-size:18px;text-align:center}
+.sheet .eg{padding:9px 12px;border-radius:10px;background:var(--paper);border:1px dashed var(--line);overflow-x:auto;overflow-y:hidden;font-size:17px;display:grid;gap:5px}
+.sheet .eg>div{line-height:1.7}
+.sheet .warn{padding:8px 12px;border-radius:10px;background:var(--sel-soft);border:1px solid var(--sel);font-size:15px}
+.sheet .fig svg{display:block;margin:0 auto;width:100%;max-width:340px;height:auto}
+.sheet .fig svg text,.sheet .figs svg text{font-family:var(--f-math);font-size:15px;fill:var(--ink)}
+.sheet .figs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.sheet .figs>div{flex:1 1 120px;max-width:190px;text-align:center;font-size:14px}.sheet .figs svg{width:100%;height:auto;display:block}
+.sheet table{border-collapse:collapse;width:100%;font-size:15px}.sheet td,.sheet th{border:1px solid var(--line);padding:6px 8px;text-align:left}.sheet th{background:var(--paper)}
+.sheethead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.sheethead h2{margin:0;font:700 26px var(--f-display)}
+body.cheat #tOpen{display:none!important}
+body.testing #cOpen,body.intest #cOpen,body.testing .tabsbar,body.intest .tabsbar{display:none!important}
+@media(max-width:560px){.sheet .key{font-size:15px}.sheet .eg{font-size:15px}.xpc{padding:14px 12px}m-box math-field{font-size:19px}}
+@media print{.tabsbar,.topR,.credit,.foot,#hubHome,.sheethead button{display:none!important}.sheet .sec{break-inside:avoid}}
+#xpHost,#shHost{display:none;min-width:0}
+body.xpon:not(.intest):not(.cheat) #xpHost,body.cheat #shHost{display:block}
+body.xpon:not(.intest):not(.cheat) #main,body.cheat #main,body.cheat .tabsbar,body.cheat .modeblurb,body.cheat .foot{display:none!important}
+body.cheat #subrow,body.cheat .stick,body.cheat .fbar{display:none!important}
+m-box.ansin{min-width:150px}
 </style></head><body>
 <div class="page">
   <header class="top">
@@ -217,7 +282,7 @@ body.intest:not(.testing) .grid,body.intest:not(.testing) .stick{display:none}
       <p>Sec 2 · Chapter 11 Volume and surface area of pyramids, cones and spheres, and composite solids.</p>
     </div>
     <div class="topR">
-      <div class="row"><button class="btn tbtn" id="tOpen" type="button">Test yourself</button></div>
+      <div class="row"><button class="btn tbtn" id="cOpen" type="button" aria-pressed="false">Cheat sheet</button><button class="btn tbtn" id="tOpen" type="button">Test yourself</button></div>
       <div class="overall" id="overall" aria-live="polite"></div>
     </div>
   </header>
@@ -234,8 +299,11 @@ body.intest:not(.testing) .grid,body.intest:not(.testing) .stick{display:none}
    <div style="overflow-x:auto"><table class="ttab" id="tTable"></table></div>
    <div class="row"><button class="btn primary" id="tRetry" type="button">Try again</button><button class="btn" id="tBack" type="button">Back to practice</button></div></section>
 
-  <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
-  <div class="subrow" id="subrow"><span class="lab">Practise:</span><div class="modes" role="group" aria-label="Question type" id="subs"></div><div class="lvgrp" id="lvrow"><span class="lab">Level:</span><div class="modes" role="group" aria-label="Difficulty" id="levels"><button type="button" data-lv="easy" aria-pressed="true">Easy</button><button type="button" data-lv="medium" aria-pressed="false">Medium</button><button type="button" data-lv="hard" aria-pressed="false">Hard</button></div></div><p class="lvblurb" id="lvBlurb"></p></div>
+  <div class="tabsbar">
+   <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
+   <div class="lvwrap" id="lvrow"><span class="lvl">Level</span><div class="modes" role="group" aria-label="Difficulty" id="levels"><button type="button" data-lv="easy" aria-pressed="true">Easy</button><button type="button" data-lv="medium" aria-pressed="false">Medium</button><button type="button" data-lv="hard" aria-pressed="false">Hard</button><button type="button" class="xpb" data-lv="explore" aria-pressed="false">Explore</button></div></div>
+  </div>
+  <div class="subrow" id="subrow"><span class="lab">Practise:</span><div class="modes" role="group" aria-label="Question type" id="subs"></div><p class="lvblurb" id="lvBlurb"></p></div>
 
   <div class="stick" id="stick">
    <section class="tbar" id="tBar" hidden><span class="tqn" id="tQn"></span>
@@ -266,6 +334,125 @@ body.intest:not(.testing) .grid,body.intest:not(.testing) .stick{display:none}
 </div>
 <script>
 'use strict';
+/* ================= shared maths kit =================
+   <m-box>: an answer box that is a MathLive editor. .value reads as plain text the app's checks understand:
+   3/4, -2, 2 1/2, 6x^2-5x, sqrt(136), 3pi. Any [data-mk] button types into the box last used.
+   KIT.evalNum works out typed working such as 2(-3)+1. KIT.explore / KIT.sheet draw the Explore view and the cheat sheet. */
+const KIT=(()=>{
+ const HAS=()=>!!(window.customElements&&customElements.get('math-field'));
+ try{if(window.MathfieldElement){MathfieldElement.fontsDirectory='https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/';MathfieldElement.soundsDirectory=null}}catch(e){}
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const ml=(t,display)=>{try{return MathLive.convertLatexToMarkup(t,{mathstyle:display?'displaystyle':'textstyle'})}catch(e){return esc(t)}};
+ const r=s=>String(s==null?'':s).replace(/@([^@]+)@/g,(m,t)=>ml(t));      // @latex@ inside ordinary text
+ /* ---- latex to plain text ---- */
+ function plain(L){
+  let s=String(L||'').replace(/\\(?:placeholder|mathrm|text|operatorname)(?:\[[^\]]*\])?\{([^{}]*)\}/g,'$1').replace(/\\(?:left|right|,|;|:|!|displaystyle|bigl|bigr)/g,'').replace(/\\ /g,' ').replace(/\{,\}/g,',').replace(/\\lbrack/g,'[').replace(/\\rbrack/g,']');
+  let i=0;
+  const arg=()=>{while(s[i]===' ')i++;if(s[i]==='{'){i++;const o=run('}');i++;return o}if(s[i]==='\\'){const m=/^\\[a-zA-Z]+/.exec(s.slice(i));if(m)return cmd()}return s[i++]||''};
+  const wrap=a=>/^-?[\d.]+$|^[a-zA-Z]$/.test(a)?a:'('+a+')';
+  function cmd(){const m=/^\\([a-zA-Z]+|.)/.exec(s.slice(i));i+=m[0].length;const c=m[1];
+   if(c==='frac'||c==='dfrac'||c==='tfrac'){const a=arg(),b=arg();return '\u0001'+wrap(a)+'/'+wrap(b)+'\u0002'}
+   if(c==='sqrt'){if(s[i]==='['){const j=s.indexOf(']',i),n=s.slice(i+1,j);i=j+1;return (n==='3'?'cbrt(':'sqrt(')+arg()+')'}return 'sqrt('+arg()+')'}
+   return ({pi:'pi',times:'*',cdot:'*',div:'/',degree:'°',circ:'°',lt:'<',gt:'>',le:'<=',leq:'<=',ge:'>=',geq:'>=',ne:'≠',theta:'θ','%':'%'})[c]||''}
+  function run(stop){let o='';while(i<s.length&&s[i]!==stop){const c=s[i];
+    if(c==='\\'){o+=cmd();continue}
+    if(c==='^'){i++;const a=arg();o+=a==='°'?'°':'^'+(/^\w$|^\d+$/.test(a)?a:'('+a+')');continue}
+    if(c==='_'){i++;arg();continue}
+    if(c==='{'){i++;o+=run('}');i++;continue}
+    o+=c;i++}return o}
+  let out=run('\u0003');
+  // 2\frac12 is a mixed number; (a)/(b) next to a letter or bracket needs its own brackets
+  out=out.replace(/(\d)\u0001(\d+\/\d+)\u0002/g,'$1 $2').replace(/\u0001([^\u0001\u0002]*)\u0002(?=[a-zA-Z(\d])/g,'($1)').replace(/([a-zA-Z)\d])\u0001([^\u0001\u0002]*)\u0002/g,'$1($2)').replace(/[\u0001\u0002]/g,'');
+  return out.replace(/\s+/g,' ').trim()}
+ /* ---- numbers and working: 3, -2, 4.5, 2/3, 2 1/2, 2(-3)+1, 1/2 pi 4^2, sqrt(136) ---- */
+ function evalNum(raw){let s=String(raw==null?'':raw).replace(/[−–—]/g,'-').replace(/×|·/g,'*').replace(/÷/g,'/').replace(/π/g,'pi').replace(/²/g,'^2').replace(/³/g,'^3').replace(/(\d) (\d+)\/(\d+)/g,(m,w,n,d)=>'('+w+'+'+n+'/'+d+')');
+  s=s.replace(/(\d+)\((\d+)\+(\d+)\/(\d+)\)/g,(m,a,w,n,d)=>'('+a+w+'+'+n+'/'+d+')').replace(/\s+/g,'').replace(/^[a-zA-Z]=/,'');if(!s)return NaN;
+  const t=[];let i=0;while(i<s.length){let m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));if(m){t.push(+m[0]);i+=m[0].length;continue}if(s.startsWith('sqrt',i)){t.push('r');i+=4;continue}if(s.startsWith('pi',i)){t.push(Math.PI);i+=2;continue}if('+-*/^()'.includes(s[i])){t.push(s[i++]);continue}return NaN}
+  let p=0;const eat=c=>t[p]===c?(p++,true):false,atomNext=()=>typeof t[p]==='number'||t[p]==='('||t[p]==='r';
+  const sum=()=>{let v=prod();for(;;){if(eat('+'))v+=prod();else if(eat('-'))v-=prod();else return v}};
+  const prod=()=>{let v=un();for(;;){if(eat('*'))v*=un();else if(eat('/'))v/=un();else if(atomNext())v*=pow();else return v}};
+  const un=()=>eat('-')?-un():eat('+')?un():pow();
+  const pow=()=>{const b=atom();return eat('^')?Math.pow(b,un()):b};
+  const atom=()=>{if(typeof t[p]==='number')return t[p++];if(eat('r'))return Math.sqrt(atom());if(eat('(')){const v=sum();if(!eat(')'))throw 0;return v}throw 0};
+  try{const v=sum();return p===t.length&&isFinite(v)?v:NaN}catch(e){return NaN}}
+ const isWorking=raw=>/sqrt|pi|π|[\d)]\s*[+*×÷(^]|[\d)]\s*[-−]/.test(String(raw).replace(/^\s*[-−]/,''));
+ /* ---- the answer box ---- */
+ let last=null;
+ class MBox extends HTMLElement{
+  connectedCallback(){if(this._f)return;const ph=this.getAttribute('placeholder')||'',lab=this.getAttribute('aria-label')||'answer';
+   let f;if(HAS()){f=document.createElement('math-field');f.setAttribute('math-virtual-keyboard-policy',matchMedia('(pointer: coarse)').matches?'auto':'manual');
+     if(ph)f.setAttribute('placeholder','\\text{'+ph+'}')}
+   else{f=document.createElement('input');f.className='plain';f.placeholder=ph;f.autocomplete='off'}
+   f.setAttribute('aria-label',lab);this._f=f;this.appendChild(f);
+   if(HAS())try{f.smartFence=true;f.popoverPolicy='off';f.menuItems=[];f.inlineShortcuts={pi:'\\pi',sqrt:'\\sqrt{#?}','*':'\\times'}}catch(e){}
+   f.addEventListener('focusin',()=>{last=this;this.dispatchEvent(new Event('focus'))});f.addEventListener('focus',()=>{last=this});
+   f.addEventListener('focusout',()=>this.dispatchEvent(new Event('blur')));
+   const v=this._v!=null?this._v:this.getAttribute('value'),L=this.getAttribute('data-latex');if(L&&HAS())f.setValue(L,{silenceNotifications:true});else if(v)this.value=v;
+   if(this.hasAttribute('disabled'))this.disabled=true}
+  get value(){const f=this._f;if(!f)return this._v||'';return f.tagName==='INPUT'?f.value:plain(f.getValue('latex'))}
+  set value(v){v=String(v==null?'':v);this._v=v;const f=this._f;if(!f)return;if(f.tagName==='INPUT'){f.value=v;return}
+   f.setValue(toTex(v),{silenceNotifications:true})}
+  get latex(){const f=this._f;return f&&f.tagName!=='INPUT'?f.getValue('latex'):this.value}
+  get disabled(){return this.hasAttribute('disabled')}
+  set disabled(b){this.toggleAttribute('disabled',!!b);const f=this._f;if(f){if(f.tagName==='INPUT')f.disabled=!!b;else f.readOnly=!!b}}
+  focus(){if(this._f&&!this.disabled)this._f.focus({preventScroll:true})}
+  select(){try{this._f.select()}catch(e){}}
+  key(k){const f=this._f;if(!f||this.disabled)return;const d=KEYS[k]||{c:k,p:k};this.focus();
+   if(f.tagName==='INPUT'){if(k==='del'){f.value=f.value.slice(0,-1)}else f.value+=d.p||''}
+   else if(d.x)f.executeCommand(d.x);else f.executeCommand(['insert',d.c,{focus:true,selectionMode:'placeholder'}]);
+   this.dispatchEvent(new Event('input',{bubbles:true}))}
+ }
+ customElements.define('m-box',MBox);
+ /* plain text to latex, for values the app fills in */
+ function toTex(v){let s=String(v).replace(/[−–]/g,'-').replace(/π|pi/g,'\\pi ').replace(/²/g,'^2').replace(/³/g,'^3').replace(/⁴/g,'^4');
+  let q;do{q=s;s=s.replace(/sqrt\(([^()]*)\)/g,'\\sqrt{$1}').replace(/cbrt\(([^()]*)\)/g,'\\sqrt[3]{$1}').replace(/\(([^()]+)\)\/\(([^()]+)\)/g,'\\frac{$1}{$2}').replace(/([\d.]+|[a-z])\/([\d.]+|[a-z])/g,'\\frac{$1}{$2}')}while(q!==s);
+  return s.replace(/\^\(([^()]*)\)/g,'^{$1}').replace(/\^(\d\d+)/g,'^{$1}').replace(/\*/g,'\\times ')}
+ const KEYS={neg:{h:'−',t:'-',c:'-',p:'-',l:'minus'},plus:{h:'+',t:'+',c:'+',p:'+',l:'plus'},times:{t:'\\times',c:'\\times ',p:'*',l:'times'},div:{t:'\\div',c:'\\div ',p:'/',l:'divide'},
+  frac:{t:'\\frac{\\square}{\\square}',c:'\\frac{#@}{#?}',p:'/',l:'fraction'},sq:{t:'\\square^2',c:'#@^{2}',p:'^2',l:'squared'},cube:{t:'\\square^3',c:'#@^{3}',p:'^3',l:'cubed'},pow:{t:'\\square^{\\square}',c:'#@^{#?}',p:'^',l:'power'},
+  cbrt:{t:'\\sqrt[3]{\\square}',c:'\\sqrt[3]{#0}',p:'cbrt(',l:'cube root'},
+  sqrt:{t:'\\sqrt{\\square}',c:'\\sqrt{#0}',p:'sqrt(',l:'square root'},pi:{t:'\\pi',c:'\\pi ',p:'pi',l:'pi'},deg:{t:'\\square^{\\circ}',c:'^{\\circ}',p:'°',l:'degrees'},
+  par:{t:'(\\,)',c:'\\left(#0\\right)',p:'(',l:'brackets'},dot:{t:'.',c:'.',p:'.',l:'decimal point'},comma:{t:',',c:',',p:',',l:'comma'},pct:{t:'\\%',c:'\\%',p:'%',l:'percent'},
+  left:{x:'moveToPreviousChar',l:'move left',w:'←'},right:{x:'moveToNextChar',l:'move right',w:'→'},del:{x:'deleteBackward',l:'delete',w:'⌫'}};
+ const keysH=(ids,o)=>'<span class="mkeys" role="group" aria-label="Maths keys">'+ids.concat(['left','right','del']).map(k=>{const d=KEYS[k]||{t:k,l:k};return `<button type="button" class="${d.w?'kw':''}" data-mk="${k}" tabindex="-1" title="${d.l}" aria-label="${d.l}">${d.w||d.h||ml(d.t)}</button>`}).join('')+'</span>';
+ const vis=b=>b&&b.isConnected&&!b.disabled&&b.getClientRects().length>0;
+ function target(btn){const host=btn.closest('.step,.xpc,.steps,.paper,#main')||document;if(vis(last)&&(host===document||host.contains(last)||!host.querySelector('m-box')))return last;
+  const all=[...host.querySelectorAll('m-box')].filter(vis);const pool=all.length?all:[...document.querySelectorAll('#main m-box')].filter(vis);return pool.find(b=>!b.classList.contains('good'))||pool[0]}
+ document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('[data-mk]'))e.preventDefault()});
+ document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('[data-mk]'))e.preventDefault()});
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mk]');if(!b)return;const m=target(b);if(m)m.key(b.dataset.mk)});
+ /* ---- Explore view: {title, intro, controls:[...], draw(state)->svg string, say(state)->html, tryIt} ----
+    controls: {k,label,min,max,step,fmt} slider | {k,opts:[[value,label],...]} buttons
+    drag: element with class "drag" and data-d="name" calls d.drag(state,name,x,y) in svg units; class "tap" data-t="name" calls d.tap(state,name) */
+ function explore(host,d){const S=d.S||(d.S=d.init());host.innerHTML='';const w=document.createElement('div');w.className='xp';host.appendChild(w);
+  const L=document.createElement('section');L.className='xpc';const V=document.createElement('section');V.className='xpc xpv';w.append(L,V);
+  L.innerHTML=`<h2>${d.title}</h2><p>${r(d.intro)}</p><div class="xpctl" style="display:grid;gap:12px"></div><div class="xpsay" aria-live="polite"></div>${d.tryIt?`<p class="xptry"><b>Try this:</b> ${r(d.tryIt)}</p>`:''}`;
+  const ctl=L.querySelector('.xpctl'),say=L.querySelector('.xpsay');const syncs=[];
+  const paint=()=>{if(d.fix)d.fix(S);V.innerHTML=d.draw(S);say.innerHTML=r(d.say(S));syncs.forEach(f=>f())};
+  d.controls.forEach(c=>{if(c.opts){const g=document.createElement('div');g.className='xpb2';if(c.label){const s=document.createElement('b');s.innerHTML=r(c.label);s.style.alignSelf='center';g.appendChild(s)}
+     c.opts.forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.innerHTML=r(l);b.onclick=()=>{if(c.act)c.act(S,v);else S[c.k]=v;paint()};g.appendChild(b);syncs.push(()=>{if(c.k){b.setAttribute('aria-pressed',String(S[c.k]===v))}if(c.show)g.hidden=!c.show(S)})});ctl.appendChild(g)}
+    else{const g=document.createElement('div');g.className='xps';g.innerHTML=`<label><span>${r(typeof c.label==='function'?c.label(S):c.label)}</span><span class="xv"></span></label><input type="range" min="${c.min}" max="${c.max}" step="${c.step||1}" aria-label="${esc(String(c.aria||c.k))}">`;
+     const i=g.querySelector('input'),xv=g.querySelector('.xv');i.oninput=()=>{S[c.k]=+i.value;if(c.on)c.on(S);paint()};syncs.push(()=>{if(+i.value!==S[c.k])i.value=S[c.k];xv.innerHTML=r(c.fmt?c.fmt(S[c.k],S):'@'+String(S[c.k])+'@');if(c.show)g.hidden=!c.show(S)});ctl.appendChild(g)}});
+  let dg=null;const pt=e=>{const svg=V.querySelector('svg');const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+  V.addEventListener('pointerdown',e=>{const t=e.target.closest('.drag');if(t){dg=t.dataset.d;e.preventDefault();try{V.setPointerCapture(e.pointerId)}catch(_){}}});
+  V.addEventListener('pointermove',e=>{if(dg==null)return;const p=pt(e);d.drag(S,dg,p.x,p.y);paint()});
+  const end=()=>{dg=null};V.addEventListener('pointerup',end);V.addEventListener('pointercancel',end);
+  V.addEventListener('click',e=>{const t=e.target.closest('.tap');if(t){const p=pt(e);d.tap(S,t.dataset.t,p.x,p.y);paint()}});
+  paint()}
+ /* a small coordinate grid for Explore pictures: g.X, g.Y map to svg units */
+ function grid(o){const W=o.W||560,H=o.H||440,P=30;const X=x=>P+(x-o.x0)*(W-2*P)/(o.x1-o.x0),Y=y=>H-P-(y-o.y0)*(H-2*P)/(o.y1-o.y0);const f=n=>n.toFixed(1);let s='';
+  for(let x=Math.ceil(o.x0);x<=o.x1;x++)s+=`<line x1="${f(X(x))}" x2="${f(X(x))}" y1="${P}" y2="${H-P}" stroke="#E6ECF3"/>`+(x&&x%(o.sx||2)===0?`<text x="${f(X(x))}" y="${f(Y(0)+17)}" text-anchor="middle" style="font-size:13px">${String(x).replace('-','−')}</text>`:'');
+  for(let y=Math.ceil(o.y0);y<=o.y1;y++)s+=`<line y1="${f(Y(y))}" y2="${f(Y(y))}" x1="${P}" x2="${W-P}" stroke="#E6ECF3"/>`+(y&&y%(o.sy||2)===0?`<text x="${f(X(0)-7)}" y="${f(Y(y)+4)}" text-anchor="end" style="font-size:13px">${String(y).replace('-','−')}</text>`:'');
+  s+=`<path d="M${P-8} ${f(Y(0))}H${W-P+8}M${f(X(0))} ${H-P+8}V${P-8}" stroke="#14243A" stroke-width="1.7" fill="none"/><text x="${W-P+10}" y="${f(Y(0)-8)}" font-style="italic">x</text><text x="${f(X(0)+9)}" y="${P-8}" font-style="italic">y</text><text x="${f(X(0)-7)}" y="${f(Y(0)+17)}" text-anchor="end" style="font-size:13px" font-style="italic">O</text>`;
+  const line=(m,c,col,ex)=>{let a=o.x0,b=o.x1;if(m){const t=[(o.y0-c)/m,(o.y1-c)/m].sort((p,q)=>p-q);a=Math.max(a,t[0]);b=Math.min(b,t[1])}else if(c<o.y0||c>o.y1)return '';if(a>=b)return '';return `<line x1="${f(X(a))}" y1="${f(Y(m*a+c))}" x2="${f(X(b))}" y2="${f(Y(m*b+c))}" stroke="${col}" stroke-width="3" stroke-linecap="round" ${ex||''}/>`};
+  return {W,H,X,Y,ix:px=>o.x0+(px-P)*(o.x1-o.x0)/(W-2*P),iy:py=>o.y0+(H-P-py)*(o.y1-o.y0)/(H-2*P),line,open:lab=>`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(lab||'Graph')}">${s}`}}
+ function sheet(host,title,secs,back){host.innerHTML='';const h=document.createElement('div');h.className='sheethead';h.innerHTML=`<h2>${title}</h2><div><button class="btn" type="button">Print</button></div>`;h.querySelector('button').onclick=()=>print();
+  const g=document.createElement('div');g.className='sheet';secs.forEach(([t,b])=>{const s=document.createElement('section');s.className='sec';s.innerHTML=`<h3>${r(t)}</h3>${r(b)}`;g.appendChild(s)});host.append(h,g)}
+ /* one host each for Explore and the cheat sheet, placed after the question area; body classes switch between them */
+ function hosts(title,secs){const m=document.getElementById('main');['xpHost','shHost'].forEach(id=>{if(!document.getElementById(id)){const d=document.createElement('div');d.id=id;m.after(d)}});
+  const b=document.getElementById('cOpen');let made=false;b.onclick=()=>{const on=document.body.classList.toggle('cheat');if(on&&!made){sheet(document.getElementById('shHost'),title,typeof secs==='function'?secs():secs);made=true}b.textContent=on?'Back to practice':'Cheat sheet';b.setAttribute('aria-pressed',String(on));window.scrollTo({top:0})}}
+ function xpView(d){document.body.classList.toggle('xpon',!!d);if(d){const h=document.getElementById('xpHost');if(typeof d==='function'){h.innerHTML='';d(h)}else explore(h,d)}return !!d}
+ return {hosts,xpView,ml,r,plain,evalNum,isWorking,keysH,explore,grid,sheet,toTex}})();
+
 /* ================= small utilities ================= */
 const $=id=>document.getElementById(id);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -298,17 +485,17 @@ const ans3=(x,u)=>`${sfStr(x,3)}${u?' '+u:''} (to 3 s.f.)`;
 const piF=k=>`${k===1?'':fmt(k)}π`; // k pi
 /* ---------- parser for typed working (no eval) ---------- */
 const SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹';
-function lex(s){ s=String(s).replace(/\s+/g,'').replace(/[−–]/g,'-').replace(/[×·⋅✕]/g,'*').replace(/÷/g,'/').replace(/pi/gi,'π').replace(/sqrt/gi,'√').replace(/,/g,'');
+function lex(s){ s=String(s).replace(/(\d) (\d+)\/(\d+)/g,'($1+$2/$3)').replace(/sqrt/gi,'√').replace(/cbrt/gi,'∛').replace(/\s+/g,'').replace(/[−–]/g,'-').replace(/[×·⋅✕]/g,'*').replace(/÷/g,'/').replace(/pi/gi,'π').replace(/sqrt/gi,'√').replace(/,/g,'');
  s=s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>'^('+[...m].map(c=>SUPD.indexOf(c)).join('')+')');
  const t=[]; let i=0; while(i<s.length){ const c=s[i]; const m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i)); if(m){ t.push(parseFloat(m[0])); i+=m[0].length; continue; }
-  if('+-*/^()π√'.includes(c)){ t.push(c); i++; continue; } if(c==='x'||c==='X'){ t.push('*'); i++; continue; } return null; } return t; }
+  if('+-*/^()π√∛'.includes(c)){ t.push(c); i++; continue; } if(c==='x'||c==='X'){ t.push('*'); i++; continue; } return null; } return t; }
 function parseNum(str){ const t=lex(str); if(!t||!t.length) return NaN; let i=0; const peek=()=>t[i], next=()=>t[i++];
- const sp=x=>x!==undefined&&(typeof x==='number'||x==='π'||x==='('||x==='√');
+ const sp=x=>x!==undefined&&(typeof x==='number'||x==='π'||x==='('||x==='√'||x==='∛');
  function expr(){ let v=term(); while(peek()==='+'||peek()==='-'){ const o=next(); const w=term(); v=o==='+'?v+w:v-w; } return v; }
  function term(){ let v=unary(); for(;;){ const p=peek(); if(p==='*'||p==='/'){ next(); const w=unary(); v=p==='*'?v*w:v/w; } else if(sp(p)) v*=power(); else break; } return v; }
  function unary(){ if(peek()==='-'){ next(); return -unary(); } if(peek()==='+'){ next(); return unary(); } return power(); }
  function power(){ const b=prim(); if(peek()==='^'){ next(); const e=unary(); return Math.pow(b,e); } return b; }
- function prim(){ const x=next(); if(typeof x==='number') return x; if(x==='π') return PI; if(x==='('){ const v=expr(); if(peek()===')') next(); return v; } if(x==='√') return Math.sqrt(power()); throw new Error('bad'); }
+ function prim(){ const x=next(); if(typeof x==='number') return x; if(x==='π') return PI; if(x==='('){ const v=expr(); if(peek()===')') next(); return v; } if(x==='√') return Math.sqrt(power()); if(x==='∛') return Math.cbrt(power()); throw new Error('bad'); }
  try{ const v=expr(); return i<t.length?NaN:v; }catch(e){ return NaN; } }
 /* answer checks: 'sf' = matches to 3 s.f. or within 0.2%; number = absolute tolerance; 'int' = exact whole number */
 function okVal(v,ans,tol){ if(isNaN(v)) return false; if(tol==='int') return Math.abs(v-ans)<1e-9;
@@ -476,9 +663,9 @@ const SKEY='solidsStudio.v1';
 const store=(()=>{try{return JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){return{}}})();
 store.sub=store.sub||{}; store.done=store.done||[];
 const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(store))}catch(e){}};
-let tab=Number.isInteger(store.tab)?store.tab:0, Q=null, G=null, TEST=null, SELTOK=null, LASTIN=null;
-let LV=['easy','medium','hard'].includes(store.lv)?store.lv:'easy';
-const LVN={easy:'Easy',medium:'Medium',hard:'Hard'};
+let tab=Number.isInteger(store.tab)?store.tab:0, Q=null, G=null, TEST=null, SELTOK=null;
+let LV=['easy','medium','hard','explore'].includes(store.lv)?store.lv:'easy';
+const LVN={easy:'Easy',medium:'Medium',hard:'Hard',explore:'Explore'};
 let QUID=0;
 function mkQ(o){ return Object.assign({uid:++QUID,view:'3d',stages:[]},o); }
 const freshG=()=>({si:0,st:Q.stages.map(()=>({done:false,bad:[],val:'',fill:{},phase:'fill',badS:[]})),fb:{h:'',c:''},help:{hint:false,shown:false},d:Object.assign({},Q.d0||{})});
@@ -494,18 +681,9 @@ function stopAnim(){ ANIM=[]; }
 function refreshFig(){ if(!Q) return; if(Q.view==='3d'){ if(Q.cam) Q.cam(G); v3Draw(); } else if(Q.view==='svg') $('figbox').innerHTML=Q.svg(G); if(Q.readout) $('ro').innerHTML=mathFix(Q.readout(G)); }
 
 /* ================= step types ================= */
-const KEYS=[['π','pi'],['²','squared','x²'],['³','cubed','x³'],['^','power: the next digits are raised','xⁿ'],['√','square root'],['×','times'],['÷','divide'],['(','open bracket'],[')','close bracket'],['⌫','delete']];
-const keysHTML=eg=>`<div class="keys" role="group" aria-label="Insert a symbol">${KEYS.map(k=>`<button type="button" data-key="${k[0]}" aria-label="${k[1]}">${k[2]||k[0]}</button>`).join('')}</div><p class="help">Type a number or your working, e.g. <span class="m">${eg||'4 ÷ 3 × π × 7³'}</span>. The value of your working shows on the right.</p>`;
-function powMode(el,on){ el.dataset.pow=on?'1':''; el.classList.toggle('pow',!!on); const k=document.querySelector('#steps [data-key="^"]'); if(k) k.classList.toggle('on',!!on); }
-function keyIn(k){ const el=(LASTIN&&LASTIN.isConnected&&!LASTIN.disabled)?LASTIN:document.querySelector('#steps .ansin:not([disabled])'); if(!el) return; let a=el.selectionStart??el.value.length, b=el.selectionEnd??a; const v=el.value;
- if(document.activeElement!==el){ a=b=v.length; }
- if(k==='^'){ powMode(el,el.dataset.pow!=='1'); el.focus(); return; }
- if(el.dataset.pow==='1'&&k!=='⌫') powMode(el,false);
- if(k==='⌫'){ if(a===b&&a>0) a--; el.value=v.slice(0,a)+v.slice(b); el.setSelectionRange(a,a); }
- else { const ins=(k==='×'||k==='÷')?' '+k+' ':k; el.value=v.slice(0,a)+ins+v.slice(b); const c=a+ins.length; el.setSelectionRange(c,c); }
- G.st[G.si].val=el.value; prevUpd(el); el.focus(); }
+const keysHTML=eg=>`<div>${KIT.keysH(['frac','pi','sq','cube','sqrt','cbrt','times','div','par','dot'])}</div><p class="help">Type a number or your working, e.g. <span class="m">${String(eg||'4 ÷ 3 × π × 7³').replace(/\^(\d+)/g,'<sup>$1</sup>')}</span>. The value of your working shows on the right.</p>`;
 function prevUpd(el){ const p=document.getElementById('prev'); if(!p) return; const v=parseNum(el.value); p.textContent=el.value.trim()&&!isNaN(v)&&!/^\s*-?\d*\.?\d+\s*$/.test(el.value)?'= '+f5(v):''; }
-const inputHTML=(g,i,now)=>`<input class="amt ansin" data-st="${i}" value="${esc(g.val)}" ${!now?'disabled':''} autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="?" aria-label="answer">`;
+const inputHTML=(g,i,now)=>`<m-box class="ansin" data-st="${i}" value="${esc(g.val)}" data-latex="${esc(g.tex||'')}" ${!now?'disabled':''} aria-label="answer"></m-box>`;
 /* messages when a value is dragged into the wrong box. slot names: r, h, l, d, … ; token kinds: r, d, h, l, e (edge), … */
 const WHY={
  r:{d:'That is the diameter. The radius is half of the diameter.',h:'That is a height, not the radius. The radius goes from the centre of the circle to its edge.',l:'That is the slant height, not the radius. The radius goes from the centre of the base to its edge.',_:'That is not the radius. The radius goes from the centre of the circle to its edge.'},
@@ -531,7 +709,7 @@ const ST={
   check(st,g){ const v=parseNum(g.val); if(isNaN(v)){ setFb('Type a number, or your working such as 4 ÷ 3 × π × 7³.','bad'); return; }
    if(okVal(v,st.val,st.tol)){ stageDone(); return; }
    if(TEST) tWrong(); const w=(st.wrong||[]).find(x=>okVal(v,x[0],x[2]==null?'sf':x[2])); setFb(w?w[1]:(st.wrongMsg||'Not quite. Check your working and try again.'),'bad'); },
-  show(st,g){ g.val=st.tol==='int'?String(st.val):f5(st.val).replace(/ /g,''); stageDone(); }
+  show(st,g){ g.tex='';g.val=st.tol==='int'?String(st.val):f5(st.val).replace(/ /g,''); stageDone(); }
  },
  drag:{
   body(st,g,i,now){ const pr=typeof st.prompt==='function'?st.prompt(G):st.prompt; const toks=st.tokens; const locked=g.done||g.phase==='calc';
@@ -551,7 +729,7 @@ const ST={
    if(bad.length){ if(TEST) tWrong(); setFb(whyMsg(st.tokens[g.fill[bad[0]]],st.parts[bad[0]]),'bad'); return; }
    if(st.calc){ g.phase='calc'; setFb('Correct values. Now calculate.','good'); G.fv=(G.fv||0)+1; return; }
    stageDone(); },
-  show(st,g){ st.parts.forEach((p,k)=>{ if(typeof p==='string') return; let j=st.tokens.findIndex(t=>same(t.v,p.v)&&(!p.key||t.k===p.key)); if(j<0) j=st.tokens.findIndex(t=>same(t.v,p.v)); g.fill[k]=j; }); g.badS=[]; if(st.calc) g.val=st.calc.tol==='int'?String(st.calc.val):f5(st.calc.val).replace(/ /g,''); stageDone(); }
+  show(st,g){ st.parts.forEach((p,k)=>{ if(typeof p==='string') return; let j=st.tokens.findIndex(t=>same(t.v,p.v)&&(!p.key||t.k===p.key)); if(j<0) j=st.tokens.findIndex(t=>same(t.v,p.v)); g.fill[k]=j; }); g.badS=[]; if(st.calc) g.tex='',g.val=st.calc.tol==='int'?String(st.calc.val):f5(st.calc.val).replace(/ /g,''); stageDone(); }
  },
  demo:{ body(st,g,i,now){ return `<div class="dtext">${typeof st.text==='function'?st.text(G):st.text}</div>`; } }
 };
@@ -585,7 +763,7 @@ function renderSteps(){ const demo=isDemo();
   if(locked||(demo&&!now)) return h+'</div>';
   h+='<div class="step-b">'+ST[st.type].body(st,g,i,now);
   if(demo&&now) h+=`<div class="row tools">${st.play?'<button class="btn small" type="button" data-act="replay">Play again</button>':''}${i<Q.stages.length-1?'<button class="btn primary small" type="button" data-act="dnext">Next step</button>':''}</div>`;
-  else if(now) h+=`<p class="fb ${G.fb.c}" id="fb" aria-live="polite">${G.fb.h}</p><div class="row tools prac"><button class="btn small hintb" data-act="hint" type="button">Hint</button><button class="btn small showb" data-act="show" type="button">Show me</button></div>`;
+  else if(now) h+=`<p class="fb ${G.fb.c}" id="fb" aria-live="polite">${G.fb.h}</p><div class="row tools prac"><button class="btn small hintb" data-act="hint" type="button">Hint</button><button class="btn small showb" data-act="show" type="button">Show solution</button></div>`;
   return h+'</div></div>'; }).join('')); }
 function renderFinish(){ const f=$('finish'); if(!complete()){ f.hidden=true; f.innerHTML=''; return; }
  let top; if(TEST){ const r=TEST.rows[TEST.i]; const all=TPLAN.every((_,j)=>TEST.rows[j]);
@@ -593,28 +771,28 @@ function renderFinish(){ const f=$('finish'); if(!complete()){ f.hidden=true; f.
  else top=`<div class="fh"><h3>${G.help.shown?'Done (with help)':'Well done!'}</h3><button class="btn primary" type="button" data-act="again">New question</button></div>`;
  f.hidden=false; f.innerHTML=mathFix(top+(Q.summary?`<div class="chk">${Q.summary(G)}</div>`:'')); }
 function renderTabs(){ $('tabs').innerHTML=TABS.map((t,i)=>`<button role="tab" type="button" data-tab="${i}" aria-selected="${i===tab}"><span class="no">${i+1}</span><span class="ic">${t.ic}</span>${t.name}${store.done[i]?`<span class="tc">${store.done[i]}</span>`:''}</button>`).join('');
- const T0=TABS[tab]; const sub=subOf(tab); $('subs').innerHTML=T0.subs.map(([k,l,x])=>`<button type="button" data-sub="${k}" aria-pressed="${sub===k}">${x?'<span class="xp">Explore</span>':''}${l}</button>`).join('');
- const lb=T0.blurb&&T0.blurb[sub]; $('lvrow').hidden=!lb; $('lvBlurb').hidden=!lb; if(lb){ $('levels').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lv===LV))); $('lvBlurb').innerHTML=`<b>${LVN[LV]}:</b> ${lb[LV]}`; }
+ const T0=TABS[tab]; const sub=subOf(tab); $('subs').innerHTML=T0.subs.filter(s=>!s[2]).map(([k,l])=>`<button type="button" data-sub="${k}" aria-pressed="${LV!=='explore'&&sub===k}">${l}</button>`).join('');
+ $('levels').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lv===LV))); $('lvBlurb').innerHTML=mathFix(`<b>${LVN[LV]}:</b> ${LV==='explore'?T0.subs.find(s=>s[2])[1]+'. Watch and change the solid. Nothing here is marked.':T0.blurb[sub][LV]}`);
  const tot=store.done.reduce((a,b)=>a+(b||0),0); $('overall').textContent=tot?`Questions done: ${tot}`:'Pick a section and start.';
  $('facts').innerHTML=mathFix(FACTS); }
 function render(){ renderLeft(); renderSteps(); renderFinish(); renderTabs(); renderFbar(); window.SOL={tab,sub:subOf(tab),key:Q&&Q.key,testQ:TEST?TEST.i+1:null}; }
 function onComplete(){ if(TEST){ tDone(); return; } store.done[tab]=(store.done[tab]||0)+1; save(); }
-const subOf=t=>store.sub[t]&&TABS[t].subs.some(s=>s[0]===store.sub[t])?store.sub[t]:TABS[t].subs[0][0];
+const subOf=t=>store.sub[t]&&TABS[t].subs.some(s=>s[0]===store.sub[t]&&!s[2])?store.sub[t]:TABS[t].subs[0][0];
 function loadQ(q){ stopAnim(); Q=q; G=freshG(); SELTOK=null; if(Q.init) Q.init(G); render(); if(isDemo()) demoGo(0); }
-function newQuestion(){ for(let k=0;k<8;k++){ try{ const T0=TABS[tab]; loadQ(T0.gen(subOf(tab),LV)); return; }catch(e){ console.error(e); } } }
+function newQuestion(){ for(let k=0;k<8;k++){ try{ const T0=TABS[tab]; loadQ(LV==='explore'?T0.gen(T0.subs.find(s=>s[2])[0]):T0.gen(subOf(tab),LV)); return; }catch(e){ console.error(e); } } }
 
 /* ================= help ================= */
 const PHD={r:'the radius (half of the diameter)',h:'the perpendicular height, at right angles to the base',H:'the perpendicular height, at right angles to the base',l:'the slant height, along the sloping side',d:'the diameter',A:'the area (given in the question, or found earlier)',V:'the volume (given in the question, or found earlier)','base area':'the area of the base (given, or found earlier)'};
 const phDesc=p=>p.tip||PHD[p.ph===p.key||p.key==null||p.ph==='base area'?p.ph:(p.ph==='height'&&(p.key==='h'||p.key==='l')?p.key:'')];
 const stripH=x=>String(x).replace(/<span class="rt rtn"><span class="rti">3<\/span><svg[\s\S]*?<\/svg><span class="rtb">(.*?)<\/span><\/span>/g,'∛($1)').replace(/<span class="rt"><svg[\s\S]*?<\/svg><span class="rtb">(.*?)<\/span><\/span>/g,'√($1)').replace(/<span class="fr"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g,'($1 ÷ $2)').replace(/<[^>]*>/g,'').replace(/&nbsp;|&thinsp;/g,' ');
 function autoHint(st,g){
- if(g.phase==='calc'&&st.calc){ const w=stripH(eqSub(st,g)).replace(/^.*?=\s*/,'').trim(); return `Type the working as one line, e.g. <code class="typ">${w}</code>. The value shows next to the Check button. Keep at least 5 significant figures in working.`; }
+ if(g.phase==='calc'&&st.calc){ const w=eqSub(st,g).replace(/^(?:[^=<]|<\/?i>)*=\s*/,''); return `Type the working as one line: <span class="m">${w}</span>. The value shows next to the Check button. Keep at least 5 significant figures in working.`; }
  if(st.type==='drag'){ const seen=new Set(); const L=st.parts.filter(p=>typeof p!=='string'&&!seen.has(p.ph)&&seen.add(p.ph)).map(p=>phDesc(p)?`the <b>${p.ph}</b> box takes ${phDesc(p)}`:`for the <b>${p.ph}</b> box, find ${p.ph} in the diagram or the question`);
   const tg=st.tokens.some(t=>t.tag); const s0=L.length?L.join('; ')+'.':'Match each box to a value in the diagram.'; return s0.charAt(0).toUpperCase()+s0.slice(1)+(tg?' Values marked (step 1), (step 2)… are the ones you worked out earlier.':''); }
  if(st.type==='chips'){ const left=st.opts.map((_,j)=>j).filter(j=>j!==st.ok&&!g.bad.includes(j)); if(left.length>=2){ g.bad.push(pick(left)); return 'One wrong choice has been crossed out. Read the question again and check each remaining choice against the diagram.'; } return 'Read the question again and check each choice against the diagram.'; }
- if(st.type==='num'){ const fk=(st.f||[])[0]; const F=fk&&FORM[fk]; const nt=st.note?stripH(typeof st.note==='function'?st.note(G):st.note):''; const k=nt.lastIndexOf('=');
-  if(k>0&&k>nt.length-40){ return `Work it out like this: <b>${nt.slice(0,k).trim()} = ?</b>`; }
-  if(F) return `Use ${F.n.toLowerCase()} = <b>${stripH(F.e)}</b>.`; }
+ if(st.type==='num'){ const fk=(st.f||[])[0]; const F=fk&&FORM[fk]; const nt=st.note?String(typeof st.note==='function'?st.note(G):st.note):''; const k=nt.lastIndexOf(' = ');
+  if(k>0&&stripH(nt.slice(k)).length<40){ return `Work it out like this: <b>${nt.slice(0,k).trim()} = ?</b>`; }
+  if(F) return `Use ${F.n.toLowerCase()} = <b>${F.e}</b>.`; }
  return ''; }
 function hint(){ if(complete()||isDemo()) return; const st=curSt(); const g=G.st[G.si]; G.help.hint=true; if(TEST) tMark('hint');
  let h=g.phase==='calc'&&st.calc?(st.calc.hint||autoHint(st,g)):(typeof st.hint==='function'?st.hint(G):st.hint)||autoHint(st,g);
@@ -627,19 +805,18 @@ function demoGo(i,play=true){ if(!isDemo()) return; stopAnim(); i=Math.max(0,Mat
 /* ================= events ================= */
 document.addEventListener('click',e=>{
  const tb=e.target.closest('[data-tab]'); if(tb&&!TEST){ tab=+tb.dataset.tab; store.tab=tab; save(); newQuestion(); return; }
- const sb=e.target.closest('[data-sub]'); if(sb&&!TEST){ store.sub[tab]=sb.dataset.sub; save(); newQuestion(); return; }
+ const sb=e.target.closest('[data-sub]'); if(sb&&!TEST){ store.sub[tab]=sb.dataset.sub; if(LV==='explore') LV=store.lv='easy'; save(); newQuestion(); return; }
  const lv=e.target.closest('[data-lv]'); if(lv&&!TEST){ LV=lv.dataset.lv; store.lv=LV; save(); newQuestion(); return; }
  if(e.target.closest('#newQ')){ if(!TEST) newQuestion(); return; }
  const rv=e.target.closest('[data-act="resetv"]'); if(rv){ const v=Q.view3||{}; VW.yaw=v.yaw??-0.55; VW.pitch=v.pitch??0.36; if(Q.cam) Q.cam(G,true); v3Draw(); return; }
  const ca=e.target.closest('[data-cact]'); if(ca&&Q.ctrlAct){ Q.ctrlAct(ca.dataset.cact,G); $('ctrls').dataset.k=''; renderLeft(); return; }
  const ds=e.target.closest('[data-ds]'); if(ds&&isDemo()&&!e.target.closest('button')){ demoGo(+ds.dataset.ds); return; }
  if(!e.target.closest('#steps,#finish')) return;
- const k=e.target.closest('[data-key]'); if(k){ keyIn(k.dataset.key); return; }
  const o=e.target.closest('[data-o]'); if(o&&!o.disabled){ const st=curSt(); ST.chips.click(st,G.st[G.si],+o.dataset.o); after(); return; }
  const tk=e.target.closest('.tok'); if(tk){ if(e.detail===0){ const j=+tk.dataset.tok; SELTOK=SELTOK===j?null:j; renderSteps(); const b=document.querySelector('#steps .tok[data-tok="'+j+'"]'); if(b) b.focus(); } return; }
  const sl=e.target.closest('.slot[role]'); if(sl){ const g=G.st[G.si]; const k2=+sl.dataset.slot; if(SELTOK!=null){ g.fill[k2]=SELTOK; g.badS=g.badS.filter(x=>x!==k2); SELTOK=null; } else if(g.fill[k2]!=null){ delete g.fill[k2]; } setFb('',''); renderSteps(); return; }
  const a=e.target.closest('[data-act]'); if(!a) return; const act=a.dataset.act;
- if(act==='check'){ const st=curSt(); const g=G.st[G.si]; const inp=document.querySelector('#steps .ansin:not([disabled])'); if(inp) g.val=inp.value; ST[st.type].check(st,g); after(true); }
+ if(act==='check'){ const st=curSt(); const g=G.st[G.si]; const inp=document.querySelector('#steps .ansin:not([disabled])'); if(inp){ g.val=inp.value; g.tex=inp.latex; } ST[st.type].check(st,g); after(true); }
  else if(act==='clear'){ const g=G.st[G.si]; g.fill={}; g.badS=[]; SELTOK=null; setFb('',''); renderSteps(); }
  else if(act==='hint'){ hint(); renderSteps(); renderLegend(); }
  else if(act==='show'){ showMe(); after(); }
@@ -648,16 +825,13 @@ document.addEventListener('click',e=>{
  else if(act==='replay'){ demoGo(G.si); }
 });
 function after(focus){ const si=G.si; render(); if(G.fb.c==='bad'){ const fb=$('fb'); if(fb){ fb.classList.remove('shake'); void fb.offsetWidth; fb.classList.add('shake'); } }
- const inp=document.querySelector('#steps .ansin:not([disabled])'); if(inp&&focus!==false&&window.matchMedia('(pointer:fine)').matches){ inp.focus(); inp.setSelectionRange(inp.value.length,inp.value.length); prevUpd(inp); } }
+ const inp=document.querySelector('#steps .ansin:not([disabled])'); if(inp&&focus!==false&&window.matchMedia('(pointer:fine)').matches){ inp.focus(); prevUpd(inp); } }
 document.addEventListener('input',e=>{ const t=e.target;
- if(t.classList&&t.classList.contains('ansin')){ if(e.inputType==='insertText'&&e.data==='^'){ const c=t.selectionStart; t.value=t.value.slice(0,c-1)+t.value.slice(c); t.setSelectionRange(c-1,c-1); powMode(t,true); }
-  else if(e.inputType==='insertText'&&t.dataset.pow==='1'&&/^\d$/.test(e.data)){ const c=t.selectionStart; t.value=t.value.slice(0,c-1)+SUPD[+e.data]+t.value.slice(c); t.setSelectionRange(c,c); }
-  else if(e.inputType==='insertText') powMode(t,false);
-  G.st[G.si].val=t.value; prevUpd(t); return; }
+ const mb=t.closest&&t.closest('m-box.ansin');
+ if(mb){ G.st[G.si].val=mb.value; G.st[G.si].tex=mb.latex; prevUpd(mb); return; }
  if(t.matches&&t.matches('input[type=range][data-p]')){ G.d[t.dataset.p]=+t.value; if(Q.onCtrl) Q.onCtrl(t.dataset.p,G); const vv=t.parentElement.querySelector('.val'); if(vv) vv.innerHTML=(Q.ctrlFmt?Q.ctrlFmt(t.dataset.p,G):fmt(+t.value)); refreshFig(); renderLegend(); }
 });
-document.addEventListener('focusin',e=>{ if(e.target.classList&&e.target.classList.contains('ansin')) LASTIN=e.target; });
-document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('ansin')){ e.preventDefault(); const b=document.querySelector('#steps [data-act="check"]'); if(b) b.click(); }
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.closest&&e.target.closest('m-box.ansin')){ e.preventDefault(); const b=document.querySelector('#steps [data-act="check"]'); if(b) b.click(); }
  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.slot[role],[data-ds]')){ e.preventDefault(); e.target.click(); } });
 /* drag tokens into the formula boxes (pointer events: mouse, pen, touch) */
 let DR=null;
@@ -1215,6 +1389,21 @@ const dim=(x,y0,y1,lab,o)=>Object.assign({a:[x,y0,0],b:[x,y1,0],lab,side:1,w:1.2
 function compScene(items,lines,o){ o=o||{}; return G=>{ const {parts,info}=stackParts(items,{ex:G&&G.d&&G.d.ex||0,joins:o.joins}); return {parts,groups:Object.assign({},CG,o.groups||{}),lines:typeof lines==='function'?lines(info):lines}; }; }
 const LG={cone:{g:'cone',name:'Curved surface of cone',f:'πrl'},hemi:{g:'hemi',name:'Curved surface of hemisphere',f:'2πr²'},cyl:{g:'cyl',name:'Curved surface of cylinder',f:'2πrh'},disc:{g:'disc',name:'Flat circle',f:'πr²'},pyr:{g:'pyr',name:'Triangular faces'},box:{g:'box',name:'Rectangular faces'}};
 
+/* two more prelim questions on composite solids */
+function qConeOnHemi(){ const r=pick([6,3,9]); const h=4*r, l=r*Math.sqrt(17); const Vh=2/3*PI*r**3; const A=PI*r*l+2*PI*r*r;
+ const items=[{t:'bowl',r},{t:'coneUp',r,h}]; const lines=info=>[radLine([0,info[0].y1,0],r,`${r} cm`),{a:[0,info[1].y1,0],b:[0,info[0].y1,0],lab:'h',k:'h',side:1}];
+ const st=[chipSt({title:'Form an equation',f:['coneV','hemV'],hl:['cone','hemi'],prompt:`The volume of the cone is twice the volume of the hemisphere, and both have radius ${r_}.`,opts:[`${FR(1,3)}π${r_}²${h_} = 2 × ${FR(2,3)}π${r_}³`,`2 × ${FR(1,3)}π${r_}²${h_} = ${FR(2,3)}π${r_}³`,`${FR(1,3)}π${r_}²${h_} = 2 × ${FR(4,3)}π${r_}³`],why:[null,'This says that the hemisphere is twice the cone. Read the question again.','4/3 is for a whole sphere.']}),
+  numSt({title:`Find the height ${h_}`,prompt:`Divide both sides by ${FR(1,3)}π${r_}². This leaves ${h_} = 4${r_}.`,lhs:`${h_} =`,unit:'cm',val:h,note:`${h_} = 4 × ${r} = ${h} cm`,wrong:[[2*r,'Check the right side: 2 × 2/3 = 4/3, and 4/3 ÷ 1/3 = 4.']]}),
+  stFindL(r,h,'cm'),
+  chipSt({title:'Which surfaces are on the outside?',f:['coneC','hemC'],prompt:'The total surface area of the solid is…',opts:['curved cone + curved hemisphere','curved cone + curved hemisphere + 1 circle','curved cone + curved hemisphere + 2 circles'],why:[null,'The circle is where the two parts join. It is inside the solid.','Both circles are inside the solid, where the parts join.'],txt:1,hl:['cone','hemi']}),
+  numSt({title:'Total surface area',f:['coneC','hemC'],hl:['cone','hemi'],prompt:`Add π${r_}${l_} and 2π${r_}².`,lhs:'Area =',unit:'cm²',val:A,note:`π × ${r} × ${f5(l)} + 2π × ${r}² = ${ans3(A,'cm²')}`,wrong:[[A+PI*r*r,'Leave out the flat circle. It is inside the solid.'],[PI*r*h+2*PI*r*r,'Use the slant height l for the curved surface of the cone, not h.']]})];
+ return mkQ({kind:'Surface area',lvl:'hard',key:'coneHemi2',title:'Cone on a hemisphere',text:`A solid is made of a cone on top of a hemisphere. The radius of the hemisphere and of the base of the cone is ${r} cm. The volume of the cone is twice the volume of the hemisphere. Find the total surface area of the solid.`,src:'FMSS Prelim 2022 Paper 2 Q4',scene:compScene(items,lines),legend:[LG.cone,LG.hemi],stages:st,summary:()=>`h = ${h} cm, total surface area = ${ans3(A,'cm²')}`}); }
+function qSphConeEqual(){
+ const st=[chipSt({title:'The volumes are equal',f:['sphV','coneV'],prompt:`Sphere: ${FR(4,3)}π${r_}³. Cone: ${FR(1,3)}π${r_}²${h_}. Set them equal and find ${h_}.`,opts:[`${h_} = 4${r_}`,`${h_} = ${FR(4,3)}${r_}`,`${h_} = ${FR(4,9)}${r_}`,`${h_} = 4${r_}²`],why:[null,'Divide by 1/3 as well: 4/3 ÷ 1/3 = 4.','Divide 4/3 by 1/3. Do not multiply.',`${r_}³ ÷ ${r_}² = ${r_}.`],note:`${FR(1,3)}π${r_}²${h_} = ${FR(4,3)}π${r_}³ ⇒ ${h_} = 4${r_}`}),
+  chipSt({title:'Slant height of the cone',f:['pythC'],prompt:`${l_}² = ${r_}² + ${h_}², with ${h_} = 4${r_}.`,opts:[`${l_} = √17 ${r_}`,`${l_} = √5 ${r_}`,`${l_} = 5${r_}`],why:[null,'Square the 4 too: (4r)² = 16r².','Add the squares first, then take the square root.'],note:`${l_}² = ${r_}² + 16${r_}² = 17${r_}², so ${l_} = √17 ${r_}`}),
+  chipSt({title:'Total surface area of the cone',f:['coneT'],prompt:`Total = π${r_}${l_} + π${r_}².`,opts:[`(√17 + 1)π${r_}²`,`√17 π${r_}²`,`(√17 + 2)π${r_}²`,`5π${r_}²`],why:[null,'Add the circular base too.','There is only one circular base.','That uses h = 4r. The curved surface needs the slant height.'],note:`π${r_}(√17 ${r_}) + π${r_}² = (√17 + 1)π${r_}² cm²`})];
+ const scene=G=>({parts:[sphereM([-6,3,0],3,'cur'),coneM([4,0,0],3,12,'cone','base')],groups:{cur:{col:SC.curve},cone:{col:SC.cone},base:{col:SC.base}},lines:[{a:[-6,3,0],b:onRing([-6,3,0],3,DIRA),lab:'r',k:'r',over:1,side:-1},radLine([4,0,0],3,'r',{k:'r2'}),{a:[4,12,0],b:[4,0,0],lab:'h',k:'h',side:1}]});
+ return mkQ({kind:'Surface area',lvl:'hard',key:'sphConeEq',title:'Sphere and cone with equal volumes',text:`A solid sphere has radius ${r_} cm. A solid cone has base radius ${r_} cm and height ${h_} cm. The sphere and the cone have the same volume. Find the total surface area of the cone, in terms of ${r_} and π.`,src:'NCHS Prelim 2026 Paper 1 Q18',scene,legend:[{g:'cur',name:'Sphere'},{g:'cone',name:'Cone'}],stages:st,summary:()=>`Total surface area = (√17 + 1)π${r_}² cm²`}); }
 /* ----- volume ----- */
 function qIceV(){ const o=pick([{h:4,d:6,u:'cm'},{h:pick([8,10,12]),d:pick([6,8,10]),u:'cm'},{h:28,d:42,u:'cm'}]); const r=o.d/2; const Vc=PI*r*r*o.h/3, Vh=2/3*PI*r**3, V=Vc+Vh; const up=Math.random()<0.5;
  const items=up?[{t:'bowl',r},{t:'coneUp',r,h:o.h}]:[{t:'coneDown',r,h:o.h},{t:'dome',r}];
@@ -1399,7 +1588,7 @@ function qExplode(){ const q=mkQ({demo:true,kind:'Explore',title:'Composite soli
   ]}); return q; }
 
 const COMP={vol:{easy:[qIceV,qCylHemV,qRocketV],medium:[qCapsuleV,qTankV,qHoleV,qTotHeightV,qPyrCubV],hard:[qRecast,qSealed,qPendant,qIceFill,qMGS,qContainerL]},
- sa:{easy:[lv=>qIceSA('easy'),qCylHemSA,qRocketSA],medium:[lv=>qIceSA('medium'),qBuoy,qCylConical,qPyrCubSA],hard:[qCGS,qOL2021,qOL2023]}};
+ sa:{easy:[lv=>qIceSA('easy'),qCylHemSA,qRocketSA],medium:[lv=>qIceSA('medium'),qBuoy,qCylConical,qPyrCubSA],hard:[qCGS,qOL2021,qOL2023,qConeOnHemi,qSphConeEqual]}};
 </script>
 <script>
 /* ================= tabs ================= */
@@ -1540,7 +1729,34 @@ document.addEventListener('input',e=>{ if(e.target.id==='tName'||e.target.id==='
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.target.id==='tName'||e.target.id==='tClass')&&!$('tStart').disabled) tStart(); });
 window.addEventListener('resize',()=>setStickH());
 
+/* ================= cheat sheet ================= */
+function sheetSecs(){
+ const C={cur:'#CFE0FB',curS:'#1D4ED8',con:'#CDEBD6',conS:'#15803D',flat:'#FCE0C5',flatS:'#C2410C',ink:'#14243A',h:'#C2410C',l:'#7C3AED',r:'#1D4ED8'};
+ const t=(x,y,s,c,o)=>`<text x="${x}" y="${y}" text-anchor="${o||'middle'}" font-style="italic" style="fill:${c||C.ink};font-size:17px">${s}</text>`;
+ const fig=(w,h,b,l,m)=>`<div class="fig"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}" style="max-width:${m||w}px">${b}</svg></div>`;
+ const ln=(a,b,c,d,col,o)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col}" stroke-width="2.6" ${o||''}/>`;
+ const sph=`<circle cx="70" cy="70" r="58" fill="${C.cur}" stroke="${C.curS}" stroke-width="2"/><path d="M12 70A58 15 0 0 0 128 70" fill="none" stroke="${C.curS}"/><path d="M12 70A58 15 0 0 1 128 70" fill="none" stroke="${C.curS}" stroke-dasharray="5 4"/>${ln(70,70,128,70,C.h)}<circle cx="70" cy="70" r="3"/>${t(98,63,'r',C.h)}`;
+ const hem=`<path d="M12 40A58 58 0 0 0 128 40Z" fill="${C.cur}" stroke="${C.curS}" stroke-width="2"/><ellipse cx="70" cy="40" rx="58" ry="15" fill="${C.flat}" stroke="${C.flatS}" stroke-width="2"/>${ln(70,40,128,40,C.h)}<circle cx="70" cy="40" r="3"/>${t(98,53,'r',C.h)}`;
+ const cone=`<path d="M20 150L90 20L160 150A70 16 0 0 1 20 150Z" fill="${C.con}" stroke="${C.conS}" stroke-width="2"/><path d="M20 150A70 16 0 0 1 160 150" fill="none" stroke="${C.conS}" stroke-dasharray="5 4"/>${ln(90,20,90,150,C.h,'stroke-dasharray="6 4"')}${ln(90,150,160,150,C.r)}${ln(90,20,160,150,C.l)}<path d="M90 138h12v12" fill="none" stroke="${C.ink}"/>${t(80,98,'h',C.h)}${t(124,144,'r',C.r)}${t(137,82,'l',C.l)}`;
+ const sector=`<path d="M100 20L30 134A134 134 0 0 0 170 134Z" fill="${C.con}" stroke="${C.conS}" stroke-width="2"/>${t(56,72,'l',C.l)}${t(100,110,'πrl',C.conS)}${t(100,172,'arc = 2πr',C.ink)}`;
+ // pyramid ABCD, apex V
+ const A=[30,150],B=[150,150],D=[80,112],E=[200,112],V=[115,18],O=[115,131],M=[90,150];
+ const p=a=>a.join(' ');
+ const pyr=`<path d="M${p(A)}L${p(B)}L${p(E)}L${p(V)}Z" fill="${C.con}" stroke="${C.conS}" stroke-width="2"/><path d="M${p(V)}L${p(B)}" stroke="${C.ink}" stroke-width="2.6"/><path d="M${p(A)}L${p(D)}L${p(E)}M${p(D)}L${p(V)}" fill="none" stroke="${C.conS}" stroke-dasharray="5 4"/>${ln(...V,...O,C.h)}${ln(...O,...M,C.r)}${ln(...V,...M,C.l)}<path d="M115 121l-7 5v10" fill="none" stroke="${C.ink}"/>${t(115,12,'V')}${t(124,140,'O',C.ink,'start')}${t(90,166,'M')}${t(156,162,'B')}${t(20,160,'A')}`;
+ const net=(()=>{let s=`<rect x="70" y="60" width="60" height="60" fill="${C.flat}" stroke="${C.flatS}" stroke-width="2"/>`;[['70 60','130 60','100 8'],['130 60','130 120','182 90'],['130 120','70 120','100 172'],['70 120','70 60','18 90']].forEach(q=>s+=`<path d="M${q[0]}L${q[1]}L${q[2]}Z" fill="${C.con}" stroke="${C.conS}" stroke-width="2"/>`);return s+ln(100,60,100,8,C.l)+t(92,42,'l',C.l)})();
+ const ice=`<path d="M30 70L80 170L130 70Z" fill="${C.con}" stroke="${C.conS}" stroke-width="2"/><path d="M30 70A50 50 0 0 1 130 70Z" fill="${C.cur}" stroke="${C.curS}" stroke-width="2"/><ellipse cx="80" cy="70" rx="50" ry="11" fill="none" stroke="#64748B" stroke-dasharray="5 4"/>${t(80,48,'2πr²',C.curS)}${t(80,112,'πrl',C.conS)}`;
+ const rocket=`<path d="M40 60L80 8L120 60Z" fill="${C.con}" stroke="${C.conS}" stroke-width="2"/><path d="M40 60V150A40 10 0 0 0 120 150V60Z" fill="#E4DBFB" stroke="#7C3AED" stroke-width="2"/><path d="M40 60A40 10 0 0 0 120 60" fill="none" stroke="#64748B" stroke-dasharray="5 4"/>${t(80,48,'πrl',C.conS)}${t(80,112,'2πrh','#7C3AED')}${t(80,180,'+ πr² base',C.flatS)}`;
+ return [
+ ['Spheres',`${fig(140,140,sph,'Sphere of radius r')}<div class="key">@V=\\dfrac{4}{3}\\pi r^3@</div><div class="key">Surface area @=4\\pi r^2@</div><p>Both are given on the O-Level formula sheet.</p><div class="eg"><div>Diameter 12 cm, so @r=6@.</div><div>@V=\\dfrac{4}{3}\\pi(6)^3=905@ cm³ (3 s.f.)</div></div><div class="warn">Halve the diameter first.</div>`],
+ ['Hemispheres',`${fig(140,110,hem,'Hemisphere with a curved surface and a flat circle')}<div class="key">@V=\\dfrac{2}{3}\\pi r^3@</div><table><tr><td>Curved surface</td><td>@2\\pi r^2@</td></tr><tr><td>Flat circle</td><td>@\\pi r^2@</td></tr><tr><td><b>Total, solid</b></td><td>@3\\pi r^2@</td></tr></table><div class="warn">A bowl or a dome has no flat circle. A solid hemisphere does.</div>`],
+ ['Cones',`${fig(180,175,cone,'Cone with radius r, perpendicular height h and slant height l')}<table><tr><td><b>@h@</b>, perpendicular height</td><td>use it for volume</td></tr><tr><td><b>@l@</b>, slant height</td><td>use it for surface area</td></tr></table><div class="key">@V=\\dfrac{1}{3}\\pi r^2h@</div><div class="key">Curved surface @=\\pi rl@</div><p>Total surface area of a solid cone: @\\pi rl+\\pi r^2@</p><div class="key">@l^2=r^2+h^2@</div>`],
+ ['A cone opened out',`${fig(200,185,sector,'Sector of radius l with arc length 2 pi r')}<p>The curved surface of a cone is a sector.</p><ul><li>radius of the sector = slant height @l@</li><li>arc of the sector = circumference of the base, @2\\pi r@</li></ul><div class="eg"><div>Sector of radius 10 cm and angle @216^\\circ@:</div><div>@2\\pi r=\\dfrac{216}{360}\\times2\\pi(10)@</div><div>@r=6@ cm, so @h=\\sqrt{10^2-6^2}=8@ cm</div></div>`],
+ ['Pyramids',`${fig(200,170,net,'Net of a square-based pyramid')}<div class="key">@V=\\dfrac{1}{3}\\times\\text{ base area }\\times\\text{ height}@</div><p>Total surface area = base area + area of all the triangular faces</p><div class="eg"><div>Square base 10 cm, slant height 13 cm:</div><div>Area @=10^2+4\\times\\dfrac{1}{2}(10)(13)=360@ cm²</div></div><div class="warn">These formulae are <b>not</b> given in the exam. For a rectangular base, the faces come in two different pairs.</div>`],
+ ['Pythagoras in a pyramid',`${fig(220,172,pyr,'Pyramid with height VO, slant height VM and edge VB',240)}<table><tr><th>Triangle</th><th>Links</th></tr><tr><td>@VOM@: &nbsp;@VM^2=VO^2+OM^2@</td><td>height and slant height</td></tr><tr><td>@VOB@: &nbsp;@VB^2=VO^2+OB^2@</td><td>height and edge</td></tr><tr><td>@VMB@: &nbsp;@VB^2=VM^2+MB^2@</td><td>slant height and edge</td></tr></table><p>@OM@ is half of a side. @OB@ is half of the diagonal.</p>`],
+ ['Composite solids',`<div class="figs"><div><svg viewBox="0 0 160 180" role="img" aria-label="Cone with a hemisphere on top">${ice}</svg>@\\pi rl+2\\pi r^2@</div><div><svg viewBox="0 0 160 190" role="img" aria-label="Cylinder with a cone on top">${rocket}</svg>@\\pi rl+2\\pi rh+\\pi r^2@</div></div><p><b>Volume:</b> add the parts. Subtract if a part is removed.</p><p><b>Surface area:</b> add only the surfaces you can touch from the outside.</p><div class="warn">Leave out the circles where two parts join.</div>`],
+ ['Melting, pouring and finding a length',`<ul><li><b>Melt and recast, or pour:</b> the volume stays the same. Write one volume = the other.</li><li><b>Water rising:</b> rise @=\\dfrac{\\text{volume of the object}}{\\text{base area of the tank}}@</li><li><b>How many?</b> Divide the volumes, then round <b>down</b>.</li><li><b>Mass</b> = density × volume</li></ul><div class="eg"><div>Volume of a sphere is @288\\pi@ cm³. Find @r@.</div><div>@\\dfrac{4}{3}\\pi r^3=288\\pi@</div><div>@r^3=288\\div\\dfrac{4}{3}=216@</div><div>@r=\\sqrt[3]{216}=6@</div></div><div class="warn">Keep 5 s.f. in working and give 3 s.f. at the end. 1 litre = 1000 cm³.</div>`]]}
 /* ================= start ================= */
+KIT.hosts('Pyramids, cones and spheres',sheetSecs);
 newQuestion();
 </script>
 </body></html>

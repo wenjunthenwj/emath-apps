@@ -307,7 +307,7 @@ m-box[disabled]{opacity:.85}
 .sheet .eg>div{line-height:1.7}
 .sheet .warn{padding:8px 12px;border-radius:10px;background:var(--sel-soft);border:1px solid var(--sel);font-size:15px}
 .sheet .fig svg{display:block;margin:0 auto;width:100%;max-width:340px;height:auto}
-.sheet .fig svg text{font-family:var(--f-math);font-size:15px;fill:var(--ink)}
+.sheet .fig svg text,.sheet .figs svg text{font-family:var(--f-math);font-size:15px;fill:var(--ink)}
 .sheet .figs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.sheet .figs>div{flex:1 1 120px;max-width:190px;text-align:center;font-size:14px}.sheet .figs svg{width:100%;height:auto;display:block}
 .sheet table{border-collapse:collapse;width:100%;font-size:15px}.sheet td,.sheet th{border:1px solid var(--line);padding:6px 8px;text-align:left}.sheet th{background:var(--paper)}
 .sheethead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
@@ -389,7 +389,7 @@ const KIT=(()=>{
   const wrap=a=>/^-?[\d.]+$|^[a-zA-Z]$/.test(a)?a:'('+a+')';
   function cmd(){const m=/^\\([a-zA-Z]+|.)/.exec(s.slice(i));i+=m[0].length;const c=m[1];
    if(c==='frac'||c==='dfrac'||c==='tfrac'){const a=arg(),b=arg();return '\u0001'+wrap(a)+'/'+wrap(b)+'\u0002'}
-   if(c==='sqrt'){return 'sqrt('+arg()+')'}
+   if(c==='sqrt'){if(s[i]==='['){const j=s.indexOf(']',i),n=s.slice(i+1,j);i=j+1;return (n==='3'?'cbrt(':'sqrt(')+arg()+')'}return 'sqrt('+arg()+')'}
    return ({pi:'pi',times:'*',cdot:'*',div:'/',degree:'°',circ:'°',lt:'<',gt:'>',le:'<=',leq:'<=',ge:'>=',geq:'>=',ne:'≠',theta:'θ','%':'%'})[c]||''}
   function run(stop){let o='';while(i<s.length&&s[i]!==stop){const c=s[i];
     if(c==='\\'){o+=cmd();continue}
@@ -424,7 +424,7 @@ const KIT=(()=>{
    if(HAS())try{f.smartFence=true;f.popoverPolicy='off';f.menuItems=[];f.inlineShortcuts={pi:'\\pi',sqrt:'\\sqrt{#?}','*':'\\times'}}catch(e){}
    f.addEventListener('focusin',()=>{last=this;this.dispatchEvent(new Event('focus'))});f.addEventListener('focus',()=>{last=this});
    f.addEventListener('focusout',()=>this.dispatchEvent(new Event('blur')));
-   const v=this._v!=null?this._v:this.getAttribute('value');if(v)this.value=v;
+   const v=this._v!=null?this._v:this.getAttribute('value'),L=this.getAttribute('data-latex');if(L&&HAS())f.setValue(L,{silenceNotifications:true});else if(v)this.value=v;
    if(this.hasAttribute('disabled'))this.disabled=true}
   get value(){const f=this._f;if(!f)return this._v||'';return f.tagName==='INPUT'?f.value:plain(f.getValue('latex'))}
   set value(v){v=String(v==null?'':v);this._v=v;const f=this._f;if(!f)return;if(f.tagName==='INPUT'){f.value=v;return}
@@ -441,11 +441,12 @@ const KIT=(()=>{
  }
  customElements.define('m-box',MBox);
  /* plain text to latex, for values the app fills in */
- function toTex(v){let s=String(v).replace(/[−–]/g,'-').replace(/π|pi/g,'\\pi ').replace(/²/g,'^2').replace(/³/g,'^3');
-  let q;do{q=s;s=s.replace(/sqrt\(([^()]*)\)/g,'\\sqrt{$1}').replace(/\(([^()]+)\)\/\(([^()]+)\)/g,'\\frac{$1}{$2}').replace(/([\d.]+|[a-z])\/([\d.]+|[a-z])/g,'\\frac{$1}{$2}')}while(q!==s);
+ function toTex(v){let s=String(v).replace(/[−–]/g,'-').replace(/π|pi/g,'\\pi ').replace(/²/g,'^2').replace(/³/g,'^3').replace(/⁴/g,'^4');
+  let q;do{q=s;s=s.replace(/sqrt\(([^()]*)\)/g,'\\sqrt{$1}').replace(/cbrt\(([^()]*)\)/g,'\\sqrt[3]{$1}').replace(/\(([^()]+)\)\/\(([^()]+)\)/g,'\\frac{$1}{$2}').replace(/([\d.]+|[a-z])\/([\d.]+|[a-z])/g,'\\frac{$1}{$2}')}while(q!==s);
   return s.replace(/\^\(([^()]*)\)/g,'^{$1}').replace(/\^(\d\d+)/g,'^{$1}').replace(/\*/g,'\\times ')}
  const KEYS={neg:{h:'−',t:'-',c:'-',p:'-',l:'minus'},plus:{h:'+',t:'+',c:'+',p:'+',l:'plus'},times:{t:'\\times',c:'\\times ',p:'*',l:'times'},div:{t:'\\div',c:'\\div ',p:'/',l:'divide'},
   frac:{t:'\\frac{\\square}{\\square}',c:'\\frac{#@}{#?}',p:'/',l:'fraction'},sq:{t:'\\square^2',c:'#@^{2}',p:'^2',l:'squared'},cube:{t:'\\square^3',c:'#@^{3}',p:'^3',l:'cubed'},pow:{t:'\\square^{\\square}',c:'#@^{#?}',p:'^',l:'power'},
+  cbrt:{t:'\\sqrt[3]{\\square}',c:'\\sqrt[3]{#0}',p:'cbrt(',l:'cube root'},
   sqrt:{t:'\\sqrt{\\square}',c:'\\sqrt{#0}',p:'sqrt(',l:'square root'},pi:{t:'\\pi',c:'\\pi ',p:'pi',l:'pi'},deg:{t:'\\square^{\\circ}',c:'^{\\circ}',p:'°',l:'degrees'},
   par:{t:'(\\,)',c:'\\left(#0\\right)',p:'(',l:'brackets'},dot:{t:'.',c:'.',p:'.',l:'decimal point'},comma:{t:',',c:',',p:',',l:'comma'},pct:{t:'\\%',c:'\\%',p:'%',l:'percent'},
   left:{x:'moveToPreviousChar',l:'move left',w:'←'},right:{x:'moveToNextChar',l:'move right',w:'→'},del:{x:'deleteBackward',l:'delete',w:'⌫'}};
