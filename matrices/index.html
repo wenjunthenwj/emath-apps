@@ -172,7 +172,7 @@ b.mn,.mn{font-family:var(--f-math);font-weight:700;font-style:normal}
 .mxin.w{width:118px}
 .mxin:focus{border-style:solid;background:var(--card);outline:none;border-color:var(--sel);box-shadow:0 0 0 4px var(--sel-soft)}
 .mxin.bad{border-color:var(--bad);background:var(--bad-soft)}.mxin.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
-.helper{font:17px var(--f-math);padding:8px 12px;border-radius:10px;background:var(--sel-soft);border:1px solid var(--sel);overflow-x:auto;white-space:nowrap;min-height:44px;display:flex;align-items:center;gap:8px}
+.helper{flex-wrap:wrap;font:17px var(--f-math);padding:8px 12px;border-radius:10px;background:var(--sel-soft);border:1px solid var(--sel);overflow-x:auto;min-height:44px;display:flex;align-items:center;gap:8px}
 .helper .tg{font:700 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--sel);white-space:nowrap}
 .why{font-size:14px;padding:10px 12px;border-radius:10px;background:var(--acc-soft);border:1px solid var(--acc)}
 .why b{color:var(--acc)}
@@ -212,6 +212,7 @@ math-field.box:focus-within{border-style:solid;background:var(--card);box-shadow
 .mkbar button:hover{border-color:var(--acc)}
 .mkbar .fr{font-size:.75em}
 /* tabs bar with the difficulty buttons */
+.page{grid-template-columns:minmax(0,1fr)}
 .tabbar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:2px solid var(--line);margin-top:-6px}
 .tabbar .tabs{border-bottom:0;margin:0}
 .tabbar .modes{margin-bottom:6px}
@@ -4204,12 +4205,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
 /* ================= maths answer boxes (MathLive): real fractions as you type ================= */
 const ML=typeof MathfieldElement!=='undefined';
 const coarse=matchMedia('(pointer:coarse)').matches;
-function mfText(mf){let t='';try{t=mf.getValue('ascii-math')||''}catch(e){t=mf.value||''}t=t.replace(/xx/g,'*').replace(/[×·]/g,'*').replace(/\\cdot/g,'*');
+function mfText(mf){let t='';try{t=mf.getValue('ascii-math')||''}catch(e){t=mf.value||''}t=t.replace(/xx/g,'*').replace(/[×·∗⋅]/g,'*').replace(/\*\*/g,'*').replace(/\\cdot/g,'*');
+ /* 2(5), (2)(5) and (2)5 mean multiply */
+ t=t.replace(/(\d|\))\(/g,'$1*(').replace(/\)(?=[\da-z])/g,')*');
  for(let i=0;i<4;i++)t=t.replace(/\(\(([^()]*)\)\)/g,'($1)').replace(/\((\d+(?:\.\d+)?|[a-z])\)/g,'$1');return t}
 const vOf=el=>!el?'':el.tagName==='MATH-FIELD'?mfText(el):el.value;
 function mkLayout(vars){const F={latex:'\\frac{#0}{#?}',class:'action'};
  return{label:'123',rows:[[...vars.map(v=>({latex:v,class:'action'})),'7','8','9',F,'[backspace]'],
-  ['4','5','6','(',')'],['1','2','3','-',{label:'→|',command:'moveAfterParent',class:'action',tooltip:'Out of fraction'}],
+  ['4','5','6','(',')',{latex:'\\times'}],['1','2','3','-',{label:'→|',command:'moveAfterParent',class:'action',tooltip:'Out of fraction'}],
   ['0','.','+','[left]','[right]','[hide-keyboard]']]}}
 if(ML){try{MathfieldElement.fontsDirectory=null;MathfieldElement.soundsDirectory=null;MathfieldElement.keypressSound=null;MathfieldElement.plonkSound=null;mathVirtualKeyboard.layouts=[mkLayout([])]}catch(e){}}
 const MATHSEL='input.mxin,input#tot,input#direct,input#scin,input[data-b]';
@@ -4220,7 +4223,7 @@ function upMath(root){if(!ML||!root)return;root.querySelectorAll(MATHSEL).forEac
  mf.setAttribute('math-virtual-keyboard-policy','auto');mf.setAttribute('smart-fence','false');mf.setAttribute('smart-superscript','false');
  inp.replaceWith(mf);try{mf.smartMode=false;mf.inlineShortcuts={};mf.menuItems=[]}catch(e){}})}
 /* the small keypad that sits under the box you are typing in */
-const MK=[['−','-','Minus sign'],['frac','\\frac{#0}{#?}','Fraction'],['x','x','x'],['y','y','y'],['(','(','Open bracket'],[')',')','Close bracket'],['.','.','Decimal point'],['←','L','Move left'],['→','R','Move right'],['⌫','B','Delete']];
+const MK=[['+','+','Plus sign'],['−','-','Minus sign'],['×','\\times','Multiply'],['frac','\\frac{#0}{#?}','Fraction'],['x','x','x'],['y','y','y'],['(','(','Open bracket'],[')',')','Close bracket'],['.','.','Decimal point'],['←','L','Move left'],['→','R','Move right'],['⌫','B','Delete']];
 let mkbar=null,mkFor=null;
 function mkInit(){mkbar=document.createElement('div');mkbar.className='mkbar';mkbar.setAttribute('role','toolbar');mkbar.setAttribute('aria-label','Maths keys');
  mkbar.innerHTML=`<span class="mkl">Maths keys</span>`+MK.map(([l,v,t])=>`<button type="button" data-mk="${esc(v)}" title="${t}" aria-label="${t}">${l==='frac'?'<span class="fr"><i>a</i><i>b</i></span>':l==='x'||l==='y'?`<i class="mi">${l}</i>`:l}</button>`).join('');
@@ -4230,9 +4233,26 @@ function mkInit(){mkbar=document.createElement('div');mkbar.className='mkbar';mk
   try{if(v==='B')mf.executeCommand('deleteBackward');else if(v==='L')mf.executeCommand('moveToPreviousChar');else if(v==='R')mf.executeCommand('moveToNextChar');else mf.executeCommand(['insert',v,{focus:true,feedback:false,mode:'math'}]);mf.focus();mf.dispatchEvent(new Event('input',{bubbles:true}))}catch(err){}})}
 function mkPlace(){if(!mkbar||!mkFor||!mkFor.isConnected){mkbar&&mkbar.classList.remove('on');return}const r=mkFor.getBoundingClientRect();
  if(r.bottom<0||r.top>innerHeight){mkbar.classList.remove('on');return}mkbar.classList.add('on');
- const w=mkbar.offsetWidth;let x=Math.max(8,Math.min(innerWidth-w-8,r.left));let y=r.bottom+8;if(y+mkbar.offsetHeight>innerHeight-8)y=r.top-mkbar.offsetHeight-8;mkbar.style.left=x+'px';mkbar.style.top=y+'px'}
+ /* use the first spot that does not cover another answer box or a main button */
+ const w=mkbar.offsetWidth,h=mkbar.offsetHeight||50,g=8,others=[...document.querySelectorAll('math-field.mf,.btn.primary')].filter(e=>e!==mkFor).map(e=>e.getBoundingClientRect()).filter(b=>b.width&&b.height);
+ const near=[...others,r].filter(b=>Math.abs(b.top-r.top)<220),bot=Math.max(...near.map(b=>b.bottom)),top=Math.min(...near.map(b=>b.top));
+ const cx=x=>Math.max(g,Math.min(innerWidth-w-g,x)),cands=[[r.left,r.bottom+g],[r.left,r.top-h-g],[r.left,top-h-g],[r.left,bot+g],[r.right+g,r.top]].map(([x,y])=>[cx(x),y]);
+ const hit=(x,y)=>others.reduce((a,b)=>a+Math.max(0,Math.min(x+w,b.right)-Math.max(x,b.left))*Math.max(0,Math.min(y+h,b.bottom)-Math.max(y,b.top)),0);
+ let best=cands[0],sc=1/0;for(const[x,y]of cands){const c=hit(x,y)+(y>=g&&y+h<=innerHeight-g?0:1e6);if(c<sc){sc=c;best=[x,y]}if(!c)break}
+ mkbar.style.left=best[0]+'px';mkbar.style.top=best[1]+'px'}
 function mkShow(mf){mkFor=mf;const vars=mf.dataset.vars||'';mkbar.querySelectorAll('[data-mk="x"],[data-mk="y"]').forEach(b=>b.hidden=!vars.includes(b.dataset.mk));mkPlace()}
 if(ML){mkInit();
+ const leaveNumDen=m=>{try{const md=m._mathfield.model,a=md.at(md.position);if(a&&a.parentBranch==='below'&&a.parent&&a.parent.type==='genfrac'){const kids=(a.parent.below||[]).filter(x=>x.type!=='first');if(kids.length&&kids.every(x=>/^[0-9.]$/.test(x.value)))m.executeCommand('moveAfterParent')}}catch(err){}};
+ /* (a)(b)/ puts the whole product on top of the fraction, not just the last bracket */
+ const wholeOnTop=m=>{try{const md=m._mathfield.model,end=md.position;if(!md.selectionIsCollapsed)return false;let a=md.at(end),depth=0,groups=0,n=0;
+   for(;a&&a.type!=='first';a=a.leftSibling){const v=a.value;if(a.type==='leftright')groups++;else if(v===')'){depth++;groups++}else if(v==='('){if(!depth)break;depth--}else if(!depth&&(a.type==='mbin'||a.type==='mrel'||'+-−×=*'.includes(v||' ')))break;n++}
+   if(!a||depth||!groups||n<2)return false;const from=md.offsetOf(a);
+   /* one bracket on its own already works */
+   const t=m.getValue(from,end,'ascii-math');let d=0,top=0;for(const c of t){if(c==='(')d++;else if(c===')'){d--;if(!d)top++}else if(!d&&c.trim())top++}if(top<2)return false;
+   m.selection={ranges:[[from,end]]};m.executeCommand(['insert','\\frac{#0}{#?}']);return true}catch(err){return false}};
+ document.addEventListener('keydown',e=>{const m=e.target;if(m.tagName!=='MATH-FIELD'||e.ctrlKey||e.metaKey)return;
+  if(e.key==='/'&&wholeOnTop(m)){e.preventDefault();e.stopPropagation();return}
+  if(['+','-','*','×'].includes(e.key))leaveNumDen(m)},true);
  document.addEventListener('focusin',e=>{if(e.target.tagName!=='MATH-FIELD')return;try{mathVirtualKeyboard.layouts=[mkLayout(e.target.dataset.vars?['x']:[])]}catch(err){}if(!coarse)mkShow(e.target)});
  document.addEventListener('focusout',e=>{if(e.target.tagName==='MATH-FIELD')setTimeout(()=>{const a=document.activeElement;if(!a||a.tagName!=='MATH-FIELD'){mkbar.classList.remove('on');mkFor=null}},150)});
  addEventListener('scroll',mkPlace,true);addEventListener('resize',mkPlace);
@@ -4390,6 +4410,8 @@ document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.close
 $('reset').onclick=()=>{ST={done:{}};saveST();newQ()};
 document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
 newQ();
+/* the hub button must not cover the on-screen keyboard */
+if(ML&&window.mathVirtualKeyboard)try{mathVirtualKeyboard.addEventListener('geometrychange',()=>{const b=document.getElementById('hubHome');if(b)b.style.visibility=mathVirtualKeyboard.boundingRect.height>0?'hidden':''})}catch(e){}
 </script>
 <script>
 /* ===== Explore kit: small helpers shared by this app's Explore panels =====
@@ -4405,7 +4427,7 @@ const XK=(()=>{
  const CV=(x,y)=>`<span class="xp-cv"><span><span>${x}</span><span>${y}</span></span></span>`;
  const MX=R=>`<span class="xp-cv mx"><span style="grid-template-columns:repeat(${R[0].length},auto)">${R.flat().map(x=>`<span>${x}</span>`).join('')}</span></span>`;
  /* tall brackets round a fraction */
- const BR=x=>`<span class="xp-cv"><span>${x}</span></span>`;
+ const BR=x=>`<span class="xp-cv"><span><span>${x}</span></span></span>`;
  const AR=x=>`<span class="xp-ar"><svg viewBox="0 0 40 8" preserveAspectRatio="none" aria-hidden="true"><path d="M1 4H39M33 1L39 4L33 7" fill="none" stroke="currentColor" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>${x}</span>`;
  const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
  /* fraction in lowest terms */

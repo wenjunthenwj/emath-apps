@@ -121,6 +121,7 @@ math-field.box:focus-within{border-style:solid;background:var(--card);outline:no
 .box:focus{border-style:solid;background:var(--card);outline:none;box-shadow:0 0 0 3px var(--acc-soft)}
 .box.bad{border-color:var(--bad);background:var(--bad-soft)}.box.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
 .setin{display:flex;align-items:center;gap:6px;font:30px var(--f-math);flex-wrap:nowrap;min-width:0}
+@media(max-width:560px){.setin{flex-wrap:wrap;font-size:24px}.setin .m{flex:1 1 100%}.setin .box.wide{flex:1 1 0;min-width:0}}
 .setin .br{line-height:1;color:var(--ink)}
 .setin.isEmpty .br{visibility:hidden}
 .setin .btn{font:20px var(--f-math);min-width:46px}
@@ -1593,7 +1594,7 @@ const XK=(()=>{
  const CV=(x,y)=>`<span class="xp-cv"><span><span>${x}</span><span>${y}</span></span></span>`;
  const MX=R=>`<span class="xp-cv mx"><span style="grid-template-columns:repeat(${R[0].length},auto)">${R.flat().map(x=>`<span>${x}</span>`).join('')}</span></span>`;
  /* tall brackets round a fraction */
- const BR=x=>`<span class="xp-cv"><span>${x}</span></span>`;
+ const BR=x=>`<span class="xp-cv"><span><span>${x}</span></span></span>`;
  const AR=x=>`<span class="xp-ar"><svg viewBox="0 0 40 8" preserveAspectRatio="none" aria-hidden="true"><path d="M1 4H39M33 1L39 4L33 7" fill="none" stroke="currentColor" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>${x}</span>`;
  const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
  /* fraction in lowest terms */

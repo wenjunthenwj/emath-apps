@@ -197,8 +197,9 @@ body.noscroll{overflow:hidden}
 .fb.good{background:var(--ok-soft);border:1px solid var(--ok)}
 .fb.info{border:1px dashed var(--ink-soft)}
 .fb.hint{background:var(--find-bg);border:1px solid var(--find)}
-.work{display:grid;gap:2px;padding:10px 12px;border-radius:6px;background:var(--paper);border:1px solid var(--line)}
-.ln{font:20px/1.7 var(--f-math);overflow-x:auto;white-space:nowrap}
+.step-b,.prompt{grid-template-columns:minmax(0,1fr)}.step-b>*{min-width:0}.eqc .eqb{flex:0 1 118px;min-width:60px!important;width:auto!important}.eqc .eql{flex:none;min-width:0}
+.work{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:10px 12px;border-radius:6px;background:var(--paper);border:1px solid var(--line)}
+.ln{font:20px/1.7 var(--f-math);overflow-x:auto}
 .ln .lbl{font:12px var(--f-body);color:var(--ink-soft);margin-left:10px;white-space:nowrap}
 .ln.fin{color:var(--acc);font-weight:600}
 .ln.act{display:flex;flex-wrap:wrap;align-items:center;gap:6px;white-space:normal}
@@ -262,11 +263,12 @@ body.noscroll{overflow:hidden}
 @media(max-width:560px){.tbar{padding:10px}.thelp{width:100%}.thelp .btn{flex:1}.tnav{width:100%;justify-content:space-between}}
 
 /* ---- light theme layout: difficulty sits in the tabs bar ---- */
+.page{grid-template-columns:minmax(0,1fr)}
 .tabbar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:2px solid var(--line);margin-top:-6px}
 .tabbar .tabs{border-bottom:0;margin-top:0;flex:1 1 auto;min-width:0}
 .tabbar .modes{margin-bottom:6px}
 .topR .csbtn{min-height:44px;border-radius:999px;padding:9px 18px;background:var(--acc-soft);border-color:var(--acc-soft);color:var(--acc)}
-@media(max-width:560px){.tabbar{flex-direction:column;align-items:stretch}.tabbar .tabs{flex-wrap:nowrap;overflow-x:auto}.tabbar .modes{width:100%;margin:0 0 8px}.tabbar .modes button{flex:1}.mrow{width:100%}.mrow .btn{flex:1}}
+@media(max-width:560px){.tabbar{flex-direction:column;flex-wrap:nowrap;align-items:stretch}.tabbar .tabs{flex-wrap:nowrap;overflow-x:auto}.tabbar .modes{width:100%;margin:0 0 8px}.tabbar .modes button{flex:1}.mrow{width:100%}.mrow .btn{flex:1}}
 .rad{white-space:nowrap;display:inline-flex;align-items:flex-start}.rad>.ov{margin-left:.02em;padding:1px .1em 0}
 /* ---- maths answer boxes (MathLive) and the symbol keypad ---- */
 math-field.box{display:inline-block;width:auto;min-width:92px;min-height:46px;padding:4px 10px;font-size:22px;vertical-align:middle;--caret-color:var(--acc);--selection-background-color:var(--acc-soft);--placeholder-color:var(--ink-soft);--smart-fence-color:var(--ink-soft);color:var(--ink);text-align:center;outline:none}
@@ -311,6 +313,10 @@ body.csopen{overflow:hidden}
 .ttable td.q{min-width:160px}.ttable .pts{font-weight:700;white-space:nowrap}
 .tdots span.w{border:2px solid var(--acc)}
 .unit{font:17px var(--f-body);color:var(--ink-soft)}
+/* small pictures in the cheat sheet */
+.csfig{display:block;width:100%;max-width:300px;height:auto;margin:4px auto 6px}
+.csfig text{font:italic 15px 'STIX Two Text','Cambria','Times New Roman',serif;fill:var(--ink);text-anchor:middle}
+.csfig text.n{font-style:normal;font-size:13px}.csfig text.w{font:600 12px var(--f-body)}
 /* ===== Explore (last option in every topic tab) ===== */
 #xpview{--x1:#2563EB;--x2:#D97706;--x3:#15803D;--x4:#BE185D;--xm:'STIX Two Text','Cambria','Times New Roman',serif;display:grid;gap:16px;min-width:0}
 #xpview[hidden]{display:none}
@@ -374,12 +380,7 @@ body.csopen{overflow:hidden}
 
 .xp-pill{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:700 13.5px var(--f-body);cursor:pointer;min-height:34px}
 .xp-pill[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
-/* end Explore */
-/* small pictures in the cheat sheet */
-.csfig{display:block;width:100%;max-width:300px;height:auto;margin:4px auto 6px}
-.csfig text{font:italic 15px 'STIX Two Text','Cambria','Times New Roman',serif;fill:var(--ink);text-anchor:middle}
-.csfig text.n{font-style:normal;font-size:13px}.csfig text.w{font:600 12px var(--f-body)}
-</style></head><body>
+/* end Explore */</style></head><body>
 <div class="page">
   <header class="top">
     <div class="brand">
@@ -3575,7 +3576,8 @@ function kOf(u,v){if(!qz(qs(qm(u[0],v[1]),qm(u[1],v[0]))))return null;return!qz(
 function ratInts(a,b){const L=a.d*b.d/gcd(a.d,b.d),x=a.n*L/a.d,y=b.n*L/b.d,g=gcd(x,y)||1;return[x/g,y/g]}
 
 function parseLin(str){
- const s=String(str).replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/\s+/g,'').toLowerCase();
+ const s=String(str).replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/\s+/g,'').toLowerCase().replace(/²/g,'^2').replace(/³/g,'^3')
+  .replace(/(\d+(?:\.\d+)?|\([^()]*\))\^(?:\(([1-4])\)|([1-4]))/g,(m,x,n,n2)=>'('+Array(+(n||n2)).fill(x).join('*')+')');
  if(s==='')return LC(Z);if(s==='+')return LC(ONE);if(s==='-')return LC(M1);
  const T=[];let i=0;
  while(i<s.length){const c=s[i];
@@ -4200,7 +4202,7 @@ function doneH(p){
  if(p.t==='scale')return`<div class="doneline">${VN(p.x+p.y)} = ${coefH(LC(scaleK(p)))||''}${VN(p.u+p.v)}</div>`;
  if(p.t==='pcheck'||p.t==='ccheck')return`<div class="doneline txt">${p.concl}</div>`;
  if(p.t==='pcol')return`<div class="doneline">${VN(p.name)} = ${p.vb&&p.vb.ok?vbTerms(p.vb)+' = ':''}${colN(p.ans)}</div>`;
- if(p.t==='pmag'){const n=p.v[0]**2+p.v[1]**2;return`<div class="doneline">|${VN(p.name)}| = ${rad(n)} = ${magH(n)}</div>`}
+ if(p.t==='pmag'){const n=p.v[0]**2+p.v[1]**2;return`<div class="doneline">|${VN(p.name)}| = ${surd(n)[0]===1&&surd(n)[1]>1?'':`${rad(n)} = `}${magH(n)}</div>`}
  if(p.t==='pnum')return`<div class="doneline">${p.lab?p.lab+' = ':''}${qH(p.ans)}${p.unit?' '+p.unit:''}</div>`;
  if(p.t==='cmp')return`<div class="work">${cmpEqs(p)}<div class="ln fin">${sv('h')} = ${qH(p.h)}, &nbsp; ${sv('k')} = ${qH(p.k)}</div></div>`}
 function msgH(m){if(!m)return'';return`<p class="fb ${m.kind}">${m.html}</p>${m.sub?`<div class="row"><button class="btn small" type="button" data-act="sub" data-a="${m.sub[0]}" data-b="${m.sub[1]}">Find ${VN(m.sub.join(''))} first</button></div>`:''}`}
@@ -4219,7 +4221,7 @@ function bodyH0(p){const b=activeB();
   ${hintOK(p)?`<p class="fb hint">${p.hint}</p>`:''}<div class="row"><button class="btn primary" type="button" data-act="pcol">Check</button>${p.tries>=2?`<button class="btn" type="button" data-act="pshow">Show me</button>`:''}</div>${msgH(p.msg)}</div>`;
  if(p.t==='pmag'&&p.stage==='co')return pcoH(p);
  if(p.t==='pmag'&&p.stage==='dd')return pddH(p);
- if(p.t==='pmag')return`${pddDone(p)}<div class="prompt"><div class="eqrow">|${VN(p.name)}| = <input class="box" id="pmg" aria-label="length" autocomplete="off" spellcheck="false" placeholder="?"></div><p class="help">Type a surd like <code>sqrt(13)</code> or <code>2sqrt(5)</code>, a whole number, or a decimal to 3 s.f.</p>
+ if(p.t==='pmag')return`${pddDone(p)}<div class="prompt"><div class="eqrow">|${VN(p.name)}| = <input class="box" id="pmg" aria-label="length" autocomplete="off" spellcheck="false" placeholder="?"></div><p class="help">Type a surd like ${rad(13)} or 2${rad(5)}, a whole number, or a decimal to 3 s.f.</p>
   ${hintOK(p)?`<p class="fb hint">${VN(p.name)} = ${colN(p.v)}, so |${VN(p.name)}| = ${rad(`(${nH(p.v[0])})² + (${nH(p.v[1])})²`)}. A negative number squared is positive.</p>`:''}<div class="row"><button class="btn primary" type="button" data-act="pmag">Check</button>${p.tries>=2?`<button class="btn" type="button" data-act="pshow">Show me</button>`:''}</div>${msgH(p.msg)}</div>`;
  if(p.t==='pnum')return`<div class="prompt"><div class="eqrow">${p.lab||p.h.match(/value of (<i class="sv">\w<\/i>)/)[1]} = <input class="box" id="pnm" aria-label="value" autocomplete="off" spellcheck="false" placeholder="?">${p.unit?` <span class="unit">${p.unit}</span>`:''}</div>
   ${hintOK(p)?`<p class="fb hint">${p.hint}</p>`:''}<div class="row"><button class="btn primary" type="button" data-act="pnum">Check</button>${p.tries>=2?`<button class="btn" type="button" data-act="pshow">Show me</button>`:''}</div>${msgH(p.msg)}</div>`;
@@ -4305,9 +4307,13 @@ function pcolCheck(){const p=activePart(),x=pvNum('pct'),y=pvNum('pcb');
  if(x===p.ans[0]&&y===p.ans[1]){award(p.tries===0);completePart(p);renderAll();return}
  p.tries++;p.msg={kind:'bad',html:x===-p.ans[0]&&y===-p.ans[1]?`That is ${VN(p.name.split('').reverse().join(''))}, the wrong way round. It is the end point minus the start point.`:x===p.ans[0]||y===p.ans[1]?`One number is right. Check the ${x===p.ans[0]?'bottom':'top'} one.`:'Not quite. Use the hint below.'};
  const keep=[$('pct').value,$('pcb').value];renderAll();[['pct',0],['pcb',1]].forEach(([d,i])=>{$(d).value=keep[i];$(d).dispatchEvent(new Event('input'))});shakeEl('pct')}
-function magVal(raw){const s=raw.replace(/\s+/g,'').replace(/sqrt|root/gi,'√').replace(/[()]/g,'');const m=s.match(/^(\d+(?:\.\d+)?)?(?:\*?√(\d+(?:\.\d+)?))?$/);if(!m||(!m[1]&&!m[2]))return null;return{v:(m[1]?+m[1]:1)*(m[2]?Math.sqrt(+m[2]):1),root:!!m[2]}}
+/* reads a length such as 5, 3.61, 2√5 or √((−2)²+6²) */
+function magVal(raw){let s=String(raw).replace(/\s+/g,'').replace(/[−–—]/g,'-').replace(/[×·∗⋅]/g,'*').replace(/²/g,'^2').replace(/sqrt|root/gi,'√');const root=s.includes('√');
+ if(!s||!/^[\d.+\-*/()^√]+$/.test(s))return null;
+ s=s.replace(/√(\d+(?:\.\d+)?)/g,'√($1)').replace(/(\d|\))(?=[√(])/g,'$1*').replace(/\^\*?(?:\((\d)\)|(\d))/g,(m,a,b)=>'**'+(a||b)).replace(/-(\d+(?:\.\d+)?)\*\*/g,'-1*$1**').replace(/√/g,'Math.sqrt');
+ try{const v=Function('return('+s+')')();return typeof v==='number'&&isFinite(v)?{v,root}:null}catch(e){return null}}
 function pmagCheck(){const p=activePart(),n=p.v[0]**2+p.v[1]**2,t=Math.sqrt(n),r=magVal($('pmg').value);
- if(!r){p.msg={kind:'bad',html:'Type a length like <code>sqrt(13)</code>, <code>2sqrt(5)</code>, <code>5</code> or <code>3.61</code>.'};renderAll();return}
+ if(!r){p.msg={kind:'bad',html:`Type a length like ${rad(13)}, 2${rad(5)}, 5 or 3.61.`};renderAll();return}
  const exact=Math.abs(r.v-t)<1e-9,sf=!r.root&&+t.toPrecision(3)===r.v;
  if(exact||sf){award(p.tries===0);completePart(p);renderAll();return}
  p.tries++;const near=!r.root&&Math.abs(r.v-t)<.06;p.msg={kind:'bad',html:near?'Nearly. Give your answer to 3 significant figures, or leave it as a surd.':Math.abs(r.v-Math.sqrt(Math.abs(p.v[0])+Math.abs(p.v[1])))<1e-9||Math.abs(r.v-(Math.abs(p.v[0])+Math.abs(p.v[1])))<1e-9?'Square each number first, add the squares, then take the square root.':'Not quite. Use the hint below.'};
@@ -4919,6 +4925,8 @@ $('tBack').onclick=()=>{tView('none');newQuestion()};$('tHint').onclick=()=>tHel
 $('tPrev').onclick=()=>TEST&&tGo(TEST.i-1);$('tNextB').onclick=()=>TEST&&tGo(TEST.i+1);
 $('tDots').addEventListener('click',e=>{const d=e.target.closest('[data-tq]');if(d)tGo(+d.dataset.tq)});
 $('tDots').addEventListener('keydown',e=>{const d=e.target.closest('[data-tq]');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tGo(+d.dataset.tq)}});
+/* the hub button must not cover the on-screen keyboard */
+if(ML&&window.mathVirtualKeyboard)try{mathVirtualKeyboard.addEventListener('geometrychange',()=>{const b=document.getElementById('hubHome');if(b)b.style.visibility=mathVirtualKeyboard.boundingRect.height>0?'hidden':''})}catch(e){}
 </script>
 <script>
 /* ===== Explore kit: small helpers shared by this app's Explore panels =====
@@ -4934,7 +4942,7 @@ const XK=(()=>{
  const CV=(x,y)=>`<span class="xp-cv"><span><span>${x}</span><span>${y}</span></span></span>`;
  const MX=R=>`<span class="xp-cv mx"><span style="grid-template-columns:repeat(${R[0].length},auto)">${R.flat().map(x=>`<span>${x}</span>`).join('')}</span></span>`;
  /* tall brackets round a fraction */
- const BR=x=>`<span class="xp-cv"><span>${x}</span></span>`;
+ const BR=x=>`<span class="xp-cv"><span><span>${x}</span></span></span>`;
  const AR=x=>`<span class="xp-ar"><svg viewBox="0 0 40 8" preserveAspectRatio="none" aria-hidden="true"><path d="M1 4H39M33 1L39 4L33 7" fill="none" stroke="currentColor" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>${x}</span>`;
  const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
  /* fraction in lowest terms */

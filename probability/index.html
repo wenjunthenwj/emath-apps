@@ -331,7 +331,7 @@ button.ball:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
 .mkbar{position:fixed;z-index:50;display:none;gap:4px;padding:5px;border-radius:12px;background:var(--card);border:1.5px solid var(--acc);box-shadow:0 10px 26px -8px rgba(40,20,90,.45)}
-.mkbar.on{display:flex}
+.mkbar.on{display:flex;flex-wrap:wrap;max-width:calc(100vw - 16px)}
 .mkbar button{min-width:40px;height:38px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:600 17px var(--f-math);cursor:pointer;display:inline-grid;place-items:center}
 .mkbar button:hover{border-color:var(--acc);background:var(--acc-soft)}
 .mkbar .fr{font-size:13px}.mkbar .sm{font:600 12px var(--f-body)}
@@ -340,6 +340,7 @@ button.ball:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 :root{color-scheme:light;--bg:#F7F5FC;--paper:#FBFAFF}
 .hbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .hbtns .btn{min-height:42px;font-size:15px}
+.page{grid-template-columns:minmax(0,1fr)}
 .tabbar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 14px;border-bottom:2px solid var(--line);margin-top:-6px}
 .tabbar .tabs{border-bottom:0;margin-top:0;flex:1 1 auto;min-width:0}
 .tabbar .modes{margin-bottom:6px;flex:none}
@@ -431,6 +432,10 @@ body.testing .sbtn,body.testing #newq,body.testing .vsw{display:none!important}
 @media print{body.printsheet .page{display:none}body.printsheet .sheet{position:static;background:none;padding:0}body.printsheet .sheet-h .row{display:none}body.printsheet .sheet-in{box-shadow:none}}
 
 body.testing #cheatBtn{display:none}
+/* small pictures in the cheat sheet */
+.csfig{display:block;width:100%;max-width:300px;height:auto;margin:4px auto 6px}
+.csfig text{font:italic 15px 'STIX Two Text','Cambria','Times New Roman',serif;fill:var(--ink);text-anchor:middle}
+.csfig text.n{font-style:normal;font-size:13px}.csfig text.w{font:600 12px var(--f-body)}
 /* ===== Explore (last option in every topic tab) ===== */
 #xpview{--x1:#2563EB;--x2:#D97706;--x3:#15803D;--x4:#BE185D;--xm:'STIX Two Text','Cambria','Times New Roman',serif;display:grid;gap:16px;min-width:0}
 #xpview[hidden]{display:none}
@@ -494,12 +499,7 @@ body.testing #cheatBtn{display:none}
 
 .xp-pill{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:700 13.5px var(--f-body);cursor:pointer;min-height:34px}
 .xp-pill[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
-/* end Explore */
-/* small pictures in the cheat sheet */
-.csfig{display:block;width:100%;max-width:300px;height:auto;margin:4px auto 6px}
-.csfig text{font:italic 15px 'STIX Two Text','Cambria','Times New Roman',serif;fill:var(--ink);text-anchor:middle}
-.csfig text.n{font-style:normal;font-size:13px}.csfig text.w{font:600 12px var(--f-body)}
-</style></head><body>
+/* end Explore */</style></head><body>
 <div class="page">
   <header class="top">
     <div class="brand">
@@ -4141,7 +4141,7 @@ const BANK=[
     expl:`So ${V('n')} = ${n}: ${k} ${a(X)} and ${n-k} ${a(Y)}. The tree now shows the numbers.`,onDone(){st.n=n}},
    PTH(`one ${it.one} is ${a(X)} and the other is ${a(Y)}`,kk=>cnt(kk,X)===1,{note:'Either order counts.'})]}}},
 {id:'a-addk',tab:'alg',level:'hard',src:'Based on 2025 Crescent Girls Prelim P1 Q4, O-Level 2023 P1 Q13',make(){
- const{it,ks,outs}=kindsCtx(2),a=k=>adj(outs,k),[X,Y]=ks;let r,b,k,f;do{r=ri(1,6);b=ri(3,10);k=ri(1,9);f=Q((r+k)*(r+k-1),(r+b+k)*(r+b+k-1))}while(f.d>80||f.n===0);
+ const{it,ks,outs}=kindsCtx(2),a=k=>adj(outs,k),[X,Y]=ks;let r,b,k,f;do{r=ri(2,6);b=ri(3,10);k=ri(1,9);f=Q((r+k)*(r+k-1),(r+b+k)*(r+b+k-1))}while(f.d>80||f.n===0);
  const t=r+b;
  return{title:`Adding ${a(X)} ${it.many}`,outs,pic:bagPic({[X]:r,[Y]:b}),
   text:`<p>${cap(it.box)} contains ${r} ${a(X)} and ${b} ${a(Y)} ${it.many}. ${V('k')} more ${a(X)} ${it.many} are added. Two ${it.many} are then taken at random without replacement.</p>`,
@@ -4452,9 +4452,11 @@ function mkLayout(vars){const F={latex:'\\frac{#0}{#?}',class:'action'},T={latex
 const focusBox=el=>{if(el.tagName!=='MATH-FIELD'){el.focus({preventScroll:true});return}setTimeout(()=>{const a=document.activeElement;if(a===el||(a&&/^(INPUT|MATH-FIELD)$/.test(a.tagName)&&a.isConnected))return;try{if(el.isConnected)el.focus({preventScroll:true})}catch(e){}},30)};
 if(ML){try{MathfieldElement.fontsDirectory=null;MathfieldElement.soundsDirectory=null;MathfieldElement.keypressSound=null;MathfieldElement.plonkSound=null;mathVirtualKeyboard.layouts=[mkLayout([])]}catch(e){}}
 // what the student typed, as plain text the marker can read: \frac{a}{b} -> (a)/(b), × -> *
-function mfText(mf){let t=mf.getValue('ascii-math')||'';t=t.replace(/xx/g,'*').replace(/[×·]/g,'*');
+function mfText(mf){let t=mf.getValue('ascii-math')||'';t=t.replace(/xx/g,'*').replace(/[×·∗⋅]/g,'*').replace(/\*\*/g,'*');
+ /* 2(5), (2)(5) and (2)5 mean multiply */
+ t=t.replace(/(\d|\))\(/g,'$1*(').replace(/\)(?=[\da-z])/g,')*');
  for(let i=0;i<4;i++)t=t.replace(/\(\(([^()]*)\)\)/g,'($1)').replace(/\((\d+(?:\.\d+)?|[a-z])\)/g,'$1');return t}
-function inp(k,cls='',ph=''){if(ML&&!/^cell/.test(k)){const st=G.inpSt&&G.inpSt[k];return`<math-field class="box ${cls} ${st||''}" data-k="${esc(k)}" math-virtual-keyboard-policy="auto" smart-fence="false" aria-label="Answer">${esc((G.lx||{})[k]||'')}</math-field>`}const v=G.inp[k]||'',st=G.inpSt&&G.inpSt[k];return`<input class="box ${cls} ${st||''}" data-k="${esc(k)}" value="${esc(v)}" autocomplete="off" spellcheck="false" autocapitalize="off" inputmode="text" placeholder="${ph}" aria-label="Answer">`}
+function inp(k,cls='',ph=''){if(ML&&!/^cell/.test(k)){const st=G.inpSt&&G.inpSt[k];return`<math-field class="box ${cls} ${st||''}" data-k="${esc(k)}" math-virtual-keyboard-policy="auto" aria-label="Answer">${esc((G.lx||{})[k]||'')}</math-field>`}const v=G.inp[k]||'',st=G.inpSt&&G.inpSt[k];return`<input class="box ${cls} ${st||''}" data-k="${esc(k)}" value="${esc(v)}" autocomplete="off" spellcheck="false" autocapitalize="off" inputmode="text" placeholder="${ph}" aria-label="Answer">`}
 function msgH(m){return m?`<p class="fb ${m.kind}">${m.html}</p>`:''}
 const setSt=(k,s)=>{G.inpSt=G.inpSt||{};G.inpSt[k]=s};
 const evQ=p=>tree().leaves.filter(n=>p.test(n.key)).map(n=>n.key);
@@ -4797,7 +4799,7 @@ const mkbar=document.createElement('div');mkbar.className='mkbar';mkbar.setAttri
 let mkFor=null;
 function mkVars(){const p=activePart();if(p&&p.alg)return p.alg.vars;if(p&&p.t==='fill'&&isAlgTree())return G.q.tree.vars||[];return[]}
 function mkShow(mf){mkFor=mf;const vs=mkVars();
- mkbar.innerHTML=`<button type="button" data-mk="frac" title="Fraction"><span class="fr"><i>□</i><i>□</i></span></button><button type="button" data-mk="down" class="sm" title="Move to the bottom of the fraction">↓ bottom</button><button type="button" data-mk="out" class="sm" title="Move out of the fraction">out →</button><button type="button" data-mk="times" title="Times">×</button><button type="button" data-mk="minus" title="Minus">−</button><button type="button" data-mk="br" title="Brackets">( )</button>${vs.map(v=>`<button type="button" data-mk="v" data-v="${v}"><i>${v}</i></button>`).join('')}<button type="button" data-mk="del" class="sm" title="Delete">⌫</button>`;
+ mkbar.innerHTML=`<button type="button" data-mk="frac" title="Fraction"><span class="fr"><i>□</i><i>□</i></span></button><button type="button" data-mk="down" class="sm" title="Move to the bottom of the fraction">↓ bottom</button><button type="button" data-mk="out" class="sm" title="Move out of the fraction">out →</button><button type="button" data-mk="times" title="Times">×</button><button type="button" data-mk="plus" title="Plus">+</button><button type="button" data-mk="minus" title="Minus">−</button><button type="button" data-mk="br" title="Brackets">( )</button>${vs.map(v=>`<button type="button" data-mk="v" data-v="${v}"><i>${v}</i></button>`).join('')}<button type="button" data-mk="del" class="sm" title="Delete">⌫</button>`;
  mkbar.classList.add('on');mkPlace()}
 function mkPlace(){if(!mkFor||!mkFor.isConnected){mkbar.classList.remove('on');return}const r=mkFor.getBoundingClientRect(),w=mkbar.offsetWidth,h=mkbar.offsetHeight||50,g=8;
  // try spots around the box and keep the first that covers no other answer box
@@ -4815,12 +4817,20 @@ if(ML){document.addEventListener('focusin',e=>{if(e.target.tagName!=='MATH-FIELD
  // * types a times sign, as in the exam
  // typing 4/9+1/3: once the bottom of a fraction is just a number, + − × carry on outside the fraction
  const leaveNumDen=m=>{try{const md=m._mathfield.model,a=md.at(md.position);if(a&&a.parentBranch==='below'&&a.parent&&a.parent.type==='genfrac'){const kids=(a.parent.below||[]).filter(x=>x.type!=='first');if(kids.length&&kids.every(x=>/^[0-9.]$/.test(x.value)))m.executeCommand('moveAfterParent')}}catch(err){}};
+ /* (a)(b)/ puts the whole product on top of the fraction, not just the last bracket */
+ const wholeOnTop=m=>{try{const md=m._mathfield.model,end=md.position;if(!md.selectionIsCollapsed)return false;let a=md.at(end),depth=0,groups=0,n=0;
+   for(;a&&a.type!=='first';a=a.leftSibling){const v=a.value;if(a.type==='leftright')groups++;else if(v===')'){depth++;groups++}else if(v==='('){if(!depth)break;depth--}else if(!depth&&(a.type==='mbin'||a.type==='mrel'||'+-−×=*'.includes(v||' ')))break;n++}
+   if(!a||depth||!groups||n<2)return false;const from=md.offsetOf(a);
+   /* one bracket on its own already works */
+   const t=m.getValue(from,end,'ascii-math');let d=0,top=0;for(const c of t){if(c==='(')d++;else if(c===')'){d--;if(!d)top++}else if(!d&&c.trim())top++}if(top<2)return false;
+   m.selection={ranges:[[from,end]]};m.executeCommand(['insert','\\frac{#0}{#?}']);return true}catch(err){return false}};
  document.addEventListener('keydown',e=>{const m=e.target;if(m.tagName!=='MATH-FIELD'||e.ctrlKey||e.metaKey)return;
+  if(e.key==='/'&&wholeOnTop(m)){e.preventDefault();e.stopPropagation();return}
   if(['+','-','*','×'].includes(e.key))leaveNumDen(m);
   if(e.key==='*'||e.key==='×'){e.preventDefault();e.stopPropagation();m.executeCommand(['insert','\\times'])}},true);
  mkbar.addEventListener('mousedown',e=>e.preventDefault());
  mkbar.addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b||!mkFor)return;const mf=mkFor,m=b.dataset.mk;
-  if(m==='frac')mf.executeCommand(['insert','\\frac{#0}{#?}']);else if(m==='times')mf.executeCommand(['insert','\\times']);else if(m==='minus')mf.executeCommand(['insert','-']);
+  if(m==='frac')mf.executeCommand(['insert','\\frac{#0}{#?}']);else if(m==='times'){leaveNumDen(mf);mf.executeCommand(['insert','\\times'])}else if(m==='plus'){leaveNumDen(mf);mf.executeCommand(['insert','+'])}else if(m==='minus')mf.executeCommand(['insert','-']);
   else if(m==='br')mf.executeCommand(['insert','\\left(#0\\right)']);else if(m==='v')mf.executeCommand(['insert',b.dataset.v]);
   else if(m==='down')mf.executeCommand('moveDown');else if(m==='out')mf.executeCommand('moveAfterParent');else if(m==='del')mf.executeCommand('deleteBackward');
   mf.focus();const k=mf.dataset.k;if(k&&G){G.lx=G.lx||{};G.lx[k]=mf.value;G.inp[k]=mfText(mf);if(G.inpSt&&G.inpSt[k]==='bad'){G.inpSt[k]='';mf.classList.remove('bad')}}mkPlace()})}
@@ -5059,6 +5069,8 @@ const _rs=renderSteps;renderSteps=function(){_rs();if(TEST)tDots()};
 $('reset').onclick=()=>{ST={done:0,steps:0,first:0};saveST()};
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>G&&renderDiagram(),150)});
 newQuestion();
+/* the hub button must not cover the on-screen keyboard */
+if(ML&&window.mathVirtualKeyboard)try{mathVirtualKeyboard.addEventListener('geometrychange',()=>{const b=document.getElementById('hubHome');if(b)b.style.visibility=mathVirtualKeyboard.boundingRect.height>0?'hidden':''})}catch(e){}
 </script>
 <script>
 /* ===== Explore kit: small helpers shared by this app's Explore panels =====
@@ -5074,7 +5086,7 @@ const XK=(()=>{
  const CV=(x,y)=>`<span class="xp-cv"><span><span>${x}</span><span>${y}</span></span></span>`;
  const MX=R=>`<span class="xp-cv mx"><span style="grid-template-columns:repeat(${R[0].length},auto)">${R.flat().map(x=>`<span>${x}</span>`).join('')}</span></span>`;
  /* tall brackets round a fraction */
- const BR=x=>`<span class="xp-cv"><span>${x}</span></span>`;
+ const BR=x=>`<span class="xp-cv"><span><span>${x}</span></span></span>`;
  const AR=x=>`<span class="xp-ar"><svg viewBox="0 0 40 8" preserveAspectRatio="none" aria-hidden="true"><path d="M1 4H39M33 1L39 4L33 7" fill="none" stroke="currentColor" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>${x}</span>`;
  const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
  /* fraction in lowest terms */

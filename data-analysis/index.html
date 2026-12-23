@@ -336,7 +336,7 @@ math-field.box::part(content){padding:2px 0;justify-content:center}
 math-field.mx{display:inline-block;border:0;background:transparent;font-size:19px;padding:0;color:var(--ink);vertical-align:middle;pointer-events:none;--selection-background-color:transparent}
 math-field.mx.sm{font-size:16px}
 .mkbar{position:fixed;z-index:60;display:none;gap:4px;padding:5px;border-radius:12px;background:var(--card);border:1.5px solid var(--acc);box-shadow:0 10px 26px -8px rgba(20,60,60,.4)}
-.mkbar.on{display:flex}
+.mkbar.on{display:flex;flex-wrap:wrap;max-width:calc(100vw - 16px)}
 .mkbar button{min-width:40px;height:38px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:600 17px var(--f-math);cursor:pointer;display:inline-grid;place-items:center}
 .mkbar button:hover{border-color:var(--acc);background:var(--acc-soft)}
 .mkbar .fr{font-size:13px}.mkbar .sm{font:600 12px var(--f-body)}.mkbar sup{font-size:.6em}
@@ -389,7 +389,11 @@ body.testing .cheatbtn{display:none}
 .twhoR{margin:0 0 6px;color:var(--ink-soft)}
 .trev{margin-top:16px;border:1px solid var(--amb,#B45309);background:var(--amb-soft,#FEF3C7);border-radius:10px;padding:10px 16px}.trev h3{margin:0 0 6px;font-size:16px}.trev ul{margin:0;padding-left:20px;display:grid;gap:4px}
 @media print{body>*:not(#cheat){display:none!important}.cheat{position:static;background:none;padding:0}.cheat-in{box-shadow:none;border:0}.cheat-top .row{display:none}.cs{break-inside:avoid}}
-@media(max-width:560px){.tqh{display:block}.tqh .lab{display:block;margin-bottom:4px}.lvls{padding-left:6px}.lv{padding:4px 9px;font-size:12.5px}.cheat-grid{grid-template-columns:minmax(0,1fr)}.cheat-in{padding:14px}}
+@media(max-width:560px){.tqh{display:block}.tqh .lab{display:block;margin-bottom:4px}.page{grid-template-columns:minmax(0,1fr)}.tabs{flex-wrap:wrap}.tab .tc{display:none}.lvls{padding-left:0;margin-left:0;flex-wrap:wrap;flex:1 1 100%}.dtw{overflow-x:auto}.tend{min-width:0}.lv{padding:4px 9px;font-size:12.5px}.cheat-grid{grid-template-columns:minmax(0,1fr)}.cheat-in{padding:14px}}
+/* small pictures in the cheat sheet */
+.csfig{display:block;width:100%;max-width:300px;height:auto;margin:4px auto 6px}
+.csfig text{font:italic 15px 'STIX Two Text','Cambria','Times New Roman',serif;fill:var(--ink);text-anchor:middle}
+.csfig text.n{font-style:normal;font-size:13px}.csfig text.w{font:600 12px var(--f-body)}
 /* ===== Explore (last option in every topic tab) ===== */
 #xpview{--x1:#2563EB;--x2:#D97706;--x3:#15803D;--x4:#BE185D;--xm:'STIX Two Text','Cambria','Times New Roman',serif;display:grid;gap:16px;min-width:0}
 #xpview[hidden]{display:none}
@@ -453,12 +457,7 @@ body.testing .cheatbtn{display:none}
 
 .xp-pill{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:700 13.5px var(--f-body);cursor:pointer;min-height:34px}
 .xp-pill[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
-/* end Explore */
-/* small pictures in the cheat sheet */
-.csfig{display:block;width:100%;max-width:300px;height:auto;margin:4px auto 6px}
-.csfig text{font:italic 15px 'STIX Two Text','Cambria','Times New Roman',serif;fill:var(--ink);text-anchor:middle}
-.csfig text.n{font-style:normal;font-size:13px}.csfig text.w{font:600 12px var(--f-body)}
-</style></head><body>
+/* end Explore */</style></head><body>
 <div class="page">
   <header class="top">
     <div class="brand">
@@ -4576,15 +4575,17 @@ const ML=typeof MathfieldElement!=='undefined';
 function mkLayout(){const F={latex:'\\frac{#0}{#?}',class:'action',tooltip:'Fraction'};
  return{label:'123',rows:[['7','8','9',F,{latex:'#@^{#?}',class:'action',tooltip:'Power'},'[backspace]'],
   ['4','5','6',{latex:'\\sqrt{#0}',class:'action',tooltip:'Square root'},{label:'↓',command:'moveDown',class:'action',tooltip:'Bottom of fraction'}],
-  ['1','2','3','-',{label:'→|',command:'moveAfterParent',class:'action',tooltip:'Out of fraction or root'}],
+  ['1','2','3','+','-',{latex:'\\times'},{label:'→|',command:'moveAfterParent',class:'action',tooltip:'Out of fraction or root'}],
   ['0','.','(',')',{latex:'\\%'},{latex:'\\pi'},'[left]','[right]','[hide-keyboard]']]}}
 if(ML){try{MathfieldElement.fontsDirectory=null;MathfieldElement.soundsDirectory=null;MathfieldElement.keypressSound=null;MathfieldElement.plonkSound=null;mathVirtualKeyboard.layouts=[mkLayout()]}catch(e){}}
 const focusBox=el=>{if(el.tagName!=='MATH-FIELD'){el.focus({preventScroll:true});return}setTimeout(()=>{const a=document.activeElement;if(a===el||(a&&/^(INPUT|MATH-FIELD)$/.test(a.tagName)&&a.isConnected&&!a.closest('#cheat')))return;try{if(el.isConnected)el.focus({preventScroll:true})}catch(e){}},30)};
 /* what the student typed, as plain text the marker can read: \frac{a}{b} -> a/b, \sqrt{x} -> sqrt(x) */
-function mfText(mf){let t=mf.getValue('ascii-math')||'';t=t.replace(/xx/g,'*').replace(/[×·]/g,'*').replace(/\\%|%/g,'%');
+function mfText(mf){let t=mf.getValue('ascii-math')||'';t=t.replace(/xx/g,'*').replace(/[×·∗⋅]/g,'*').replace(/\*\*/g,'*').replace(/\\%|%/g,'%');
+ /* 2(5), (2)(5) and (2)5 mean multiply */
+ t=t.replace(/(\d|\))\(/g,'$1*(').replace(/\)(?=[\da-z])/g,')*');
  for(let i=0;i<4;i++)t=t.replace(/\(\(([^()]*)\)\)/g,'($1)').replace(/\((\d+(?:\.\d+)?|[a-z])\)/g,'$1');return t}
 function mfBox(id,cls,aria,lx){if(!ML)return`<input class="box${cls}" id="${id}" inputmode="decimal" autocomplete="off" aria-label="${aria}" value="${esc(lx||'')}">`;
- return`<math-field class="box${cls}" id="${id}" math-virtual-keyboard-policy="auto" smart-fence="false" aria-label="${aria}">${esc(lx||'')}</math-field>`}
+ return`<math-field class="box${cls}" id="${id}" math-virtual-keyboard-policy="auto" aria-label="${aria}">${esc(lx||'')}</math-field>`}
 function rawVal(id){const el=$(id);if(!el)return'';return el.tagName==='MATH-FIELD'?mfText(el):el.value}
 function lxVal(id){const el=$(id);return el?el.value:''}
 /* reads what a student typed: 12, 12.5, −3, 3/8, 37.5%, $1 200, and simple expressions such as 2/3 + 1, √2, 3² */
@@ -4598,7 +4599,7 @@ function parseNum(s){if(s==null)return NaN;s=String(s).trim().replace(/[−–]/
 const mkbar=document.createElement('div');mkbar.className='mkbar';mkbar.setAttribute('role','toolbar');mkbar.setAttribute('aria-label','Maths keys');document.body.appendChild(mkbar);
 let mkFor=null;
 function mkShow(mf){mkFor=mf;
- mkbar.innerHTML=`<button type="button" data-mk="frac" title="Fraction"><span class="fr"><i>□</i><i>□</i></span></button><button type="button" data-mk="down" class="sm" title="Move to the bottom of the fraction">↓ bottom</button><button type="button" data-mk="pow" title="Power">□<sup>□</sup></button><button type="button" data-mk="sqrt" title="Square root"><span class="rad"><svg class="rad-s" viewBox="0 0 10 20" preserveAspectRatio="none"><path d="M0 12.5 2.6 11 6 19.5 9.6 .8 10 .8"/></svg><span class="rad-b">□</span></span></button><button type="button" data-mk="out" class="sm" title="Move out of the fraction, power or root">out →</button><button type="button" data-mk="minus" title="Negative or minus">−</button><button type="button" data-mk="pct" title="Per cent">%</button><button type="button" data-mk="del" class="sm" title="Delete">⌫</button>`;
+ mkbar.innerHTML=`<button type="button" data-mk="frac" title="Fraction"><span class="fr"><i>□</i><i>□</i></span></button><button type="button" data-mk="down" class="sm" title="Move to the bottom of the fraction">↓ bottom</button><button type="button" data-mk="pow" title="Power">□<sup>□</sup></button><button type="button" data-mk="sqrt" title="Square root"><span class="rad"><svg class="rad-s" viewBox="0 0 10 20" preserveAspectRatio="none"><path d="M0 12.5 2.6 11 6 19.5 9.6 .8 10 .8"/></svg><span class="rad-b">□</span></span></button><button type="button" data-mk="out" class="sm" title="Move out of the fraction, power or root">out →</button><button type="button" data-mk="minus" title="Negative or minus">−</button><button type="button" data-mk="plus" title="Plus">+</button><button type="button" data-mk="times" title="Multiply">×</button><button type="button" data-mk="pct" title="Per cent">%</button><button type="button" data-mk="del" class="sm" title="Delete">⌫</button>`;
  mkbar.classList.add('on');mkPlace()}
 function mkPlace(){if(!mkFor||!mkFor.isConnected){mkbar.classList.remove('on');return}const r=mkFor.getBoundingClientRect(),w=mkbar.offsetWidth,h=mkbar.offsetHeight||50,g=8;
  const others=[...document.querySelectorAll('.box,.btn.primary')].filter(e=>e!==mkFor).map(e=>e.getBoundingClientRect()).filter(b=>b.width&&b.height);
@@ -4614,14 +4615,23 @@ if(ML){document.addEventListener('focusin',e=>{if(e.target.tagName!=='MATH-FIELD
  addEventListener('scroll',mkPlace,true);addEventListener('resize',mkPlace);
  /* typing 3/8+1: once the bottom of a fraction is just a number, + − × carry on outside it */
  const leaveNumDen=m=>{try{const md=m._mathfield.model,a=md.at(md.position);if(a&&a.parentBranch==='below'&&a.parent&&a.parent.type==='genfrac'){const kids=(a.parent.below||[]).filter(x=>x.type!=='first');if(kids.length&&kids.every(x=>/^[0-9.]$/.test(x.value)))m.executeCommand('moveAfterParent')}}catch(err){}};
+ /* (a)(b)/ puts the whole product on top of the fraction, not just the last bracket */
+ const wholeOnTop=m=>{try{const md=m._mathfield.model,end=md.position;if(!md.selectionIsCollapsed)return false;let a=md.at(end),depth=0,groups=0,n=0;
+   for(;a&&a.type!=='first';a=a.leftSibling){const v=a.value;if(a.type==='leftright')groups++;else if(v===')'){depth++;groups++}else if(v==='('){if(!depth)break;depth--}else if(!depth&&(a.type==='mbin'||a.type==='mrel'||'+-−×=*'.includes(v||' ')))break;n++}
+   if(!a||depth||!groups||n<2)return false;const from=md.offsetOf(a);
+   /* one bracket on its own already works */
+   const t=m.getValue(from,end,'ascii-math');let d=0,top=0;for(const c of t){if(c==='(')d++;else if(c===')'){d--;if(!d)top++}else if(!d&&c.trim())top++}if(top<2)return false;
+   m.selection={ranges:[[from,end]]};m.executeCommand(['insert','\\frac{#0}{#?}']);return true}catch(err){return false}};
  document.addEventListener('keydown',e=>{const m=e.target;if(m.tagName!=='MATH-FIELD'||e.ctrlKey||e.metaKey)return;
+  if(e.key==='/'&&wholeOnTop(m)){e.preventDefault();e.stopPropagation();return}
   if(['+','-','*','×'].includes(e.key))leaveNumDen(m);
   if(e.key==='*'||e.key==='×'){e.preventDefault();e.stopPropagation();m.executeCommand(['insert','\\times'])}},true);
  document.addEventListener('input',e=>{const t=e.target;if(t.tagName==='MATH-FIELD'&&t.classList.contains('bad'))t.classList.remove('bad')});
  mkbar.addEventListener('mousedown',e=>e.preventDefault());
  mkbar.addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b||!mkFor)return;const mf=mkFor,m=b.dataset.mk;
   if(m==='frac')mf.executeCommand(['insert','\\frac{#0}{#?}']);else if(m==='pow')mf.executeCommand(['insert','^{#?}']);else if(m==='sqrt')mf.executeCommand(['insert','\\sqrt{#0}']);
-  else if(m==='minus')mf.executeCommand(['insert','-']);else if(m==='pct')mf.executeCommand(['insert','\\%']);
+  else if(m==='minus')mf.executeCommand(['insert','-']);else if(m==='plus'){leaveNumDen(mf);mf.executeCommand(['insert','+'])}else if(m==='times'){leaveNumDen(mf);mf.executeCommand(['insert','\\times'])}
+  else if(m==='pct')mf.executeCommand(['insert','\\%']);
   else if(m==='down')mf.executeCommand('moveDown');else if(m==='out')mf.executeCommand('moveAfterParent');else if(m==='del')mf.executeCommand('deleteBackward');
   mf.classList.remove('bad');mf.focus();mkPlace()})}
 
@@ -4794,6 +4804,8 @@ if(!TABS.find(t=>t.id===tab)||tab==='test')tab='cf';
 $('testbtn').onclick=enterTest;
 renderTabs();newQuestion();
 window.__dal={setCalcMode:m=>{calcMode=m},get G(){return G},CS,calcKey,newQuestion,setTab:t=>{tab=t;renderTabs();newQuestion()},get TEST(){return TEST},newTest,enterTest,exitTest,curStage,BANK,stageDone,check,reveal,G_lines:()=>G.lines};
+/* the hub button must not cover the on-screen keyboard */
+if(ML&&window.mathVirtualKeyboard)try{mathVirtualKeyboard.addEventListener('geometrychange',()=>{const b=document.getElementById('hubHome');if(b)b.style.visibility=mathVirtualKeyboard.boundingRect.height>0?'hidden':''})}catch(e){}
 </script>
 <div class="cheat" id="cheat" hidden role="dialog" aria-modal="true" aria-labelledby="cheatT">
  <div class="cheat-in">
@@ -4873,7 +4885,7 @@ const XK=(()=>{
  const CV=(x,y)=>`<span class="xp-cv"><span><span>${x}</span><span>${y}</span></span></span>`;
  const MX=R=>`<span class="xp-cv mx"><span style="grid-template-columns:repeat(${R[0].length},auto)">${R.flat().map(x=>`<span>${x}</span>`).join('')}</span></span>`;
  /* tall brackets round a fraction */
- const BR=x=>`<span class="xp-cv"><span>${x}</span></span>`;
+ const BR=x=>`<span class="xp-cv"><span><span>${x}</span></span></span>`;
  const AR=x=>`<span class="xp-ar"><svg viewBox="0 0 40 8" preserveAspectRatio="none" aria-hidden="true"><path d="M1 4H39M33 1L39 4L33 7" fill="none" stroke="currentColor" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>${x}</span>`;
  const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
  /* fraction in lowest terms */
@@ -4961,7 +4973,7 @@ const cf={title:'Explore: from bars to a running total',lead:'Drag the tops of t
    const p=[];for(let x=0;x<=60;x++)p.push([B.px(x),B.py(k(x))]);b+=ply(p,'var(--ink)');c.slice(1).forEach(q=>b+=`<circle cx="${B.px(q[0])}" cy="${B.py(q[1])}" r="5" fill="var(--ink)"/>`);
    const y=k(s.x);b+=ply([[B.px(s.x),B.py(0)],[B.px(s.x),B.py(y)],[B.px(0),B.py(y)]],'var(--x4)',2.6,'stroke-dasharray="7 5"')+handle('x',B.px(s.x),B.py(0),'var(--x4)','Reading line',8)+T(300,284,'time, x minutes',{u:1,s:14});
    return svg(540,510,o+T(62,10,'frequency',{u:1,s:13,a:'start'})+`<g transform="translate(0 218)">${b}${T(62,10,'cumulative frequency',{u:1,s:13,a:'start'})}</g>`)},
-  drag(id,x,y,s){if(id==='x')s.x=clamp(Math.round((x-56)/468*60),0,60);else s.f[+id[1]]=clamp(Math.round((180-y)/166*20),0,20);if(!s.f.some(v=>v))s.f[2]=1},
+  drag(id,x,y,s){if(id==='x')s.x=clamp(Math.round((x-56)/468*60),0,60);else s.f[+id[1]]=clamp(Math.round((180-y)/166*20),0,20);if(!s.f.some(v=>v))s.f[2]=5},
   out(s){const c=this.c(s),k=mono(c),y=Math.round(k(s.x)),n=c[6][1];return`<h3>${n} students in all</h3><div class="xp-tw"><table class="xp-t"><tr><th>Time ${M(I('x')+' (min)')}</th><th>Frequency</th><th>Running total</th></tr>${s.f.map((v,i)=>`<tr><td>${M(`${i*10} &lt; ${I('x')} ≤ ${i*10+10}`)}</td><td>${v}</td><td>${M(`${I('x')} ≤ ${i*10+10}`)}: <b>${c[i+1][1]}</b></td></tr>`).join('')}</table></div>${ln(`About ${y} students took ${s.x} minutes or less`,'up to the curve, then across')}${ln(`About ${n} − ${y} = ${n-y} took more than ${s.x} minutes`,'subtract from the total')}${key('A tall bar makes the curve climb steeply. An empty class makes it flat.')}`}}],
  ask:{q:`The class ${M(`20 &lt; ${I('x')} ≤ 30`)} brings the running total to 32. Where do you plot this point?`,o:[[M('(25, 32)'),0,'The middle of the class is for estimating the mean. You have only counted everyone once you reach the end of the class.'],[M('(30, 32)'),1,'All 32 values are at most 30, so plot it at the upper end of the class.'],[M('(20, 32)'),0,'At 20 you have not counted this class yet.']]},
  exam:{src:'Adapted from 2023 SNGS Prelim P2 Q7(b)',q:`<p>A cumulative frequency curve shows the heights of 70 adults. One adult is selected at random. The probability that this adult is shorter than ${M(I('h')+' cm')} is ${FR(2,5)}. Which value on the cumulative frequency axis do you use to find ${M(I('h'))}?</p>`,a:ln(`${FR(2,5)} × 70 = 28`,'28 adults are shorter than h cm')+'<p>Start at 28 on the vertical axis, go across to the curve, then down to read the height.</p>'}};
@@ -4978,7 +4990,7 @@ const quartP={title:'Explore: cut the group into four equal parts',lead:'Slide t
  exam:{src:'2023 SNGS Prelim P2 Q7(d)',q:'<p>The heights of 70 adults were measured. A mistake has been discovered when measuring the heights of the adults. An additional 2 cm needs to be added to all the heights. Explain how the median height and the interquartile range have been affected by this mistake.</p>',a:`<p>Every height goes up by 2 cm, so the <b>median increases by 2 cm</b>.</p>`+ln(`(Q<sub>3</sub> + 2) − (Q<sub>1</sub> + 2) = Q<sub>3</sub> − Q<sub>1</sub>`)+'<p>So the <b>interquartile range does not change</b>.</p>'}};
 const box={title:'Explore: drag the data, watch the box',lead:'Eleven quiz scores sit on the number line. Drag any dot and see which parts of the box-and-whisker plot move.',
  w:[{st:{d:[4,7,9,10,12,13,15,16,19,21,26],dy:''},step:[16.3,10],ctl:()=>btn('up','Add 3 to every score')+btn('out','Make one very high score')+btn('eq','Squeeze the middle')+btn('rs','Start again'),
-  act:{up(s){if(Math.max(...s.d)<=27)s.d=s.d.map(x=>x+3)},out(s){s.d.sort((a,b)=>a-b);s.d[10]=30},eq(s){s.d=[4,11,12,12,13,13,14,14,15,16,26]},rs(s){s.d=[4,7,9,10,12,13,15,16,19,21,26]}},
+  act:{up(s){if(Math.max(...s.d)<=27)s.d=s.d.map(x=>x+3);else s.full=1},out(s){s.d.sort((a,b)=>a-b);s.d[10]=30},eq(s){s.d=[4,11,12,12,13,13,14,14,15,16,26]},rs(s){s.d=[4,7,9,10,12,13,15,16,19,21,26]}},
   fig(s){const X=v=>25+v*16.3,cnt={};let o='';const[a,q1,m,q3,b]=five5(s.d);
    o+=`<rect x="${X(q1)}" y="26" width="${Math.max(1,X(q3)-X(q1))}" height="70" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="2.6"/>`+L(X(a),61,X(q1),61,'var(--acc)',2.6)+L(X(q3),61,X(b),61,'var(--acc)',2.6)+L(X(a),42,X(a),80,'var(--acc)',2.6)+L(X(b),42,X(b),80,'var(--acc)',2.6)+L(X(m),26,X(m),96,'var(--x4)',4);
    [q1,m,q3].forEach((v,i)=>o+=L(X(v),96,X(v),250,i===1?'var(--x4)':'var(--acc)',1.5,'stroke-dasharray="4 5"'));
@@ -4986,7 +4998,7 @@ const box={title:'Explore: drag the data, watch the box',lead:'Eleven quiz score
    o+=L(20,250,520,250);for(let v=0;v<=30;v++){o+=L(X(v),250,X(v),v%5?255:260,'var(--ink)',1.5);if(v%5===0)o+=T(X(v),278,v,{s:15})}
    s.d.forEach((v,i)=>{const k=cnt[v]=(cnt[v]||0)+1;o+=handle(i,X(v),250-k*20,v===m?'var(--x4)':'var(--x1)',`Score ${v}`,9)});return svg(540,290,o)},
   drag(id,x,y,s){s.d[+id]=clamp(Math.round((x-25)/16.3),0,30)},
-  out(s){const a=s.d.slice().sort((x,y)=>x-y),[l,q1,m,q3,b]=five5(a);return`<h3>In order</h3>${ln(a.map((v,i)=>i===5?`<b style="color:var(--x4)">${v}</b>`:i===2||i===8?`<b style="color:var(--acc)">${v}</b>`:v).join(', '),'3rd, 6th and 9th values')}${ln(`Median = ${m}, Q<sub>1</sub> = ${q1}, Q<sub>3</sub> = ${q3}`)}${ln(`IQR = ${q3} − ${q1} = ${q3-q1}`,'length of the box')}${ln(`Range = ${b} − ${l} = ${b-l}`,'end to end')}${key('Drag only the highest score. The range changes, but the box stays still. That is why the IQR is a safer measure of spread when there is an extreme value.')}`}}],
+  out(s){const a=s.d.slice().sort((x,y)=>x-y),[l,q1,m,q3,b]=five5(a),full=s.full;s.full=0;return`${full?key('The number line stops at 30, so there is no room to add 3. Move the highest score down first.','no'):''}<h3>In order</h3>${ln(a.map((v,i)=>i===5?`<b style="color:var(--x4)">${v}</b>`:i===2||i===8?`<b style="color:var(--acc)">${v}</b>`:v).join(', '),'3rd, 6th and 9th values')}${ln(`Median = ${m}, Q<sub>1</sub> = ${q1}, Q<sub>3</sub> = ${q3}`)}${ln(`IQR = ${q3} − ${q1} = ${q3-q1}`,'length of the box')}${ln(`Range = ${b} − ${l} = ${b-l}`,'end to end')}${key('Drag only the highest score. The range changes, but the box stays still. That is why the IQR is a safer measure of spread when there is an extreme value.')}`}}],
  ask:{q:'One whisker is much longer than the other. What does that tell you?',o:[['There are more values in the long whisker',0,'Each whisker holds about a quarter of the data, however long it is.'],['The values there are more spread out',1,'The same quarter of the data covers a wider stretch of the number line.'],['The median is wrong',0,'The median can sit anywhere. The two sides need not match.']]},
  exam:{src:'Adapted from 2023 O-Level P2 Q7(a)(i)',q:'<p>A box-and-whisker plot shows the times teachers at a school took to travel to school. The upper quartile is 50 minutes. There are 18 teachers who took more than 50 minutes to travel to school. Work out the number of teachers in the school.</p>',a:'<p>One quarter of the teachers are above the upper quartile.</p>'+ln(`18 × 4 = 72 teachers`)}};
 function five5(d){const a=d.slice().sort((x,y)=>x-y);return[a[0],a[2],a[5],a[8],a[10]]}
