@@ -258,6 +258,8 @@ body.csopen{overflow:hidden}
 .tv td.in math-field.mb{min-width:62px!important;padding:3px 4px}
 #explore svg.gr{max-width:560px;width:100%;margin-inline:auto}
 .eyebrow .src{text-transform:none;letter-spacing:.02em;font-size:13px}
+@media(max-width:560px){table.tv th,table.tv td{padding:4px 3px;min-width:36px}.tv td.in math-field.mb{min-width:46px!important;font-size:17px}}
+@media(max-width:560px){:is(#tTable,.ttab) :is(td,th):nth-child(2){display:none}.tqq,.tbl td.tq{min-width:0}:is(#tTable,.ttab) :is(td,th){padding-left:5px;padding-right:5px}:is(#tTable,.ttab) td{overflow-wrap:anywhere}:is(#tTable,.ttab) th{white-space:nowrap}}
 </style><script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
 </head><body>
 <div class="page">
@@ -1161,7 +1163,7 @@ function tFinish(){
   try{localStorage.setItem(TKEY,JSON.stringify({score:sc,n:TPLAN.length,when:Date.now()}))}catch(e){};try{window.HubProgress&&HubProgress.test(sc*10, TPLAN.length*10)}catch(_hp){}
   $('tScore').textContent=`${fmtScore(sc)} out of ${TPLAN.length}`;
   $('tCounts').textContent=`${cnt('c')} correct · ${cnt('p')} partly correct · ${cnt('x')} incorrect`;
-  $('tTable').innerHTML='<tr><th>#</th><th>Type</th><th>Question</th><th>Mark</th><th>Help used</th></tr>'+rows.map((r,j)=>`<tr><td>${j+1}</td><td>${r.label}</td><td>${r.eq}</td><td class="rc ${r.res}">${r.res==='c'?'1':r.res==='p'?'½':'0'}</td><td>${r.shown?'Show me':r.hint?'Hint':'None'}</td></tr>`).join('');
+  $('tTable').innerHTML='<tr><th>#</th><th>Type</th><th>Question</th><th>Mark</th><th>Help used</th></tr>'+rows.map((r,j)=>`<tr><td>${j+1}</td><td>${r.label}</td><td>${r.eq.replace(/(^|[ ;,])([xy])(?=[ ,;])/g,(_,a,b)=>a+iv(b))}</td><td class="rc ${r.res}">${r.res==='c'?'1':r.res==='p'?'½':'0'}</td><td>${r.shown?'Show me':r.hint?'Hint':'None'}</td></tr>`).join('');
   TEST=null; tView('result');
 }
 let quitArm=0;

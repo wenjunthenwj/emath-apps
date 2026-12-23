@@ -303,6 +303,7 @@ body.csopen{overflow:hidden}
 .amtrow math-field.mb{min-width:120px!important}.mine math-field.mb{min-width:min(100%,360px)!important;text-align:left}
 .key .fr{font-size:.72em;pointer-events:none}
 .eyebrow .src{text-transform:none;letter-spacing:.02em;font-size:13px}
+@media(max-width:560px){:is(#tTable,.ttab) :is(td,th):nth-child(2){display:none}.tqq,.tbl td.tq{min-width:0}:is(#tTable,.ttab) :is(td,th){padding-left:5px;padding-right:5px}:is(#tTable,.ttab) td{overflow-wrap:anywhere}:is(#tTable,.ttab) th{white-space:nowrap}}
 </style><script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
 </head><body>
 <div class="page">
@@ -535,6 +536,7 @@ function genFracEq(lvl){
 /* ---------- 5.3 word problems ---------- */
 const chipsQ=(prompt,ok,bad,hint,note,title)=>{ const all=shuffle([ok,...bad.filter((b,i,a)=>b!==ok&&a.indexOf(b)===i)]); return {type:'chips',title:title||'Choose',prompt,opts:all,ok:all.indexOf(ok),hint,note}; };
 const ansQ=(lead,val,unit,hint)=>({type:'ans',title:'Answer the question',prompt:lead,val,unit:unit||'',hint});
+const ansH=a=>a.disp||kH(a.val);
 const money=c=>'$'+(c/100).toFixed(2);
 const WORD={
  twoNums(){ setVar('x'); const k=ri(2,6), s=ri(3,20), S=s*(k+1); const big=k*s;
@@ -653,7 +655,7 @@ const rad=h=>`<span class="rad"><svg class="rs" viewBox="0 0 60 100" preserveAsp
 FORM.real=()=>{ setVar('x',true); const w=(a,b)=>fr(rad(a),b);
   return {src:'2025 O-Level P1 Q1',text:`The formula is <span class="fx">W = ${w('a','b + c')}</span>. Calculate <i class="v">W</i> when <i class="v">a</i> = 1234, <i class="v">b</i> = 5.67 and <i class="v">c</i> = 8.9.`,
    stages:[chipsQ('Substitute the values:',`W = ${w(1234,'5.67 + 8.9')}`,[`W = ${w('1234','5.67')} + 8.9`,`W = ${rad(fr('1234','5.67 + 8.9'))}`],'Only a is under the root sign, and the whole of b + c is in the denominator.',null,'Substitute'),
-    {...ansQ('<i class="v">W</i> =',R(241,100),'(3 s.f.)',`${rad('1234')} ≈ 35.128 and 5.67 + 8.9 = 14.57. Divide, then round to 3 significant figures.`),exact:2.410999}]}; };
+    {...ansQ('<i class="v">W</i> =',R(241,100),'(3 s.f.)',`${rad('1234')} ≈ 35.128 and 5.67 + 8.9 = 14.57. Divide, then round to 3 significant figures.`),exact:2.410999,disp:'2.41'}]}; };
 const FLV={easy:['evalLin','evalP','evalV','cuboid','perim'],medium:['triangle','suvat','newton','cuboid'],hard:['temp','trap','oddSum','rect','real']};
 function genForm(lvl,opt={}){ const key=opt.key||pick(FLV[lvl]); const f=FORM[key](); return {key,v:V,text:f.text,stages:f.stages,L:f.L,Rr:f.R,s:f.s,dec:f.dec,src:f.src}; }
 
@@ -759,7 +761,7 @@ function renderFinish(){
   } else top=`<div class="fh"><h3>${Q.tab>=3?'Well done!':'Balanced and solved!'}</h3><button class="btn primary" id="again" type="button">${Q.custom?'Try another equation':'New question'}</button></div>`;
   let extra='';
   const ans=Q.stages.find(s=>s.type==='ans');
-  if(ans) extra+=`<p>Answer: ${ans.prompt} ${kH(ans.val)}${ans.unit?' '+ans.unit:''}.</p>`;
+  if(ans) extra+=`<p>Answer: ${ans.prompt} ${ansH(ans)}${ans.unit?' '+ans.unit:''}.</p>`;
   if(Q.L&&(Q.tab<3||Q.custom)){ const sub=arr=>arr.map((t,i)=>{ const neg=t.k.n<0; const sg=i===0?(neg?MINUS:''):(neg?' '+MINUS+' ':' + ');
       const vH='('+kH(Q.sol)+')'; const rep=s=>s.split(X).join(vH); return sg+rep(body(t)); }).join('');
     extra+=`<p class="chk">Check: LHS = ${sub(Q.L)} = ${kH(valueAt(Q.L,Q.sol))}, RHS = ${sub(Q.R)} = ${kH(valueAt(Q.R,Q.sol))} ✓</p>`; }
@@ -773,13 +775,14 @@ function label(txt,bad){ $('scalebox').querySelectorAll('.slabel').forEach(e=>e.
 const wait=ms=>new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?Math.min(ms,80):ms));
 
 /* ================= input parsing ================= */
-const clean=s=>(s||'').replace(/(\d+) (\d+)\s*\/\s*(\d+)/g,(_,w,a,b)=>`${w*b+ +a}/${b}`).replace(/\s+/g,'').replace(/[−–—]/g,'-').replace(/×/g,'').replace(/[{[]/g,'(').replace(/[}\]]/g,')');
+const clean=s=>(s||'').replace(/(\d+) \(?(\d+)\s*\/\s*(\d+)\)?/g,(_,w,a,b,at,all)=>{const f=`${w*b+ +a}/${b}`;return /^[a-zA-Z(]/.test(all.slice(at+_.length))?`(${f})`:f}).replace(/\s+/g,'').replace(/(\d)×(?=\d)/g,'$1?').replace(/[−–—]/g,'-').replace(/×/g,'').replace(/[{[]/g,'(').replace(/[}\]]/g,')');
 function parseNum(s){ // "3", "-1/2", "0.7", "-", ""
-  if(s===''||s==='+') return ONE; if(s==='-') return R(-1);
+  if(s===''||s==='+') return ONE; if(s==='-') return R(-1);/* as in x, -x */
   const m=s.match(/^([+-]?)(\d+(?:\.\d+)?|\.\d+)(?:\/(\d+(?:\.\d+)?))?$/); if(!m) return null;
   let v=rDec(m[2]); if(m[3]){ const d=rDec(m[3]); if(!d.n) return null; v=rDiv(v,d); } return m[1]==='-'?rNeg(v):v;
 }
 function parseTerm(s){
+  s=s.replace(/^([+-]?)([\d.]*)([a-zA-Z])\/(\d+(?:\.\d+)?)$/,(_,g,n,x,d)=>`${g}${n||1}/${d}${x}`);/* 2x/3 is 2/3 of x */
   const m=s.match(/^([+-]?)([\d./]*)([a-zA-Z]?)$/); if(!m||(!m[2]&&!m[3])) return null;
   if(m[3]&&m[3]!==V&&m[3].toLowerCase()!==V.toLowerCase()) return {bad:m[3]};
   const k=parseNum(m[1]+m[2]); if(!k) return null; return {t:m[3]?'x':'n',k};
@@ -959,7 +962,7 @@ function pickChip(i,j){
 }
 function checkAns(i){
   if(i!==G.si) return; const st=Q.stages[i], g=G.st[i];
-  const DECsave=DEC; const v=parseNum(clean(g.val)); DEC=DECsave;
+  const DECsave=DEC; const v=/\d/.test(g.val||'')?parseNum(clean(g.val)):null; DEC=DECsave;
   if(!v){ G.fb={h:`Type a number, for example 12, −3, 2.5 or ${fr(7,3)}.`,c:'bad'}; render(); return; }
   if(rEq(v,st.val)){ advance(); return; }
   if(st.exact&&Math.abs(v.n/v.d-st.exact)<.0006){ G.fb={h:'Your working is right. Now give the answer correct to 3 significant figures.',c:'hint'}; render(); return; }
@@ -1005,7 +1008,7 @@ function hint(){
 async function showMe(){
   if(busy||complete()) return; const st=curStage(), i=G.si;
   if(st.type==='chips'){ G.st[i].bad=[]; return advance(); }
-  if(st.type==='ans'){ G.st[i].val=rTxt(st.val); return advance(); }
+  if(st.type==='ans'){ G.st[i].val=st.disp||rTxt(st.val); return advance(); }
   const m=nextMove(); setFb('<b>Show me:</b> '+m.txt,'info');
   if(m.kind==='comb') return combine(m.side,m.a,m.b);
   if(m.kind==='expand') return expand(m.side,m.t);
@@ -1097,7 +1100,7 @@ function tDots(){
 function tHelp(kind){ if(!TEST||busy||complete()) return; if(kind==='hint'){ TEST.help.hint=true; hint(); } else { TEST.help.shown=true; showMe(); } tDots(); }
 function tDone(){
   const qd=Q.tab>=3?Q.text:eqS(Q.L,Q.R);
-  const ans=Q.stages.find(s=>s.type==='ans'); const aH=ans?`${kH(ans.val)}${ans.unit?' '+ans.unit:''}`:`${X} = ${kH(Q.sol)}`;
+  const ans=Q.stages.find(s=>s.type==='ans'); const aH=ans?`${ansH(ans)}${ans.unit?' '+ans.unit:''}`:`${X} = ${kH(Q.sol)}`;
   TEST.rows[TEST.i]={res:tResOf(TEST.help),hint:TEST.help.hint,shown:TEST.help.shown,label:TPLAN[TEST.i].label,eq:qd,ans:aH,txt:Q.tab>=3};
   setTimeout(()=>{ tSave(); tDots(); },0);
 }

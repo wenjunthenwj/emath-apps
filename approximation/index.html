@@ -366,7 +366,12 @@ body.csopen{overflow:hidden}
 .rad .rc{border-top:1.6px solid currentColor;padding:.12em .2em 0 .15em;display:inline-flex;align-items:center}
 .rad .ri{position:absolute;left:-.1em;top:.15em;font-size:.55em;line-height:1}
 .rad:has(.ri){padding-left:.25em}
+.tqq{min-width:180px}.tqq p{margin:0 0 4px}.step:has(.mbkeys) [data-act="neg"]{display:none}
+@media(max-width:560px){:is(#tTable,.ttab) :is(td,th):nth-child(2){display:none}.tqq,.tbl td.tq{min-width:0}:is(#tTable,.ttab) :is(td,th){padding-left:5px;padding-right:5px}:is(#tTable,.ttab) td{overflow-wrap:anywhere}:is(#tTable,.ttab) th{white-space:nowrap}}
 .dg .dt .fr{font-size:11px;line-height:1.05;vertical-align:bottom}
+.tqq p,.tqq .qbig{margin:0 0 4px;font-size:15px}.tqq{min-width:200px}.grid>*{min-width:0}#paper{min-width:0}
+@media(max-width:560px){.tblw{max-width:100%}.tbl th,.tbl td{padding:6px 4px}.tbl th{font-size:10.5px;letter-spacing:0}.tbl td{font-size:14px}.tbl td.n,.tbl td.r{font-size:16px}.expr{white-space:normal;font-size:20px}}
+@media(max-width:560px){:is(#tTable,.ttab) :is(td,th):nth-child(2){display:none}.tqq,.tbl td.tq{min-width:0}:is(#tTable,.ttab) :is(td,th){padding-left:5px;padding-right:5px}:is(#tTable,.ttab) td{overflow-wrap:anywhere}:is(#tTable,.ttab) th{white-space:nowrap}}
 </style><script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
 </head><body>
 <div class="page">
@@ -463,6 +468,9 @@ function nstr(x){if(x===0)return'0';let t=(+x.toPrecision(12)).toLocaleString('e
 const gn=x=>grp(nstr(x));
 const norm=v=>String(v).replace(/[\s,  ]/g,'').replace(/^S?\$/,'').replace(/[−–]/g,'-');
 const isNumStr=v=>/^-?(\d+\.?\d*|\.\d+)$/.test(v);
+/* 8.4 stays 8.4, 8.3333 becomes 8.33… */
+const qd=x=>Math.abs(x*100-Math.round(x*100))<1e-9?gn(+x.toFixed(2)):x.toFixed(2)+'…';
+const gm=x=>x%1?(+x).toFixed(2):gn(x);
 const money=x=>'$'+(+x).toFixed(2);
 /* a number d × 10^k written with sfd significant figures that rounds to d × 10^k at 1 s.f.
    dir 'up' = the number was rounded up (number < d×10^k); 'down' = rounded down */
@@ -510,7 +518,44 @@ let G=null;
 function fb(html,kind='bad'){const el=document.querySelector('.step.now [data-fb]');if(!el)return;el.className='fb '+kind;el.innerHTML=html;if(kind==='bad'||kind==='hint'){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}}
 function stepHTML(s,ix){const st=ix<G.cur?'done':ix===G.cur?'now':'locked';const body=st==='now'?s.body():st==='done'?s.done():'';
  return`<article class="step ${st}" data-ix="${ix}"><div class="step-h"><span class="num">${ix+1}</span><h3>${s.title}</h3><span class="pill">${st==='done'?'Done':st==='now'?'Now':'Later'}</span></div>${body?`<div class="step-b">${body}</div>`:''}</article>`}
-function renderSteps(scroll){$('steps').innerHTML=G.steps.map(stepHTML).join('')+(G.cur>=G.steps.length?finishCard():'');
+/* a clean copy of the question for the results table: typeset, without boxes or ids */
+function qCopy(el){if(!el)return'';const c=el.cloneNode(true);c.querySelectorAll('input,button,math-field,.mbkeys').forEach(x=>x.remove());c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));return c.innerHTML}
+/* a hint for every step that does not bring its own: [words in the title, hint] */
+const HINTS=[
+ [/nearer to/,"Find the number halfway between the two. Is your number below it, or at or above it?"],
+ [/^Write .* correct to/,"Choose the end you just said was nearer."],
+ [/smallest possible/,"Go half a unit down from the rounded number. That number still rounds up to it."],
+ [/largest possible/,"Go half a unit up from the rounded number, then take the whole number just below it."],
+ [/^Round up or/,"Look at the deciding digit: 5 or more, round up. Less than 5, round down."],
+ [/^How many significant/,"Count the digits you marked as significant."],
+ [/greatest number|^So how many/,"Check your number and the next whole number. Which one works in real life?"],
+ [/Can .* buy/,"Work out what that many sweets would cost, then compare it with the money."],
+ [/enough\?/,"Work out how much there would be with that number, then compare it with what is needed."],
+ [/^Add the rounded/,"Use only the rounded prices."],
+ [/^How many people/,"Add the two groups together."],
+ [/^Which two mult/,"Multiples of 5 cents end in 0 or 5 cents. Look for the ones just below and just above the bill."],
+ [/rounds DOWN/,"Rounding down means taking the smaller of the two amounts."],
+ [/^Why does/,"Think about who gains and who loses from the rounding."],
+ [/easy amount/,"Multiply the rate by the easy amount, then round it to a whole number."],
+ [/^Split/,"Use the easy amount you just found. Half of the amount costs half as much."],
+ [/^Estimate the price/,"Add the two parts you just found."],
+ [/^Estimate the cost/,"Find a quarter of the rounded price, then add it to the rounded price."],
+ [/in your head|^Work out the estimate/,"Use only the rounded numbers."],
+ [/reasonable/,"Compare the answer with your estimate. Are they about the same size?"],
+ [/^Round Option/,"Look at the cents: 50 cents or more, round up to the next dollar."],
+ [/decide yet/,"Was the price rounded up or down? So is your estimate for A too big or too small?"],
+ [/^Method/,"Add the actual price of A and the small extra amount you estimated."],
+ [/value for money/,"For the same amount, the better value is the one that costs less."],
+ [/usual way/,"Look at the deciding digit: 5 or more, round up."],
+ [/go on the sign/,"The sign must keep people safe, so the load on the sign must not be more than the real limit."],
+ [/^Was each number/,"Compare each rounded number with the actual number. Bigger means rounded up."],
+ [/^So is/,"If the changes made the answer bigger, the estimate is too big: an overestimate."],
+ [/^Compare each/,"Compare each number with the actual one. Is it bigger or smaller?"],
+ [/^Which calculation/,"Look for the one where every number was changed in the same direction."],
+ [/explanation|^Which explan/,"A good explanation says how each number was changed and what that does to the answer."],
+ [/./,"Read the step again and look at the diagram on the left."]];
+function fillHints(){for(const s of G.steps){if(s.hint)continue;const t=String(typeof s.title==='function'?s.title():s.title||'').replace(/<[^>]+>/g,'');const h=HINTS.find(r=>r[0].test(t));if(h)s.hint=h[1]}}
+function renderSteps(scroll){fillHints();$('steps').innerHTML=G.steps.map(stepHTML).join('')+(G.cur>=G.steps.length?finishCard():'');
  if(scroll){const el=document.querySelector('.step.now')||document.querySelector('.finish');if(el){const r=el.getBoundingClientRect();if(r.top<0||r.top>innerHeight-120)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}}}
 function renderStepsKeep(){const vals=[...document.querySelectorAll('.step.now input')].map(i=>[i.value,i.className]);renderSteps();document.querySelectorAll('.step.now input').forEach((i,k)=>{if(vals[k]){i.value=vals[k][0];i.className=vals[k][1]}})}
 function advance(){G.cur++;SEL=null;if(G.cur>=G.steps.length&&!G.counted){G.counted=true;if(TEST)tDone();else countDone()}const s=G.steps[G.cur];if(s&&s.enter)s.enter();renderPaper();renderSteps(true)}
@@ -839,16 +884,16 @@ function makeShop(){const who=pick(NAMES),k=mode==='easy'?3:4;const its=shuffle(
 function makeRLR(){const kind=pick(mode==='easy'?['bus','sweets','cash']:['bus','sweets','cash','lift']);G={hl:{}};const h=s=>s;
  if(kind==='bus'){let S,T,C,tot;do{S=rnd(150,330);T=rnd(4,9);C=pick([30,40,45]);tot=S+T}while(!((tot%C)/C>.05&&(tot%C)/C<.45));const q=tot/C,n=Math.floor(q);
   G.finishText=`We need ${n+1} buses: in real life we round UP here, even though ${q.toFixed(2)} rounds off to ${n}.`;
-  G.board=()=>`<div class="cmp"><span>people <b>${G.cur>=1?tot:'?'}</b></span><span>bus seats <b>${C}</b></span>${G.cur>=1?`<span>${tot} ÷ ${C} = <b>${q.toFixed(2)}…</b></span>`:''}</div>${G.cur>=2?`<p class="cap">${n} buses carry ${n*C} people. ${tot-n*C} people would be left behind.</p>`:''}`;
+  G.board=()=>`<div class="cmp"><span>people <b>${G.cur>=1?tot:'?'}</b></span><span>bus seats <b>${C}</b></span>${G.cur>=1?`<span>${tot} ÷ ${C} = <b>${qd(q)}</b></span>`:''}</div>${G.cur>=2?`<p class="cap">${n} buses carry ${n*C} people. ${tot-n*C} people would be left behind.</p>`:''}`;
   G.paper=card({topic:'Rounding in real life',h:'How many buses?',q:`<p>${S} students and ${T} teachers are going on an excursion by bus. Each bus can carry ${C} passengers.</p><p>How many buses are needed?</p>`});
   G.steps=[stIn({title:'How many people are going altogether?',fields:[{k:'t',pre:'People =',ans:String(tot)}],done:()=>DL(`${S} + ${T} = ${tot}`)}),
-   stCh({keep:true,title:`${tot} ÷ ${C} = ${q.toFixed(2)}… Rounding off normally gives ${n}. Are ${n} buses enough?`,opts:[{h:`Yes, ${n} buses are enough`,ok:false,why:`${n} buses carry only ${n} × ${C} = ${n*C} people, but there are ${tot}.`},{h:`No, ${n} buses carry only ${n*C} people`,ok:true}],done:()=>DT(`${n} buses carry only ${n*C} people.`)}),
+   stCh({keep:true,title:`${tot} ÷ ${C} = ${qd(q)} Rounding off normally gives ${n}. Are ${n} buses enough?`,opts:[{h:`Yes, ${n} buses are enough`,ok:false,why:`${n} buses carry only ${n} × ${C} = ${n*C} people, but there are ${tot}.`},{h:`No, ${n} buses carry only ${n*C} people`,ok:true}],done:()=>DT(`${n} buses carry only ${n*C} people.`)}),
    stIn({title:'So how many buses are needed?',fields:[{k:'b',pre:'Buses =',ans:String(n+1),wrong:v=>+v===n?'That leaves some people behind.':'One more bus than that is enough.'}],done:()=>DL(`${n+1} buses (round up)`)})];return G}
  if(kind==='sweets'){let Mo,c,q;do{Mo=pick([2,3,5,10]);c=pick([15,30,35,45,65,70,80,85,90]);q=Mo*100/c}while(!(q%1>=.5));const n=Math.floor(q),who=pick(NAMES);
   G.finishText=`${who} can buy at most ${n} sweets: we round DOWN because she cannot spend more than $${Mo}.`;
   G.board=()=>`<div class="cmp"><span>money <b>$${Mo}</b> = <b>${Mo*100}¢</b></span><span>each sweet <b>${c}¢</b></span>${G.cur>=1?`<span>${n} sweets cost <b>${money(n*c/100)}</b></span>`:''}</div>`;
   G.paper=card({topic:'Rounding in real life',h:'How many can you buy?',q:`<p>${who} has $${Mo}. Each sweet costs ${c} cents.</p><p>What is the greatest number of sweets ${who} can buy?</p>`});
-  G.steps=[stCh({keep:true,title:`${Mo*100} ÷ ${c} = ${q.toFixed(2)}… Rounding off normally gives ${n+1}. Can ${who} buy ${n+1} sweets?`,opts:[{h:`Yes`,ok:false,why:`${n+1} sweets cost ${n+1} × ${c}¢ = ${money((n+1)*c/100)}, which is more than $${Mo}.`},{h:`No, ${n+1} sweets cost ${money((n+1)*c/100)}`,ok:true}],done:()=>DT(`${n+1} sweets would cost ${money((n+1)*c/100)}: too much.`)}),
+  G.steps=[stCh({keep:true,title:`${Mo*100} ÷ ${c} = ${qd(q)} Rounding off normally gives ${n+1}. Can ${who} buy ${n+1} sweets?`,opts:[{h:`Yes`,ok:false,why:`${n+1} sweets cost ${n+1} × ${c}¢ = ${money((n+1)*c/100)}, which is more than $${Mo}.`},{h:`No, ${n+1} sweets cost ${money((n+1)*c/100)}`,ok:true}],done:()=>DT(`${n+1} sweets would cost ${money((n+1)*c/100)}: too much.`)}),
    stIn({title:'What is the greatest number of sweets?',fields:[{k:'n',pre:'Sweets =',ans:String(n),wrong:v=>+v===n+1?'That costs too much.':`Can she buy one more than ${v}?`}],done:()=>DL(`${n} sweets (round down)`)})];return G}
  if(kind==='cash'){let cts;do{cts=rnd(1,99)}while(cts%5===0);const d=rnd(12,89),tot=d+cts/100,lo=d+Math.floor(cts/5)*5/100,hi=lo+.05;const f=x=>x.toFixed(2);
   G.finishText=`The customer pays ${money(lo)}: the supermarket rounds DOWN to the nearest 5 cents, so the customer never pays more than the bill.`;
@@ -901,14 +946,14 @@ const VFM=[{nm:'coffee powder',u:'g',w:200},{nm:'olive oil',u:'ml',w:300},{nm:'j
 function makeVFM(){const it=pick(VFM),d=rnd(3,9),c=pick([60,65,70,75,80,85,90]),P=d+c/100,D=d+1,w=it.w,ew=w/4,M1=1.25*D,M2=P+D/4;const Q=Math.round((M2+(M1-M2)/2)*20)/20+(c===90?0:0);
  const q=+Q.toFixed(2),f=x=>money(x);
  G={hl:{},finishText:`Option A gives better value: ${w+ew} ${it.u} of A costs only about ${f(1.25*P)}, less than ${f(q)} for B.`};
- G.board=()=>`<div class="opts2"><div class="opt"><span class="on">Option A</span><span class="ow">${w} ${it.u}</span><span class="op">${f(P)}</span></div><div class="opt"><span class="on">Option B</span><span class="ow">${w} ${it.u} + ${ew} ${it.u}</span><span class="op">${f(q)}</span></div></div>${G.cur>=2?`<div class="expr"><span class="lbl">Method 1: round A's price</span>${w+ew} ${it.u} of A ≈ $${D} + $${gn(D/4)} = $${gn(M1)}</div>`:''}${G.cur>=4?`<div class="expr"><span class="lbl">Method 2: keep A's actual price</span>${w+ew} ${it.u} of A ≈ ${f(P)} + $${gn(D/4)} = <span class="fin">${f(M2)}</span></div>`:''}`;
+ G.board=()=>`<div class="opts2"><div class="opt"><span class="on">Option A</span><span class="ow">${w} ${it.u}</span><span class="op">${f(P)}</span></div><div class="opt"><span class="on">Option B</span><span class="ow">${w} ${it.u} + ${ew} ${it.u}</span><span class="op">${f(q)}</span></div></div>${G.cur>=2?`<div class="expr"><span class="lbl">Method 1: round A's price</span>${w+ew} ${it.u} of A ≈ $${D} + $${gm(D/4)} = $${gm(M1)}</div>`:''}${G.cur>=4?`<div class="expr"><span class="lbl">Method 2: keep A's actual price</span>${w+ew} ${it.u} of A ≈ ${f(P)} + $${gm(D/4)} = <span class="fin">${f(M2)}</span></div>`:''}`;
  G.paper=card({topic:'Value for money',h:'Which option is better value?',q:`<p>A shop sells the same brand of ${it.nm} in two sizes. Option A: ${w} ${it.u} for ${f(P)}. Option B: ${w} ${it.u} + ${ew} ${it.u} for ${f(q)}.</p><p>Without using a calculator, decide which option gives the better value for money.</p>`});
  G.steps=[
   stIn({title:"Round Option A's price to the nearest dollar",fields:[{k:'d',pre:`${f(P)} ≈ $`,ans:String(D)}],done:()=>DL(`${f(P)} ≈ $${D}`)}),
-  stIn({title:`Estimate the cost of ${w+ew} ${it.u} of Option A`,help:`To compare fairly we need the <b>same amount</b>. ${ew} ${it.u} is a quarter of ${w} ${it.u}.`,fields:[{k:'a',pre:`${ew} ${it.u} ≈ $`,ans:nstr(D/4),wrong:()=>`A quarter of $${D}.`},{k:'b',pre:`${w+ew} ${it.u} ≈ $`,ans:nstr(M1),wrong:()=>`$${D} + $${gn(D/4)}.`}],done:()=>DL(`${w+ew} ${it.u} of A ≈ $${D} + $${gn(D/4)} = $${gn(M1)}`)}),
-  stCh({title:`Option B costs ${f(q)}. Can you decide yet?`,help:`Our estimate for A is $${gn(M1)}. But we rounded ${f(P)} <b>up</b> to $${D}.`,opts:[{h:`Yes: B is better because ${f(q)} &lt; $${gn(M1)}`,ok:false,why:`Careful: we rounded ${f(P)} UP, so $${gn(M1)} is an overestimate. A really costs less than that. The two values are too close to decide.`},{h:`Not yet: $${gn(M1)} is an overestimate and it is very close to ${f(q)}`,ok:true},{h:'Yes: A is better because it is cheaper',ok:false,why:`A costs less, but it also gives less ${it.nm}. Compare the same amount.`}],
-   done:()=>DT(`$${gn(M1)} is an overestimate and is too close to ${f(q)}. Estimate more carefully.`)}),
-  stIn({title:`Method 2: use A's actual price for the ${w} ${it.u}`,help:`Only the small extra ${ew} ${it.u} is estimated.`,fields:[{k:'m',pre:`${f(P)} + $${gn(D/4)} = $`,ans:M2.toFixed(2)}],done:()=>DL(`${w+ew} ${it.u} of A ≈ ${f(M2)}`)}),
+  stIn({title:`Estimate the cost of ${w+ew} ${it.u} of Option A`,help:`To compare fairly we need the <b>same amount</b>. ${ew} ${it.u} is a quarter of ${w} ${it.u}.`,fields:[{k:'a',pre:`${ew} ${it.u} ≈ $`,ans:nstr(D/4),wrong:()=>`A quarter of $${D}.`},{k:'b',pre:`${w+ew} ${it.u} ≈ $`,ans:nstr(M1),wrong:()=>`$${D} + $${gm(D/4)}.`}],done:()=>DL(`${w+ew} ${it.u} of A ≈ $${D} + $${gm(D/4)} = $${gm(M1)}`)}),
+  stCh({title:`Option B costs ${f(q)}. Can you decide yet?`,help:`Our estimate for A is $${gm(M1)}. But we rounded ${f(P)} <b>up</b> to $${D}.`,opts:[{h:`Yes: B is better because ${f(q)} &lt; $${gm(M1)}`,ok:false,why:`Careful: we rounded ${f(P)} UP, so $${gm(M1)} is an overestimate. A really costs less than that. The two values are too close to decide.`},{h:`Not yet: $${gm(M1)} is an overestimate and it is very close to ${f(q)}`,ok:true},{h:'Yes: A is better because it is cheaper',ok:false,why:`A costs less, but it also gives less ${it.nm}. Compare the same amount.`}],
+   done:()=>DT(`$${gm(M1)} is an overestimate and is too close to ${f(q)}. Estimate more carefully.`)}),
+  stIn({title:`Method 2: use A's actual price for the ${w} ${it.u}`,help:`Only the small extra ${ew} ${it.u} is estimated.`,fields:[{k:'m',pre:`${f(P)} + $${gm(D/4)} = $`,ans:M2.toFixed(2)}],done:()=>DL(`${w+ew} ${it.u} of A ≈ ${f(M2)}`)}),
   stCh({keep:true,title:'Which option gives the better value for money?',opts:[{h:`Option A: ${f(M2)} &lt; ${f(q)}`,ok:true},{h:`Option B: ${f(q)} &lt; ${f(M2)}`,ok:false,why:`Compare again: ${f(M2)} is less than ${f(q)}.`}],done:()=>DT(`Option A, since ${f(M2)} &lt; ${f(q)} (and ${f(M2)} is still a slight overestimate).`)})];
  return G}
 function makeReal(){const k=mode==='easy'?pick(['shop','shop','rlr']):mode==='medium'?pick(['shop','check','cur','rlr']):pick(['cur','vfm','vfm','check','rlr']);
@@ -948,7 +993,7 @@ function estR(sl,n){const g=rnd(sl.g[0],sl.g[1]);
 function estActual(R,n){const p=sfPlace(R,n),q=truncAt(R,p).q,e=pick([1,1,2]),h=5*10**(e-1);for(let t=0;t<40;t++){let off=rnd(-h,h-1);if(!off)continue;const a=clean(fmtQ(q*P10(e)+BigInt(off),p-e));if(+a>0&&roundSF(a,n)===R)return a}return null}
 function sfNTiles(vals,n){const tiles=[];vals.forEach(a=>{const R=roundSF(a,n);tiles.push(R);const p=sfPlace(a,n);const cand=[isUp(a,p)?lowerAt(a,p):upperAt(a,p),roundSF(a,n+1)];if(n>1)cand.push(roundSF(a,n-1));else cand.push(fmtQ(truncAt(R,p).q,p+1));
  let k=0;for(const c of shuffle(cand)){if(k>=(vals.length>=4?1:2))break;if(c!==R&&+c>0&&!tiles.includes(c)){tiles.push(c);k++}}});return tiles}
-function sfNWhy(v,a,n){if(v===roundSF(a,n+1))return`${grp(v)} has ${n+1} significant figures. You need ${n}.`;if(n>1&&v===roundSF(a,n-1))return`${grp(v)} has only ${n-1} significant figure${n>2?'s':''}. You need ${n}.`;
+function sfNWhy(v,a,n){if(v===roundSF(a,n+1))return`${grp(v)} has ${n+1} s.f. You need ${n}.`;if(n>1&&v===roundSF(a,n-1))return`${grp(v)} has only ${n-1} significant figure${n>2?'s':''}. You need ${n}.`;
  const p=sfPlace(a,n);if(v===lowerAt(a,p)||v===upperAt(a,p))return`Check the deciding digit of ${grp(a)}: the digit after the ${ORD(n)} significant figure.`;
  return`${grp(v)} is not the right size. ${grp(a)} keeps its place value when rounded: the ${ORD(n)} s.f. is in the ${PLN[p]} place.`}
 const sfw_=n=>`${n} significant figure${n>1?'s':''}`;
@@ -1168,7 +1213,7 @@ function tView(v){$('tPick').hidden=v!=='pick';$('tRes').hidden=v!=='result';$('
 function tOpen(){$('tLastTxt').textContent=tLast();tView('pick');window.scrollTo(0,0)}
 function tStart(){TEST={i:0,rows:[],slots:[],help:{hint:false,shown:false},prev:{mode,tab}};mode='medium';tView('run');tQuestion()}
 function tQuestion(){const P=TPLAN[TEST.i];tab=P.tab;mode='medium';SEL=null;G=P.gen();G.cur=0;G.hl=G.hl||{};TEST.help={hint:false,shown:false};
- const s=G.steps[0];if(s.enter)s.enter();renderPaper();renderSteps();const q=document.querySelector('#paper .qtext');TEST.qtxt=q?strip(q.innerHTML).replace(/\s+/g,' ').trim().slice(0,120):'';tNextLabel();tDots();window.scrollTo(0,0)}
+ const s=G.steps[0];if(s.enter)s.enter();renderPaper();renderSteps();const q=document.querySelector('#paper .qtext');TEST.qtxt=qCopy(q);tNextLabel();tDots();window.scrollTo(0,0)}
 function tPark(el){const f=document.createDocumentFragment();while(el.firstChild)f.appendChild(el.firstChild);return f}
 function tAllDone(){return TPLAN.every((_,j)=>TEST.rows[j])}
 function tNextLabel(){document.querySelectorAll('.tNext').forEach(b=>b.textContent=tAllDone()?'See my results':'Next question')}
@@ -1203,7 +1248,7 @@ function tFinish(){const rows=TEST.rows;const score=rows.reduce((s,r)=>s+(r.res=
  try{localStorage.setItem(TKEY,JSON.stringify({score,n,when:Date.now()}))}catch(e){};try{window.HubProgress&&HubProgress.test(score*10, n*10)}catch(_hp){}
  const cnt=k=>rows.filter(r=>r.res===k).length;
  $('tScore').textContent=`${tHalf(score)} out of ${n}`;$('tCounts').innerHTML=`<span class="tc c">${cnt('c')} correct</span><span class="tc p">${cnt('p')} partly correct</span><span class="tc x">${cnt('x')} incorrect</span>`;
- $('tTable').innerHTML=`<tr><th>#</th><th>Question type</th><th>Question</th><th>Mark</th><th>Help used</th></tr>`+rows.map((r,j)=>`<tr><td>${j+1}</td><td>${r.label}</td><td class="tq">${esc(r.q)}</td><td><span class="tdot ${r.res}">${r.res==='c'?'1':r.res==='p'?'½':'0'}</span></td><td>${r.shown?'Solution shown':r.hint?'Hint':'None'}</td></tr>`).join('');
+ $('tTable').innerHTML=`<tr><th>#</th><th>Question type</th><th>Question</th><th>Mark</th><th>Help used</th></tr>`+rows.map((r,j)=>`<tr><td>${j+1}</td><td>${r.label}</td><td class="tq tqq">${r.q}</td><td><span class="tdot ${r.res}">${r.res==='c'?'1':r.res==='p'?'½':'0'}</span></td><td>${r.shown?'Solution shown':r.hint?'Hint':'None'}</td></tr>`).join('');
  tRestore();tView('result');window.scrollTo(0,0)}
 function tRestore(){if(TEST){mode=TEST.prev.mode;tab=TEST.prev.tab}TEST=null;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode))}
 let tQuitAt=0;

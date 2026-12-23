@@ -358,6 +358,8 @@ body.csopen{overflow:hidden}
 .fr{align-items:stretch}.fr .fn,.fr .fd{text-align:center}.fr .fn{border-bottom:0}.fr .fd{border-top:1.4px solid currentColor}
 .tabs .ic:has(.fr){height:auto;padding:2px 6px}
 .xv .board{justify-content:flex-start}
+.tqq{min-width:200px}.tqq p{margin:0 0 4px}
+@media(max-width:560px){:is(#tTable,.ttab) :is(td,th):nth-child(2){display:none}.tqq,.tbl td.tq{min-width:0}:is(#tTable,.ttab) :is(td,th){padding-left:5px;padding-right:5px}:is(#tTable,.ttab) td{overflow-wrap:anywhere}:is(#tTable,.ttab) th{white-space:nowrap}}
 </style><script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
 </head><body>
 <div class="page">
@@ -477,7 +479,19 @@ let G=null,TEST=null;
 function fb(html,kind='bad'){const el=document.querySelector('.step.now [data-fb]');if(!el)return;el.className='fb '+kind;el.innerHTML=html;if(kind==='bad'||kind==='hint'){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}}
 function stepHTML(s,ix){const st=ix<G.cur?'done':ix===G.cur?'now':'locked';const body=st==='now'?s.body():st==='done'?s.done():'';
  return`<article class="step ${st}" data-ix="${ix}"><div class="step-h"><span class="num">${ix+1}</span><h3>${s.title}</h3><span class="pill">${st==='done'?'Done':st==='now'?'Now':'Later'}</span></div>${body?`<div class="step-b">${body}</div>`:''}</article>`}
-function renderSteps(scroll){$('steps').innerHTML=G.steps.map(stepHTML).join('')+(G.cur>=G.steps.length?finishCard():'');
+/* a clean copy of the question for the results table: typeset, without boxes or ids */
+function qCopy(el){if(!el)return'';const c=el.cloneNode(true);c.querySelectorAll('input,button,math-field,.mbkeys').forEach(x=>x.remove());c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));return c.innerHTML}
+/* a hint for every step that does not bring its own: [words in the title, hint] */
+const HINTS=[
+ [/^At what time/,"Count on from the starting time by the LCM. 60 minutes make 1 hour."],
+ [/^What is the question asking/,"Read the question again. Cutting or sharing into equal groups uses the HCF. Meeting again or \"at least\" uses the LCM."],
+ [/^HCF or LCM/,"Is the answer a size that divides every number (HCF), or a number that every one divides into (LCM)?"],
+ [/cubes fit along each edge/,"Divide each edge of the cuboid by the length of the cube."],
+ [/bricks along each edge/,"Divide the length of the cube by each edge of the brick."],
+ [/two numbers$/,"Multiply out the blocks you placed on each number."],
+ [/^Start with the/,"Compare that stack in the HCF and the LCM. One of the two numbers has the HCF stack, the other has the LCM stack."]];
+function fillHints(){for(const s of G.steps){if(s.hint)continue;const t=String(typeof s.title==='function'?s.title():s.title||'').replace(/<[^>]+>/g,'');const h=HINTS.find(r=>r[0].test(t));if(h)s.hint=h[1]}}
+function renderSteps(scroll){fillHints();$('steps').innerHTML=G.steps.map(stepHTML).join('')+(G.cur>=G.steps.length?finishCard():'');
  if(scroll){const el=document.querySelector('.step.now')||document.querySelector('.finish');if(el){const r=el.getBoundingClientRect();if(r.top<0||r.top>innerHeight-120)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}}}
 function renderStepsKeep(){const vals=[...document.querySelectorAll('.step.now input')].map(i=>[i.value,i.className]);renderSteps();document.querySelectorAll('.step.now input').forEach((i,k)=>{if(vals[k]){i.value=vals[k][0];i.className=vals[k][1]}})}
 function curBd(){const s=G.steps[G.cur];return s&&s.bd||'done'}
@@ -1006,7 +1020,7 @@ function tQuestion(){const pl=TPLAN[TEST.i];tab=Array.isArray(pl.tab)?pick(pl.ta
  TEST.label=tab==='hcf'?'Finding the HCF':tab==='lcm'?'Finding the LCM':pl.label;
  G=tab==='ladder'?makeLadder():tab==='pow'?makePow():tab==='exam'?makeExam():makeHL(tab);G.cur=0;G.flash=null;const s=G.steps[0];if(s.enter)s.enter();
  TEST.help={hint:false,shown:false};tRender([]);
- const h=$('paper').querySelector('h2'),q=$('paper').querySelector('.qtext');let eq=(h?h.textContent:'')+(q?': '+q.innerText.replace(/\s+/g,' ').trim():'');if(eq.length>110)eq=eq.slice(0,107)+'…';
+ const h=$('paper').querySelector('h2'),q=$('paper').querySelector('.qtext');const eq=q?qCopy(q):h?qCopy(h):'';
  TEST.slots[TEST.i]={G,tab,mode,label:TEST.label,help:TEST.help,eq,vals:[]};tDots()}
 function tRender(vals){document.querySelector('.grid').classList.toggle('wide',tab==='hcf'||tab==='lcm'||tab==='exam');renderPaper();renderSteps();
  document.querySelectorAll('.step.now input').forEach((i,k)=>{if(vals[k]){i.value=vals[k][0];i.className=vals[k][1]}});window.scrollTo({top:0})}
@@ -1037,7 +1051,7 @@ function tFinish(){const rows=TEST.rows,n=TPLAN.length;const score=rows.reduce((
  const cnt=k=>rows.filter(r=>r.res===k).length;
  $('tRes').innerHTML=`<h2>Your results</h2><div class="tscore">${tFmt(score)} <span style="font-size:20px;color:var(--ink-soft)">out of ${n}</span></div>
   <div class="tkey"><span><i class="tdot c"></i>${cnt('c')} correct</span><span><i class="tdot p"></i>${cnt('p')} partly correct</span><span><i class="tdot x"></i>${cnt('x')} incorrect</span></div>
-  <div class="twrap"><table class="ttab"><thead><tr><th>#</th><th>Question type</th><th>Question</th><th>Mark</th><th>Help used</th></tr></thead><tbody>${rows.map((r,j)=>`<tr><td>${j+1}</td><td>${esc(r.label)}</td><td>${esc(r.eq)}</td><td class="mk ${r.res}">${r.res==='c'?'1':r.res==='p'?'½':'0'}</td><td>${r.shown?'Solution shown':r.hint?'Hint':'None'}</td></tr>`).join('')}</tbody></table></div>
+  <div class="twrap"><table class="ttab"><thead><tr><th>#</th><th>Question type</th><th>Question</th><th>Mark</th><th>Help used</th></tr></thead><tbody>${rows.map((r,j)=>`<tr><td>${j+1}</td><td>${esc(r.label)}</td><td class="tqq">${r.eq}</td><td class="mk ${r.res}">${r.res==='c'?'1':r.res==='p'?'½':'0'}</td><td>${r.shown?'Solution shown':r.hint?'Hint':'None'}</td></tr>`).join('')}</tbody></table></div>
   <div class="row"><button class="btn primary" type="button" data-t="start">Try again</button><button class="btn" type="button" data-t="back">Back to practice</button></div>`;
  tab=TEST.prev.tab;mode=TEST.prev.mode;TEST=null;tView('result')}
 function tQuit(){tab=TEST.prev.tab;mode=TEST.prev.mode;TEST=null;tView('none');newQ()}

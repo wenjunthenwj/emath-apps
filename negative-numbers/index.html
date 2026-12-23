@@ -447,6 +447,8 @@ body.csopen{overflow:hidden}
 .rad .rc{border-top:1.6px solid currentColor;padding:.12em .2em 0 .15em;display:inline-flex;align-items:center}
 .rad .ri{position:absolute;left:-.1em;top:.15em;font-size:.55em;line-height:1}
 .rad:has(.ri){padding-left:.25em}
+.tqq{min-width:180px}.tqq p{margin:0 0 4px}.step:has(.mbkeys) [data-act="neg"]{display:none}
+@media(max-width:560px){:is(#tTable,.ttab) :is(td,th):nth-child(2){display:none}.tqq,.tbl td.tq{min-width:0}:is(#tTable,.ttab) :is(td,th){padding-left:5px;padding-right:5px}:is(#tTable,.ttab) td{overflow-wrap:anywhere}:is(#tTable,.ttab) th{white-space:nowrap}}
 </style><script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
 </head><body>
 <div class="page">
@@ -569,7 +571,61 @@ let G=null;
 function fb(html,kind='bad'){const el=document.querySelector('.step.now [data-fb]');if(!el)return;el.className='fb '+kind;el.innerHTML=html;if(kind==='bad'||kind==='hint'){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}}
 function stepHTML(s,ix){const st=ix<G.cur?'done':ix===G.cur?'now':'locked';const body=st==='now'?s.body():st==='done'?s.done():'';
  return`<article class="step ${st}" data-ix="${ix}"><div class="step-h"><span class="num">${ix+1}</span><h3>${s.title}</h3><span class="pill">${st==='done'?'Done':st==='now'?'Now':'Later'}</span></div>${body?`<div class="step-b">${body}</div>`:''}</article>`}
-function renderSteps(scroll){$('steps').innerHTML=G.steps.map(stepHTML).join('')+(G.cur>=G.steps.length?finishCard():'');
+/* a clean copy of the question for the results table: typeset, without boxes or ids */
+function qCopy(el){if(!el)return'';const c=el.cloneNode(true);c.querySelectorAll('input,button,math-field,.mbkeys').forEach(x=>x.remove());c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));return c.innerHTML}
+/* a hint for every step that does not bring its own: [words in the title, hint] */
+const HINTS=[
+ [/What is left/,"Look at the discs that have not cancelled."],
+ [/^Draw/,"Start the arrow at 0 or at the tip of the first arrow. Positive arrows point right, negative arrows point left."],
+ [/long. Which way|Which way does .* point/,"A positive number points right. A negative number points left."],
+ [/^Join the second/,"Start from the tip of the first arrow. Count the length of the second arrow in its own direction."],
+ [/^Write down the answer|^Write down the value/,"Read it from the diagram: check the size first, then the sign."],
+ [/^Plot the starting/,"Negative numbers are to the left of 0. Count that many steps from 0."],
+ [/move you/,"Adding a positive number moves right. Adding a negative number moves left."],
+ [/^Make the jump/,"Start at the first point and count the steps one by one in the direction you chose."],
+ [/Subtracting a negative/,"Taking away a negative number has the opposite effect: you move to the right."],
+ [/Adding a negative/,"Adding a negative number moves you left on the number line."],
+ [/^Rewrite without/,"+ (−) becomes −, and − (−) becomes +."],
+ [/Which subtraction/,"Difference = greater value − smaller value. Change = final value − starting value."],
+ [/Height for a fall/,"Multiply the number of degrees by the metres for each 1 °C."],
+ [/mean\?$/,"The first number tells you how many groups. If it is negative, make the groups first, then flip every disc."],
+ [/^Build/,"Put the same number of discs in every group. Red discs are negative, blue discs are positive."],
+ [/^Count the discs/,"Count all the discs. Red discs count as negative, blue discs count as positive."],
+ [/sign rule/,"Look at the two signs in the question. Same signs give a positive answer, different signs give a negative answer."],
+ [/^Deal the/,"Give one disc to each group in turn until none are left."],
+ [/^How much is in each/,"Count the discs in one group. Red discs are negative."],
+ [/flip every|^Flip every/,"Flipping changes the colour of every disc: red becomes blue and blue becomes red."],
+ [/^Can you take groups/,"Which colour are the discs on the board? You can only take out discs that are there."],
+ [/^Take out groups|^How many groups/,"Each group must have the same number of discs as the number you are dividing by. Count the groups."],
+ [/take the negative/,"You flipped every disc at the start, so change the sign of the number of groups."],
+ [/^How many negative/,"Count the numbers with a minus sign in front."],
+ [/^So the answer is/,"An even number of negatives gives a positive answer. An odd number gives a negative answer."],
+ [/^Multiply the sizes/,"Leave out the minus signs and multiply two numbers at a time."],
+ [/^Predict the sign/,"Count the negative numbers: even gives positive, odd gives negative."],
+ [/^Work from left/,"× and ÷ are done in order from left to right. Same signs give positive, different signs give negative."],
+ [/^Then the second|^Now multiply|^Now apply|^Take the negative|^Apply the minus/,"Use the value you just found. Same signs give positive, different signs give negative."],
+ [/^Which calculation/,"Decide what happens first, then ask whether the amounts are repeated (×), shared (÷), added or taken away."],
+ [/^Change in temp|^Change every/,"Use the calculation you just chose. A fall is negative."],
+ [/^Temperature after/,"Starting temperature + change."],
+ [/^Marks from the correct/,"Number of correct answers × marks for each one."],
+ [/raised to the power/,"Look at what is directly in front of the small raised number. With brackets, it is everything inside the brackets."],
+ [/^Write it as a mult/,"The power tells you how many times to write the base. Keep the brackets around a negative base."],
+ [/positive or negative/,"An even number of negatives multiplied together is positive. An odd number is negative."],
+ [/odd or even/,"Even numbers end in 0, 2, 4, 6 or 8."],
+ [/^So \(/,"A negative number to an even power is positive. A negative number to an odd power is negative."],
+ [/whose square/,"Square a positive number, then square a negative number. What sign do you get each time?"],
+ [/^So what is true/,"No real number has a negative square."],
+ [/^Power/,"Work out the power before you multiply, add or subtract. Without brackets, the minus sign is not raised to the power."],
+ [/^Now subtract|^Now add|^Finish/,"Rewrite double signs first: + (−) becomes −, and − (−) becomes +."],
+ [/bracket first/,"Work inside the innermost brackets first."],
+ [/^Now \(/,"Multiply the number in the bracket by itself. A negative times a negative is positive."],
+ [/simplest form|^Simplify/,"Find the HCF of the top and the bottom. Divide both by it."],
+ [/^Dividing by a fraction/,"Keep the first fraction, change ÷ to ×, and turn the second fraction upside down."],
+ [/sign of the answer/,"Count the negative numbers: even gives positive, odd gives negative."],
+ [/mixed number/,"Divide the top by the bottom. The quotient is the whole number and the remainder goes over the same bottom."],
+ [/./,"Work one small part at a time and use the diagram on the left."]];
+function fillHints(){for(const s of G.steps){if(s.hint)continue;const t=String(typeof s.title==='function'?s.title():s.title||'').replace(/<[^>]+>/g,'');const h=HINTS.find(r=>r[0].test(t));if(h)s.hint=h[1]}}
+function renderSteps(scroll){fillHints();$('steps').innerHTML=G.steps.map(stepHTML).join('')+(G.cur>=G.steps.length?finishCard():'');
  if(scroll){const el=document.querySelector('.step.now')||document.querySelector('.finish');if(el){const r=el.getBoundingClientRect();if(r.top<0||r.top>innerHeight-120)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}}}
 function renderStepsKeep(){const vals=[...document.querySelectorAll('.step.now input')].map(i=>[i.value,i.className]);renderSteps();document.querySelectorAll('.step.now input').forEach((i,k)=>{if(vals[k]){i.value=vals[k][0];i.className=vals[k][1]}})}
 function advance(){G.cur++;if(G.cur>=G.steps.length&&!G.counted){G.counted=true;if(TEST)tDone();else countDone()}const s=G.steps[G.cur];if(s&&s.enter)s.enter();renderPaper();renderSteps(true)}
@@ -901,9 +957,9 @@ function mkRoot(){const t=Math.random()<.75;const a=rnd(2,6),S={};let G_;
  return G_}
 /* staged expressions: Brackets → Powers → × ÷ → + − */
 const LV=['Brackets','Powers & roots','× and ÷','+ and −'];
-function partStage(st,S){const s={ans:st.val,st:{tries:0,chosen:!st.opts},title:st.title||'What do you work out next?',hint:st.hint,complete:()=>{S.k++},
+function partStage(st,S){const s={ans:st.val,st:{tries:0,chosen:!st.opts},title:st.title||'What do you work out next?',hint:()=>s.st.chosen?(st.hint||'Use the values you already have. Same signs give positive, different signs give negative.'):'Do brackets first, starting from the innermost. Then powers, then × and ÷ from left to right, then + and −.',complete:()=>{S.k++},
  body:()=>`<p class="big">${st.cur}</p>${s.st.chosen?`${st.opts?`<p class="help">Yes. ${st.why||''}</p>`:''}<div class="eqrow"><span>${st.ask} =</span><input class="box" data-in autocomplete="off" aria-label="Value"><button type="button" class="btn small" data-act="neg" aria-label="Change the sign">±</button></div>${ctrls(s)}`:
-  `<div class="chips">${st.opts.map((o,i)=>`<button type="button" class="chip mth${s.st.out&&s.st.out.has(i)?' bad':''}" data-act="mc" data-i="${i}" ${s.st.out&&s.st.out.has(i)?'disabled':''}>${o.h}</button>`).join('')}</div><p class="fb" data-fb aria-live="polite"></p>`}`,
+  `<div class="chips">${st.opts.map((o,i)=>`<button type="button" class="chip mth${s.st.out&&s.st.out.has(i)?' bad':''}" data-act="mc" data-i="${i}" ${s.st.out&&s.st.out.has(i)?'disabled':''}>${o.h}</button>`).join('')}</div>${ctrls(s,{noCheck:true})}`}`,
  pick(i){const o=st.opts[i];if(o.ok){s.st.chosen=true;S.lvNow=st.lv;renderSteps();updBoard();const inp=document.querySelector('.step.now [data-in]');if(inp&&matchMedia('(pointer:fine)').matches)inp.focus();return}s.st.out=s.st.out||new Set();s.st.out.add(i);renderSteps();fb(o.why)},
  check(){const inp=document.querySelector('.step.now [data-in]');const v=pInt(inp.value);if(v===null)return fb('Type a whole number, for example −7.','hint');if(v===st.val){completePart();return}
   s.st.tries++;renderStepsKeep();document.querySelector('.step.now [data-in]').classList.add('bad');fb(((st.wrong&&st.wrong(v))||(v===-st.val?'The size is right, but check the sign.':'Not quite.'))+tryHint(s))},
@@ -1098,7 +1154,7 @@ function tView(v){$('tIntro').hidden=v!=='pick';$('tResult').hidden=v!=='result'
  document.body.classList.toggle('testing',v==='run');document.body.classList.toggle('intest',v!=='none');if(v==='pick')$('tLast').textContent=tLast()}
 function tStart(){TEST={i:0,rows:[],slots:[],help:{hint:false,shown:false}};tView('run');tQuestion();window.scrollTo({top:0})}
 function tQuestion(){const P=TPLAN[TEST.i],m0=mode,t0=tab;mode='medium';tab=P.tab;G=P.make();mode=m0;tab=t0;G.cur=0;G.tab=P.tab;TEST.help={hint:false,shown:false};
- const s=G.steps[0];if(s.enter)s.enter();renderPaper();renderSteps();const q=$('paper').querySelector('.qbig,.qtext p');if(q){const c=q.cloneNode(true);c.querySelectorAll('.fr').forEach(f=>{f.replaceWith(`${f.querySelector('.fn').textContent}/${f.querySelector('.fd').textContent}`)});G.qtext=c.textContent.replace(/\s+/g,' ').trim()}else G.qtext='';tDots()}
+ const s=G.steps[0];if(s.enter)s.enter();renderPaper();renderSteps();const q=$('paper').querySelector('.qbig,.qtext p');G.qtext=qCopy(q);tDots()}
 function tSave(){TEST.slots[TEST.i]={G,help:TEST.help,vals:[...document.querySelectorAll('.step.now input,#board input')].map(i=>i.value)}}
 function tGo(j){if(!TEST||j===TEST.i||j<0||j>=TPLAN.length)return;tSave();TEST.i=j;const sl=TEST.slots[j];if(!sl){tQuestion();return}
  G=sl.G;TEST.help=sl.help;renderPaper();renderSteps();const ins=[...document.querySelectorAll('.step.now input,#board input')];ins.forEach((x,k)=>{if(sl.vals[k]!=null)x.value=sl.vals[k]});tDots();window.scrollTo({top:0})}
@@ -1118,7 +1174,7 @@ function tFinish(){const rows=TEST.rows,score=rows.reduce((a,r)=>a+(r.res==='c'?
  try{localStorage.setItem(TKEY,JSON.stringify({score,n,when:Date.now()}))}catch(e){};try{window.HubProgress&&HubProgress.test(score*10, n*10)}catch(_hp){}
  const cnt=k=>rows.filter(r=>r.res===k).length;
  $('tScore').innerHTML=`<b>${fmtScore(score)}</b> out of ${n}`;$('tCounts').textContent=`${cnt('c')} correct · ${cnt('p')} partly correct · ${cnt('x')} incorrect`;
- $('tTable').innerHTML=`<tr><th>#</th><th>Question type</th><th>Question</th><th>Mark</th><th>Help used</th></tr>`+rows.map((r,k)=>`<tr><td>${k+1}</td><td>${r.label}</td><td class="m">${esc(r.eq)}</td><td><span class="tdot ${r.res}">${r.res==='c'?'1':r.res==='p'?'½':'0'}</span></td><td>${r.shown?'Solution shown':r.hint?'Hint':'None'}</td></tr>`).join('');
+ $('tTable').innerHTML=`<tr><th>#</th><th>Question type</th><th>Question</th><th>Mark</th><th>Help used</th></tr>`+rows.map((r,k)=>`<tr><td>${k+1}</td><td>${r.label}</td><td class="m tqq">${r.eq}</td><td><span class="tdot ${r.res}">${r.res==='c'?'1':r.res==='p'?'½':'0'}</span></td><td>${r.shown?'Solution shown':r.hint?'Hint':'None'}</td></tr>`).join('');
  TEST=null;tView('result');newQ();window.scrollTo({top:0})}
 let tQuitArm=0;
 document.addEventListener('click',e=>{const t=e.target.closest('#tOpen,#tStart,#tCancel,#tRetry,#tBack,#tHint,#tShow,#tPrev,#tNextQ,#tQuit,[data-tgo],[data-act="tnext"]');if(!t)return;
