@@ -5,6 +5,9 @@
 <title>Inequality Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css">
+<script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
 <style>
 /* Inequality Lab: Sec 2 Chapter 2 Linear inequalities + Sec 3 Chapter 2 Simultaneous linear inequalities.
    Question and written working on the left (sticky on wide screens), the steps on the right. */
@@ -248,6 +251,74 @@ body.intest .tabs,body.intest .modeblurb,body.intest .modes,body.intest #tOpen{d
 @media(max-width:560px){.curline{font-size:21px}.signpick .rawline{font-size:20px}.segs button{min-width:40px}.opsel button span{display:none}.wl{font-size:18px}.paper{padding:14px 12px}.step-b{padding:0 12px 14px}.step-h{padding:12px}.bigq{font-size:20px}.amtrow label{min-width:0}}
 @media(max-width:700px){.tbar{position:static}body.testing .paper{top:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---- shared maths kit: tabs bar with the level row, maths answer boxes, keypad, Explore and cheat sheet ---- */
+html,body{font-size:16px}
+.page{grid-template-columns:minmax(0,1fr)}
+.tabsbar{display:flex;flex-wrap:wrap;gap:0 16px;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--line);min-width:0}
+.tabsbar .tabs{border-bottom:0;margin:0;flex:1 1 100%;min-width:0}
+.lvwrap{display:flex;align-items:center;gap:8px;padding:8px 0;margin-left:auto}
+.lvwrap .lvl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.modes{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);padding:3px;gap:2px}
+.modes button{border:0;background:transparent;padding:8px 16px;font-weight:600;font-size:14px;cursor:pointer;border-radius:9px;min-height:38px}
+.modes button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+.modes button.xpb{color:#7C3AED}.modes button.xpb[aria-pressed="true"]{background:#7C3AED;color:#fff}
+@media(max-width:700px){.lvwrap{margin-left:0;width:100%}.lvwrap .lvl{display:none}.modes button{padding:8px 13px}}
+.btn.hintb{background:#FEF3C7;border-color:#E3B341}.btn.showb{background:#FDE2E4;border-color:#E58A95}
+m-box{display:inline-block;vertical-align:middle;min-width:84px;max-width:100%;border:2px dashed var(--acc);border-radius:9px;background:#FFF8E6;color:var(--ink);text-align:center;margin:2px 4px;line-height:1.2;transition:border-color .15s}
+m-box math-field{display:block;width:100%;min-width:0;border:0;outline:none;background:transparent;font-size:21px;padding:3px 6px;--caret-color:var(--acc);--selection-background-color:#C7D2FE;--contains-highlight-background-color:transparent;--placeholder-color:#8A97AA;--placeholder-opacity:1}
+m-box math-field::part(virtual-keyboard-toggle),m-box math-field::part(menu-toggle){display:none}
+m-box input.plain{width:100%;border:0;background:transparent;font:19px var(--f-math);text-align:center;padding:6px 8px;outline:none}
+m-box:focus-within{border-style:solid;background:var(--card);box-shadow:0 0 0 3px var(--acc-soft)}
+m-box.sm{min-width:66px}m-box.lg{min-width:130px}m-box.xl{min-width:min(100%,260px)}
+m-box.bad{border-color:var(--bad);background:var(--bad-soft)}m-box.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+m-box[disabled]{opacity:.85}
+.mkeys{display:inline-flex;gap:6px;flex-wrap:wrap;padding:6px;border-radius:12px;background:var(--paper);border:1px solid var(--line);vertical-align:middle;max-width:100%}
+.mkeys button{min-width:44px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--card);font:18px var(--f-math);cursor:pointer;display:inline-grid;place-items:center;padding:2px 8px}
+.mkeys button:hover{border-color:var(--acc)}
+.mkeys button .ML__latex{font-size:16px;pointer-events:none}
+.mkeys .kw{font:600 14px var(--f-body);min-width:38px}
+/* explore */
+.xp{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.xp{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}}
+.xpc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;gap:12px;min-width:0;align-content:start;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(20,40,80,.35)}
+.xpc h2{margin:0;font:700 clamp(21px,2.6vw,26px)/1.2 var(--f-display)}
+.xpc p{margin:0}
+.xps{display:grid;gap:3px}
+.xps label{font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.xps input{width:100%;accent-color:#7C3AED;height:26px}
+.xpb2{display:flex;flex-wrap:wrap;gap:6px}
+.xpb2 button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-weight:600;font-size:14.5px;cursor:pointer;min-height:40px}
+.xpb2 button[aria-pressed="true"]{background:#7C3AED;border-color:#7C3AED;color:#fff}
+.xpsay{font-size:16.5px;padding:10px 14px;border-radius:12px;background:#F3ECFE;border:1px solid #7C3AED;overflow-x:auto;overflow-y:hidden}
+.xpsay p+p{margin-top:6px}
+.xptry{font-size:15px;color:var(--ink-soft)}.xptry b{color:var(--ink)}
+.xpv{min-width:0}.xpv svg{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:14px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.xpv svg text{font-family:var(--f-math);font-size:16px;fill:var(--ink)}
+.xpv svg .drag{cursor:grab;touch-action:none}
+.xpv svg .tap{cursor:pointer}
+/* cheat sheet */
+.sheet{columns:3 380px;column-gap:16px}
+.sheet .sec{break-inside:avoid;margin:0 0 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;gap:9px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.sheet .sec h3{margin:0;font:700 19px var(--f-display)}
+.sheet .sec p,.sheet .sec li{margin:0;font-size:15.5px}
+.sheet .sec ul,.sheet .sec ol{margin:0;padding-left:20px;display:grid;gap:5px}
+.sheet .key{padding:9px 12px;border-radius:10px;background:var(--acc-soft);border:1px solid var(--acc);overflow-x:auto;overflow-y:hidden;font-size:18px;text-align:center}
+.sheet .eg{padding:9px 12px;border-radius:10px;background:var(--paper);border:1px dashed var(--line);overflow-x:auto;overflow-y:hidden;font-size:17px;display:grid;gap:5px}
+.sheet .eg>div{line-height:1.7}
+.sheet .warn{padding:8px 12px;border-radius:10px;background:var(--sel-soft);border:1px solid var(--sel);font-size:15px}
+.sheet .fig svg{display:block;margin:0 auto;width:100%;max-width:340px;height:auto}
+.sheet .fig svg text,.sheet .figs svg text{font-family:var(--f-math);font-size:15px;fill:var(--ink)}
+.sheet .figs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.sheet .figs>div{flex:1 1 120px;max-width:190px;text-align:center;font-size:14px}.sheet .figs svg{width:100%;height:auto;display:block}
+.sheet table{border-collapse:collapse;width:100%;font-size:15px}.sheet td,.sheet th{border:1px solid var(--line);padding:6px 8px;text-align:left}.sheet th{background:var(--paper)}
+.sheethead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.sheethead h2{margin:0;font:700 26px var(--f-display)}
+body.cheat #tOpen{display:none!important}
+body.testing #cOpen,body.intest #cOpen,body.testing .tabsbar,body.intest .tabsbar{display:none!important}
+@media(max-width:560px){.sheet .key{font-size:15px}.sheet .eg{font-size:15px}.xpc{padding:14px 12px}m-box math-field{font-size:19px}}
+@media print{.tabsbar,.topR,.credit,.foot,#hubHome,.sheethead button{display:none!important}.sheet .sec{break-inside:avoid}}
+#xpHost,#shHost{display:none;min-width:0}
+body.xpon:not(.intest):not(.cheat) #xpHost,body.cheat #shHost{display:block}
+body.xpon:not(.intest):not(.cheat) #main,body.cheat #main,body.cheat .tabsbar,body.cheat .modeblurb,body.cheat .foot{display:none!important}
 </style></head><body>
 <div class="page">
   <header class="top">
@@ -256,12 +327,7 @@ body.intest .tabs,body.intest .modeblurb,body.intest .modes,body.intest #tOpen{d
       <p>Sec 2 · Chapter 2 Linear inequalities &nbsp;·&nbsp; Sec 3 · Chapter 2 Simultaneous linear inequalities</p>
     </div>
     <div class="topR">
-      <div class="toprow"><button class="btn tbtn" id="tOpen" type="button">Test yourself</button>
-      <div class="modes" role="group" aria-label="Difficulty" id="modes">
-        <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
-        <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
-        <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
-      </div></div>
+      <div class="toprow"><button class="btn tbtn" id="cOpen" type="button" aria-pressed="false">Cheat sheet</button><button class="btn tbtn" id="tOpen" type="button">Test yourself</button></div>
       <div class="overall" aria-live="polite">
         <div class="t"><span id="overallText"></span><span id="overallSub"></span></div>
         <div class="bar"><i id="overallBar"></i></div>
@@ -291,7 +357,10 @@ body.intest .tabs,body.intest .modeblurb,body.intest .modes,body.intest #tOpen{d
     <div class="row"><button class="btn small thint" id="tHint" type="button">Hint</button><button class="btn small tsol" id="tShow" type="button">Show solution</button></div>
     <div class="row" style="margin-left:auto"><button class="btn small primary" id="tSubmit" type="button">Submit test</button><button class="btn small soft" id="tQuit" type="button">Quit test</button></div>
   </section>
-  <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
+  <div class="tabsbar">
+    <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
+    <div class="lvwrap"><span class="lvl">Level</span><div class="modes" role="group" aria-label="Difficulty" id="modes"><button type="button" data-mode="easy">Easy</button><button type="button" data-mode="medium">Medium</button><button type="button" data-mode="hard">Hard</button><button type="button" class="xpb" data-mode="explore">Explore</button></div></div>
+  </div>
   <p class="modeblurb" id="modeblurb"></p>
   <div class="grid" id="main">
     <section class="paper" id="paper" aria-label="Question"></section>
@@ -302,6 +371,128 @@ body.intest .tabs,body.intest .modeblurb,body.intest .modes,body.intest #tOpen{d
 </div>
 <script>
 'use strict';
+/* ================= shared maths kit =================
+   <m-box>: an answer box that is a MathLive editor. .value reads as plain text the app's checks understand:
+   3/4, -2, 2 1/2, 6x^2-5x, sqrt(136), 3pi. Any [data-mk] button types into the box last used.
+   KIT.evalNum works out typed working such as 2(-3)+1. KIT.explore / KIT.sheet draw the Explore view and the cheat sheet. */
+const KIT=(()=>{
+ const HAS=()=>!!(window.customElements&&customElements.get('math-field'));
+ try{if(window.MathfieldElement){MathfieldElement.fontsDirectory='https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/';MathfieldElement.soundsDirectory=null}}catch(e){}
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const ml=(t,display)=>{try{return MathLive.convertLatexToMarkup(t,{mathstyle:display?'displaystyle':'textstyle'})}catch(e){return esc(t)}};
+ const r=s=>String(s==null?'':s).replace(/@([^@]+)@/g,(m,t)=>ml(t));      // @latex@ inside ordinary text
+ /* ---- latex to plain text ---- */
+ function plain(L){
+  let s=String(L||'').replace(/\\(?:placeholder|mathrm|text|operatorname)(?:\[[^\]]*\])?\{([^{}]*)\}/g,'$1').replace(/\\(?:left|right|,|;|:|!|displaystyle|bigl|bigr)/g,'').replace(/\\ /g,' ').replace(/\{,\}/g,',').replace(/\\lbrack/g,'[').replace(/\\rbrack/g,']');
+  let i=0;
+  const arg=()=>{while(s[i]===' ')i++;if(s[i]==='{'){i++;const o=run('}');i++;return o}if(s[i]==='\\'){const m=/^\\[a-zA-Z]+/.exec(s.slice(i));if(m)return cmd()}return s[i++]||''};
+  const wrap=a=>/^-?[\d.]+$|^[a-zA-Z]$/.test(a)?a:'('+a+')';
+  function cmd(){const m=/^\\([a-zA-Z]+|.)/.exec(s.slice(i));i+=m[0].length;const c=m[1];
+   if(c==='frac'||c==='dfrac'||c==='tfrac'){const a=arg(),b=arg();return '\u0001'+wrap(a)+'/'+wrap(b)+'\u0002'}
+   if(c==='sqrt'){if(s[i]==='['){const j=s.indexOf(']',i),n=s.slice(i+1,j);i=j+1;return (n==='3'?'cbrt(':'sqrt(')+arg()+')'}return 'sqrt('+arg()+')'}
+   return ({pi:'pi',times:'*',cdot:'*',div:'/',degree:'°',circ:'°',lt:'<',gt:'>',le:'<=',leq:'<=',ge:'>=',geq:'>=',ne:'≠',theta:'θ','%':'%'})[c]||''}
+  function run(stop){let o='';while(i<s.length&&s[i]!==stop){const c=s[i];
+    if(c==='\\'){o+=cmd();continue}
+    if(c==='^'){i++;const a=arg();o+=a==='°'?'°':'^'+(/^\w$|^\d+$/.test(a)?a:'('+a+')');continue}
+    if(c==='_'){i++;arg();continue}
+    if(c==='{'){i++;o+=run('}');i++;continue}
+    o+=c;i++}return o}
+  let out=run('\u0003');
+  // 2\frac12 is a mixed number; (a)/(b) next to a letter or bracket needs its own brackets
+  out=out.replace(/(\d)\u0001(\d+\/\d+)\u0002/g,'$1 $2').replace(/\u0001([^\u0001\u0002]*)\u0002(?=[a-zA-Z(\d])/g,'($1)').replace(/([a-zA-Z)\d/])\u0001([^\u0001\u0002]*)\u0002/g,'$1($2)').replace(/[\u0001\u0002]/g,'');
+  return out.replace(/\s+/g,' ').trim()}
+ /* ---- numbers and working: 3, -2, 4.5, 2/3, 2 1/2, 2(-3)+1, 1/2 pi 4^2, sqrt(136) ---- */
+ function evalNum(raw){let s=String(raw==null?'':raw).replace(/[−–—]/g,'-').replace(/×|·/g,'*').replace(/÷/g,'/').replace(/π/g,'pi').replace(/²/g,'^2').replace(/³/g,'^3').replace(/(\d) (\d+)\/(\d+)/g,(m,w,n,d)=>'('+w+'+'+n+'/'+d+')');
+  s=s.replace(/(\d+)\((\d+)\+(\d+)\/(\d+)\)/g,(m,a,w,n,d)=>'('+a+w+'+'+n+'/'+d+')').replace(/\s+/g,'').replace(/^[a-zA-Z]=/,'');if(!s)return NaN;
+  const t=[];let i=0;while(i<s.length){let m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));if(m){t.push(+m[0]);i+=m[0].length;continue}if(s.startsWith('sqrt',i)){t.push('r');i+=4;continue}if(s.startsWith('pi',i)){t.push(Math.PI);i+=2;continue}if('+-*/^()'.includes(s[i])){t.push(s[i++]);continue}return NaN}
+  let p=0;const eat=c=>t[p]===c?(p++,true):false,atomNext=()=>typeof t[p]==='number'||t[p]==='('||t[p]==='r';
+  const sum=()=>{let v=prod();for(;;){if(eat('+'))v+=prod();else if(eat('-'))v-=prod();else return v}};
+  const prod=()=>{let v=un();for(;;){if(eat('*'))v*=un();else if(eat('/'))v/=un();else if(atomNext())v*=pow();else return v}};
+  const un=()=>eat('-')?-un():eat('+')?un():pow();
+  const pow=()=>{const b=atom();return eat('^')?Math.pow(b,un()):b};
+  const atom=()=>{if(typeof t[p]==='number')return t[p++];if(eat('r'))return Math.sqrt(atom());if(eat('(')){const v=sum();if(!eat(')'))throw 0;return v}throw 0};
+  try{const v=sum();return p===t.length&&isFinite(v)?v:NaN}catch(e){return NaN}}
+ const isWorking=raw=>/sqrt|pi|π|[\d)]\s*[+*×÷(^]|[\d)]\s*[-−]/.test(String(raw).replace(/^\s*[-−]/,''));
+ /* ---- the answer box ---- */
+ let last=null;
+ class MBox extends HTMLElement{
+  connectedCallback(){if(this._f)return;const ph=this.getAttribute('placeholder')||'',lab=this.getAttribute('aria-label')||'answer';
+   let f;if(HAS()){f=document.createElement('math-field');f.setAttribute('math-mode-space','\\,');f.setAttribute('math-virtual-keyboard-policy',matchMedia('(pointer: coarse)').matches?'auto':'manual');
+     if(ph)f.setAttribute('placeholder','\\text{'+ph+'}')}
+   else{f=document.createElement('input');f.className='plain';f.placeholder=ph;f.autocomplete='off'}
+   f.setAttribute('aria-label',lab);this._f=f;this.appendChild(f);
+   if(HAS())try{f.smartFence=true;f.popoverPolicy='off';f.menuItems=[];f.inlineShortcuts={pi:'\\pi',sqrt:'\\sqrt{#?}','*':'\\times'}}catch(e){}
+   f.addEventListener('focusin',()=>{last=this;this.dispatchEvent(new Event('focus'))});f.addEventListener('focus',()=>{last=this});
+   f.addEventListener('focusout',()=>this.dispatchEvent(new Event('blur')));
+   const v=this._v!=null?this._v:this.getAttribute('value'),L=this.getAttribute('data-latex');if(L&&HAS())f.setValue(L,{silenceNotifications:true});else if(v)this.value=v;
+   if(this.hasAttribute('disabled'))this.disabled=true}
+  get value(){const f=this._f;if(!f)return this._v||'';return f.tagName==='INPUT'?f.value:plain(f.getValue('latex'))}
+  set value(v){v=String(v==null?'':v);this._v=v;const f=this._f;if(!f)return;if(f.tagName==='INPUT'){f.value=v;return}
+   f.setValue(toTex(v),{silenceNotifications:true})}
+  get latex(){const f=this._f;return f&&f.tagName!=='INPUT'?f.getValue('latex'):this.value}
+  get disabled(){return this.hasAttribute('disabled')}
+  set disabled(b){this.toggleAttribute('disabled',!!b);const f=this._f;if(f){if(f.tagName==='INPUT')f.disabled=!!b;else f.readOnly=!!b}}
+  focus(){if(this._f&&!this.disabled)this._f.focus({preventScroll:true})}
+  select(){try{this._f.select()}catch(e){}}
+  key(k){const f=this._f;if(!f||this.disabled)return;const d=KEYS[k]||{c:k,p:k};this.focus();
+   if(f.tagName==='INPUT'){if(k==='del'){f.value=f.value.slice(0,-1)}else f.value+=d.p||''}
+   else if(d.x)f.executeCommand(d.x);else f.executeCommand(['insert',d.c,{focus:true,selectionMode:'placeholder'}]);
+   this.dispatchEvent(new Event('input',{bubbles:true}))}
+ }
+ customElements.define('m-box',MBox);
+ /* plain text to latex, for values the app fills in */
+ function toTex(v){let s=String(v).replace(/[−–]/g,'-').replace(/π|pi/g,'\\pi ').replace(/²/g,'^2').replace(/³/g,'^3').replace(/⁴/g,'^4');
+  let q;do{q=s;s=s.replace(/sqrt\(([^()]*)\)/g,'\\sqrt{$1}').replace(/cbrt\(([^()]*)\)/g,'\\sqrt[3]{$1}').replace(/\(([^()]+)\)\/\(([^()]+)\)/g,'\\frac{$1}{$2}').replace(/([\d.]+|[a-z])\/([\d.]+|[a-z])/g,'\\frac{$1}{$2}')}while(q!==s);
+  return s.replace(/\^\(([^()]*)\)/g,'^{$1}').replace(/\^(\d\d+)/g,'^{$1}').replace(/\*/g,'\\times ')}
+ const KEYS={neg:{h:'−',t:'-',c:'-',p:'-',l:'minus'},plus:{h:'+',t:'+',c:'+',p:'+',l:'plus'},times:{t:'\\times',c:'\\times ',p:'*',l:'times'},div:{t:'\\div',c:'\\div ',p:'/',l:'divide'},
+  frac:{t:'\\frac{\\square}{\\square}',c:'\\frac{#@}{#?}',p:'/',l:'fraction'},sq:{t:'\\square^2',c:'#@^{2}',p:'^2',l:'squared'},cube:{t:'\\square^3',c:'#@^{3}',p:'^3',l:'cubed'},pow:{t:'\\square^{\\square}',c:'#@^{#?}',p:'^',l:'power'},
+  cbrt:{t:'\\sqrt[3]{\\square}',c:'\\sqrt[3]{#0}',p:'cbrt(',l:'cube root'},
+  sqrt:{t:'\\sqrt{\\square}',c:'\\sqrt{#0}',p:'sqrt(',l:'square root'},pi:{t:'\\pi',c:'\\pi ',p:'pi',l:'pi'},deg:{t:'\\square^{\\circ}',c:'^{\\circ}',p:'°',l:'degrees'},
+  par:{t:'(\\,)',c:'\\left(#0\\right)',p:'(',l:'brackets'},dot:{t:'.',c:'.',p:'.',l:'decimal point'},comma:{t:',',c:',',p:',',l:'comma'},pct:{t:'\\%',c:'\\%',p:'%',l:'percent'},
+  left:{x:'moveToPreviousChar',l:'move left',w:'←'},right:{x:'moveToNextChar',l:'move right',w:'→'},del:{x:'deleteBackward',l:'delete',w:'⌫'}};
+ const keysH=(ids,o)=>'<span class="mkeys" role="group" aria-label="Maths keys">'+ids.concat(['left','right','del']).map(k=>{const d=KEYS[k]||{t:k,l:k};return `<button type="button" class="${d.w?'kw':''}" data-mk="${k}" tabindex="-1" title="${d.l}" aria-label="${d.l}">${d.w||d.h||ml(d.t)}</button>`}).join('')+'</span>';
+ const vis=b=>b&&b.isConnected&&!b.disabled&&b.getClientRects().length>0;
+ function target(btn){const host=btn.closest('.step,.xpc,.steps,.paper,#main')||document;if(vis(last)&&(host===document||host.contains(last)||!host.querySelector('m-box')))return last;
+  const all=[...host.querySelectorAll('m-box')].filter(vis);const pool=all.length?all:[...document.querySelectorAll('#main m-box')].filter(vis);return pool.find(b=>!b.classList.contains('good'))||pool[0]}
+ document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('[data-mk]'))e.preventDefault()});
+ document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('[data-mk]'))e.preventDefault()});
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mk]');if(!b)return;const m=target(b);if(m)m.key(b.dataset.mk)});
+ /* ---- Explore view: {title, intro, controls:[...], draw(state)->svg string, say(state)->html, tryIt} ----
+    controls: {k,label,min,max,step,fmt} slider | {k,opts:[[value,label],...]} buttons
+    drag: element with class "drag" and data-d="name" calls d.drag(state,name,x,y) in svg units; class "tap" data-t="name" calls d.tap(state,name) */
+ function explore(host,d){const S=d.S||(d.S=d.init());host.innerHTML='';const w=document.createElement('div');w.className='xp';host.appendChild(w);
+  const L=document.createElement('section');L.className='xpc';const V=document.createElement('section');V.className='xpc xpv';w.append(L,V);
+  L.innerHTML=`<h2>${r(d.title)}</h2><p>${r(d.intro)}</p><div class="xpctl" style="display:grid;gap:12px"></div><div class="xpsay" aria-live="polite"></div>${d.tryIt?`<p class="xptry"><b>Try this:</b> ${r(d.tryIt)}</p>`:''}`;
+  const ctl=L.querySelector('.xpctl'),say=L.querySelector('.xpsay');const syncs=[];
+  const paint=()=>{if(d.fix)d.fix(S);V.innerHTML=d.draw(S);say.innerHTML=r(d.say(S));syncs.forEach(f=>f())};
+  d.controls.forEach(c=>{if(c.opts){const g=document.createElement('div');g.className='xpb2';if(c.label){const s=document.createElement('b');s.innerHTML=r(c.label);s.style.alignSelf='center';g.appendChild(s)}
+     c.opts.forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.innerHTML=r(l);b.onclick=()=>{if(c.act)c.act(S,v);else S[c.k]=v;paint()};g.appendChild(b);syncs.push(()=>{if(c.k){b.setAttribute('aria-pressed',String(S[c.k]===v))}if(c.show)g.hidden=!c.show(S)})});ctl.appendChild(g)}
+    else{const g=document.createElement('div');g.className='xps';g.innerHTML=`<label><span>${r(typeof c.label==='function'?c.label(S):c.label)}</span><span class="xv"></span></label><input type="range" min="${c.min}" max="${c.max}" step="${c.step||1}" aria-label="${esc(String(c.aria||c.k))}">`;
+     const i=g.querySelector('input'),xv=g.querySelector('.xv');i.oninput=()=>{S[c.k]=+i.value;if(c.on)c.on(S);paint()};syncs.push(()=>{if(+i.value!==S[c.k])i.value=S[c.k];xv.innerHTML=r(c.fmt?c.fmt(S[c.k],S):'@'+String(S[c.k])+'@');if(c.show)g.hidden=!c.show(S)});ctl.appendChild(g)}});
+  let dg=null;const pt=e=>{const svg=V.querySelector('svg');const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+  V.addEventListener('pointerdown',e=>{const t=e.target.closest('.drag');if(t){dg=t.dataset.d;e.preventDefault();try{V.setPointerCapture(e.pointerId)}catch(_){}}});
+  V.addEventListener('pointermove',e=>{if(dg==null)return;const p=pt(e);d.drag(S,dg,p.x,p.y);paint()});
+  const end=()=>{dg=null};V.addEventListener('pointerup',end);V.addEventListener('pointercancel',end);
+  V.addEventListener('click',e=>{const t=e.target.closest('.tap');if(t){const p=pt(e);d.tap(S,t.dataset.t,p.x,p.y);paint()}});
+  paint()}
+ /* a small coordinate grid for Explore pictures: g.X, g.Y map to svg units */
+ function grid(o){const W=o.W||560,H=o.H||440,P=30;const X=x=>P+(x-o.x0)*(W-2*P)/(o.x1-o.x0),Y=y=>H-P-(y-o.y0)*(H-2*P)/(o.y1-o.y0);const f=n=>n.toFixed(1);let s='';
+  for(let x=Math.ceil(o.x0);x<=o.x1;x++)s+=`<line x1="${f(X(x))}" x2="${f(X(x))}" y1="${P}" y2="${H-P}" stroke="#E6ECF3"/>`+(x&&x%(o.sx||2)===0?`<text x="${f(X(x))}" y="${f(Y(0)+17)}" text-anchor="middle" style="font-size:13px">${String(x).replace('-','−')}</text>`:'');
+  for(let y=Math.ceil(o.y0);y<=o.y1;y++)s+=`<line y1="${f(Y(y))}" y2="${f(Y(y))}" x1="${P}" x2="${W-P}" stroke="#E6ECF3"/>`+(y&&y%(o.sy||2)===0?`<text x="${f(X(0)-7)}" y="${f(Y(y)+4)}" text-anchor="end" style="font-size:13px">${String(y).replace('-','−')}</text>`:'');
+  s+=`<path d="M${P-8} ${f(Y(0))}H${W-P+8}M${f(X(0))} ${H-P+8}V${P-8}" stroke="#14243A" stroke-width="1.7" fill="none"/><text x="${W-P+10}" y="${f(Y(0)-8)}" font-style="italic">x</text><text x="${f(X(0)+9)}" y="${P-8}" font-style="italic">y</text><text x="${f(X(0)-7)}" y="${f(Y(0)+17)}" text-anchor="end" style="font-size:13px" font-style="italic">O</text>`;
+  const line=(m,c,col,ex)=>{let a=o.x0,b=o.x1;if(m){const t=[(o.y0-c)/m,(o.y1-c)/m].sort((p,q)=>p-q);a=Math.max(a,t[0]);b=Math.min(b,t[1])}else if(c<o.y0||c>o.y1)return '';if(a>=b)return '';return `<line x1="${f(X(a))}" y1="${f(Y(m*a+c))}" x2="${f(X(b))}" y2="${f(Y(m*b+c))}" stroke="${col}" stroke-width="3" stroke-linecap="round" ${ex||''}/>`};
+  return {W,H,X,Y,ix:px=>o.x0+(px-P)*(o.x1-o.x0)/(W-2*P),iy:py=>o.y0+(H-P-py)*(o.y1-o.y0)/(H-2*P),line,open:lab=>`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(lab||'Graph')}">${s}`}}
+ function sheet(host,title,secs,back){host.innerHTML='';const h=document.createElement('div');h.className='sheethead';h.innerHTML=`<h2>${title}</h2><div><button class="btn" type="button">Print</button></div>`;h.querySelector('button').onclick=()=>print();
+  const g=document.createElement('div');g.className='sheet';secs.forEach(([t,b])=>{const s=document.createElement('section');s.className='sec';s.innerHTML=`<h3>${r(t)}</h3>${r(b)}`;g.appendChild(s)});host.append(h,g)}
+ /* one host each for Explore and the cheat sheet, placed after the question area; body classes switch between them */
+ /* keep the chosen tab in view when the tab bar scrolls sideways */
+ addEventListener('DOMContentLoaded',()=>{const t=document.getElementById('tabs');if(!t)return;const go=()=>{const b=t.querySelector('[aria-selected=true]');if(!b||t.scrollWidth<=t.clientWidth)return;const d=b.getBoundingClientRect(),w=t.getBoundingClientRect();if(d.left<w.left||d.right>w.right)t.scrollLeft+=d.left-w.left-(w.width-d.width)/2};
+  new MutationObserver(()=>requestAnimationFrame(go)).observe(t,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected']});go()});
+ function hosts(title,secs){const m=document.getElementById('main');['xpHost','shHost'].forEach(id=>{if(!document.getElementById(id)){const d=document.createElement('div');d.id=id;m.after(d)}});
+  const b=document.getElementById('cOpen');let made=false;b.onclick=()=>{const on=document.body.classList.toggle('cheat');if(on&&!made){sheet(document.getElementById('shHost'),title,typeof secs==='function'?secs():secs);made=true}b.textContent=on?'Back to practice':'Cheat sheet';b.setAttribute('aria-pressed',String(on));window.scrollTo({top:0})}}
+ function xpView(d){document.body.classList.toggle('xpon',!!d);if(d){const h=document.getElementById('xpHost');if(typeof d==='function'){h.innerHTML='';d(h)}else explore(h,d)}return !!d}
+ return {hosts,xpView,ml,r,plain,evalNum,isWorking,keysH,explore,grid,sheet,toTex}})();
+
 /* ================= helpers ================= */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const MINUS='−';
@@ -338,7 +529,7 @@ function parseR(s){s=String(s==null?'':s).trim().replace(/[−–—]/g,'-').rep
  s=s.replace(/\s+/g,'');
  m=s.match(/^([+-]?)(\d+)\/(\d+)$/);if(m){if(+m[3]===0)return null;const r=F(+m[2],+m[3]);return m[1]==='-'?fNeg(r):r}
  m=s.match(/^([+-]?)(\d*)\.?(\d*)$/);if(m&&(m[2]||m[3])&&/^[+-]?\d*\.?\d*$/.test(s)){const dp=m[3].length;const r=F(+(m[2]||0)*10**dp+ +(m[3]||0),10**dp);return m[1]==='-'?fNeg(r):r}
- return null}
+ const x=KIT.evalNum(s);if(isNaN(x))return null;for(let d=1;d<=120;d++){const n=Math.round(x*d);if(Math.abs(n/d-x)<1e-9)return F(n,d)}return null}   // typed working such as 20÷(-5)
 const parseNum=s=>{const r=parseR(s);return r?fVal(r):NaN};
 
 /* ================= expressions =================
@@ -439,9 +630,9 @@ function hubCls(){try{const p=window.HubProgress&&HubProgress.profile&&HubProgre
 const SEC=(()=>{const q=new URLSearchParams(location.search).get('sec');return q==='3'?3:q==='2'?2:(lvlOfClass(hubCls())||lvlOfClass(P.cls)||2)})();
 const G={tab:SEC===3?'sim':'nl',mode:'easy',q:null,last:{},rendering:false};
 let TEST=null;
-const MODES={easy:'Easy',medium:'Medium',hard:'Hard'};
+const MODES={easy:'Easy',medium:'Medium',hard:'Hard',explore:'Explore'};
 function tabOf(id){return TABS.find(t=>t.id===id)}
-function newQ(){const tb=tabOf(G.tab);let q,g=0;do{q=tb.gen(G.mode,{})}while(q.key&&q.key===G.last[G.tab]&&g++<14);G.last[G.tab]=q.key;setQ(q)}
+function newQ(){if(KIT.xpView(G.mode==='explore'&&XPL[G.tab])){renderTop();return}const tb=tabOf(G.tab);let q,g=0;do{q=tb.gen(G.mode,{})}while(q.key&&q.key===G.last[G.tab]&&g++<14);G.last[G.tab]=q.key;setQ(q)}
 function prepQ(q,tab,mode){q.tab=tab;q.mode=mode;q.si=0;q.sums=[];q.help={};q.steps.forEach((s,i)=>q.help[i]={wrong:0,hint:0,shown:0,done:0,auto:0});q.work=q.work||[];q.st={};return q}
 function setQ(q){G.q=prepQ(q,G.tab,G.mode);renderTop();renderPaper();renderSteps()}
 
@@ -450,7 +641,7 @@ function renderTop(){
  TABS.forEach(t=>{if(t.grp!==grp){grp=t.grp;tabs.appendChild(el('span','grp',grp))}
   const n=Object.values(P.solved[t.id]||{}).reduce((a,b)=>a+b,0);const b=el('button',null,`<span class="ic">${t.ic}</span>${t.name}${n?`<span class="tc">${n}</span>`:''}`);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',t.id===G.tab);b.onclick=()=>{if(TEST)return;G.tab=t.id;newQ()};tabs.appendChild(b)});
  $$('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===G.mode));
- const tb=tabOf(G.tab);$('#modeblurb').innerHTML=`<b>${MODES[G.mode]}:</b> ${tb.blurb[G.mode]}`;
+ const tb=tabOf(G.tab);$('#modeblurb').innerHTML=`<b>${MODES[G.mode]}:</b> ${G.mode==='explore'?'change the picture and see what happens. Nothing here is marked.':tb.blurb[G.mode]}`;
  let tot=0,cells=0;TABS.forEach(t=>['easy','medium','hard'].forEach(m=>{const c=(P.solved[t.id]||{})[m]||0;tot+=c;cells+=Math.min(c,3)}));
  const all=TABS.length*9;
  $('#overallText').textContent=tot?`Questions solved: ${tot}`:'Pick a part and start.';
@@ -486,7 +677,7 @@ function renderSteps(){
 }
 function mountStep(q,s,i,st){
  const b=el('div','step-b'),body=el('div','sb'),fb=el('p','fb');fb.setAttribute('aria-live','polite');
- const tools=el('div','row tools prac','<button class="btn small" type="button">Hint</button><button class="btn small" type="button">Show me</button>');
+ const tools=el('div','row tools prac','<button class="btn small hintb" type="button">Hint</button><button class="btn small showb" type="button">Show solution</button>');
  b.appendChild(body);b.appendChild(fb);b.appendChild(tools);st.appendChild(b);
  const c={el:body,q,i,step:s,fbEl:fb,
   fb(h,cls='hint'){fb.className='fb '+(cls||'');fb.innerHTML=h||''},
@@ -499,28 +690,27 @@ function mountStep(q,s,i,st){
 }
 function doHint(q,c){q.help[c.i].hint=1;const s=c.step;const h=typeof s.hint==='function'?s.hint(c):s.hint;c.fb(h||'Read the question again carefully.','hint');if(TEST)tDots()}
 function doShow(q,c){q.help[c.i].shown=1;if(TEST)tDots();c.step.solve(c)}
-function focusNow(){const i=document.querySelector('#steps .step.now input');if(i&&window.matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true})}
+function focusNow(){const i=document.querySelector('#steps .step.now m-box');if(i&&window.matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true})}
 function onFinish(q){if(TEST){tDone();return}const t=q.tab;P.solved[t]=P.solved[t]||{};P.solved[t][q.mode]=(P.solved[t][q.mode]||0)+1;save();renderTop()}
 function finishCard(q){
  const f=el('div','finish');
  if(TEST){f.innerHTML=`<div class="fh"><h3 class="tfin"></h3><button class="btn primary tNext" type="button">Next question</button></div><p class="tfinp"></p>`;f.querySelector('.tNext').onclick=tNextOpen;tFinBox(f)}
  else{const used=Object.values(q.help).filter(h=>h.shown).length;
-  f.innerHTML=`<div class="fh"><h3>Well done!</h3><button class="btn primary" type="button">New question</button></div><p>${used?`You used “Show me” on ${used} step${used>1?'s':''}. Try another one on your own.`:'All steps done. Try a new question or a harder level.'}</p>`;
+  f.innerHTML=`<div class="fh"><h3>Well done!</h3><button class="btn primary" type="button">New question</button></div><p>${used?`You used “Show solution” on ${used} step${used>1?'s':''}. Try another one on your own.`:'All steps done. Try a new question or a harder level.'}</p>`;
   f.querySelector('button').onclick=newQ}
  return f;
 }
 
 /* ================= reusable steps ================= */
-function keysH(extra){return `<span class="keys prac-keys">${extra||''}<button type="button" data-key="−" tabindex="-1">−</button><button type="button" data-key="/" tabindex="-1">/</button><button type="button" data-key="." tabindex="-1">.</button></span>`}
-function wireKeys(root,ins){let last=ins[0];ins.forEach(i=>i.addEventListener('focus',()=>last=i));
- root.querySelectorAll('[data-key]').forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>{if(!last)return;const s=last.selectionStart??last.value.length,e2=last.selectionEnd??s;last.value=last.value.slice(0,s)+b.dataset.key+last.value.slice(e2);last.focus();last.setSelectionRange(s+b.dataset.key.length,s+b.dataset.key.length)}})}
+const keysH=ex=>KIT.keysH(['neg','frac','dot'].concat(ex||[]));
+function wireKeys(){}   // the kit's keypad types into the box last used
 /* input step. fields: [{pre, post, ans (number or fn), sz, w(val)->message}] */
 function inputStep(o){return{title:o.title,lt:o.lt,hint:o.hint,skill:o.skill,mount(c){
   const lead=o.lead?(typeof o.lead==='function'?o.lead(c.q):o.lead):'';
   const fields=typeof o.fields==='function'?o.fields(c.q):o.fields;
-  c.el.innerHTML=(lead?`<div class="help">${lead}</div>`:'')+`<div class="eqrow">${fields.map((f,k)=>`${f.pre||''}<input class="box${f.sz?' '+f.sz:''}" data-k="${k}" autocomplete="off" spellcheck="false" aria-label="answer ${k+1}">${f.post||''}`).join('')}</div>`+
+  c.el.innerHTML=(lead?`<div class="help">${lead}</div>`:'')+`<div class="eqrow">${fields.map((f,k)=>`${f.pre||''}<m-box class="box${f.sz?' '+f.sz:''}" data-k="${k}" aria-label="answer ${k+1}"></m-box>${f.post||''}`).join('')}</div>`+
    `<div class="row"><button class="btn primary" type="button">Check</button>${keysH()}</div>`;
-  const ins=[...c.el.querySelectorAll('input')];wireKeys(c.el,ins);
+  const ins=[...c.el.querySelectorAll('m-box')];wireKeys(c.el,ins);
   const check=()=>{let bad=[],msg='';
    fields.forEach((f,k)=>{const ans=typeof f.ans==='function'?f.ans(c.q):f.ans;const raw=ins[k].value;const x=parseNum(raw);ins[k].classList.remove('bad','good');
     if(isNaN(x)){bad.push(k);if(!msg)msg=raw.trim()?'Type a number, for example 3, −2, 4.5 or 2/3.':'Fill in every box.';return}
@@ -533,8 +723,8 @@ function inputStep(o){return{title:o.title,lt:o.lt,hint:o.hint,skill:o.skill,mou
 /* list of whole numbers, e.g. "4, 5, 6" */
 function listStep(o){return{title:o.title,lt:o.lt,hint:o.hint,skill:o.skill,mount(c){
   const lead=typeof o.lead==='function'?o.lead(c.q):o.lead||'';
-  c.el.innerHTML=`<div class="help">${lead}</div><div class="eqrow">${o.pre||''}<input class="box xl" autocomplete="off" spellcheck="false" aria-label="your list" placeholder="e.g. 4, 5, 6"></div><div class="row"><button class="btn primary" type="button">Check</button><button class="btn small" type="button" data-none>None</button>${keysH()}</div>`;
-  const inp=c.el.querySelector('input');wireKeys(c.el,[inp]);
+  c.el.innerHTML=`<div class="help">${lead}</div><div class="eqrow">${o.pre||''}<m-box class="box xl" aria-label="your list" placeholder="e.g. 4, 5, 6"></m-box></div><div class="row"><button class="btn primary" type="button">Check</button><button class="btn small" type="button" data-none>None</button>${keysH(['comma'])}</div>`;
+  const inp=c.el.querySelector('m-box');wireKeys(c.el,[inp]);
   const ans=o.ans(c.q).slice().sort((a,b)=>a-b);
   const check=(none)=>{const raw=none?'':inp.value.trim();const parts=raw?raw.replace(/[−–]/g,'-').split(/[,;\s]+/).filter(Boolean):[];
    if(!none&&!parts.length){c.wrong('Type your answer, with commas between the numbers.');shake(inp);return}
@@ -562,14 +752,14 @@ function typedLine(prev,next){const key=t=>t.t+':'+t.k.n+'/'+t.k.d;const old=new
  if([...next.L,...next.R].some(t=>t.t==='g'))return null;
  const side=arr=>arr.map((t,i)=>{const isNew=!old.has(key(t));const ask=isNew&&!(t.t==='x'&&Math.abs(t.k.n)===1&&t.k.d===1);
   if(!ask){const neg=t.k.n<0;return i===0?(neg?MINUS:'')+tAbsH(t,vr):(neg?' '+MINUS+' ':' + ')+tAbsH(t,vr)}
-  boxes.push(t.k);const b=`<input class="box sm tbx" data-b="${boxes.length-1}" autocomplete="off" spellcheck="false" aria-label="value" placeholder="${i===0?'?':'±?'}">`;
+  boxes.push(t.k);const b=`<m-box class="box sm tbx" data-b="${boxes.length-1}" aria-label="value" placeholder="${i===0?'?':'±?'}"></m-box>`;
   return (i===0?'':' ')+b+(t.t==='x'?v(vr):'')}).join('');
  const h=`${side(next.L)} ${SG[next.s]} ${side(next.R)}`;return boxes.length?{h,boxes}:null}
 /* expanding: a box for every term that comes out of a bracket */
 function typedExp(st){const vr=st.vr;const boxes=[];
  const side=arr=>{let i=0;return arr.map(t=>{if(t.t==='g'&&t.c.d===1)return t.inner.map(u=>{const e=scaleT(u,t.c);const first=i++===0;
    if(e.t==='x'&&Math.abs(e.k.n)===1&&e.k.d===1){const neg=e.k.n<0;return first?(neg?MINUS:'')+v(vr):(neg?' '+MINUS+' ':' + ')+v(vr)}
-   boxes.push(e.k);return (first?'':' ')+`<input class="box sm tbx" autocomplete="off" spellcheck="false" aria-label="value" placeholder="${first?'?':'±?'}">`+(e.t==='x'?v(vr):'')}).join('');
+   boxes.push(e.k);return (first?'':' ')+`<m-box class="box sm tbx" aria-label="value" placeholder="${first?'?':'±?'}"></m-box>`+(e.t==='x'?v(vr):'')}).join('');
   const first=i++===0;if(t.t==='g')return (first?'':' ')+sideH([t],vr).replace(/^/,first?'':((t.c.n<0)?'':'+ '));const neg=t.k.n<0;return first?(neg?MINUS:'')+tAbsH(t,vr):(neg?' '+MINUS+' ':' + ')+tAbsH(t,vr)}).join('')};
  const h=`${side(st.L)} ${SG[st.s]} ${side(st.R)}`;return boxes.length?{h,boxes,exp:1}:null}
 /* ================= the solving board =================
@@ -590,7 +780,7 @@ function solveStep(o){return{title:o.title,lt:o.lt,skill:o.skill||'Solving: choo
      <button type="button" data-op="sub" aria-pressed="false"><b>−</b><span>Subtract</span></button>
      <button type="button" data-op="mul" aria-pressed="false"><b>×</b><span>Multiply</span></button>
      <button type="button" data-op="div" aria-pressed="false"><b>÷</b><span>Divide</span></button></div>
-    <div class="amtrow"><label class="amtl">Add</label><input class="amt" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 3" aria-label="amount">${keysH(`<button type="button" data-key="${vr}" tabindex="-1" style="font-style:italic">${vr}</button>`)}</div>
+    <div class="amtrow"><label class="amtl">Add</label><m-box class="amt" placeholder="e.g. 3" aria-label="amount"></m-box>${keysH([vr])}</div>
     <div class="opbtns"><button class="btn primary go" type="button">Do it to both sides</button><button class="btn exb" type="button">Expand brackets</button><button class="btn swb" type="button">Change sides</button><button class="btn soft small rst" type="button">Start again</button></div>
    </div>
    <div class="signpick" hidden><p class="what"></p><div class="rawline"></div><div class="row" style="justify-content:center">${segsH('big')}</div></div>
@@ -600,7 +790,7 @@ function solveStep(o){return{title:o.title,lt:o.lt,skill:o.skill||'Solving: choo
   const LB={add:'Add',sub:'Subtract',mul:'Multiply by',div:'Divide by'};
   c.el.querySelectorAll('.opsel button').forEach(b=>b.onclick=()=>{op=b.dataset.op;c.el.querySelectorAll('.opsel button').forEach(x=>x.setAttribute('aria-pressed',x===b));c.el.querySelector('.amtl').textContent=LB[op];amt.focus()});
   const show=()=>{cur.innerHTML=ineqH(S.cur);tp.hidden=true;
-   if(S.pend&&S.typ){ops.hidden=true;sp.hidden=true;tp.hidden=false;tp.querySelector('.what').innerHTML=S.typ.exp?'Expand the brackets: type the missing terms. (Expanding never changes the sign.)':'Correct sign! Now simplify: type the missing value'+(S.typ.boxes.length>1?'s':'')+'.';const tl=tp.querySelector('.tl2');tl.innerHTML=S.typ.h;const ins=[...tl.querySelectorAll('input')];wireKeys(tp,ins);
+   if(S.pend&&S.typ){ops.hidden=true;sp.hidden=true;tp.hidden=false;tp.querySelector('.what').innerHTML=S.typ.exp?'Expand the brackets: type the missing terms. (Expanding never changes the sign.)':'Correct sign! Now simplify: type the missing value'+(S.typ.boxes.length>1?'s':'')+'.';const tl=tp.querySelector('.tl2');tl.innerHTML=S.typ.h;const ins=[...tl.querySelectorAll('m-box')];wireKeys(tp,ins);
     ins.forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();checkTyped()}}));if(window.matchMedia('(pointer:fine)').matches)ins[0].focus({preventScroll:true})}
    else if(S.pend){ops.hidden=true;sp.hidden=false;sp.querySelector('.rawline').innerHTML=S.pend.raw('<span class="slot">?</span>');
     sp.querySelector('.what').innerHTML=`You chose to <b>${S.pend.note.split(';')[0]}</b>. Which inequality sign goes in the box?`;
@@ -610,7 +800,7 @@ function solveStep(o){return{title:o.title,lt:o.lt,skill:o.skill||'Solving: choo
    if(!q.work.some(w=>w.tag===o.key&&w.first)){q.work.push({h:ineqH(S.start),tag:o.key,first:1})}};
   const begin=mv=>{c.fb('');const r=applyMove(S.cur,mv);S.pend=r;S.moves++;hdrOnce();if(r.op==='exp'){S.typ=typedExp(Object.assign(cpS(S.cur),{s:S.cur.s}))||null}show();if(S.moves>9&&!q.help[c.i].hint)c.fb('That is a lot of moves. Try <b>Hint</b> for a suggestion, or <b>Start again</b>.','info')};
   const pushRaw=r=>q.work.push({h:r.raw(SG[r.s]),note:r.note,flip:r.flip,tag:o.key,cls:'raw'});
-  const checkTyped=()=>{const ins=[...tp.querySelectorAll('.tl2 input')];let bad=0;
+  const checkTyped=()=>{const ins=[...tp.querySelectorAll('.tl2 m-box')];let bad=0;
    ins.forEach((inp,k)=>{const x=parseR(inp.value);inp.classList.remove('bad','good');if(x&&fEq(x,S.typ.boxes[k]))inp.classList.add('good');else{inp.classList.add('bad');shake(inp);bad++}});
    if(bad){const empty=ins.some(i=>!i.value.trim());if(empty){c.fb('Type a value in every box (e.g. 9, −4, 5/2).','info');return}c.wrong(S.typ.exp?'Not quite. Multiply the number outside by each term inside the bracket, keeping track of the signs.':S.pend.op==='div'||S.pend.op==='mul'?`Not quite. Work out each side carefully, e.g. ${S.pend.op==='div'?'divide the number by '+fH(S.pend.m):'multiply the number by '+fH(S.pend.m)}. Fractions like 5/2 are fine.`:'Not quite. Simplify each side carefully.');return}
    c.fb('');if(S.typ.exp){const r=S.pend;pushRaw(r);S.rawDone=true;const t2=ineqH(r.next)!==ineqH(r.expd)?typedLine(r.expd,r.next):null;if(t2){S.typ=t2;c.redraw();show();tp.querySelector('.what').innerHTML='Now collect the like terms: type the missing value'+(t2.boxes.length>1?'s':'')+'.';return}}accept(false)};
@@ -630,14 +820,14 @@ function solveStep(o){return{title:o.title,lt:o.lt,skill:o.skill||'Solving: choo
    else if(p.op==='exp')msg='Expanding brackets does not change the sign.';
    else msg='Adding or subtracting on both sides does not change the sign.';
    c.wrong(msg)});
-  const go=()=>{const raw=amt.value.trim().replace(/[−–]/g,'-').replace(/\s+/g,'');amt.classList.remove('bad');
+  const go=()=>{const typed=amt.value.trim().replace(/[−–]/g,'-'),raw=typed.replace(/\s+/g,'').replace(/[()]/g,'');amt.classList.remove('bad');
    if(!raw){c.fb('Type an amount first.','info');shake(amt);return}
    const m=raw.match(new RegExp('^([+-]?)(\\d*\\.?\\d*(?:/\\d+)?)\\*?([a-z])(?:/(\\d+))?$'));
    if(m&&m[3]){if(m[3]!==vr){c.fb(`Use the letter ${v(vr)}.`,'bad');amt.classList.add('bad');return}
     if(op==='mul'||op==='div'){amt.classList.add('bad');shake(amt);c.wrong(`Never multiply or divide an inequality by the unknown. You don't know whether ${v(vr)} is positive or negative, so you wouldn't know whether to reverse the sign.`);return}
     let k=m[2]?parseR(m[2]):F(1);if(!k){c.fb('I could not read that term. Try something like 3'+vr+' or −'+vr+'.','bad');return}if(m[1]==='-')k=fNeg(k);if(m[4])k=fDiv(k,F(+m[4]));
     if(fZ(k)){c.fb('Adding 0 does nothing!','info');return}begin({op,T:TX(k)});amt.value='';return}
-   const k=parseR(raw);if(!k){amt.classList.add('bad');shake(amt);c.fb(`Type a number such as 3, −2, 1/4, or a term such as 2${vr}.`,'bad');return}
+   const k=parseR(typed);if(!k){amt.classList.add('bad');shake(amt);c.fb(`Type a number such as 3, −2, 1/4, or a term such as 2${vr}.`,'bad');return}
    if(fZ(k)){if(op==='mul'||op==='div'){amt.classList.add('bad');c.wrong(op==='div'?'You can never divide by 0.':'Multiplying both sides by 0 makes both sides 0, so you lose the inequality.');return}c.fb('Adding or subtracting 0 does nothing.','info');return}
    if(op==='mul'||op==='div')begin({op,m:k});else begin({op,T:TN(k)});amt.value=''};
   c.el.querySelector('.go').onclick=go;amt.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
@@ -728,10 +918,10 @@ const rowOk=(r,t)=>r&&r.v!=null&&fEq(r.v,t.v)&&!!r.incl===t.incl&&r.dir===t.dir;
 /* write an inequality: single "x ◻ k" or double "a ◻ x ◻ b". o.ans(q) → {kind:'one',row} | {kind:'two',lo,hi} */
 function buildStep(o){return{title:o.title,lt:o.lt,hint:o.hint,skill:o.skill||'Writing the inequality',
  mount(c){const q=c.q,A=o.ans(q),vr=q.vr||'x';
-  c.el.innerHTML=`<div class="help">${o.lead?o.lead(q):''}</div>`+(A.kind==='one'?`<div class="builder"><span class="var">${vr}</span>${segsH()}<input class="box" autocomplete="off" spellcheck="false" aria-label="number"></div>`:
-   `<div class="builder"><input class="box" autocomplete="off" spellcheck="false" aria-label="smaller number">${segsH()}<span class="var">${vr}</span>${segsH()}<input class="box" autocomplete="off" spellcheck="false" aria-label="larger number"></div>`)+
+  c.el.innerHTML=`<div class="help">${o.lead?o.lead(q):''}</div>`+(A.kind==='one'?`<div class="builder"><span class="var">${vr}</span>${segsH()}<m-box class="box" aria-label="number"></m-box></div>`:
+   `<div class="builder"><m-box class="box" aria-label="smaller number"></m-box>${segsH()}<span class="var">${vr}</span>${segsH()}<m-box class="box" aria-label="larger number"></m-box></div>`)+
    `<div class="row"><button class="btn primary" type="button">Check</button>${keysH()}</div>`;
-  const ins=[...c.el.querySelectorAll('input')],gs=[...c.el.querySelectorAll('.segs')];gs.forEach(g=>wireSegs(g));wireKeys(c.el,ins);
+  const ins=[...c.el.querySelectorAll('m-box')],gs=[...c.el.querySelectorAll('.segs')];gs.forEach(g=>wireSegs(g));wireKeys(c.el,ins);
   const check=()=>{const vals=ins.map(i=>parseR(i.value));ins.forEach(i=>i.classList.remove('bad','good'));
    if(gs.some(g=>!g.dataset.v)){c.fb('Choose the sign'+(gs.length>1?'s':'')+'.','info');return}
    if(vals.some(x=>!x)){ins.forEach((i,k)=>{if(!vals[k])i.classList.add('bad')});c.fb('Type the number'+(ins.length>1?'s':'')+', e.g. 3, −2, 6.5 or 1/2.','info');return}
@@ -778,7 +968,7 @@ function splitSum(q){const C=q.comp,vr=q.vr;return `<span class="pA">${sideH(C.A
 function combStep(o){return{title:o&&o.title||'Write the final answer',lt:'Final answer',skill:'Writing the combined answer from the overlap',
  hint(c){const cb=c.q.cb;return cb.kind==='none'?'The lines do not overlap anywhere.':cb.kind==='one'?'One line lies completely inside the other. The overlap is the part covered by <b>both</b>: it only has one end.':'The overlap has two ends. Write it as smaller number, sign, '+v(c.q.vr)+', sign, larger number. Look at each circle to choose &lt; or ≤.'},
  mount(c){const q=c.q,cb=q.cb,vr=q.vr;
-  c.el.innerHTML=`<div class="help">Look at the shaded overlap. Which form is the answer?</div><div class="chips"><button type="button" class="chip mth" data-f="two">… &lt; ${v(vr)} &lt; …</button><button type="button" class="chip mth" data-f="one">${v(vr)} &lt; …</button><button type="button" class="chip" data-f="none">No solution</button></div><div class="fill"></div>`;
+  c.el.innerHTML=`<div class="help">Look at the shaded overlap. Which form is the answer?</div><div class="chips"><button type="button" class="chip mth" data-f="two">… &lt; ${v(vr)} &lt; …</button><button type="button" class="chip mth" data-f="one">${v(vr)} &lt; … or ${v(vr)} &gt; …</button><button type="button" class="chip" data-f="none">No solution</button></div><div class="fill"></div>`;
   const fill=c.el.querySelector('.fill');
   c.el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const f=b.dataset.f;c.el.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));
    if(f!==(cb.kind==='eq'?'two':cb.kind)){b.classList.add('bad');c.wrong(f==='none'?'Look again: the lines do overlap.':cb.kind==='none'?'Look again: is there any part covered by both lines?':f==='one'?'The overlap has two ends, so the answer has two end values.':'The overlap only has one end (it carries on forever in one direction).');return}
@@ -997,8 +1187,8 @@ function simFrom(q,comp,pair){/* fills q.I1,q.I2,q.r1,q.r2,q.cb from a compound 
  const a=solveAll(I1),b=solveAll(I2);if(!a||!b)return false;q.I1=I1;q.I2=I2;q.r1=a.row;q.r2=b.row;q.cb=combine(a.row,b.row);q.sol1=a;q.sol2=b;q.comp=comp;return true}
 function simSteps(q,o={}){const vr=q.vr;const st=[];
  if(q.comp)st.push(splitStep());
- st.push(solveStep({key:'s1',title:'Solve inequality (1)',lt:'Solve inequality (1)',init:()=>cpS(q.I1),hdr:()=>'Inequality (1)',hcls:'l1',skill:'Solving each inequality (sign changes)'}));
- st.push(solveStep({key:'s2',title:'Solve inequality (2)',lt:'Solve inequality (2)',init:()=>cpS(q.I2),hdr:()=>'Inequality (2)',hcls:'l2',skill:'Solving each inequality (sign changes)'}));
+ if(!isDone(q.I1))st.push(solveStep({key:'s1',title:'Solve inequality (1)',lt:'Solve inequality (1)',init:()=>cpS(q.I1),hdr:()=>'Inequality (1)',hcls:'l1',skill:'Solving each inequality (sign changes)'}));
+ if(!isDone(q.I2))st.push(solveStep({key:'s2',title:'Solve inequality (2)',lt:'Solve inequality (2)',init:()=>cpS(q.I2),hdr:()=>'Inequality (2)',hcls:'l2',skill:'Solving each inequality (sign changes)'}));
  st.push(nlStep({key:'nl',title:'Draw both on the number line',lt:'Draw both on the number line',skill:'Number line: drawing both and finding the overlap',rows:()=>[Object.assign({lab:solH(vr,q.r1)},q.r1),Object.assign({lab:solH(vr,q.r2)},q.r2)]}));
  if(!o.noComb)st.push(combStep());
  return st}
@@ -1142,6 +1332,61 @@ const TABS=[
   blurb:{easy:'number puzzles and the triangle inequality: two conditions, so two inequalities.',medium:'notes and coins, a prime number puzzle, and profit and cost.',hard:'coins (dividing by a negative), and a problem with no solution.'},
   ideas:['Each condition in the question gives one inequality.','Solve both, draw both on a number line, and find the overlap.','The unknown is usually a whole number: list the whole numbers in the range.','If there is no overlap, the situation is impossible.']}];
 
+/* ================= Explore: one picture for each tab ================= */
+const IB='#1D4ED8',IO='#C2410C',IG='#15803D',IR='#C42842',IV='#7C3AED';
+const texS={'<':'<','>':'>','<=':'\\leqslant','>=':'\\geqslant'};
+const mn=n=>String(n).replace('-','−');
+const LX=(x,lo,hi)=>30+(x-lo)*(500/(hi-lo));
+/* number line at height y; o.dots(x) gives a colour for each whole number */
+function xpLine(y,lo,hi,o={}){let s=`<path d="M12 ${y}H548" stroke="#14243A" stroke-width="2"/><path d="M8 ${y}l10 -5v10zM552 ${y}l-10 -5v10z" fill="#14243A"/>`;
+ for(let x=lo;x<=hi;x++){const X=LX(x,lo,hi),c=o.dots&&o.dots(x);s+=`<path d="M${X} ${y-6}V${y+6}" stroke="#14243A" stroke-width="1.5"/>`+(c?`<circle cx="${X}" cy="${y+44}" r="8" fill="${c}"/><text x="${X}" y="${y+49}" text-anchor="middle" style="font-size:12px;fill:#fff;font-weight:700">${c===IG?'✓':'✗'}</text>`:'')+((hi-lo)<=16||x%2===0?`<text x="${X}" y="${y+24}" text-anchor="middle">${mn(x)}</text>`:'')}return s}
+/* the ray for one inequality, with a circle that can be dragged */
+function xpRay(y,ya,v0,s,c,lo,hi,d){const X=LX(v0,lo,hi),R=s[0]==='>',e=R?544:16;return `<path d="M${X} ${y}V${ya}" stroke="${c}" stroke-dasharray="4 3"/><path d="M${X} ${y}H${e}" stroke="${c}" stroke-width="4"/><path d="M${e+(R?8:-8)} ${y}l${R?-13:13} -7v14z" fill="${c}"/><g class="drag" data-d="${d}"><circle cx="${X}" cy="${y}" r="22" fill="transparent"/><circle cx="${X}" cy="${y}" r="9" fill="${s.length>1?c:'#fff'}" stroke="${c}" stroke-width="3.5"/></g>`}
+const tst=(x,s,k)=>s==='<'?x<k:s==='>'?x>k:s==='<='?x<=k:x>=k;
+const snapX=(px,lo,hi)=>Math.max(lo+1,Math.min(hi-1,Math.round(lo+(px-30)*(hi-lo)/500)));
+const SGN=[['<','@<@'],['>','@>@'],['<=','@\\leqslant@'],['>=','@\\geqslant@']];
+const XPL={
+ nl:{title:'Which numbers make it true?',intro:'Drag the circle and change the sign. A green tick means that whole number makes the inequality true.',init:()=>({v:2,s:'>'}),controls:[{k:'s',label:'Sign:',opts:SGN}],
+  drag(S,d,x){S.v=snapX(x,-7,7)},draw:S=>`<svg viewBox="0 0 560 210" role="img" aria-label="Number line">`+xpLine(110,-7,7,{dots:x=>tst(x,S.s,S.v)?IG:IR})+xpRay(56,110,S.v,S.s,IB,-7,7,'v')+'</svg>',
+  say:S=>`<p>@x${texS[S.s]}${S.v}@</p><p>${S.s.length>1?`The circle is <b>closed</b> because @${S.v}@ is included: @${S.v}${texS[S.s]}${S.v}@ is true.`:`The circle is <b>open</b> because @${S.v}@ is not included: @${S.v}${texS[S.s]}${S.v}@ is false.`}</p><p>The arrow points ${S.s[0]==='>'?'right, to the greater numbers':'left, to the smaller numbers'}. It never ends: decimals such as @${S.v+(S.s[0]==='>'?0.5:-0.5)}@ work too.</p>`,
+  tryIt:'switch between @>@ and @\\geqslant@. Which single number changes from ✗ to ✓?'},
+ solve:{title:'Why does the sign turn around?',intro:'Start with two numbers where the blue one is smaller. Multiply both by the same number and watch where they land.',init:()=>({a:1,b:4,m:2}),
+  controls:[{k:'a',label:'Blue number',min:-4,max:4},{k:'b',label:'Orange number',min:-4,max:4},{k:'m',label:'Multiply both by',min:-3,max:3}],fix(S){if(S.b<=S.a){if(S.a>=4)S.a=3;S.b=S.a+1}},
+  draw(S){const p=S.a*S.m,q=S.b*S.m;const dot=(x,y,c)=>`<circle cx="${LX(x,-12,12)}" cy="${y}" r="10" fill="${c}" stroke="#fff" stroke-width="2"/>`;const ar=(u,w,c)=>`<path d="M${LX(u,-12,12)} 84L${LX(w,-12,12)} 186" stroke="${c}" stroke-width="2.5" stroke-dasharray="6 4" fill="none"/>`;
+   return `<svg viewBox="0 0 560 250" role="img" aria-label="Two number lines">`+ar(S.a,p,IB)+ar(S.b,q,IO)+xpLine(70,-12,12)+xpLine(200,-12,12)+dot(S.a,70,IB)+dot(S.b,70,IO)+dot(p,200,IB)+dot(q,200,IO)+`<text x="14" y="34" style="font-size:15px">Before</text><text x="14" y="164" style="font-size:15px">After × ${S.m<0?'(':''}${mn(S.m)}${S.m<0?')':''}</text></svg>`},
+  say(S){const p=S.a*S.m,q=S.b*S.m,b=n=>n<0?'('+n+')':n;return `<p>Before: @${S.a}<${S.b}@</p><p>After: @${S.a}\\times${b(S.m)}=${p}@ and @${S.b}\\times${b(S.m)}=${q}@, so @${p}${S.m>0?'<':S.m<0?'>':'='}${q}@.</p><p>${S.m>0?'Multiplying by a <b>positive</b> number keeps the order, so the sign stays.':S.m<0?'Multiplying by a <b>negative</b> number flips the order (the dashed lines cross), so the sign <b>turns around</b>.':'Multiplying by 0 makes both sides 0, so the inequality is lost. Never do this!'}</p>`},
+  tryIt:'slide the multiplier from @3@ down to @-3@. When do the dashed lines cross?'},
+ word2:{title:'How many can you buy?',intro:'You pay a delivery fee, then buy notebooks. Stay within your budget.',init:()=>({p:4,f:6,m:30,n:4}),
+  controls:[{k:'n',label:'Notebooks, @x@',min:0,max:12},{k:'p',label:'Price of one notebook',min:2,max:8,fmt:n=>'$'+n},{k:'f',label:'Delivery fee',min:0,max:10,fmt:n=>'$'+n},{k:'m',label:'Budget',min:20,max:50,fmt:n=>'$'+n}],
+  draw(S){const mx=Math.max(S.m,S.f+S.p*S.n)*1.08,u=520/mx;let X=20,s=`<svg viewBox="0 0 560 190" role="img" aria-label="Cost bar and budget">`;if(S.f){s+=`<rect x="${X}" y="70" width="${S.f*u-2}" height="50" rx="6" fill="#EDE4FD" stroke="${IV}" stroke-width="2"/>`+(S.f*u>30?`<text x="${X+S.f*u/2}" y="101" text-anchor="middle">$${S.f}</text>`:'');X+=S.f*u}
+   for(let i=0;i<S.n;i++){const ok=S.f+S.p*(i+1)<=S.m;s+=`<rect x="${X}" y="70" width="${S.p*u-2}" height="50" rx="6" fill="${ok?'#DCE6FD':'#FBE5E9'}" stroke="${ok?IB:IR}" stroke-width="2"/>`+(S.p*u>24?`<text x="${X+S.p*u/2}" y="101" text-anchor="middle">$${S.p}</text>`:'');X+=S.p*u}
+   const B=20+S.m*u;return s+`<path d="M${B} 44V146" stroke="${IG}" stroke-width="3.5"/><text x="${B-6}" y="38" text-anchor="end" style="fill:${IG};font-weight:700">budget $${S.m}</text><text x="20" y="170">Total cost: $${S.f+S.p*S.n}</text></svg>`},
+  say(S){const t=S.f+S.p*S.n,k=(S.m-S.f)/S.p,fl=Math.floor(k);return `<p>Inequality: @${S.p}x${S.f?'+'+S.f:''}\\leqslant${S.m}@</p><p>With @x=${S.n}@: @${S.p}(${S.n})${S.f?'+'+S.f:''}=${t}@, which is ${t<=S.m?'within the budget ✓':'over the budget ✗'}</p><p>Solving gives @x\\leqslant ${Number.isInteger(k)?k:'\\frac{'+(S.m-S.f)+'}{'+S.p+'}'}@${Number.isInteger(k)?'':`, which is about @${k.toFixed(2)}@`}, so you can buy at most <b>${fl}</b>.</p>`},
+  tryIt:'find a price where the answer is not a whole number. Why do you round <b>down</b> here?'},
+ sim:{title:'Find the overlap',intro:'Drag each circle and change each sign. The solution is where <b>both</b> lines are drawn.',init:()=>({a:-2,s:'>',b:3,t:'<='}),
+  controls:[{k:'s',label:'Line 1:',opts:SGN},{k:'t',label:'Line 2:',opts:SGN}],drag(S,d,x){S[d]=snapX(x,-7,7)},
+  draw(S){const cb=combine(xRow(S.a,S.s),xRow(S.b,S.t));let sh='';const box=(p,q)=>`<rect x="${p}" y="24" width="${Math.max(0,q-p)}" height="106" fill="${IG}" opacity=".2"/>`;if(cb.kind==='two')sh=box(LX(cb.lo.v.n,-7,7),LX(cb.hi.v.n,-7,7));else if(cb.kind==='one')sh=cb.row.dir==='R'?box(LX(cb.row.v.n,-7,7),552):box(8,LX(cb.row.v.n,-7,7));
+   return `<svg viewBox="0 0 560 210" role="img" aria-label="Two inequalities on a number line">`+sh+xpLine(130,-7,7,{dots:x=>tst(x,S.s,S.a)&&tst(x,S.t,S.b)?IG:IR})+xpRay(86,130,S.a,S.s,IB,-7,7,'a')+xpRay(46,130,S.b,S.t,IO,-7,7,'b')+'</svg>'},
+  say(S){const cb=combine(xRow(S.a,S.s),xRow(S.b,S.t));const T=r=>`x${texS[sOfRow(r)]}${r.v.n}`;return `<p><b style="color:${IB}">Line 1</b> @x${texS[S.s]}${S.a}@ <b>and</b> <b style="color:${IO}">Line 2</b> @x${texS[S.t]}${S.b}@</p><p>${cb.kind==='none'?'<b>No overlap: no solution.</b> No number can satisfy both.':cb.kind==='eq'?`Only one number satisfies both: @x=${cb.v.n}@.`:cb.kind==='two'?`Overlap: @${cb.lo.v.n}${cb.lo.incl?'\\leqslant':'<'}x${cb.hi.incl?'\\leqslant':'<'}${cb.hi.v.n}@`:`Both are true when @${T(cb.row)}@. The stricter inequality wins.`}</p>`},
+  tryIt:'make an overlap with exactly one whole number in it. Then make the two lines never overlap.'},
+ word3:{title:'When do three sides make a triangle?',intro:'Two sides are fixed at the ends of the base. Change the third side, @x@, and see if the ends can meet.',init:()=>({p:5,q:7,x:6}),
+  controls:[{k:'x',label:'Third side (base), @x@',min:1,max:16,fmt:n=>'@'+n+'@ cm'},{k:'p',label:'Blue side',min:2,max:8,fmt:n=>'@'+n+'@ cm'},{k:'q',label:'Orange side',min:2,max:8,fmt:n=>'@'+n+'@ cm'}],
+  draw(S){const u=28,{p,q,x}=S,Ax=280-x*u/2,Bx=280+x*u/2,Y=235;const ok=x<p+q&&x>Math.abs(p-q);let s=`<svg viewBox="0 0 560 280" role="img" aria-label="Three sides">`;const seg=(a,b,c,d,k)=>`<path d="M${a} ${b}L${c} ${d}" stroke="${k}" stroke-width="5" stroke-linecap="round"/>`;
+   if(ok){const cx=(x*x+p*p-q*q)/(2*x),cy=Math.sqrt(p*p-cx*cx);const X=Ax+cx*u,Z=Y-cy*u;s+=`<path d="M${Ax} ${Y}L${Bx} ${Y}L${X} ${Z}z" fill="#E1F3E7"/>`+seg(Ax,Y,X,Z,IB)+seg(Bx,Y,X,Z,IO)}else{const far=x>=p+q;s+=far?seg(Ax,Y-6,Ax+p*u,Y-6,IB)+seg(Bx,Y-6,Bx-q*u,Y-6,IO):p>q?seg(Ax,Y-18,Ax+p*u,Y-18,IB)+seg(Bx,Y-9,Bx+q*u,Y-9,IO):seg(Ax,Y-9,Ax-p*u,Y-9,IB)+seg(Bx,Y-18,Bx-q*u,Y-18,IO)}
+   return s+seg(Ax,Y,Bx,Y,'#14243A')+`<text x="280" y="${Y+28}" text-anchor="middle"><tspan font-style="italic">x</tspan> = ${x} cm</text></svg>`},
+  say(S){const {p,q,x}=S,D=Math.abs(p-q),ok=x<p+q&&x>D;return `<p>@x<${p}+${q}@, so @x<${p+q}@ ${x<p+q?'✓':'✗ too long: the sides cannot reach'}</p><p>@x+${Math.min(p,q)}>${Math.max(p,q)}@, so @x>${D}@ ${x>D?'✓':'✗ too short: one side overshoots'}</p><p>${ok?'<b>Both are true</b>, so a triangle can be drawn. ':'A triangle needs <b>both</b>. '}Together: @${D}<x<${p+q}@.</p>`},
+  tryIt:'find the smallest and the largest whole number @x@ that work. Then check them against the inequality.'}};
+const xRow=(v0,s)=>({v:F(v0),incl:s.length>1,dir:s[0]==='>'?'R':'L'});
+/* ================= cheat sheet ================= */
+function sheetSecs(){const nl=(rows,sh)=>`<div class="fig"><svg viewBox="0 0 560 ${rows.length>1?160:120}" role="img" aria-label="Number line" style="max-width:420px">${sh||''}${xpLine(rows.length>1?118:78,-5,5)}${rows.map(([v0,s,c],i)=>xpRay(rows.length>1?(i?40:78):36,rows.length>1?118:78,v0,s,c,-5,5,'').replace('class="drag"','')).join('')}</svg></div>`;
+ return [
+ ['Number lines',`<table><tr><th>Sign</th><th>Meaning</th><th>Circle</th></tr><tr><td>@<@ , @>@</td><td>less than, greater than</td><td>open ○ (not included)</td></tr><tr><td>@\\leqslant@ , @\\geqslant@</td><td>… or equal to</td><td>closed ● (included)</td></tr></table>${nl([[2,'>',IB]])}<p style="text-align:center">@x>2@</p>${nl([[-1,'<=',IB]])}<p style="text-align:center">@x\\leqslant-1@</p><div class="warn">@-2<x@ means the same as @x>-2@. The sign always opens towards the bigger side.</div>`],
+ ['Solving: what happens to the sign?',`<table><tr><th>You do this to both sides</th><th>Sign</th></tr><tr><td>add or subtract any number</td><td>stays</td></tr><tr><td>@\\times@ or @\\div@ a <b>positive</b> number</td><td>stays</td></tr><tr><td>@\\times@ or @\\div@ a <b>negative</b> number</td><td><b>turns around</b></td></tr><tr><td>swap the two sides</td><td><b>turns around</b></td></tr></table><div class="eg"><div>@-4y-5\\geqslant11@</div><div>@-4y\\geqslant16@</div><div>@y\\leqslant-4@ &nbsp;(divided by @-4@)</div></div><div class="warn">@\\leqslant@ never becomes @<@. The “or equal to” part always stays.</div>`],
+ ['Brackets and fractions',`<ol><li>Expand brackets, or multiply every term by the LCM of the denominators.</li><li>Collect the unknowns on one side and the numbers on the other.</li><li>Divide, checking the sign.</li></ol><div class="eg"><div>@\\frac{x-1}{2}<\\frac{x}{3}+1@</div><div>@3(x-1)<2x+6@ &nbsp;(@\\times6@)</div><div>@3x-3<2x+6@</div><div>@x<9@</div></div>`],
+ ['Word problems',`<table><tr><th>Words</th><th>Sign</th></tr><tr><td>at least, minimum, not less than</td><td>@\\geqslant@</td></tr><tr><td>at most, maximum, not more than, not exceeding</td><td>@\\leqslant@</td></tr><tr><td>more than, above, exceeds</td><td>@>@</td></tr><tr><td>less than, below</td><td>@<@</td></tr></table><div class="eg"><div>Pens cost $3 each. What is the most you can buy with $20?</div><div>@3x\\leqslant20@</div><div>@x\\leqslant6\\frac{2}{3}@, so at most @6@ pens.</div></div><div class="warn">Greatest number: round <b>down</b>. Smallest number needed: round <b>up</b>.</div>`],
+ ['Sec 3: simultaneous inequalities',`<p>@A\\leqslant B<C@ means @A\\leqslant B@ <b>and</b> @B<C@. Solve each one, then find the overlap.</p><div class="eg"><div>@-3\\leqslant2x+1<7@</div><div>@-3\\leqslant2x+1@ <b>and</b> @2x+1<7@</div><div>@x\\geqslant-2@ <b>and</b> @x<3@</div><div>@-2\\leqslant x<3@</div></div>${nl([[-2,'>=',IB],[3,'<',IO]],`<rect x="180" y="20" width="250" height="98" fill="${IG}" opacity=".2"/>`)}<p>The whole numbers in this range are @-2,\\ -1,\\ 0,\\ 1,\\ 2@.</p>`],
+ ['Sec 3: no overlap, or one line inside the other',`${nl([[2,'>',IB],[-1,'<',IO]])}<p>@x>2@ and @x<-1@: no overlap, so <b>no solution</b>.</p>${nl([[2,'>',IB],[-1,'>',IO]],`<rect x="380" y="20" width="172" height="98" fill="${IG}" opacity=".2"/>`)}<p>@x>2@ and @x>-1@: both are true when @x>2@.</p>`]]}
+
 /* ================= Test yourself (two tests: Sec 2 and Sec 3) ================= */
 const TESTS={
  s2:{name:'Sec 2: Linear inequalities',about:'8 questions: number lines, solving (dividing by negatives, brackets, fractions) and word problems. Includes O-Level questions.',
@@ -1234,6 +1479,7 @@ $('#tHint').onclick=()=>tHelp('hint');$('#tShow').onclick=()=>tHelp('show');
 $('#tSubmit').onclick=tSubmit;$('#tQuit').onclick=tQuit;
 $('#tRetry').onclick=tOpen;$('#tBack').onclick=()=>{tView('none');newQ()};
 $('#reset').onclick=()=>{const b=$('#reset');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Click again to reset all progress';setTimeout(()=>{delete b.dataset.arm;b.textContent='Reset my progress'},4000);return}delete b.dataset.arm;b.textContent='Reset my progress';P.solved={};P.tests={};save();renderTop()};
+KIT.hosts('Linear inequalities',sheetSecs);
 tView('none');newQ();
 </script>
 </body></html>

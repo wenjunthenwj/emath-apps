@@ -5,6 +5,9 @@
 <title>Simultaneous Equations Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css">
+<script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
 <style>
 /* Simultaneous Equations Lab: Sec 2 Chapter 1. Question and its board on the left (sticky on wide screens), the steps on the right. */
 :root{
@@ -270,6 +273,74 @@ body.intest .tabs,body.intest .modeblurb,body.intest .modes,body.intest #tOpen{d
 @media(max-width:560px){.colg{font-size:21px;grid-template-columns:44px minmax(70px,auto) minmax(70px,auto) 24px minmax(64px,auto) 44px}.colg .res .box{width:64px}.tile{font-size:20px;padding:7px 9px}.eqs{font-size:19px}.eqsign{font-size:24px}}
 @media(max-width:700px){.tbar{position:static}body.testing .paper{top:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---- shared maths kit: tabs bar with the level row, maths answer boxes, keypad, Explore and cheat sheet ---- */
+html,body{font-size:16px}
+.page{grid-template-columns:minmax(0,1fr)}
+.tabsbar{display:flex;flex-wrap:wrap;gap:0 16px;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--line);min-width:0}
+.tabsbar .tabs{border-bottom:0;margin:0;flex:1 1 100%;min-width:0}
+.lvwrap{display:flex;align-items:center;gap:8px;padding:8px 0;margin-left:auto}
+.lvwrap .lvl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.modes{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);padding:3px;gap:2px}
+.modes button{border:0;background:transparent;padding:8px 16px;font-weight:600;font-size:14px;cursor:pointer;border-radius:9px;min-height:38px}
+.modes button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+.modes button.xpb{color:#7C3AED}.modes button.xpb[aria-pressed="true"]{background:#7C3AED;color:#fff}
+@media(max-width:700px){.lvwrap{margin-left:0;width:100%}.lvwrap .lvl{display:none}.modes button{padding:8px 13px}}
+.btn.hintb{background:#FEF3C7;border-color:#E3B341}.btn.showb{background:#FDE2E4;border-color:#E58A95}
+m-box{display:inline-block;vertical-align:middle;min-width:84px;max-width:100%;border:2px dashed var(--acc);border-radius:9px;background:#FFF8E6;color:var(--ink);text-align:center;margin:2px 4px;line-height:1.2;transition:border-color .15s}
+m-box math-field{display:block;width:100%;min-width:0;border:0;outline:none;background:transparent;font-size:21px;padding:3px 6px;--caret-color:var(--acc);--selection-background-color:#C7D2FE;--contains-highlight-background-color:transparent;--placeholder-color:#8A97AA;--placeholder-opacity:1}
+m-box math-field::part(virtual-keyboard-toggle),m-box math-field::part(menu-toggle){display:none}
+m-box input.plain{width:100%;border:0;background:transparent;font:19px var(--f-math);text-align:center;padding:6px 8px;outline:none}
+m-box:focus-within{border-style:solid;background:var(--card);box-shadow:0 0 0 3px var(--acc-soft)}
+m-box.sm{min-width:66px}m-box.lg{min-width:130px}m-box.xl{min-width:min(100%,260px)}
+m-box.bad{border-color:var(--bad);background:var(--bad-soft)}m-box.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+m-box[disabled]{opacity:.85}
+.mkeys{display:inline-flex;gap:6px;flex-wrap:wrap;padding:6px;border-radius:12px;background:var(--paper);border:1px solid var(--line);vertical-align:middle;max-width:100%}
+.mkeys button{min-width:44px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--card);font:18px var(--f-math);cursor:pointer;display:inline-grid;place-items:center;padding:2px 8px}
+.mkeys button:hover{border-color:var(--acc)}
+.mkeys button .ML__latex{font-size:16px;pointer-events:none}
+.mkeys .kw{font:600 14px var(--f-body);min-width:38px}
+/* explore */
+.xp{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.xp{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}}
+.xpc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;gap:12px;min-width:0;align-content:start;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(20,40,80,.35)}
+.xpc h2{margin:0;font:700 clamp(21px,2.6vw,26px)/1.2 var(--f-display)}
+.xpc p{margin:0}
+.xps{display:grid;gap:3px}
+.xps label{font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.xps input{width:100%;accent-color:#7C3AED;height:26px}
+.xpb2{display:flex;flex-wrap:wrap;gap:6px}
+.xpb2 button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-weight:600;font-size:14.5px;cursor:pointer;min-height:40px}
+.xpb2 button[aria-pressed="true"]{background:#7C3AED;border-color:#7C3AED;color:#fff}
+.xpsay{font-size:16.5px;padding:10px 14px;border-radius:12px;background:#F3ECFE;border:1px solid #7C3AED;overflow-x:auto;overflow-y:hidden}
+.xpsay p+p{margin-top:6px}
+.xptry{font-size:15px;color:var(--ink-soft)}.xptry b{color:var(--ink)}
+.xpv{min-width:0}.xpv svg{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:14px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.xpv svg text{font-family:var(--f-math);font-size:16px;fill:var(--ink)}
+.xpv svg .drag{cursor:grab;touch-action:none}
+.xpv svg .tap{cursor:pointer}
+/* cheat sheet */
+.sheet{columns:3 380px;column-gap:16px}
+.sheet .sec{break-inside:avoid;margin:0 0 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;gap:9px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.sheet .sec h3{margin:0;font:700 19px var(--f-display)}
+.sheet .sec p,.sheet .sec li{margin:0;font-size:15.5px}
+.sheet .sec ul,.sheet .sec ol{margin:0;padding-left:20px;display:grid;gap:5px}
+.sheet .key{padding:9px 12px;border-radius:10px;background:var(--acc-soft);border:1px solid var(--acc);overflow-x:auto;overflow-y:hidden;font-size:18px;text-align:center}
+.sheet .eg{padding:9px 12px;border-radius:10px;background:var(--paper);border:1px dashed var(--line);overflow-x:auto;overflow-y:hidden;font-size:17px;display:grid;gap:5px}
+.sheet .eg>div{line-height:1.7}
+.sheet .warn{padding:8px 12px;border-radius:10px;background:var(--sel-soft);border:1px solid var(--sel);font-size:15px}
+.sheet .fig svg{display:block;margin:0 auto;width:100%;max-width:340px;height:auto}
+.sheet .fig svg text,.sheet .figs svg text{font-family:var(--f-math);font-size:15px;fill:var(--ink)}
+.sheet .figs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.sheet .figs>div{flex:1 1 120px;max-width:190px;text-align:center;font-size:14px}.sheet .figs svg{width:100%;height:auto;display:block}
+.sheet table{border-collapse:collapse;width:100%;font-size:15px}.sheet td,.sheet th{border:1px solid var(--line);padding:6px 8px;text-align:left}.sheet th{background:var(--paper)}
+.sheethead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.sheethead h2{margin:0;font:700 26px var(--f-display)}
+body.cheat #tOpen{display:none!important}
+body.testing #cOpen,body.intest #cOpen,body.testing .tabsbar,body.intest .tabsbar{display:none!important}
+@media(max-width:560px){.sheet .key{font-size:15px}.sheet .eg{font-size:15px}.xpc{padding:14px 12px}m-box math-field{font-size:19px}}
+@media print{.tabsbar,.topR,.credit,.foot,#hubHome,.sheethead button{display:none!important}.sheet .sec{break-inside:avoid}}
+#xpHost,#shHost{display:none;min-width:0}
+body.xpon:not(.intest):not(.cheat) #xpHost,body.cheat #shHost{display:block}
+body.xpon:not(.intest):not(.cheat) #main,body.cheat #main,body.cheat .tabsbar,body.cheat .modeblurb,body.cheat .foot{display:none!important}
 </style></head><body>
 <div class="page">
   <header class="top">
@@ -278,12 +349,7 @@ body.intest .tabs,body.intest .modeblurb,body.intest .modes,body.intest #tOpen{d
       <p>Sec 2 · Chapter 1 Linear graphs and simultaneous linear equations</p>
     </div>
     <div class="topR">
-      <div class="toprow"><button class="btn tbtn" id="tOpen" type="button">Test yourself</button>
-      <div class="modes" role="group" aria-label="Difficulty" id="modes">
-        <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
-        <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
-        <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
-      </div></div>
+      <div class="toprow"><button class="btn tbtn" id="cOpen" type="button" aria-pressed="false">Cheat sheet</button><button class="btn tbtn" id="tOpen" type="button">Test yourself</button></div>
       <div class="overall" aria-live="polite">
         <div class="t"><span id="overallText"></span><span id="overallSub"></span></div>
         <div class="bar"><i id="overallBar"></i></div>
@@ -310,7 +376,10 @@ body.intest .tabs,body.intest .modeblurb,body.intest .modes,body.intest #tOpen{d
     <div class="row"><button class="btn small thint" id="tHint" type="button">Hint</button><button class="btn small tsol" id="tShow" type="button">Show solution</button></div>
     <div class="row" style="margin-left:auto"><button class="btn small primary" id="tSubmit" type="button">Submit test</button><button class="btn small soft" id="tQuit" type="button">Quit test</button></div>
   </section>
-  <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
+  <div class="tabsbar">
+    <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
+    <div class="lvwrap"><span class="lvl">Level</span><div class="modes" role="group" aria-label="Difficulty" id="modes"><button type="button" data-mode="easy">Easy</button><button type="button" data-mode="medium">Medium</button><button type="button" data-mode="hard">Hard</button><button type="button" class="xpb" data-mode="explore">Explore</button></div></div>
+  </div>
   <p class="modeblurb" id="modeblurb"></p>
   <div class="grid" id="main">
     <section class="paper" id="paper" aria-label="Question"></section>
@@ -321,6 +390,128 @@ body.intest .tabs,body.intest .modeblurb,body.intest .modes,body.intest #tOpen{d
 </div>
 <script>
 'use strict';
+/* ================= shared maths kit =================
+   <m-box>: an answer box that is a MathLive editor. .value reads as plain text the app's checks understand:
+   3/4, -2, 2 1/2, 6x^2-5x, sqrt(136), 3pi. Any [data-mk] button types into the box last used.
+   KIT.evalNum works out typed working such as 2(-3)+1. KIT.explore / KIT.sheet draw the Explore view and the cheat sheet. */
+const KIT=(()=>{
+ const HAS=()=>!!(window.customElements&&customElements.get('math-field'));
+ try{if(window.MathfieldElement){MathfieldElement.fontsDirectory='https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/';MathfieldElement.soundsDirectory=null}}catch(e){}
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const ml=(t,display)=>{try{return MathLive.convertLatexToMarkup(t,{mathstyle:display?'displaystyle':'textstyle'})}catch(e){return esc(t)}};
+ const r=s=>String(s==null?'':s).replace(/@([^@]+)@/g,(m,t)=>ml(t));      // @latex@ inside ordinary text
+ /* ---- latex to plain text ---- */
+ function plain(L){
+  let s=String(L||'').replace(/\\(?:placeholder|mathrm|text|operatorname)(?:\[[^\]]*\])?\{([^{}]*)\}/g,'$1').replace(/\\(?:left|right|,|;|:|!|displaystyle|bigl|bigr)/g,'').replace(/\\ /g,' ').replace(/\{,\}/g,',').replace(/\\lbrack/g,'[').replace(/\\rbrack/g,']');
+  let i=0;
+  const arg=()=>{while(s[i]===' ')i++;if(s[i]==='{'){i++;const o=run('}');i++;return o}if(s[i]==='\\'){const m=/^\\[a-zA-Z]+/.exec(s.slice(i));if(m)return cmd()}return s[i++]||''};
+  const wrap=a=>/^-?[\d.]+$|^[a-zA-Z]$/.test(a)?a:'('+a+')';
+  function cmd(){const m=/^\\([a-zA-Z]+|.)/.exec(s.slice(i));i+=m[0].length;const c=m[1];
+   if(c==='frac'||c==='dfrac'||c==='tfrac'){const a=arg(),b=arg();return '\u0001'+wrap(a)+'/'+wrap(b)+'\u0002'}
+   if(c==='sqrt'){if(s[i]==='['){const j=s.indexOf(']',i),n=s.slice(i+1,j);i=j+1;return (n==='3'?'cbrt(':'sqrt(')+arg()+')'}return 'sqrt('+arg()+')'}
+   return ({pi:'pi',times:'*',cdot:'*',div:'/',degree:'°',circ:'°',lt:'<',gt:'>',le:'<=',leq:'<=',ge:'>=',geq:'>=',ne:'≠',theta:'θ','%':'%'})[c]||''}
+  function run(stop){let o='';while(i<s.length&&s[i]!==stop){const c=s[i];
+    if(c==='\\'){o+=cmd();continue}
+    if(c==='^'){i++;const a=arg();o+=a==='°'?'°':'^'+(/^\w$|^\d+$/.test(a)?a:'('+a+')');continue}
+    if(c==='_'){i++;arg();continue}
+    if(c==='{'){i++;o+=run('}');i++;continue}
+    o+=c;i++}return o}
+  let out=run('\u0003');
+  // 2\frac12 is a mixed number; (a)/(b) next to a letter or bracket needs its own brackets
+  out=out.replace(/(\d)\u0001(\d+\/\d+)\u0002/g,'$1 $2').replace(/\u0001([^\u0001\u0002]*)\u0002(?=[a-zA-Z(\d])/g,'($1)').replace(/([a-zA-Z)\d/])\u0001([^\u0001\u0002]*)\u0002/g,'$1($2)').replace(/[\u0001\u0002]/g,'');
+  return out.replace(/\s+/g,' ').trim()}
+ /* ---- numbers and working: 3, -2, 4.5, 2/3, 2 1/2, 2(-3)+1, 1/2 pi 4^2, sqrt(136) ---- */
+ function evalNum(raw){let s=String(raw==null?'':raw).replace(/[−–—]/g,'-').replace(/×|·/g,'*').replace(/÷/g,'/').replace(/π/g,'pi').replace(/²/g,'^2').replace(/³/g,'^3').replace(/(\d) (\d+)\/(\d+)/g,(m,w,n,d)=>'('+w+'+'+n+'/'+d+')');
+  s=s.replace(/(\d+)\((\d+)\+(\d+)\/(\d+)\)/g,(m,a,w,n,d)=>'('+a+w+'+'+n+'/'+d+')').replace(/\s+/g,'').replace(/^[a-zA-Z]=/,'');if(!s)return NaN;
+  const t=[];let i=0;while(i<s.length){let m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));if(m){t.push(+m[0]);i+=m[0].length;continue}if(s.startsWith('sqrt',i)){t.push('r');i+=4;continue}if(s.startsWith('pi',i)){t.push(Math.PI);i+=2;continue}if('+-*/^()'.includes(s[i])){t.push(s[i++]);continue}return NaN}
+  let p=0;const eat=c=>t[p]===c?(p++,true):false,atomNext=()=>typeof t[p]==='number'||t[p]==='('||t[p]==='r';
+  const sum=()=>{let v=prod();for(;;){if(eat('+'))v+=prod();else if(eat('-'))v-=prod();else return v}};
+  const prod=()=>{let v=un();for(;;){if(eat('*'))v*=un();else if(eat('/'))v/=un();else if(atomNext())v*=pow();else return v}};
+  const un=()=>eat('-')?-un():eat('+')?un():pow();
+  const pow=()=>{const b=atom();return eat('^')?Math.pow(b,un()):b};
+  const atom=()=>{if(typeof t[p]==='number')return t[p++];if(eat('r'))return Math.sqrt(atom());if(eat('(')){const v=sum();if(!eat(')'))throw 0;return v}throw 0};
+  try{const v=sum();return p===t.length&&isFinite(v)?v:NaN}catch(e){return NaN}}
+ const isWorking=raw=>/sqrt|pi|π|[\d)]\s*[+*×÷(^]|[\d)]\s*[-−]/.test(String(raw).replace(/^\s*[-−]/,''));
+ /* ---- the answer box ---- */
+ let last=null;
+ class MBox extends HTMLElement{
+  connectedCallback(){if(this._f)return;const ph=this.getAttribute('placeholder')||'',lab=this.getAttribute('aria-label')||'answer';
+   let f;if(HAS()){f=document.createElement('math-field');f.setAttribute('math-mode-space','\\,');f.setAttribute('math-virtual-keyboard-policy',matchMedia('(pointer: coarse)').matches?'auto':'manual');
+     if(ph)f.setAttribute('placeholder','\\text{'+ph+'}')}
+   else{f=document.createElement('input');f.className='plain';f.placeholder=ph;f.autocomplete='off'}
+   f.setAttribute('aria-label',lab);this._f=f;this.appendChild(f);
+   if(HAS())try{f.smartFence=true;f.popoverPolicy='off';f.menuItems=[];f.inlineShortcuts={pi:'\\pi',sqrt:'\\sqrt{#?}','*':'\\times'}}catch(e){}
+   f.addEventListener('focusin',()=>{last=this;this.dispatchEvent(new Event('focus'))});f.addEventListener('focus',()=>{last=this});
+   f.addEventListener('focusout',()=>this.dispatchEvent(new Event('blur')));
+   const v=this._v!=null?this._v:this.getAttribute('value'),L=this.getAttribute('data-latex');if(L&&HAS())f.setValue(L,{silenceNotifications:true});else if(v)this.value=v;
+   if(this.hasAttribute('disabled'))this.disabled=true}
+  get value(){const f=this._f;if(!f)return this._v||'';return f.tagName==='INPUT'?f.value:plain(f.getValue('latex'))}
+  set value(v){v=String(v==null?'':v);this._v=v;const f=this._f;if(!f)return;if(f.tagName==='INPUT'){f.value=v;return}
+   f.setValue(toTex(v),{silenceNotifications:true})}
+  get latex(){const f=this._f;return f&&f.tagName!=='INPUT'?f.getValue('latex'):this.value}
+  get disabled(){return this.hasAttribute('disabled')}
+  set disabled(b){this.toggleAttribute('disabled',!!b);const f=this._f;if(f){if(f.tagName==='INPUT')f.disabled=!!b;else f.readOnly=!!b}}
+  focus(){if(this._f&&!this.disabled)this._f.focus({preventScroll:true})}
+  select(){try{this._f.select()}catch(e){}}
+  key(k){const f=this._f;if(!f||this.disabled)return;const d=KEYS[k]||{c:k,p:k};this.focus();
+   if(f.tagName==='INPUT'){if(k==='del'){f.value=f.value.slice(0,-1)}else f.value+=d.p||''}
+   else if(d.x)f.executeCommand(d.x);else f.executeCommand(['insert',d.c,{focus:true,selectionMode:'placeholder'}]);
+   this.dispatchEvent(new Event('input',{bubbles:true}))}
+ }
+ customElements.define('m-box',MBox);
+ /* plain text to latex, for values the app fills in */
+ function toTex(v){let s=String(v).replace(/[−–]/g,'-').replace(/π|pi/g,'\\pi ').replace(/²/g,'^2').replace(/³/g,'^3').replace(/⁴/g,'^4');
+  let q;do{q=s;s=s.replace(/sqrt\(([^()]*)\)/g,'\\sqrt{$1}').replace(/cbrt\(([^()]*)\)/g,'\\sqrt[3]{$1}').replace(/\(([^()]+)\)\/\(([^()]+)\)/g,'\\frac{$1}{$2}').replace(/([\d.]+|[a-z])\/([\d.]+|[a-z])/g,'\\frac{$1}{$2}')}while(q!==s);
+  return s.replace(/\^\(([^()]*)\)/g,'^{$1}').replace(/\^(\d\d+)/g,'^{$1}').replace(/\*/g,'\\times ')}
+ const KEYS={neg:{h:'−',t:'-',c:'-',p:'-',l:'minus'},plus:{h:'+',t:'+',c:'+',p:'+',l:'plus'},times:{t:'\\times',c:'\\times ',p:'*',l:'times'},div:{t:'\\div',c:'\\div ',p:'/',l:'divide'},
+  frac:{t:'\\frac{\\square}{\\square}',c:'\\frac{#@}{#?}',p:'/',l:'fraction'},sq:{t:'\\square^2',c:'#@^{2}',p:'^2',l:'squared'},cube:{t:'\\square^3',c:'#@^{3}',p:'^3',l:'cubed'},pow:{t:'\\square^{\\square}',c:'#@^{#?}',p:'^',l:'power'},
+  cbrt:{t:'\\sqrt[3]{\\square}',c:'\\sqrt[3]{#0}',p:'cbrt(',l:'cube root'},
+  sqrt:{t:'\\sqrt{\\square}',c:'\\sqrt{#0}',p:'sqrt(',l:'square root'},pi:{t:'\\pi',c:'\\pi ',p:'pi',l:'pi'},deg:{t:'\\square^{\\circ}',c:'^{\\circ}',p:'°',l:'degrees'},
+  par:{t:'(\\,)',c:'\\left(#0\\right)',p:'(',l:'brackets'},dot:{t:'.',c:'.',p:'.',l:'decimal point'},comma:{t:',',c:',',p:',',l:'comma'},pct:{t:'\\%',c:'\\%',p:'%',l:'percent'},
+  left:{x:'moveToPreviousChar',l:'move left',w:'←'},right:{x:'moveToNextChar',l:'move right',w:'→'},del:{x:'deleteBackward',l:'delete',w:'⌫'}};
+ const keysH=(ids,o)=>'<span class="mkeys" role="group" aria-label="Maths keys">'+ids.concat(['left','right','del']).map(k=>{const d=KEYS[k]||{t:k,l:k};return `<button type="button" class="${d.w?'kw':''}" data-mk="${k}" tabindex="-1" title="${d.l}" aria-label="${d.l}">${d.w||d.h||ml(d.t)}</button>`}).join('')+'</span>';
+ const vis=b=>b&&b.isConnected&&!b.disabled&&b.getClientRects().length>0;
+ function target(btn){const host=btn.closest('.step,.xpc,.steps,.paper,#main')||document;if(vis(last)&&(host===document||host.contains(last)||!host.querySelector('m-box')))return last;
+  const all=[...host.querySelectorAll('m-box')].filter(vis);const pool=all.length?all:[...document.querySelectorAll('#main m-box')].filter(vis);return pool.find(b=>!b.classList.contains('good'))||pool[0]}
+ document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('[data-mk]'))e.preventDefault()});
+ document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('[data-mk]'))e.preventDefault()});
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mk]');if(!b)return;const m=target(b);if(m)m.key(b.dataset.mk)});
+ /* ---- Explore view: {title, intro, controls:[...], draw(state)->svg string, say(state)->html, tryIt} ----
+    controls: {k,label,min,max,step,fmt} slider | {k,opts:[[value,label],...]} buttons
+    drag: element with class "drag" and data-d="name" calls d.drag(state,name,x,y) in svg units; class "tap" data-t="name" calls d.tap(state,name) */
+ function explore(host,d){const S=d.S||(d.S=d.init());host.innerHTML='';const w=document.createElement('div');w.className='xp';host.appendChild(w);
+  const L=document.createElement('section');L.className='xpc';const V=document.createElement('section');V.className='xpc xpv';w.append(L,V);
+  L.innerHTML=`<h2>${r(d.title)}</h2><p>${r(d.intro)}</p><div class="xpctl" style="display:grid;gap:12px"></div><div class="xpsay" aria-live="polite"></div>${d.tryIt?`<p class="xptry"><b>Try this:</b> ${r(d.tryIt)}</p>`:''}`;
+  const ctl=L.querySelector('.xpctl'),say=L.querySelector('.xpsay');const syncs=[];
+  const paint=()=>{if(d.fix)d.fix(S);V.innerHTML=d.draw(S);say.innerHTML=r(d.say(S));syncs.forEach(f=>f())};
+  d.controls.forEach(c=>{if(c.opts){const g=document.createElement('div');g.className='xpb2';if(c.label){const s=document.createElement('b');s.innerHTML=r(c.label);s.style.alignSelf='center';g.appendChild(s)}
+     c.opts.forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.innerHTML=r(l);b.onclick=()=>{if(c.act)c.act(S,v);else S[c.k]=v;paint()};g.appendChild(b);syncs.push(()=>{if(c.k){b.setAttribute('aria-pressed',String(S[c.k]===v))}if(c.show)g.hidden=!c.show(S)})});ctl.appendChild(g)}
+    else{const g=document.createElement('div');g.className='xps';g.innerHTML=`<label><span>${r(typeof c.label==='function'?c.label(S):c.label)}</span><span class="xv"></span></label><input type="range" min="${c.min}" max="${c.max}" step="${c.step||1}" aria-label="${esc(String(c.aria||c.k))}">`;
+     const i=g.querySelector('input'),xv=g.querySelector('.xv');i.oninput=()=>{S[c.k]=+i.value;if(c.on)c.on(S);paint()};syncs.push(()=>{if(+i.value!==S[c.k])i.value=S[c.k];xv.innerHTML=r(c.fmt?c.fmt(S[c.k],S):'@'+String(S[c.k])+'@');if(c.show)g.hidden=!c.show(S)});ctl.appendChild(g)}});
+  let dg=null;const pt=e=>{const svg=V.querySelector('svg');const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+  V.addEventListener('pointerdown',e=>{const t=e.target.closest('.drag');if(t){dg=t.dataset.d;e.preventDefault();try{V.setPointerCapture(e.pointerId)}catch(_){}}});
+  V.addEventListener('pointermove',e=>{if(dg==null)return;const p=pt(e);d.drag(S,dg,p.x,p.y);paint()});
+  const end=()=>{dg=null};V.addEventListener('pointerup',end);V.addEventListener('pointercancel',end);
+  V.addEventListener('click',e=>{const t=e.target.closest('.tap');if(t){const p=pt(e);d.tap(S,t.dataset.t,p.x,p.y);paint()}});
+  paint()}
+ /* a small coordinate grid for Explore pictures: g.X, g.Y map to svg units */
+ function grid(o){const W=o.W||560,H=o.H||440,P=30;const X=x=>P+(x-o.x0)*(W-2*P)/(o.x1-o.x0),Y=y=>H-P-(y-o.y0)*(H-2*P)/(o.y1-o.y0);const f=n=>n.toFixed(1);let s='';
+  for(let x=Math.ceil(o.x0);x<=o.x1;x++)s+=`<line x1="${f(X(x))}" x2="${f(X(x))}" y1="${P}" y2="${H-P}" stroke="#E6ECF3"/>`+(x&&x%(o.sx||2)===0?`<text x="${f(X(x))}" y="${f(Y(0)+17)}" text-anchor="middle" style="font-size:13px">${String(x).replace('-','−')}</text>`:'');
+  for(let y=Math.ceil(o.y0);y<=o.y1;y++)s+=`<line y1="${f(Y(y))}" y2="${f(Y(y))}" x1="${P}" x2="${W-P}" stroke="#E6ECF3"/>`+(y&&y%(o.sy||2)===0?`<text x="${f(X(0)-7)}" y="${f(Y(y)+4)}" text-anchor="end" style="font-size:13px">${String(y).replace('-','−')}</text>`:'');
+  s+=`<path d="M${P-8} ${f(Y(0))}H${W-P+8}M${f(X(0))} ${H-P+8}V${P-8}" stroke="#14243A" stroke-width="1.7" fill="none"/><text x="${W-P+10}" y="${f(Y(0)-8)}" font-style="italic">x</text><text x="${f(X(0)+9)}" y="${P-8}" font-style="italic">y</text><text x="${f(X(0)-7)}" y="${f(Y(0)+17)}" text-anchor="end" style="font-size:13px" font-style="italic">O</text>`;
+  const line=(m,c,col,ex)=>{let a=o.x0,b=o.x1;if(m){const t=[(o.y0-c)/m,(o.y1-c)/m].sort((p,q)=>p-q);a=Math.max(a,t[0]);b=Math.min(b,t[1])}else if(c<o.y0||c>o.y1)return '';if(a>=b)return '';return `<line x1="${f(X(a))}" y1="${f(Y(m*a+c))}" x2="${f(X(b))}" y2="${f(Y(m*b+c))}" stroke="${col}" stroke-width="3" stroke-linecap="round" ${ex||''}/>`};
+  return {W,H,X,Y,ix:px=>o.x0+(px-P)*(o.x1-o.x0)/(W-2*P),iy:py=>o.y0+(H-P-py)*(o.y1-o.y0)/(H-2*P),line,open:lab=>`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(lab||'Graph')}">${s}`}}
+ function sheet(host,title,secs,back){host.innerHTML='';const h=document.createElement('div');h.className='sheethead';h.innerHTML=`<h2>${title}</h2><div><button class="btn" type="button">Print</button></div>`;h.querySelector('button').onclick=()=>print();
+  const g=document.createElement('div');g.className='sheet';secs.forEach(([t,b])=>{const s=document.createElement('section');s.className='sec';s.innerHTML=`<h3>${r(t)}</h3>${r(b)}`;g.appendChild(s)});host.append(h,g)}
+ /* one host each for Explore and the cheat sheet, placed after the question area; body classes switch between them */
+ /* keep the chosen tab in view when the tab bar scrolls sideways */
+ addEventListener('DOMContentLoaded',()=>{const t=document.getElementById('tabs');if(!t)return;const go=()=>{const b=t.querySelector('[aria-selected=true]');if(!b||t.scrollWidth<=t.clientWidth)return;const d=b.getBoundingClientRect(),w=t.getBoundingClientRect();if(d.left<w.left||d.right>w.right)t.scrollLeft+=d.left-w.left-(w.width-d.width)/2};
+  new MutationObserver(()=>requestAnimationFrame(go)).observe(t,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected']});go()});
+ function hosts(title,secs){const m=document.getElementById('main');['xpHost','shHost'].forEach(id=>{if(!document.getElementById(id)){const d=document.createElement('div');d.id=id;m.after(d)}});
+  const b=document.getElementById('cOpen');let made=false;b.onclick=()=>{const on=document.body.classList.toggle('cheat');if(on&&!made){sheet(document.getElementById('shHost'),title,typeof secs==='function'?secs():secs);made=true}b.textContent=on?'Back to practice':'Cheat sheet';b.setAttribute('aria-pressed',String(on));window.scrollTo({top:0})}}
+ function xpView(d){document.body.classList.toggle('xpon',!!d);if(d){const h=document.getElementById('xpHost');if(typeof d==='function'){h.innerHTML='';d(h)}else explore(h,d)}return !!d}
+ return {hosts,xpView,ml,r,plain,evalNum,isWorking,keysH,explore,grid,sheet,toTex}})();
+
 /* ================= helpers ================= */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const MINUS='−';
@@ -349,7 +540,7 @@ function eqH(E){return sideH([{c:E.a,v:'x'},{c:E.b,v:'y'}])+' = '+nH(E.k)}
 function signedH(c,vr){const a=Math.abs(c);return (c<0?MINUS:'+')+(vr?(a===1?'':a)+v(vr):a)}   // +7y, −6y, +4
 function coefH(c,vr){const a=Math.abs(c);return (c<0?MINUS:'')+(vr?(a===1?'':a)+v(vr):a)}       // 3x, −x, 4
 function parseNum(s){s=String(s==null?'':s).trim().replace(/[−–—]/g,'-').replace(/\s+/g,'').replace(/^\+/,'');if(!s)return NaN;
- let m=s.match(/^\(?(-?)(\d*\.?\d+)\)?(?:\/(-?\d*\.?\d+))?$/);if(!m)return NaN;let x=+m[2];if(m[3]!==undefined){const d=+m[3];if(!d)return NaN;x=x/d}return m[1]?-x:x}
+ let m=s.match(/^\(?(-?)(\d*\.?\d+)\)?(?:\/(-?\d*\.?\d+))?$/);if(!m)return KIT.evalNum(s);let x=+m[2];if(m[3]!==undefined){const d=+m[3];if(!d)return NaN;x=x/d}return m[1]?-x:x}
 /* coefficient of a letter typed by the student: "13y", "13", "y", "-y" */
 function parseCoef(s,vr){s=String(s==null?'':s).trim().replace(/[−–—]/g,'-').replace(/\s+/g,'').replace(/\*/g,'');if(vr)s=s.replace(new RegExp(vr+'$'),'');if(s===''||s==='+')return 1;if(s==='-')return -1;return parseNum(s)}
 function parseCoefStrict(s,vr){const raw=String(s==null?'':s).trim();if(!raw)return NaN;return parseCoef(raw,vr)}
@@ -363,10 +554,10 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
 /* ================= state & engine ================= */
 const G={tab:'graph',mode:'easy',q:null,last:{},rendering:false};
 let TEST=null;
-const MODES={easy:'Easy',medium:'Medium',hard:'Hard'};
+const MODES={easy:'Easy',medium:'Medium',hard:'Hard',explore:'Explore'};
 function tabOf(id){return TABS.find(t=>t.id===id)}
 
-function newQ(){const tb=tabOf(G.tab);let q,g=0;do{q=tb.gen(G.mode)}while(q.key&&q.key===G.last[G.tab]&&g++<12);G.last[G.tab]=q.key;setQ(q)}
+function newQ(){if(KIT.xpView(G.mode==='explore'&&XPL[G.tab])){renderTop();return}const tb=tabOf(G.tab);let q,g=0;do{q=tb.gen(G.mode)}while(q.key&&q.key===G.last[G.tab]&&g++<12);G.last[G.tab]=q.key;setQ(q)}
 function prepQ(q,tab,mode){q.tab=tab;q.mode=mode;q.si=0;q.sums=[];q.help={};q.steps.forEach((s,i)=>q.help[i]={wrong:0,hint:0,shown:0,done:0,auto:0});q.dnd=null;return q}
 function setQ(q){G.q=prepQ(q,G.tab,G.mode);renderTop();renderPaper();renderSteps()}
 
@@ -374,7 +565,7 @@ function renderTop(){
  const tabs=$('#tabs');tabs.innerHTML='';
  TABS.forEach(t=>{const n=Object.values(P.solved[t.id]||{}).reduce((a,b)=>a+b,0);const b=el('button',null,`<span class="ic">${t.ic}</span>${t.name}${n?`<span class="tc">${n}</span>`:''}`);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',t.id===G.tab);b.onclick=()=>{if(TEST)return;G.tab=t.id;newQ()};tabs.appendChild(b)});
  $$('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===G.mode));
- const tb=tabOf(G.tab);$('#modeblurb').innerHTML=`<b>${MODES[G.mode]}:</b> ${tb.blurb[G.mode]}`;
+ const tb=tabOf(G.tab);$('#modeblurb').innerHTML=`<b>${MODES[G.mode]}:</b> ${G.mode==='explore'?'change the picture and see what happens. Nothing here is marked.':tb.blurb[G.mode]}`;
  let tot=0,cells=0;TABS.forEach(t=>['easy','medium','hard'].forEach(m=>{const c=(P.solved[t.id]||{})[m]||0;tot+=c;cells+=Math.min(c,3)}));
  $('#overallText').textContent=tot?`Questions solved: ${tot}`:'Pick a part and start.';
  $('#overallSub').textContent=`${Math.round(cells/36*100)}% of the levels practised`;
@@ -405,7 +596,7 @@ function renderSteps(){
 }
 function mountStep(q,s,i,st){
  const b=el('div','step-b'),body=el('div','sb'),fb=el('p','fb');fb.setAttribute('aria-live','polite');
- const tools=el('div','row tools prac','<button class="btn small" type="button">Hint</button><button class="btn small" type="button">Show me</button>');
+ const tools=el('div','row tools prac','<button class="btn small hintb" type="button">Hint</button><button class="btn small showb" type="button">Show solution</button>');
  b.appendChild(body);b.appendChild(fb);b.appendChild(tools);st.appendChild(b);
  const c={el:body,q,i,step:s,fbEl:fb,
   fb(h,cls='hint'){fb.className='fb '+(cls||'');fb.innerHTML=h||''},
@@ -418,13 +609,13 @@ function mountStep(q,s,i,st){
 }
 function doHint(q,c){q.help[c.i].hint=1;const s=c.step;const h=typeof s.hint==='function'?s.hint(c):s.hint;c.fb(h||'Look carefully at the board.','hint');if(TEST)tDots()}
 function doShow(q,c){q.help[c.i].shown=1;if(TEST)tDots();c.step.solve(c)}
-function focusNow(){const i=document.querySelector('#steps .step.now input');if(i&&window.matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true})}
+function focusNow(){const i=document.querySelector('#steps .step.now m-box');if(i&&window.matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true})}
 function onFinish(q){if(TEST){tDone();return}const t=q.tab;P.solved[t]=P.solved[t]||{};P.solved[t][q.mode]=(P.solved[t][q.mode]||0)+1;save();renderTop()}
 function finishCard(q){
  const f=el('div','finish');
  if(TEST){f.innerHTML=`<div class="fh"><h3 class="tfin"></h3><button class="btn primary tNext" type="button">Next question</button></div><p class="tfinp"></p>`;f.querySelector('.tNext').onclick=tNextOpen;tFinBox(f)}
  else{const used=Object.values(q.help).filter(h=>h.shown).length;
-  f.innerHTML=`<div class="fh"><h3>Well done!</h3><button class="btn primary" type="button">New question</button></div><p>${used?`You used “Show me” on ${used} step${used>1?'s':''}. Try another one on your own.`:'All steps done. Try a new question or a harder level.'}</p>`;
+  f.innerHTML=`<div class="fh"><h3>Well done!</h3><button class="btn primary" type="button">New question</button></div><p>${used?`You used “Show solution” on ${used} step${used>1?'s':''}. Try another one on your own.`:'All steps done. Try a new question or a harder level.'}</p>`;
   f.querySelector('button').onclick=newQ}
  if(q.finalHtml){const w=el('div','work',q.finalHtml());f.appendChild(w)}
  return f;
@@ -435,10 +626,10 @@ function finishCard(q){
 function inputStep(o){return{title:o.title,lt:o.lt,hint:o.hint,skill:o.skill,mount(c){
   const lead=o.lead?(typeof o.lead==='function'?o.lead(c.q):o.lead):'';
   const fields=typeof o.fields==='function'?o.fields(c.q):o.fields;c.fields=fields;
-  const rows=[];fields.forEach((f,k)=>{const g=f.g!=null?f.g:'k'+k;let r=rows.find(r=>r.g===g);if(!r){r={g,h:''};rows.push(r)}r.h+=`${f.pre||''}<input class="box${f.sz?' '+f.sz:''}" data-k="${k}" autocomplete="off" spellcheck="false" inputmode="text" aria-label="answer ${k+1}">${f.post||''}`});
+  const rows=[];fields.forEach((f,k)=>{const g=f.g!=null?f.g:'k'+k;let r=rows.find(r=>r.g===g);if(!r){r={g,h:''};rows.push(r)}r.h+=`${f.pre||''}<m-box class="box${f.sz?' '+f.sz:''}" data-k="${k}" aria-label="answer ${k+1}"></m-box>${f.post||''}`});
   c.el.innerHTML=(lead?`<div class="help">${lead}</div>`:'')+rows.map(r=>`<div class="eqrow">${r.h}</div>`).join('')+
    `<div class="row"><button class="btn primary" type="button">Check</button>${keysH()}</div>`;
-  const ins=[...c.el.querySelectorAll('input')];wireKeys(c.el,ins);
+  const ins=[...c.el.querySelectorAll('m-box')];wireKeys(c.el,ins);
   const check=()=>{let bad=[],msg='';
    fields.forEach((f,k)=>{const ans=typeof f.ans==='function'?f.ans(c.q):f.ans;const raw=ins[k].value;const x=f.vr!==undefined?parseCoefStrict(raw,f.vr):parseNum(raw);
     ins[k].classList.remove('bad','good');
@@ -451,9 +642,8 @@ function inputStep(o){return{title:o.title,lt:o.lt,hint:o.hint,skill:o.skill,mou
   ins.forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}}));
   if(o.onMount)o.onMount(c);
  },solve(c){c.done(o.sum(c.q))}}}
-function keysH(){return `<span class="keys prac-keys"><button type="button" data-key="−" tabindex="-1">−</button><button type="button" data-key="/" tabindex="-1">/</button><button type="button" data-key="." tabindex="-1">.</button></span>`}
-function wireKeys(root,ins){let last=ins[0];ins.forEach(i=>i.addEventListener('focus',()=>last=i));
- root.querySelectorAll('[data-key]').forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>{if(!last)return;const s=last.selectionStart??last.value.length,e2=last.selectionEnd??s;last.value=last.value.slice(0,s)+b.dataset.key+last.value.slice(e2);last.focus();last.setSelectionRange(s+1,s+1)}})}
+const keysH=()=>KIT.keysH(['neg','plus','frac','dot','x','y']);
+function wireKeys(){}   // the kit's keypad types into the box last used
 /* choice step. opts: [{h, ok, why}] (or fn(q) returning them) */
 function chipStep(o){return{title:o.title,lt:o.lt,hint:o.hint,skill:o.skill,mount(c){
   const opts=typeof o.opts==='function'?o.opts(c.q):o.opts;c.opts=opts;
@@ -539,7 +729,7 @@ function chooseXs(L,avoid,lo,hi,ylim){const c=[];for(let x=lo;x<=hi;x++){if(x===
  if(c.length<3)return null;const s=c.slice().sort((a,b)=>a-b);const mid=s.slice(1,-1);return[s[0],pick(mid),s[s.length-1]].sort((a,b)=>a-b)}
 function subWork(L,x){ // working to find y from x
  if(L.form==='mc')return `${v('y')} = ${L.m===1?'':L.m===-1?MINUS:nH(L.m)}(${sH(x)})${L.c?` ${L.c<0?MINUS:'+'} ${Math.abs(L.c)}`:''} = ${sH(yAt(L,x))}`;
- const ax=L.a*x,r=L.k-ax;return `${nH(L.a)}(${sH(x)}) ${L.b<0?MINUS:'+'} ${Math.abs(L.b)===1?'':Math.abs(L.b)}${v('y')} = ${nH(L.k)}, so ${coefH(L.b,'y')} = ${nH(L.k)} ${ax<0?'+':MINUS} ${Math.abs(ax)} = ${nH(r)}, so ${v('y')} = ${sH(yAt(L,x))}`}
+ const ax=L.a*x,r=L.k-ax;return `${L.a===1?'':L.a===-1?MINUS:nH(L.a)}(${sH(x)}) ${L.b<0?MINUS:'+'} ${Math.abs(L.b)===1?'':Math.abs(L.b)}${v('y')} = ${nH(L.k)}, so ${coefH(L.b,'y')} = ${nH(L.k)} ${ax<0?'+':MINUS} ${Math.abs(ax)} = ${nH(r)}, so ${v('y')} = ${sH(yAt(L,x))}`}
 const GRAPH_TB=[{L:[lineABK(1,1,3),lineABK(3,1,5)],src:'Adapted from Textbook 2A, Practise Now 2'},{L:[lineABK(2,1,4),lineABK(1,-1,-1)],src:'Adapted from Textbook 2A, Exercise 1B'},{L:[lineABK(3,1,2),lineABK(1,-1,-6)],src:'Adapted from Textbook 2A, Exercise 1B'}];
 function genGraph(mode){
  let L,p,qy,src='',xs=[null,null],guard=0;
@@ -580,10 +770,10 @@ function genGraph(mode){
 }
 function solve2(A,B2){const d=A.a*B2.b-B2.a*A.b;return{x:(A.k*B2.b-B2.k*A.b)/d,y:(A.a*B2.k-B2.a*A.k)/d}}
 function tableStep(i){return{title:q=>`Complete the table of values for ${Ldisp(q.L[i])}`,skill:'Completing a table of values',
- hint:c=>{const q=c.q,ins=[...c.el.querySelectorAll('input')];const k=Math.max(0,ins.findIndex(x=>!x.classList.contains('good')));return `Substitute ${v('x')} = ${sH(q.xs[i][k])}: ${subWork(q.L[i],q.xs[i][k])}.`},
+ hint:c=>{const q=c.q,ins=[...c.el.querySelectorAll('m-box')];const k=Math.max(0,ins.findIndex(x=>!x.classList.contains('good')));return `Substitute ${v('x')} = ${sH(q.xs[i][k])}: ${subWork(q.L[i],q.xs[i][k])}.`},
  mount(c){const q=c.q,xs=q.xs[i],Ln=q.L[i];
-  c.el.innerHTML=`<div class="tvw"><table class="tv l${i+1}"><tr><th>x</th>${xs.map(x=>`<td>${sH(x)}</td>`).join('')}</tr><tr><th>y</th>${xs.map((x,k)=>`<td class="in"><input class="box" data-k="${k}" autocomplete="off" aria-label="y when x = ${x}"></td>`).join('')}</tr></table></div><div class="row"><button class="btn primary" type="button">Check</button>${keysH()}</div>`;
-  const ins=[...c.el.querySelectorAll('input')];wireKeys(c.el,ins);
+  c.el.innerHTML=`<div class="tvw"><table class="tv l${i+1}"><tr><th>x</th>${xs.map(x=>`<td>${sH(x)}</td>`).join('')}</tr><tr><th>y</th>${xs.map((x,k)=>`<td class="in"><m-box class="box" data-k="${k}" aria-label="y when x = ${x}"></m-box></td>`).join('')}</tr></table></div><div class="row"><button class="btn primary" type="button">Check</button>${keysH()}</div>`;
+  const ins=[...c.el.querySelectorAll('m-box')];wireKeys(c.el,ins);
   const check=()=>{let bad=[],msg='';ins.forEach((inp,k)=>{const y=parseNum(inp.value),a=yAt(Ln,xs[k]);inp.classList.remove('bad','good');if(near(y,a))inp.classList.add('good');else{bad.push(inp);if(!msg)msg=isNaN(y)?'Fill in every box with a number.':`Check the column where ${v('x')} = ${sH(xs[k])}. ${near(y,-a)?'Watch the sign. ':''}Substitute carefully.`}});
    if(!bad.length){q.pts[i]=xs.map(x=>({x,y:yAt(Ln,x)}));c.done(`${xs.map(x=>P2(x,yAt(Ln,x))).join(', ')}`);return}bad.forEach(b=>{b.classList.add('bad');shake(b)});c.wrong(msg)};
   c.el.querySelector('.btn.primary').onclick=check;ins.forEach(x=>x.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}}))},
@@ -591,8 +781,8 @@ function tableStep(i){return{title:q=>`Complete the table of values for ${Ldisp(
 function ownTableStep(i){return{title:q=>`Choose three points on ${Ldisp(q.L[i])}`,skill:'Choosing points on a line',
  hint:c=>{const Ln=c.q.L[i];const good=[];for(let x=-5;x<=5&&good.length<4;x++){const y=yAt(Ln,x);if(isInt(y)&&y>=c.q.B.y0&&y<=c.q.B.y1)good.push(x)}return `Choose values of ${v('x')} that make ${v('y')} a whole number. For example, try ${v('x')} = ${good.map(sH).join(', ')}. Then ${subWork(Ln,good[0])}.`},
  mount(c){const q=c.q,Ln=q.L[i];
-  c.el.innerHTML=`<p class="help">Pick three different values of ${v('x')} from ${sH(q.B.x0)} to ${sH(q.B.x1)} and work out ${v('y')}. Choose ${v('x')} values that give whole-number ${v('y')} values between ${sH(q.B.y0)} and ${sH(q.B.y1)}, so the points are easy to plot.</p><div class="tvw"><table class="tv l${i+1}"><tr><th>x</th>${[0,1,2].map(k=>`<td class="in"><input class="box" data-r="x" data-k="${k}" autocomplete="off" aria-label="x value ${k+1}"></td>`).join('')}</tr><tr><th>y</th>${[0,1,2].map(k=>`<td class="in"><input class="box" data-r="y" data-k="${k}" autocomplete="off" aria-label="y value ${k+1}"></td>`).join('')}</tr></table></div><div class="row"><button class="btn primary" type="button">Check</button>${keysH()}</div>`;
-  const ins=[...c.el.querySelectorAll('input')];wireKeys(c.el,ins);const get=(r,k)=>ins.find(x=>x.dataset.r===r&&+x.dataset.k===k);
+  c.el.innerHTML=`<p class="help">Pick three different values of ${v('x')} from ${sH(q.B.x0)} to ${sH(q.B.x1)} and work out ${v('y')}. Choose ${v('x')} values that give whole-number ${v('y')} values between ${sH(q.B.y0)} and ${sH(q.B.y1)}, so the points are easy to plot.</p><div class="tvw"><table class="tv l${i+1}"><tr><th>x</th>${[0,1,2].map(k=>`<td class="in"><m-box class="box" data-r="x" data-k="${k}" aria-label="x value ${k+1}"></m-box></td>`).join('')}</tr><tr><th>y</th>${[0,1,2].map(k=>`<td class="in"><m-box class="box" data-r="y" data-k="${k}" aria-label="y value ${k+1}"></m-box></td>`).join('')}</tr></table></div><div class="row"><button class="btn primary" type="button">Check</button>${keysH()}</div>`;
+  const ins=[...c.el.querySelectorAll('m-box')];wireKeys(c.el,ins);const get=(r,k)=>ins.find(x=>x.dataset.r===r&&+x.dataset.k===k);
   const check=()=>{let msg='',bad=[];const pts=[];ins.forEach(x=>x.classList.remove('bad','good'));
    for(let k=0;k<3;k++){const X=parseNum(get('x',k).value),Y=parseNum(get('y',k).value);
     if(isNaN(X)||isNaN(Y)){bad.push(get('x',k),get('y',k));msg=msg||'Fill in both boxes in every column.';continue}
@@ -615,7 +805,7 @@ function plotStep(i){const lineName=q=>`line ${i+1}`;return{title:q=>`Plot the p
 
 /* ---------- Tab 2: parallel and coincident lines ---------- */
 const SOLN={one:'Exactly one solution',none:'No solution',inf:'Infinitely many solutions'};
-const LINES_TB=[[[1,1,1],[3,3,3],'inf'],[[2,3,-1],[20,30,-10],'inf'],[[1,-2,5],[5,-10,25],'inf'],[[1,1,1],[3,3,15],'none'],[[2,3,-1],[20,30,-40],'none'],[[1,-2,5],[5,-10,30],'none'],[[1,2,3],[2,4,6],'inf'],[[4,1,2],[4,1,-3],'none']];
+const LINES_TB=[[[1,1,1],[3,3,3],'inf'],[[2,3,-1],[20,30,-10],'inf'],[[1,-2,5],[5,-10,25],'inf'],[[1,1,1],[3,3,15],'none'],[[2,3,-1],[20,30,-40],'none'],[[1,-2,5],[5,-10,30],'none'],[[1,2,3],[2,4,6],'inf'],[[4,1,2],[4,1,-3],'none'],[[4,-2,6],[6,-3,11],'none','Adapted from XMSS Prelim 2022 Paper 1 Q7']];
 function mcOf(L){return{m:-L.a/L.b,c:L.k/L.b}}
 function genLines(mode){
  if(mode==='hard')return genLinesK();
@@ -624,7 +814,7 @@ function genLines(mode){
   if(kind==='one'){let p,qy,m2,c1,c2;do{p=R(-3,3);qy=R(-3,3);m2=pick([1,2,-1,-2,3,-3].filter(x=>x!==m));c1=qy-m*p;c2=qy-m2*p}while(Math.abs(c1)>5||Math.abs(c2)>5);L=[lineMC(m,c1),lineMC(m2,c2)];sol={x:p,y:qy}}
   else{const c1=R(-3,3);if(kind==='none'){let c2;do{c2=c1+pick([-4,-3,-2,2,3,4])}while(Math.abs(c2)>5);L=[lineMC(m,c1),lineMC(m,c2)]}
    else{const n=pick([2,3]);const L2=lineABK(-n*m,n,n*c1);L2.disp=Math.random()<.5?`${n}${v('y')} = ${sideH([{c:n*m,v:'x'},{c:n*c1,v:''}])}`:`${sideH([{c:n,v:'y'},{c:-n*m,v:'x'}])} = ${nH(n*c1)}`;L=[lineMC(m,c1),L2]}}}
- else{if(Math.random()<.35){const t=pick(LINES_TB);L=[lineABK(...t[0]),lineABK(...t[1])];kind=t[2];src='Adapted from Textbook 2A, Class Discussion: coincident and parallel lines'}
+ else{if(Math.random()<.35){const t=pick(LINES_TB);L=[lineABK(...t[0]),lineABK(...t[1])];kind=t[2];src=t[3]||'Adapted from Textbook 2A, Class Discussion: coincident and parallel lines'}
   else{kind=pick(['none','inf','one']);let a,b,k;do{a=R(-4,4);b=pick([1,2,3,-1,-2]);k=R(-6,6)}while(!a||gcd(gcd(a,b),k||a)!==1);
    const n=pick([2,3,-2,4]);if(kind==='inf')L=[lineABK(a,b,k),lineABK(n*a,n*b,n*k)];else if(kind==='none'){let k2;do{k2=R(-12,12)}while(k2===n*k);L=[lineABK(a,b,k),lineABK(n*a,n*b,k2)]}
    else{let a2,b2,k2;do{a2=R(-4,4);b2=pick([1,2,-1,3]);k2=R(-8,8)}while(near(a*b2,a2*b));L=[lineABK(a,b,k),lineABK(a2,b2,k2)]}
@@ -713,7 +903,9 @@ const ELIM_TB={
  medium:[{E:[[7,2,19],[7,8,13]],src:'Adapted from Textbook 2A, Practise Now 3'},{E:[[3,-1,-14],[2,1,-1]],src:'Adapted from Textbook 2A, Practise Now 3 (rearranged)'}],
  hard:[{E:[[3,2,8],[4,-1,7]],src:'Adapted from Textbook 2A, Worked Example 4'},{E:[[13,-6,20],[7,4,18]],src:'Adapted from Textbook 2A, Worked Example 5'},{E:[[2,3,18],[3,-1,5]],src:'Adapted from Textbook 2A, Practise Now 4'},
   {E:[[9,2,5],[7,-3,13]],src:'Adapted from Textbook 2A, Practise Now 5'},{E:[[5,-4,17],[2,-3,11]],src:'Adapted from Textbook 2A, Practise Now 5'},{E:[[6,5,2],[10,-4,65]],src:'Adapted from GCE O-Level 2024 Paper 1'},
-  {E:[[8,5,9],[6,-2,47]],src:'Adapted from GCE O-Level Specimen Paper 2 (2023)'},{E:[[3,5,-8],[4,13,2]],src:'Adapted from AISS Prelim 2025 Paper 1'},{E:[[5,4,49],[4,-5,-10]],src:'Adapted from GESS Prelim 2025 Paper 2'}]};
+  {E:[[8,5,9],[6,-2,47]],src:'Adapted from GCE O-Level Specimen Paper 2 (2023)'},{E:[[3,5,-8],[4,13,2]],src:'Adapted from AISS Prelim 2025 Paper 1'},{E:[[5,4,49],[4,-5,-10]],src:'Adapted from GESS Prelim 2025 Paper 2'},
+  {E:[[4,-3,18],[6,2,1]],src:'O-Level 2016 Paper 2 Q1(c)'},{E:[[6,-3,16],[9,2,11]],src:'O-Level 2020 Paper 2 Q1(b)'},{E:[[7,2,8],[2,-3,13]],src:'BPGHS Prelim 2023 Paper 1 Q6'},
+  {E:[[8,-3,25],[12,5,9]],src:'YCKSS Prelim 2025 Paper 1 Q13'},{E:[[4,-3,5],[6,5,-2]],src:'CHIJ St Theresa’s Convent Prelim 2022 Paper 2'},{E:[[4,7,-23],[6,-2,3]],src:'TPSS Prelim 2024 Paper 2'},{E:[[5,-3,11],[3,-1,9]],src:'Bendemeer Sec 4NA Prelim 2024 Paper 2 Q3'}]};
 function genElim(mode){
  let E,src='';
  if(Math.random()<(mode==='hard'?.4:.3)){const t=pick(ELIM_TB[mode]);E=t.E.map((r,i)=>EQ(...r,`(${i+1})`));src=t.src}
@@ -780,7 +972,7 @@ function elimBoard(b,q){
  const fr=sub&&q.flip.some(x=>x)?' flipr':'';
  h+=`<div class="c opc${fr}">${showOp}</div>`+cell(hl('x')+gone('x')+pc+bx.cls+fr,bx.h+(ev==='x'?badge(B.a):''),'data-col="x" data-fi="0"')+cell(hl('y')+gone('y')+pc+by.cls+fr,by.h+(ev==='y'?badge(B.b):''),'data-col="y" data-fi="1"')+cell('eqs_'+fr,'=')+cell(bk.cls+fr,bk.h,'data-fi="2"')+cell('lbl'+fr,(sub&&!q.flipDone?'<span class="br">)</span> ':'')+B.lab);
  h+='<div class="rule"></div><div></div>';
- if(st==='add'){h+=cell('opc','')+cell('res',`<input class="box" data-r="x" autocomplete="off" aria-label="x column">`)+cell('res',`<input class="box" data-r="y" autocomplete="off" aria-label="y column">`)+cell('eqs_','=')+cell('res',`<input class="box" data-r="k" autocomplete="off" aria-label="number column">`)+cell('lbl','')}
+ if(st==='add'){h+=cell('opc','')+cell('res',`<m-box class="box" data-r="x" aria-label="x column"></m-box>`)+cell('res',`<m-box class="box" data-r="y" aria-label="y column"></m-box>`)+cell('eqs_','=')+cell('res',`<m-box class="box" data-r="k" aria-label="number column"></m-box>`)+cell('lbl','')}
  else if(q.res){const R_=q.res;h+=cell('opc','')+(['x','y'].map(vr=>vr===ev?cell('zero',`0<span class="tag">cancels</span>`):cell('',vr==='x'?coefH(R_.a,'x'):coefH(R_.b,'y'))).join(''))+cell('eqs_','=')+cell('',nH(R_.k))+cell('lbl','')}
  else h+=cell('opc','')+cell('','')+cell('','')+cell('','')+cell('','')+cell('lbl','');
  h+='</div>';
@@ -791,7 +983,7 @@ function elimBoard(b,q){
  /* interactions */
  if(st==='pickcol')w.querySelectorAll('[data-col]').forEach(e=>{if(e.closest('.c.opc'))return;e.addEventListener('click',()=>q.onCol&&q.onCol(e.dataset.col))});
  if(st==='flip'){const rows=w.querySelectorAll('.c');rows.forEach(e=>{if(e.dataset.fi!=null)e.addEventListener('click',()=>q.onFlip&&q.onFlip(+e.dataset.fi));else if(e.dataset.col)e.addEventListener('click',()=>q.onFlip&&q.onFlip(-1))})}
- if(st==='add'){const ins=[...w.querySelectorAll('input')];wireKeys(b,ins);ins.forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();q.onAdd&&q.onAdd()}}));if(window.matchMedia('(pointer:fine)').matches)setTimeout(()=>ins[0]&&ins[0].focus({preventScroll:true}),30)}
+ if(st==='add'){const ins=[...w.querySelectorAll('m-box')];wireKeys(b,ins);ins.forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();q.onAdd&&q.onAdd()}}));if(window.matchMedia('(pointer:fine)').matches)setTimeout(()=>ins[0]&&ins[0].focus({preventScroll:true}),30)}
 }
 function pickColStep(){return{title:'Which letter can be eliminated?',skill:'Spotting the letter to eliminate',
  hint:c=>{const [T,B]=topBot(c.q);return `Ignore the signs and compare the numbers in front: ${v('x')}: ${Math.abs(T.a)} and ${Math.abs(B.a)}; ${v('y')}: ${Math.abs(T.b)} and ${Math.abs(B.b)}. Which pair is the same size?`},
@@ -828,7 +1020,7 @@ function addStep(){return{title:'Add down each column',skill:'Adding the columns
  hint:c=>{const q=c.q;const [T]=topBot(q);const B=q.op==='-'?flipped(q):topBot(q)[1];return `${v('x')}: ${coefH(T.a,'x')} + (${coefH(B.a,'x')}). ${v('y')}: ${signedH(T.b,'y')} + (${signedH(B.b,'y')}). Numbers: ${nH(T.k)} + (${nH(B.k)}).`},
  mount(c){const q=c.q;c.el.innerHTML=`<p class="help">Type the answer for each column under the line (on the board). The ${v(q.ev)} column should give <b>0</b>. ${q.op==='-'?'Remember: the bottom row has already changed sign, so just add.':''}</p><div class="row"><button class="btn primary" type="button">Check</button>${keysH()}</div>`;
   q.stage='add';const res=resultOf(q);const [T]=topBot(q),B0=topBot(q)[1];
-  q.onAdd=()=>{const ins=[...q.boardEl.querySelectorAll('.colg input')];let bad=[],msg='';
+  q.onAdd=()=>{const ins=[...q.boardEl.querySelectorAll('.colg m-box')];let bad=[],msg='';
    ins.forEach(inp=>{const r=inp.dataset.r;const want=r==='x'?res.a:r==='y'?res.b:res.k;const raw=inp.value;const x=r==='k'?parseNum(raw):parseCoefStrict(raw,r);inp.classList.remove('bad','good');
     if(near(x,want)){inp.classList.add('good');return}bad.push(inp);
     if(!msg){if(isNaN(x))msg='Type a number in every box (0 for the column that cancels).';
@@ -838,15 +1030,15 @@ function addStep(){return{title:'Add down each column',skill:'Adding the columns
    if(!bad.length){q.res=res;q.stage='';q.onAdd=null;c.done(`${coefH(cof(res,other(q.ev)),other(q.ev))} = ${nH(res.k)} &nbsp;<span class="t">(${v(q.ev)} cancels)</span>`);return}
    bad.forEach(b=>{b.classList.add('bad');shake(b)});c.wrong(msg)};
   c.el.querySelector('.btn.primary').onclick=()=>q.onAdd&&q.onAdd();q.redraw();
-  const ins=[...q.boardEl.querySelectorAll('.colg input')];wireKeys(c.el,ins)},
+  const ins=[...q.boardEl.querySelectorAll('.colg m-box')];wireKeys(c.el,ins)},
  solve(c){const q=c.q;const res=resultOf(q);q.res=res;q.stage='';q.onAdd=null;c.done(`${coefH(cof(res,other(q.ev)),other(q.ev))} = ${nH(res.k)} &nbsp;<span class="t">(${v(q.ev)} cancels)</span>`)}}}
 /* hard: multiply or divide first */
 function mulStep(){return{title:q=>`Make the ${v(q.ev)}-coefficients the same size: multiply or divide each equation`,skill:'Multiplying or dividing an equation by a constant',
  hint:c=>{const q=c.q,ev=q.ev,[E1,E2]=q.E0;const g1=gcd(gcd(E1.a,E1.b),E1.k),g2=gcd(gcd(E2.a,E2.b),E2.k);const a=Math.abs(cof(E1,ev)),b=Math.abs(cof(E2,ev));
   if(g1>1&&Math.abs(cof(E1,ev))/g1===b)return `Every term in (1) can be divided by ${g1}. Try (1) ÷ ${g1}.`;if(g2>1&&Math.abs(cof(E2,ev))/g2===a)return `Every term in (2) can be divided by ${g2}. Try (2) ÷ ${g2}.`;
   const L=lcm(a,b);return `The ${v(ev)}-coefficients are ${a} and ${b}. Their LCM is ${L}, so multiply (1) by ${L/a} and (2) by ${L/b}.`},
- mount(c){const q=c.q;c.el.innerHTML=q.E0.map((E,i)=>`<div class="mulrow"><span class="m">${eqH(E)}</span><span class="help">${E.lab}</span><select data-i="${i}" aria-label="operation for ${E.lab}"><option>×</option><option>÷</option></select><input class="box sm" data-i="${i}" value="1" autocomplete="off" aria-label="number for ${E.lab}"></div>`).join('')+`<p class="help">Use × 1 to leave an equation as it is. Every term, including the number on the right, gets multiplied or divided.</p><div class="row"><button class="btn primary" type="button">Check</button></div>`;
-  const sel=[...c.el.querySelectorAll('select')],ins=[...c.el.querySelectorAll('input')];
+ mount(c){const q=c.q;c.el.innerHTML=q.E0.map((E,i)=>`<div class="mulrow"><span class="m">${eqH(E)}</span><span class="help">${E.lab}</span><select data-i="${i}" aria-label="operation for ${E.lab}"><option>×</option><option>÷</option></select><m-box class="box sm" data-i="${i}" value="1" aria-label="number for ${E.lab}"></m-box></div>`).join('')+`<p class="help">Use × 1 to leave an equation as it is. Every term, including the number on the right, gets multiplied or divided.</p><div class="row"><button class="btn primary" type="button">Check</button></div>`;
+  const sel=[...c.el.querySelectorAll('select')],ins=[...c.el.querySelectorAll('m-box')];
   const check=()=>{const res=mulCheck(q,sel.map(s=>s.value),ins.map(i=>parseNum(i.value)));if(res.ok){applyMul(q,res.m);c.done(res.sum);return}ins.forEach(i=>shake(i));c.wrong(res.msg)};
   c.el.querySelector('.btn.primary').onclick=check;ins.forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}}))},
  solve(c){const q=c.q,ev=q.ev,[E1,E2]=q.E0;const g1=gcd(gcd(E1.a,E1.b),E1.k),g2=gcd(gcd(E2.a,E2.b),E2.k);const a=Math.abs(cof(E1,ev)),b=Math.abs(cof(E2,ev));let m;
@@ -865,8 +1057,8 @@ function applyMul(q,m){q.mul=m.map(o=>({op:o.op,n:o.n}));q.W=m.map(o=>o.E);q.wro
 function writeStep(){return{title:'Write the new equations',skill:'Multiplying every term of an equation',
  hint:c=>{const q=c.q;const i=q.mul.findIndex(m=>!(m.op==='×'&&m.n===1));const E=q.E0[i],m=q.mul[i];return `${m.op} ${m.n} applies to every term: ${coefH(E.a,'x')} ${m.op} ${m.n} = ${coefH(q.W[i].a,'x')}, ${signedH(E.b,'y')} ${m.op} ${m.n} = ${signedH(q.W[i].b,'y')}, and the right-hand side ${nH(E.k)} ${m.op} ${m.n} = ${nH(q.W[i].k)}.`},
  mount(c){const q=c.q;const idx=[0,1].filter(i=>!(q.mul[i].op==='×'&&q.mul[i].n===1));
-  c.el.innerHTML=`<p class="help">Type each coefficient with its sign, e.g. −6.</p>`+idx.map(i=>`<div class="eqrow"><span class="help">${q.E0[i].lab} ${q.mul[i].op} ${q.mul[i].n}:</span> <input class="box sm" data-i="${i}" data-r="a" autocomplete="off" aria-label="x coefficient">${v('x')} &nbsp; <input class="box sm" data-i="${i}" data-r="b" autocomplete="off" aria-label="y coefficient">${v('y')} = <input class="box sm" data-i="${i}" data-r="k" autocomplete="off" aria-label="right-hand side"> <span class="help">${q.W[i].lab}</span></div>`).join('')+`<div class="row"><button class="btn primary" type="button">Check</button>${keysH()}</div>`;
-  const ins=[...c.el.querySelectorAll('input')];wireKeys(c.el,ins);
+  c.el.innerHTML=`<p class="help">Type each coefficient with its sign, e.g. −6.</p>`+idx.map(i=>`<div class="eqrow"><span class="help">${q.E0[i].lab} ${q.mul[i].op} ${q.mul[i].n}:</span> <m-box class="box sm" data-i="${i}" data-r="a" aria-label="x coefficient"></m-box>${v('x')} &nbsp; <m-box class="box sm" data-i="${i}" data-r="b" aria-label="y coefficient"></m-box>${v('y')} = <m-box class="box sm" data-i="${i}" data-r="k" aria-label="right-hand side"></m-box> <span class="help">${q.W[i].lab}</span></div>`).join('')+`<div class="row"><button class="btn primary" type="button">Check</button>${keysH()}</div>`;
+  const ins=[...c.el.querySelectorAll('m-box')];wireKeys(c.el,ins);
   const check=()=>{let bad=[],msg='';ins.forEach(inp=>{const i=+inp.dataset.i,r=inp.dataset.r;const want=q.W[i][r];const x=r==='k'?parseNum(inp.value):parseCoefStrict(inp.value,r==='a'?'x':'y');inp.classList.remove('bad','good');
     if(near(x,want)){inp.classList.add('good');return}bad.push(inp);if(!msg){const E=q.E0[i];const orig=E[r];msg=isNaN(x)?'Fill in every box.':near(x,orig)?`You need to ${q.mul[i].op==='×'?'multiply':'divide'} <b>every</b> term, including ${r==='k'?'the right-hand side':'this one'}.`:near(x,-want)?'Check the sign.':'Not quite. Check that term again.'}});
    if(!bad.length){q.wrote=true;c.done(idx.map(i=>`${eqH(q.W[i])} ${q.W[i].lab}`).join(' &nbsp; '));return}bad.forEach(b=>{b.classList.add('bad');shake(b)});c.wrong(msg)};
@@ -882,11 +1074,12 @@ function tileTxt(t,lead){
  return lead?coefH(t.c,t.v):`${t.c<0?MINUS:'+'} ${coefH(Math.abs(t.c),t.v)}`}
 function sideTxt(ts){return ts.length?ts.map((t,i)=>tileTxt(t,i===0)).join(' '):'0'}
 function eqTxt(e){return `${sideTxt(e.L)} = ${sideTxt(e.R)}`}
-const SUB_TB={medium:[{E:[[[7,'x'],[-2,'y']],[[21,'']],[[4,'x'],[1,'y']],[[57,'']]],src:'Adapted from Textbook 2A, Worked Example 7'},{E:[[[3,'y'],[-1,'x']],[[7,'']],[[2,'x'],[3,'y']],[[4,'']]],src:'Adapted from Textbook 2A, Practise Now 7'}]};
+const SUB_TB={medium:[{E:[[[7,'x'],[-2,'y']],[[21,'']],[[4,'x'],[1,'y']],[[57,'']]],src:'Adapted from Textbook 2A, Worked Example 7'},{E:[[[3,'y'],[-1,'x']],[[7,'']],[[2,'x'],[3,'y']],[[4,'']]],src:'Adapted from Textbook 2A, Practise Now 7'}],
+ hard:[{E:[[[1,'x'],[3,'y']],[[29,'']],[[2,'x']],[[5,'y'],[-30,'']]],src:'XMSS Prelim 2024 Paper 1 Q5'}]};
 function mkEq(L,R,lab){return{L:L.map(t=>tt(t[0],t[1])),R:R.map(t=>tt(t[0],t[1])),lab}}
 function genSub(mode){
  let eqs,src='',sol;
- if(mode==='medium'&&Math.random()<.3){const t=pick(SUB_TB.medium);eqs=[mkEq(t.E[0],t.E[1],'(1)'),mkEq(t.E[2],t.E[3],'(2)')];src=t.src}
+ if(SUB_TB[mode]&&Math.random()<(mode==='hard'?.2:.3)){const t=pick(SUB_TB[mode]);eqs=[mkEq(t.E[0],t.E[1],'(1)'),mkEq(t.E[2],t.E[3],'(2)')];src=t.src}
  else for(let g=0;g<500;g++){
   let p,qy;if(mode==='easy'){p=R(1,7);qy=R(1,7)}else{do{p=R(-5,8);qy=R(-5,8)}while(!p||!qy||p===qy)}
   const val={x:p,y:qy};const lone=pick(['x','y']),oth=other(lone);
@@ -995,8 +1188,8 @@ function doSubst(q,c){const o=q.eqs[1-q.se];for(const s of['L','R']){const j=o[s
 function expandStep(){return{title:'Expand the brackets',lt:'Expand the brackets',skill:'Expanding brackets with negatives',
  hint:c=>{const br=brOf(c.q);return br.m<0?`Multiply ${nH(br.m)} by <b>each</b> term inside. Negative × negative = positive, e.g. ${nH(br.m)} × (${MINUS}4${v('x')}) = ${coefH(-4*br.m,'x')}.`:`Multiply ${nH(br.m)} by each term inside the brackets.`},
  mount(c){const q=c.q;q.stage='expand';const br=brOf(q);const pt=t=>t.c<0?`(${coefH(t.c,t.v)})`:coefH(t.c,t.v);
-  c.el.innerHTML=`<p class="help">${tileTxt(br,true)}: multiply ${nH(br.m)} by every term inside the brackets.</p>`+br.inner.map((t,k)=>`<div class="eqrow">${nH(br.m)} × ${pt(t)} = <input class="box" data-k="${k}" autocomplete="off" aria-label="product ${k+1}">${t.v?v(t.v):''}</div>`).join('')+`<div class="row"><button class="btn primary" type="button">Check</button>${keysH()}</div>`;
-  const ins=[...c.el.querySelectorAll('input')];wireKeys(c.el,ins);
+  c.el.innerHTML=`<p class="help">${tileTxt(br,true)}: multiply ${nH(br.m)} by every term inside the brackets.</p>`+br.inner.map((t,k)=>`<div class="eqrow">${nH(br.m)} × ${pt(t)} = <m-box class="box" data-k="${k}" aria-label="product ${k+1}"></m-box>${t.v?v(t.v):''}</div>`).join('')+`<div class="row"><button class="btn primary" type="button">Check</button>${keysH()}</div>`;
+  const ins=[...c.el.querySelectorAll('m-box')];wireKeys(c.el,ins);
   const check=()=>{let bad=[],msg='';br.inner.forEach((t,k)=>{const want=br.m*t.c;const x=t.v?parseCoefStrict(ins[k].value,t.v):parseNum(ins[k].value);ins[k].classList.remove('bad','good');if(near(x,want)){ins[k].classList.add('good');return}bad.push(ins[k]);
     if(!msg)msg=isNaN(x)?'Fill in every box.':near(x,-want)?`Check the sign: ${br.m<0&&t.c<0?'negative × negative = <b>positive</b>':br.m<0||t.c<0?'negative × positive = negative':'positive × positive = positive'}.`:'Multiply the numbers again.'});
    if(!bad.length){doExpand(q,c);return}bad.forEach(b=>{b.classList.add('bad');shake(b)});c.wrong(msg)};
@@ -1037,6 +1230,60 @@ const TABS=[
  {id:'sub',name:'Substitution method',ic:'→',gen:genSub,
   blurb:{easy:'make a letter with coefficient 1 the subject, then drag its expression into the other equation.',medium:'negatives: a coefficient of −1, and expanding brackets like −2(57 − 4x).',hard:'divide every term to make the subject, or start with terms on both sides.'},
   ideas:['Make one letter the subject of one equation, e.g. y = 57 − 4x.','When a term moves across the = sign, its sign changes.','Substitute the expression into the <b>other</b> equation, in brackets.','Expand the brackets carefully: a negative × a negative gives a positive.','Solve the equation in one letter, then substitute back to find the other letter.']}];
+
+/* ================= Explore: one picture for each tab ================= */
+const SV='#1D4ED8',SO='#C2410C',SG_='#15803D',SP='#7C3AED';
+const lx=(m,c)=>'y='+(m===0?'':m===1?'x':m===-1?'-x':m+'x')+(c===0&&m!==0?'':(c<0?'-':m===0?'':'+')+Math.abs(c));
+const neg=n=>String(n).replace('-','−');
+const texN=x=>{const f=fracOf(x);return !f||f[1]===1?String(Math.round(x*100)/100):(x<0?'-':'')+'\\frac{'+Math.abs(f[0])+'}{'+f[1]+'}'};
+/* a row of tiles for a·x + b·y = k; cut = letter whose tiles cancel */
+function tileRow(y,E,cut,lab){let s=`<text x="14" y="${y+27}" style="font-size:15px">${lab}</text>`,x=62;
+ [['x',E[0],'#DCE6FD',SV],['y',E[1],'#FDE6D8',SO]].forEach(([n,c,f,k])=>{for(let i=0;i<Math.abs(c);i++){const ng=c<0;s+=`<rect x="${x}" y="${y}" width="38" height="40" rx="8" fill="${ng?'#fff':f}" stroke="${k}" stroke-width="2" ${ng?'stroke-dasharray="5 3"':''}/><text x="${x+19}" y="${y+26}" text-anchor="middle" font-style="italic" style="font-size:19px;fill:${k}">${ng?'−':''}${n}</text>`;if(cut===n)s+=`<path d="M${x+3} ${y+37}L${x+35} ${y+3}" stroke="#C42842" stroke-width="3"/>`;x+=43}x+=12});
+ if(!E[0]&&!E[1]){s+=`<text x="62" y="${y+27}">0</text>`}
+ return s+`<text x="452" y="${y+27}" style="font-size:21px">= ${neg(E[2])}</text>`}
+const ELX=[{n:'Same signs',A:[3,2,16],B:[1,2,8],ev:'y'},{n:'Different signs',A:[2,1,10],B:[3,-1,5],ev:'y'},{n:'Both negative',A:[4,-2,10],B:[1,-2,-2],ev:'y'}];
+const SBX=[{a:1,b:2,p:2,k:11},{a:2,b:1,p:3,k:16},{a:1,b:3,p:1,k:9}];   // y = ax + b into px + y = k
+const XPL={
+ graph:{title:'Where do the lines meet?',intro:'Every point on a line makes its equation true. Drag the purple point and see which equations it satisfies.',init:()=>({m1:2,c1:-1,m2:-1,c2:5,x:0,y:0}),
+  controls:[{k:'m1',label:'Line 1: gradient',min:-3,max:3},{k:'c1',label:'Line 1: @y@-intercept',min:-5,max:5},{k:'m2',label:'Line 2: gradient',min:-3,max:3},{k:'c2',label:'Line 2: @y@-intercept',min:-5,max:5}],
+  drag(S,d,x,y){const g=KIT.grid(XPG);S.x=Math.max(-6,Math.min(6,Math.round(g.ix(x)*2)/2));S.y=Math.max(-6,Math.min(6,Math.round(g.iy(y)*2)/2))},
+  draw(S){const g=KIT.grid(XPG);const on1=near(S.y,S.m1*S.x+S.c1),on2=near(S.y,S.m2*S.x+S.c2);const col=on1&&on2?SG_:SP;return g.open('Two lines and a point you can drag')+g.line(S.m1,S.c1,SV)+g.line(S.m2,S.c2,SO)+`<g class="drag" data-d="p"><circle cx="${g.X(S.x)}" cy="${g.Y(S.y)}" r="22" fill="transparent"/><circle cx="${g.X(S.x)}" cy="${g.Y(S.y)}" r="9" fill="${col}" stroke="#fff" stroke-width="2.5"/><text x="${g.X(S.x)+(S.x>3?-14:14)}" y="${g.Y(S.y)-12}" text-anchor="${S.x>3?'end':'start'}" style="font-weight:600;font-size:18px;paint-order:stroke;stroke:#fff;stroke-width:4px">(${neg(S.x)}, ${neg(S.y)})</text></g></svg>`},
+  say(S){const v1=S.m1*S.x+S.c1,v2=S.m2*S.x+S.c2,a=near(v1,S.y),b=near(v2,S.y);return `<p><b style="color:${SV}">Line 1</b> @${lx(S.m1,S.c1)}@: when @x=${S.x}@, @y=${v1}@ ${a?'✓ the point is on it':'✗ not the point’s @y@'}</p><p><b style="color:${SO}">Line 2</b> @${lx(S.m2,S.c2)}@: when @x=${S.x}@, @y=${v2}@ ${b?'✓ the point is on it':'✗ not the point’s @y@'}</p><p>${a&&b?`<b>Both equations are true.</b> The solution is @x=${S.x},\\ y=${S.y}@.`:a||b?'Only one equation is true. Keep looking for the point on both lines.':'Neither equation is true here.'}</p>`},
+  tryIt:'find the solution, then change a gradient. How does the solution move? What happens when both gradients are equal?'},
+ lines:{title:'One, none or infinitely many?',intro:'Equation (1) is fixed: @2x+y=3@. Change equation (2) and watch its orange line.',init:()=>({a:4,b:2,k:-4}),
+  controls:[{k:'a',label:'Coefficient of @x@ in (2)',min:1,max:6},{k:'b',label:'Coefficient of @y@ in (2)',min:1,max:3},{k:'k',label:'Right-hand side of (2)',min:-9,max:12}],
+  draw(S){const g=KIT.grid(XPG);const m=-S.a/S.b,c=S.k/S.b,same=near(m,-2)&&near(c,3);let s=g.open('Two lines')+g.line(-2,3,SV,same?'style="stroke-width:9;opacity:.35"':'')+g.line(m,c,SO,same?'stroke-dasharray="10 7"':'');if(!near(m,-2)){const x=(c-3)/(-2-m),y=-2*x+3;if(Math.abs(x)<=6&&Math.abs(y)<=6)s+=`<circle cx="${g.X(x)}" cy="${g.Y(y)}" r="8" fill="#E1F3E7" stroke="${SG_}" stroke-width="3"/>`}return s+'</svg>'},
+  say(S){const m=-S.a/S.b,c=S.k/S.b,sm=near(m,-2),sc=near(c,3);const co=n=>n===1?'':n;return `<p>(2): @${co(S.a)}x+${co(S.b)}y=${S.k}@</p><p>In the form @y=mx+c@: (1) has @m=-2,\\ c=3@ and (2) has @m=${texN(m)},\\ c=${texN(c)}@.</p><p><b>${sm?(sc?'Same gradient, same @y@-intercept: the same line. Infinitely many solutions.':'Same gradient, different @y@-intercepts: parallel. No solution.'):'Different gradients: the lines cross once. One solution.'}</b></p>`},
+  tryIt:'make (2) exactly 2 times equation (1). Then change only its right-hand side. Which part decides parallel or the same line?'},
+ elim:{title:'Which tiles cancel?',intro:'Each equation is a row of tiles. A dashed tile is negative. Add or subtract the rows and see whether a letter disappears.',init:()=>({e:0,op:''}),
+  controls:[{k:'e',opts:ELX.map((x,i)=>[i,x.n]),act(S,v){S.e=v;S.op=''}},{k:'op',opts:[['+','(1) + (2)'],['-','(1) − (2)']]}],
+  draw(S){const {A,B,ev}=ELX[S.e];const s=S.op==='-'?-1:1;const Rr=S.op?A.map((x,i)=>x+s*B[i]):null;const cut=Rr&&!Rr[1]?ev:'';const f=(A,l,c)=>l;
+   return `<svg viewBox="0 0 560 ${S.op?250:170}" role="img" aria-label="Equation tiles">`+tileRow(24,A,cut,'(1)')+(S.op?`<text x="38" y="${118}" style="font-size:24px;fill:${SP};font-weight:700">${S.op==='-'?'−':'+'}</text>`:'')+tileRow(92,B,cut,'(2)')+(Rr?`<path d="M14 154H546" stroke="#14243A" stroke-width="2"/>`+tileRow(176,Rr,'',''):'')+'</svg>'},
+  say(S){const {A,B}=ELX[S.e];const eq=E=>'@'+(E[0]===1?'':E[0]===-1?'-':E[0]||'')+(E[0]?'x':'')+(E[1]?(E[1]<0?'-':E[0]?'+':'')+(Math.abs(E[1])===1?'':Math.abs(E[1]))+'y':'')+'='+E[2]+'@';
+   if(!S.op)return `<p>(1): ${eq(A)}</p><p>(2): ${eq(B)}</p><p>The @y@ terms are the same size. Should you add or subtract?</p>`;const s=S.op==='-'?-1:1,Rr=A.map((x,i)=>x+s*B[i]);const same=A[1]*B[1]>0;
+   return `<p>${S.op==='-'?'Subtracting':'Adding'} gives ${eq(Rr)}.</p><p>${Rr[1]?`<b>@y@ is still there.</b> The signs are ${same?'the same, so subtract':'different, so add'}.`:`<b>The @y@ tiles cancel</b>, because the signs are ${same?'the same and you subtracted':'different and you added'}.${Rr[0]!==1?` <span style="white-space:nowrap">Now @x=${Rr[2]/Rr[0]}@.</span>`:''}`}</p>${S.op==='-'&&B[1]<0?'<p>Taking away a negative tile is the same as adding a positive one: @-(-2y)=+2y@.</p>':''}`},
+  tryIt:'press both buttons for each set. Can you say the rule before you look?'},
+ sub:{title:'Swap @y@ for what it equals',intro:'Bars of the same total length are equal. If @y@ equals an expression in @x@, you can swap the @y@ bar for that expression.',init:()=>({e:0,t:0}),
+  controls:[{k:'e',label:'Equations:',opts:SBX.map((x,i)=>[i,'Set '+(i+1)]),act(S,v){S.e=v;S.t=0}},{opts:[['b','‹ Back'],['n','Next ›']],act(S,v){S.t=Math.max(0,Math.min(4,S.t+(v==='n'?1:-1)))}}],
+  draw(S){const {a,b,p,k}=SBX[S.e];const x=(k-b)/(p+a),y=a*x+b,u=420/k;const bar=(X,Y,w,l,f,c)=>`<rect x="${X}" y="${Y}" width="${w-3}" height="46" rx="8" fill="${f}" stroke="${c}" stroke-width="2"/><text x="${X+w/2-1}" y="${Y+30}" text-anchor="middle" style="font-size:20px;fill:${c}" ${/[xy]/.test(l)?'font-style="italic"':''}>${l}</text>`;const bx=(X,Y)=>bar(X,Y,x*u,'x','#DCE6FD',SV),by=(X,Y)=>bar(X,Y,y*u,'y','#FDE6D8',SO),bk=(X,Y,n)=>bar(X,Y,n*u,String(n),'#FCEBCF','#B45309');
+   let s=`<svg viewBox="0 0 560 270" role="img" aria-label="Bar models"><text x="12" y="52">(1)</text><text x="12" y="172">(2)</text>`;let X=56;s+=by(X,22);for(let i=0;i<a;i++)s+=bx(X+i*x*u,74);s+=bk(X+a*x*u,74,b);
+   X=56;const n=S.t>=2?p+a:p;const Y=142;for(let i=0;i<p;i++){s+=bx(X,Y);X+=x*u}if(S.t===0)s+=by(X,Y);else{for(let i=0;i<a;i++){s+=bx(X,Y);X+=x*u}if(S.t<3)s+=bk(X,Y,b)}
+   s+=S.t<3?bk(56,194,k):bk(56,194,k-b);return s+'</svg>'},
+  say(S){const {a,b,p,k}=SBX[S.e];const c=n=>n===1?'':n;const x=(k-b)/(p+a);return [`<p>(1): @y=${c(a)}x+${b}@</p><p>(2): @${c(p)}x+y=${k}@</p><p>The @y@ bar is as long as @${c(a)}x+${b}@.</p>`,`<p>Swap the @y@ bar in (2) for @${c(a)}x+${b}@:</p><p>@${c(p)}x+(${c(a)}x+${b})=${k}@</p>`,`<p>Now there is only one letter. Count the @x@ bars:</p><p>@${p+a}x+${b}=${k}@</p>`,`<p>Take @${b}@ away from both bars:</p><p>@${p+a}x=${k-b}@</p>`,`<p>So @x=${x}@.</p><p>Put it back into (1): @y=${a===1?x:a+'('+x+')'}+${b}=${a*x+b}@.</p>`][S.t]},
+  tryIt:'before pressing Next, say what the next line of working will be.'}
+};
+const XPG={x0:-6,x1:6,y0:-6,y1:6,sx:2,sy:2,H:520};
+/* ================= cheat sheet ================= */
+function sheetSecs(){const mini=(a,b)=>{const g=KIT.grid({x0:-4,x1:4,y0:-4,y1:4,W:200,H:180,sx:9,sy:9});return g.open('Two lines')+a(g)+'</svg>'};
+ const f1_=mini(g=>g.line(1,1,SV)+g.line(-1,1,SO)+`<circle cx="${g.X(0)}" cy="${g.Y(1)}" r="6" fill="${SG_}"/>`),f2_=mini(g=>g.line(1,2,SV)+g.line(1,-1.5,SO)),f3_=mini(g=>g.line(1,1,SV,'style="stroke-width:8;opacity:.35"')+g.line(1,1,SO,'stroke-dasharray="8 6"'));
+ const G2=KIT.grid({x0:-1,x1:5,y0:-2,y1:6,W:320,H:300,sx:1,sy:1});
+ return [
+ ['Graphical method',`<ol><li>Make a table of values for each equation (3 points each).</li><li>Draw both lines on the same axes.</li><li>Read the coordinates of the point where they meet.</li></ol><div class="fig">${G2.open('Two lines meeting at (2, 3)')+G2.line(2,-1,SV)+G2.line(-1,5,SO)}<circle cx="${G2.X(2)}" cy="${G2.Y(3)}" r="6" fill="${SG_}"/><text x="${G2.X(2)+12}" y="${G2.Y(3)+5}" style="font-weight:600">(2, 3)</text></svg></div><div class="eg"><div>@y=2x-1@ and @y=-x+5@ meet at @(2,\\ 3)@.</div><div>Solution: @x=2,\\ y=3@</div></div>`],
+ ['How many solutions?',`<p>Write each equation as @y=mx+c@ and compare.</p><div class="figs"><div>${f1_}<b>One solution</b><br>different gradients</div><div>${f2_}<b>No solution</b><br>same @m@, different @c@ (parallel)</div><div>${f3_}<b>Infinitely many</b><br>same @m@, same @c@ (coincident)</div></div><div class="eg"><div>@x+y=1@ and @3x+3y=15@:</div><div>@(1)\\times3@ gives @3x+3y=3@, but @3\\neq15@, so there is no solution.</div></div>`],
+ ['Elimination method',`<ol><li>Find a letter whose coefficients are the <b>same size</b>.</li><li>Same signs: <b>subtract</b>. Different signs: <b>add</b>.</li><li>Solve for the letter that is left, then substitute back.</li></ol><div class="eg"><div>@3x-y=12\\quad(1)@</div><div>@2x+y=13\\quad(2)@</div><div>@(1)+(2):\\ 5x=25,\\ \\ x=5@</div><div>Into (2): @2(5)+y=13,\\ \\ y=3@</div></div><div class="warn">Subtracting changes <b>every</b> sign in the bottom row: @-(-6y)=+6y@.</div>`],
+ ['When nothing matches: multiply first',`<p>Multiply one or both equations so that one letter has the same size (use the LCM). Multiply <b>every</b> term.</p><div class="eg"><div>@3x+2y=8\\quad(1)@</div><div>@4x-y=7\\quad(2)@</div><div>@(2)\\times2:\\ 8x-2y=14\\quad(3)@</div><div>@(1)+(3):\\ 11x=22,\\ \\ x=2@</div><div>Into (2): @4(2)-y=7,\\ \\ y=1@</div></div>`],
+ ['Substitution method',`<ol><li>Make one letter the subject (pick one with coefficient @1@ or @-1@).</li><li>Substitute into the <b>other</b> equation, in brackets.</li><li>Expand, solve, then substitute back.</li></ol><div class="eg"><div>@7x-2y=21\\quad(1)@</div><div>@4x+y=57\\quad(2)@</div><div>From (2): @y=57-4x@</div><div>Into (1): @7x-2(57-4x)=21@</div><div>@7x-114+8x=21@</div><div>@15x=135,\\ \\ x=9@</div><div>@y=57-4(9)=21@</div></div><div class="warn">Negative times negative is positive: @-2\\times(-4x)=+8x@.</div>`],
+ ['Which method? And always check',`<table><tr><th>If you see…</th><th>Use</th></tr><tr><td>a drawn graph, or “solve graphically”</td><td>Graphical</td></tr><tr><td>a letter with coefficient @1@ or @-1@, or @y=\\ldots@</td><td>Substitution</td></tr><tr><td>coefficients that match, or are easy to match</td><td>Elimination</td></tr></table><p><b>Check:</b> put both values into <b>both</b> original equations. Each left-hand side must equal its right-hand side.</p><div class="warn">Give both @x@ and @y@. A solution can be a fraction, such as @x=\\frac{5}{3}@.</div>`]]}
 
 /* ================= Test yourself ================= */
 const TPLAN=[
@@ -1108,6 +1355,7 @@ $('#tHint').onclick=()=>tHelp('hint');$('#tShow').onclick=()=>tHelp('show');
 $('#tSubmit').onclick=tSubmit;$('#tQuit').onclick=tQuit;
 $('#tRetry').onclick=tOpen;$('#tBack').onclick=()=>{tView('none');newQ()};
 $('#reset').onclick=()=>{const b=$('#reset');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Click again to reset all progress';setTimeout(()=>{delete b.dataset.arm;b.textContent='Reset my progress'},4000);return}delete b.dataset.arm;b.textContent='Reset my progress';P.solved={};P.test=null;save();renderTop()};
+KIT.hosts('Simultaneous linear equations',sheetSecs);
 tView('none');newQ();
 </script>
 </body></html>

@@ -47,7 +47,7 @@ button,input,select{font:inherit;color:inherit}
 .modes{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);padding:3px;gap:2px}
 .modes button{border:0;background:transparent;padding:8px 16px;font-weight:600;font-size:14px;cursor:pointer;border-radius:9px;min-height:38px}
 .modes button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
-.modes button.xp{color:var(--pur)}
+.modes button.xp{display:inline-block;color:var(--pur)}
 .modes button.xp[aria-pressed="true"]{background:var(--pur);color:#fff}
 @media(max-width:860px){.tabs{flex-wrap:nowrap;overflow-x:auto;flex-basis:100%}.tabs button{padding:9px 10px;font-size:14px;white-space:nowrap}.lvwrap{margin-left:0}}
 .modeblurb{margin:-6px 0 0;color:var(--ink-soft);font-size:14.5px}
@@ -214,7 +214,8 @@ math-field.mf::part(virtual-keyboard-toggle),math-field.mf::part(menu-toggle){di
 .sheet .eg{padding:8px 12px;border-radius:10px;background:var(--paper);border:1px dashed var(--line);overflow-x:auto;font-size:17px}
 .sheet .eg .wl{font-size:18px}
 .sheet .warn{padding:8px 12px;border-radius:10px;background:var(--sel-soft);border:1px solid var(--sel);font-size:15px}
-.sheet .faces{display:flex;gap:16px;flex-wrap:wrap}.sheet .faces span{display:inline-flex;gap:8px;align-items:center}.sheet .faces>span>svg{width:34px;height:34px;flex:none}
+.sheet .faces{display:flex;gap:16px;flex-wrap:wrap}.sheet .faces>span{display:inline-flex;gap:8px;align-items:center}.sheet .faces>span>svg{width:34px;height:34px;flex:none}
+.sheet .sfig{display:block;width:100%;max-width:290px;height:auto;margin:2px auto}
 .sheethead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
 .sheethead h2{margin:0;font:700 26px var(--f-display)}
 body.cheat .tabsbar,body.cheat .modeblurb,body.cheat .foot{display:none!important}
@@ -242,6 +243,7 @@ body.intest #cOpen,body.testing #cOpen{display:none!important}
 .tdone{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:14px;border:1.5px solid var(--ok);background:var(--ok-soft)}
 body.testing .tabsbar,body.testing .modeblurb,body.testing #tOpen,body.testing .foot,body.testing .newq,body.testing .step .tools .hintb,body.testing .step .tools .showb{display:none!important}
 body.intest .tabsbar,body.intest .modeblurb,body.intest #tOpen{display:none!important}
+@media(max-width:430px){.sheet .eg .wl{font-size:12px!important}.sheet .eg{padding:8px}}
 @media(max-width:560px){.sheet .key{font-size:14px}.sheet .eg .wl,.xpeq .wl{font-size:14.5px}.mrow,.dtpl{font-size:19px}.paper{padding:14px 12px}.step-b{padding:0 12px 14px}.step-h{padding:12px}.wl{font-size:18px}}
 @media(max-width:700px){.tbar{position:static}body.testing .paper{top:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -1112,16 +1114,24 @@ function applyStage(skipDraw){const st=XS.stage,b=XS.b,c=XS.c,p=new F(b,2),pt=p.
  const eq=$('#xpEq');eq.innerHTML='<div class="bh">What the tiles show</div>'+lines.map((l,i)=>`<div class="wl${st>=5&&i===lines.length-1?' fin':''}">${ML(l)}</div>`).join('')}
 
 /* ================= Cheat sheet ================= */
+/* cheat sheet pictures. sfT writes *x* in italics and ^2 raised */
+const sfT=(x,y,t,o='')=>`<text x="${x}" y="${y}" font-size="15" fill="var(--ink)" text-anchor="middle" font-family="var(--f-math)" ${o}>${t.replace(/-/g,'−').replace(/\*([^*]+)\*/g,'<tspan font-style="italic">$1</tspan>')}</text>`;
+const sfH=(x,y)=>`<text x="${x}" y="${y-5}" font-size="14" fill="var(--ink)" text-anchor="middle" font-family="var(--f-math)" font-style="italic">b</text><path d="M${x-7} ${y}h14" stroke="var(--ink)" stroke-width="1.2"/>`+sfT(x,y+14,'2','style="font-size:14px"');
+const sfig=(vb,b,lab)=>`<svg class="sfig" viewBox="${vb}" role="img" aria-label="${lab}">${b}</svg>`;
+const SFIG={
+ tiles:()=>sfig('0 -18 270 192',`<rect x="50" y="26" width="100" height="100" fill="var(--l1-soft)" stroke="var(--l1)" stroke-width="2"/><rect x="150" y="26" width="42" height="100" fill="var(--l2-soft)" stroke="var(--l2)" stroke-width="2"/><rect x="50" y="126" width="100" height="42" fill="var(--l2-soft)" stroke="var(--l2)" stroke-width="2"/><rect x="150" y="126" width="42" height="42" fill="none" stroke="var(--pur)" stroke-width="2" stroke-dasharray="5 4"/>`+sfT(100,80,'*x*²')+sfT(100,18,'*x*')+sfH(171,6)+sfT(34,80,'*x*')+sfH(34,144)+sfT(171,152,'?','style="fill:var(--pur);font-weight:700"')+sfT(220,152,'missing','style="fill:var(--pur);font-size:12px"')+sfT(220,166,'corner','style="fill:var(--pur);font-size:12px"'),'A square of side x with two strips of width half b. The corner is missing.'),
+ curve:(up)=>{let d='';for(let x=52;x<=198;x+=3)d+=(d?'L':'M')+x+' '+(158-(x-125)*(x-125)*.026).toFixed(1);return sfig('0 0 250 190',`<path d="M20 110H238M40 184V8" stroke="var(--ink-soft)" stroke-width="1.5"/><path d="M125 14V178" stroke="var(--pur)" stroke-width="1.5" stroke-dasharray="6 5"/><path d="${d}" fill="none" stroke="var(--l1)" stroke-width="3"/><circle cx="125" cy="158" r="5" fill="var(--sel)"/><circle cx="82" cy="110" r="5" fill="var(--l2)"/><circle cx="168" cy="110" r="5" fill="var(--l2)"/>`+(up==='v'?sfT(168,176,'(*h*, *k*)')+sfT(150,24,'*x* = *h*','style="fill:var(--pur)"'):sfT(76,128,'*p*')+sfT(176,128,'*q*')+sfT(178,170,'minimum point','style="font-size:12px"')+sfT(166,24,'halfway','style="fill:var(--pur);font-size:13px"'))+sfT(244,115,'*x*')+sfT(30,16,'*y*'),'A smiley parabola with its turning point, line of symmetry and x-intercepts')}
+};
 let CHEAT=false;
 function renderSheet(){const main=$('#main');main.innerHTML='';
  const L=s=>s.map(x=>`<div class="wl">${ML(x)}</div>`).join('');
  const S=[
- ['1','Completing the square',`<p>For @x^2+bx+c@: halve the coefficient of @x@, then add and subtract its square.</p>
+ ['1','Completing the square',`${SFIG.tiles()}<p>For @x^2+bx+c@: halve the coefficient of @x@, then add and subtract its square.</p>
   <div class="key">${ML('x^2+bx+c=\\left(x+\\frac{b}{2}\\right)^2-\\left(\\frac{b}{2}\\right)^2+c')}</div>
   <ol><li>Find @\\frac{b}{2}@ (keep the sign of @b@).</li><li>Write @\\left(x+\\frac{b}{2}\\right)^2@.</li><li>Take away @\\left(\\frac{b}{2}\\right)^2@ and tidy up the numbers.</li></ol>
   <div class="eg">${L(['x^2-6x+11=\\left(x-3\\right)^2-9+11','\\phantom{x^2-6x+11}=\\left(x-3\\right)^2+2'])}${L(['x^2+5x-3=\\left(x+\\frac{5}{2}\\right)^2-\\frac{25}{4}-3','\\phantom{x^2+5x-3}=\\left(x+\\frac{5}{2}\\right)^2-\\frac{37}{4}'])}</div>
   <p class="warn">Area picture: @x^2+bx@ is a square with two strips of @\\frac{b}{2}x@. The missing corner is @\\left(\\frac{b}{2}\\right)^2@ (see Explore).</p>`],
- ['1','Turning point and line of symmetry',`<div class="key">${ML('y=(x-h)^2+k')}</div>
+ ['1','Turning point and line of symmetry',`${SFIG.curve('v')}<div class="key">${ML('y=(x-h)^2+k')}</div>
   <ul><li>Minimum point @(h,\\ k)@: the smallest value of @y@ is @k@, when @x=h@, because @(x-h)^2\\ge0@.</li><li>@y=-(x-h)^2+k@ has a <b>maximum</b> point @(h,\\ k)@.</li><li>Line of symmetry: @x=h@.</li></ul>
   <p class="warn">Sign trap: @y=(x+3)^2-5@ has turning point @(-3,\\ -5)@, because the bracket is zero when @x=-3@.</p>`],
  ['2','Solving by completing the square',`<ol><li>Rearrange to @x^2+bx+c=0@.</li><li>Complete the square: @\\left(x+\\frac{b}{2}\\right)^2=r@.</li><li>Square root both sides with @\\pm@.</li><li>Make @x@ the subject and use the calculator.</li></ol>
@@ -1133,7 +1143,7 @@ function renderSheet(){const main=$('#main');main.innerHTML='';
  ['3','Equations with algebraic fractions',`<ol><li>Factorise the denominators (e.g. @x^2-9=(x+3)(x-3)@).</li><li>Multiply every term by the product of the different denominators.</li><li>Expand, simplify to @ax^2+bx+c=0@, then use the formula.</li><li>Check no answer makes a denominator zero.</li></ol>
   <div class="eg">${L(['\\frac{1}{x-3}+\\frac{6}{x-1}=2','(x-1)+6(x-3)=2(x-3)(x-1)','2x^2-15x+25=0\\Rightarrow x=2.5\\text{ or }x=5'])}</div>`],
  ['4','Sketching quadratic graphs',`<div class="faces"><span>${FACE.up}<span>@x^2@ term positive: smiley ∪, minimum point</span></span><span>${FACE.down}<span>@x^2@ term negative: sad ∩, maximum point</span></span></div>
-  <ul><li>@y=(x-p)(x-q)@: cuts the @x@-axis at @x=p@ and @x=q@. Turning point at @x=\\frac{p+q}{2}@.</li><li>@y=\\pm(x-h)^2+k@: turning point @(h,\\ k)@.</li><li>@y@-intercept: put @x=0@. @x@-intercepts: put @y=0@ and solve.</li><li>A smiley with its minimum above the @x@-axis (or a sad face with its maximum below) never cuts the @x@-axis.</li></ul>
+  ${SFIG.curve('r')}<ul><li>@y=(x-p)(x-q)@: cuts the @x@-axis at @x=p@ and @x=q@. Turning point at @x=\\frac{p+q}{2}@.</li><li>@y=\\pm(x-h)^2+k@: turning point @(h,\\ k)@.</li><li>@y@-intercept: put @x=0@. @x@-intercepts: put @y=0@ and solve.</li><li>A smiley with its minimum above the @x@-axis (or a sad face with its maximum below) never cuts the @x@-axis.</li></ul>
   <p class="warn">Label every turning point and intercept with its coordinates.</p>`],
  ['4','Finding the equation of a curve',`<ul><li>Given the roots @p@ and @q@: @y=k(x-p)(x-q)@. Use one more point (often the @y@-intercept) to find @k@.</li><li>Given the turning point @(h,\\ k)@ and the shape: @y=\\pm(x-h)^2+k@, then expand.</li></ul>
   <div class="eg">${L(['\\text{Roots }2\\text{ and }8,\\ y\\text{-intercept }32:','y=k(x-2)(x-8),\\quad 32=16k\\Rightarrow k=2','y=2x^2-20x+32'])}</div>`],
