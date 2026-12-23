@@ -3,6 +3,9 @@
 <script src="../progress.js"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Area &amp; Volume Studio</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css">
+<script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
@@ -139,7 +142,6 @@ details.ideas summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--
 .rc{font-weight:700}.rc.c{color:var(--ok)}.rc.p{color:var(--sel)}.rc.x{color:var(--bad)}
 body.testing .prac{display:none!important}
 body.intest .tabs,body.intest #subrow,body.intest #lvrow{display:none!important}
-.lvrow{margin-top:-2px}.lvrow[hidden]{display:none}.lvblurb{font-size:13.5px;color:var(--ink-soft);flex:1 1 260px;min-width:0}
 body.intest:not(.testing) .grid{display:none}
 .credit{margin:12px 0 0;text-align:center;font-size:13px;color:var(--ink-soft);letter-spacing:.04em}
 @media(max-width:560px){.paper{padding:14px 12px}.step-h,.step-b{padding-left:12px;padding-right:12px}.builder{padding:10px}}
@@ -280,6 +282,97 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .workrow .win{width:68px;font-size:17px;padding:4px 6px;text-align:center;min-height:40px}
 .workrow .win.okin{border-style:solid;border-color:var(--ok);background:var(--ok-soft);color:var(--ink)}
 @media(max-width:560px){.workrow .win{width:58px;font-size:16px}}
+/* ================= maths answer boxes, keypad, look back, Explore, cheat sheet ================= */
+mf-box{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;min-width:84px;max-width:100%;min-height:44px;padding:1px 6px;margin:0 4px;border-radius:9px;border:2px dashed var(--acc);background:var(--slot);color:var(--ink);font-size:21px;line-height:1.2;cursor:text}
+mf-box.sm{min-width:62px}mf-box.wide{min-width:min(280px,100%);justify-content:flex-start}
+mf-box math-field{display:block;flex:1 1 auto;min-width:46px;max-width:100%;border:0;background:transparent;padding:2px;font-size:inherit;color:inherit;outline:none;--caret-color:var(--acc);--selection-background-color:#C7D2FE;--contains-highlight-background-color:transparent;--smart-fence-color:var(--ink);--placeholder-opacity:.5}
+mf-box math-field::part(virtual-keyboard-toggle),mf-box math-field::part(menu-toggle){display:none}
+mf-box input{width:100%;min-width:46px;border:0;background:transparent;font:20px var(--f-math);text-align:center;outline:none}
+mf-box:focus-within{border-style:solid;background:var(--card);box-shadow:0 0 0 3px var(--acc-soft)}
+mf-box.bad{border-color:var(--bad);background:var(--bad-soft)}mf-box.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+mf-box[disabled]{cursor:default}
+.frc.in mf-box{margin:0}
+.eqrows{overflow-y:visible;padding:3px}
+.keys{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.keys button{min-width:42px;height:40px;padding:2px 8px;border-radius:9px;border:1px solid var(--line);background:var(--paper);font:17px var(--f-math);cursor:pointer;display:inline-grid;place-items:center;line-height:1}
+.dgk{display:none}@media(pointer:coarse){.dgk{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%}}
+body.testing #csOpen,body.testing .ideas{display:none}
+.keys button:hover{border-color:var(--acc);background:var(--acc-soft)}
+.keys .frc{font-size:12px}.keys .frc>span{padding:0 2px}.keys .sqk{display:inline-block;width:9px;height:9px;border:1.3px solid currentColor;border-radius:2px;vertical-align:middle}
+.keys sup .sqk,.keys .frc .sqk{width:7px;height:7px}
+.ML__latex{white-space:nowrap}
+.frc.tf{font-size:.82em;line-height:1.1}
+/* levels row: Easy, Medium, Hard, Explore under the topic tabs */
+.lvrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:-8px}
+.lvrow .modeblurb{margin:0;flex:1 1 260px}
+.lvrow .modes button[data-mode="explore"][aria-pressed="true"]{background:#7C3AED;color:#fff}
+body.intest .lvrow{display:none}
+@media(max-width:560px){.lvrow .modes{width:100%}.lvrow .modes button{flex:1;padding:9px 6px}.tabs button{min-height:44px}}
+/* look back at a finished step */
+.step.back>.step-h{cursor:pointer;border-radius:16px}.step.back>.step-h:hover{background:var(--acc-soft)}
+.step.back>.step-h .pill::after{content:" · look back"}
+.step.open{border-color:#7C3AED;box-shadow:0 0 0 3px #EDE4FF}.step.open>.step-h .pill::after{content:" · close"}
+.bkbox{display:grid;gap:8px;border-top:1px dashed var(--line);padding-top:10px}
+.bkbox .bxv{display:inline-block;padding:0 8px;border-radius:7px;background:var(--ok-soft);border:1.5px solid var(--ok);margin:0 3px;font-family:var(--f-math)}
+.bkbox .eqrows{pointer-events:none}
+.pastbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;width:100%;padding:7px 12px;border-radius:10px;background:#F3ECFF;border:1px solid #7C3AED;color:#4C1D95;font-size:14px;font-weight:600}
+.diagram.past>*:not(.pastbar){pointer-events:none}
+/* Explore */
+.xc{display:grid;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.xr{display:grid;grid-template-columns:minmax(110px,auto) minmax(0,1fr) 74px;gap:10px;align-items:center;font-size:15px}
+.xr output{font:600 19px var(--f-math);text-align:right}.xr input[type=range]{width:100%;accent-color:#7C3AED;height:30px}
+.xs{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:15px}
+.xs button{border:1.5px solid var(--line);background:var(--card);border-radius:9px;padding:7px 13px;min-height:40px;cursor:pointer;font-weight:600}
+.xs button[aria-pressed="true"]{background:#7C3AED;border-color:#7C3AED;color:#fff}
+.xnote{margin:0;padding:10px 14px;border-radius:11px;background:var(--acc-soft);border:1px solid var(--acc);font-size:16px;line-height:1.7}
+.xt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;display:grid;gap:9px}
+.xt.now{border-color:#7C3AED;box-shadow:0 0 0 3px #EDE4FF}.xt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.xt.later{opacity:.55}.xt p{margin:0;font-size:16px}.xt .n{font-weight:700;color:#7C3AED}.xt.ok .n{color:var(--ok)}
+.xbig{font:26px/1.6 var(--f-math);margin:0;text-align:center;max-width:100%;overflow-x:auto;overflow-y:hidden}
+.xsvg{width:100%;max-width:560px;height:auto;display:block;touch-action:manipulation}
+.xsvg text{font:600 15px var(--f-math);fill:var(--ink)}.xsvg [data-x]{cursor:pointer}
+@media(max-width:560px){.xr{grid-template-columns:1fr 64px}.xr input{grid-column:1/-1;order:3}}
+/* cheat sheet */
+.cs{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.csbox{background:var(--card);border-radius:16px;border-top:5px solid var(--acc);max-width:1160px;width:100%;padding:18px 22px 24px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.csh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.csh h2{margin:0;font:700 25px var(--f-display)}
+.csg{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.csc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper);display:grid;gap:8px;align-content:start;min-width:0}
+.csc h3{margin:0;font:700 17px var(--f-body);color:var(--acc)}.csc p{margin:0;font-size:15.5px}.csc .m{display:block;font-size:20px;white-space:normal;line-height:1.7;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.csc .csx{font-size:14.5px;color:var(--ink-soft)}.csc .csw{font-size:14.5px;color:var(--bad)}
+.csc svg{width:100%;max-width:270px;height:auto;justify-self:center}.csc svg text{font:600 13px var(--f-math);fill:var(--ink)}
+.csc table{border-collapse:collapse;font-size:14px;width:100%}.csc td,.csc th{border:1px solid var(--line);padding:4px 6px;text-align:center}
+body.csopen{overflow:hidden}
+@media print{body.csopen>*:not(.cs){display:none!important}body.csopen{overflow:visible}.cs{position:static;background:none;padding:0}.csbox{box-shadow:none;border:0}.csh .row{display:none}.csc{break-inside:avoid}}
+.keys .kf{display:inline-block;white-space:nowrap}
+/* geometry apps: levels row, look back, Explore panels */
+.lvrow .modes button{cursor:pointer}
+.lvrow{margin-top:-6px}
+#types{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+#types .lab{font-weight:600;color:var(--ink-soft);font-size:13px}
+#types button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 13px;font-weight:600;font-size:13.5px;cursor:pointer;min-height:34px}
+#types button[aria-pressed="true"]{background:var(--acc-soft);border-color:var(--acc);color:var(--acc)}
+.modeblurb{color:var(--ink-soft);font-size:14.5px}
+.src2{margin:0 0 8px;font-size:13.5px;color:var(--ink-soft)}
+#qText:empty{display:none}
+.frc{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 2px;font-family:var(--f-math)}
+.frc>span:first-child{border-bottom:1.5px solid currentColor}.frc>span{padding:0 3px}
+#pastbar:empty{display:none}
+#figbox.past{border-color:#7C3AED;box-shadow:0 0 0 3px #EDE4FF}
+.step.back .step-h:focus-visible{outline-offset:-2px}
+.method{margin:0;font-size:15px;padding-top:8px;border-top:1px dashed var(--line)}
+body:not(.inxp) #xmain,body:not(.inxp) #sumPanel,body.intest #xmain,body.intest #sumPanel,body.intest .lvrow{display:none!important}
+body.inxp:not(.xgrid) #main{display:none!important}
+#xpaper{position:static;max-height:none}
+#xpaper .xsvg{max-width:480px;margin:0 auto;cursor:default}
+.xc [data-b]{display:flex}
+.ansrow+.keys,.brow+.keys{margin-top:2px}
+body.inxp #newQ{display:none!important}
+body.xdemo #xmain{display:none!important}
+body.xdemo [data-act="show"]{display:none}
+mf-box.ansin{min-width:120px}mf-box.win{min-width:64px;font-size:19px}mf-box.fin{min-width:74px;font-size:19px}mf-box.win.okin{border-style:solid;border-color:var(--ok);background:var(--ok-soft)}
+.xsvg.f2{max-width:560px}#xv{display:grid;justify-items:center}#xv svg{width:100%;max-width:480px;height:auto}.csc svg.f2 .tx{font-size:17px}.csc svg.f2 .tx.pl{font-style:italic}
+.xc .frc{font-size:.8em}
 </style></head><body>
 <div class="page">
   <header class="top">
@@ -288,7 +381,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
       <p>Sec 1 · Chapter 12 Perimeter and area of plane figures and Chapter 13 Volume and surface area of prisms and cylinders.</p>
     </div>
     <div class="topR">
-      <div class="row topbtns"><button class="btn tbtn" id="tOpen" type="button">Test yourself</button></div>
+      <div class="row topbtns"><button class="btn tbtn" id="csOpen" type="button">Cheat sheet</button><button class="btn tbtn" id="tOpen" type="button">Test yourself</button></div>
       <div class="overall" id="overall" aria-live="polite"></div>
     </div>
   </header>
@@ -296,7 +389,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
   <section class="tpanel" id="tIntro" hidden><h2>Test yourself</h2>
    <div class="trow"><span class="lab">Choose a test:</span><div class="modes" role="group" aria-label="Choose a test" id="tChoose"><button type="button" data-tc="12" aria-pressed="true">Chapter 12: Perimeter and area</button><button type="button" data-tc="13" aria-pressed="false">Chapter 13: Volume and surface area</button></div></div>
    <p id="tDesc"></p>
-   <p>Each question is worth <b>10 points</b>. Try each step on your own before you use Hint or Show solution.</p>
+   <p>Each question is worth <b>10 marks</b>. Try each step on your own before you use Hint or Show solution.</p>
    <p>Move between questions with Prev, Next or the numbered dots. Your work on each question is kept, and you can submit the test at any time.</p>
    <div class="tform"><label>Name <input id="tName" autocomplete="off" maxlength="40" placeholder="Your name"></label><label>Class <input id="tClass" autocomplete="off" maxlength="12" placeholder="e.g. 1E2"></label></div>
    <p class="help" id="tLast"></p>
@@ -310,14 +403,20 @@ body.dragging,body.dragging *{cursor:grabbing!important}
    <div class="row" style="margin-left:auto"><button class="btn small hintb" id="tHint" type="button">Hint</button><button class="btn small showb" id="tShow" type="button">Show solution</button><button class="btn small primary" id="tSubmit" type="button">Submit test</button><button class="btn small soft" id="tQuit" type="button">Quit test</button></div></section>
 
   <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
-  <div class="subrow" id="subrow"><span class="lab" id="subLab">Choose:</span><div class="modes" role="group" aria-label="Question type" id="subs"></div></div>
-  <div class="subrow lvrow" id="lvrow"><span class="lab">Level:</span><div class="modes" role="group" aria-label="Difficulty" id="levels"><button type="button" data-lv="easy" aria-pressed="true">Easy</button><button type="button" data-lv="medium" aria-pressed="false">Medium</button><button type="button" data-lv="hard" aria-pressed="false">Hard</button></div><span class="lvblurb" id="lvBlurb"></span></div>
+  <div class="lvrow"><div class="modes" role="group" aria-label="Level" id="modes">
+    <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
+    <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
+    <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+    <button type="button" data-mode="explore" aria-pressed="false">Explore</button>
+  </div><p class="modeblurb" id="modeblurb"></p></div>
+  <div id="types" class="prac" role="group" aria-label="Question type" hidden></div>
 
-  <main class="grid">
+  <main class="grid" id="main">
     <section class="paper" aria-label="Question and diagram">
       <p class="eyebrow"><span class="src" id="eyebrow"></span><button class="btn small prac" id="newQ" type="button">New question</button></p>
       <h2 id="qTitle"></h2>
       <div id="qText"></div>
+      <div id="pastbar"></div>
       <div class="figbox" id="figbox"></div>
       <div class="ctrls" id="ctrls"></div>
       <p class="fighelp" id="figHelp"></p>
@@ -328,14 +427,87 @@ body.dragging,body.dragging *{cursor:grabbing!important}
       <details class="ideas prac" id="ideas"><summary>Formulae</summary><div class="facts" id="facts"></div></details>
     </section>
   </main>
+  <main class="grid" id="xmain" aria-label="Explore"><section class="paper" id="xpaper"></section><section class="steps" id="xsteps" style="display:grid;gap:12px" aria-label="Challenges"></section></main>
   <p class="credit">Made By WONJON</p>
 </div>
+<div class="cs" id="cs" hidden role="dialog" aria-modal="true" aria-label="Cheat sheet"><div class="csbox"><div class="csh"><h2>Perimeter, area, volume and surface area: cheat sheet</h2><div class="row"><button class="btn small" type="button" id="csPrint">Print</button><button class="btn small primary" type="button" id="csClose">Close</button></div></div><div class="csg" id="csBody"></div></div></div>
 <script>
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ================= maths answer boxes (MathLive) =================
+   <mf-box> behaves like a text input: .value is plain text ("3/4", "33 1/3", "n^2+1"), but the student sees typeset maths. */
+try{if(window.MathfieldElement){MathfieldElement.fontsDirectory='https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/';MathfieldElement.soundsDirectory=null}}catch(e){}
+const HAS_MF=()=>!!(window.customElements&&customElements.get('math-field'));
+function MK(t){try{return MathLive.convertLatexToMarkup(t,{defaultMode:'inline-math'})}catch(e){return `<i>${l2p(t).replace(/</g,'&lt;')}</i>`}}
+/* LaTeX from the box -> plain text */
+function l2p(L){let s=String(L||'').replace(/\\left|\\right|\\bigl?|\\bigr?|\\displaystyle|\\textstyle/g,'').replace(/\\lparen/g,'(').replace(/\\rparen/g,')').replace(/\\placeholder(\[[^\]]*\])*\{[^}]*\}/g,'');
+ let i=0;const grp=()=>{while(s[i]===' ')i++;if(s[i]==='{'){i++;const r=run('}');i++;return r}if(s[i]==='\\')return cmd();return s[i]===undefined?'':s[i++]};
+ const atom=x=>/^(\d+(\.\d+)?|[a-zπθ])?$/.test(x)?x:`(${x})`;
+ function cmd(){let m=/^\\([a-zA-Z]+|.)/.exec(s.slice(i));if(!m){i++;return ''}i+=m[0].length;const c=m[1];
+  if(/^[dt]?frac$/.test(c)){const a=grp(),b=grp();return a===''&&b===''?'':`\u0001${atom(a)}/${atom(b)}\u0002`}
+  if(c==='sqrt'){if(s[i]==='['){const e=s.indexOf(']',i),n=s.slice(i+1,e);i=e+1;return `root(${n},${grp()})`}return `sqrt(${grp()})`}
+  if(['text','mathrm','operatorname','mathit','mathbf','textrm','mathnormal','mathsf'].includes(c))return grp();
+  return {times:'*',cdot:'*',ast:'*',div:'/',pi:'π',theta:'θ',degree:'°',circ:'°',',':' ',';':' ',':':' ',' ':' ',quad:' ',$:'$','%':'%',colon:':',ne:'≠',le:'≤',ge:'≥',angle:'∠',pounds:'£',euro:'€',yen:'¥',differentialD:'d',exponentialE:'e',imaginaryI:'i'}[c]??''}
+ function run(end){let o='';while(i<s.length&&s[i]!==end){const ch=s[i];
+   if(ch==='\\')o+=cmd();else if(ch==='{'){i++;o+=run('}');i++}
+   else if(ch==='^'){i++;const e=grp();o+=e==='°'?'°':e===''?'':'^'+(/^(\d|[a-z])$/.test(e)?e:`(${e})`)}
+   else if(ch==='_'){i++;o+='_'+grp()}else{o+=ch===' '?'':ch==='−'?'-':ch;i++}}return o}
+ let o=run(null).replace(/\u00a0/g,' ');
+ /* fractions: 33 followed by 1/3 is a mixed number; next to letters or brackets keep it together */
+ return o.replace(/(.?)\u0001([^\u0001\u0002]*)\u0002(.?)/gs,(m,a,f,b)=>{const num=/^\d+\/\d+$/.test(f);if(num&&/\d/.test(a))return `${a} ${f}${b}`;const lone=(a===''||/[=:(+\-*]/.test(a)||a===' ')&&(b===''||/[=:)+\-*%°]/.test(b)||b===' ');return a+(lone?f:`(${f})`)+b}).replace(/[\u0001\u0002]/g,'').replace(/ {2,}/g,' ').trim()}
+/* plain text -> LaTeX */
+function p2l(p){let s=String(p).replace(/[−–]/g,'-').replace(/½/g,'1/2').replace(/¼/g,'1/4').trim();
+ s=s.replace(/\((\d+(?:\.\d+)?)\)\/\((\d+(?:\.\d+)?)\)/g,'\\frac{$1}{$2}').replace(/(\d+)\s+(\d+)\/(\d+)/g,'$1\\frac{$2}{$3}').replace(/(\d+(?:\.\d+)?|[a-zπ])\/(\d+(?:\.\d+)?|[a-zπ])/g,'\\frac{$1}{$2}');
+ return s.replace(/\^\(([^)]*)\)/g,'^{$1}').replace(/\^(\d+)/g,'^{$1}').replace(/²/g,'^{2}').replace(/³/g,'^{3}').replace(/\*|×/g,'\\times ').replace(/÷/g,'\\div ').replace(/π/g,'\\pi ').replace(/θ/g,'\\theta ').replace(/°/g,'^{\\circ}').replace(/%/g,'\\%').replace(/\$/g,'\\$').replace(/ /g,'\\,')}
+class MfBox extends HTMLElement{
+ connectedCallback(){if(this._f)return;let f;
+  if(HAS_MF()){f=document.createElement('math-field');f.setAttribute('math-virtual-keyboard-policy','manual');
+   const ph=this.getAttribute('placeholder');if(ph)f.setAttribute('placeholder',/[a-z]{2,}/.test(ph.replace(/^e\.g\.\s*/,''))?'\\text{'+ph+'}':'\\text{e.g. }'+p2l(ph.replace(/^e\.g\.\s*/,'')));}
+  else{f=document.createElement('input');f.autocomplete='off'}
+  f.setAttribute('aria-label',this.getAttribute('aria-label')||'answer');this._f=f;this.appendChild(f);
+  if(HAS_MF()){try{f.inlineShortcuts={'*':'\\times','pi':'\\pi','theta':'\\theta','sqrt':'\\sqrt{#?}'};f.mathModeSpace='\\,';f.smartFence=true;f.menuItems=[]}catch(e){}}
+  if(this._v==null&&this.hasAttribute('value'))this._v=this.getAttribute('value');if(this._v!=null)this.value=this._v;if(this.hasAttribute('latex')&&f.tagName==='MATH-FIELD')f.setValue(this.getAttribute('latex'),{silenceNotifications:true});if(this._d||this.hasAttribute('disabled'))this.disabled=true;
+  f.addEventListener('input',()=>this.classList.remove('bad'));
+  this.addEventListener('focusin',()=>{MfBox.last=this});
+  this.addEventListener('mousedown',e=>{if(e.target===this&&!this.disabled){e.preventDefault();this.focus()}})}
+ get latex(){const f=this._f;return f&&f.tagName==='MATH-FIELD'?f.getValue('latex'):p2l(this.value)}
+ get value(){const f=this._f;if(!f)return this._v||'';return f.tagName==='MATH-FIELD'?l2p(f.getValue('latex')):f.value}
+ set value(v){this._v=v==null?'':String(v);const f=this._f;if(!f)return;if(f.tagName==='MATH-FIELD')f.setValue(p2l(this._v),{silenceNotifications:true});else f.value=this._v}
+ get disabled(){return this.hasAttribute('disabled')}
+ set disabled(d){this._d=!!d;this.toggleAttribute('disabled',!!d);const f=this._f;if(f){f.tagName==='MATH-FIELD'?(f.readOnly=!!d,f.tabIndex=d?-1:0):f.disabled=!!d}}
+ focus(o){if(this._f&&!this.disabled)try{this._f.focus(o)}catch(e){}}
+}
+customElements.define('mf-box',MfBox);
+/* on-screen keypad */
+const SQK='<span class="sqk"></span>',FRK=`<span class="frc"><span>${SQK}</span><span>${SQK}</span></span>`;
+const KEYDEF={frac:[FRK,'\\frac{#@}{#?}','fraction'],mix:[SQK+FRK,'#@\\frac{#?}{#?}','mixed number'],pow:[SQK+`<sup>${SQK}</sup>`,'#@^{#?}','power'],sq:[SQK+'<sup>2</sup>','#@^{2}','squared'],cu:[SQK+'<sup>3</sup>','#@^{3}','cubed'],
+ root:[MKs('\\sqrt{\\square}'),'\\sqrt{#0}','square root'],par:['( )','\\left(#0\\right)','brackets'],times:['×','\\times ','times'],div:['÷','\\div ','divide'],plus:['+','+','plus'],neg:['−','-','minus or negative sign'],dot:['.','.','decimal point'],eq:['=','=','equals'],
+ pi:['π','\\pi ','pi'],theta:['θ','\\theta ','theta'],deg:['°','^{\\circ}','degrees'],n:['<i>n</i>','n','n'],x:['<i>x</i>','x','x'],lt:['←','moveToPreviousChar','move left'],rt:['→','moveToNextChar','move right'],bk:['⌫','deleteBackward','delete']};
+function MKs(t){try{return MathLive.convertLatexToMarkup(t)}catch(e){return '√'}}
+function keypad(set,host){const box=document.createElement('div');box.className='keys';box.setAttribute('role','group');box.setAttribute('aria-label','Maths keypad');
+ const target=()=>{const all=[...val0(host).querySelectorAll('mf-box')].filter(x=>!x.disabled&&x.offsetWidth);return all.includes(MfBox.last)?MfBox.last:all.find(x=>!x.classList.contains('good'))};
+ set.concat(['lt','rt','bk']).forEach(k=>{const d=KEYDEF[k],b=document.createElement('button');b.type='button';b.innerHTML=`<span class="kf">${d[0]}</span>`;b.title=d[2];b.setAttribute('aria-label',d[2]);b.dataset.key=k;b.addEventListener('mousedown',e=>e.preventDefault());
+  b.addEventListener('click',()=>{const t=target();if(!t)return;const f=t._f;
+   if(f.tagName!=='MATH-FIELD'){f.value=k==='bk'?f.value.slice(0,-1):f.value+({frac:'/',mix:' ',sq:'^2',cu:'^3',pow:'^',root:'sqrt(',par:'(',times:'×',div:'÷',pi:'π',theta:'θ',deg:'°',neg:'-'}[k]||(d[0].length===1?d[0]:''));f.focus();return}
+   f.focus();MfBox.last=t;if(['lt','rt','bk'].includes(k))f.executeCommand(d[1]);else f.insert(d[1],{focus:true,selectionMode:'placeholder'});f.dispatchEvent(new Event('input',{bubbles:true}))});box.appendChild(b)});
+ const dg=document.createElement('div');dg.className='dgk';[...'1234567890'].concat(set.includes('dot')?[]:['.']).forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=k;b.dataset.key=k;b.setAttribute('aria-label',k==='.'?'decimal point':k);b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>{const t=target();if(!t)return;const f=t._f;f.focus();if(f.tagName==='MATH-FIELD')f.insert(k,{focus:true});else f.value+=k;f.dispatchEvent(new Event('input',{bubbles:true}))});dg.appendChild(b)});box.prepend(dg);
+ return box}
+const val0=x=>typeof x==='function'?x():x;
+function addKeys(host,set){if(!host.querySelector('mf-box')||host.querySelector('.keys'))return;const k=keypad(set,()=>host);const c=host.querySelector('.chk');const row=c&&c.closest('.row');if(row)row.before(k);else host.appendChild(k)}
+/* work out typed working such as 2500×3 or ½×5×(4+6): used to tell correct working from a wrong answer */
+function evalP(raw){let s=String(raw).replace(/[−–]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/[$%°,]/g,'').replace(/π/g,'p').replace(/²/g,'^2').replace(/³/g,'^3').replace(/(\d+)\s+(\d+)\/(\d+)/g,'($1+$2/$3)').replace(/\s+/g,'').replace(/sqrt/g,'r').replace(/^[a-zA-Z]=/,'');let i=0;
+ const ex=()=>{let v=te();while(s[i]==='+'||s[i]==='-'){const o=s[i++],w=te();v=o==='+'?v+w:v-w}return v};
+ const te=()=>{let v=un();for(;;){const c=s[i];if(c==='*'){i++;v*=un()}else if(c==='/'){i++;v/=un()}else if(c&&/[\dpr(.]/.test(c))v*=po();else return v}};
+ const un=()=>{if(s[i]==='-'){i++;return -un()}if(s[i]==='+')i++;return po()};
+ const po=()=>{const b=at();if(s[i]==='^'){i++;return Math.pow(b,un())}return b};
+ const at=()=>{if(s[i]==='('){i++;const v=ex();if(s[i]!==')')throw 0;i++;return v}if(s[i]==='p'){i++;return Math.PI}if(s[i]==='r'){i++;return Math.sqrt(at())}const m=/^\d*\.?\d+|^\d+\.?/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;return +m[0]};
+ try{if(!s)return null;const v=ex();return i===s.length&&isFinite(v)?v:null}catch(e){return null}}
+/* typeset any leftover plain a/b or n^2 in running text */
+function typeset(root){if(!root)return;{const o=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(o.nextNode()){const t=o.currentNode;if(/(^|[^\d.,/])1 units\b/.test(t.data)&&!t.parentElement.closest('script,style,mf-box'))t.data=t.data.replace(/(^|[^\d.,/])1 units\b/g,(m,a)=>a+'1 unit')}}const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:t=>/\d\/\d|[a-z\d)]\^\d|[½¼¾]/.test(t.data)&&!t.parentElement.closest('mf-box,svg,.ML__latex,.src2,input,textarea,.frc')?1:3});const L=[];while(w.nextNode())L.push(w.currentNode);
+ L.forEach(t=>{const h=t.data.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/(^|[^\d/.])(?:(\d+) )?(\d+)\/(\d+)(?![\d/])/g,(m,a,b,n,d)=>`${a}${b||''}<span class="frc tf"><span>${n}</span><span>${d}</span></span>`).replace(/([a-z])\^(\d+)/g,'<i>$1</i><sup>$2</sup>').replace(/([\d)])\^(\d+)/g,'$1<sup>$2</sup>').replace(/[½¼¾]/g,m=>`<span class=\"frc tf\"><span>${m==='¾'?3:1}</span><span>${m==='½'?2:4}</span></span>`);const s=document.createElement('span');s.innerHTML=h;t.replaceWith(...s.childNodes)})}
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const PI=Math.PI;
 const grp=s=>{ const [i,d]=s.split('.'); const neg=i[0]==='-'; let a=neg?i.slice(1):i; if(a.length>=5) a=a.replace(/\B(?=(\d{3})+(?!\d))/g,' '); return (neg?'−':'')+a+(d?'.'+d:''); };
@@ -351,11 +523,11 @@ const NA=v=>isNice(v)?fmt(v):`⟪${v}⟫`;
 const sfFix=h=>String(h).replace(/ \(to 3 s\.f\.\)( (?:cm|mm|m|km)[²³]| litres| ml| cm| m)(?![a-z])/g,'$1 (to 3 s.f.)');
 /* mode: 'all' = every NA value is a final answer, 'last' = only the last one, 'none' = all intermediate */
 function sfR(h,mode){ h=String(h); const last=mode==='last'?h.lastIndexOf('⟪'):-2;
- h=h.replace(/⟪([^⟫]*)⟫/g,(m,v,off)=>(mode==='all'||off===last)?`${sfN(+v,3)} (to 3 s.f.)`:sfN(+v,5)).replace(/⟨([^⟩]*)⟩/g,(m,v)=>sfN(+v,5)); return sfFix(h).replace(/ \(to 3 s\.f\.\)%/g,'% (to 3 s.f.)'); }
+ h=h.replace(/⟪([^⟫]*)⟫/g,(m,v,off)=>(mode==='all'||off===last)?`${sfN(+v,3)} (to 3 s.f.)`:sfN(+v,5)).replace(/⟨([^⟩]*)⟩/g,(m,v)=>sfN(+v,5)); return sfFix(h).replace(/ \(to 3 s\.f\.\) ?%/g,'% (to 3 s.f.)'); }
 /* coefficient of π, e.g. 49π */
 const piT=k=>`${k===1?'':fmt(k)}π`;
 /* numbers or working such as 180-51-54, 3.142*7^2, 49π, 1/2*(12+4)*6 (no eval) */
-const cleanExpr=s=>String(s).trim().toLowerCase()
+const cleanExpr=s=>String(s).trim().toLowerCase().replace(/(\d+)\s+(\d+)\/(\d+)/g,'($1+$2/$3)').replace(/sqrt/g,'r').replace(/°/g,'')
  .replace(/\s*(cm|mm|km|m|ml|litres?|ℓ|l)\s*(\^?\s*[23]|[²³])?\s*$/,'')
  .replace(/(\d),(?=\d{3}\b)/g,'$1').replace(/π|pi/g,'p').replace(/√/g,'r').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>'^('+[...m].map(ch=>'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(ch)).join('')+')').replace(/½/g,'(1/2)')
  .replace(/[−–]/g,'-').replace(/[×x]/g,'*').replace(/÷/g,'/').replace(/\s+/g,'');
@@ -367,7 +539,9 @@ const parseNum=s=>{ s=cleanExpr(s); if(!s||!/^[\d.+\-*/()^pr]+$/.test(s)) return
  const mul=()=>{ let v=una(); for(;;){ if(s[i]==='*'||s[i]==='/'){ const o=s[i++]; const w=una(); v=o==='*'?v*w:v/w; } else if(i<s.length&&/[\dpr(.]/.test(s[i])){ v*=pow(); } else break; } return v; };
  const add=()=>{ let v=mul(); while(s[i]==='+'||s[i]==='-'){ const o=s[i++]; const w=mul(); v=o==='+'?v+w:v-w; } return v; };
  try{ const v=add(); return i===s.length&&isFinite(v)?v:NaN; }catch(e){ return NaN; } };
-const near=(v,a,tol)=>Math.abs(v-a)<=(tol!=null?tol:Math.max(0.005*Math.abs(a),0.0051));
+/* exact answers must be exact, or rounded to 3 or more s.f.; others are right to 3 s.f. */
+const near=(v,a,tol)=>{ if(tol!=null) return Math.abs(v-a)<=tol; if(!a) return Math.abs(v)<1e-9; const d=Math.abs(v-a), u=10**(Math.floor(Math.log10(Math.abs(a))+1e-9)-2);
+ if(isNice(a)) return d<=1e-6*Math.abs(a)||(!Number.isInteger(a)&&[1,10,100].some(k=>Math.abs(v-Math.round(a/u*k)*u/k)<1e-9*Math.abs(a)+1e-12)); return d<=Math.max(.0006*Math.abs(a),.501*u); };
 
 /* ================= 2D figures (SVG). Figure units, y up ================= */
 const CK={a:'var(--ha)',b:'var(--hb)',c:'var(--hc)',d:'var(--hd)',r:'var(--bad)',s:'var(--sel)',k:'var(--ink)',g:'var(--ink-soft)',ok:'var(--ok)',acc:'var(--acc)'};
@@ -549,7 +723,9 @@ function v3Fit(){ // fit from a scene evaluated at full size (and unfolded/explo
  let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9]; const pts=[];
  variants.forEach(vv=>{ VIEW3.params=Object.assign({},keep,{ext:1},vv); const {tris,sc,edges}=v3Build(); tris.concat(edges.map(x=>({p:[x.a,x.b]}))).forEach(t=>t.p.forEach(p=>{pts.push(p); for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],p[k]);mx[k]=Math.max(mx[k],p[k]);}})); (sc.labels||[]).forEach(l=>pts.push(l.p)); });
  VIEW3.params=keep; const c=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2]; let R=0; pts.forEach(p=>{R=Math.max(R,v3.len(v3.sub(p,c)));}); return {c,R:R||1}; }
-function v3Draw(){ const cv=VIEW3.cv; if(!cv||!SCENEFN||!cv.isConnected) return; const PU=typeof pulseOf==='function'?pulseOf():null; VIEW3.puK=PU?JSON.stringify(PU,(k,v)=>v instanceof Set?[...v]:v):'';
+function withView(f){ const v=G&&G.view, sn=v!=null&&G.st[v]&&G.st[v].snap; if(!sn) return f(); const live=G; G=JSON.parse(sn); try{ return f(); }finally{ G=live; } }
+function v3Draw(){ return withView(v3Draw0); }
+function v3Draw0(){ const cv=VIEW3.cv; if(!cv||!SCENEFN||!cv.isConnected) return; const PU=typeof pulseOf==='function'?pulseOf():null; VIEW3.puK=PU?JSON.stringify(PU,(k,v)=>v instanceof Set?[...v]:v):'';
  v3Paint(VIEW3.ctx,PU,0); const ov=VIEW3.ov; if(!ov) return; const busy=VIEW3.drag||VIEW3.raf;
  if(PU&&!busy){ if(ov.width!==cv.width||ov.height!==cv.height){ ov.width=cv.width; ov.height=cv.height; } ov.style.width=cv.style.width; ov.style.height=cv.style.height; v3Paint(VIEW3.ovCtx,PU,1); ov.classList.add('on'); VIEW3.ovDirty=false; }
  else { ov.classList.remove('on'); VIEW3.ovDirty=!!PU; } }
@@ -614,23 +790,7 @@ function v3Tick(now){ VIEW3.raf=0; if(!VIEW3.anims.length) return; VIEW3.anims=V
 /* ================= question state and step types ================= */
 let QUID=0;
 function mkQ(o){ return Object.assign({uid:++QUID,view:null,stages:[]},o); }
-const KEYS=[['π','pi'],['²','squared','x²'],['³','cubed','x³'],['^','power: the next digits are raised','xⁿ'],['√','square root'],['×','times'],['÷','divide'],['(','open bracket'],[')','close bracket'],['⌫','delete']];
-const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
-function powMode(el,on){ el.dataset.pow=on?'1':''; el.classList.toggle('pow',!!on); const k=document.querySelector('#steps [data-key="^"]'); if(k){ k.classList.toggle('on',!!on); k.setAttribute('aria-pressed',String(!!on)); } }
-/* typing ^ switches on power mode: digits typed next are raised (7^2 shows as 7²) until another key is typed */
-function powInput(el,e){ const d=e.data; if(e.inputType!=='insertText'||d==null){ if(e.inputType&&e.inputType.startsWith('delete')) return; powMode(el,false); return; }
- const c=el.selectionStart, v=el.value; if(d==='^'){ el.value=v.slice(0,c-1)+v.slice(c); el.setSelectionRange(c-1,c-1); powMode(el,true); return; }
- if(el.dataset.pow==='1'&&/^\d$/.test(d)){ el.value=v.slice(0,c-1)+SUP[+d]+v.slice(c); el.setSelectionRange(c,c); return; }
- powMode(el,false); }
-let LASTIN=null;
-function keyIn(k){ const el=(LASTIN&&LASTIN.isConnected&&!LASTIN.disabled)?LASTIN:document.querySelector('#steps .ansin:not([disabled])'); if(!el) return; let a=el.selectionStart??el.value.length, b=el.selectionEnd??a; const v=el.value;
- if(document.activeElement!==el){ a=b=v.length; }
- if(k==='^'){ powMode(el,el.dataset.pow!=='1'); el.focus(); return; }
- if(el.dataset.pow==='1'&&k!=='⌫') powMode(el,false);
- if(k==='⌫'){ if(a===b&&a>0) a--; el.value=v.slice(0,a)+v.slice(b); el.setSelectionRange(a,a); }
- else { const ins=(k==='×'||k==='÷')?' '+k+' ':k; el.value=v.slice(0,a)+ins+v.slice(b); const c=a+ins.length; el.setSelectionRange(c,c); }
- G.st[G.si].val=el.value; el.focus(); }
-const keysHTML=eg=>`<div class="keys" role="group" aria-label="Insert a symbol">${KEYS.map(k=>`<button type="button" data-key="${k[0]}" aria-label="${k[1]}">${k[2]||k[0]}</button>`).join('')}</div><p class="help">Tap the buttons, or type working (^ raises the next digits) such as <span class="m">${eg||'3.142 × 7^2'}</span>, <span class="m">49π</span> or <span class="m">pi*7^2</span>.</p>`;
+const keysHTML=eg=>`<p class="help">You can type your working, such as ${MK(p2l(eg||'3.142 × 7^2'))} or ${MK('49\\pi')}.</p>`;
 /* equation state for the "solve" step: LHS = F1 × F2 × … × (c + x), RHS = r */
 const par=t=>/[ +−\-×÷]/.test(String(t).replace(/^\(.*\)$/,''))?`(${t})`:t;
 const prodV=F=>F.reduce((p,f)=>p*f.v,1);
@@ -676,7 +836,7 @@ function workCheck(w,vals){ const B=w.parts.filter(p=>typeof p!=='string'); cons
  if(bad.length) return bad;
  const v=parseNum(w.exprOf(got)); if(!near(v,w.V,Math.abs(w.V)*3e-4+1e-9)) return got.map((x,k)=>same(x,B[k])?-1:k).filter(k=>k>=0);
  return []; }
-const workHTML=(st,g,w,now)=>{ let k=-1; const locked=g.wok||!now; return `<div class="workrow">${st.lhs?`<span class="lhs">${st.lhs}</span>`:''}`+w.parts.map(p=>{ if(typeof p==='string') return `<span class="fpart">${p}</span>`; k++; return `<input class="amt ansin win${(g.wbad||[]).includes(k)?' badin':''}${g.wok?' okin':''}" data-w="${k}" value="${esc((g.wv||[])[k]||'')}" ${locked?'disabled':''} autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="decimal" placeholder="?" aria-label="working, number ${k+1}">`; }).join('')+`</div>`; };
+const workHTML=(st,g,w,now)=>{ let k=-1; const locked=g.wok||!now; return `<div class="workrow keyhost">${st.lhs?`<span class="lhs">${st.lhs}</span>`:''}`+w.parts.map(p=>{ if(typeof p==='string') return `<span class="fpart">${p}</span>`; k++; return `${mfHTML(`ansin win${(g.wbad||[]).includes(k)?' badin':''}${g.wok?' okin':''}`,`data-w="${k}" aria-label="working, number ${k+1}"`,(g.wv||[])[k]||'',(g.wvL||[])[k],locked)}`; }).join('')+`</div>`; };
 const ST={
  chips:{
   body(st,g,i,now){ const pr=typeof st.prompt==='function'?st.prompt(G):st.prompt; return `<p class="prompt">${pr}</p><div class="chips">`+st.opts.map((o,j)=>`<button type="button" class="chip${g.done&&j===st.ok?' good':''}${g.bad.includes(j)?' bad':''}" data-o="${j}"${st.hk?` data-hk="${st.hk[j]||''}"`:''} ${g.done||!now||g.bad.includes(j)?'disabled':''}>${o}</button>`).join('')+'</div>'+(g.done&&st.note?`<p class="note">${typeof st.note==='function'?st.note(G):st.note}</p>`:''); },
@@ -687,25 +847,26 @@ const ST={
   body(st,g,i,now){ const pr=typeof st.prompt==='function'?st.prompt(G):st.prompt;
    if(g.done) return (pr?`<p class="prompt">${pr}</p>`:'')+`<p class="note">${typeof st.note==='function'?st.note(G):st.note}</p>`;
    const w=workOf(st); if(w&&now&&!g.wok) return (pr?`<p class="prompt">${pr}</p>`:'')+`<p class="wlab">Fill in the working:</p>`+workHTML(st,g,w,now)+`<div class="ansrow"><button class="btn primary small" type="button" data-act="check">Check working</button></div>`+keysHTML(st.eg);
-   return (pr?`<p class="prompt">${pr}</p>`:'')+(w?workHTML(st,g,w,now):'')+`<div class="ansrow">${w?'<span class="lhs">=</span>':(st.lhs?`<span class="lhs">${st.lhs}</span>`:'')}<input class="amt ansin" data-st="${i}" value="${esc(g.val)}" ${!now?'disabled':''} autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="?" aria-label="answer"><span class="lhs">${st.unit||''}</span>${now?'<button class="btn primary small" type="button" data-act="check">Check</button>':''}</div>`+(now?keysHTML(st.eg):''); },
+   return (pr?`<p class="prompt">${pr}</p>`:'')+(w?workHTML(st,g,w,now):'')+`<div class="ansrow">${w?'<span class="lhs">=</span>':(st.lhs?`<span class="lhs">${st.lhs}</span>`:'')}${mfHTML('ansin',`data-st="${i}" aria-label="answer"`,g.val,g.valL,!now)}<span class="lhs">${st.unit||''}</span>${now?'<button class="btn primary small" type="button" data-act="check">Check</button>':''}</div>`+(now?keysHTML(st.eg):''); },
   check(st,g){ const w=workOf(st);
    if(w&&!g.wok){ const bad=workCheck(w,g.wv||[]); g.wbad=bad; if(!bad.length){ g.wok=true; setFb('Your working is right. Now work it out and type the answer.','ok'); return; }
-    const B=w.parts.filter(p=>typeof p!=='string'); if(bad.length===B.filter((_,k)=>!((g.wv||[])[k]||'').trim()).length&&bad.length){ setFb('Fill in every box of the working.','bad'); return; }
+    const B=w.parts.filter(p=>typeof p!=='string'), F=(g.wv||[]).filter(x=>(x||'').trim()); if(F.length===1&&B.length>1&&/[-+×÷*\/^(π]/.test(F[0])&&near(parseNum(F[0]),st.val,st.tol)){ g.wok=true; g.wbad=[]; g.val=F[0]; stageDone(); return; }
+    if(bad.length===B.filter((_,k)=>!((g.wv||[])[k]||'').trim()).length&&bad.length){ setFb('Fill in every box of the working.','bad'); return; }
     if(TEST) tMark('w'); setFb('The boxes in red are not right. Use the numbers from the question (or your earlier answers) in the formula.','bad'); return; }
    const v=parseNum(g.val); if(isNaN(v)){ setFb('Type a number, or your working such as 23 × 14 − 49π.','bad'); return; }
    if(near(v,st.val,st.tol)){ stageDone(); return; }
    if(TEST) tMark('w'); const wm=(st.wrong||[]).find(x=>near(v,x[0],x[2])); setFb(wm?wm[1]:(st.wrongMsg?st.wrongMsg(v):'Not quite. Check your working and try again.'),'bad'); },
-  show(st,g){ const w=workOf(st); if(w){ g.wv=w.parts.filter(p=>typeof p!=='string').map(p=>p.sf?sfR(N(p.v),'none'):fmt(p.v)); g.wok=true; g.wbad=[]; } g.val=sfR(N(st.val),'none'); stageDone(); }
+  show(st,g){ const w=workOf(st); g.wvL=[]; g.valL=''; if(w){ g.wv=w.parts.filter(p=>typeof p!=='string').map(p=>p.sf?sfR(N(p.v),'none'):fmt(p.v)); g.wok=true; g.wbad=[]; } g.val=sfR(N(st.val),'none'); stageDone(); }
  },
  fill:{
   body(st,g,i,now){ const pr=typeof st.prompt==='function'?st.prompt(G):st.prompt; g.vals=g.vals||[]; let k=-1;
-   const tpl=st.parts.map(p=>{ if(typeof p==='string') return `<span class="fpart">${p}</span>`; k++; if(g.done) return `<b>${fmt(p.v)}</b>`; return `<input class="amt ansin fin${(g.badB||[]).includes(k)?' badin':''}" data-b="${k}" value="${esc(g.vals[k]||'')}" ${!now?'disabled':''} autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="?" aria-label="value ${k+1}">`; }).join('');
-   return (pr?`<p class="prompt">${pr}</p>`:'')+`<div class="fillrow">${tpl}${!g.done&&now?' <button class="btn primary small" type="button" data-act="check">Check</button>':''}</div>`+(g.done&&st.note?`<p class="note">${typeof st.note==='function'?st.note(G):st.note}</p>`:'')+(now&&!g.done?keysHTML(st.eg):''); },
+   const tpl=st.parts.map(p=>{ if(typeof p==='string') return `<span class="fpart">${p}</span>`; k++; if(g.done) return `<b>${fmt(p.v)}</b>`; return `${mfHTML(`ansin fin${(g.badB||[]).includes(k)?' badin':''}`,`data-b="${k}" aria-label="value ${k+1}"`,g.vals[k]||'',(g.valsL||[])[k],!now)}`; }).join('');
+   return (pr?`<p class="prompt">${pr}</p>`:'')+`<div class="fillrow keyhost">${tpl}${!g.done&&now?' <button class="btn primary small" type="button" data-act="check">Check</button>':''}</div>`+(g.done&&st.note?`<p class="note">${typeof st.note==='function'?st.note(G):st.note}</p>`:'')+(now&&!g.done?keysHTML(st.eg):''); },
   check(st,g){ const B=st.parts.filter(p=>typeof p!=='string'); g.vals=g.vals||[]; const bad=[]; let empty=false;
    B.forEach((p,k)=>{ const v=parseNum(g.vals[k]||''); if(isNaN(v)){ empty=true; bad.push(k); } else if(!near(v,p.v,p.tol)) bad.push(k); });
    g.badB=bad; if(!bad.length){ stageDone(); return; } if(empty&&bad.length===B.filter((_,k)=>!(g.vals[k]||'').trim()).length){ setFb('Fill in every box.','bad'); return; }
    if(TEST) tMark('w'); setFb(st.wrongMsg||'The boxes in red are not right. Match each value in the question to the letter in the formula.','bad'); },
-  show(st,g){ g.vals=st.parts.filter(p=>typeof p!=='string').map(p=>fmt(p.v)); g.badB=[]; stageDone(); }
+  show(st,g){ g.valsL=[]; g.vals=st.parts.filter(p=>typeof p!=='string').map(p=>fmt(p.v)); g.badB=[]; stageDone(); }
  },
  alg:{
   body(st,g,i,now){ if(!g.eq) g.eq=eqInit(st); g.hist=g.hist||[]; const e=g.eq; const unk=st.unk;
@@ -713,11 +874,11 @@ const ST={
    if(g.done||!now) return `<div class="eqbox">${lines}</div>`+(g.done?`<p class="note">${unk} is on its own.</p>`:'');
    return `<p class="prompt">${st.prompt||`Get ${unk} on its own. Do the same thing to both sides.`}</p><div class="eqbox">${lines}</div>
     <div class="algrow"><span class="lab">Both sides:</span><div class="modes" role="group" aria-label="Operation">${Object.entries(OPS).map(([k,o])=>`<button type="button" data-op="${k}" aria-pressed="${g.op===k}">${o}</button>`).join('')}</div>
-    <input class="amt ansin" data-alg="1" value="${esc(g.val)}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="number" aria-label="number to use">
+    ${mfHTML('ansin','data-alg="1" aria-label="number to use"',g.val,g.valL,false)}
     <button class="btn primary small" type="button" data-act="check">Apply</button></div>`+keysHTML(st.eg||'π × 10^2'); },
   check(st,g){ if(!g.eq) g.eq=eqInit(st); if(!g.op){ setFb('Choose ÷, ×, − or + first.','bad'); return; } const a=parseNum(g.val); if(isNaN(a)){ setFb('Type the number to use, such as 2 or π × 10^2.','bad'); return; }
    const before=JSON.stringify(g.eq); const err=eqMove(g.eq,g.op,a,st.unk); if(err){ g.eq=JSON.parse(before); if(TEST) tMark('w'); setFb(err,'bad'); return; }
-   g.hist=g.hist||[]; g.hist.push({m:`${OPS[g.op]} ${esc(String(g.val).trim())}`,eq:eqS(g.eq,st.unk)}); g.val=''; g.op=null; setFb('','');
+   g.hist=g.hist||[]; g.hist.push({m:`${OPS[g.op]} ${MK(g.valL||p2l(g.val))}`,eq:eqS(g.eq,st.unk)}); g.val=''; g.valL=''; g.op=null; setFb('','');
    if(!g.eq.F.length&&!g.eq.c) stageDone(); },
   show(st,g){ g.eq=eqInit(st); g.hist=[]; eqPlan(st).forEach(([op,v,lab])=>{ eqMove(g.eq,op,v,st.unk); g.hist.push({m:`${OPS[op]} ${lab}`,eq:eqS(g.eq,st.unk)}); }); stageDone(); }
  },
@@ -731,19 +892,18 @@ store.sub=store.sub||{}; store.done=store.done||[];
 if(!store.m5){ [4,5,6].forEach(t=>{ if(/extrude|net|explore/.test(store.sub[t]||'')) delete store.sub[t]; }); store.m5=1; }
 const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(store))}catch(e){}};
 let tab=0, Q=null, G=null, TEST=null;
-let LV=['easy','medium','hard'].includes(store.lv)?store.lv:'easy';
-const LVN={easy:'Easy',medium:'Medium',hard:'Hard'};
+let LV=['easy','medium','hard'].includes(store.lv)||store.lv==='explore'?store.lv:'easy';
+const LVN={easy:'Easy',medium:'Medium',hard:'Hard',explore:'Explore'};
 const byLv=o=>pick(o[LV]||o.medium)();
-const anyLv=o=>pick([].concat(o.easy||[],o.medium||[],o.hard||[]))(); // tabs without levels: one mixed pool
-const subOf=t=>store.sub[t]&&TABS[t].subs.some(s=>s[0]===store.sub[t])?store.sub[t]:TABS[t].subs[0][0];
+const subOf=t=>store.sub[t]&&TABS[t].subs.some(s=>s[0]===store.sub[t]&&(!s[2]||s[2]===LV))?store.sub[t]:TABS[t].subs[0][0];
 const freshG=()=>({si:0,st:Q.stages.map(()=>({done:false,bad:[],val:''})),fb:{h:'',c:''},help:{hint:false,shown:false},d:{},fv:0});
 function loadQ(q){ Q=q; G=freshG(); if(Q.init) Q.init(G); LASTFIG=''; render(); stageHook(); }
-function newQuestion(){ for(let k=0;k<6;k++){ try{ const T=TABS[tab]; loadQ(T.gen(subOf(tab))); return; }catch(e){ console.error(e); } } }
+function newQuestion(){ if(LV==='explore'&&!TEST) return xOn(); xOff(); for(let k=0;k<6;k++){ try{ const T=TABS[tab]; loadQ(T.gen(subOf(tab))); return; }catch(e){ console.error(e); } } }
 const curSt=()=>Q.stages[G.si];
 const isDemo=()=>Q&&Q.demo;
 const complete=()=>!isDemo()&&G.si>=Q.stages.length;
-const setFb=(h,c)=>{G.fb={h,c};};
-function stageDone(){ const g=G.st[G.si]; g.done=true; G.si++; setFb('',''); if(complete()) onComplete(); stageHook(); }
+const setFb=(h,c)=>{G.fb={h:itx(h),c};};
+function stageDone(){ const g=G.st[G.si]; g.done=true; snapG(); G.si++; setFb('',''); if(complete()) onComplete(); stageHook(); }
 function stageHook(){ const q=Q; if(q&&q.onStage) setTimeout(()=>{ if(Q===q) q.onStage(G); },0); }
 
 /* ================= rendering ================= */
@@ -763,10 +923,10 @@ function renderLeft(){ const T=TABS[tab];
  $('eyebrow').textContent=TEST?`Test question ${TEST.i+1} of ${TPLAN.length} · ${TPLAN[TEST.i].label}`:`${T.ch} · ${T.name}${Q.lvlName?' · '+Q.lvlName:''}`;
  $('qTitle').innerHTML=sfR(Q.title,'none'); $('qText').innerHTML=Q.text?sfR(`<p class="problem">${typeof Q.text==='function'?Q.text(G):Q.text}</p>`,'none'):'';
  $('figbox').hidden=!Q.view; drawFig();
- const ck=Q.uid+'|'+G.si+'|'+(complete()?1:0)+'|'+(G.d&&G.d.k||''); if($('ctrls').dataset.k!==ck||Q.liveCtrls){ $('ctrls').dataset.k=ck; $('ctrls').innerHTML=Q.controls?sfR(Q.controls(G),'none'):''; }
+ const ck=Q.uid+'|'+G.si+'|'+(complete()?1:0)+'|'+(G.d&&G.d.k||''); if($('ctrls').dataset.k!==ck||Q.liveCtrls){ $('ctrls').dataset.k=ck; $('ctrls').innerHTML=Q.controls?sfR(Q.controls(G),'none'):''; typeset($('ctrls')); }
  if(Q.readout) roUpdate();
  $('figHelp').innerHTML=Q.figHelp?sfR(Q.figHelp(G),'none'):''; }
-function roUpdate(){ const r=$('ro'); if(r&&Q.readout) r.innerHTML=sfR(Q.readout(G),'all'); }
+function roUpdate(){ const r=$('ro'); if(r&&Q.readout) { r.innerHTML=sfR(Q.readout(G),'all'); typeset(r); } }
 function stTitle(st){ return st.title||{chips:'Choose',num:'Work it out',fill:'Substitute',alg:'Solve the equation'}[st.type]; }
 function renderSteps(){ const demo=isDemo();
  const out=Q.stages.map((st,i)=>{ const g=G.st[i]; const now=i===G.si&&!g.done; const locked=!demo&&i>G.si; const done=demo?false:g.done;
@@ -775,7 +935,7 @@ function renderSteps(){ const demo=isDemo();
   if(demo&&!now) return h+'</div>';
   h+='<div class="step-b">'+ST[st.type].body(st,g,i,now);
   if(demo&&now) h+=`<div class="row tools"><button class="btn small" type="button" data-act="replay">Play again</button>${i<Q.stages.length-1?'<button class="btn primary small" type="button" data-act="dnext">Next step</button>':''}</div>`;
-  else if(now){ h+=`<p class="fb ${G.fb.c}" id="fb" aria-live="polite">${G.fb.h}</p><div class="row tools prac"><button class="btn small hintb" data-act="hint" type="button">Hint</button><button class="btn small showb" data-act="show" type="button">Show me</button></div>`; }
+  else if(now){ h+=`<p class="fb ${G.fb.c}" id="fb" aria-live="polite">${G.fb.h}</p><div class="row tools prac"><button class="btn small hintb" data-act="hint" type="button">Hint</button><button class="btn small showb" data-act="show" type="button">Show solution</button></div>`; }
   return sfR(h+'</div></div>',finalsOf(Q).has(i)?'last':'none'); }).join('');
  $('steps').innerHTML=out; }
 function renderFinish(){ const f=$('finish'); if(!complete()){ f.hidden=true; f.innerHTML=''; return; }
@@ -785,11 +945,10 @@ function renderFinish(){ const f=$('finish'); if(!complete()){ f.hidden=true; f.
  f.hidden=false; f.innerHTML=sfR(top+(Q.summary?`<div class="chk">${Q.summary(G)}</div>`:''),'all'); }
 function renderTabs(){ let last='';
  $('tabs').innerHTML=TABS.map((t,i)=>{ const ch=t.ch!==last?`<span class="ch">${t.ch}</span>`:''; last=t.ch; return ch+`<button role="tab" type="button" data-tab="${i}" aria-selected="${i===tab}"><span class="ic">${t.ic}</span>${t.name}${store.done[i]?`<span class="tc">${store.done[i]}</span>`:''}</button>`; }).join('');
- const T=TABS[tab]; $('subLab').textContent=T.subLab||'Choose:'; $('subrow').hidden=T.subs.length<2; $('subs').innerHTML=T.subs.map(([k,l])=>`<button type="button" data-sub="${k}" aria-pressed="${subOf(tab)===k}">${l}</button>`).join('');
- const lb=T.blurb&&T.blurb[subOf(tab)]; $('lvrow').hidden=!lb; if(lb){ $('levels').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lv===LV))); $('lvBlurb').innerHTML=`<b>${LVN[LV]}:</b> ${lb[LV]}`; }
+ const T=TABS[tab]; renderLv(); const ta=$('tabs').querySelector('[aria-selected="true"]'); if(ta&&$('tabs').scrollWidth>$('tabs').clientWidth) $('tabs').scrollLeft=ta.offsetLeft-$('tabs').offsetLeft-40;
  const tot=store.done.reduce((a,b)=>a+(b||0),0); $('overall').textContent=tot?`Questions done: ${tot}`:'Pick a section and start.';
  $('facts').innerHTML=T.facts||''; $('ideas').hidden=!T.facts; }
-function render(){ renderLeft(); renderSteps(); renderFinish(); renderTabs(); window.GEO={tab,sub:subOf(tab),title:Q&&sfR(Q.title,'none'),key:Q&&Q.key,testQ:TEST?TEST.i+1:null}; }
+function render(){ geoLeft(renderLeft); renderSteps(); renderFinish(); renderTabs(); geoAfter(); window.GEO={tab,sub:subOf(tab),title:Q&&sfR(Q.title,'none'),key:Q&&Q.key,testQ:TEST?TEST.i+1:null}; }
 function onComplete(){ if(TEST){ tDone(); return; } store.done[tab]=(store.done[tab]||0)+1; save(); }
 
 /* ================= help ================= */
@@ -808,21 +967,18 @@ function gStop(){ GANIM=[]; VIEW3.anims=[]; }
 function refreshFig(){ if(!Q) return; if(Q.view==='3d'){ v3Draw(); } else if(Q.view==='2d'){ const fb=$('figbox'); fb.innerHTML=fig2d(Q.fig(G)); } roUpdate(); }
 
 /* the solid (volume) or faces (area) a step is about blink gently while that step is the current one */
-function pulseOf(){ if(!Q||Q.view!=='3d'||Q.demo||!G||G.d.hl||complete()) return null; const st=Q.stages[G.si]; if(!st||st.pulse===false) return null; if(st.gh) return {ghost:true}; if(st.hl) return {set:new Set(st.hl)};
+function pulseOf(){ if(G&&G.view!=null) return null; if(!Q||Q.view!=='3d'||Q.demo||!G||G.d.hl||complete()) return null; const st=Q.stages[G.si]; if(!st||st.pulse===false) return null; if(st.gh) return {ghost:true}; if(st.hl) return {set:new Set(st.hl)};
  if(/²/.test(st.unit||'')) return {all:true,ex:new Set(['hid'].concat(/except the base/i.test(st.title||'')?['bot']:[]))}; // a total surface area: every outside face
  if(!/³/.test(st.unit||'')) return null; if(Q.tab===7&&/Empty space|Volume of the box|left over/i.test(st.title||'')) return null; return {all:true}; }
 setInterval(()=>{ if(document.hidden||VIEW3.raf||VIEW3.drag||!SCENEFN||!VIEW3.cv) return; const PU=pulseOf(); const k=PU?JSON.stringify(PU,(a,v)=>v instanceof Set?[...v]:v):''; if(k!==VIEW3.puK||VIEW3.ovDirty) v3Draw(); },200);
 /* ================= events ================= */
 $('tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-tab]'); if(!b||TEST) return; gStop(); tab=+b.dataset.tab; store.tab=tab; save(); newQuestion(); });
-$('levels').addEventListener('click',e=>{ const b=e.target.closest('[data-lv]'); if(!b||TEST) return; gStop(); LV=b.dataset.lv; store.lv=LV; save(); newQuestion(); });
-$('subs').addEventListener('click',e=>{ const b=e.target.closest('[data-sub]'); if(!b||TEST) return; gStop(); store.sub[tab]=b.dataset.sub; save(); newQuestion(); });
 $('newQ').onclick=()=>{ gStop(); newQuestion(); };
 $('finish').addEventListener('click',e=>{ if(e.target.id==='again'){ gStop(); newQuestion(); } if(e.target.classList.contains('tNext')) tNextUnfinished(); });
 $('steps').addEventListener('click',e=>{
  if(isDemo()){ const act=e.target.closest('[data-act]'); if(act){ if(act.dataset.act==='replay') demoGo(G.si); if(act.dataset.act==='dnext') demoGo(G.si+1); return; } const c=e.target.closest('[data-ds]'); if(c&&+c.dataset.ds!==G.si) demoGo(+c.dataset.ds); return; }
  if(complete()) return; const st=curSt(), g=G.st[G.si];
  const chip=e.target.closest('[data-o]'); if(chip&&st.type==='chips'){ ST.chips.click(st,g,+chip.dataset.o); render(); return; }
- const kb=e.target.closest('[data-key]'); if(kb){ keyIn(kb.dataset.key); return; }
  const ob=e.target.closest('[data-op]'); if(ob&&st.type==='alg'){ g.op=ob.dataset.op; document.querySelectorAll('#steps [data-op]').forEach(x=>x.setAttribute('aria-pressed',String(x===ob))); const n=document.querySelector('#steps .ansin[data-alg]'); if(n) n.focus(); return; }
  const act=e.target.closest('[data-act]'); if(!act) return; const a=act.dataset.act;
  if(a==='hint'){ hint(); if(TEST) tDots(); render(); return; }
@@ -830,16 +986,15 @@ $('steps').addEventListener('click',e=>{
  if(a==='check'){ ST[st.type].check(st,g); render(); if(G.fb.c==='bad'){ const fb=$('fb'); if(fb){ fb.classList.remove('shake'); void fb.offsetWidth; fb.classList.add('shake'); } } else { const n=document.querySelector('.ansin:not([disabled])'); if(n) n.focus(); } return; }
 });
 $('steps').addEventListener('keydown',e=>{ if(isDemo()&&(e.key==='Enter'||e.key===' ')){ const c=e.target.closest('[data-ds]'); if(c){ e.preventDefault(); demoGo(+c.dataset.ds); } return; }
- if(e.key!=='Enter'||complete()) return; if(e.target.classList.contains('ansin')){ e.preventDefault(); const st=curSt(); ST[st.type].check(st,G.st[G.si]); render(); const n=document.querySelector('#steps .ansin:not([disabled])'); if(n) n.focus(); } });
-$('steps').addEventListener('input',e=>{ if(complete()||isDemo()) return; if(e.target.classList.contains('ansin')){ powInput(e.target,e); const g=G.st[G.si]; if(e.target.dataset.b!=null){ g.vals=g.vals||[]; g.vals[+e.target.dataset.b]=e.target.value; } else if(e.target.dataset.w!=null){ g.wv=g.wv||[]; g.wv[+e.target.dataset.w]=e.target.value; } else g.val=e.target.value; } });
-$('steps').addEventListener('focusin',e=>{ if(e.target.classList&&e.target.classList.contains('ansin')) LASTIN=e.target; });
+ const mb=e.target.closest('mf-box'); if(e.key!=='Enter'||!mb||complete()) return; { e.preventDefault(); const st=curSt(); ST[st.type].check(st,G.st[G.si]); render(); const n=document.querySelector('#steps .ansin:not([disabled])'); if(n) n.focus(); } });
+$('steps').addEventListener('input',e=>{ if(complete()||isDemo()) return; const mb=e.target.closest('mf-box'); if(!mb||mb.disabled) return; const g=G.st[G.si], v=mb.value, L=mb.latex, D=mb.dataset;
+ if(D.b!=null){ (g.vals=g.vals||[])[+D.b]=v; (g.valsL=g.valsL||[])[+D.b]=L; } else if(D.w!=null){ (g.wv=g.wv||[])[+D.w]=v; (g.wvL=g.wvL||[])[+D.w]=L; } else { g.val=v; g.valL=L; } });
 $('steps').addEventListener('mouseover',e=>{ const c=e.target.closest('[data-hk]'); document.querySelectorAll('#figbox .hov').forEach(x=>x.classList.remove('hov')); if(c&&c.dataset.hk) c.dataset.hk.split(' ').forEach(k=>document.querySelectorAll(`#figbox [data-k="${k}"]`).forEach(x=>x.classList.add('hov'))); });
-$('steps').addEventListener('pointerdown',e=>{ if(e.target.closest('[data-key]')) e.preventDefault(); });
 $('steps').addEventListener('mouseleave',()=>document.querySelectorAll('#figbox .hov').forEach(x=>x.classList.remove('hov')));
-$('ctrls').addEventListener('input',e=>{ if(Q&&Q.onCtrl){ const r=Q.onCtrl(e,G,'input'); if(r==='all') render(); else if(r==='fig') refreshFig(); } });
-$('ctrls').addEventListener('click',e=>{ if(Q&&Q.onCtrl&&e.target.closest('button')){ const r=Q.onCtrl(e,G,'click'); if(r==='all') render(); else if(r==='fig') refreshFig(); } });
+$('ctrls').addEventListener('input',e=>{ if(G&&G.view!=null) return; if(Q&&Q.onCtrl){ const r=Q.onCtrl(e,G,'input'); if(r==='all') render(); else if(r==='fig') refreshFig(); } });
+$('ctrls').addEventListener('click',e=>{ if(G&&G.view!=null) return; if(Q&&Q.onCtrl&&e.target.closest('button')){ const r=Q.onCtrl(e,G,'click'); if(r==='all') render(); else if(r==='fig') refreshFig(); } });
 $('figbox').addEventListener('click',e=>{ const b=e.target.closest('[data-v3]'); if(b&&b.dataset.v3==='reset'){ const v=Q.view3||{}; v3SetView(v.yaw??-0.62,v.pitch??0.42); v3Draw(); } });
-$('figHelp').addEventListener('click',e=>{ const b=e.target.closest('[data-fh]'); if(b&&Q&&Q.onFig){ const r=Q.onFig(b.dataset.fh,G); if(r==='all'){ G.fv++; render(); } else if(r==='fig'){ G.fv++; drawFig(true); } } });
+$('figHelp').addEventListener('click',e=>{ if(G&&G.view!=null) return; const b=e.target.closest('[data-fh]'); if(b&&Q&&Q.onFig){ const r=Q.onFig(b.dataset.fh,G); if(r==='all'){ G.fv++; render(); } else if(r==='fig'){ G.fv++; drawFig(true); } } });
 let RSZ=0; addEventListener('resize',()=>{ clearTimeout(RSZ); RSZ=setTimeout(()=>{ if(Q&&Q.view==='3d') v3Draw(); },120); });
 
 /* ================= balance step: solve an equation on a two-pan balance =================
@@ -866,7 +1021,7 @@ function bTerm(t,unk){ if(t.t==='n') return bCoef(t,false); if(t.t==='x') return
  return `${bCoef(t,true)}(${bSide(t.in,unk)})`; }
 function bSide(T,unk){ return T.map((t,i)=>{ const neg=t.n<0; const s=bTerm(t,unk); return i===0?(neg?'−':'')+s:(neg?' − ':' + ')+s; }).join(''); }
 const bEq=(g,unk)=>`${bSide(g.L,unk)} = ${bSide(g.R,unk)}`;
-function bParse(s){ s=String(s||'').replace(/\s|×|\*/g,'').replace(/pi/gi,'π').replace(/−/g,'-');
+function bParse(s){ s=String(s||'').replace(/^\s*(\d+)\s+(\d+)\/(\d+)\s*$/,(m,a,b,c)=>(a*c+ +b)+'/'+c).replace(/\s|×|\*/g,'').replace(/pi/gi,'π').replace(/−/g,'-').replace(/^(-?)\((\d*\.?\d+)\/(\d*\.?\d+)\)π$/,'$1$2π/$3').replace(/[()]/g,'');
  const m=s.match(/^(-)?(\d*\.?\d*)(π)?(?:\/(\d*\.?\d+)(π)?)?$/); if(!m||(!m[2]&&!m[3])) return null;
  const n=(m[1]?-1:1)*(m[2]?+m[2]:1), d=m[4]?+m[4]:1; if(!isFinite(n)||!isFinite(d)||d===0) return null;
  return bFr({t:'n',n,d,p:(m[3]?1:0)-(m[5]?1:0)}); }
@@ -906,7 +1061,7 @@ function bNext(g,unk){
  const x=g[xs].find(t=>t.t==='x'); if(x&&!bOne(x)){ if(x.d!==1) return {k:'op',op:'mul',a:bFr({t:'n',n:x.d,d:1,p:0}),msg:`Multiply both sides by ${fmt(x.d)} to clear the fraction.`};
   const a=bFr({t:'n',n:x.n,d:1,p:x.p}); return {k:'op',op:'div',a,msg:`${unk} is multiplied by ${bCoef(x,false)}. Divide both sides by ${bCoef(x,false)}.`}; }
  return null; }
-const bAmtTxt=a=>a.d===1?(a.n===1&&a.p===1?'π':fmt(a.n)+(a.p===1?'π':'')):`${fmt(a.n)}${a.p===1?'π':''}/${fmt(a.d)}`;
+const bAmtTxt=a=>bCoef(a,false);
 function bDo(g,m,unk){ if(m.k==='expand'){ bExpand(g,m.s,m.i); return 'Expand the bracket'; }
  if(m.k==='comb'){ const zero=Math.abs(bVal(g[m.s][m.i])+bVal(g[m.s][m.j]))<1e-9; bCombine(g,m.s,m.i,m.j,unk); return zero?'Cancel the zero pair':'Combine like terms'; }
  bOp(g,m.op,m.a,unk); return `${BOPS[m.op]} ${bAmtTxt(m.a)} on both sides`; }
@@ -924,14 +1079,14 @@ ST.bal={
    <div class="bal${g.tip?' tip'+g.tip:''}"><div class="beam">${pan('L')}<div class="fulc"><span class="ok">Balanced</span></div>${pan('R')}</div></div>
    <p class="help">Drag a tile onto a like tile <b>on the same side</b> to combine them (or tap one, then the other). Tap a bracket to expand it.</p>
    <div class="balops"><div class="modes bopsel" role="group" aria-label="Operation">${Object.keys(BOPN).map(k=>`<button type="button" data-bop="${k}" aria-pressed="${g.op===k}"><b>${BOPS[k]}</b> ${BOPN[k]}</button>`).join('')}</div>
-    <div class="amtrow"><span class="lab">${BOPN[g.op]||'Number'}</span><input class="amt ansin" data-bal="1" value="${esc(g.val||'')}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="e.g. 20 or 10π" aria-label="number to use"><button type="button" class="key" data-key="π">π</button></div>
+    <div class="amtrow keyhost"><span class="lab">${BOPN[g.op]||'Number'}</span>${mfHTML('ansin','data-bal="1" aria-label="number to use"',g.val||'',g.valL,false,'20 or 10π')}</div>
     <div class="apply"><button class="btn" type="button" data-where="L">Left side only</button><button class="btn primary" type="button" data-where="both">Both sides</button><button class="btn" type="button" data-where="R">Right side only</button></div></div>
    <div class="row"><button class="btn small" type="button" data-bact="undo"${g.undo&&g.undo.length?'':' disabled'}>Undo</button><button class="btn small" type="button" data-bact="restart">Start again</button></div>
    <div class="eqbox">${lines}</div>`; },
  apply(st,g,where){ if(where!=='both'){ if(TEST) tMark('w'); g.tip=where; setFb(BTIP,'bad'); setTimeout(()=>{ if(g.tip){ g.tip=null; render(); } },900); return; }
   const a=bParse(g.val); const snap=bSnap(g); const err=bOp(g,g.op,a,st.unk);
   if(err){ Object.assign(g,JSON.parse(snap)); if(TEST) tMark('w'); setFb(err,'bad'); return; }
-  g.undo=(g.undo||[]).concat([snap]); bPush(g,`${BOPS[g.op]} ${bAmtTxt(a)} on both sides`,st.unk); g.val=''; g.sel=null; setFb('',''); bAfter(st,g); },
+  g.undo=(g.undo||[]).concat([snap]); bPush(g,`${BOPS[g.op]} ${bAmtTxt(a)} on both sides`,st.unk); g.val=''; g.valL=''; g.sel=null; setFb('',''); bAfter(st,g); },
  check(st,g){ ST.bal.apply(st,g,'both'); },
  tap(st,g,s,k){ const t=g[s][k]; if(!t) return;
   if(t.t==='b'&&!g.sel){ const snap=bSnap(g); if(bExpand(g,s,k)){ g.undo=(g.undo||[]).concat([snap]); bPush(g,'Expand the bracket',st.unk); setFb('',''); bAfter(st,g); } return; }
@@ -1237,7 +1392,7 @@ function pFind(){ const u=pick(['cm','m']); const b=ri(8,18), h=ri(3,12), sl=pic
   fig:G=>({els:[{t:'poly',pts:P,fill:'soft',c:'b',fo:.15},{t:'line',a:A,b:B,c:BASE_C,w:4},{t:'line',a:D,b:E,c:HT_C,w:2.6,dash:'7 5'},{t:'rt',v:E,a:D,b:B,c:HT_C},{t:'poly',pts:P},{t:'par',a:A,b:B,f:.75},{t:'par',a:D,b:C,f:.75},...vlabs(P,nm),{t:'txt',at:E,s:nm[4],cls:'pl',off:[0,15]},
    {t:'dim',a:A,b:B,s:`${b} ${u}`,side:1,off:16},{t:'txt',at:mid(D,E),s:complete()?`${h} ${u}`:'?',off:[22,0],c:HT_C},{t:'txt',at:cen(P),s:`${ar} ${sq(u)}`,off:[30,0]}]}),
   stages:SOLVE({title:`Length of ${hn}`,unk:hn,formula:'Area of parallelogram = base × height',parts:[{v:b},` × ${hn} = `,{v:ar}],F:[{s:`${b}`,v:b}],r:{s:`${ar}`,v:ar},val:h,unit:u,wrong:[[ar*b,'Divide the area by the base.'],[ar/b/2,'There is no ½ in the parallelogram formula.']]}),rowText:`Parallelogram area ${ar} ${sq(u)}, base ${b} ${u}`}); }
-function gen1(sub){ if(sub==='proof') return qPgProof();
+function gen1(sub){ if(sub==='exam') return EXV[1][Math.floor(Math.random()*EXV[1].length)](); if(sub==='proof') return qPgProof();
  if(sub==='area') return byLv({easy:[()=>pArea('easy')],medium:[()=>pArea('medium')],hard:[pTri,pTri,()=>pArea('medium')]});
  return byLv({easy:[pFind],medium:[pOther],hard:[pOther,pTri]}); }
 
@@ -1297,7 +1452,7 @@ function tUnknown(vv){ const u=pick(['cm','m']); const g=tzGeom(); let {h,p,ad,q
  return mkQ({tab:2,view:'2d',title:'Find the height',text:`The parallel sides of a trapezium are ${a} ${u} and ${b} ${u} long. Its area is ${fmt(ar)} ${sq(u)}. Find the height, <i>h</i>, of the trapezium.`,
   fig:G=>({els:[{t:'poly',pts:P,fill:'soft',c:'b',fo:.15},{t:'line',a:A,b:B,c:BASE_C,w:4},{t:'line',a:D,b:C,c:BASE_C,w:4},{t:'line',a:A,b:D,c:HT_C,w:2.8},{t:'rt',v:A,a:B,b:D},{t:'poly',pts:P},{t:'par',a:A,b:B,f:.8},{t:'par',a:D,b:C,f:.7},{t:'dim',a:A,b:B,s:`${b} ${u}`,side:1,off:16},{t:'dim',a:C,b:D,s:`${a} ${u}`,side:1,off:14},{t:'dim',a:D,b:A,s:complete()?`${h} ${u}`:'<tspan font-style="italic">h</tspan>',side:1,off:14},{t:'txt',at:cen(P),s:`${fmt(ar)} ${sq(u)}`}]}),
   stages:[...SOLVE({title:'Height',unk:'<i>h</i>',formula:'Area of trapezium = ½ × (sum of the parallel sides) × <i>h</i>',parts:['½ × (',{v:a},' + ',{v:b},') × <i>h</i> = ',{v:ar}],F:[{s:'½',v:.5},{s:`(${a} + ${b})`,v:a+b}],r:{s:fmt(ar),v:ar},val:h,unit:u,wrong:[[ar/(a+b),'Remember the ½: ½ × (a + b) × h = area.']]})],rowText:`Parallel sides ${a}, ${b}; area ${fmt(ar)}`}); }
-function gen2(sub){ if(sub==='proof') return qTzProof();
+function gen2(sub){ if(sub==='exam') return EXV[2][Math.floor(Math.random()*EXV[2].length)](); if(sub==='proof') return qTzProof();
  if(sub==='area') return tArea(LV);
  return byLv({easy:[()=>tUnknown(1)],medium:[()=>tUnknown(0)],hard:[()=>tUnknown(0),tzMixed]}); }
 /* hard: area given in m², lengths in cm */
@@ -1425,7 +1580,7 @@ function cPerim(vv){ const v=vv??ri(0,3); const u=UL();
   parts:[{name:'four arcs',segs:arcs,val:2*PI*r,vt:piT(2*r),how:`4 × ¼ × 2 × π × ${fmt(r)}`,eg:`2 × π × ${fmt(r)}`,formula:'Four quarter-circle arcs make one whole circumference: 2π<i>r</i>',wrong:[[PI*r*r,'That is an area. You need the arc length 2πr.']]},
    {name:'straight sides',segs:[[[r,0],[L-r,0]],[[L,r],[L,W-r]],[[L-r,W],[r,W]],[[0,W-r],[0,r]]],val:2*(L-2*r)+2*(W-2*r),how:`2 × (${L} − ${fmt(2*r)}) + 2 × (${W} − ${fmt(2*r)})`,formula:`Each side loses ${fmt(r)} ${u} at both ends.`,wrong:[[2*(L+W),'Each straight side is shorter: it loses one radius at each end.'],[2*(L-r)+2*(W-r),'Each side loses a radius at both ends, so subtract 2r from each side.']]}],
   els:[{t:'dim',a:[0,0],b:[L,0],s:`${L} ${u}`,side:1,off:16},{t:'dim',a:[L,0],b:[L,W],s:`${W} ${u}`,side:1,off:14}],inner:[{t:'poly',pts:rectP(0,0,L,W),dash:'4 4',w:1,sc:'g'}],rowText:`${L} by ${W} minus quadrants, perimeter`}); }
-function gen3(sub){ return anyLv({easy:[cRectCircle,cSquareCircle,cHouse,cArchAdd,()=>cPerim(0),()=>cPath(0),()=>cPath(2)],medium:[cArch2,cRing,cQuadrants,cTrack,()=>cPerim(1),()=>cPerim(2),()=>cPath(1)],hard:[cCorners,cArchHole,cTrapSemi,()=>cPerim(3)]}); }
+function gen3(sub){ return byLv({easy:[cRectCircle,cSquareCircle,cHouse,cArchAdd,()=>cPerim(0),()=>cPath(0),()=>cPath(2)],medium:[cArch2,cRing,cQuadrants,cTrack,()=>cPerim(1),()=>cPerim(2),()=>cPath(1)],hard:[cCorners,cArchHole,cTrapSemi,()=>cPerim(3)]}); }
 /* hard: three pieces */
 function cArchHole(){ const u='cm'; const w=pick([8,10,12,14]); const h=ri(w/2+3,w+6); const r=w/2; const rh=pick([1.5,2,2.5,3].filter(x=>x<=Math.min(r,h/2)-1)); const hc=[r,h/2]; const semi=arc2([r,h],r,0,PI);
  return compQ({u,title:'A sign with a hole',text:`A wooden sign is made of a rectangle ${w} cm wide and ${h} cm high, with a semicircle on top. A circular hole of radius ${fmt(rh)} cm is cut out of the rectangle. Find the area of the sign.`,resName:'sign',
@@ -1564,7 +1719,7 @@ function wLitres(vv){ const v=vv??ri(0,2);
   scene:(G,p)=>({parts:[prism(rectEdges(10,10,['c','c','c','c']),{U:UPU,V:UPV,L:10,cap0:'c',cap1:'c'})],groups:gr,labels:[L3([5,-1,0.5],'1 m = 100 cm'),L3([11.5,-0.5,-5],'100 cm'),L3([11.5,5,0.5],'100 cm')]}),
   stages:[CH('How many cm³ in 1 m³?','A cube of side 1 m has sides of 100 cm. How many cm³ is 1 m³?',['100 cm³','10 000 cm³','1 000 000 cm³'],2,{why:['Volume uses three lengths: 100 × 100 × 100.','That is 100 × 100 (for area). Volume needs 100 × 100 × 100.'],note:'1 m³ = 100 cm × 100 cm × 100 cm = 1 000 000 cm³'}),
    S3('Convert',up?'Multiply by 1 000 000.':'Divide by 1 000 000.',val,up?'cm³':'m³',`${grp(String(x))} ${up?'m³':'cm³'} = ${grp(String(+val.toPrecision(10)))} ${up?'cm³':'m³'}`,{lhs:`${grp(String(x))} ${up?'m³':'cm³'} =`,hint:up?`${x} × 1000000`:`${x} ÷ 1000000`,tol:Math.abs(val)*1e-6+1e-12})],rowText:`${x} ${up?'m³ to cm³':'cm³ to m³'}`}); }
-function gen4(sub){ if(sub==='extrude') return qExtrude();
+function gen4(sub){ if(sub==='exam') return EXV[4][Math.floor(Math.random()*EXV[4].length)](); if(sub==='extrude') return qExtrude();
  if(sub==='vol') return byLv({easy:[()=>vCuboid(false),vTri],medium:[()=>vTrap(false),vHouse,vL],hard:[()=>vCuboid(true),vFindL,()=>vTrap(true),vAlgCuboid,vAlgTri]});
  return byLv({easy:[()=>wLitres(1),()=>wLitres(2)],medium:[()=>wLitres(0)],hard:[wTank]}); }
 
@@ -1633,7 +1788,7 @@ function sCube(){ const s=ri(3,11); const V=s**3; const gr=GRP([['c','Faces',0]]
  return mkQ({tab:5,view:'3d',title:'Paint a cube',text:`A metal cube has a volume of ${V} cm³. It is painted on all its faces. Find the total area that is painted.`,view3:{yaw:-0.6,pitch:0.5},
   scene:(G,p)=>({parts:[prism(rectEdges(s,s,['c','c','c','c']),{U:UPU,V:UPV,L:s,cap0:'c',cap1:'c',unfold:p.unfold})],groups:gr,labels:G.si>=1&&(p.unfold||0)<0.05?[L3([s/2,-0.5,0.4],`${s} cm`)]:[],hidden:!G.d.nohid&&(p.unfold||0)<0.05}),
   onStage:stage3,figHelp:G=>fh3(G,{net:1,hid:1}),onFig:onFig3,
-  stages:[S3('Length of a side','Volume of cube = length × length × length',s,'cm',`length³ = ${V}, length = ∛${V} = ${s} cm`,{lhs:'Length =',hint:`Which number times itself three times gives ${V}? Use the ∛ key.`,wrong:[[V/3,'Volume is length × length × length, not 3 × length. Find the cube root.']]}),
+  stages:[S3('Length of a side','Volume of cube = length × length × length',s,'cm',`length³ = ${V}, length = ${MK(`\\sqrt[3]{${V}}`)} = ${s} cm`,{lhs:'Length =',hint:`Which number multiplied by itself, then by itself again, gives ${V}?`,wrong:[[V/3,'Volume is length × length × length, not 3 × length. Find the cube root.']]}),
    S3('Total area painted','A cube has 6 identical square faces.',6*s*s,'cm²',`Total surface area = 6 × ${s} × ${s} = ${6*s*s} cm²`,{lhs:'Area =',hint:`6 × ${s}^2`,wrong:[[4*s*s,'A cube has 6 faces, not 4.']]})],rowText:`Cube of volume ${V}`}); }
 function gen5(sub){ if(sub==='net') return qNet(); return byLv({easy:[()=>sCuboid(false)],medium:[sTri,sTrap,sCube],hard:[()=>sCuboid(true),sOpenTank,sAlgSquare,sAlgOpenBox]}); }
 
@@ -1986,13 +2141,13 @@ function kRecast(vv){ const v=vv??ri(0,1);
     stages:[S3('Volume of the cuboid','length × breadth × height',V,'cm³',`${l} × ${w} × ${h} = ${V} cm³`,{lhs:'Volume =',hint:`${l} × ${w} × ${h}`,hl:['cub']}),
      S3('Volume of one rod','π<i>r</i>²<i>h</i>',v1,'cm³',`π × ${r}² × ${len} = ${NA(v1)} cm³`,{lhs:'Volume =',hint:`π × ${r}^2 × ${len}`,eg:`π × ${r}^2 × ${len}`,hl:['rod','rodc']}),
      S3('Greatest number of rods',`${V} ÷ ${N(v1)} = ${N(q)}. You cannot make part of a rod, so round <b>down</b>.`,n,'rods',`${V} ÷ ${N(v1)} = ${N(q)}, so ${n} rods can be made.`,{lhs:'Number =',hint:`${V} ÷ ${N(v1)}, then round down`,wrong:[[n+1,'Round down: there is not enough metal for one more rod.'],[q,'The number of rods must be a whole number. Round down.']]}),
-     S3('Metal left over','Volume of the cuboid − volume of the rods made',left,'cm³',`${V} − ${n} × ${N(v1)} = ${NA(left)} cm³`,{lhs:'Left over =',hint:`${V} − ${n} × ${N(v1)}`})],rowText:`Cuboid ${l}×${w}×${h} into rods r ${r}, length ${len}`}); } }
+     S3('Metal left over','Volume of the cuboid − volume of the rods made',left,'cm³',`${V} − ${n} × ${N(v1)} = ${NA(left)} cm³`,{tol:n*v1*5e-5+.01,lhs:'Left over =',hint:`${V} − ${n} × ${N(v1)}`})],rowText:`Cuboid ${l}×${w}×${h} into rods r ${r}, length ${len}`}); } }
  const l=pick([20,22,24,30]), w=pick([10,11,14,15]), h=pick([5,7,8,10]), R=pick([5,6,7,8,10]); const V=l*w*h, H=V/(PI*R*R);
  return kQ('recast',{l,w,h,r:R,len:H,hq:true},{title:'Melt and recast into a cylinder',text:`A solid metal cuboid ${l} cm by ${w} cm by ${h} cm is melted down and recast into a solid cylinder of radius ${R} cm. Find the height of the cylinder.`,
   stages:[S3('Volume of the cuboid','The volume of metal stays the same: length × breadth × height',V,'cm³',`${l} × ${w} × ${h} = ${V} cm³`,{lhs:'Volume =',hint:`${l} × ${w} × ${h}`,hl:['cub']}),
    ...SOLVE({title:'Height of the cylinder',unk:'<i>h</i>',formula:'Volume of cylinder = π<i>r</i>²<i>h</i> = volume of the cuboid',parts:['π × ',{v:R},'² × <i>h</i> = ',{v:V}],F:[{s:'π',v:PI},{s:`${R}²`,v:R*R}],r:{s:`${V}`,v:V},val:H,unit:'cm',hl:['rod','rodc'],wrong:[[V/(PI*R),'Square the radius: π × r² × h.'],[V/(R*R),'Remember the π.']]})],rowText:`Cuboid ${l}×${w}×${h} into a cylinder of radius ${R}`}); }
 
-function gen7(sub){ if(sub==='explore') return qCompExplore(); return anyLv({easy:[kStack,kSteps,kPedestal,kStairs],medium:[kHole,kHouse,kCans,kBox],hard:[kBlock,kGroove,kDrill,kRecast,kAlgSteps,kAlgHouse]}); }
+function gen7(sub){ if(sub==='explore') return qCompExplore(); return byLv({easy:[kStack,kSteps,kPedestal,kStairs],medium:[kHole,kHouse,kCans,kBox],hard:[kBlock,kGroove,kDrill,kRecast,kAlgSteps,kAlgHouse]}); }
 
 /* ================= Hard: form an equation from the volume or surface area, solve it on the balance ================= */
 const XI='<i>x</i>', HI='<i>h</i>';
@@ -2075,14 +2230,14 @@ function kAlgHouse(){ const [hw,t,s]=pick([[3,4,5],[4,3,5],[6,8,10],[8,6,10],[5,
 
 /* ================= sections ================= */
 const TABS=[
- {name:'Basic figures',ic:'△',ch:'Ch 12',subLab:'Practise:',subs:[['explore','Any side as the base (explore)'],['basic','Rectangles, triangles, circles'],['height','Swap the base and height'],['units','Units of area']],blurb:{basic:{easy:'perimeter and area of a rectangle, area of a triangle, and circumference and area of a circle.',medium:'find a missing breadth or height from the area, start from a diameter, and squares from their perimeter.',hard:'form an equation to find a length, find the radius from the circumference, and triangles whose height falls outside.'},height:{easy:'right-angled triangles: find the height to the longest side.',medium:'any triangle: use the other base to find a second height.',hard:'work backwards: find a base from the area and the height to it.'},units:{easy:'change m² to cm² and cm² to mm² (multiply).',medium:'change cm² to m² and mm² to cm² (divide).',hard:'lengths in different units: change to the same unit first, then give the area in cm² and in m².'}},gen:s=>gen0(s),facts:FX12},
- {name:'Parallelograms',ic:'▱',ch:'Ch 12',subLab:'Practise:',subs:[['area','Find the area'],['other','Find an unknown'],['proof','Why base × height? (proof)']],blurb:{area:{easy:'perimeter and area of a parallelogram with whole-number lengths.',medium:'decimal lengths, and rhombuses.',hard:'a triangle inside a parallelogram, and decimal lengths.'},other:{easy:'find the height from the area and the base.',medium:'find the other height by swapping the base.',hard:'swap the base, and a triangle inside a parallelogram.'}},gen:s=>gen1(s),facts:FX12},
- {name:'Trapeziums',ic:'⏢',ch:'Ch 12',subLab:'Practise:',subs:[['area','Find the area'],['unknown','Find an unknown'],['proof','Why ½(a + b)h? (proof)']],blurb:{area:{easy:'right-angled trapeziums: perimeter and area.',medium:'any trapezium: perimeter, choose the height, then the area.',hard:'find a missing parallel side from the perimeter first, then the area.'},unknown:{easy:'find the height from the area.',medium:'find a missing parallel side from the area, then a side from the perimeter.',hard:'missing sides, and an area given in m² with lengths in cm.'}},gen:s=>gen2(s),facts:FX12},
- {name:'Composite figures',ic:'◰',ch:'Ch 12',subLab:'Practise:',subs:[['area','Area and perimeter']],blurb:{},gen:s=>gen3(s),facts:FX12},
- {name:'Prism volume',ic:'V',ch:'Ch 13',subLab:'Practise:',subs:[['vol','Volume of prisms'],['water','Water and capacity'],['extrude','Extrude a cross section (explore)']],blurb:{vol:{easy:'cuboids and triangular prisms.',medium:'trapezium, house-shaped and L-shaped cross sections.',hard:'work backwards to a missing length, swimming pools, and lengths such as (x + 3) cm where you form an equation and solve it on the balance.'},water:{easy:'change between m³ and cm³.',medium:'volume of water in litres.',hard:'water added to a tank: find the new depth.'}},gen:s=>gen4(s),facts:FX13},
- {name:'Prism surface area',ic:'S',ch:'Ch 13',subLab:'Practise:',subs:[['tsa','Total surface area'],['net','Unfold the net (explore)']],blurb:{tsa:{easy:'total surface area of a cuboid.',medium:'triangular and trapezium prisms, and a cube from its volume.',hard:'find a missing length from the surface area (form an equation and solve it on the balance), and open tanks.'}},gen:s=>gen5(s),facts:FX13},
- {name:'Cylinders',ic:'⌭',ch:'Ch 13',subLab:'Practise:',subs:[['vol','Volume'],['sa','Surface area'],['pvol','Why πr²h? (proof)'],['psa','Why 2πr² + 2πrh? (proof)'],['explore','From prism to cylinder (explore)']],blurb:{vol:{easy:'volume of a cylinder.',medium:'half-cylinders, and the metal in a pipe.',hard:'find the height of a can, pour water into a cylinder, water flowing through a pipe, and a height of (x + c) cm from the volume.'},sa:{easy:'closed cylinders.',medium:'open cylinders.',hard:'hollow pipes, and finding the height from a surface area given in terms of π.'}},gen:s=>gen6(s),facts:FX13},
- {name:'Composite solids',ic:'⧉',ch:'Ch 13',subLab:'Practise:',subs:[['explore','Explore (explode the solid)'],['practice','Volume and surface area']],blurb:{},gen:s=>gen7(s),facts:FX13}
+ {name:'Basic figures',ic:'△',ch:'Ch 12',subLab:'Practise:',subs:[['basic','Rectangles, triangles, circles'],['height','Swap the base and height'],['units','Units of area']],demos:[['explore','Any side as the base']],xb:'change a rectangle, or drag a triangle.',blurb:{basic:{easy:'perimeter and area of a rectangle, area of a triangle, and circumference and area of a circle.',medium:'find a missing breadth or height from the area, start from a diameter, and squares from their perimeter.',hard:'form an equation to find a length, find the radius from the circumference, and triangles whose height falls outside.'},height:{easy:'right-angled triangles: find the height to the longest side.',medium:'any triangle: use the other base to find a second height.',hard:'work backwards: find a base from the area and the height to it.'},units:{easy:'change m² to cm² and cm² to mm² (multiply).',medium:'change cm² to m² and mm² to cm² (divide).',hard:'lengths in different units: change to the same unit first, then give the area in cm² and in m².'}},gen:s=>gen0(s),facts:FX12},
+ {name:'Parallelograms',ic:'▱',ch:'Ch 12',subLab:'Practise:',subs:[['area','Find the area'],['other','Find an unknown'],['exam','Exam question','hard']],demos:[['proof','Why base × height?']],xb:'push a parallelogram and watch its area.',blurb:{area:{easy:'perimeter and area of a parallelogram with whole-number lengths.',medium:'decimal lengths, and rhombuses.',hard:'a triangle inside a parallelogram, and decimal lengths.'},other:{easy:'find the height from the area and the base.',medium:'find the other height by swapping the base.',hard:'swap the base, and a triangle inside a parallelogram.'}},gen:s=>gen1(s),facts:FX12},
+ {name:'Trapeziums',ic:'⏢',ch:'Ch 12',subLab:'Practise:',subs:[['area','Find the area'],['unknown','Find an unknown'],['exam','Exam question','hard']],demos:[['proof','Why ½(<i>a</i> + <i>b</i>)<i>h</i>?']],xb:'join two trapeziums together.',blurb:{area:{easy:'right-angled trapeziums: perimeter and area.',medium:'any trapezium: perimeter, choose the height, then the area.',hard:'find a missing parallel side from the perimeter first, then the area.'},unknown:{easy:'find the height from the area.',medium:'find a missing parallel side from the area, then a side from the perimeter.',hard:'missing sides, and an area given in m² with lengths in cm.'}},gen:s=>gen2(s),facts:FX12},
+ {name:'Composite figures',ic:'◰',ch:'Ch 12',subLab:'Practise:',subs:[['area','Area and perimeter']],xb:'cut a piece out, or add one on.',blurb:{area:{easy:'a rectangle with a circle, semicircle, triangle or path.',medium:'quadrants, rings, running tracks and arches.',hard:'three pieces, and harder perimeters.'}},gen:s=>gen3(s),facts:FX12},
+ {name:'Prism volume',ic:'V',ch:'Ch 13',subLab:'Practise:',subs:[['vol','Volume of prisms'],['water','Water and capacity'],['exam','Exam questions','hard']],demos:[['extrude','Extrude a cross section']],xb:'build a prism from equal layers.',blurb:{vol:{easy:'cuboids and triangular prisms.',medium:'trapezium, house-shaped and L-shaped cross sections.',hard:'work backwards to a missing length, swimming pools, and lengths such as (x + 3) cm where you form an equation and solve it on the balance.'},water:{easy:'change between m³ and cm³.',medium:'volume of water in litres.',hard:'water added to a tank: find the new depth.'}},gen:s=>gen4(s),facts:FX13},
+ {name:'Prism surface area',ic:'S',ch:'Ch 13',subLab:'Practise:',subs:[['tsa','Total surface area']],demos:[['net','Unfold the net']],xb:'compare the faces of a cuboid, or unfold a net.',blurb:{tsa:{easy:'total surface area of a cuboid.',medium:'triangular and trapezium prisms, and a cube from its volume.',hard:'find a missing length from the surface area (form an equation and solve it on the balance), and open tanks.'}},gen:s=>gen5(s),facts:FX13},
+ {name:'Cylinders',ic:'⌭',ch:'Ch 13',subLab:'Practise:',subs:[['vol','Volume'],['sa','Surface area']],demos:[['explore','From prism to cylinder'],['pvol','Why π<i>r</i>²<i>h</i>?'],['psa','Why 2π<i>r</i>² + 2π<i>rh</i>?']],xb:'unroll a cylinder.',blurb:{vol:{easy:'volume of a cylinder.',medium:'half-cylinders, and the metal in a pipe.',hard:'find the height of a can, pour water into a cylinder, water flowing through a pipe, and a height of (x + c) cm from the volume.'},sa:{easy:'closed cylinders.',medium:'open cylinders.',hard:'hollow pipes, and finding the height from a surface area given in terms of π.'}},gen:s=>gen6(s),facts:FX13},
+ {name:'Composite solids',ic:'⧉',ch:'Ch 13',subLab:'Practise:',subs:[['practice','Volume and surface area']],demos:[['explore','Pull a solid apart']],xb:'find which faces are hidden.',blurb:{practice:{easy:'blocks stacked on blocks, and stairs.',medium:'holes, roofs, cans and boxes.',hard:'half cylinders and grooves, melting and recasting, and forming equations.'}},gen:s=>gen7(s),facts:FX13}
 ];
 tab=+store.tab||0; if(!(tab>=0&&tab<TABS.length)) tab=0;
 
@@ -2105,13 +2260,15 @@ const TPLANS={
      {tab:1,sub:()=>pick(['area','other']),lv:'medium',label:'Parallelograms'},
      {tab:2,sub:()=>pick(['area','unknown']),lv:'medium',label:'Trapeziums'},
      {tab:3,sub:'area',lv:'medium',label:'Composite figures'},
-     {tab:3,sub:'area',lv:'hard',label:'Composite figures'}],
+     {tab:3,sub:'area',lv:'hard',label:'Composite figures'},
+     {tab:2,sub:'exam',lv:'hard',label:'Exam question: trapezium'}],
  13:[{tab:4,sub:'vol',lv:'easy',label:'Volume of prisms'},
      {tab:5,sub:'tsa',lv:'medium',label:'Surface area of prisms'},
      {tab:6,sub:'vol',lv:'medium',label:'Volume of cylinders'},
      {tab:6,sub:'sa',lv:'medium',label:'Surface area of cylinders'},
      {tab:7,sub:'practice',lv:'medium',label:'Composite solids'},
-     {tab:4,sub:'water',lv:'hard',label:'Water and capacity'}]};
+     {tab:4,sub:'water',lv:'hard',label:'Water and capacity'},
+     {tab:4,sub:'exam',lv:'hard',label:'Exam question: prisms'}]};
 const TDESC={12:'covering basic figures, swapping the base and height, parallelograms, trapeziums, composite areas, and perimeter of composite figures.',
  13:'covering the volume of prisms, water and capacity, surface area of prisms, cylinders, and composite solids.'};
 let TPLAN=TPLANS[12], TCH=12;
@@ -2120,7 +2277,7 @@ const tLoad=k=>{ try{ return JSON.parse(localStorage.getItem(k))||null; }catch(e
 const fmtPts=p=>Number.isInteger(p)?String(p):`${Math.floor(p)||''}½`;
 const NUMW=['no','one','two','three','four','five','six','seven','eight','nine','ten'];
 const nw=(n,s,pl)=>`${NUMW[n]||n} ${n===1?s:(pl||s+'s')}`;
-function tView(v){ $('tIntro').hidden=v!=='pick'; $('tResult').hidden=v!=='result'; $('tBar').hidden=v!=='run';
+function tView(v){ if(v!=='none') xOff(); $('tIntro').hidden=v!=='pick'; $('tResult').hidden=v!=='result'; $('tBar').hidden=v!=='run';
   document.body.classList.toggle('testing',v==='run'); document.body.classList.toggle('intest',v!=='none'); if(v!=='none') window.scrollTo({top:0}); }
 /* per-step help: G.sh[stage] = {w: wrong attempt, h: hint, s: solution shown} */
 function tMark(k){ if(!G||complete()) return; const m=G.sh||(G.sh={}); const s=m[G.si]||(m[G.si]={}); s[k]=true; }
@@ -2188,11 +2345,11 @@ function tFinish(){ TEST.rows.length=TPLAN.length; if(!TEST.rows[TEST.i]&&Q) tSa
   $('tWho').textContent=`${TEST.name} · ${TEST.cls} · ${new Date().toLocaleDateString()}`;
   $('tScore').textContent=`${fmtPts(sc)} / ${max}`; $('tCounts').textContent=`${nw(full,'question')} with full marks`.replace(/^./,c=>c.toUpperCase())+(unf?` · ${nw(unf,'question')} not finished`:'');
   $('tRev').innerHTML='<h3>Revise next</h3><ul>'+tRevise(rows).map(t=>`<li>${t}</li>`).join('')+'</ul>';
-  $('tTable').innerHTML='<tr><th>#</th><th>Type</th><th>Question</th><th>Points</th><th>Right first time</th><th>Help needed</th></tr>'+rows.map((r,j)=>`<tr><td>${j+1}</td><td>${esc(r.label)}</td><td>${esc(r.eq)}${r.ans?`<div class="sm">Answer: <span class="m">${r.ans}</span></div>`:''}</td><td class="pts ${tCls(r.pts)}">${fmtPts(r.pts)} / 10</td><td>${r.none?'–':r.first.length?`${r.first.length} of ${r.n} steps<div class="sm">${r.first.map(esc).join(', ')}</div>`:`0 of ${r.n} steps`}</td><td>${esc(r.helpTxt)}</td></tr>`).join('');
-  TEST=null; tab=+store.tab||0; tView('result'); }
+  $('tTable').innerHTML='<tr><th>#</th><th>Type</th><th>Question</th><th>Marks</th><th>Right first time</th><th>Help needed</th></tr>'+rows.map((r,j)=>`<tr><td>${j+1}</td><td>${esc(r.label)}</td><td>${esc(r.eq)}${r.ans?`<div class="sm">Answer: <span class="m">${r.ans}</span></div>`:''}</td><td class="pts ${tCls(r.pts)}">${fmtPts(r.pts)} / 10</td><td>${r.none?'–':r.first.length?`${r.first.length} of ${r.n} steps<div class="sm">${r.first.map(esc).join(', ')}</div>`:`0 of ${r.n} steps`}</td><td>${esc(r.helpTxt)}</td></tr>`).join('');
+  typeset($('tResult')); TEST=null; tab=+store.tab||0; tView('result'); }
 let quitArm=0;
 function tQuit(){ const b=$('tQuit'); if(Date.now()-quitArm<3000){ TEST=null; quitArm=0; b.textContent='Quit test'; tab=+store.tab||0; tView('none'); newQuestion(); return; } quitArm=Date.now(); b.textContent='Click again to quit (no marks saved)'; setTimeout(()=>{ if(Date.now()-quitArm>=3000) b.textContent='Quit test'; },3100); }
-$('tOpen').onclick=()=>{ if(!TEST) tOpen(); }; $('tStart').onclick=tStart; $('tRetry').onclick=tOpen; $('tCancel').onclick=()=>tView('none'); $('tBack').onclick=()=>{ tView('none'); newQuestion(); };
+$('tOpen').onclick=()=>{ if(!TEST) tOpen(); }; $('tStart').onclick=tStart; $('tRetry').onclick=tOpen; $('tCancel').onclick=()=>{ tView('none'); if(LV==='explore') newQuestion(); }; $('tBack').onclick=()=>{ tView('none'); newQuestion(); };
 $('tName').addEventListener('input',tCanStart); $('tClass').addEventListener('input',tCanStart);
 $('tChoose').addEventListener('click',e=>{ const b=e.target.closest('[data-tc]'); if(b) tPickCh(b.dataset.tc); });
 $('tHint').onclick=()=>tHelp('hint'); $('tShow').onclick=()=>tHelp('show'); $('tQuit').onclick=tQuit; $('tSubmit').onclick=tSubmit;
@@ -2200,7 +2357,150 @@ $('tPrev').onclick=()=>TEST&&tGo(TEST.i-1); $('tNextB').onclick=()=>TEST&&tGo(TE
 $('tDots').addEventListener('click',e=>{ const d=e.target.closest('[data-j]'); if(d&&TEST) tGo(+d.dataset.j); });
 $('tDots').addEventListener('keydown',e=>{ if(e.key!=='Enter'&&e.key!==' ') return; const d=e.target.closest('[data-j]'); if(d&&TEST){ e.preventDefault(); tGo(+d.dataset.j); } });
 
-/* ================= start ================= */
+const XP={};let CS=[];
+/* italic letters in running maths text */
+const itx=h=>String(h??'').split(/(<[^>]+>)/).map(t=>t[0]==='<'?t:t.replace(/(^|[^A-Za-z&;])([xyne])(?![A-Za-z'’]|\.g)/g,'$1<i>$2</i>')).join('');
+const parseNum_=s=>{const P=String(s).replace(/cm/g,'').replace(/π/g,'p').split('=').map(evalP);return P.some(v=>v==null||Math.abs(v-P[0])>1e-6)?NaN:P[0]};
+const mfHTML=(cls,at,v,L,dis,ph)=>`<mf-box class="${cls}" ${at} value="${esc(v??'')}"${L?` latex="${esc(L)}"`:''}${dis?' disabled':''}${ph?` placeholder="${esc(ph)}"`:''}></mf-box>`;
+/* look back at a finished step: each step keeps a copy of the picture as it was */
+function snapG(){try{G.st[G.si].snap=JSON.stringify(G,(k,v)=>k==='snap'||k==='view'?undefined:v)}catch(e){}G.view=null}
+function lookAt(i){G.view=G.view===i?null:i;render()}
+function methodOf(i){const st=Q.stages[i];if(st.type==='cons')return st.T&&st.T.steps?`<ol class="csteps">${st.T.steps.map(s=>`<li>${s}</li>`).join('')}</ol>`:'';if(st.type==='solve')return 'Read the working above line by line. Each angle comes from the reason beside it.';try{const h=typeof st.hint==='function'?st.hint(G):st.hint||'';return itx(typeof sfR==='function'?sfR(h,'none'):h)}catch(e){return ''}}
+function geoLeft(draw){const v=G&&G.view,sn=v!=null&&G.st[v]&&G.st[v].snap,pb=document.getElementById('pastbar'),fb=document.getElementById('figbox');fb.classList.toggle('past',!!sn);
+ if(sn){const live=G;G=JSON.parse(sn);G.view=v;try{draw()}finally{G=live}pb.className='pastbar';pb.innerHTML=`<span>The picture at step ${v+1}</span><button class="btn small" type="button">${complete()?'Back to the end':'Back to the current step'}</button>`;pb.querySelector('button').onclick=()=>lookAt(v)}
+ else{pb.className='';pb.innerHTML='';draw()}
+ const q=document.getElementById('qText');if(Q.src)q.insertAdjacentHTML('afterbegin',`<p class="src2">${/^Adapted/.test(Q.src)?Q.src:'Adapted from '+Q.src}</p>`);typeset(q);typeset(document.getElementById('figHelp'))}
+function geoAfter(){const box=document.getElementById('steps');box.querySelectorAll('.step').forEach((d,i)=>{const g=G.st[i];
+  if(g.done&&g.snap){d.classList.add('back');const h=d.querySelector('.step-h');h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded',G.view===i);h.title='Look back at this step';const go=()=>lookAt(i);h.onclick=go;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();go()}};
+   if(G.view===i){d.classList.add('open');const m=methodOf(i),b=d.querySelector('.step-b');if(b&&m)b.insertAdjacentHTML('beforeend',`<div class="method"><b>Method:</b> ${m}</div>`)}}
+  const mf=d.querySelector('mf-box:not([disabled])');if(mf&&!d.querySelector('.keys')){const k=keypad(geoKeys(mf),()=>d);(mf.closest('.keyhost')||mf.closest('.ansrow,.brow')||mf).after(k)}});
+ ['steps','finish','facts'].forEach(i=>typeset(document.getElementById(i)))}
+(()=>{const $=s=>document.querySelector(s),el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e},val=(x,...a)=>typeof x==='function'?x(...a):x,copyOf=x=>JSON.parse(JSON.stringify(x));
+window.xpStart=()=>xpStart();
+/* ================= Explore: change the picture, notice, then try the challenges =================
+   XP[tab]={t,p,s:{start values},ctl:[...],view(s),note(s),tasks:[{q,ok(s),a}|{q,o:[..],c,why}],hit(s,value)} */
+let XS=null;
+function xpStart(){const X=XP[tab];XS={s:copyOf(val(X.s)),i:0,X};
+ $('#xpaper').innerHTML=`<p class="eyebrow"><span class="src">${TABS[tab].name} · Explore</span><button class="btn small" id="xReset" type="button">Start again</button></p><h2>${X.t}</h2><div class="qtext"><p>${X.p}</p></div><div class="xc" id="xc"></div><div class="diagram" id="xv"></div><p class="xnote" id="xn" aria-live="polite"></p>`;
+ $('#xReset').onclick=()=>xpStart();typeset($('#xpaper .qtext'));xpCtl();xpDraw();xpTasks();$('#xv').onclick=e=>{const t=e.target.closest('[data-x]');if(t&&X.hit){X.hit(XS.s,t.dataset.x);xpCtl();xpCh()}}}
+function xpCtl(){const {X,s}=XS,c=$('#xc');c.innerHTML='';const L=(val(X.ctl,s)||[]).filter(Boolean);c.hidden=!L.length;L.forEach(o=>{
+  if(o.o){const r=el('div','xs',o.l?`<span>${o.l}</span>`:'');o.o.forEach(([v,t])=>{const b=el('button',null,t);b.type='button';b.setAttribute('aria-pressed',String(s[o.k]===v));b.onclick=()=>{s[o.k]=v;o.f&&o.f(s);xpCtl();xpCh()};r.appendChild(b)});c.appendChild(r)}
+  else if(o.f){const r=el('div','xs');const b=el('button',null,o.l);b.type='button';b.onclick=()=>{o.f(s);xpCtl();xpCh()};r.appendChild(b);const pr=c.lastChild;if(pr&&pr.dataset&&pr.dataset.b)pr.appendChild(b);else{r.dataset.b=1;c.appendChild(r)}}
+  else{const f=o.fm||(v=>String(v).replace('-','−'));const r=el('label','xr',`<span>${o.l}</span><input type="range" min="${o.a}" max="${o.b}" step="${o.d||1}" value="${s[o.k]}"><output>${f(s[o.k])}</output>`);const n=r.querySelector('input');n.oninput=()=>{s[o.k]=+n.value;r.querySelector('output').innerHTML=f(s[o.k]);xpCh()};c.appendChild(r)}});typeset(c)}
+function xpCh(){xpDraw();const T=XS.X.tasks[XS.i];if(T&&T.ok&&T.ok(XS.s)){XS.i++;xpTasks()}}
+function xpDraw(){$('#xv').innerHTML=XS.X.view(XS.s);typeset($('#xv'));const n=XS.X.note?XS.X.note(XS.s):'';$('#xn').innerHTML=n;$('#xn').hidden=!n;typeset($('#xn'))}
+function xpTasks(){const box=$('#xsteps'),{X,i}=XS;box.innerHTML='';X.tasks.forEach((T,j)=>{const d=el('div','xt '+(j<i?'ok':j===i?'now':'later'),`<p><span class="n">${j<i?'✓':'Challenge '+(j+1)}</span> ${j<=i?T.q:'Finish the one above first.'}</p>${j<i?`<p>${T.a||T.why||''}</p>`:''}`);
+  if(j===i&&T.o){const c=el('div','chips');T.o.map((h,k)=>k).sort(()=>Math.random()-.5).forEach(k=>{const b=el('button','chip',T.o[k]);b.type='button';b.onclick=()=>{if(k===T.c){XS.i++;xpTasks()}else{b.classList.add('bad');b.disabled=true;let f=d.querySelector('.fb');if(!f){f=el('p','fb bad');d.appendChild(f)}f.innerHTML=(T.no&&T.no[k])||'Not this one. Change the picture and look again.'}};c.appendChild(b)});d.appendChild(c)}
+  if(j===i&&T.ok&&T.ok(XS.s)){const b=el('button','btn small','It already fits. Tick it off');b.type='button';b.onclick=()=>{XS.i++;xpTasks()};d.appendChild(b)}
+  box.appendChild(d)});
+ if(i>=X.tasks.length){const f=el('div','finish','<div class="fh"><div><h3>You explored it all!</h3><p>Now practise with Easy.</p></div><button class="btn primary" type="button">Go to Easy</button></div>');f.querySelector('button').onclick=()=>{setLv('easy')};box.appendChild(f)}typeset(box)}
+
+/* ================= cheat sheet ================= */
+const csM=t=>`<span class="m">${MK(t)}</span>`,csS=t=>t.replace(/(\\text\{[^}]*\})([=+])/g,'$1\\;$2\\;'),csT=h=>String(h).replace(/@@(.+?)@@/g,(m,t)=>csM(csS(t))).replace(/@(.+?)@/g,(m,t)=>MK(csS(t)));
+window.csOpen=csOpen;window.csClose=csClose;function csOpen(){const b=$('#csBody');b.innerHTML=CS.map(([h,t,f])=>`<section class="csc"><h3>${h}</h3>${csT(t)}${f||''}</section>`).join('');typeset(b);$('#cs').hidden=false;b.querySelectorAll('.m').forEach(m=>{const r=m.clientWidth/m.scrollWidth;if(r<1)m.style.fontSize=Math.max(12.5,20*r*.97)+'px'});document.body.classList.add('csopen');$('#csClose').focus()}
+function csClose(){$('#cs').hidden=true;document.body.classList.remove('csopen');$('#csOpen').focus()}
+$('#csOpen').onclick=csOpen;$('#csClose').onclick=csClose;$('#csPrint').onclick=()=>window.print();
+$('#cs').addEventListener('click',e=>{if(e.target.id==='cs')csClose()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#cs').hidden)csClose()});
+
+})();
+/* ================= levels: Easy, Medium, Hard, then Explore ================= */
+const typesOf=(t=tab)=>LV==='explore'?[['try','Try it']].concat(TABS[t].demos||[]):TABS[t].subs.filter(s=>!s[2]||s[2]===LV);
+const geoKeys=mf=>mf.dataset.w!=null?['dot','pi','pow','sq']:mf.dataset.bal!=null?['pi','frac','dot']:['pi','sq','cu','pow','root','frac','times','div','plus','neg','par','dot'];
+function setLv(l){if(TEST)return;gStop();LV=l;store.lv=l;save();newQuestion()}
+function xOff(){document.body.classList.remove('inxp','xgrid','xdemo')}
+function xOn(){const s=exOf(tab);document.body.classList.add('inxp');['xgrid','xdemo'].forEach(c=>document.body.classList.toggle(c,s!=='try'));if(s==='try'){renderTabs();xpStart()}else loadQ(TABS[tab].gen(s))}
+function exOf(t){store.ex=store.ex||{};return typesOf(t).some(x=>x[0]===store.ex[t])?store.ex[t]:'try'}
+function renderLv(){const T=TABS[tab],L=typesOf(tab),x=LV==='explore',cur=x?exOf(tab):subOf(tab);$('modes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===LV)));
+ const lb=T.blurb[cur];$('modeblurb').innerHTML=x?`Explore: ${T.xb}`:lb?`${LVN[LV]}: ${lb[LV]}`:cur==='exam'?`${LVN[LV]}: O-Level style questions from school prelims.`:'';
+ $('types').hidden=L.length<2;$('types').innerHTML=L.length<2?'':`<span class="lab">${x?'Explore:':'Practise:'}</span>`+L.map(([k,l])=>`<button type="button" data-ty="${k}" aria-pressed="${k===cur}">${l}</button>`).join('');typeset($('types'));typeset($('modeblurb'))}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setLv(b.dataset.mode)});
+$('types').addEventListener('click',e=>{const b=e.target.closest('[data-ty]');if(!b||TEST)return;gStop();if(LV==='explore'){store.ex=store.ex||{};store.ex[tab]=b.dataset.ty}else store.sub[tab]=b.dataset.ty;save();newQuestion()});
+
+/* ================= exam questions ================= */
+const exQ=(src,q)=>Object.assign(q,{src,lvlName:'Exam question'});
+const cubo=(tb,title,text,l,b,h,lab,stages,row)=>{const gr=GRP([['cs','Base',0],['l','Other faces',NEUT]]);return mk3(tb,{title,text,scene:(G,p)=>({parts:[prism(rectEdges(l,b,['l','l','l','l']),{U:UPU,V:UPV,L:h,cap0:'cs',cap1:'l'})],groups:gr,hl:hlOf(G),labels:[L3([l/2,-0.08*Math.max(l,h),0.4],lab(0)),L3([l+0.08*Math.max(l,h),-0.04*h,-b/2],lab(1)),L3([-0.1*Math.max(l,h),h/2,0.2],lab(2))]}),stages,rowText:row})};
+const EXV={
+ 1:[()=>{const P=pgPts(9,5,2.5),[A,B,C,D]=P,E=[2.5,0];return exQ('2024 Fairfield Methodist School (Secondary) Prelim P1 Q10',mkQ({tab:1,view:'2d',title:'Percentage change in the height',text:'The diagram shows a parallelogram ABCD. The perpendicular height is <i>h</i> cm. The area of the parallelogram is increased by 150% when AB is reduced by 20% and <i>h</i> is increased by <i>x</i>%. Find the value of <i>x</i>.',
+  fig:()=>({els:[{t:'poly',pts:P,fill:'soft',c:'b',fo:.15},{t:'line',a:A,b:B,c:BASE_C,w:4},{t:'line',a:D,b:E,c:HT_C,w:2.6,dash:'7 5'},{t:'rt',v:E,a:D,b:B,c:HT_C},{t:'poly',pts:P},...vlabs(P,['A','B','C','D']),{t:'txt',at:mid(D,E),s:'h',cls:'pl b',off:[14,0],c:HT_C}]}),
+  stages:[S('New area','The original area is 100%. It is increased by 150%.',250,'%','New area = 100% + 150% = 250% of the original area',{lhs:'New area =',hint:'100 + 150',wrong:[[150,'Increased <b>by</b> 150% means you add 150% to the original 100%.']]}),
+   S('New base','AB is reduced by 20%.',80,'%','New base = 100% − 20% = 80% of AB',{lhs:'New base =',hint:'100 − 20'}),
+   S('New height','Area = base × height, so 2.5 = 0.8 × (new height ÷ original height).',3.125,'','New height ÷ original height = 2.5 ÷ 0.8 = 3.125',{lhs:'New height ÷ original height =',hint:'2.5 ÷ 0.8',tol:.0051}),
+   S('Find x','3.125 is 312.5%. Take away the original 100%.',212.5,'%','<i>x</i> = 312.5 − 100 = 212.5',{lhs:'<i>x</i>% =',hint:'312.5 − 100',wrong:[[312.5,'312.5% is the new height compared with the original. The <b>increase</b> is 100% less.']]})],rowText:'Parallelogram area +150%, base −20%, height +x%'}))}],
+ 2:[()=>{const h=4.35,P=[[1.2,0],[11.2,0],[13,h],[0,h]];return exQ('2026 Greendale Secondary School Prelim P1 Q9',mkQ({tab:2,view:'2d',title:'Shortest distance between the parallel sides',text:'The diagram shows a trapezium PQRS with sides PQ parallel to SR. PQ = 13 cm and SR = 10 cm. The area of the trapezium is 50 cm². Find the shortest distance from S to line PQ.',
+  fig:()=>({els:[{t:'poly',pts:P,fill:'soft',c:'b',fo:.15},{t:'line',a:[1.2,0],b:[1.2,h],c:HT_C,w:2.6,dash:'7 5'},{t:'rt',v:[1.2,h],a:[1.2,0],b:[13,h],c:HT_C},{t:'poly',pts:P},{t:'par',a:[0,h],b:[13,h],f:.75},{t:'par',a:[1.2,0],b:[11.2,0],f:.75},...vlabs(P,['S','R','Q','P']),{t:'dim',a:[13,h],b:[0,h],s:'13 cm',side:1,off:14},{t:'dim',a:[1.2,0],b:[11.2,0],s:'10 cm',side:1,off:14},{t:'txt',at:[1.2,h/2],s:'h',cls:'pl b',off:[14,0],c:HT_C},{t:'txt',at:[7,h/2],s:'50 cm²'}]}),
+  stages:SOLVE({title:'Shortest distance',unk:'<i>h</i>',formula:'The shortest distance is the perpendicular height, <i>h</i> cm. Area of trapezium = ½ × (sum of the parallel sides) × <i>h</i>',parts:['½ × (',{v:13},' + ',{v:10},') × <i>h</i> = ',{v:50}],F:[{s:'½',v:.5},{s:'(13 + 10)',v:23}],r:{s:'50',v:50},val:100/23,unit:'cm',wrong:[[50/23,'Do not forget the ½ in the formula.']]}),rowText:'Trapezium 13 cm and 10 cm, area 50 cm²'}))}],
+ 4:[()=>exQ('2017 Paya Lebar Methodist Girls’ School Prelim P1 Q5',cubo(4,'Base of a rectangular prism','The volume of a rectangular prism is 288 cm³. The height of the prism is 9 cm. The length of the rectangular base is twice its width. Find the length of the rectangular base of the prism.',8,4,9,k=>[unkLab('8 cm','2w'),unkLab('4 cm','w'),'9 cm'][k],
+   [S('Base area','Volume = base area × height',32,'cm²','Base area = 288 ÷ 9 = 32 cm²',{lhs:'Base area =',hint:'288 ÷ 9',hl:['cs']}),S('Square of the width','Let the width be <i>w</i> cm. The length is 2<i>w</i> cm, so 2<i>w</i> × <i>w</i> = 32.',16,'','2<i>w</i>² = 32, so <i>w</i>² = 16',{lhs:'<i>w</i>² =',hint:'32 ÷ 2'}),S('Width','Take the square root.',4,'cm','<i>w</i> = 4',{lhs:'<i>w</i> =',hint:'Which number times itself gives 16?'}),S('Length','The length is twice the width.',8,'cm','Length = 2 × 4 = 8 cm',{lhs:'Length =',hint:'2 × 4',wrong:[[4,'That is the width. The length is twice the width.']]})],'Prism volume 288, height 9, length twice the width')),
+  ()=>exQ('2025 Ngee Ann Secondary School Prelim P1 Q5',cubo(4,'Cuboid from 600 cubes','James has 600 one-centimetre cubes. He arranges all the cubes into a cuboid such that the base area of the cuboid is a square. Find the smallest possible height of the cuboid.',10,10,6,k=>[unkLab('10 cm','?'),unkLab('10 cm','?'),unkLab('6 cm','?')][k],
+   [CH('Largest square base','The height is smallest when the base is largest. Which is the largest square number that divides 600 exactly?',['100','25','400','225'],0,{why:['','25 does divide 600, but there is a larger square number that also does.','600 ÷ 400 = 1.5, so 400 does not divide 600 exactly.','600 ÷ 225 is not a whole number.'],hint:'Try each one: 600 ÷ 25, 600 ÷ 100, 600 ÷ 225, 600 ÷ 400.',note:'100 = 10 × 10, and 600 ÷ 100 = 6.'}),S('Smallest height','Height = volume ÷ base area',6,'cm','Height = 600 ÷ 100 = 6 cm',{lhs:'Height =',hint:'600 ÷ 100'})],'600 cubes, square base')),
+  ()=>exQ('2026 Maris Stella High School Prelim P1 Q23',cubo(4,'Possible dimensions','A cuboid, with a volume of 1215 cm³, is filled with cubes of volume 1 cm³. Each side of the cuboid is at least 5 cm long. Find the possible dimensions of the cuboid.',27,9,5,k=>[unkLab('27 cm','?'),unkLab('9 cm','?'),unkLab('5 cm','?')][k],
+   [CH('Prime factors','Each side is a whole number of centimetres. Write 1215 as a product of prime factors.',['3<sup>5</sup> × 5','3<sup>4</sup> × 5','3<sup>3</sup> × 5<sup>2</sup>','3<sup>4</sup> × 15'],0,{why:['','3<sup>4</sup> × 5 = 405.','3<sup>3</sup> × 5<sup>2</sup> = 675.','The product is right, but 15 is not a prime number.'],hint:'1215 ÷ 5 = 243. Then keep dividing 243 by 3.',note:'1215 = 3 × 3 × 3 × 3 × 3 × 5'}),
+    S('One side is 5 cm','The other two sides multiply to',243,'cm²','1215 ÷ 5 = 243',{lhs:'Product =',hint:'1215 ÷ 5'}),CH('The other two sides','Both must be at least 5 cm. Which pair works?',['9 cm and 27 cm','3 cm and 81 cm','1 cm and 243 cm'],0,{why:['','3 cm is shorter than 5 cm.','1 cm is shorter than 5 cm.'],hint:'List the pairs of factors of 243: 1 × 243, 3 × 81, 9 × 27.',note:'First set: 5 cm by 9 cm by 27 cm'}),
+    S('Another set','If no side is 5 cm, then 5 is joined with a 3 or more. Two sides are 9 cm each. Find the third side.',15,'cm','Second set: 9 cm by 9 cm by 15 cm',{lhs:'Third side =',hint:'1215 ÷ 81'})],'Cuboid volume 1215, sides at least 5')),
+  ()=>exQ('2026 Northbrooks Secondary School Prelim P1 Q3',cubo(4,'Cuboid with a largest face','A cuboid has a volume of 1008 cm³. The area of the largest face is 144 cm². The dimensions of the cuboid have integer values. Find a possible set of dimensions of the cuboid.',12,12,7,k=>[unkLab('12 cm','?'),unkLab('12 cm','?'),unkLab('7 cm','?')][k],
+   [S('Third dimension','Volume = area of the largest face × the third dimension',7,'cm','1008 ÷ 144 = 7 cm',{lhs:'Third dimension =',hint:'1008 ÷ 144',hl:['cs']}),CH('The largest face','Its area is 144 cm², and no other face can be larger. Which pair could be its sides?',['12 cm and 12 cm','6 cm and 24 cm','4 cm and 36 cm','3 cm and 48 cm'],0,{why:['','Then another face would be 24 × 7 = 168 cm², which is larger than 144 cm².','Then another face would be 36 × 7 = 252 cm², which is larger than 144 cm².','Then another face would be 48 × 7 = 336 cm², which is larger than 144 cm².'],hint:'Multiply each side by 7. The answer must not be more than 144.',note:'12 cm by 12 cm by 7 cm. (16 by 9 by 7 and 18 by 8 by 7 also work.)'})],'Cuboid volume 1008, largest face 144'))]};
+
+/* ================= Explore: try it ================= */
+const iP=(x,y,z,o,k)=>[o[0]+(x-y)*.866*k,o[1]+(x+y)*.5*k-z*k],iPts=(P,o,k)=>P.map(p=>iP(...p,o,k).map(v=>Math.round(v*10)/10).join(',')).join(' ');
+/* cuboid drawn at an angle: c = [top, right face, left face] */
+function isoBox(q,o,k,c,grid=true){const {x=0,y=0,z=0,l,b,h}=q,F=[[[x,y,z+h],[x+l,y,z+h],[x+l,y+b,z+h],[x,y+b,z+h]],[[x+l,y,z],[x+l,y+b,z],[x+l,y+b,z+h],[x+l,y,z+h]],[[x,y+b,z],[x+l,y+b,z],[x+l,y+b,z+h],[x,y+b,z+h]]];
+ let s=F.map((P,i)=>`<polygon points="${iPts(P,o,k)}" fill="${c[i]}" fill-opacity=".55" stroke="#14243A" stroke-width="1.6" stroke-linejoin="round"/>`).join('');const ln=(p,r)=>{const a=iP(...p,o,k),d=iP(...r,o,k);return `<line x1="${a[0]}" y1="${a[1]}" x2="${d[0]}" y2="${d[1]}" stroke="#14243A" stroke-opacity=".35"/>`};
+ if(grid){for(let i=1;i<l;i++)s+=ln([x+i,y,z+h],[x+i,y+b,z+h])+ln([x+i,y+b,z],[x+i,y+b,z+h]);for(let i=1;i<b;i++)s+=ln([x,y+i,z+h],[x+l,y+i,z+h])+ln([x+l,y+i,z],[x+l,y+i,z+h]);for(let i=1;i<h;i++)s+=ln([x,y+b,z+i],[x+l,y+b,z+i])+ln([x+l,y,z+i],[x+l,y+b,z+i])}return s}
+const isoSV=(h,H=230)=>`<svg class="xsvg" viewBox="0 0 320 ${H}" role="img" aria-label="Diagram that changes with the controls">${h}</svg>`;
+const IC=['var(--ha)','var(--hb)','var(--hc)'];const itx2=(x,y,s,c)=>`<text x="${x}" y="${y}" text-anchor="middle"${c?` style="fill:${c}"`:''}>${s}</text>`;
+const cm=v=>v+' cm';
+const boxView=s=>{const k=Math.min(13,150/((s.l+s.b)*.5+s.h)*1.25,250/((s.l+s.b)*.866)),w=(s.l-s.b)*.866*k/2,o=[160-w,24+s.h*k];const m=(x,y,z,dx,dy,t)=>{const p=iP(x,y,z,o,k);return itx2(p[0]+dx,p[1]+dy,t)};return isoSV(isoBox({l:s.l,b:s.b,h:s.h},o,k,IC)+m(s.l/2,s.b,0,-16,18,s.l+' cm')+m(s.l,s.b/2,0,18,18,s.b+' cm')+m(0,s.b,s.h/2,-24,4,s.h+' cm'),250)};
+const lbh=[{k:'l',l:'Length',a:1,b:8,fm:cm},{k:'b',l:'Breadth',a:1,b:8,fm:cm},{k:'h',l:'Height',a:1,b:8,fm:cm}];
+XP[0]={t:'Same perimeter, new area',p:'Change the length and breadth of the rectangle. Each square is 1 cm².',s:{l:8,b:3},ctl:()=>[{k:'l',l:'Length',a:1,b:12,fm:cm},{k:'b',l:'Breadth',a:1,b:8,fm:cm}],
+ view:s=>fig2d({box:[0,0,12,8],pad:30,maxH:330,els:[{t:'poly',pts:rectP(0,0,s.l,s.b),fill:'soft',c:'b',fo:.25},{t:'grid'},{t:'poly',pts:rectP(0,0,s.l,s.b)},{t:'dim',a:[0,0],b:[s.l,0],s:`${s.l} cm`,side:1,off:16},{t:'dim',a:[s.l,0],b:[s.l,s.b],s:`${s.b} cm`,side:1,off:16}]}),
+ note:s=>`Perimeter = 2 × (${s.l} + ${s.b}) = ${2*(s.l+s.b)} cm. Area = ${s.l} × ${s.b} = ${s.l*s.b} cm².`,
+ tasks:[{q:'Make a rectangle with area 24 cm² and perimeter 20 cm.',ok:s=>s.l*s.b===24&&s.l+s.b===10,a:'6 cm by 4 cm.'},{q:'Keep the perimeter at 20 cm. Make the area as large as you can.',ok:s=>s.l===5&&s.b===5,a:'The square, 5 cm by 5 cm, has the largest area: 25 cm².'},{q:'A rectangle has its length and breadth both doubled. What happens to its area?',o:['It is 4 times as large','It is doubled','It stays the same'],c:0,why:'Area = 2<i>l</i> × 2<i>b</i> = 4 × <i>lb</i>.',no:{1:'Try it: change 3 by 2 into 6 by 4 and compare the areas.'}},{q:'How many squares of 1 cm² fit into 1 m²?',o:['10 000','100','1000'],c:0,why:'1 m² = 100 cm × 100 cm = 10 000 cm².'}]};
+XP[1]={t:'Push the top side',p:'Slide the top side of the parallelogram left or right. Watch the area.',s:{b:6,h:4,k:1,r:0},ctl:()=>[{k:'k',l:'Slide the top',a:-3,b:5},{k:'b',l:'Base',a:2,b:8,fm:cm},{k:'h',l:'Height',a:1,b:6,fm:cm},{k:'r',l:'',o:[[0,'Parallelogram only'],[1,'Compare with a rectangle']]}],
+ view:s=>{const x=3,P=pgPts(s.b,s.h,s.k).map(p=>[p[0]+x,p[1]]),D=P[3],E=[D[0],0];return fig2d({box:[0,0,16,6],pad:30,maxH:300,els:[{t:'grid'},s.r?{t:'poly',pts:rectP(x,0,s.b,s.h),fill:'hatch',c:'ok',dash:true}:null,{t:'poly',pts:P,fill:'soft',c:'b',fo:.25},s.k<0||s.k>s.b?{t:'line',a:E,b:s.k<0?P[0]:P[1],dash:true,c:BASE_C}:null,{t:'line',a:P[0],b:P[1],c:BASE_C,w:4},{t:'line',a:D,b:E,c:HT_C,w:2.6,dash:'7 5'},{t:'rt',v:E,a:D,b:s.k<s.b?P[1]:P[0],c:HT_C},{t:'poly',pts:P},{t:'dim',a:P[0],b:P[1],s:`${s.b} cm`,side:1,off:16},{t:'txt',at:mid(D,E),s:`${s.h} cm`,off:[26,0],c:HT_C}]})},
+ note:s=>`Area = base × height = ${s.b} × ${s.h} = ${s.b*s.h} cm². The slanted side is ${fmt(Math.hypot(s.k,s.h))} cm long${isNice(Math.hypot(s.k,s.h))?'':' (to 2 d.p.)'}, but it is not used for the area.`,
+ tasks:[{q:'Slide the top side. What happens to the area?',o:['It stays the same','It gets larger','It gets smaller'],c:0,why:'The base and the perpendicular height do not change.'},{q:'Compare it with a rectangle of the same base and height.',ok:s=>s.r===1,a:'The two areas are equal. Cut a triangle from one end and move it to the other.'},{q:'Make a parallelogram with area 30 cm² and height 5 cm.',ok:s=>s.b*s.h===30&&s.h===5&&s.k!==0,a:'30 ÷ 5 = 6, so the base is 6 cm.'},{q:'A parallelogram has base 8 cm, slanted side 5 cm and height 4 cm. Find its area.',o:['32 cm²','40 cm²','26 cm²'],c:0,why:'8 × 4 = 32. Use the perpendicular height, not the slanted side.'}]};
+XP[2]={t:'Two trapeziums make a parallelogram',p:'Change the parallel sides and the height. Then add a second copy, turned upside down.',s:{a:3,b:6,h:4,c:0},ctl:()=>[{k:'a',l:'Top side, <i>a</i>',a:1,b:8,fm:cm},{k:'b',l:'Bottom side, <i>b</i>',a:1,b:8,fm:cm},{k:'h',l:'Height, <i>h</i>',a:1,b:6,fm:cm},{k:'c',l:'',o:[[0,'One trapezium'],[1,'Add a second copy']]}],
+ view:s=>{const P=[[0,0],[s.b,0],[s.a+1,s.h],[1,s.h]],R=[[s.b,0],[s.b+s.a,0],[s.b+1+s.a,s.h],[s.a+1,s.h]];return fig2d({box:[0,0,17,6],pad:30,maxH:300,els:[{t:'grid'},{t:'poly',pts:P,fill:'soft',c:'b',fo:.3},s.c?{t:'poly',pts:R,fill:'soft',c:'a',fo:.3}:null,s.c?{t:'poly',pts:R,dash:true}:null,{t:'line',a:[1,0],b:[1,s.h],c:HT_C,w:2.4,dash:'7 5'},{t:'poly',pts:P},{t:'dim',a:P[0],b:P[1],s:'b',cls:'pl b',side:1,off:14},{t:'dim',a:P[2],b:P[3],s:'a',cls:'pl b',side:1,off:14},s.c?{t:'dim',a:R[0],b:R[1],s:'a',cls:'pl b',side:1,off:14}:null,s.c?{t:'dim',a:R[2],b:R[3],s:'b',cls:'pl b',side:1,off:14}:null,{t:'txt',at:[1,s.h/2],s:'h',cls:'pl b',off:[12,0],c:HT_C}]})},
+ note:s=>s.c?`Together they make a parallelogram with base ${s.a} + ${s.b} = ${s.a+s.b} cm and height ${s.h} cm. Its area is ${(s.a+s.b)*s.h} cm², so one trapezium is half of it: ${fmt((s.a+s.b)*s.h/2)} cm².`:`Area = ½ × (${s.a} + ${s.b}) × ${s.h} = ${fmt((s.a+s.b)*s.h/2)} cm².`,
+ tasks:[{q:'Add the second copy. What shape do the two trapeziums make?',o:['Parallelogram','Rhombus','Kite'],c:0,why:'The base of the parallelogram is <i>a</i> + <i>b</i>.'},{q:'Make a trapezium with area 20 cm² and height 4 cm, with <i>a</i> and <i>b</i> different.',ok:s=>s.h===4&&s.a+s.b===10&&s.a!==s.b,a:'½ × 10 × 4 = 20, so the parallel sides add up to 10 cm.'},{q:'Make <i>a</i> equal to <i>b</i>. The formula becomes',ok:s=>s.a===s.b,a:'½ × 2<i>b</i> × <i>h</i> = <i>b</i> × <i>h</i>: a parallelogram.'},{q:'Which length is the height of a trapezium?',o:['The perpendicular distance between the parallel sides','The longer slanted side','The shorter slanted side'],c:0,why:'It meets both parallel sides at 90°.'}]};
+XP[2].tasks[2].q='Make <i>a</i> equal to <i>b</i>. See what the shape becomes.';
+XP[3]={t:'Cut it or add to it',p:'Start with a 10 cm by 6 cm rectangle. Cut a piece from a corner or a side, or add a piece.',s:{m:'corner',w:3,d:2},ctl:()=>[{k:'m',l:'',o:[['corner','Cut a corner'],['side','Cut from a side'],['add','Add a piece']]},{k:'w',l:'Width',a:1,b:5,fm:cm},{k:'d',l:'Depth',a:1,b:3,fm:cm}],
+ view:s=>{const {w,d}=s,P=s.m==='corner'?[[0,0],[10,0],[10,6-d],[10-w,6-d],[10-w,6],[0,6]]:s.m==='side'?[[0,0],[10,0],[10,6],[3+w,6],[3+w,6-d],[3,6-d],[3,6],[0,6]]:[[0,0],[10,0],[10,6],[3+w,6],[3+w,6+d],[3,6+d],[3,6],[0,6]],Q2=s.m==='corner'?rectP(10-w,6-d,w,d):s.m==='side'?rectP(3,6-d,w,d):rectP(3,6,w,d);return fig2d({box:[0,0,10,9],pad:28,maxH:340,els:[{t:'poly',pts:P,fill:'soft',c:'b',fo:.25},{t:'poly',pts:Q2,fill:'hatch',c:s.m==='add'?'ok':'r',stroke:false},{t:'grid'},{t:'poly',pts:Q2,dash:true,sc:'g'},{t:'poly',pts:P,w:2.6},{t:'dim',a:[0,0],b:[10,0],s:'10 cm',side:1,off:14},{t:'dim',a:[0,6],b:[0,0],s:'6 cm',side:1,off:14}]})},
+ note:s=>{const p=s.w*s.d,a=s.m==='add';return `Area = 10 × 6 ${a?'+':'−'} ${s.w} × ${s.d} = ${a?60+p:60-p} cm². Perimeter = ${s.m==='corner'?'32 cm, the same as the whole rectangle':`32 + 2 × ${s.d} = ${32+2*s.d} cm`}.`},
+ tasks:[{q:'Cut a corner so that the area left is 48 cm².',ok:s=>s.m==='corner'&&s.w*s.d===12,a:'60 − 12 = 48.'},{q:'What happens to the perimeter when you cut a rectangle from a corner?',o:['It stays the same','It gets shorter','It gets longer'],c:0,why:'The two new sides are the same length as the two sides that were cut away.'},{q:'Cut from a side so that the perimeter is 38 cm.',ok:s=>s.m==='side'&&s.d===3,a:'The two depth sides are extra: 32 + 2 × 3 = 38.'},{q:'Add a piece so that the area is 70 cm².',ok:s=>s.m==='add'&&s.w*s.d===10,a:'60 + 10 = 70.'}]};
+XP[4]={t:'Stack the layers',p:'The base is made of 1 cm cubes. Every layer is the same, just like the cross section of a prism.',s:{l:4,b:3,h:2},ctl:()=>lbh,view:boxView,
+ note:s=>`One layer has ${s.l} × ${s.b} = ${s.l*s.b} cubes. There ${s.h===1?'is 1 layer':`are ${s.h} layers`}, so the volume is ${s.l*s.b} × ${s.h} = ${s.l*s.b*s.h} cm³.`,
+ tasks:[{q:'Make a cuboid with volume 60 cm³ and height 5 cm.',ok:s=>s.l*s.b*s.h===60&&s.h===5,a:'60 ÷ 5 = 12, so each layer has 12 cubes.'},{q:'Make a cuboid with a square base, height 4 cm and volume 64 cm³.',ok:s=>s.l===4&&s.b===4&&s.h===4,a:'64 ÷ 4 = 16 = 4 × 4. It is a cube.'},{q:'The height is doubled and the base stays the same. The volume is',o:['2 times as large','4 times as large','8 times as large'],c:0,why:'There are twice as many layers.'},{q:'The length, breadth and height are all doubled. The volume is',o:['8 times as large','2 times as large','6 times as large'],c:0,why:'2 × 2 × 2 = 8.'}]};
+XP[5]={t:'Wrap the cuboid',p:'The three colours show the three pairs of equal faces. Look for the least wrapping paper.',s:{l:6,b:4,h:3},ctl:()=>lbh,view:boxView,
+ note:s=>`<span style="color:var(--ha)">2 × ${s.l} × ${s.b}</span> + <span style="color:var(--hb)">2 × ${s.b} × ${s.h}</span> + <span style="color:var(--hc)">2 × ${s.l} × ${s.h}</span> = ${2*(s.l*s.b+s.b*s.h+s.l*s.h)} cm². The volume is ${s.l*s.b*s.h} cm³.`,
+ tasks:[{q:'Make a cube with a total surface area of 96 cm².',ok:s=>s.l===4&&s.b===4&&s.h===4,a:'96 ÷ 6 = 16, and 16 = 4 × 4.'},{q:'Make a cuboid with volume 24 cm³.',ok:s=>s.l*s.b*s.h===24,a:'Its surface area depends on its shape.'},{q:'Keep the volume at 24 cm³. Find the smallest surface area.',ok:s=>s.l*s.b*s.h===24&&s.l*s.b+s.b*s.h+s.l*s.h===26,a:'2 by 3 by 4 needs only 52 cm². The closer to a cube, the smaller the surface area.'},{q:'An open box has no lid. How many faces do you add?',o:['5','6','4'],c:0,why:'The top is missing.'}]};
+XP[6]={t:'Unroll the cylinder',p:'Unroll the curved surface into a rectangle. Change the radius and the height.',s:{r:2,h:6},ctl:()=>[{k:'r',l:'Radius',a:1,b:4,fm:cm},{k:'h',l:'Height',a:1,b:9,fm:cm}],
+ view:s=>{const k=8.4,r=s.r*k,h=s.h*k,x=50,y=120,t=y-h/2,b=y+h/2,e=r*.32,w=2*PI*r,X=100;return isoSV(`<path d="M${x-r},${t}V${b}A${r},${e} 0 0 0 ${x+r},${b}V${t}" fill="var(--hc)" fill-opacity=".4" stroke="#14243A" stroke-width="1.6"/><ellipse cx="${x}" cy="${t}" rx="${r}" ry="${e}" fill="var(--ha)" fill-opacity=".5" stroke="#14243A" stroke-width="1.6"/><line x1="${x}" y1="${t}" x2="${x+r}" y2="${t}" stroke="#14243A" stroke-width="1.6"/>${itx2(x,t-e-8,`r = ${s.r} cm`)}<rect x="${X}" y="${t}" width="${w}" height="${h}" fill="var(--hc)" fill-opacity=".4" stroke="#14243A" stroke-width="1.6"/>${itx2(X+w/2,b+20,`2πr = ${2*s.r}π cm`)}${itx2(Math.min(X+w/2,250),y+5,`${s.h} cm high`)}`,220)},
+ note:s=>`Curved surface area = ${2*s.r}π × ${s.h} = ${2*s.r*s.h}π cm². Volume = π × ${s.r}² × ${s.h} = ${s.r*s.r*s.h}π cm³.`,
+ tasks:[{q:'The rectangle is as wide as which length on the cylinder?',o:['The circumference of the base','The diameter of the base','The radius of the base'],c:0,why:'It wraps once around the circle, so its width is 2π<i>r</i>.'},{q:'Make a cylinder with a curved surface area of 24π cm².',ok:s=>s.r*s.h===12,a:'2π × <i>r</i> × <i>h</i> = 24π, so <i>r</i> × <i>h</i> = 12.'},{q:'Make a cylinder with a volume of 36π cm³.',ok:s=>s.r*s.r*s.h===36,a:'<i>r</i>² × <i>h</i> = 36.'},{q:'The radius is doubled and the height stays the same. The volume is',o:['4 times as large','2 times as large','8 times as large'],c:0,why:'The radius is squared, so 2 × 2 = 4.',no:{1:'Try it: compare radius 1 cm and radius 2 cm with the same height.'}}]};
+XP[7]={t:'Hidden faces',p:'A small square-based block sits on a 6 cm by 6 cm by 2 cm block. Which faces can still be painted?',s:{a:3,k:3},ctl:()=>[{k:'a',l:'Side of small base',a:1,b:5,fm:cm},{k:'k',l:'Height of small block',a:1,b:6,fm:cm}],
+ view:s=>{const k=13,o=[160,96],p=(6-s.a)/2;return isoSV(isoBox({l:6,b:6,h:2},o,k,['#8DB8E8','#8DB8E8','#8DB8E8'],false)+isoBox({x:p,y:p,z:2,l:s.a,b:s.a,h:s.k},o,k,IC,false)+itx2(222,178,'6 cm')+itx2(98,178,'6 cm'),220)},
+ note:s=>`Volume = 6 × 6 × 2 + ${s.a} × ${s.a} × ${s.k} = ${72+s.a*s.a*s.k} cm³. Total surface area = 120 + 4 × ${s.a} × ${s.k} = ${120+4*s.a*s.k} cm², where 120 cm² is the surface area of the big block alone.`,
+ tasks:[{q:'The small block covers part of the big block. Which face makes up for the covered part?',o:['The top of the small block','One side of the small block','The bottom of the big block'],c:0,why:'The top of the small block has the same area as the part it covers.'},{q:'Make the total surface area 144 cm².',ok:s=>4*s.a*s.k===24,a:'120 + 24 = 144, so 4 × side × height = 24.'},{q:'Make the volume of the solid 97 cm³.',ok:s=>s.a*s.a*s.k===25,a:'72 + 25 = 97: a small block 5 cm by 5 cm by 1 cm.'},{q:'To find the total surface area of a composite solid, do you add the full surface areas of its parts?',o:['No, leave out the faces that touch','Yes, always'],c:0,why:'Faces that are joined together are not on the outside.'}]};
+
+/* ================= cheat sheet ================= */
+const cF=els=>{const x=fig2d({W:300,els,pad:24,maxH:170,minH:110});return x};
+const _r=rectP(0,0,7,4),_p=pgPts(6,4,2),_t=[[0,0],[8,0],[6,4],[2,4]],_dm=(a,b,s,o)=>Object.assign({t:'dim',a,b,s,cls:'pl b',side:1,off:12},o);
+CS=[
+ ['Rectangle and square','@@\\text{Perimeter}=2(l+b)@@@@\\text{Area}=l\\times b@@<p>Square of side <i>s</i>: perimeter 4<i>s</i>, area <i>s</i>².</p>',cF([{t:'poly',pts:_r,fill:'soft',c:'b'},...rts(_r),_dm([0,0],[7,0],'l'),_dm([7,0],[7,4],'b')])],
+ ['Triangle','@@\\text{Area}=\\frac{1}{2}\\times\\text{base}\\times\\text{height}@@<p>The height is <b>perpendicular</b> to the base. Any side can be the base.</p>',cF([{t:'poly',pts:[[0,0],[8,0],[5.4,4]],fill:'soft',c:'b'},{t:'line',a:[0,0],b:[8,0],c:BASE_C,w:4},{t:'line',a:[5.4,4],b:[5.4,0],c:HT_C,w:2.6,dash:true},{t:'rt',v:[5.4,0],a:[5.4,4],b:[8,0],c:HT_C},_dm([0,0],[8,0],'base'),{t:'txt',at:[5.4,1.8],s:'h',cls:'pl b',off:[-12,0],c:HT_C}])],
+ ['Circle','@@\\text{Circumference}=2\\pi r=\\pi d@@@@\\text{Area}=\\pi r^{2}@@<p>Semicircle: half the area. Its perimeter is @\\pi r+2r@.</p>',cF([{t:'poly',pts:circPts([0,0],3),fill:'soft',c:'b'},{t:'dot',at:[0,0]},{t:'line',a:[0,0],b:[3,0]},{t:'txt',at:[1.5,0],s:'r',cls:'pl b',off:[0,-12]}])],
+ ['Parallelogram','@@\\text{Area}=\\text{base}\\times\\text{height}@@<p class="csw">Do not use the slanted side as the height.</p>',cF([{t:'poly',pts:_p,fill:'soft',c:'b'},{t:'line',a:[0,0],b:[6,0],c:BASE_C,w:4},{t:'line',a:[2,4],b:[2,0],c:HT_C,w:2.6,dash:true},{t:'rt',v:[2,0],a:[2,4],b:[6,0],c:HT_C},_dm([0,0],[6,0],'b'),{t:'txt',at:[2,2],s:'h',cls:'pl b',off:[13,0],c:HT_C}])],
+ ['Trapezium','@@\\text{Area}=\\frac{1}{2}(a+b)h@@<p><i>a</i> and <i>b</i> are the parallel sides. <i>h</i> is the perpendicular distance between them.</p>',cF([{t:'poly',pts:_t,fill:'soft',c:'b'},{t:'par',a:_t[0],b:_t[1],f:.75},{t:'par',a:_t[3],b:_t[2],f:.75},{t:'line',a:[2,4],b:[2,0],c:HT_C,w:2.6,dash:true},_dm(_t[0],_t[1],'b'),_dm(_t[2],_t[3],'a'),{t:'txt',at:[2,2],s:'h',cls:'pl b',off:[13,0],c:HT_C}])],
+ ['Composite figures','<p>1. Split the figure into simple shapes, or find the whole shape and the part cut out.</p><p>2. Find each area.</p><p>3. <b>Add</b> the parts, or <b>subtract</b> the cut-out.</p><p>Perimeter: go once around the <b>outside edge</b>. Leave out lines inside the figure.</p>',cF([{t:'region',plus:[rectP(0,0,8,4)],minus:[circPts([4,2],1.5)],fill:'hatch',c:'ok'},{t:'poly',pts:rectP(0,0,8,4)},{t:'poly',pts:circPts([4,2],1.5)}])],
+ ['Units','@@1\\text{ m}^{2}=10\\,000\\text{ cm}^{2}@@@@1\\text{ cm}^{2}=100\\text{ mm}^{2}@@@@1\\text{ m}^{3}=1\\,000\\,000\\text{ cm}^{3}@@@@1\\text{ litre}=1000\\text{ cm}^{3}=1000\\text{ ml}@@<p>Change all lengths to the <b>same unit</b> first.</p>'],
+ ['Find a missing length','<p>1. Write the formula.</p><p>2. Substitute the numbers you know.</p><p>3. Do the same thing to both sides until the unknown is alone.</p>@@\\frac{1}{2}\\times(5+9)\\times h=28@@@@7h=28,\\quad h=4@@'],
+ ['Cuboid and cube','@@\\text{Volume}=l\\times b\\times h@@@@\\text{Total surface area}=2(lb+bh+lh)@@<p>Cube of side <i>s</i>: volume <i>s</i>³, surface area 6<i>s</i>².</p>',isoSV(isoBox({l:7,b:4,h:4},[130,72],15,IC,false)+itx2(98,190,'l')+itx2(212,186,'b')+itx2(66,132,'h'),210)],
+ ['Prism','<p>The cross section is the same all the way along.</p>@@\\text{Volume}=\\text{area of cross section}\\times\\text{length}@@@@\\text{Surface area}=\\text{perimeter of base}\\times\\text{height}@@@@+\\;2\\times\\text{base area}@@'],
+ ['Cylinder','@@\\text{Volume}=\\pi r^{2}h@@@@\\text{Curved surface area}=2\\pi rh@@@@\\text{Total surface area}=2\\pi r^{2}+2\\pi rh@@<p>Open at one end: only one circle.</p>',XP[6].view({r:3,h:6}).replace(/<text[^]*?<\/text>/g,'').replace('</svg>',itx2(50,84,'r')+itx2(258,200,'2πr')+itx2(290,125,'h')+'</svg>')],
+ ['Composite solids','<p><b>Volume:</b> add the parts, or subtract the hole.</p><p><b>Total surface area:</b> count only the faces on the <b>outside</b>. Faces that touch are not counted.</p>',XP[7].view({a:3,k:3}).replace(/<text[^]*?<\/text>/g,'')],
+ ['Rounding','<p>Keep at least 5 significant figures (or the π) in your working. Round only the <b>final answer</b> to 3 significant figures.</p><p>Use the @\\pi@ key on your calculator unless the question gives a value.</p>']
+];
 newQuestion();
 
 </script>

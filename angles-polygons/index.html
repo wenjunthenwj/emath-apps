@@ -3,6 +3,9 @@
 <script src="../progress.js"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Angle Analysis: Basic Geometry and Polygons</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css">
+<script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
@@ -204,9 +207,6 @@ svg.cons{display:block;width:100%;height:auto;touch-action:none;user-select:none
 .topbtns{justify-content:flex-end}
 .sbtn{background:var(--sel-soft);border-color:var(--sel);color:var(--ink)}
 .sbtn[aria-pressed="true"]{background:var(--sel);color:#fff}
-body:not(.insum) #sumPanel{display:none}
-body.insum .tabs,body.insum #subrow,body.insum main.grid{display:none!important}
-body.intest #sOpen{display:none}
 .sumpanel{display:grid;gap:14px}
 .sumhead{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:flex-end;justify-content:space-between}
 .sumhead h2{margin:0;font:700 clamp(22px,2.6vw,28px)/1.2 var(--f-display)}
@@ -278,6 +278,94 @@ body.insum #overall{display:none}
 #tWho{color:var(--ink-soft)}
 body.testing #tOpen{display:none}
 
+/* ================= maths answer boxes, keypad, look back, Explore, cheat sheet ================= */
+mf-box{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;min-width:84px;max-width:100%;min-height:44px;padding:1px 6px;margin:0 4px;border-radius:9px;border:2px dashed var(--acc);background:var(--slot);color:var(--ink);font-size:21px;line-height:1.2;cursor:text}
+mf-box.sm{min-width:62px}mf-box.wide{min-width:min(280px,100%);justify-content:flex-start}
+mf-box math-field{display:block;flex:1 1 auto;min-width:46px;max-width:100%;border:0;background:transparent;padding:2px;font-size:inherit;color:inherit;outline:none;--caret-color:var(--acc);--selection-background-color:#C7D2FE;--contains-highlight-background-color:transparent;--smart-fence-color:var(--ink);--placeholder-opacity:.5}
+mf-box math-field::part(virtual-keyboard-toggle),mf-box math-field::part(menu-toggle){display:none}
+mf-box input{width:100%;min-width:46px;border:0;background:transparent;font:20px var(--f-math);text-align:center;outline:none}
+mf-box:focus-within{border-style:solid;background:var(--card);box-shadow:0 0 0 3px var(--acc-soft)}
+mf-box.bad{border-color:var(--bad);background:var(--bad-soft)}mf-box.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+mf-box[disabled]{cursor:default}
+.frc.in mf-box{margin:0}
+.eqrows{overflow-y:visible;padding:3px}
+.keys{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.keys button{min-width:42px;height:40px;padding:2px 8px;border-radius:9px;border:1px solid var(--line);background:var(--paper);font:17px var(--f-math);cursor:pointer;display:inline-grid;place-items:center;line-height:1}
+.dgk{display:none}@media(pointer:coarse){.dgk{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%}}
+body.testing #csOpen,body.testing .ideas{display:none}
+.keys button:hover{border-color:var(--acc);background:var(--acc-soft)}
+.keys .frc{font-size:12px}.keys .frc>span{padding:0 2px}.keys .sqk{display:inline-block;width:9px;height:9px;border:1.3px solid currentColor;border-radius:2px;vertical-align:middle}
+.keys sup .sqk,.keys .frc .sqk{width:7px;height:7px}
+.ML__latex{white-space:nowrap}
+.frc.tf{font-size:.82em;line-height:1.1}
+/* levels row: Easy, Medium, Hard, Explore under the topic tabs */
+.lvrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:-8px}
+.lvrow .modeblurb{margin:0;flex:1 1 260px}
+.lvrow .modes button[data-mode="explore"][aria-pressed="true"]{background:#7C3AED;color:#fff}
+body.intest .lvrow{display:none}
+@media(max-width:560px){.lvrow .modes{width:100%}.lvrow .modes button{flex:1;padding:9px 6px}.tabs button{min-height:44px}}
+/* look back at a finished step */
+.step.back>.step-h{cursor:pointer;border-radius:16px}.step.back>.step-h:hover{background:var(--acc-soft)}
+.step.back>.step-h .pill::after{content:" · look back"}
+.step.open{border-color:#7C3AED;box-shadow:0 0 0 3px #EDE4FF}.step.open>.step-h .pill::after{content:" · close"}
+.bkbox{display:grid;gap:8px;border-top:1px dashed var(--line);padding-top:10px}
+.bkbox .bxv{display:inline-block;padding:0 8px;border-radius:7px;background:var(--ok-soft);border:1.5px solid var(--ok);margin:0 3px;font-family:var(--f-math)}
+.bkbox .eqrows{pointer-events:none}
+.pastbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;width:100%;padding:7px 12px;border-radius:10px;background:#F3ECFF;border:1px solid #7C3AED;color:#4C1D95;font-size:14px;font-weight:600}
+.diagram.past>*:not(.pastbar){pointer-events:none}
+/* Explore */
+.xc{display:grid;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.xr{display:grid;grid-template-columns:minmax(110px,auto) minmax(0,1fr) 74px;gap:10px;align-items:center;font-size:15px}
+.xr output{font:600 19px var(--f-math);text-align:right}.xr input[type=range]{width:100%;accent-color:#7C3AED;height:30px}
+.xs{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:15px}
+.xs button{border:1.5px solid var(--line);background:var(--card);border-radius:9px;padding:7px 13px;min-height:40px;cursor:pointer;font-weight:600}
+.xs button[aria-pressed="true"]{background:#7C3AED;border-color:#7C3AED;color:#fff}
+.xnote{margin:0;padding:10px 14px;border-radius:11px;background:var(--acc-soft);border:1px solid var(--acc);font-size:16px;line-height:1.7}
+.xt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;display:grid;gap:9px}
+.xt.now{border-color:#7C3AED;box-shadow:0 0 0 3px #EDE4FF}.xt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.xt.later{opacity:.55}.xt p{margin:0;font-size:16px}.xt .n{font-weight:700;color:#7C3AED}.xt.ok .n{color:var(--ok)}
+.xbig{font:26px/1.6 var(--f-math);margin:0;text-align:center;max-width:100%;overflow-x:auto;overflow-y:hidden}
+.xsvg{width:100%;max-width:560px;height:auto;display:block;touch-action:manipulation}
+.xsvg text{font:600 15px var(--f-math);fill:var(--ink)}.xsvg [data-x]{cursor:pointer}
+@media(max-width:560px){.xr{grid-template-columns:1fr 64px}.xr input{grid-column:1/-1;order:3}}
+/* cheat sheet */
+.cs{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.csbox{background:var(--card);border-radius:16px;border-top:5px solid var(--acc);max-width:1160px;width:100%;padding:18px 22px 24px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.csh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.csh h2{margin:0;font:700 25px var(--f-display)}
+.csg{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.csc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper);display:grid;gap:8px;align-content:start;min-width:0}
+.csc h3{margin:0;font:700 17px var(--f-body);color:var(--acc)}.csc p{margin:0;font-size:15.5px}.csc .m{display:block;font-size:20px;white-space:normal;line-height:1.7;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.csc .csx{font-size:14.5px;color:var(--ink-soft)}.csc .csw{font-size:14.5px;color:var(--bad)}
+.csc svg{width:100%;max-width:270px;height:auto;justify-self:center}.csc svg text{font:600 13px var(--f-math);fill:var(--ink)}
+.csc table{border-collapse:collapse;font-size:14px;width:100%}.csc td,.csc th{border:1px solid var(--line);padding:4px 6px;text-align:center}
+body.csopen{overflow:hidden}
+@media print{body.csopen>*:not(.cs){display:none!important}body.csopen{overflow:visible}.cs{position:static;background:none;padding:0}.csbox{box-shadow:none;border:0}.csh .row{display:none}.csc{break-inside:avoid}}
+.keys .kf{display:inline-block;white-space:nowrap}
+/* geometry apps: levels row, look back, Explore panels */
+.lvrow .modes button{cursor:pointer}
+.lvrow{margin-top:-6px}
+#types{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+#types .lab{font-weight:600;color:var(--ink-soft);font-size:13px}
+#types button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 13px;font-weight:600;font-size:13.5px;cursor:pointer;min-height:34px}
+#types button[aria-pressed="true"]{background:var(--acc-soft);border-color:var(--acc);color:var(--acc)}
+.modeblurb{color:var(--ink-soft);font-size:14.5px}
+.src2{margin:0 0 8px;font-size:13.5px;color:var(--ink-soft)}
+#qText:empty{display:none}
+.frc{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 2px;font-family:var(--f-math)}
+.frc>span:first-child{border-bottom:1.5px solid currentColor}.frc>span{padding:0 3px}
+#pastbar:empty{display:none}
+#figbox.past{border-color:#7C3AED;box-shadow:0 0 0 3px #EDE4FF}
+.step.back .step-h:focus-visible{outline-offset:-2px}
+.method{margin:0;font-size:15px;padding-top:8px;border-top:1px dashed var(--line)}
+body:not(.inxp) #xmain,body:not(.inxp) #sumPanel,body.intest #xmain,body.intest #sumPanel,body.intest .lvrow{display:none!important}
+body.inxp:not(.xgrid) #main{display:none!important}
+#xpaper{position:static;max-height:none}
+#xpaper .xsvg{max-width:480px;margin:0 auto;cursor:default}
+.xc [data-b]{display:flex}
+.ansrow+.keys,.brow+.keys{margin-top:2px}
+body.inxp #newQ{display:none!important}
+body.xdemo #xmain{display:none!important}
+body.xdemo [data-act="show"]{display:none}
 </style></head><body>
 <div class="page">
   <header class="top">
@@ -286,7 +374,7 @@ body.testing #tOpen{display:none}
       <p>Sec 1 · Chapter 10 Basic geometry and Chapter 11 Polygons and geometrical constructions.</p>
     </div>
     <div class="topR">
-      <div class="row topbtns"><button class="btn tbtn sbtn" id="sOpen" type="button" aria-pressed="false">Animated summary</button><button class="btn tbtn" id="tOpen" type="button">Test yourself</button></div>
+      <div class="row topbtns"><button class="btn tbtn" id="csOpen" type="button">Cheat sheet</button><button class="btn tbtn" id="tOpen" type="button">Test yourself</button></div>
       <div class="overall" id="overall" aria-live="polite"></div>
     </div>
   </header>
@@ -294,7 +382,7 @@ body.testing #tOpen{display:none}
   <section class="tpanel" id="tIntro" hidden><h2>Test yourself</h2>
    <p class="help">Choose a chapter:</p><div class="tchs" id="tChs" role="group" aria-label="Chapter"></div>
    <p id="tDesc"></p>
-   <p>Each question is worth <b>10 points</b>. Try each step on your own first: wrong attempts, hints and shown solutions lose some points on that step.</p>
+   <p>Each question is worth <b>10 marks</b>. Try each step on your own first: wrong attempts, hints and shown solutions lose some points on that step.</p>
    <p>Move between questions with Prev, Next or the numbered dots. Your work on each question is kept. You can submit the test at any time.</p>
    <div class="tid"><label>Name <input id="tName" type="text" autocomplete="name" maxlength="40" required></label><label>Class <input id="tClass" type="text" maxlength="12" required></label></div>
    <p class="help" id="tLast"></p>
@@ -306,19 +394,21 @@ body.testing #tOpen{display:none}
    <button class="btn small" id="tPrev" type="button">‹ Prev</button><div class="tdots" id="tDots"></div><button class="btn small" id="tNextB" type="button">Next ›</button>
    <div class="row" style="margin-left:auto"><button class="btn small hintb" id="tHint" type="button">Hint</button><button class="btn small showb" id="tShow" type="button">Show solution</button><button class="btn small primary" id="tSubmit" type="button">Submit test</button><button class="btn small soft" id="tQuit" type="button">Quit test</button></div></section>
 
-  <section class="sumpanel" id="sumPanel" aria-label="Animated summary">
-   <div class="sumhead"><div><h2>Animated summary</h2><p class="help">Each card plays the idea step by step. Tap a picture to pause it, or tap a step number to jump to that step.</p></div></div>
-   <div class="modes sumfil" role="group" aria-label="Show topic" id="sumFil"></div>
-   <div class="sumgrid" id="sumGrid"></div>
-  </section>
   <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
-  <div class="subrow" id="subrow"><span class="lab" id="subLab">Choose:</span><div class="modes" role="group" aria-label="Question type" id="subs"></div></div>
+  <div class="lvrow"><div class="modes" role="group" aria-label="Level" id="modes">
+    <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
+    <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
+    <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+    <button type="button" data-mode="explore" aria-pressed="false">Explore</button>
+  </div><p class="modeblurb" id="modeblurb"></p></div>
+  <div id="types" class="prac" role="group" aria-label="Question type" hidden></div>
 
-  <main class="grid">
+  <main class="grid" id="main">
     <section class="paper" aria-label="Question and diagram">
       <p class="eyebrow"><span class="src" id="eyebrow"></span><button class="btn small prac" id="newQ" type="button">New question</button></p>
       <h2 id="qTitle"></h2>
       <div id="qText"></div>
+      <div id="pastbar"></div>
       <div class="figbox" id="figbox"></div>
       <p class="fighelp" id="figHelp"></p>
     </section>
@@ -328,8 +418,14 @@ body.testing #tOpen{display:none}
       <details class="ideas prac" id="ideas"><summary>Angle facts and reasons</summary><div class="facts" id="facts"></div></details>
     </section>
   </main>
+  <main class="grid" id="xmain" aria-label="Explore"><section class="paper" id="xpaper"></section><section class="steps" id="xsteps" style="display:grid;gap:12px" aria-label="Challenges"></section></main>
+  <section class="sumpanel" id="sumPanel" aria-label="Animated ideas">
+   <div class="sumhead"><div><h2>Watch the ideas</h2><p class="help">Each card plays the idea step by step. Tap a picture to pause it, or tap a step number to jump to that step.</p></div></div>
+   <div class="sumgrid" id="sumGrid"></div>
+  </section>
   <p class="credit">Made By WONJON</p>
 </div>
+<div class="cs" id="cs" hidden role="dialog" aria-modal="true" aria-label="Cheat sheet"><div class="csbox"><div class="csh"><h2>Angles, polygons and constructions: cheat sheet</h2><div class="row"><button class="btn small" type="button" id="csPrint">Print</button><button class="btn small primary" type="button" id="csClose">Close</button></div></div><div class="csg" id="csBody"></div></div></div>
 <script>
 
 /* ===== engine.js ===== */
@@ -341,14 +437,79 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const fmt=d=>{const r=Math.round(d*100)/100; let s=Number.isInteger(r)?String(r):(Math.round(r*10)===r*10?r.toFixed(1):r.toFixed(2)); return s.replace('-','−');};
 /* numbers or simple working such as 180-51-54, 360-(90+48), 2*36, 108/2 (no eval) */
 const cleanExpr=s=>String(s).trim().replace(/°/g,'').replace(/cm/g,'').replace(/[−–]/g,'-').replace(/[×xX]/g,'*').replace(/÷/g,'/').replace(/\s+/g,'');
-const parseNum=s=>{ s=cleanExpr(s); if(!s||!/^[\d.+\-*/()]+$/.test(s)) return NaN; let i=0;
-  const num=()=>{ const m=/^\d*\.?\d+/.exec(s.slice(i)); if(!m) throw 0; i+=m[0].length; return parseFloat(m[0]); };
-  const fac=()=>{ if(s[i]==='-'){ i++; return -fac(); } if(s[i]==='+'){ i++; return fac(); } if(s[i]==='('){ i++; const v=add(); if(s[i]!==')') throw 0; i++; return v; } return num(); };
-  const mul=()=>{ let v=fac(); while(s[i]==='*'||s[i]==='/'){ const o=s[i++]; const w=fac(); v=o==='*'?v*w:v/w; } return v; };
-  const add=()=>{ let v=mul(); while(s[i]==='+'||s[i]==='-'){ const o=s[i++]; const w=mul(); v=o==='+'?v+w:v-w; } return v; };
-  try{ const v=add(); return i===s.length&&isFinite(v)?v:NaN; }catch(e){ return NaN; } };
 const isExpr=s=>/[\d)][+\-*/]/.test(cleanExpr(s));
-const exprTxt=s=>cleanExpr(s).replace(/(\d*\.?\d+)/g,'$1°').replace(/-/g,' − ').replace(/\+/g,' + ').replace(/\*/g,' × ').replace(/\//g,' ÷ ').replace(/\( /g,'(').trim();
+const exprTxt=(s,L)=>MK(`\\left(${(L||p2l(s)).replace(/\^\{?\\circ\}?|\\degree/g,'')}\\right)^{\\circ}`);
+/* ================= maths answer boxes (MathLive) =================
+   <mf-box> behaves like a text input: .value is plain text ("3/4", "33 1/3", "n^2+1"), but the student sees typeset maths. */
+try{if(window.MathfieldElement){MathfieldElement.fontsDirectory='https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/';MathfieldElement.soundsDirectory=null}}catch(e){}
+const HAS_MF=()=>!!(window.customElements&&customElements.get('math-field'));
+function MK(t){try{return MathLive.convertLatexToMarkup(t,{defaultMode:'inline-math'})}catch(e){return `<i>${l2p(t).replace(/</g,'&lt;')}</i>`}}
+/* LaTeX from the box -> plain text */
+function l2p(L){let s=String(L||'').replace(/\\left|\\right|\\bigl?|\\bigr?|\\displaystyle|\\textstyle/g,'').replace(/\\lparen/g,'(').replace(/\\rparen/g,')').replace(/\\placeholder(\[[^\]]*\])*\{[^}]*\}/g,'');
+ let i=0;const grp=()=>{while(s[i]===' ')i++;if(s[i]==='{'){i++;const r=run('}');i++;return r}if(s[i]==='\\')return cmd();return s[i]===undefined?'':s[i++]};
+ const atom=x=>/^(\d+(\.\d+)?|[a-zπθ])?$/.test(x)?x:`(${x})`;
+ function cmd(){let m=/^\\([a-zA-Z]+|.)/.exec(s.slice(i));if(!m){i++;return ''}i+=m[0].length;const c=m[1];
+  if(/^[dt]?frac$/.test(c)){const a=grp(),b=grp();return a===''&&b===''?'':`\u0001${atom(a)}/${atom(b)}\u0002`}
+  if(c==='sqrt'){if(s[i]==='['){const e=s.indexOf(']',i),n=s.slice(i+1,e);i=e+1;return `root(${n},${grp()})`}return `sqrt(${grp()})`}
+  if(['text','mathrm','operatorname','mathit','mathbf','textrm','mathnormal','mathsf'].includes(c))return grp();
+  return {times:'*',cdot:'*',ast:'*',div:'/',pi:'π',theta:'θ',degree:'°',circ:'°',',':' ',';':' ',':':' ',' ':' ',quad:' ',$:'$','%':'%',colon:':',ne:'≠',le:'≤',ge:'≥',angle:'∠',pounds:'£',euro:'€',yen:'¥',differentialD:'d',exponentialE:'e',imaginaryI:'i'}[c]??''}
+ function run(end){let o='';while(i<s.length&&s[i]!==end){const ch=s[i];
+   if(ch==='\\')o+=cmd();else if(ch==='{'){i++;o+=run('}');i++}
+   else if(ch==='^'){i++;const e=grp();o+=e==='°'?'°':e===''?'':'^'+(/^(\d|[a-z])$/.test(e)?e:`(${e})`)}
+   else if(ch==='_'){i++;o+='_'+grp()}else{o+=ch===' '?'':ch==='−'?'-':ch;i++}}return o}
+ let o=run(null).replace(/\u00a0/g,' ');
+ /* fractions: 33 followed by 1/3 is a mixed number; next to letters or brackets keep it together */
+ return o.replace(/(.?)\u0001([^\u0001\u0002]*)\u0002(.?)/gs,(m,a,f,b)=>{const num=/^\d+\/\d+$/.test(f);if(num&&/\d/.test(a))return `${a} ${f}${b}`;const lone=(a===''||/[=:(+\-*]/.test(a)||a===' ')&&(b===''||/[=:)+\-*%°]/.test(b)||b===' ');return a+(lone?f:`(${f})`)+b}).replace(/[\u0001\u0002]/g,'').replace(/ {2,}/g,' ').trim()}
+/* plain text -> LaTeX */
+function p2l(p){let s=String(p).replace(/[−–]/g,'-').replace(/½/g,'1/2').replace(/¼/g,'1/4').trim();
+ s=s.replace(/\((\d+(?:\.\d+)?)\)\/\((\d+(?:\.\d+)?)\)/g,'\\frac{$1}{$2}').replace(/(\d+)\s+(\d+)\/(\d+)/g,'$1\\frac{$2}{$3}').replace(/(\d+(?:\.\d+)?|[a-zπ])\/(\d+(?:\.\d+)?|[a-zπ])/g,'\\frac{$1}{$2}');
+ return s.replace(/\^\(([^)]*)\)/g,'^{$1}').replace(/\^(\d+)/g,'^{$1}').replace(/²/g,'^{2}').replace(/³/g,'^{3}').replace(/\*|×/g,'\\times ').replace(/÷/g,'\\div ').replace(/π/g,'\\pi ').replace(/θ/g,'\\theta ').replace(/°/g,'^{\\circ}').replace(/%/g,'\\%').replace(/\$/g,'\\$').replace(/ /g,'\\,')}
+class MfBox extends HTMLElement{
+ connectedCallback(){if(this._f)return;let f;
+  if(HAS_MF()){f=document.createElement('math-field');f.setAttribute('math-virtual-keyboard-policy','manual');
+   const ph=this.getAttribute('placeholder');if(ph)f.setAttribute('placeholder',/[a-z]{2,}/.test(ph.replace(/^e\.g\.\s*/,''))?'\\text{'+ph+'}':'\\text{e.g. }'+p2l(ph.replace(/^e\.g\.\s*/,'')));}
+  else{f=document.createElement('input');f.autocomplete='off'}
+  f.setAttribute('aria-label',this.getAttribute('aria-label')||'answer');this._f=f;this.appendChild(f);
+  if(HAS_MF()){try{f.inlineShortcuts={'*':'\\times','pi':'\\pi','theta':'\\theta','sqrt':'\\sqrt{#?}'};f.mathModeSpace='\\,';f.smartFence=true;f.menuItems=[]}catch(e){}}
+  if(this._v==null&&this.hasAttribute('value'))this._v=this.getAttribute('value');if(this._v!=null)this.value=this._v;if(this.hasAttribute('latex')&&f.tagName==='MATH-FIELD')f.setValue(this.getAttribute('latex'),{silenceNotifications:true});if(this._d||this.hasAttribute('disabled'))this.disabled=true;
+  f.addEventListener('input',()=>this.classList.remove('bad'));
+  this.addEventListener('focusin',()=>{MfBox.last=this});
+  this.addEventListener('mousedown',e=>{if(e.target===this&&!this.disabled){e.preventDefault();this.focus()}})}
+ get latex(){const f=this._f;return f&&f.tagName==='MATH-FIELD'?f.getValue('latex'):p2l(this.value)}
+ get value(){const f=this._f;if(!f)return this._v||'';return f.tagName==='MATH-FIELD'?l2p(f.getValue('latex')):f.value}
+ set value(v){this._v=v==null?'':String(v);const f=this._f;if(!f)return;if(f.tagName==='MATH-FIELD')f.setValue(p2l(this._v),{silenceNotifications:true});else f.value=this._v}
+ get disabled(){return this.hasAttribute('disabled')}
+ set disabled(d){this._d=!!d;this.toggleAttribute('disabled',!!d);const f=this._f;if(f){f.tagName==='MATH-FIELD'?(f.readOnly=!!d,f.tabIndex=d?-1:0):f.disabled=!!d}}
+ focus(o){if(this._f&&!this.disabled)try{this._f.focus(o)}catch(e){}}
+}
+customElements.define('mf-box',MfBox);
+/* on-screen keypad */
+const SQK='<span class="sqk"></span>',FRK=`<span class="frc"><span>${SQK}</span><span>${SQK}</span></span>`;
+const KEYDEF={frac:[FRK,'\\frac{#@}{#?}','fraction'],mix:[SQK+FRK,'#@\\frac{#?}{#?}','mixed number'],pow:[SQK+`<sup>${SQK}</sup>`,'#@^{#?}','power'],sq:[SQK+'<sup>2</sup>','#@^{2}','squared'],cu:[SQK+'<sup>3</sup>','#@^{3}','cubed'],
+ root:[MKs('\\sqrt{\\square}'),'\\sqrt{#0}','square root'],par:['( )','\\left(#0\\right)','brackets'],times:['×','\\times ','times'],div:['÷','\\div ','divide'],plus:['+','+','plus'],neg:['−','-','minus or negative sign'],dot:['.','.','decimal point'],eq:['=','=','equals'],
+ pi:['π','\\pi ','pi'],theta:['θ','\\theta ','theta'],deg:['°','^{\\circ}','degrees'],n:['<i>n</i>','n','n'],x:['<i>x</i>','x','x'],lt:['←','moveToPreviousChar','move left'],rt:['→','moveToNextChar','move right'],bk:['⌫','deleteBackward','delete']};
+function MKs(t){try{return MathLive.convertLatexToMarkup(t)}catch(e){return '√'}}
+function keypad(set,host){const box=document.createElement('div');box.className='keys';box.setAttribute('role','group');box.setAttribute('aria-label','Maths keypad');
+ const target=()=>{const all=[...val0(host).querySelectorAll('mf-box')].filter(x=>!x.disabled&&x.offsetWidth);return all.includes(MfBox.last)?MfBox.last:all.find(x=>!x.classList.contains('good'))};
+ set.concat(['lt','rt','bk']).forEach(k=>{const d=KEYDEF[k],b=document.createElement('button');b.type='button';b.innerHTML=`<span class="kf">${d[0]}</span>`;b.title=d[2];b.setAttribute('aria-label',d[2]);b.dataset.key=k;b.addEventListener('mousedown',e=>e.preventDefault());
+  b.addEventListener('click',()=>{const t=target();if(!t)return;const f=t._f;
+   if(f.tagName!=='MATH-FIELD'){f.value=k==='bk'?f.value.slice(0,-1):f.value+({frac:'/',mix:' ',sq:'^2',cu:'^3',pow:'^',root:'sqrt(',par:'(',times:'×',div:'÷',pi:'π',theta:'θ',deg:'°',neg:'-'}[k]||(d[0].length===1?d[0]:''));f.focus();return}
+   f.focus();MfBox.last=t;if(['lt','rt','bk'].includes(k))f.executeCommand(d[1]);else f.insert(d[1],{focus:true,selectionMode:'placeholder'});f.dispatchEvent(new Event('input',{bubbles:true}))});box.appendChild(b)});
+ const dg=document.createElement('div');dg.className='dgk';[...'1234567890'].concat(set.includes('dot')?[]:['.']).forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=k;b.dataset.key=k;b.setAttribute('aria-label',k==='.'?'decimal point':k);b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>{const t=target();if(!t)return;const f=t._f;f.focus();if(f.tagName==='MATH-FIELD')f.insert(k,{focus:true});else f.value+=k;f.dispatchEvent(new Event('input',{bubbles:true}))});dg.appendChild(b)});box.prepend(dg);
+ return box}
+const val0=x=>typeof x==='function'?x():x;
+function addKeys(host,set){if(!host.querySelector('mf-box')||host.querySelector('.keys'))return;const k=keypad(set,()=>host);const c=host.querySelector('.chk');const row=c&&c.closest('.row');if(row)row.before(k);else host.appendChild(k)}
+/* work out typed working such as 2500×3 or ½×5×(4+6): used to tell correct working from a wrong answer */
+function evalP(raw){let s=String(raw).replace(/[−–]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/[$%°,]/g,'').replace(/π/g,'p').replace(/²/g,'^2').replace(/³/g,'^3').replace(/(\d+)\s+(\d+)\/(\d+)/g,'($1+$2/$3)').replace(/\s+/g,'').replace(/sqrt/g,'r').replace(/^[a-zA-Z]=/,'');let i=0;
+ const ex=()=>{let v=te();while(s[i]==='+'||s[i]==='-'){const o=s[i++],w=te();v=o==='+'?v+w:v-w}return v};
+ const te=()=>{let v=un();for(;;){const c=s[i];if(c==='*'){i++;v*=un()}else if(c==='/'){i++;v/=un()}else if(c&&/[\dpr(.]/.test(c))v*=po();else return v}};
+ const un=()=>{if(s[i]==='-'){i++;return -un()}if(s[i]==='+')i++;return po()};
+ const po=()=>{const b=at();if(s[i]==='^'){i++;return Math.pow(b,un())}return b};
+ const at=()=>{if(s[i]==='('){i++;const v=ex();if(s[i]!==')')throw 0;i++;return v}if(s[i]==='p'){i++;return Math.PI}if(s[i]==='r'){i++;return Math.sqrt(at())}const m=/^\d*\.?\d+|^\d+\.?/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;return +m[0]};
+ try{if(!s)return null;const v=ex();return i===s.length&&isFinite(v)?v:null}catch(e){return null}}
+/* typeset any leftover plain a/b or n^2 in running text */
+function typeset(root){if(!root)return;{const o=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(o.nextNode()){const t=o.currentNode;if(/(^|[^\d.,/])1 units\b/.test(t.data)&&!t.parentElement.closest('script,style,mf-box'))t.data=t.data.replace(/(^|[^\d.,/])1 units\b/g,(m,a)=>a+'1 unit')}}const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:t=>/\d\/\d|[a-z\d)]\^\d|[½¼¾]/.test(t.data)&&!t.parentElement.closest('mf-box,svg,.ML__latex,.src2,input,textarea,.frc')?1:3});const L=[];while(w.nextNode())L.push(w.currentNode);
+ L.forEach(t=>{const h=t.data.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/(^|[^\d/.])(?:(\d+) )?(\d+)\/(\d+)(?![\d/])/g,(m,a,b,n,d)=>`${a}${b||''}<span class="frc tf"><span>${n}</span><span>${d}</span></span>`).replace(/([a-z])\^(\d+)/g,'<i>$1</i><sup>$2</sup>').replace(/([\d)])\^(\d+)/g,'$1<sup>$2</sup>').replace(/[½¼¾]/g,m=>`<span class=\"frc tf\"><span>${m==='¾'?3:1}</span><span>${m==='½'?2:4}</span></span>`);const s=document.createElement('span');s.innerHTML=h;t.replaceWith(...s.childNodes)})}
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const D2R=Math.PI/180;
 const nd=d=>((d%360)+360)%360;
@@ -701,7 +862,7 @@ const SOLVE={
    const lslots=()=>{ const nm=k=>G.lsel[k]!=null?P.F.L[G.lsel[k]].name:''; return `<span class="slot"><b class="${nm(0)?'':'e'}">${nm(0)||'_'}</b></span><span class="m" style="font-size:20px">//</span><span class="slot"><b class="${nm(1)?'':'e'}">${nm(1)||'_'}</b></span>`; };
    if(S.mode==='ang'){
      h+=`<div class="brow"><span class="blab">Angle</span><span class="slot act">${G.sel.rx?'reflex ':''}∠${selH(3)}</span><button class="btn small" type="button" data-act="rx" aria-pressed="${G.sel.rx}">Reflex</button><button class="btn small" type="button" data-act="clr">Clear</button></div>`;
-     h+=`<div class="brow"><span class="blab">Size</span><input class="amt wide" id="sval" value="${esc(S.sv)}" autocomplete="off" inputmode="text" placeholder="?" aria-label="size of angle"><span class="m" style="font-size:20px">°</span><span class="help" style="flex-basis:100%;padding-left:62px">You can type the working, e.g. 180 − 51 − 54</span></div>`;
+     h+=`<div class="brow keyhost"><span class="blab">Size</span>${mfHTML('wide','id="sval" aria-label="size of angle"',S.sv,S.svL)}<span class="m" style="font-size:20px">°</span><span class="help" style="flex-basis:100%;padding-left:62px">You can type the working, e.g. 180 − 51 − 54</span></div>`;
      h+=`<div class="brow" style="align-items:flex-start"><span class="blab">Reason</span><div class="chipgrp">${RGROUPS.map(([gl,ks])=>{ const kk=ks.filter(k=>P.props.includes(k)); if(!kk.length) return ''; return (gl?`<span class="gl">${gl}</span>`:'')+`<div class="chips">${kk.map(k=>`<button type="button" class="chip sm" data-r="${k}" aria-pressed="${S.rs.includes(k)}">${RL[k]}</button>`).join('')}</div>`; }).join('')}<span class="help">You can choose up to two reasons for one step.</span></div></div>`;
      if(S.rs.some(r=>PAR.includes(r))) h+=`<div class="brow"><span class="blab">Lines</span>${lslots()}<span class="help">Click the two parallel lines in the diagram.</span></div>`;
    } else if(S.mode==='par'){
@@ -718,8 +879,8 @@ const SOLVE={
    const sh=e.target.closest('[data-shape]'); if(sh){ S.shape=sh.dataset.shape; return true; }
    const a=e.target.closest('[data-act]'); if(a&&a.dataset.act==='check'){ this.check(st); return true; }
    return false; },
- accept(st,step){ const P=st.P, S=G.S; S.steps.push(step); S.sv=''; S.rs=[]; S.shape=null; S.hint=null; S.hl=0; G.sel={pts:[],rx:false}; G.lsel=[];
-   setFb((step.shown?'Shown: ':'✓ ')+this.stepTxt(P,step).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(),'good');
+ accept(st,step){ const P=st.P, S=G.S; S.steps.push(step); S.sv=''; S.svL=''; S.rs=[]; S.shape=null; S.hint=null; S.hl=0; G.sel={pts:[],rx:false}; G.lsel=[];
+   setFb((step.shown?'Shown: ':'✓ ')+this.stepTxt(P,step).replace('</span><span class="why">','</span> <span class="why">'),'good');
    if(this.complete(P,S.steps)) stageDone(); },
  check(st){ const P=st.P, S=G.S, F=P.F;
    if(S.mode==='ang'){ const a=selAngle(); if(!a||a.err){ setFb(angErr(a?a.err:'need3'),'bad'); return; }
@@ -727,7 +888,7 @@ const SOLVE={
      if(!S.rs.length){ setFb('Choose the reason (angle property) for this step.','bad'); return; }
      const pk=S.rs.some(x=>PAR.includes(x))&&G.lsel.length===2?pkOf(G.lsel[0],G.lsel[1]):null; const R=S.rs.length===1?S.rs[0]:S.rs.slice();
      const r=judgeAngle(P,S.steps,a,R,pk,v); if(!r.ok){ if(TEST) tMark('wrong'); setFb(r.msg,'bad'); return; }
-     this.accept(st,{kind:'ang',names:G.sel.pts.join(''),rx:G.sel.rx,vec:a.vec,deg:a.deg,v:a.v,d1:a.d1,m:a.m,name:(G.sel.rx?'reflex ':'')+AN+G.sel.pts.join(''),R,pk,expr:isExpr(S.sv)?exprTxt(S.sv):null}); return; }
+     this.accept(st,{kind:'ang',names:G.sel.pts.join(''),rx:G.sel.rx,vec:a.vec,deg:a.deg,v:a.v,d1:a.d1,m:a.m,name:(G.sel.rx?'reflex ':'')+AN+G.sel.pts.join(''),R,pk,expr:isExpr(S.sv)?exprTxt(S.sv,S.svL):null}); return; }
    if(S.mode==='par'){ if(G.lsel.length<2){ setFb('Click the two lines in the diagram.','bad'); return; } if(!S.rs.length){ setFb('Choose the reason.','bad'); return; }
      const pk=pkOf(G.lsel[0],G.lsel[1]); const r=judgePar(P,S.steps,pk,S.rs[0]); if(!r.ok){ if(TEST) tMark('wrong'); setFb(r.msg,'bad'); return; } this.accept(st,{kind:'par',pk,R:S.rs[0]}); return; }
    if(S.mode==='side'){ const p=G.sel.pts; if(p.length<4){ setFb('Click four points: two for each side.','bad'); return; } if(!S.rs.length){ setFb('Choose the reason.','bad'); return; }
@@ -784,6 +945,8 @@ function mkSolveP(spec,props,extra={}){
     const mk=markOf(F,a,{lab,cls,ra:m.ra,tick:m.tick,m2:m.m2,it:!!m.t});
     if(m.t||m.q){ const name=/^[A-Z]{3}$/.test(m.a)?(m.r?'reflex ':'')+AN+m.a:angName(F,a); targets.push({vec:a.vec,ang:a,reflex:!!m.r,name,letter:m.t||null,k:m.k||1,deg:a.deg}); mk.cls='tg'; mk.tvec=a.vec; mk.lab=m.t?`${m.k&&m.k!==1?m.k:''}${m.t}°`:'?'; }
     marks.push(mk); });
+  /* an angle that wraps around another marked angle gets a wider arc, so the labels do not touch */
+  marks.forEach(k=>{ if(k.cls==='tg'&&k.r==null&&marks.some(o=>o!==k&&o.v===k.v&&o.m<k.m-1&&(((o.d1-k.d1)%360)+360)%360+o.m<=k.m+.5)) k.r=62; });
   const P=Object.assign({F,given,targets,props,conv:!!spec.conv,modes:['ang'].concat(spec.conv?['par']:[])},extra);
   return {P,marks};
 }
@@ -913,7 +1076,7 @@ function qNameAngle(){
   q.dynMarks=(gg,ms)=>{ if(gg.st[0].done&&gg.st[0].a){ const a=gg.st[0].a; ms=ms.concat([markOf(F,a,{cls:'hb',wedge:true,lab:gg.st[1].done?fmt(a.deg)+'°':'',r:34})]); ms[0]=Object.assign({},ms[0],{lab:gg.st[0].done?fmt(g.deg)+'°':''}); } return ms; };
   return q;
 }
-function gen1(sub){ const T={types:[qClassifyFig,qClassifyFig,qClassifyVal],cs:[qCompSup,qPairType,qCSFig,qCSFig,qCSAlg],name:[qNameAngle]};
+function gen1(sub){ const T={types:[qClassifyFig,qClassifyFig,qClassifyVal],cs:[qCompSup,qPairType,qCSFig,qCSFig,qCSAlg],name:[qNameAngle],cs1:[qCompSup,qPairType],csf:[qCSFig],csa:[qCSAlg]};
   const list=sub==='mix'?[...T.types,...T.cs,qNameAngle,qNameAngle]:T[sub]; return pick(list)(); }
 
 /* ================= Tab 2: name the angle property ================= */
@@ -1219,7 +1382,7 @@ const CH11P=[
  ()=>{ const A=[0,0],B=[4,0],C=[4,4],D=[0,4]; return {key:'P9',goal:'square',spec:{P:{A,B,C,D},L:['AB','BC','CD','DA','AC'],par:[['AB','CD'],['BC','DA']],ticks:[['AB','BC','CD','DA']],shape:[{q:'ABCD',t:'rhombus'}],M:[{a:'BAC',v:45}]},plan:[{kind:'ang',a:'BCA',R:'isos'},{kind:'ang',a:'ABC',R:'tri'},{kind:'concl',t:'square'}],modes:['ang','concl'],text:'ABCD is a rhombus and ∠BAC = 45°. Prove that ABCD is a square.'}; },
  ()=>{ const A=[0,0],B=[5.6,0],C=[5.6,3.3],D=[0,3.3]; return {key:'P10',goal:'rect',spec:{conv:true,P:{A,B,C,D},L:['AB','BC','CD','DA'],M:[{a:'DAB',v:90,ra:1},{a:'ABC',v:90,ra:1},{a:'BCD',v:90,ra:1}]},plan:[{kind:'par',l:['DA','BC'],R:'int'},{kind:'par',l:['AB','CD'],R:'int'},{kind:'concl',t:'rect'}],modes:['par','concl'],text:'In quadrilateral ABCD, ∠DAB = ∠ABC = ∠BCD = 90°. Prove that ABCD is a rectangle.'}; }
 ];
-function gen4(sub){
+function gen4(sub){ if(sub==='ex3') return qSNGS();
   if(sub==='id') return pick([qTriId,qQuadId,qQuadId,qQuadRiddle])();
   if(sub==='easy'){ for(let n=0;n<8;n++){ const d=pick(CH11E)(); if(d.key===lastSolveKey) continue; lastSolveKey=d.key; return solve11(d.spec,{text:d.text,key:d.key,lvlName:'Basic'}); } }
   if(sub==='med'){ const d=CH11M[fromDeck('ch11m',CH11M.length)](); return solve11(d.spec,{text:d.text,key:d.key,lvlName:'Intermediate'}); }
@@ -1311,7 +1474,7 @@ function pR3(){ const n=pick(REGN); const e=360/n;
   return regQ(n,{hideFig:g=>!g.st[1].done,title:'Regular polygon',text:`Each interior angle of a regular polygon is ${fmt(180-e)}°. Find the number of sides.`,stages:[{type:'num',title:'Exterior angle',prompt:'Each exterior angle =',val:e,unit:'°',hint:`180° − ${fmt(180-e)}°`},{type:'num',title:'Number of sides',prompt:'Number of sides =',val:n,hint:`360 ÷ ${fmt(e)}`}]}); }
 function pR4(){ const n=pick([5,6,8,9,10,12,18,20]); const e=360/n, i=180-e; const g=(a,b)=>b?g(b,a%b):a; const k=g(i,e); const p=i/k,q=e/k;
   if(p>20) return pR4();
-  return regQ(n,{hideFig:gg=>!gg.st[1].done,title:'Regular polygon',text:`The ratio of each interior angle to each exterior angle of a regular polygon is ${p} : ${q}. Find the number of sides.`,stages:[{type:'num',title:'Exterior angle',prompt:'Each exterior angle =',val:e,unit:'°',hint:`Interior + exterior = 180°, shared in the ratio ${p} : ${q}. Exterior = ${q}/${p+q} × 180°.`},{type:'num',title:'Number of sides',prompt:'Number of sides =',val:n,hint:`360 ÷ ${fmt(e)}`}]}); }
+  return regQ(n,{hideFig:gg=>!gg.st[1].done,title:'Regular polygon',text:`The ratio of each interior angle to each exterior angle of a regular polygon is ${p} : ${q}. Find the number of sides.`,stages:[{type:'num',title:'Exterior angle',prompt:'Each exterior angle =',val:e,unit:'°',hint:`Interior + exterior = 180°, shared in the ratio ${p} : ${q}. Exterior = <span class="frc"><span>${q}</span><span>${p+q}</span></span> × 180°.`},{type:'num',title:'Number of sides',prompt:'Number of sides =',val:n,hint:`360 ÷ ${fmt(e)}`}]}); }
 function pR5(){ const good=Math.random()<0.45; let iA,n=0; if(good){ n=pick([8,9,10,12,15,18,20]); iA=180-360/n; } else { iA=pick([100,130,145,155,165,125,170-1]); }
   const e=180-iA; const can=Number.isInteger(360/e)&&360/e>=3; const st=[{type:'num',title:'Exterior angle',prompt:'Each exterior angle would be',val:e,unit:'°',hint:`180° − ${fmt(iA)}°`},
     {type:'chips',title:'Decide',prompt:`Can a regular polygon have interior angles of ${fmt(iA)}°?`,opts:['Yes','No'],ok:can?0:1,why:[`360 ÷ ${fmt(e)} = ${fmt(360/e)} is not a whole number, so the number of sides would not be a whole number.`,`360 ÷ ${fmt(e)} = ${fmt(360/e)}, a whole number.`],hint:`Work out 360 ÷ ${fmt(e)}. The number of sides must be a whole number.`,note:`360 ÷ ${fmt(e)} = ${fmt(360/e)}`}];
@@ -1335,7 +1498,7 @@ const CHP=[
  ()=>{ const P=hexP(); return {key:'D9',poly:'ABCDEF',spec:{P,L:['AB','BC','CD','DE','EF','FA','AD','BD'],reg:['ABCDEF'],M:[{a:'CBD',q:1},{a:'ABD',q:1}]},text:'ABCDEF is a regular hexagon. Find ∠CBD and ∠ABD.'}; }
 ];
 function polySolve(d){ const q=solveQ(4,d.spec,{props:PROPSP,text:d.text,key:d.key,title:'Find the unknown angles',lvlName:'Problems with diagrams'}); q.poly=d.poly; if(!planNext(q.stages[0].P,[])) throw new Error('unsolvable '+d.key); return q; }
-function gen5(sub){ const T={sum:[pS1,pS2,pS2,pS3,pS4],reg:[pR1,pR2,pR3,pR4,pR5,pR6]};
+function gen5(sub){ if(sub==='ex') return EXP[fromDeck('expoly',EXP.length)](); const T={sum:[pS1,pS2,pS2,pS3,pS4],reg:[pR1,pR2,pR3,pR4,pR5,pR6]};
   if(sub==='diag') return polySolve(CHP[fromDeck('poly',CHP.length)]());
   if(sub==='mix'){ const r=Math.random(); if(r<0.3) return polySolve(CHP[fromDeck('poly',CHP.length)]()); return pick(T.sum.concat(T.reg))(); }
   return pick(T[sub])(); }
@@ -1362,13 +1525,13 @@ const subOf=t=>store.sub[t]||TABS[t].subs[0][0];
 let Q=null, G=null, TEST=null;
 const freshG=()=>({si:0,st:Q.stages.map(()=>({done:false,bad:[],val:'',ans:null})),fb:{h:'',c:''},sel:{pts:[],rx:false},lsel:[],S:{steps:[],sv:'',rs:[],mode:'ang',hint:null,hl:0,shape:null},help:{hint:false,shown:false},vis:{tri:false,ext:false}});
 function loadQ(q){ Q=q; G=freshG(); if(Q.init) Q.init(G); render(); }
-function newQuestion(){ for(let k=0;k<6;k++){ try{ loadQ(TABS[tab].gen(subOf(tab))); return; }catch(e){ console.error(e); } } }
+function newQuestion(){ if(LVL==='explore'&&!TEST) return xOn(); xOff(); for(let k=0;k<6;k++){ try{ loadQ(genNow()); return; }catch(e){ console.error(e); } } }
 
 /* ================= stage types ================= */
 const curSt=()=>Q.stages[G.si];
 const complete=()=>G.si>=Q.stages.length;
-const setFb=(h,c)=>{G.fb={h,c};};
-function stageDone(note){ const g=G.st[G.si]; g.done=true; if(note!=null) g.note=note; G.si++; G.sel={pts:[],rx:false}; G.lsel=[]; setFb('',''); if(complete()) onComplete(); }
+const setFb=(h,c)=>{G.fb={h:itx(h),c};};
+function stageDone(note){ const g=G.st[G.si]; g.done=true; if(note!=null) g.note=note; snapG(); G.si++; G.sel={pts:[],rx:false}; G.lsel=[]; setFb('',''); if(complete()) onComplete(); }
 function selAngle(){ const p=G.sel.pts; if(p.length<3) return null; const a=angByName(Q.F,p,G.sel.rx); return a; }
 function angErr(e){ return {need3:'Click three points: a point on one arm, then the vertex, then a point on the other arm.',repeat:'Use three different points.',novertex:'The middle letter must be the vertex, where two arms meet.',noarm:'The first and last points must lie on the arms of the angle at the middle point.',sameray:'The first and last points are on the same arm, so there is no angle between them.',straight:'That is a straight angle (180°). Choose a different angle.',same:'Use two different arms.'}[e]||'That is not an angle in the diagram.'; }
 function selH(n,act){ const p=G.sel.pts; let s=''; for(let k=0;k<n;k++) s+=p[k]?`<b>${p[k]}</b>`:'<b class="e">_</b>'; return s; }
@@ -1379,7 +1542,7 @@ const ST={
   show(st,g){ stageDone(); }
  },
  num:{
-  body(st,g,i,now){ const pr=typeof st.prompt==='function'?st.prompt(G):st.prompt; return `<div class="ansrow"><span>${pr}</span><input class="amt ansin" data-st="${i}" value="${esc(g.done?fmt(st.val):g.val)}" ${g.done||!now?'disabled':''} autocomplete="off" inputmode="text" placeholder="?" aria-label="answer"><span>${st.unit||''}</span>${g.done||!now?'':'<button class="btn primary small" type="button" data-act="check">Check</button>'}</div>`+(g.done&&st.note?`<p class="note">${typeof st.note==='function'?st.note(G):st.note}</p>`:''); },
+  body(st,g,i,now){ const pr=typeof st.prompt==='function'?st.prompt(G):st.prompt; return `<div class="ansrow"><span>${pr}</span>${mfHTML('ansin',`data-st="${i}" aria-label="answer"`,g.done?fmt(st.val):g.val,g.done?'':g.valL,g.done||!now)}<span>${st.unit||''}</span>${g.done||!now?'':'<button class="btn primary small" type="button" data-act="check">Check</button>'}</div>`+(g.done&&st.note?`<p class="note">${typeof st.note==='function'?st.note(G):st.note}</p>`:''); },
   check(st,g){ const v=parseNum(g.val); if(isNaN(v)){ setFb('Type a number, or the working such as 180 − 64.','bad'); return; } const tol=st.tol??0.051; if(Math.abs(v-st.val)<=tol) stageDone(); else { if(TEST) tMark('wrong'); setFb(st.wrongMsg?st.wrongMsg(v):'Not quite. Check your working and try again.','bad'); } },
   show(st,g){ g.val=fmt(st.val); stageDone(); }
  },
@@ -1422,10 +1585,10 @@ const VIEWS={};
 function stTitle(st){ return st.title||{chips:'Choose',num:'Work it out',pick:'Name the angle',lines:'Choose the lines',solve:'Solve step by step'}[st.type]; }
 function renderSteps(){
   const out=Q.stages.map((st,i)=>{ const g=G.st[i], now=i===G.si&&!g.done, locked=i>G.si;
-    let h=`<div class="step${now?' now':''}${g.done?' done':''}${locked?' locked':''}"><div class="step-h"><span class="num">${g.done?'✓':i+1}</span><h3>${stTitle(st)}</h3>${g.done?'<span class="pill">Done</span>':now?'<span class="pill">Now</span>':''}</div>`;
+    let h=`<div data-i="${i}" class="step${now?' now':''}${g.done?' done':''}${locked?' locked':''}"><div class="step-h"><span class="num">${g.done?'✓':i+1}</span><h3>${stTitle(st)}</h3>${g.done?'<span class="pill">Done</span>':now?'<span class="pill">Now</span>':''}</div>`;
     if(locked) return h+'</div>';
     h+='<div class="step-b">'+(ST[st.type].body?ST[st.type].body(st,g,i,now):SOLVE.body(st,g,i,now));
-    if(now){ h+=`<p class="fb ${G.fb.c}" id="fb" aria-live="polite">${G.fb.h}</p><div class="row tools prac"><button class="btn small hintb" data-act="hint" type="button">Hint</button><button class="btn small showb" data-act="show" type="button">Show me</button></div>`; }
+    if(now){ h+=`<p class="fb ${G.fb.c}" id="fb" aria-live="polite">${G.fb.h}</p><div class="row tools prac"><button class="btn small hintb" data-act="hint" type="button">Hint</button><button class="btn small showb" data-act="show" type="button">Show solution</button></div>`; }
     return h+'</div></div>'; }).join('');
   $('steps').innerHTML=out;
 }
@@ -1436,10 +1599,10 @@ function renderFinish(){ const f=$('finish'); if(!complete()){ f.hidden=true; f.
   f.hidden=false; f.innerHTML=top+(Q.summary?`<div class="chk">${Q.summary(G)}</div>`:''); }
 function renderTabs(){ let last='';
   $('tabs').innerHTML=TABS.map((t,i)=>{ const ch=t.ch!==last?`<span class="ch">${t.ch}</span>`:''; last=t.ch; return ch+`<button role="tab" type="button" data-tab="${i}" aria-selected="${i===tab}"><span class="ic">${t.ic}</span>${t.name}${store.done[i]?`<span class="tc">${store.done[i]}</span>`:''}</button>`; }).join('');
-  const T=TABS[tab]; $('subLab').textContent=T.subLab; $('subs').innerHTML=T.subs.map(([k,l])=>`<button type="button" data-sub="${k}" aria-pressed="${subOf(tab)===k}">${l}</button>`).join('');
+  renderLv(); const ta=$('tabs').querySelector('[aria-selected="true"]'); if(ta&&$('tabs').scrollWidth>$('tabs').clientWidth) $('tabs').scrollLeft=ta.offsetLeft-$('tabs').offsetLeft-40;
   const tot=store.done.reduce((a,b)=>a+b,0); $('overall').textContent=tot?`Questions done: ${tot}`:'Pick a topic and start.';
-  $('facts').innerHTML=FACTS[tab<3?0:tab===3?1:tab===4?2:3]; }
-function render(){ renderLeft(); renderSteps(); renderFinish(); renderTabs(); window.GEO={tab,sub:subOf(tab),title:Q&&Q.title,key:Q&&Q.key,testQ:TEST?TEST.i+1:null}; }
+  $('facts').innerHTML=itx(FACTS[tab<3?0:tab===3?1:tab===4?2:3]); }
+function render(){ geoLeft(renderLeft); renderSteps(); renderFinish(); renderTabs(); geoAfter(); window.GEO={tab,sub:subOf(tab),title:Q&&Q.title,key:Q&&Q.key,testQ:TEST?TEST.i+1:null}; }
 function onComplete(){ if(TEST){ tDone(); return; } store.done[tab]=(store.done[tab]||0)+1; save(); }
 
 /* ================= help ================= */
@@ -1452,7 +1615,6 @@ function showMe(){ if(complete()) return; const st=curSt(); if(TEST) tMark('show
 
 /* ================= events ================= */
 $('tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-tab]'); if(!b||TEST) return; tab=+b.dataset.tab; store.tab=tab; save(); newQuestion(); });
-$('subs').addEventListener('click',e=>{ const b=e.target.closest('[data-sub]'); if(!b||TEST) return; store.sub[tab]=b.dataset.sub; save(); newQuestion(); });
 $('newQ').onclick=()=>newQuestion();
 $('finish').addEventListener('click',e=>{ if(e.target.id==='again') newQuestion(); if(e.target.classList.contains('tNext')) tNextUnfinished(); });
 $('steps').addEventListener('click',e=>{ if(complete()) return; const st=curSt(), g=G.st[G.si];
@@ -1465,10 +1627,10 @@ $('steps').addEventListener('click',e=>{ if(complete()) return; const st=curSt()
   if(a==='clr'){ G.sel={pts:[],rx:G.sel.rx}; G.lsel=[]; setFb('',''); render(); return; }
   if(a==='check'){ if(ST[st.type].check) ST[st.type].check(st,g); render(); if(G.fb.c==='bad'){ const fb=$('fb'); if(fb){ fb.classList.remove('shake'); void fb.offsetWidth; fb.classList.add('shake'); } } return; }
 });
-$('steps').addEventListener('input',e=>{ if(complete()) return; if(e.target.classList.contains('ansin')) G.st[G.si].val=e.target.value; if(e.target.id==='sval') G.S.sv=e.target.value; if(Q.onInput) Q.onInput(e); });
-$('steps').addEventListener('keydown',e=>{ if(e.key!=='Enter'||complete()) return; if(e.target.classList.contains('ansin')){ e.preventDefault(); ST.num.check(curSt(),G.st[G.si]); render(); const n=document.querySelector('.ansin:not([disabled])'); if(n) n.focus(); } if(e.target.id==='sval'){ e.preventDefault(); SOLVE.check(curSt()); render(); } });
-$('figHelp').addEventListener('click',e=>{ const b=e.target.closest('[data-vis]'); if(!b||!Q) return; const k=b.dataset.vis; G.vis[k]=!G.vis[k]; if(TEST&&!complete()&&G.vis[k]){ tMark('hint'); tDots(); } render(); });
-$('figbox').addEventListener('click',e=>{ if(Q.view!=='fig'){ if(VIEWS[Q.view]&&VIEWS[Q.view].click) VIEWS[Q.view].click(e); return; } if(complete()) return; const st=curSt(); if(!st) return;
+$('steps').addEventListener('input',e=>{ if(complete()) return; const mb=e.target.closest('mf-box'); if(!mb) return; if(mb.classList.contains('ansin')){ G.st[G.si].val=mb.value; G.st[G.si].valL=mb.latex; } if(mb.id==='sval'){ G.S.sv=mb.value; G.S.svL=mb.latex; } if(Q.onInput) Q.onInput(e); });
+$('steps').addEventListener('keydown',e=>{ const mb=e.target.closest('mf-box'); if(e.key!=='Enter'||!mb||complete()) return; if(mb.classList.contains('ansin')){ e.preventDefault(); ST.num.check(curSt(),G.st[G.si]); render(); const n=document.querySelector('.ansin:not([disabled])'); if(n) n.focus(); } if(mb.id==='sval'){ e.preventDefault(); SOLVE.check(curSt()); render(); } });
+$('figHelp').addEventListener('click',e=>{ if(G.view!=null) return; const b=e.target.closest('[data-vis]'); if(!b||!Q) return; const k=b.dataset.vis; G.vis[k]=!G.vis[k]; if(TEST&&!complete()&&G.vis[k]){ tMark('hint'); tDots(); } render(); });
+$('figbox').addEventListener('click',e=>{ if(G.view!=null) return; if(Q.view!=='fig'){ if(VIEWS[Q.view]&&VIEWS[Q.view].click) VIEWS[Q.view].click(e); return; } if(complete()) return; const st=curSt(); if(!st) return;
   const p=e.target.closest('.pt'), l=e.target.closest('.ln'); const svg=e.target.closest('svg');
   if(p&&svg&&svg.classList.contains('ppick')){ const n=p.dataset.p; const max=(st.type==='solve'&&G.S.mode==='side')?4:3; if(G.sel.pts.length>=max) G.sel.pts=[]; G.sel.pts.push(n); if(st.type==='solve') G.S.hint=null; setFb('',''); render(); return; }
   if(l&&svg&&svg.classList.contains('lpick')){ const li=+l.dataset.l; const k=G.lsel.indexOf(li); if(k>=0) G.lsel.splice(k,1); else { if(G.lsel.length>=2) G.lsel=[]; G.lsel.push(li); } setFb('',''); render(); return; }
@@ -1639,7 +1801,7 @@ VIEWS.cons={
    { const P=C.prot; if(k==='pflip'&&P.v){ P.side=-P.side; P.read=null; C.msg='Protractor flipped to the other side of the line.'; } if(k==='pswap'&&P.v){ P.base+=Math.PI; P.side=-P.side; P.read=null; C.msg='The 0° mark is now at the other end.'; } if(k==='pnext'&&P.v&&P.dirs.length>1){ P.di=(P.di+1)%P.dirs.length; P.base=P.dirs[P.di]; P.side=protSide(P.v,P.base); P.read=null; C.msg='Protractor lined up with the next line.'; } }
    render(); },
  pos(e){ const svg=$('consSvg'); const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const q=pt.matrixTransform(svg.getScreenCTM().inverse()); return cpt(q.x/PX,q.y/PX); },
- locked(){ const st=curSt(); return complete()||!st||(st.type!=='cons'&&!(st.type==='num'&&Q.consMeasure)); },
+ locked(){ const st=curSt(); return G.view!=null||complete()||!st||(st.type!=='cons'&&!(st.type==='num'&&Q.consMeasure)); },
  down(e){ const C=G.C; if(this.locked()) return; CTOUCH=e.pointerType==='touch'||e.pointerType==='pen'; const p=this.pos(e); e.preventDefault(); try{ $('consSvg').setPointerCapture(e.pointerId); }catch(_){}
    C.msg='';
    if(C.tool==='ruler'){ const s=cSnapPt(C,p); C.drag={kind:'ruler',a:s,b:s,p0:p}; }
@@ -1651,7 +1813,7 @@ VIEWS.cons={
      C.drag={kind:'prot',p0:p}; this.readAt(protPt(C,p)); }
    this.draw(); },
  readAt(p){ const P=G.C.prot; if(cd(P.v,p)<0.25){ P.read=null; return; } let a=P.side*(cang(P.v,p)-P.base)/D2R; a=((a%360)+360)%360; if(a>359.5) a=0; if(a>180&&a<184) a=180; P.read=a<=180?Math.round(a):null; },
- move(e){ const C=G.C; const p=this.pos(e); const D=C.drag;
+ move(e){ if(G.view!=null) return; const C=G.C; const p=this.pos(e); const D=C.drag;
    if(!D){ C.hover=p; if(C.tool==='prot'&&C.prot.mode==='read') this.readAt(protPt(C,p)); this.draw(); return; }
    if(D.kind==='ruler'){ let s=cSnapPt(C,p,{seg:true}); const a=D.a; if(s.kind==='free'||s.kind==='seg'){ let th=Math.atan2(p.y-a.y,p.x-a.x); const deg=th/D2R;
        let best=null; C.pts.forEach(q=>{ if(cd(q,a)<0.3) return; const t=Math.atan2(q.y-a.y,q.x-a.x); if(Math.abs(nd((t-th)/D2R+180)-180)<1.6) best=t; }); if(best!=null) th=best; else if(Math.abs(nd(deg+180)-180)<2.5||Math.abs(nd(deg)-180)<2.5) th=Math.round(deg/180)*Math.PI;
@@ -1728,7 +1890,7 @@ function consQ(T){ const meas=T.measure; const stages=[{type:'cons',title:'Const
   const q=mkQ(5,{view:'cons',title:'Construct it',text:'',stages,lvlName:{sss:'Triangles',sas:'Triangles',asa:'Triangles',rhs:'Triangles',isos:'Triangles',equi:'Triangles'}[T.name]||'Quadrilaterals',init:g=>{ g.C=freshC(); },consMeasure:true});
   q.rowText=(T.sketch?'(From a diagram) ':'')+(T.fullText||T.text); q.summary=g=>`<div class="ln2"><span>${T.fullText||T.text}</span></div>`; if(T.sketch) q.key='sk-'+T.name+'-'+T.fullText; return q; }
 function gen6(sub){ if(sub==='free'){ const q=mkQ(5,{view:'cons',title:'Free draw',text:'',stages:[{type:'cons',title:'Explore',free:true,T:{V:'',len:{}},hint:'Try the compass: drag from a point to set the radius, then right-drag around it to draw an arc.'}],lvlName:'Free draw',init:g=>{ g.C=freshC(); }}); return q; }
-  const L=sub==='tri'?['sss','sas','asa','rhs','isos','equi']:['pgram','rhom','rect','square','quad','kite','trap']; const T=CONS_TASKS[L[fromDeck('cons'+sub,L.length)]](); return consQ(fromDeck('consk'+sub,3)===0?asSketch(T):T); }
+  const L=sub==='t1'?['sss','isos','equi']:sub==='t2'?['sas','asa','rhs']:sub==='tri'?['sss','sas','asa','rhs','isos','equi']:['pgram','rhom','rect','square','quad','kite','trap']; const T=CONS_TASKS[L[fromDeck('cons'+sub,L.length)]](); return consQ(fromDeck('consk'+sub,3)===0?asSketch(T):T); }
 FACTS[3]=`<h4>Tools</h4><div><b>Ruler</b>: drag to draw a straight line. The length shows as you drag (to 0.1 cm). Tap a line to measure it.</div><div><b>Compass</b>: drag from the centre to set the radius (you can change it any time, or use − and +). Right-drag around the centre to draw an arc. To move the compass point, press “✥ Move centre” and tap the new point (or just click the point): the radius stays the same. On a tablet, use “Set radius” and “Draw arc”. Arcs are drawn thinner than lines.</div><div><b>Protractor</b>: tap the vertex. The protractor sits on it, lined up with a line through that point (“Next line” picks another line). Use “⇅ Flip” to turn it to the other side of the line and “⇆ Swap ends” to put 0° at the other end. Then tap at the angle you need to place a mark.</div>
 <h4>Constructing triangles</h4><div><b>Three sides</b>: draw one side, then use the compass for the other two. The arcs meet at the third vertex.</div><div><b>Two sides and the included angle</b>: draw a side, measure the angle with the protractor, then measure the second side along it.</div><div><b>Two angles and a side</b>: draw the side, then draw both angles. The lines meet at the third vertex.</div>
 <h4>Quadrilaterals</h4><div>Parallelogram / rhombus: after two sides and the angle, use compass arcs to find the fourth vertex (opposite sides are equal).</div><div>Rectangle / square: use the protractor for the 90° angles.</div>`;
@@ -1742,7 +1904,7 @@ const TPLANS={
   {tab:2,sub:'basic',label:'Solve: lines and points'},{tab:2,sub:'inter',label:'Solve: parallel lines'},{tab:2,sub:'inter',label:'Solve: parallel lines'},{tab:2,sub:'adv',label:'Solve: multi-step'}]},
  ch11:{name:'Chapter 11: Polygons and geometrical constructions',key:'angleLab.test.ch11',desc:'identifying triangles and quadrilaterals, solving for angles in them, proving special quadrilaterals, polygon angle sums, regular polygons and constructions',plan:[
   {tab:3,sub:'id',label:'Identify the shape'},{tab:3,sub:'easy',label:'Triangles & quadrilaterals: basic'},{tab:3,sub:'med',label:'Triangles & quadrilaterals'},{tab:3,sub:'prove',label:'Prove the shape'},
-  {tab:4,sub:'sum',label:'Polygon angle sums'},{tab:4,sub:'reg',label:'Regular polygons'},{tab:4,sub:'diag',label:'Polygon diagram'},{tab:4,sub:'mix',label:'Polygons: mixed'},
+  {tab:4,sub:'sum',label:'Polygon angle sums'},{tab:4,sub:'reg',label:'Regular polygons'},{tab:4,sub:'diag',label:'Polygon diagram'},{tab:4,sub:'ex',label:'Polygons: exam question'},
   {tab:5,sub:'tri',label:'Construct a triangle'},{tab:5,sub:'quad',label:'Construct a quadrilateral'}]}
 };
 let TCH='ch10', TPLAN=TPLANS.ch10.plan;
@@ -1766,7 +1928,7 @@ const plural=(n,w)=>`${n===1?'one':n} ${w}${n===1?'':'s'}`;
 function tHelpTxt(d,started=true){ if(!started) return 'Not started'; const a=[]; if(d.wrong) a.push(plural(d.wrong,'wrong attempt')); if(d.hint) a.push(plural(d.hint,'hint')); if(d.shown) a.push(plural(d.shown,'solution')+' shown'); if(d.unf) a.push('not finished');
   const t=a.join(', '); return t?t[0].toUpperCase()+t.slice(1):'No help needed'; }
 const tCls=pts=>pts>=10?'c':pts>=5?'p':'x';
-function tView(v){ $('tIntro').hidden=v!=='pick'; $('tResult').hidden=v!=='result'; $('tBar').hidden=v!=='run';
+function tView(v){ if(v!=='none') xOff(); $('tIntro').hidden=v!=='pick'; $('tResult').hidden=v!=='result'; $('tBar').hidden=v!=='run';
   document.body.classList.toggle('testing',v==='run'); document.body.classList.toggle('intest',v!=='none'); if(v!=='none') window.scrollTo({top:0}); }
 function tLastOf(k){ let last=null; try{last=JSON.parse(localStorage.getItem(TPLANS[k].key))}catch(e){} if(!last) return 'Not taken yet.';
   return `Last time: ${last.max?`${last.score} / ${last.max}`:`${last.score} out of ${last.n}`} (${new Date(last.when).toLocaleDateString()})`; }
@@ -1800,9 +1962,9 @@ let subArm=0;
 function tSubmit(){ if(!TEST) return; const left=TPLAN.filter((_,j)=>!TEST.rows[j]).length; const b=$('tSubmit');
   if(left&&Date.now()-subArm>3000){ subArm=Date.now(); b.textContent=`${plural(left,'question').replace(/^one/,'1')} not finished. Click again to submit`; setTimeout(()=>{ if(Date.now()-subArm>=3000&&TEST) b.textContent='Submit test'; },3100); return; }
   tSave(); TPLAN.forEach((_,j)=>{ if(TEST.rows[j]) return; const sl=TEST.slots[j]; TEST.rows[j]=sl?tRow(j,sl.Q,sl.G,false):{pts:0,det:{steps:0,first:0,wrong:0,hint:0,shown:0,unf:1,rs:[],titles:[]},finished:false,notStarted:true,label:TPLAN[j].label,eq:'(not opened)',ans:''}; }); tFinish(); }
-function tRevise(rows){ const subName=p=>{ const T=TABS[p.tab], s=typeof p.sub==='function'?null:T.subs.find(x=>x[0]===p.sub); return `${T.name}${s?' → '+s[1]:''}`; };
+function tRevise(rows){ const subName=p=>{ const T=TABS[p.tab], l=lvOfSub(p.tab,p.sub), y=l&&LVT[p.tab][l].t.find(x=>x[0]===p.sub); return `${T.name}${l?', '+LVN[l]:''}${y&&LVT[p.tab][l].t.length>1?' ('+y[1]+')':''}`; };
   const weak=rows.map((r,j)=>({r,j,p:TPLAN[j]})).filter(x=>x.r.pts<10).sort((a,b)=>a.r.pts-b.r.pts);
-  if(!weak.length) return [TCH==='ch10'?'Full marks! Try the Chapter 11 test, or practise Solve for angles → Advanced for harder multi-step problems.':'Full marks! Try the “Prove the shape (Advanced)” questions and the Free draw constructions (for example, bisect an angle with ruler and compass).'];
+  if(!weak.length) return [TCH==='ch10'?'Full marks! Try the Chapter 11 test, or practise Solve for angles, Hard, for longer problems.':'Full marks! Try Triangles & quadrilaterals, Hard, and the free drawing in Constructions, Explore (for example, bisect an angle with ruler and compass).'];
   const by={}; weak.forEach(x=>{ const k=x.p.label; (by[k]=by[k]||[]).push(x); });
   return Object.values(by).slice(0,4).map(g=>{ const qs=g.map(x=>'Q'+(x.j+1)).join(', '), d=g.reduce((a,x)=>({shown:a.shown+x.r.det.shown,hint:a.hint+x.r.det.hint,wrong:a.wrong+x.r.det.wrong,unf:a.unf+(x.r.finished?0:1),rs:a.rs.concat(x.r.det.rs||[])}),{shown:0,hint:0,wrong:0,unf:0,rs:[]});
     const lab=g[0].p.label; let t=d.unf&&!d.shown&&!d.hint?`You did not finish ${lab} (${qs}).`:d.shown?`You needed the solution for ${lab} (${qs}).`:d.hint?`You used a hint on ${lab} (${qs}).`:`You made wrong attempts on ${lab} (${qs}).`;
@@ -1818,14 +1980,12 @@ function tFinish(){ const rows=TEST.rows, max=10*TPLAN.length, sc=rows.reduce((s
   TEST=null; tab=+store.tab||0; tView('result'); }
 let quitArm=0;
 function tQuit(){ const b=$('tQuit'); if(Date.now()-quitArm<3000){ TEST=null; b.textContent='Quit test'; tab=+store.tab||0; tView('none'); newQuestion(); return; } quitArm=Date.now(); b.textContent='Click again to quit (no marks saved)'; setTimeout(()=>{ if(Date.now()-quitArm>=3000) b.textContent='Quit test'; },3100); }
-$('tOpen').onclick=tOpen; $('tChs').addEventListener('click',e=>{ const b=e.target.closest('[data-tch]'); if(b) tPick(b.dataset.tch); }); $('tStart').onclick=tStart; $('tRetry').onclick=tOpen; $('tCancel').onclick=()=>tView('none'); $('tBack').onclick=()=>{ tView('none'); newQuestion(); };
+$('tOpen').onclick=tOpen; $('tChs').addEventListener('click',e=>{ const b=e.target.closest('[data-tch]'); if(b) tPick(b.dataset.tch); }); $('tStart').onclick=tStart; $('tRetry').onclick=tOpen; $('tCancel').onclick=()=>{ tView('none'); if(LVL==='explore') newQuestion(); }; $('tBack').onclick=()=>{ tView('none'); newQuestion(); };
 $('tName').addEventListener('input',tReady); $('tClass').addEventListener('input',tReady);
 $('tHint').onclick=()=>tHelp('hint'); $('tShow').onclick=()=>tHelp('show'); $('tQuit').onclick=tQuit; $('tSubmit').onclick=tSubmit;
 $('tPrev').onclick=()=>TEST&&tGo(TEST.i-1); $('tNextB').onclick=()=>TEST&&tGo(TEST.i+1);
 $('tDots').addEventListener('click',e=>{ const d=e.target.closest('[data-j]'); if(d&&TEST) tGo(+d.dataset.j); });
 $('tDots').addEventListener('keydown',e=>{ if(e.key!=='Enter'&&e.key!==' ') return; const d=e.target.closest('[data-j]'); if(d&&TEST){ e.preventDefault(); tGo(+d.dataset.j); } });
-/* ================= start ================= */
-newQuestion();
 
 /* ===== sum.js ===== */
 /* ================= Animated summary ================= */
@@ -2061,7 +2221,6 @@ function sumSeek(i,k){ const S=SUMS_ST[i],now=performance.now(); S.t0=now-SUMS[i
 function sumToggle(i,force){ const S=SUMS_ST[i],now=performance.now(),p=force!==undefined?force:!S.pause; if(p===S.pause) return; if(p){ S.pt=now; } else { S.t0+=now-S.pt; } S.pause=p;
   const b=document.querySelector(`.scard[data-i="${i}"] [data-sa="pp"]`); if(b){ b.textContent=p?'▶ Play':'❚❚ Pause'; b.setAttribute('aria-pressed',p); } }
 function sumBuild(){ const P=$('sumPanel'); if(P.dataset.built) return; P.dataset.built=1;
-  $('sumFil').innerHTML=[`<button type="button" data-sf="-1" aria-pressed="true">All</button>`].concat(SUMSEC.map((s,i)=>`<button type="button" data-sf="${i}" aria-pressed="false">${s}</button>`)).join('');
   $('sumGrid').innerHTML=SUMS.map((c,i)=>`<article class="scard" data-i="${i}" data-sec="${c.sec}" data-t="${c.t}"><div class="shd"><h3>${c.t}</h3>${c.tag?`<span class="stag">${c.tag}</span>`:''}</div>
    <svg class="sv" viewBox="0 0 320 210" role="img" aria-label="${c.t} animation"></svg>
    <p class="scap" aria-live="off"></p>
@@ -2072,96 +2231,178 @@ function sumBuild(){ const P=$('sumPanel'); if(P.dataset.built) return; P.datase
   if('IntersectionObserver' in window){ const io=new IntersectionObserver(es=>es.forEach(e=>{ e.target.classList.toggle('vis',e.isIntersecting); if(e.isIntersecting) sumFrame(+e.target.dataset.i); }),{rootMargin:'60px'}); document.querySelectorAll('.scard').forEach(el=>io.observe(el)); }
   else document.querySelectorAll('.scard').forEach(el=>el.classList.add('vis'));
   SUMS.forEach((c,i)=>sumFrame(i));
-  $('sumFil').addEventListener('click',e=>{ const b=e.target.closest('[data-sf]'); if(!b) return; sumF=+b.dataset.sf; $('sumFil').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-    document.querySelectorAll('.scard').forEach(el=>{ const on=sumF<0||+el.dataset.sec===sumF; el.classList.toggle('off',!on); if(on){ const i=+el.dataset.i; sumSeek(i,0); } }); });
   $('sumGrid').addEventListener('click',e=>{ const card=e.target.closest('.scard'); if(!card) return; const i=+card.dataset.i;
     const sk=e.target.closest('[data-sk]'), sa=e.target.closest('[data-sa]');
     if(sk){ sumSeek(i,+sk.dataset.sk); return; }
     if(sa){ if(sa.dataset.sa==='re'){ sumToggle(i,false); sumSeek(i,0); } else sumToggle(i); return; }
     if(e.target.closest('svg')) sumToggle(i); }); }
-function sumOpen(){ if(typeof TEST!=='undefined'&&TEST) return; sumBuild(); SUMON=true; document.body.classList.add('insum'); $('sOpen').setAttribute('aria-pressed','true'); $('sOpen').textContent='Back to practice'; window.scrollTo({top:0}); requestAnimationFrame(sumLoop); }
-function sumClose(){ SUMON=false; document.body.classList.remove('insum'); $('sOpen').setAttribute('aria-pressed','false'); $('sOpen').textContent='Animated summary'; }
-$('sOpen').addEventListener('click',()=>SUMON?sumClose():sumOpen());
-$('tOpen').addEventListener('click',sumClose);
+const XP={};let CS=[];
+/* italic letters in running maths text */
+const itx=h=>String(h??'').split(/(<[^>]+>)/).map(t=>t[0]==='<'?t:t.replace(/(^|[^A-Za-z&;])([xyne])(?![A-Za-z'’]|\.g)/g,'$1<i>$2</i>')).join('');
+const parseNum=s=>{const P=String(s).replace(/cm/g,'').replace(/π/g,'p').split('=').map(evalP);return P.some(v=>v==null||Math.abs(v-P[0])>1e-6)?NaN:P[0]};
+const mfHTML=(cls,at,v,L,dis,ph)=>`<mf-box class="${cls}" ${at} value="${esc(v??'')}"${L?` latex="${esc(L)}"`:''}${dis?' disabled':''}${ph?` placeholder="${esc(ph)}"`:''}></mf-box>`;
+/* look back at a finished step: each step keeps a copy of the picture as it was */
+function snapG(){try{G.st[G.si].snap=JSON.stringify(G,(k,v)=>k==='snap'||k==='view'?undefined:v)}catch(e){}G.view=null}
+function lookAt(i){G.view=G.view===i?null:i;render()}
+function methodOf(i){const st=Q.stages[i];if(st.type==='cons')return st.T&&st.T.steps?`<ol class="csteps">${st.T.steps.map(s=>`<li>${s}</li>`).join('')}</ol>`:'';if(st.type==='solve')return 'Read the working above line by line. Each angle comes from the reason beside it.';try{const h=typeof st.hint==='function'?st.hint(G):st.hint||'';return itx(typeof sfR==='function'?sfR(h,'none'):h)}catch(e){return ''}}
+function geoLeft(draw){const v=G&&G.view,sn=v!=null&&G.st[v]&&G.st[v].snap,pb=document.getElementById('pastbar'),fb=document.getElementById('figbox');fb.classList.toggle('past',!!sn);
+ if(sn){const live=G;G=JSON.parse(sn);G.view=v;try{draw()}finally{G=live}pb.className='pastbar';pb.innerHTML=`<span>The picture at step ${v+1}</span><button class="btn small" type="button">${complete()?'Back to the end':'Back to the current step'}</button>`;pb.querySelector('button').onclick=()=>lookAt(v)}
+ else{pb.className='';pb.innerHTML='';draw()}
+ const q=document.getElementById('qText');if(Q.src)q.insertAdjacentHTML('afterbegin',`<p class="src2">${/^Adapted/.test(Q.src)?Q.src:'Adapted from '+Q.src}</p>`);typeset(q);typeset(document.getElementById('figHelp'))}
+function geoAfter(){const box=document.getElementById('steps');box.querySelectorAll('.step').forEach((d,i)=>{const g=G.st[i];
+  if(g.done&&g.snap){d.classList.add('back');const h=d.querySelector('.step-h');h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded',G.view===i);h.title='Look back at this step';const go=()=>lookAt(i);h.onclick=go;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();go()}};
+   if(G.view===i){d.classList.add('open');const m=methodOf(i),b=d.querySelector('.step-b');if(b&&m)b.insertAdjacentHTML('beforeend',`<div class="method"><b>Method:</b> ${m}</div>`)}}
+  const mf=d.querySelector('mf-box:not([disabled])');if(mf&&!d.querySelector('.keys')){const k=keypad(geoKeys(mf),()=>d);(mf.closest('.keyhost')||mf.closest('.ansrow,.brow')||mf).after(k)}});
+ ['steps','finish','facts'].forEach(i=>typeset(document.getElementById(i)))}
+(()=>{const $=s=>document.querySelector(s),el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e},val=(x,...a)=>typeof x==='function'?x(...a):x,copyOf=x=>JSON.parse(JSON.stringify(x));
+window.xpStart=()=>xpStart();
+/* ================= Explore: change the picture, notice, then try the challenges =================
+   XP[tab]={t,p,s:{start values},ctl:[...],view(s),note(s),tasks:[{q,ok(s),a}|{q,o:[..],c,why}],hit(s,value)} */
+let XS=null;
+function xpStart(){const X=XP[tab];XS={s:copyOf(val(X.s)),i:0,X};
+ $('#xpaper').innerHTML=`<p class="eyebrow"><span class="src">${TABS[tab].name} · Explore</span><button class="btn small" id="xReset" type="button">Start again</button></p><h2>${X.t}</h2><div class="qtext"><p>${X.p}</p></div><div class="xc" id="xc"></div><div class="diagram" id="xv"></div><p class="xnote" id="xn" aria-live="polite"></p>`;
+ $('#xReset').onclick=()=>xpStart();typeset($('#xpaper .qtext'));xpCtl();xpDraw();xpTasks();$('#xv').onclick=e=>{const t=e.target.closest('[data-x]');if(t&&X.hit){X.hit(XS.s,t.dataset.x);xpCtl();xpCh()}}}
+function xpCtl(){const {X,s}=XS,c=$('#xc');c.innerHTML='';const L=(val(X.ctl,s)||[]).filter(Boolean);c.hidden=!L.length;L.forEach(o=>{
+  if(o.o){const r=el('div','xs',o.l?`<span>${o.l}</span>`:'');o.o.forEach(([v,t])=>{const b=el('button',null,t);b.type='button';b.setAttribute('aria-pressed',String(s[o.k]===v));b.onclick=()=>{s[o.k]=v;o.f&&o.f(s);xpCtl();xpCh()};r.appendChild(b)});c.appendChild(r)}
+  else if(o.f){const r=el('div','xs');const b=el('button',null,o.l);b.type='button';b.onclick=()=>{o.f(s);xpCtl();xpCh()};r.appendChild(b);const pr=c.lastChild;if(pr&&pr.dataset&&pr.dataset.b)pr.appendChild(b);else{r.dataset.b=1;c.appendChild(r)}}
+  else{const f=o.fm||(v=>String(v).replace('-','−'));const r=el('label','xr',`<span>${o.l}</span><input type="range" min="${o.a}" max="${o.b}" step="${o.d||1}" value="${s[o.k]}"><output>${f(s[o.k])}</output>`);const n=r.querySelector('input');n.oninput=()=>{s[o.k]=+n.value;r.querySelector('output').innerHTML=f(s[o.k]);xpCh()};c.appendChild(r)}});typeset(c)}
+function xpCh(){xpDraw();const T=XS.X.tasks[XS.i];if(T&&T.ok&&T.ok(XS.s)){XS.i++;xpTasks()}}
+function xpDraw(){$('#xv').innerHTML=XS.X.view(XS.s);typeset($('#xv'));const n=XS.X.note?XS.X.note(XS.s):'';$('#xn').innerHTML=n;$('#xn').hidden=!n;typeset($('#xn'))}
+function xpTasks(){const box=$('#xsteps'),{X,i}=XS;box.innerHTML='';X.tasks.forEach((T,j)=>{const d=el('div','xt '+(j<i?'ok':j===i?'now':'later'),`<p><span class="n">${j<i?'✓':'Challenge '+(j+1)}</span> ${j<=i?T.q:'Finish the one above first.'}</p>${j<i?`<p>${T.a||T.why||''}</p>`:''}`);
+  if(j===i&&T.o){const c=el('div','chips');T.o.map((h,k)=>k).sort(()=>Math.random()-.5).forEach(k=>{const b=el('button','chip',T.o[k]);b.type='button';b.onclick=()=>{if(k===T.c){XS.i++;xpTasks()}else{b.classList.add('bad');b.disabled=true;let f=d.querySelector('.fb');if(!f){f=el('p','fb bad');d.appendChild(f)}f.innerHTML=(T.no&&T.no[k])||'Not this one. Change the picture and look again.'}};c.appendChild(b)});d.appendChild(c)}
+  if(j===i&&T.ok&&T.ok(XS.s)){const b=el('button','btn small','It already fits. Tick it off');b.type='button';b.onclick=()=>{XS.i++;xpTasks()};d.appendChild(b)}
+  box.appendChild(d)});
+ if(i>=X.tasks.length){const f=el('div','finish','<div class="fh"><div><h3>You explored it all!</h3><p>Now practise with Easy.</p></div><button class="btn primary" type="button">Go to Easy</button></div>');f.querySelector('button').onclick=()=>{setLv('easy')};box.appendChild(f)}typeset(box)}
 
+/* ================= cheat sheet ================= */
+const csM=t=>`<span class="m">${MK(t)}</span>`,csS=t=>t.replace(/(\\text\{[^}]*\})([=+])/g,'$1\\;$2\\;'),csT=h=>String(h).replace(/@@(.+?)@@/g,(m,t)=>csM(csS(t))).replace(/@(.+?)@/g,(m,t)=>MK(csS(t)));
+window.csOpen=csOpen;window.csClose=csClose;function csOpen(){const b=$('#csBody');b.innerHTML=CS.map(([h,t,f])=>`<section class="csc"><h3>${h}</h3>${csT(t)}${f||''}</section>`).join('');typeset(b);$('#cs').hidden=false;b.querySelectorAll('.m').forEach(m=>{const r=m.clientWidth/m.scrollWidth;if(r<1)m.style.fontSize=Math.max(12.5,20*r*.97)+'px'});document.body.classList.add('csopen');$('#csClose').focus()}
+function csClose(){$('#cs').hidden=true;document.body.classList.remove('csopen');$('#csOpen').focus()}
+$('#csOpen').onclick=csOpen;$('#csClose').onclick=csClose;$('#csPrint').onclick=()=>window.print();
+$('#cs').addEventListener('click',e=>{if(e.target.id==='cs')csClose()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#cs').hidden)csClose()});
 
-</script>
-<!-- FEEDBACK-OVERLAY START -->
-<style>
-#fbo-btn{position:fixed;left:14px;bottom:14px;z-index:2147483000;font:600 14px system-ui,sans-serif;padding:9px 14px;border-radius:999px;border:1.5px solid #7c3aed;background:#fff;color:#7c3aed;box-shadow:0 4px 14px rgba(0,0,0,.15);cursor:pointer}
-#fbo-btn.on{background:#7c3aed;color:#fff}
-#fbo-btn .n{display:inline-block;min-width:18px;margin-left:6px;padding:0 5px;border-radius:9px;background:#ede9fe;color:#5b21b6;font-size:12px}
-.fbo-hover{outline:2px dashed #7c3aed!important;outline-offset:2px!important;cursor:crosshair!important}
-.fbo-sel{outline:3px solid #7c3aed!important;outline-offset:2px!important}
-.fbo-pin{position:absolute;z-index:2147482990;width:22px;height:22px;border-radius:50%;background:#7c3aed;color:#fff;font:700 12px/22px system-ui,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25);pointer-events:none}
-#fbo-pop,#fbo-panel{position:fixed;z-index:2147483001;background:#fff;color:#1f2937;border:1.5px solid #7c3aed;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);font:14px/1.4 system-ui,sans-serif}
-#fbo-pop{width:min(320px,calc(100vw - 24px));padding:12px}
-#fbo-pop b{display:block;margin-bottom:6px}
-#fbo-pop .ex{font-size:12px;color:#6b7280;margin-bottom:6px;max-height:3.6em;overflow:hidden}
-#fbo-pop textarea{width:100%;box-sizing:border-box;min-height:80px;font:14px system-ui,sans-serif;padding:6px;border:1px solid #c4b5fd;border-radius:8px}
-#fbo-pop .r,#fbo-panel .r{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
-.fbo-b{font:600 13px system-ui,sans-serif;padding:6px 12px;border-radius:8px;border:1px solid #c4b5fd;background:#f5f3ff;color:#5b21b6;cursor:pointer}
-.fbo-b.p{background:#7c3aed;color:#fff;border-color:#7c3aed}
-#fbo-panel{left:14px;bottom:64px;width:min(360px,calc(100vw - 28px));max-height:60vh;overflow:auto;padding:12px}
-#fbo-panel ol{margin:6px 0;padding-left:20px}
-#fbo-panel li{margin:6px 0}
-#fbo-panel li small{color:#6b7280;display:block}
-#fbo-panel li button{float:right;border:0;background:none;color:#b91c1c;cursor:pointer;font-size:13px}
-</style>
-<script>
-(function(){
- const FILE=(location.pathname.split('/').pop()||'index.html');const KEY='fbo:'+FILE;
- let notes=[];try{notes=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
- const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){}};
- let on=false,hov=null,pop=null,panel=null;
- const btn=document.createElement('button');btn.id='fbo-btn';btn.type='button';btn.title='Feedback mode (Alt+F)';document.body.appendChild(btn);
- const isOv=el=>el&&el.closest&&el.closest('#fbo-btn,#fbo-pop,#fbo-panel');
- function label(){btn.className=on?'on':'';btn.innerHTML=(on?'Done':'Feedback')+(notes.length?`<span class="n">${notes.length}</span>`:'')}
- function txt(el){return (el.innerText||el.textContent||'').replace(/\s+/g,' ').trim()}
- function sel(el){if(el.id)return '#'+CSS.escape(el.id);const parts=[];let e=el;
-  while(e&&e.nodeType===1&&e!==document.body){if(e.id){parts.unshift('#'+CSS.escape(e.id));break}
-   const da=[...e.attributes].find(a=>a.name.startsWith('data-')&&a.value&&a.value.length<40);
-   let s=e.tagName.toLowerCase();if(da)s+=`[${da.name}="${da.value.replace(/"/g,'\\"')}"]`;
-   else{const sib=[...(e.parentElement||document.body).children].filter(c=>c.tagName===e.tagName);if(sib.length>1)s+=`:nth-of-type(${sib.indexOf(e)+1})`}
-   parts.unshift(s);e=e.parentElement;if(parts.length>6)break}
-  return parts.join(' > ')}
- function section(el){const out=[];if(document.body.classList.contains('insum')){out.push('Animated summary');const c=el.closest&&el.closest('.scard');if(c)out.push('Card: '+c.dataset.t);return out.join(' · ')}const tab=document.querySelector('[role=tab][aria-selected=true]');if(tab)out.push('Tab: '+txt(tab).replace(/\s*\d+$/,''));
-  const m=document.querySelector('#subs [aria-pressed=true]');if(m)out.push('Practise: '+txt(m));
-  try{const R=window.GEO;if(R){if(R.title)out.push('Question: '+String(R.title).replace(/<[^>]+>/g,'')+(R.key?` [${R.key}]`:''));if(R.testQ)out.push('Test question '+R.testQ)}}catch(e){}
-  let e=el,h=null;while(e&&!h){let p=e;while(p&&!h){if(/^H[1-4]$/.test(p.tagName))h=p;else{const q=p.querySelector&&p.querySelector('h1,h2,h3,h4');if(q&&p!==document.body)h=q}p=p.previousElementSibling}e=e.parentElement}
-  if(h)out.push('Heading: '+txt(h));const st=el.closest&&el.closest('.step');if(st){const t=st.querySelector('h3');if(t)out.push('Step: '+txt(t))}
-  if(location.hash)out.push('Hash: '+location.hash);return out.join(' · ')}
- function pins(){document.querySelectorAll('.fbo-pin').forEach(p=>p.remove());notes.forEach((n,i)=>{let el=null;try{el=document.querySelector(n.selector)}catch(e){}if(!el||!el.getClientRects().length)return;const r=el.getBoundingClientRect();const p=document.createElement('div');p.className='fbo-pin';p.textContent=i+1;p.style.left=(r.left+scrollX-8)+'px';p.style.top=(r.top+scrollY-8)+'px';document.body.appendChild(p)})}
- function closePop(){if(pop){pop.remove();pop=null}document.querySelectorAll('.fbo-sel').forEach(e=>e.classList.remove('fbo-sel'))}
- function ask(el,hl){closePop();el.classList.add('fbo-sel');const r=el.getBoundingClientRect();pop=document.createElement('div');pop.id='fbo-pop';
-  pop.innerHTML=`<b>What should change here?</b><div class="ex"></div><textarea></textarea><div class="r"><button type="button" class="fbo-b c">Cancel</button><button type="button" class="fbo-b p s">Save</button></div>`;
-  pop.querySelector('.ex').textContent=hl?`Highlighted: “${hl.slice(0,120)}”`:`${el.tagName.toLowerCase()}: “${txt(el).slice(0,120)}”`;document.body.appendChild(pop);
-  const top=Math.min(innerHeight-pop.offsetHeight-12,r.bottom+8);pop.style.top=Math.max(12,top)+'px';pop.style.left=Math.max(12,Math.min(innerWidth-pop.offsetWidth-12,r.left))+'px';
-  const ta=pop.querySelector('textarea');ta.focus();pop.querySelector('.c').onclick=closePop;
-  pop.querySelector('.s').onclick=()=>{const v=ta.value.trim();if(!v){ta.focus();return}
-   notes.push({file:FILE,title:document.title,section:section(el),selector:sel(el),tag:el.tagName.toLowerCase(),text:txt(el).slice(0,120),hl:hl||'',note:v,at:Date.now()});save();closePop();label();pins();renderPanel()}}
- function renderPanel(){if(!on){if(panel){panel.remove();panel=null}return}
-  if(!panel){panel=document.createElement('div');panel.id='fbo-panel';document.body.appendChild(panel)}
-  panel.innerHTML=`<b>Feedback notes (${notes.length})</b><div style="font-size:12px;color:#6b7280">Click any part of the app, or highlight some text, to add a note.</div><ol>${notes.map((n,i)=>`<li><button type="button" data-d="${i}" aria-label="Delete note">✕</button>${n.note.replace(/</g,'&lt;')}<small>${(n.section||'').replace(/</g,'&lt;')}</small></li>`).join('')}</ol><div class="r"><button type="button" class="fbo-b cl">Clear all</button><button type="button" class="fbo-b p cp">Copy feedback for Claude</button></div>`;
-  panel.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{notes.splice(+b.dataset.d,1);save();label();pins();renderPanel()});
-  panel.querySelector('.cl').onclick=()=>{if(!notes.length)return;const b=panel.querySelector('.cl');if(b.dataset.c){notes=[];save();label();pins();renderPanel()}else{b.dataset.c=1;b.textContent='Click again to clear'}};
-  panel.querySelector('.cp').onclick=()=>{const t=`### App feedback: ${FILE}\n\n`+notes.map((n,i)=>`**${i+1}.** Section: ${n.section||'(none)'}\nTarget: \`${n.selector}\` (${n.tag}) "${n.text}"\nHighlighted: ${n.hl?`"${n.hl}"`:'none'}\nChange: ${n.note}`).join('\n\n');
-   const b=panel.querySelector('.cp');const ok=()=>{b.textContent='Copied!';setTimeout(()=>{if(b.isConnected)b.textContent='Copy feedback for Claude'},1500)};
-   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,()=>fallback(t,ok));else fallback(t,ok)}}
- function fallback(t,ok){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()}
- function toggle(){on=!on;if(!on){closePop();if(hov){hov.classList.remove('fbo-hover');hov=null}}label();renderPanel();pins()}
- btn.addEventListener('click',e=>{e.stopPropagation();toggle()});
- document.addEventListener('keydown',e=>{if(e.altKey&&(e.key==='f'||e.key==='F'||e.code==='KeyF')){e.preventDefault();toggle()}});
- document.addEventListener('mouseover',e=>{if(!on||pop)return;const t=e.target;if(isOv(t))return;if(hov)hov.classList.remove('fbo-hover');hov=t;t.classList.add('fbo-hover')},true);
- const block=e=>{if(!on||isOv(e.target))return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()};
- ['pointerdown','mousedown','touchstart','pointerup','mouseup','dblclick','submit','change','input'].forEach(t=>document.addEventListener(t,e=>{if(!on||isOv(e.target))return;if(t==='mousedown'||t==='pointerdown'||t==='touchstart'){e.stopPropagation();e.stopImmediatePropagation();return}block(e)},true));
- document.addEventListener('click',e=>{if(!on||isOv(e.target))return;block(e);if(pop)return;const s=window.getSelection();let el=e.target,hl='';
-  if(s&&!s.isCollapsed&&s.toString().trim()){hl=s.toString().trim().replace(/\s+/g,' ');const n=s.getRangeAt(0).commonAncestorContainer;el=n.nodeType===1?n:n.parentElement}
-  if(hov){hov.classList.remove('fbo-hover');hov=null}ask(el,hl)},true);
- addEventListener('resize',()=>on&&pins());addEventListener('scroll',()=>{},{passive:true});
- label();
 })();
+/* ================= levels: each topic tab has Easy, Medium, Hard, then Explore ================= */
+const LVN={easy:'Easy',medium:'Medium',hard:'Hard',explore:'Explore'};
+const LVT=[
+ {easy:{b:'classify angles, from acute to reflex.',t:[['types','Acute to reflex']]},medium:{b:'complementary and supplementary angles, and naming angles with three letters.',t:[['cs1','Complementary and supplementary'],['name','Name the angle']]},hard:{b:'read a diagram or form an equation.',t:[['csf','From a diagram'],['csa','With algebra']]},explore:{b:'turn an arm and watch the type of angle change.'}},
+ {easy:{b:'angles on a line, at a point and at a crossing.',t:[['int','Intersecting lines']]},medium:{b:'corresponding, alternate and interior angles.',t:[['par','Parallel lines']]},hard:{b:'use angles to prove that lines are parallel.',t:[['conv','Prove lines parallel']]},explore:{b:'tilt a line and see what happens to the angle pairs.'}},
+ {easy:{b:'one or two steps.',t:[['basic','Basic']]},medium:{b:'a few steps with parallel lines.',t:[['inter','Intermediate']]},hard:{b:'longer problems. You may need to extend a line or use a parallel line.',t:[['adv','Advanced']]},explore:{b:'bend a path between two parallel lines and find the rule.'}},
+ {easy:{b:'name the shape, then find one unknown angle.',t:[['id','Name the shape'],['easy','Find the angle']]},medium:{b:'problems with several steps.',t:[['med','Find the angles']]},hard:{b:'prove what the shape is, and an exam question.',t:[['prove','Prove the shape'],['ex3','Exam question']]},explore:{b:'reshape a triangle or a parallelogram.'}},
+ {easy:{b:'interior and exterior angle sums.',t:[['sum','Angle sums']]},medium:{b:'regular polygons: sides and angles.',t:[['reg','Regular polygons']]},hard:{b:'problems with diagrams, and O-Level and prelim questions.',t:[['ex','Exam questions'],['diag','Diagrams, step by step']]},explore:{b:'add sides to a polygon and watch the angles.'}},
+ {easy:{b:'triangles drawn with a ruler and compass.',t:[['t1','Triangles with compass']]},medium:{b:'triangles that need a protractor.',t:[['t2','Triangles with protractor']]},hard:{b:'quadrilaterals.',t:[['quad','Quadrilaterals']]},explore:{b:'draw anything you like with the ruler, compass and protractor.'}}];
+let LVL=LVN[store.lv]?store.lv:'easy';
+store.ty=store.ty||{};
+const tyKey=()=>tab+LVL,typesOf=()=>(LVT[tab][LVL].t||[]);
+function genNow(){const L=typesOf(),s=store.ty[tyKey()],o=L.find(x=>x[0]===s)||pick(L);return TABS[tab].gen(o[0])}
+function setLv(l){if(TEST)return;LVL=l;store.lv=l;save();newQuestion()}
+function xOff(){document.body.classList.remove('inxp','xgrid','xdemo');SUMON=false}
+const SECT=[[0],[1],[1],[2,3],[4],[]];
+function xOn(){document.body.classList.add('inxp');['xgrid','xdemo'].forEach(c=>document.body.classList.toggle(c,tab===5));
+ if(tab===5){loadQ(gen6('free'));SUMON=false}else{renderTabs();xpStart()}
+ const S=SECT[tab];sumBuild();$('sumPanel').hidden=!S.length;document.querySelectorAll('.scard').forEach(d=>{const on=S.includes(+d.dataset.sec);d.classList.toggle('off',!on);if(on)sumSeek(+d.dataset.i,0)});
+ if(S.length&&!SUMON){SUMON=true;requestAnimationFrame(sumLoop)}}
+function renderLv(){const L=typesOf(),s=store.ty[tyKey()];$('modes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===LVL)));
+ $('modeblurb').innerHTML=`${LVN[LVL]}: ${LVT[tab][LVL].b}`;
+ $('types').hidden=L.length<2;$('types').innerHTML=L.length<2?'':`<span class="lab">Practise:</span>`+[['','Mixed']].concat(L).map(([k,l])=>`<button type="button" data-ty="${k}" aria-pressed="${(L.some(x=>x[0]===s)?s:'')===k}">${l}</button>`).join('')}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setLv(b.dataset.mode)});
+$('types').addEventListener('click',e=>{const b=e.target.closest('[data-ty]');if(!b||TEST)return;store.ty[tyKey()]=b.dataset.ty;save();newQuestion()});
+const lvOfSub=(t,s)=>Object.keys(LVT[t]).find(l=>(LVT[t][l].t||[]).some(x=>x[0]===s||(s==='cs'&&x[0]==='cs1')||(s==='tri'&&x[0]==='t1')));
+const geoKeys=mf=>mf.id==='sval'?['plus','neg','times','div','frac','par','deg']:['plus','neg','times','div','frac','par','dot'];
+
+/* ================= exam questions ================= */
+const exQ=(t,src,o)=>mkQ(t,Object.assign({src,lvlName:'Exam question'},o));
+const nst=(title,prompt,val,unit,hint,o)=>Object.assign({type:'num',title,prompt,val,unit,hint},o);
+const cst=(title,prompt,opts,ok,why,hint,note)=>({type:'chips',title,prompt,opts,ok,why,hint,note});
+const deg='°';
+const EXP=[
+ ()=>{let P=[[0,0]],d=0;const ext=[84,36,84,36,84,36];for(let k=0;k<5;k++){P.push(pol(P[k],d,3));d+=ext[(k+1)%6]}
+  const sp=polySpec(P,false),F=buildFig({P:sp.P,L:sp.L}),V=[...sp.vs];const marks=V.map((v,i)=>{const a=angByName(F,[V[(i+5)%6],v,V[(i+1)%6]]);return markOf(F,a,{lab:i%2?'<tspan font-style="italic">x</tspan>°':'96°',cls:i%2?'tg':'',r:24})});
+  return exQ(4,'2015 O-Level P1 Q16',{F,marks,poly:sp.vs,key:'x15',title:'Hexagon with equal sides',text:'The diagram shows a hexagon. All of the sides have the same length. Three interior angles are each 96°. The remaining three interior angles are equal. Find <i>x</i>.',
+   stages:[nst('Angle sum','Sum of the interior angles of a hexagon =',720,deg,'(n − 2) × 180° with n = 6.'),nst('The three equal angles','The remaining three angles add up to',432,deg,'Subtract 3 × 96° from the angle sum: 720° − 288°.'),nst('Find x','<i>x</i> =',144,'','The three angles are equal, so divide 432 by 3.')]})},
+ ()=>{const P=pentP(),dc=dirOf(P.D,P.C),de=dirOf(P.D,P.E),s=nd(de-dc)<180?1:-1;P.F=pol(P.D,dc-s*96,3.4);const ea=dirOf(P.E,P.A),ed=dirOf(P.E,P.D),s2=nd(ed-ea)<180?1:-1;P.G=pol(P.E,ea-s2*96,3.4);
+  const F=buildFig({P,L:['AB','BC','CD','DE','EA','DF','EG']});const g=(a,o)=>markOf(F,angByName(F,[...a]),o);const marks=[g('ABC',{lab:'108°',r:24}),g('CDF',{lab:'96°',r:24})];
+  return exQ(4,'2017 O-Level P1 Q8',{F,marks,key:'x17',title:'Two regular polygons',text:'The diagram shows a regular pentagon, ABCDE, and three of the sides, GE, ED and DF, of a second regular polygon. Angle ABC = 108° and angle CDF = 96°. Find the number of sides in the second regular polygon.',
+   dynMarks:(G2,ms)=>G2.st[1].done?ms.concat([g('CDE',{lab:'108°',cls:'hb',r:24}),g('EDF',{lab:'156°',cls:'hc',r:24})]):G2.st[0].done?ms.concat([g('CDE',{lab:'108°',cls:'hb',r:24})]):ms,
+   stages:[nst('Angle in the pentagon','∠CDE =',108,deg,'All the interior angles of a regular pentagon are equal.'),nst('Angle in the second polygon','∠EDF =',156,deg,'The three angles at D make a full turn: 360° − 108° − 96° (∠s at a point).'),nst('Exterior angle','Each exterior angle of the second polygon =',24,deg,'180° − 156°'),nst('Number of sides','Number of sides =',15,'','The exterior angles add up to 360°, so divide 360 by 24.')]})},
+ ()=>{const s=3,o=[0,0],w=(d0,ex,n)=>{let p=o,d=d0,L=[];for(let i=0;i<n;i++){p=pol(p,d,s);L.push(p);d+=ex}return L},H=w(90,60,5),S=w(0,90,3),B1=w(210,30,3),B2=w(0,-30,3);
+  const P={O:o,a:S[0],b:S[1],c:S[2],d:H[1],e:H[2],f:H[3],g:H[4],h:B1[1],i:B1[2],j:B2[1],k:B2[2]};
+  const F=buildFig({P,L:['Oa','ab','bc','cO','cd','de','ef','fg','gO','gh','hi','aj','jk']});const m=(a,b,l,c)=>markOf(F,angByName(F,[a,'O',b]),{lab:l,cls:c,wedge:true,r:26});
+  return exQ(4,'2018 O-Level P1 Q14',{F,marks:[],key:'x18',title:'Three polygons at a point',text:'The diagram shows one interior angle of each of three regular polygons, A, B and C. The polygons fit together at O. A is a square and C is a regular hexagon. Find the number of sides in polygon B.',
+   dynMarks:(G2)=>[m('a','c',G2.st[0].done?'90°':'A','ha'),m('c','g',G2.st[0].done?'120°':'C','hc'),m('g','a',G2.st[1].done?'150°':'B','hb')],
+   stages:[nst('Angle in the hexagon','Each interior angle of a regular hexagon =',120,deg,'Each exterior angle is 360° ÷ 6 = 60°, so the interior angle is 180° − 60°.'),nst('Angle in B','Interior angle of polygon B =',150,deg,'The angles at O add up to 360°: 360° − 90° − 120°.'),nst('Exterior angle','Exterior angle of polygon B =',30,deg,'180° − 150°'),nst('Number of sides','Number of sides in polygon B =',12,'','Divide 360 by 30.')]})},
+ ()=>exQ(4,'2021 O-Level P1 Q11',{key:'x21',title:'Ratio of angles',text:'In a regular polygon, the ratio interior angle : exterior angle = 7 : 1. Calculate the number of sides of the polygon.',
+   stages:[nst('Exterior angle','Each exterior angle =',22.5,deg,'Interior + exterior = 180°. That is 7 + 1 = 8 equal parts, so 1 part is 180° ÷ 8.',{tol:.001}),nst('Number of sides','Number of sides =',16,'','Divide 360 by 22.5.')]}),
+ ()=>exQ(4,'2022 Fuhua Secondary Prelim P1 Q11',{key:'x22f',title:'Two regular polygons',text:'An interior angle of a regular hexagon is 5 times the size of the exterior angle of another n-sided regular polygon. Find the value of <i>n</i>.',
+   stages:[nst('Hexagon','Each interior angle of a regular hexagon =',120,deg,'Exterior angle = 360° ÷ 6 = 60°. Interior angle = 180° − 60°.'),nst('The other polygon','Each exterior angle of the other polygon =',24,deg,'5 times this angle is 120°.'),nst('Find n','<i>n</i> =',15,'','Divide 360 by 24.')]}),
+ ()=>exQ(4,'2022 Jurong Secondary Prelim P1 Q2',{key:'x22j',title:'Ratio of angles',text:'The ratio of interior angle : exterior angle of a regular polygon is 5 : 1. Calculate the number of sides that the polygon has.',
+   stages:[nst('Exterior angle','Each exterior angle =',30,deg,'Interior + exterior = 180°, which is 5 + 1 = 6 equal parts.'),nst('Number of sides','Number of sides =',12,'','Divide 360 by 30.')]})];
+function qSNGS(){const D=pol([0,0],140,3.6),A=[0,0],B=[5.5,0],C=[5.5+D[0],D[1]],F=buildFig({P:{A,B,C,D},L:['AB','BC','CD','DA'],par:[['AB','CD']]}),g=(a,l,c)=>markOf(F,angByName(F,[...a]),{lab:l,r:24,cls:c||''});
+ return exQ(3,'2017 CHIJ St Nicholas Girls’ School Prelim P1 Q12',{F,key:'x17s',title:'What is ABCD?',hideFig:q=>!q.st[2].done,marks:[g('DAB','140°','ha'),g('ABC','40°','hb'),g('BCD','140°','ha'),g('CDA','40°','hb')],
+  text:'Sally is drawing a quadrilateral ABCD such that AB is parallel to DC. The angles, in degrees, of the quadrilateral are angle DAB = 10<i>x</i> + 70, angle ABC = 61 − 3<i>x</i>, angle BCD = 56 + 12<i>x</i> and angle ADC = 6<i>x</i> − 2.<br>(a) Calculate the value of <i>x</i>.<br>(b) What is the special name of the quadrilateral? Justify your answer.',
+  stages:[cst('(a) Choose the property','AB // DC, so ∠DAB + ∠ADC =',['180°','90°','360°'],0,['','These two angles are interior angles between the parallel lines.','360° is the sum of all four angles.'],'∠DAB and ∠ADC lie between the parallel lines AB and DC, on the same side of AD.','int. ∠s, AB // DC'),
+   nst('(a) Find x','<i>x</i> =',7,'','(10x + 70) + (6x − 2) = 180, so 16x + 68 = 180.'),nst('(b) Find an angle','∠DAB =',140,deg,'Substitute x = 7 into 10x + 70.'),nst('(b) Find the opposite angle','∠BCD =',140,deg,'Substitute x = 7 into 56 + 12x.'),
+   cst('(b) Name the quadrilateral','∠ABC = 40° and ∠ADC = 40° too. ABCD is a',['parallelogram','rhombus','kite','rectangle'],0,['','A rhombus needs four equal sides. We know nothing about the sides.','A kite has only one pair of equal opposite angles, unless it is a rhombus.','A rectangle has four right angles.'],'Compare each pair of opposite angles.','Both pairs of opposite angles are equal, so ABCD is a parallelogram.')]})}
+
+/* ================= Explore ================= */
+const sSV=h=>`<svg class="sv xsvg" viewBox="0 0 320 210" role="img" aria-label="Diagram that changes with the controls">${h}</svg>`;
+const eqOK=(a,b)=>Math.abs(a-b)<1e-6;
+XP[0]={t:'Turn the arm',p:'Drag the slider to open the angle. Watch its type change at 90° and 180°.',s:{a:40},ctl:()=>[{k:'a',l:'Angle',a:5,b:355,d:5,fm:v=>v+'°'}],
+ view:s=>{const o=[160,120],a=s.a;return sSV(sL(o,sP(o,84,90),'dash')+sL(o,sP(o,110,180),'dash')+sWedge(o,34,0,a,a<90?'ha':a===90?'hc':a<180?'hb':a===180?'hc':'hd')+sL(o,sP(o,112,0),'arm')+sL(o,sP(o,84,a),'arm')+(a===90?sRt(o,sP(o,50,0),sP(o,50,90),16):'')+sDot(o,4)+sT(sP(o,56,a/2),a+'°','big')+sT([14,22],a<90?'Acute':a===90?'Right angle':a<180?'Obtuse':a===180?'Straight angle':'Reflex','big lft'))},
+ note:s=>{const a=s.a;return `${a<90?'Less than 90°: <b>acute</b>.':a===90?'Exactly 90°: a <b>right angle</b>.':a<180?'Between 90° and 180°: <b>obtuse</b>.':a===180?'Exactly 180°: a <b>straight angle</b>.':'Between 180° and 360°: <b>reflex</b>.'}${a<90?` Its complement is 90° − ${a}° = ${90-a}°.`:''}${a<180?` Its supplement is 180° − ${a}° = ${180-a}°.`:''}${a!==180?` The rest of the turn is 360° − ${a}° = ${360-a}°.`:''}`},
+ tasks:[{q:'Make an obtuse angle.',ok:s=>s.a>90&&s.a<180,a:'An obtuse angle is between 90° and 180°.'},{q:'Make the angle whose complement is 35°.',ok:s=>s.a===55,a:'55° + 35° = 90°.'},{q:'Make the angle whose supplement is 65°.',ok:s=>s.a===115,a:'115° + 65° = 180°.'},{q:'Make a reflex angle so that the rest of the turn is 80°.',ok:s=>s.a===280,a:'280° + 80° = 360°.'},{q:'An angle is acute. What type of angle is its supplement?',o:['Obtuse','Acute','Reflex','Right'],c:0,why:'180° take away less than 90° leaves more than 90°.'}]};
+const paG=s=>{const t=s.t,P=[160+42/Math.tan(t*D2R),66],Qp=[160-42/Math.tan(t*D2R),150];return {t,k:s.k,P,Q:Qp}};
+XP[1]={t:'Tilt the line',p:'AB and CD are cut by a transversal. Choose a pair of angles, turn the transversal, then tilt CD so that the lines are no longer parallel.',s:{r:'cor',t:65,k:0},
+ ctl:()=>[{k:'r',l:'Show',o:[['cor','Corresponding'],['alt','Alternate'],['int','Interior'],['vo','Vertically opposite']]},{k:'t',l:'Turn transversal',a:45,b:135,d:5,fm:v=>v+'°'},{k:'k',l:'Tilt CD',a:-10,b:10,d:1,fm:v=>v+'°'}],
+ view:s=>{const {P,Q,t,k}=paG(s),W=XP[1].w(s);const par=k===0;return sSV(sL([20,66],[300,66])+sL(sP(Q,Q[0]-24,180+k),sP(Q,296-Q[0],k))+(par?sArw([20,66],[300,66],1,.9)+sArw([20,150],[300,150],1,.9):'')+sL(sP(P,58,t),sP(Q,56,t+180))+W.map((w,i)=>sWedge(w[0]?Q:P,26,w[1],w[2],w[3])+sT(sP(w[0]?Q:P,46,w[1]+w[2]/2),w[2]+'°',i?'tb':'ta')).join('')+sT([14,54],'A','pl')+sT([306,54],'B','pl')+sT([14,166],'C','pl')+sT([306,166],'D','pl'))},
+ w:s=>{const t=s.t,k=s.k;return {cor:[[0,0,t,'ha'],[1,k,t-k,'hb']],alt:[[0,180,t,'ha'],[1,k,t-k,'hb']],int:[[0,180+t,180-t,'ha'],[1,k,t-k,'hb']],vo:[[0,0,t,'ha'],[0,180,t,'hb']]}[s.r]},
+ note:s=>{const [a,b]=XP[1].w(s).map(w=>w[2]),p=s.k===0;if(s.r==='vo')return `Vertically opposite angles are equal, with or without parallel lines: ${a}° = ${b}°.`;if(s.r==='int')return `${a}° + ${b}° = ${a+b}°. ${p?'AB // CD, so the interior angles add up to 180°.':'The interior angles do not add up to 180°, so AB and CD are not parallel.'}`;const n=s.r==='cor'?'corresponding':'alternate';return p?`AB // CD, so the ${n} angles are equal: ${a}° = ${b}°.`:`${a}° ≠ ${b}°. The ${n} angles are not equal, so AB and CD are not parallel.`},
+ tasks:[{q:'Show a pair of alternate angles that are both 110°.',ok:s=>s.r==='alt'&&s.t===110&&s.k===0,a:'Alternate angles make a Z shape. They are equal when the lines are parallel.'},{q:'Show the interior angles. With AB // CD, what do they add up to?',o:['180°','90°','360°'],c:0,why:'Interior angles make a C shape and add up to 180°.'},{q:'Tilt CD so that the corresponding angles are not equal.',ok:s=>s.r==='cor'&&s.k!==0,a:'When the corresponding angles are different, the lines are not parallel.'},{q:'Two interior angles are 112° and 70°. Are the lines parallel?',o:['No','Yes'],c:0,why:'112° + 70° = 182°, not 180°.'}]};
+XP[2]={t:'The bent path',p:'AB // CD. The path from P to Q bends at E. Change the two angles and look for a rule for ∠PEQ.',s:{a:40,b:30,h:0},ctl:()=>[{k:'a',l:'∠BPE',a:20,b:70,fm:v=>v+'°'},{k:'b',l:'∠DQE',a:20,b:70,fm:v=>v+'°'},{k:'h',o:[[0,'No extra line'],[1,'Draw a parallel line through E']],l:''}],
+ view:s=>{const E=[246,104],h1=62,P=[E[0]-h1/Math.tan(s.a*D2R),42],Q=[E[0]-h1/Math.tan(s.b*D2R),166];return sSV(sL([16,42],[304,42])+sL([16,166],[304,166])+sArw([16,42],[304,42],1,.93)+sArw([16,166],[304,166],1,.93)+(s.h?sL([40,104],[304,104],'dash')+sArw([40,104],[304,104],1,.93):'')+sL(P,E,'arm')+sL(Q,E,'arm')+sWedge(P,28,360-s.a,s.a,'ha')+sWedge(Q,28,0,s.b,'hb')+(s.h?sWedge(E,30,180-s.a,s.a,'ha')+sWedge(E,30,180,s.b,'hb'):sWedge(E,30,180-s.a,s.a+s.b,'hd'))+sT(sP(P,48,-s.a/2),s.a+'°','ta')+sT(sP(Q,48,s.b/2),s.b+'°','tb')+(s.h?sT(sP(E,54,180-s.a/2),s.a+'°','ta')+sT(sP(E,54,180+s.b/2),s.b+'°','tb'):sT(sP(E,54,180+(s.b-s.a)/2),(s.a+s.b)+'°','td'))+sT([10,28],'A','pl')+sT([310,28],'B','pl')+sT([10,184],'C','pl')+sT([310,184],'D','pl')+sT([P[0],28],'P','pl')+sT([Q[0],184],'Q','pl')+sT([262,s.h?90:104],'E','pl'))},
+ note:s=>s.h?`The extra line cuts ∠PEQ into two parts: ${s.a}° (alt. ∠s) and ${s.b}° (alt. ∠s). Together, ∠PEQ = ${s.a}° + ${s.b}° = ${s.a+s.b}°.`:`∠BPE = ${s.a}°, ∠DQE = ${s.b}°, ∠PEQ = ${s.a+s.b}°.`,
+ tasks:[{q:'Change both angles a few times. What is the rule for ∠PEQ?',o:['∠PEQ = ∠BPE + ∠DQE','∠PEQ = 180° − ∠BPE','∠PEQ = 2 × ∠BPE'],c:0,why:'∠PEQ is always the sum of the other two angles.'},{q:'Draw the extra line through E to see why.',ok:s=>s.h===1,a:'The line through E is parallel to AB and CD.'},{q:'With the extra line, why is the top part of ∠PEQ equal to ∠BPE?',o:['alt. ∠s','corr. ∠s','int. ∠s'],c:0,why:'They make a Z shape between the parallel lines.'},{q:'Make ∠PEQ a right angle.',ok:s=>s.a+s.b===90,a:'The two angles add up to 90°.'},{q:'∠PEQ = 83° and ∠BPE = 47°. Find ∠DQE.',o:['36°','130°','50°'],c:0,why:'83° − 47° = 36°.'}]};
+const qdN=s=>s.t===90?(s.p===s.q?'square':'rectangle'):s.p===s.q?'rhombus':'parallelogram';
+const triV=(s)=>{const A=s.a,B=s.b,C=180-A-B,c=1,ab=Math.sin(C*D2R)/Math.sin(A*D2R),p=[ab*Math.cos(B*D2R),ab*Math.sin(B*D2R)],w=Math.max(1,p[0])-Math.min(0,p[0]),k=Math.min(180/w,140/p[1]),x0=30-Math.min(0,p[0])*k;return {A:[x0+p[0]*k,186-p[1]*k],B:[x0,186],C:[x0+k,186],cc:C}};
+XP[3]={t:'Reshape it',p:'Change the angles or the sides. Look for what always stays true.',s:{m:'tri',a:50,b:60,t:65,p:6,q:4,d:0},
+ ctl:s=>[{k:'m',l:'Shape',o:[['tri','Triangle'],['quad','Parallelogram']]}].concat(s.m==='tri'?[{k:'a',l:'∠BAC',a:20,b:100,d:5,fm:v=>v+'°'},{k:'b',l:'∠ABC',a:20,b:60,d:5,fm:v=>v+'°'}]:[{k:'t',l:'∠DAB',a:50,b:130,d:5,fm:v=>v+'°'},{k:'p',l:'AB',a:3,b:7,fm:v=>v+' cm'},{k:'q',l:'AD',a:3,b:7,fm:v=>v+' cm'},{k:'d',l:'Diagonals',o:[[0,'Hide'],[1,'Show']]}]),
+ view:s=>{if(s.m==='tri'){const {A,B,C,cc}=triV(s),D=[C[0]+70,186];return sSV(sPoly([A,B,C],'sfill')+sPoly([A,B,C],'sedge')+sL(C,D)+wV(A,B,C,24,'ha')+wV(B,A,C,24,'hb')+wV(C,A,B,24,'hc')+wV(C,A,D,18,'hd')+labV(A,B,C,42,s.a+'°','ta')+labV(B,A,C,44,s.b+'°','tb')+labV(C,A,B,42,cc+'°','tc')+labV(C,A,D,38,180-cc+'°','td')+sT([A[0],A[1]-12],'A','pl')+sT([B[0]-13,186],'B','pl')+sT([C[0],201],'C','pl')+sT([D[0]+11,186],'D','pl'))}
+  const c=Math.cos(s.t*D2R),n=Math.sin(s.t*D2R),pt=[[0,0],[s.p,0],[s.p+s.q*c,s.q*n],[s.q*c,s.q*n]],xs=pt.map(x=>x[0]),k=Math.min(24,250/(Math.max(...xs)-Math.min(...xs)),150/(s.q*n)),mx=(Math.max(...xs)+Math.min(...xs))/2,V=pt.map(x=>[160+(x[0]-mx)*k,108+s.q*n*k/2-x[1]*k]);const [A,B,C,D]=V,sq=s.p===s.q;
+  return sSV(sPoly(V,'sfill')+sPoly(V,'sedge')+qArw(V,1)+(sq?[[A,B],[B,C],[C,D],[D,A]].map(e=>sTick(...e,1,.32)).join(''):sTick(A,B,1,.32)+sTick(D,C,1,.32)+sTick(A,D,2,.32)+sTick(B,C,2,.32))+(s.t===90?qRt(V,1):wV(A,B,D,24,'ha')+wV(C,B,D,24,'ha')+wV(B,A,C,24,'hb')+wV(D,A,C,24,'hb')+labV(A,B,D,42,s.t+'°','ta')+labV(C,B,D,42,s.t+'°','ta')+labV(B,A,C,42,180-s.t+'°','tb')+labV(D,A,C,42,180-s.t+'°','tb'))+(s.d?sL(A,C,'thin')+sL(B,D,'thin'):'')+vLabs(V))},
+ note:s=>{if(s.m==='tri'){const c=180-s.a-s.b;return `Angle sum: ${s.a}° + ${s.b}° + ${c}° = 180°. Exterior angle ∠ACD = 180° − ${c}° = ${180-c}°, and ${s.a}° + ${s.b}° = ${s.a+s.b}°.${s.a===s.b&&s.a===60?' All three angles are 60°: an equilateral triangle.':s.a===s.b||s.a===c||s.b===c?' Two angles are equal: an isosceles triangle.':''}`}
+  const L=v=>Math.round(v*10)/10,a=L(Math.sqrt(s.p**2+s.q**2+2*s.p*s.q*Math.cos(s.t*D2R))),b=L(Math.sqrt(s.p**2+s.q**2-2*s.p*s.q*Math.cos(s.t*D2R)));return `ABCD is a <b>${qdN(s)}</b>. Opposite angles are equal, and ∠DAB + ∠ABC = 180° (int. ∠s).${s.d?` The diagonals bisect each other. AC = ${a} cm and BD = ${b} cm.${s.p===s.q?' They cross at right angles.':''}`:''}`},
+ tasks:[{q:'Make the exterior angle ∠ACD equal to 125°.',ok:s=>s.m==='tri'&&s.a+s.b===125,a:'The exterior angle is always the sum of ∠BAC and ∠ABC.'},{q:'Make an equilateral triangle.',ok:s=>s.m==='tri'&&s.a===60&&s.b===60,a:'Every angle is 60°.'},{q:'Change to the parallelogram. Make it a rhombus.',ok:s=>s.m==='quad'&&s.p===s.q&&s.t!==90,a:'A rhombus is a parallelogram with four equal sides.'},{q:'Show the diagonals. Then make their lengths equal, without making a square.',ok:s=>s.m==='quad'&&s.d===1&&s.t===90&&s.p!==s.q,a:'The diagonals of a rectangle are equal.'},{q:'Is every square a rectangle?',o:['Yes','No'],c:0,why:'A square has four right angles, so it is a special rectangle.'}]};
+XP[4]={t:'Add more sides',p:'Change the number of sides of a regular polygon. Cut it into triangles, or collect the exterior angles.',s:{n:5,v:'tri'},ctl:()=>[{k:'n',l:'Sides, <i>n</i>',a:3,b:12},{k:'v',l:'Show',o:[['tri','Triangles'],['ext','Exterior angles']]}],
+ view:s=>{const n=s.n,o=[s.v==='ext'?112:160,106],R=78,V=[...Array(n)].map((_,i)=>sP(o,R,270-180/n+360*i/n)),K=['ha','hb','hc','hd'];let h=sPoly(V,'sfill');
+  if(s.v==='tri'){for(let i=1;i<n-1;i++){const T=[V[0],V[i],V[i+1]],c=[(T[0][0]+T[1][0]+T[2][0])/3,(T[0][1]+T[1][1]+T[2][1])/3];h+=`<polygon points="${T.map(q=>fx(q[0])+','+fx(q[1])).join(' ')}" fill="var(--${K[(i-1)%4]})" opacity=".22"/>`+(i<n-2?sL(V[0],V[i+1],'dash'):'')+(n<10?sT(c,i,'sm'):'')}h+=sPoly(V,'sedge')}
+  else{const e=360/n,f=[262,106];h+=sPoly(V,'sedge');V.forEach((q,i)=>{const p=V[(i+n-1)%n],d=dirA(p,q);h+=sL(q,sP(q,26,d),'dash')+sWedge(q,18,d,e,K[i%4]);h+=sWedge(f,46,90+i*e,e,K[i%4])});h+=sDot(f)+sT([262,170],'one full turn','sm')}
+  return sSV(h)},
+ note:s=>{const n=s.n,e=Math.round(36000/n)/100;return s.v==='tri'?`${n} sides make ${n} − 2 = ${n-2} triangle${n>3?'s':''}. Sum of interior angles = ${n-2} × 180° = ${(n-2)*180}°.`:`The ${n} exterior angles always make one full turn of 360°. Each one is 360° ÷ ${n} ${360%n&&!Number.isInteger(e*10)?'≈':'='} ${360%n&&!Number.isInteger(e*10)?Math.round(e*10)/10:e}°.`},
+ tasks:[{q:'Find the polygon whose interior angles add up to 1080°.',ok:s=>s.n===8,a:'(8 − 2) × 180° = 1080°.'},{q:'Show the exterior angles. Change <i>n</i>. What happens to their total?',o:['It stays 360°','It gets bigger','It gets smaller'],c:0,why:'The exterior angles of any polygon make one full turn.'},{q:'Find the regular polygon with exterior angles of 36°.',ok:s=>s.n===10,a:'360° ÷ 36° = 10 sides.'},{q:'Find the regular polygon with interior angles of 150°.',ok:s=>s.n===12,a:'The exterior angle is 180° − 150° = 30°, and 360° ÷ 30° = 12.'}]};
+
+/* ================= cheat sheet ================= */
+const sumPic=t=>{const c=SUMS.find(x=>x.t===t),n=c.ph.length;return `<svg class="sv" viewBox="0 0 320 210" role="img" aria-label="${t}">${c.draw(()=>1,()=>1,n-1)}</svg>`};
+CS=[
+ ['Types of angles',`<table><tr><th>Type</th><th>Size</th></tr><tr><td>Acute</td><td>less than 90°</td></tr><tr><td>Right</td><td>90°</td></tr><tr><td>Obtuse</td><td>between 90° and 180°</td></tr><tr><td>Straight</td><td>180°</td></tr><tr><td>Reflex</td><td>between 180° and 360°</td></tr></table><p>Name an angle with three letters. The <b>middle letter is the vertex</b>: ∠ABC is at B.</p>`],
+ ['Complementary and supplementary',`<p><b>Complementary</b> angles add up to 90°.</p><p><b>Supplementary</b> angles add up to 180°.</p>`],
+ ['Angles on a straight line',`<p>They add up to 180°.</p><p class="csx">Reason: adj. ∠s on a str. line</p>`,()=>sumPic('Angles on a straight line')],
+ ['Angles at a point',`<p>They add up to 360°.</p><p class="csx">Reason: ∠s at a point</p>`,()=>sumPic('Angles at a point')],
+ ['Vertically opposite angles',`<p>They are equal.</p><p class="csx">Reason: vert. opp. ∠s</p>`,()=>sumPic('Vertically opposite angles')],
+ ['Corresponding angles (F)',`<p>Equal when the lines are parallel.</p><p class="csx">Reason: corr. ∠s, AB // CD</p>`,()=>sumPic('Corresponding angles')],
+ ['Alternate angles (Z)',`<p>Equal when the lines are parallel.</p><p class="csx">Reason: alt. ∠s, AB // CD</p>`,()=>sumPic('Alternate angles')],
+ ['Interior angles (C)',`<p>Add up to 180° when the lines are parallel.</p><p class="csx">Reason: int. ∠s, AB // CD</p>`,()=>sumPic('Interior angles')],
+ ['Prove that lines are parallel',`<p>Show <b>one</b> of these:</p><p>• corresponding angles are equal<br>• alternate angles are equal<br>• interior angles add up to 180°</p><p class="csx">Reason: converse of corr. ∠s, alt. ∠s or int. ∠s</p>`],
+ ['Triangles',`<p>Angle sum = 180° <span class="csx">(∠ sum of △)</span></p><p>Exterior angle = sum of the two interior opposite angles <span class="csx">(ext. ∠ of △)</span></p><p>Isosceles: the base angles are equal. Equilateral: each angle is 60°.</p>`,()=>sumPic('Exterior angle of a triangle')],
+ ['Quadrilaterals',`<p>Angle sum = 360°.</p><table><tr><th>Shape</th><th>Key facts</th></tr><tr><td>Parallelogram</td><td>opposite sides // and equal, opposite angles equal, diagonals bisect each other</td></tr><tr><td>Rectangle</td><td>parallelogram with right angles, diagonals equal</td></tr><tr><td>Rhombus</td><td>parallelogram with 4 equal sides, diagonals meet at 90° and bisect the angles</td></tr><tr><td>Square</td><td>rectangle and rhombus together</td></tr><tr><td>Trapezium</td><td>at least one pair of parallel sides</td></tr><tr><td>Kite</td><td>two pairs of equal adjacent sides, diagonals meet at 90°</td></tr></table>`],
+ ['Any polygon with n sides',`<p>Sum of interior angles</p>@@=(n-2)\\times180^{\\circ}@@<p>Sum of exterior angles</p>@@=360^{\\circ}@@<p>At each vertex: interior angle + exterior angle = 180°.</p>`,()=>sumPic('Interior angle sum of a polygon')],
+ ['Regular polygons',`<p>All sides are equal and all angles are equal.</p>@@\\text{each exterior angle}=\\frac{360^{\\circ}}{n}@@@@\\text{each interior angle}=180^{\\circ}-\\frac{360^{\\circ}}{n}@@@@n=\\frac{360^{\\circ}}{\\text{each exterior angle}}@@<p class="csx">To find n from an interior angle, find the exterior angle first.</p>`],
+ ['Names of polygons',`<table><tr><th>Sides</th><th>Name</th><th>Interior sum</th></tr>${[[3,'triangle'],[4,'quadrilateral'],[5,'pentagon'],[6,'hexagon'],[7,'heptagon'],[8,'octagon'],[9,'nonagon'],[10,'decagon']].map(([n,l])=>`<tr><td>${n}</td><td>${l}</td><td>${(n-2)*180}°</td></tr>`).join('')}</table>`],
+ ['Key steps: finding an angle',`<p>1. Mark what you know on the diagram.</p><p>2. Look for F, Z or C shapes, straight lines and triangles.</p><p>3. Write each angle with its working <b>and its reason</b>.</p><p>4. No link between two parallel lines? Extend a line, or draw a third parallel line.</p>`],
+ ['Constructions',`<p><b>Three sides:</b> draw one side, then two compass arcs. They meet at the third vertex.</p><p><b>An angle is given:</b> draw a side, mark the angle with the protractor, then measure along the new arm.</p><p><b>Parallelogram or rhombus:</b> use compass arcs to find the fourth vertex.</p><p class="csw">Leave your construction arcs. Do not rub them out.</p>`]
+].map(c=>c[2]?[c[0],c[1],c[2]()]:c);
+newQuestion();
+
+
 </script>
-<!-- FEEDBACK-OVERLAY END -->
 
 </body></html>

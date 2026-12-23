@@ -3,6 +3,9 @@
 <script src="../progress.js"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Number Patterns</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css">
+<script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
@@ -57,6 +60,7 @@ body.testing .prac{display:none!important}
 .eyebrow{margin:0;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center}
 .eyebrow .src{display:inline-flex;align-items:center;gap:6px}.eyebrow .src::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--acc);transform:rotate(45deg)}
 .eyebrow .btn{text-transform:none;letter-spacing:0}
+.src2{margin:-4px 0 0;font-size:13.5px;color:var(--ink-soft)}
 .paper h2{margin:0;font:700 clamp(21px,2.6vw,26px)/1.2 var(--f-display)}
 .qtext{font-size:16px;line-height:1.6}
 .qtext p{margin:0 0 6px}
@@ -238,6 +242,75 @@ details.ideas summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--
 .sgnchip{min-width:52px;justify-content:center;font:24px/1 var(--f-math)}
 @media(max-width:560px){.expr{font-size:23px}.res{font-size:20px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ================= maths answer boxes, keypad, look back, Explore, cheat sheet ================= */
+mf-box{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;min-width:84px;max-width:100%;min-height:44px;padding:1px 6px;margin:0 4px;border-radius:9px;border:2px dashed var(--acc);background:var(--slot);color:var(--ink);font-size:21px;line-height:1.2;cursor:text}
+mf-box.sm{min-width:62px}mf-box.wide{min-width:min(280px,100%);justify-content:flex-start}
+mf-box math-field{display:block;flex:1 1 auto;min-width:46px;max-width:100%;border:0;background:transparent;padding:2px;font-size:inherit;color:inherit;outline:none;--caret-color:var(--acc);--selection-background-color:#C7D2FE;--contains-highlight-background-color:transparent;--smart-fence-color:var(--ink);--placeholder-opacity:.5}
+mf-box math-field::part(virtual-keyboard-toggle),mf-box math-field::part(menu-toggle){display:none}
+mf-box input{width:100%;min-width:46px;border:0;background:transparent;font:20px var(--f-math);text-align:center;outline:none}
+mf-box:focus-within{border-style:solid;background:var(--card);box-shadow:0 0 0 3px var(--acc-soft)}
+mf-box.bad{border-color:var(--bad);background:var(--bad-soft)}mf-box.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+mf-box[disabled]{cursor:default}
+.frc.in mf-box{margin:0}
+.eqrows{overflow-y:visible;padding:3px}
+.keys{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.keys button{min-width:42px;height:40px;padding:2px 8px;border-radius:9px;border:1px solid var(--line);background:var(--paper);font:17px var(--f-math);cursor:pointer;display:inline-grid;place-items:center;line-height:1}
+.dgk{display:none}@media(pointer:coarse){.dgk{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%}}
+body.testing #csOpen,body.testing .ideas{display:none}
+.keys button:hover{border-color:var(--acc);background:var(--acc-soft)}
+.keys .frc{font-size:12px}.keys .frc>span{padding:0 2px}.keys .sqk{display:inline-block;width:9px;height:9px;border:1.3px solid currentColor;border-radius:2px;vertical-align:middle}
+.keys sup .sqk,.keys .frc .sqk{width:7px;height:7px}
+.ML__latex{white-space:nowrap}
+.frc.tf{font-size:.82em;line-height:1.1}
+/* levels row: Easy, Medium, Hard, Explore under the topic tabs */
+.lvrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:-8px}
+.lvrow .modeblurb{margin:0;flex:1 1 260px}
+.lvrow .modes button[data-mode="explore"][aria-pressed="true"]{background:#7C3AED;color:#fff}
+body.intest .lvrow{display:none}
+@media(max-width:560px){.lvrow .modes{width:100%}.lvrow .modes button{flex:1;padding:9px 6px}.tabs button{min-height:44px}}
+/* look back at a finished step */
+.step.back>.step-h{cursor:pointer;border-radius:16px}.step.back>.step-h:hover{background:var(--acc-soft)}
+.step.back>.step-h .pill::after{content:" · look back"}
+.step.open{border-color:#7C3AED;box-shadow:0 0 0 3px #EDE4FF}.step.open>.step-h .pill::after{content:" · close"}
+.bkbox{display:grid;gap:8px;border-top:1px dashed var(--line);padding-top:10px}
+.bkbox .bxv{display:inline-block;padding:0 8px;border-radius:7px;background:var(--ok-soft);border:1.5px solid var(--ok);margin:0 3px;font-family:var(--f-math)}
+.bkbox .eqrows{pointer-events:none}
+.pastbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;width:100%;padding:7px 12px;border-radius:10px;background:#F3ECFF;border:1px solid #7C3AED;color:#4C1D95;font-size:14px;font-weight:600}
+.diagram.past>*:not(.pastbar){pointer-events:none}
+/* Explore */
+.xc{display:grid;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.xr{display:grid;grid-template-columns:minmax(110px,auto) minmax(0,1fr) 74px;gap:10px;align-items:center;font-size:15px}
+.xr output{font:600 19px var(--f-math);text-align:right}.xr input[type=range]{width:100%;accent-color:#7C3AED;height:30px}
+.xs{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:15px}
+.xs button{border:1.5px solid var(--line);background:var(--card);border-radius:9px;padding:7px 13px;min-height:40px;cursor:pointer;font-weight:600}
+.xs button[aria-pressed="true"]{background:#7C3AED;border-color:#7C3AED;color:#fff}
+.xnote{margin:0;padding:10px 14px;border-radius:11px;background:var(--acc-soft);border:1px solid var(--acc);font-size:16px;line-height:1.7}
+.xt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;display:grid;gap:9px}
+.xt.now{border-color:#7C3AED;box-shadow:0 0 0 3px #EDE4FF}.xt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.xt.later{opacity:.55}.xt p{margin:0;font-size:16px}.xt .n{font-weight:700;color:#7C3AED}.xt.ok .n{color:var(--ok)}
+.xbig{font:26px/1.6 var(--f-math);margin:0;text-align:center;max-width:100%;overflow-x:auto;overflow-y:hidden}
+.xsvg{width:100%;max-width:560px;height:auto;display:block;touch-action:manipulation}
+.xsvg text{font:600 15px var(--f-math);fill:var(--ink)}.xsvg [data-x]{cursor:pointer}
+@media(max-width:560px){.xr{grid-template-columns:1fr 64px}.xr input{grid-column:1/-1;order:3}}
+/* cheat sheet */
+.cs{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.csbox{background:var(--card);border-radius:16px;border-top:5px solid var(--acc);max-width:1160px;width:100%;padding:18px 22px 24px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.csh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.csh h2{margin:0;font:700 25px var(--f-display)}
+.csg{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.csc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper);display:grid;gap:8px;align-content:start;min-width:0}
+.csc h3{margin:0;font:700 17px var(--f-body);color:var(--acc)}.csc p{margin:0;font-size:15.5px}.csc .m{display:block;font-size:20px;white-space:normal;line-height:1.7;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.csc .csx{font-size:14.5px;color:var(--ink-soft)}.csc .csw{font-size:14.5px;color:var(--bad)}
+.csc svg{width:100%;max-width:270px;height:auto;justify-self:center}.csc svg text{font:600 13px var(--f-math);fill:var(--ink)}
+.csc table{border-collapse:collapse;font-size:14px;width:100%}.csc td,.csc th{border:1px solid var(--line);padding:4px 6px;text-align:center}
+body.csopen{overflow:hidden}
+@media print{body.csopen>*:not(.cs){display:none!important}body.csopen{overflow:visible}.cs{position:static;background:none;padding:0}.csbox{box-shadow:none;border:0}.csh .row{display:none}.csc{break-inside:avoid}}
+.keys .kf{display:inline-block;white-space:nowrap}
+.tfields{display:flex;flex-wrap:wrap;gap:10px 16px}.tfields label{display:grid;gap:4px;font:600 13px var(--f-body);color:var(--ink-soft)}
+.tfields input{font:16px var(--f-body);padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-width:200px}.tfields input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.twho{font:600 15px var(--f-body);color:var(--ink-soft)}.revise{margin:0;padding-left:20px;display:grid;gap:6px}
+@media(max-width:560px){.tfields input{min-width:0;width:100%}.tfields label{flex:1 1 140px}}
+.frc{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 2px;font-family:var(--f-math)}
+.frc>span:first-child{border-bottom:1.5px solid currentColor}.frc>span{padding:0 3px}
 </style></head><body>
 <div class="page">
   <header class="top">
@@ -246,12 +319,7 @@ details.ideas summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--
       <p>Sec 1 · Chapter 7: spot the rule, find any term, and build the general term T<sub>n</sub>.</p>
     </div>
     <div class="topR">
-      <div class="toprow"><button class="btn tbtn" id="tOpen" type="button">Test yourself</button>
-      <div class="modes" role="group" aria-label="Difficulty" id="modes">
-        <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
-        <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
-        <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
-      </div></div>
+      <div class="toprow"><button class="btn tbtn" id="csOpen" type="button">Cheat sheet</button><button class="btn tbtn" id="tOpen" type="button">Test yourself</button></div>
       <div class="overall" aria-live="polite">
         <div class="t"><span id="overallText"></span><span id="overallSub"></span></div>
         <div class="bar"><i id="overallBar"></i></div>
@@ -260,18 +328,24 @@ details.ideas summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--
   </header>
   <section class="tpanel" id="tIntro" hidden><h2>Test yourself</h2>
    <p>8 questions covering the whole chapter:</p>
-   <ul><li>Missing terms (2)</li><li>Finding a term from T<sub>n</sub> (2)</li><li>Finding the general term (2)</li><li>Patterns in figures (2)</li></ul>
-   <p>They are numbered 1 to 8 and you can move between them in any order. The test bar has the only <b>Hint</b> and <b>Show me</b> buttons, and they help with the step you are on.</p>
-   <p>Wrong attempts are not penalised. No help = <b>1 mark</b> (green). A hint = <b>½ mark</b> (yellow). “Show me” = <b>0 marks</b> (red) for that question.</p>
+   <ul id="tPlanList"></ul>
+   <p>Each question is worth <b>10 points</b>. You can move between the questions in any order and submit whenever you are ready. The test bar has the only <b>Hint</b> and <b>Show solution</b> buttons. They help with the step you are on.</p>
+   <div class="tfields"><label>Name<input id="tName" type="text" autocomplete="name" maxlength="60" required></label><label>Class<input id="tClass" type="text" maxlength="20" required></label></div>
    <p class="help" id="tLast"></p>
    <div class="row"><button class="btn primary" id="tStart" type="button">Start</button><button class="btn" id="tCancel" type="button">Back to practice</button></div></section>
-  <section class="tpanel" id="tResult" hidden><h2>Your results</h2><p class="tscore" id="tScore"></p><p id="tCounts"></p><div style="overflow-x:auto"><table class="ttab" id="tTable"></table></div>
+  <section class="tpanel" id="tResult" hidden><h2>Your results</h2><p class="twho" id="tWho"></p><p class="tscore" id="tScore"></p><p id="tCounts"></p><div style="overflow-x:auto"><table class="ttab" id="tTable"></table></div>
+   <h3 style="margin:6px 0 0;font:700 18px var(--f-display)">Revise next</h3><ul class="revise" id="tRevise"></ul>
    <div class="row"><button class="btn primary" id="tRetry" type="button">Try again</button><button class="btn" id="tBack" type="button">Back to practice</button></div></section>
   <section class="tbar" id="tBar" hidden><span class="tqn" id="tQn"></span>
    <div class="row nav"><button class="btn small" id="tPrev" type="button" aria-label="Previous question">‹<span class="wd"> Prev</span></button><div class="tdots" id="tDots"></div><button class="btn small" id="tNextQ" type="button" aria-label="Next question"><span class="wd">Next </span>›</button></div>
-   <div class="row" style="margin-left:auto"><button class="btn small hintb" id="tHint" type="button">Hint</button><button class="btn small showb" id="tShow" type="button">Show me</button><button class="btn small" id="tEnd" type="button">Finish test</button><button class="btn small soft" id="tQuit" type="button">Quit test</button></div></section>
+   <div class="row" style="margin-left:auto"><button class="btn small hintb" id="tHint" type="button">Hint</button><button class="btn small showb" id="tShow" type="button">Show solution</button><button class="btn small" id="tEnd" type="button">Submit test</button><button class="btn small soft" id="tQuit" type="button">Quit test</button></div></section>
   <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
-  <p class="modeblurb" id="modeblurb"></p>
+  <div class="lvrow"><div class="modes" role="group" aria-label="Level" id="modes">
+    <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
+    <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
+    <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+    <button type="button" data-mode="explore" aria-pressed="false">Explore</button>
+  </div><p class="modeblurb" id="modeblurb"></p></div>
   <div class="grid" id="main">
     <section class="paper" id="paper" aria-label="Question"></section>
     <section class="steps" id="steps" aria-label="Working"></section>
@@ -279,6 +353,7 @@ details.ideas summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--
   <div class="foot"><button class="link" id="reset" type="button">Reset my progress</button></div>
   <p class="credit">Made By WONJON</p>
 </div>
+<div class="cs" id="cs" hidden role="dialog" aria-modal="true" aria-label="Cheat sheet"><div class="csbox"><div class="csh"><h2>Number Patterns: cheat sheet</h2><div class="row"><button class="btn small" type="button" id="csPrint">Print</button><button class="btn small primary" type="button" id="csClose">Close</button></div></div><div class="csg" id="csBody"></div></div></div>
 <script>
 'use strict';
 /* ================= helpers ================= */
@@ -292,6 +367,78 @@ const val=(x,...a)=>typeof x==='function'?x(...a):x;
 function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
 function shake(e){if(!e)return;e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
 function onEnter(inputs,fn){inputs.forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fn()}}))}
+/* ================= maths answer boxes (MathLive) =================
+   <mf-box> behaves like a text input: .value is plain text ("3/4", "33 1/3", "n^2+1"), but the student sees typeset maths. */
+try{if(window.MathfieldElement){MathfieldElement.fontsDirectory='https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/';MathfieldElement.soundsDirectory=null}}catch(e){}
+const HAS_MF=()=>!!(window.customElements&&customElements.get('math-field'));
+function MK(t){try{return MathLive.convertLatexToMarkup(t,{defaultMode:'inline-math'})}catch(e){return `<i>${l2p(t).replace(/</g,'&lt;')}</i>`}}
+/* LaTeX from the box -> plain text */
+function l2p(L){let s=String(L||'').replace(/\\left|\\right|\\bigl?|\\bigr?|\\displaystyle|\\textstyle/g,'').replace(/\\lparen/g,'(').replace(/\\rparen/g,')').replace(/\\placeholder(\[[^\]]*\])*\{[^}]*\}/g,'');
+ let i=0;const grp=()=>{while(s[i]===' ')i++;if(s[i]==='{'){i++;const r=run('}');i++;return r}if(s[i]==='\\')return cmd();return s[i]===undefined?'':s[i++]};
+ const atom=x=>/^(\d+(\.\d+)?|[a-zπθ])?$/.test(x)?x:`(${x})`;
+ function cmd(){let m=/^\\([a-zA-Z]+|.)/.exec(s.slice(i));if(!m){i++;return ''}i+=m[0].length;const c=m[1];
+  if(/^[dt]?frac$/.test(c)){const a=grp(),b=grp();return a===''&&b===''?'':`\u0001${atom(a)}/${atom(b)}\u0002`}
+  if(c==='sqrt'){if(s[i]==='['){const e=s.indexOf(']',i),n=s.slice(i+1,e);i=e+1;return `root(${n},${grp()})`}return `sqrt(${grp()})`}
+  if(['text','mathrm','operatorname','mathit','mathbf','textrm','mathnormal','mathsf'].includes(c))return grp();
+  return {times:'*',cdot:'*',ast:'*',div:'/',pi:'π',theta:'θ',degree:'°',circ:'°',',':' ',';':' ',':':' ',' ':' ',quad:' ',$:'$','%':'%',colon:':',ne:'≠',le:'≤',ge:'≥',angle:'∠',pounds:'£',euro:'€',yen:'¥',differentialD:'d',exponentialE:'e',imaginaryI:'i'}[c]??''}
+ function run(end){let o='';while(i<s.length&&s[i]!==end){const ch=s[i];
+   if(ch==='\\')o+=cmd();else if(ch==='{'){i++;o+=run('}');i++}
+   else if(ch==='^'){i++;const e=grp();o+=e==='°'?'°':e===''?'':'^'+(/^(\d|[a-z])$/.test(e)?e:`(${e})`)}
+   else if(ch==='_'){i++;o+='_'+grp()}else{o+=ch===' '?'':ch==='−'?'-':ch;i++}}return o}
+ let o=run(null).replace(/\u00a0/g,' ');
+ /* fractions: 33 followed by 1/3 is a mixed number; next to letters or brackets keep it together */
+ return o.replace(/(.?)\u0001([^\u0001\u0002]*)\u0002(.?)/gs,(m,a,f,b)=>{const num=/^\d+\/\d+$/.test(f);if(num&&/\d/.test(a))return `${a} ${f}${b}`;const lone=(a===''||/[=:(+\-*]/.test(a)||a===' ')&&(b===''||/[=:)+\-*%°]/.test(b)||b===' ');return a+(lone?f:`(${f})`)+b}).replace(/[\u0001\u0002]/g,'').replace(/ {2,}/g,' ').trim()}
+/* plain text -> LaTeX */
+function p2l(p){let s=String(p).replace(/[−–]/g,'-').replace(/½/g,'1/2').replace(/¼/g,'1/4').trim();
+ s=s.replace(/\((\d+(?:\.\d+)?)\)\/\((\d+(?:\.\d+)?)\)/g,'\\frac{$1}{$2}').replace(/(\d+)\s+(\d+)\/(\d+)/g,'$1\\frac{$2}{$3}').replace(/(\d+(?:\.\d+)?|[a-zπ])\/(\d+(?:\.\d+)?|[a-zπ])/g,'\\frac{$1}{$2}');
+ return s.replace(/\^\(([^)]*)\)/g,'^{$1}').replace(/\^(\d+)/g,'^{$1}').replace(/²/g,'^{2}').replace(/³/g,'^{3}').replace(/\*|×/g,'\\times ').replace(/÷/g,'\\div ').replace(/π/g,'\\pi ').replace(/θ/g,'\\theta ').replace(/°/g,'^{\\circ}').replace(/%/g,'\\%').replace(/\$/g,'\\$').replace(/ /g,'\\,')}
+class MfBox extends HTMLElement{
+ connectedCallback(){if(this._f)return;let f;
+  if(HAS_MF()){f=document.createElement('math-field');f.setAttribute('math-virtual-keyboard-policy','manual');
+   const ph=this.getAttribute('placeholder');if(ph)f.setAttribute('placeholder',/[a-z]{2,}/.test(ph.replace(/^e\.g\.\s*/,''))?'\\text{'+ph+'}':'\\text{e.g. }'+p2l(ph.replace(/^e\.g\.\s*/,'')));}
+  else{f=document.createElement('input');f.autocomplete='off'}
+  f.setAttribute('aria-label',this.getAttribute('aria-label')||'answer');this._f=f;this.appendChild(f);
+  if(HAS_MF()){try{f.inlineShortcuts={'*':'\\times','pi':'\\pi','theta':'\\theta','sqrt':'\\sqrt{#?}'};f.mathModeSpace='\\,';f.smartFence=true;f.menuItems=[]}catch(e){}}
+  if(this._v==null&&this.hasAttribute('value'))this._v=this.getAttribute('value');if(this._v!=null)this.value=this._v;if(this.hasAttribute('latex')&&f.tagName==='MATH-FIELD')f.setValue(this.getAttribute('latex'),{silenceNotifications:true});if(this._d||this.hasAttribute('disabled'))this.disabled=true;
+  f.addEventListener('input',()=>this.classList.remove('bad'));
+  this.addEventListener('focusin',()=>{MfBox.last=this});
+  this.addEventListener('mousedown',e=>{if(e.target===this&&!this.disabled){e.preventDefault();this.focus()}})}
+ get latex(){const f=this._f;return f&&f.tagName==='MATH-FIELD'?f.getValue('latex'):p2l(this.value)}
+ get value(){const f=this._f;if(!f)return this._v||'';return f.tagName==='MATH-FIELD'?l2p(f.getValue('latex')):f.value}
+ set value(v){this._v=v==null?'':String(v);const f=this._f;if(!f)return;if(f.tagName==='MATH-FIELD')f.setValue(p2l(this._v),{silenceNotifications:true});else f.value=this._v}
+ get disabled(){return this.hasAttribute('disabled')}
+ set disabled(d){this._d=!!d;this.toggleAttribute('disabled',!!d);const f=this._f;if(f){f.tagName==='MATH-FIELD'?(f.readOnly=!!d,f.tabIndex=d?-1:0):f.disabled=!!d}}
+ focus(o){if(this._f&&!this.disabled)try{this._f.focus(o)}catch(e){}}
+}
+customElements.define('mf-box',MfBox);
+/* on-screen keypad */
+const SQK='<span class="sqk"></span>',FRK=`<span class="frc"><span>${SQK}</span><span>${SQK}</span></span>`;
+const KEYDEF={frac:[FRK,'\\frac{#@}{#?}','fraction'],mix:[SQK+FRK,'#@\\frac{#?}{#?}','mixed number'],pow:[SQK+`<sup>${SQK}</sup>`,'#@^{#?}','power'],sq:[SQK+'<sup>2</sup>','#@^{2}','squared'],cu:[SQK+'<sup>3</sup>','#@^{3}','cubed'],
+ root:[MKs('\\sqrt{\\square}'),'\\sqrt{#0}','square root'],par:['( )','\\left(#0\\right)','brackets'],times:['×','\\times ','times'],div:['÷','\\div ','divide'],plus:['+','+','plus'],neg:['−','-','minus or negative sign'],dot:['.','.','decimal point'],eq:['=','=','equals'],
+ pi:['π','\\pi ','pi'],theta:['θ','\\theta ','theta'],deg:['°','^{\\circ}','degrees'],n:['<i>n</i>','n','n'],x:['<i>x</i>','x','x'],lt:['←','moveToPreviousChar','move left'],rt:['→','moveToNextChar','move right'],bk:['⌫','deleteBackward','delete']};
+function MKs(t){try{return MathLive.convertLatexToMarkup(t)}catch(e){return '√'}}
+function keypad(set,host){const box=document.createElement('div');box.className='keys';box.setAttribute('role','group');box.setAttribute('aria-label','Maths keypad');
+ const target=()=>{const all=[...val0(host).querySelectorAll('mf-box')].filter(x=>!x.disabled&&x.offsetWidth);return all.includes(MfBox.last)?MfBox.last:all.find(x=>!x.classList.contains('good'))};
+ set.concat(['lt','rt','bk']).forEach(k=>{const d=KEYDEF[k],b=document.createElement('button');b.type='button';b.innerHTML=`<span class="kf">${d[0]}</span>`;b.title=d[2];b.setAttribute('aria-label',d[2]);b.dataset.key=k;b.addEventListener('mousedown',e=>e.preventDefault());
+  b.addEventListener('click',()=>{const t=target();if(!t)return;const f=t._f;
+   if(f.tagName!=='MATH-FIELD'){f.value=k==='bk'?f.value.slice(0,-1):f.value+({frac:'/',mix:' ',sq:'^2',cu:'^3',pow:'^',root:'sqrt(',par:'(',times:'×',div:'÷',pi:'π',theta:'θ',deg:'°',neg:'-'}[k]||(d[0].length===1?d[0]:''));f.focus();return}
+   f.focus();MfBox.last=t;if(['lt','rt','bk'].includes(k))f.executeCommand(d[1]);else f.insert(d[1],{focus:true,selectionMode:'placeholder'});f.dispatchEvent(new Event('input',{bubbles:true}))});box.appendChild(b)});
+ const dg=document.createElement('div');dg.className='dgk';[...'1234567890'].concat(set.includes('dot')?[]:['.']).forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=k;b.dataset.key=k;b.setAttribute('aria-label',k==='.'?'decimal point':k);b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>{const t=target();if(!t)return;const f=t._f;f.focus();if(f.tagName==='MATH-FIELD')f.insert(k,{focus:true});else f.value+=k;f.dispatchEvent(new Event('input',{bubbles:true}))});dg.appendChild(b)});box.prepend(dg);
+ return box}
+const val0=x=>typeof x==='function'?x():x;
+function addKeys(host,set){if(!host.querySelector('mf-box')||host.querySelector('.keys'))return;const k=keypad(set,()=>host);const c=host.querySelector('.chk');const row=c&&c.closest('.row');if(row)row.before(k);else host.appendChild(k)}
+/* work out typed working such as 2500×3 or ½×5×(4+6): used to tell correct working from a wrong answer */
+function evalP(raw){let s=String(raw).replace(/[−–]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/[$%°,]/g,'').replace(/π/g,'p').replace(/²/g,'^2').replace(/³/g,'^3').replace(/(\d+)\s+(\d+)\/(\d+)/g,'($1+$2/$3)').replace(/\s+/g,'').replace(/sqrt/g,'r').replace(/^[a-zA-Z]=/,'');let i=0;
+ const ex=()=>{let v=te();while(s[i]==='+'||s[i]==='-'){const o=s[i++],w=te();v=o==='+'?v+w:v-w}return v};
+ const te=()=>{let v=un();for(;;){const c=s[i];if(c==='*'){i++;v*=un()}else if(c==='/'){i++;v/=un()}else if(c&&/[\dpr(.]/.test(c))v*=po();else return v}};
+ const un=()=>{if(s[i]==='-'){i++;return -un()}if(s[i]==='+')i++;return po()};
+ const po=()=>{const b=at();if(s[i]==='^'){i++;return Math.pow(b,un())}return b};
+ const at=()=>{if(s[i]==='('){i++;const v=ex();if(s[i]!==')')throw 0;i++;return v}if(s[i]==='p'){i++;return Math.PI}if(s[i]==='r'){i++;return Math.sqrt(at())}const m=/^\d*\.?\d+|^\d+\.?/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;return +m[0]};
+ try{if(!s)return null;const v=ex();return i===s.length&&isFinite(v)?v:null}catch(e){return null}}
+/* typeset any leftover plain a/b or n^2 in running text */
+function typeset(root){if(!root)return;{const o=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(o.nextNode()){const t=o.currentNode;if(/(^|[^\d.,/])1 units\b/.test(t.data)&&!t.parentElement.closest('script,style,mf-box'))t.data=t.data.replace(/(^|[^\d.,/])1 units\b/g,(m,a)=>a+'1 unit')}}const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:t=>/\d\/\d|[a-z\d)]\^\d|[½¼¾]/.test(t.data)&&!t.parentElement.closest('mf-box,svg,.ML__latex,.src2,input,textarea,.frc')?1:3});const L=[];while(w.nextNode())L.push(w.currentNode);
+ L.forEach(t=>{const h=t.data.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/(^|[^\d/.])(?:(\d+) )?(\d+)\/(\d+)(?![\d/])/g,(m,a,b,n,d)=>`${a}${b||''}<span class="frc tf"><span>${n}</span><span>${d}</span></span>`).replace(/([a-z])\^(\d+)/g,'<i>$1</i><sup>$2</sup>').replace(/([\d)])\^(\d+)/g,'$1<sup>$2</sup>').replace(/[½¼¾]/g,m=>`<span class=\"frc tf\"><span>${m==='¾'?3:1}</span><span>${m==='½'?2:4}</span></span>`);const s=document.createElement('span');s.innerHTML=h;t.replaceWith(...s.childNodes)})}
+
 /* numbers */
 const fmt=v=>{if(!isFinite(v))return '?';const a=Math.abs(v);const s=Number.isInteger(a)?String(a):String(+a.toFixed(2));return (v<0&&s!=='0'?MINUS:'')+s};
 const pN=v=>v<0?`(${fmt(v)})`:fmt(v);
@@ -301,7 +448,7 @@ const N='<i>n</i>';
 const Tk=k=>`<i>T</i><sub>${k}</sub>`;
 const TN=Tk(N);
 const sq=x=>`${x}<sup>2</sup>`,cu=x=>`${x}<sup>3</sup>`;
-function fracH(n,d){if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;if(d===1)return fmt(n);return `${n<0?MINUS:''}<span class="fr2">${Math.abs(n)}/${d}</span>`}
+function fracH(n,d){if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;if(d===1)return fmt(n);return `${n<0?MINUS:''}<span class="frc"><span>${Math.abs(n)}</span><span>${d}</span></span>`}
 /* dn + c, written the way the textbook does (12 − 5n when the n-part is negative and the constant positive) */
 function linH(d,c){if(d===0)return fmt(c);const dn=(d===1?'':d===-1?MINUS:fmt(d))+N;
  if(d<0&&c>0)return `${fmt(c)} ${MINUS} ${d===-1?'':fmt(-d)}${N}`;return dn+(c?sgn(c):'')}
@@ -334,7 +481,7 @@ const near=(g,a)=>{const v=typeof a==='object'?a.v:a,tol=typeof a==='object'&&a.
 const ansTxt=a=>{if(a&&a.txt)return a.txt;const v=typeof a==='object'?a.v:a;return Number.isInteger(v)?String(v):String(+v.toFixed(2))};
 
 /* ================= state, progress ================= */
-const MODES={easy:'Easy',medium:'Medium',hard:'Hard'};
+const MODES={easy:'Easy',medium:'Medium',hard:'Hard',explore:'Explore'};
 const KEY='numberPatterns.v1';
 let P=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{c:{}}}catch(e){return{c:{}}}})();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
@@ -344,66 +491,68 @@ let TEST=null;
 
 /* ================= the step engine ================= */
 function makeQ(tab,mode){const tb=TABS.find(t=>t.id===tab);let q,g=0;do{q=tb.gen(mode)}while(q.key&&q.key===G.last[tab+mode]&&g++<10);G.last[tab+mode]=q.key;
- q.flags={hint:0,show:0};q.tab=tab;q.mode=mode;q.st=q.st||{};return q}
-function newQ(){G.q=makeQ(G.tab,G.mode);G.cur=0;renderAll();window.scrollTo({top:Math.min(window.scrollY,($('#tabs').offsetTop||0)-10)})}
+ q.flags={hint:0,show:0};q.tab=tab;q.mode=mode;q.st=q.st||{};q.st.k=0;return q}
+function newQ(){if(G.mode==='explore'){renderTop();xpStart();window.scrollTo({top:Math.min(window.scrollY,($('#tabs').offsetTop||0)-10)});return}G.q=makeQ(G.tab,G.mode);G.cur=0;renderAll();window.scrollTo({top:Math.min(window.scrollY,($('#tabs').offsetTop||0)-10)})}
 function renderAll(){renderTop();renderPaper();renderSteps()}
 function renderTop(){const tabs=$('#tabs');tabs.innerHTML='';
  TABS.forEach(t=>{const b=el('button',null,`<span class="ic">${t.ic}</span>${t.name}<span class="tc">${count(t.id,G.mode)}</span>`);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',t.id===G.tab);b.onclick=()=>{if(TEST)return;G.tab=t.id;newQ()};tabs.appendChild(b)});
+ const ta=tabs.querySelector('[aria-selected="true"]');if(ta&&tabs.scrollWidth>tabs.clientWidth)tabs.scrollLeft=ta.offsetLeft-tabs.offsetLeft-40;
  $('#modes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===G.mode));
- const tb=TABS.find(t=>t.id===G.tab);$('#modeblurb').innerHTML=`${MODES[G.mode]}: ${tb.blurb[G.mode]}`;
+ const tb=TABS.find(t=>t.id===G.tab);$('#modeblurb').innerHTML=`${MODES[G.mode]}: ${tb.blurb[G.mode]}`;typeset($('#modeblurb'));
  let tot=0;for(const k in P.c)for(const m in P.c[k])tot+=P.c[k][m];
  $('#overallText').textContent=`${tot} question${tot===1?'':'s'} completed`;$('#overallSub').textContent=`${MODES[G.mode]} · ${tb.name}: ${count(G.tab,G.mode)}`;
  $('#overallBar').style.width=Math.min(100,tot/40*100)+'%'}
 function count(t,m){return (P.c[t]&&P.c[t][m])||0}
 function renderPaper(){const q=G.q,p=$('#paper');const tb=TABS.find(t=>t.id===q.tab);
  const eb=TEST?`Test question ${TEST.i+1} of ${TPLAN.length} · ${TPLAN[TEST.i].label}`:`${tb.name} · ${MODES[q.mode]}`;
- p.innerHTML=`<p class="eyebrow"><span class="src">${eb}</span>${TEST?'':'<button class="btn small" id="newQ" type="button">New question</button>'}</p><h2>${q.title}</h2>${q.prompt?`<div class="qtext">${q.prompt}</div>`:''}<div class="diagram" id="board"></div><details class="ideas"><summary>Key ideas</summary>${tb.ideas}</details>`;
- const nb=$('#newQ');if(nb)nb.onclick=newQ;drawBoard()}
-function drawBoard(){const b=$('#board');if(!b||!G.q)return;b.innerHTML=G.q.board(G.q);if(b.querySelector('.exwrap'))requestAnimationFrame(()=>drawArcs(b))}
+ p.innerHTML=`<p class="eyebrow"><span class="src">${eb}</span>${TEST?'':'<button class="btn small" id="newQ" type="button">New question</button>'}</p>${q.src?`<p class="src2">${/^Adapted/.test(q.src)?q.src:'Adapted from '+q.src}</p>`:''}<h2>${q.title}</h2>${q.prompt?`<div class="qtext">${q.prompt}</div>`:''}<div class="diagram" id="board"></div><details class="ideas"><summary>Key ideas</summary>${tb.ideas}</details>`;
+ typeset(p);const nb=$('#newQ');if(nb)nb.onclick=newQ;drawBoard()}
+function drawBoard(){const b=$('#board');if(!b||!G.q)return;boardOf(b,G.q);typeset(b);if(b.querySelector('.exwrap'))requestAnimationFrame(()=>drawArcs(b))}
 function renderSteps(){const q=G.q,box=$('#steps');box.innerHTML='';G.dnd=null;
  q.steps.forEach((s,i)=>{const st=el('section','step '+(i<G.cur?'done':i===G.cur?'now':'locked'));
   st.innerHTML=`<div class="step-h"><span class="num">${i<G.cur?'✓':i+1}</span><h3>${val(s.title,q)}</h3><span class="pill">${i<G.cur?'Done':i===G.cur?'Now':'Later'}</span></div>`;
-  if(i<G.cur&&s.doneH){st.appendChild(el('div','step-b',`<div class="doneline">${s.doneH}</div>`))}
+  if(i<G.cur)backStep(st,s,i,q);if(i<G.cur&&s.doneH){st.appendChild(el('div','step-b',`<div class="doneline">${s.doneH}</div>`))}
   else if(i===G.cur){const b=el('div','step-b');st.appendChild(b);box.appendChild(st);mountStep(s,b);return}
   box.appendChild(st)});
- if(G.cur>=q.steps.length)box.appendChild(finishCard());drawBoard()}
+ if(G.cur>=q.steps.length)box.appendChild(finishCard());drawBoard();typeset(box)}
 function mountStep(s,b){const body=el('div','sb'),fb=el('p','fb');fb.setAttribute('aria-live','polite');b.appendChild(body);b.appendChild(fb);
- const c={q:G.q,el:body,step:s,tries:0,
-  fb(msg,kind){fb.className='fb'+(msg?' '+(kind||'bad'):'');fb.innerHTML=msg||'';if(msg&&kind!=='good'&&kind!=='hint')shake(fb)},
-  done(h){if(s.doneOnce)return;s.doneOnce=true;s.doneH=h;G.cur++;renderSteps();if(G.cur>=G.q.steps.length)onFinish();else{const n=$('.step.now');if(n&&n.getBoundingClientRect().top>window.innerHeight-80)n.scrollIntoView({behavior:'smooth',block:'center'})}},
+ const c={q:G.q,el:body,step:s,k:G.cur,_tries:0,get tries(){return this._tries},set tries(v){if(TEST&&v>this._tries)tWrong(this.q,this.k);this._tries=v},
+  fb(msg,kind){fb.className='fb'+(msg?' '+(kind||'bad'):'');fb.innerHTML=msg||'';typeset(fb);if(msg&&kind!=='good'&&kind!=='hint')shake(fb)},
+  done(h){if(s.doneOnce)return;s.doneOnce=true;s.doneH=h;G.cur++;G.q.st.k=G.cur;snapStep(G.q,s,G.cur-1);renderSteps();if(G.cur>=G.q.steps.length)onFinish();else{const n=$('.step.now');if(n&&n.getBoundingClientRect().top>window.innerHeight-80)n.scrollIntoView({behavior:'smooth',block:'center'})}},
   redraw:drawBoard};
- s.ctx=c;s.mount(c);
+ s.ctx=c;s.mount(c);addKeys(b,s.keys||['frac','neg','plus']);typeset(b);
  const tools=el('div','row tools prac');
  const h=el('button','btn small','Hint');h.type='button';h.onclick=()=>{G.q.flags.hint++;c.fb(val(s.hint,G.q),'hint')};tools.appendChild(h);
- const sh=el('button','btn small soft','Show me');sh.type='button';sh.onclick=()=>{G.q.flags.show++;s.solve(c)};tools.appendChild(sh);
- b.appendChild(tools);const f=body.querySelector('input');if(f&&window.matchMedia('(min-width:900px)').matches)setTimeout(()=>f.focus({preventScroll:true}),30)}
+ const sh=el('button','btn small soft','Show solution');sh.type='button';sh.onclick=()=>{G.q.flags.show++;s.solve(c)};tools.appendChild(sh);
+ b.appendChild(tools);const f=body.querySelector('mf-box');if(f&&window.matchMedia('(min-width:900px)').matches)setTimeout(()=>f.focus({preventScroll:true}),30)}
 function onFinish(){const q=G.q;if(TEST){tDone();return}
  P.c[q.tab]=P.c[q.tab]||{};P.c[q.tab][q.mode]=(P.c[q.tab][q.mode]||0)+1;save();renderTop()}
 function finishCard(){const q=G.q;
- if(TEST){const r=tResOf(q.flags);const f=el('div','finish'+(r==='c'?'':' '+r));
-  f.innerHTML=`<div class="fh"><div><h3>Question ${TEST.i+1} done: ${TRES[r].toLowerCase()}</h3><p>${r==='c'?'No help used.':r==='p'?'A hint was used.':'“Show me” was used.'}</p></div><button class="btn primary tNext" type="button">${tAllDone(true)?'See my results':'Next question'}</button></div>`;
+ if(TEST){const pts=tPts(q),r=tCls(pts),used=tUsed(q);const f=el('div','finish'+(r==='c'?'':' '+r));
+  f.innerHTML=`<div class="fh"><div><h3>Question ${TEST.i+1} done: ${pts} / 10</h3><p>${tDoneTxt({used})}</p></div><button class="btn primary tNext" type="button">${tAllDone(true)?'See my results':'Next question'}</button></div>`;
   f.querySelector('.tNext').onclick=()=>{if(!TEST)return;if(tAllDone())tFinish();else tGo(tNextOpen())};return f}
  const f=el('div','finish');
  f.innerHTML=`<div class="fh"><div><h3>Well done!</h3><p>${q.finishMsg||'You have finished this question.'}</p></div><button class="btn primary" type="button">New question</button></div>`;
  f.querySelector('button').onclick=newQ;return f}
 
 /* ================= step builders ================= */
-function boxH(i,cls){return `<input class="box${cls?' '+cls:''}" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="answer box ${+i+1}">`}
+function boxH(i,cls){return `<mf-box class="box${cls?' '+cls:''}" data-i="${i}" aria-label="answer box ${+i+1}"></mf-box>`}
 const marks=h=>h.replace(/\[\[(\d+)(?::(\w+))?\]\]/g,(_,i,c)=>boxH(i,c));
 /* number boxes. o: title, pre, body (with [[i]] boxes), ans[], wrong(bad,got,tries), hint, doneH, onOk, parse */
 function S_num(o){
  const finish=(c,shown)=>{o.onOk&&o.onOk(c.q,shown);c.done(val(o.doneH,c.q,shown))};
  return {title:o.title,hint:o.hint,
  mount(c){c.el.innerHTML=(o.pre?`<p class="help">${val(o.pre,c.q)}</p>`:'')+`<div class="eqrows">${marks(val(o.body,c.q))}</div><div class="row"><button type="button" class="btn primary chk">Check</button></div>`;
-  const ins=[...c.el.querySelectorAll('input.box')];const ans=val(o.ans,c.q);
+  const ins=[...c.el.querySelectorAll('mf-box')];const ans=val(o.ans,c.q);
   const check=()=>{const empty=ins.find(x=>!x.value.trim());if(empty){shake(empty);empty.focus();c.fb(ins.length>1?'Fill in every box first.':'Type your answer in the box first.','hint');return}
    const bad=[],got=[];ins.forEach(x=>{const i=+x.dataset.i;const g=(o.parse||parseNum)(x.value);got[i]=g;const ok=near(g,ans[i]);x.classList.toggle('good',ok);x.classList.toggle('bad',!ok);if(!ok)bad.push(i)});
    if(!bad.length){c.fb('');ins.forEach(x=>x.disabled=true);c.el.querySelector('.chk').disabled=true;finish(c,false);return}
+   const wk=ins.filter(x=>{const i=+x.dataset.i;return bad.includes(i)&&got[i]==null&&near(evalP(x.value),ans[i])});if(wk.length&&wk.length===bad.length){wk.forEach(x=>x.classList.remove('bad'));c.fb('Your working is correct. Now work out its value and type that.','hint');return}
    c.tries++;if(bad.some(i=>got[i]==null)){c.fb('I could not read that. Type a number such as 12, −4, 2.5 or 3/4.','bad');return}
    c.fb(o.wrong?o.wrong(bad,got,c.tries,c.q):'Not quite. Check the red box.','bad')};
   c.el.querySelector('.chk').onclick=check;onEnter(ins,check);c.check=check;
   c.auto=()=>{ins.forEach(x=>{x.value=ansTxt(ans[+x.dataset.i])});check()}},
- solve(c){const ans=val(o.ans,c.q);c.el.querySelectorAll('input.box').forEach(x=>{x.value=ansTxt(ans[+x.dataset.i]);x.classList.add('good');x.disabled=true});finish(c,true)}}}
+ solve(c){const ans=val(o.ans,c.q);c.el.querySelectorAll('mf-box').forEach(x=>{x.value=ansTxt(ans[+x.dataset.i]);x.classList.add('good');x.disabled=true});finish(c,true)}}}
 /* choose one. o: title, pre, opts [{h, ok, why}], hint, doneH, onOk, math */
 function S_chips(o){const opts=o.keep?o.opts:shuffle(o.opts);
  const finish=(c,shown)=>{o.onOk&&o.onOk(c.q,shown);c.done(val(o.doneH,c.q,shown))};
@@ -416,26 +565,27 @@ function S_chips(o){const opts=o.keep?o.opts:shuffle(o.opts);
 /* type a formula in n. o: title, pre, lhs, f, ansText, simple, hint, doneH, onOk, wrong(g) */
 function S_expr(o){
  const finish=(c,shown)=>{o.onOk&&o.onOk(c.q,shown);c.done(val(o.doneH,c.q,shown))};
- return {title:o.title,hint:o.hint,
- mount(c){c.el.innerHTML=(o.pre?`<p class="help">${val(o.pre,c.q)}</p>`:'')+`<div class="eqrows"><span>${val(o.lhs,c.q)||TN} = <input class="box wide" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="formula" placeholder="${o.ph||'e.g. 4n + 1'}"></span></div><p class="help">Type <b>n</b> for <i>n</i>. Use * or × for times, ^ for powers (n^2), and brackets if you need them.</p><div class="row"><button type="button" class="btn primary chk">Check</button></div>`;
-  const inp=c.el.querySelector('input');const f=val(o.f,c.q);
+ return {title:o.title,hint:o.hint,keys:['n','plus','neg','times','par','pow','frac'],
+ mount(c){c.el.innerHTML=(o.pre?`<p class="help">${val(o.pre,c.q)}</p>`:'')+`<div class="eqrows"><span>${val(o.lhs,c.q)||TN} = <mf-box class="box wide" aria-label="formula" placeholder="${o.ph||'e.g. 4n + 1'}"></mf-box></span></div><p class="help">Type <b>n</b> for <i>n</i>. For a power, press ^ or use the power key.</p><div class="row"><button type="button" class="btn primary chk">Check</button></div>`;
+  const inp=c.el.querySelector('mf-box');const f=val(o.f,c.q);
   const check=()=>{const raw=inp.value.trim();if(!raw){shake(inp);inp.focus();return}const g=parseExpr(raw);
    if(!g){inp.classList.add('bad');c.fb('I could not read that. Type something like 3n + 1, 17 − 3n or n^2 + 2.','bad');return}
    if(!sameFn(f,g)){c.tries++;inp.classList.add('bad');inp.classList.remove('good');const v1=g(1),v2=g(2);
     c.fb(o.wrong?o.wrong(g,c.tries,c.q):(Math.abs(v1-f(1))>1e-7?`Test your formula with ${N} = 1: it gives ${Tk(1)} = ${fmt(v1)}, but ${Tk(1)} should be ${fmt(f(1))}.`:`Your formula gives ${Tk(1)} = ${fmt(v1)} ✓, but ${Tk(2)} = ${fmt(v2)} (it should be ${fmt(f(2))}).`),'bad');return}
+   if(o.must&&!o.must.test(cleanExpr(raw))){inp.classList.remove('bad');c.fb(o.mustMsg,'hint');return}
    if(o.simple&&!isSimpleLin(raw)){inp.classList.remove('bad');c.fb('That is correct, but it is not simplified yet. Expand the bracket and collect the numbers, so it looks like <b>a<i>n</i> + b</b>.','hint');return}
    inp.classList.remove('bad');inp.classList.add('good');inp.disabled=true;c.el.querySelector('.chk').disabled=true;c.fb('');finish(c,false)};
   c.el.querySelector('.chk').onclick=check;onEnter([inp],check);c.check=check;c.auto=()=>{inp.value=val(o.ansText,c.q);check()}},
- solve(c){const inp=c.el.querySelector('input');inp.value=val(o.ansText,c.q);inp.classList.add('good');inp.disabled=true;finish(c,true)}}}
+ solve(c){const inp=c.el.querySelector('mf-box');inp.value=val(o.ansText,c.q);inp.classList.add('good');inp.disabled=true;finish(c,true)}}}
 
 
 /* students write the equation themselves, then solve it */
 function parseEq(raw){const p=String(raw).split('=');if(p.length!==2)return null;const L=parseExpr(p[0]),R=parseExpr(p[1]);if(!L||!R)return null;return n=>L(n)-R(n)}
 function S_eq(o){
  const finish=(c,shown)=>{o.onOk&&o.onOk(c.q,shown);c.done(val(o.doneH,c.q,shown))};
- return {title:o.title,hint:o.hint,
- mount(c){c.el.innerHTML=`<p class="help">${o.pre}</p><div class="eqrows"><input class="box wide" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="equation" placeholder="type an equation with ="></div><p class="help">Type <b>n</b> for <i>n</i> and use an = sign.</p><div class="row"><button type="button" class="btn primary chk">Check</button></div>`;
-  const inp=c.el.querySelector('input'),t=o.t;
+ return {title:o.title,hint:o.hint,keys:['n','eq','plus','neg','times','par','frac'],
+ mount(c){c.el.innerHTML=`<p class="help">${o.pre}</p><div class="eqrows"><mf-box class="box wide" aria-label="equation" placeholder="type an equation with ="></mf-box></div><p class="help">Type <b>n</b> for <i>n</i> and use an = sign.</p><div class="row"><button type="button" class="btn primary chk">Check</button></div>`;
+  const inp=c.el.querySelector('mf-box'),t=o.t;
   const check=()=>{const raw=inp.value.trim();if(!raw){shake(inp);inp.focus();return}
    if(!raw.includes('=')){inp.classList.add('bad');c.fb('An equation needs an = sign: one side has <i>n</i> in it, the other side is the number you are given.','bad');return}
    const h=parseEq(raw);if(!h){inp.classList.add('bad');c.fb('I could not read that. Type something like 3n + 2 = 50.','bad');return}
@@ -445,7 +595,7 @@ function S_eq(o){
     c.fb(noN?'Your equation needs <i>n</i> in it. Start from the formula.':c.tries>=2?`Use the formula: ${o.name} = ${o.Fh}. So the equation is ${o.Fh} = ${fmt(o.X)}.`:`Check your equation. The formula for ${o.name} goes on one side, and ${fmt(o.X)} on the other.`,'bad');return}
    inp.classList.remove('bad');inp.classList.add('good');inp.disabled=true;c.el.querySelector('.chk').disabled=true;c.fb('');finish(c,false)};
   c.el.querySelector('.chk').onclick=check;onEnter([inp],check);c.check=check;c.auto=()=>{inp.value=o.ansText;check()}},
- solve(c){const inp=c.el.querySelector('input');inp.value=o.ansText;inp.classList.add('good');inp.disabled=true;finish(c,true)}}}
+ solve(c){const inp=c.el.querySelector('mf-box');inp.value=o.ansText;inp.classList.add('good');inp.disabled=true;finish(c,true)}}}
 function eqSteps(d,c,X,{name=TN,title1='Write an equation',onN}={}){const Fh=linH(d,c),nv=(X-c)/d,isInt=Number.isInteger(nv);
  return [S_eq({title:title1,pre:`Use the formula to write an equation in ${N}. You do not need to solve it yet.`,t:n=>d*n+c-X,name,Fh,X,ansText:`${linPlain(d,c)}=${X}`,
    hint:`The formula is ${name} = ${Fh}. Make it equal to ${fmt(X)}.`,doneH:`<span class="mm">${Fh} = ${fmt(X)}</span>`}),
@@ -675,9 +825,9 @@ function productPrompt(box,c,d,j,onOk){const p=j===0?d:-d,needSign=d<0||j===1,te
  const sw=x=>x<0?'negative':'positive';
  box.innerHTML=`<div class="prod"><div class="q">${pN(d)} × ${termH} = ?</div>
   ${needSign?`<div class="row"><span class="lbl">1. Sign</span><span class="help">${sw(d)} × ${sw(j===0?1:-1)} gives…</span><button type="button" class="chip sgnchip" data-s="+">+</button><button type="button" class="chip sgnchip" data-s="-">${MINUS}</button></div>`:''}
-  <div class="row szr"${needSign?' hidden':''}><span class="lbl">${needSign?'2. Size':'Multiply'}</span><span class="eqrows">${fmt(Math.abs(d))} × ${j===0?N:'1'} = <span class="sgshow"></span><input class="box sm" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="product"></span><button type="button" class="btn primary">Check</button></div>
+  <div class="row szr"${needSign?' hidden':''}><span class="lbl">${needSign?'2. Size':'Multiply'}</span><span class="eqrows">${fmt(Math.abs(d))} × ${j===0?N:'1'} = <span class="sgshow"></span><mf-box class="box sm" aria-label="product"></mf-box></span><button type="button" class="btn primary">Check</button></div>
   <p class="fb pfb"></p></div>`;
- const inp=box.querySelector('input'),fbe=box.querySelector('.pfb');let signOk=!needSign;const pf=(m,k)=>{fbe.className='fb pfb'+(m?' '+(k||'bad'):'');fbe.innerHTML=m||'';if(m&&k==='bad')shake(fbe)};
+ addKeys(box,j===0?['n','neg']:['neg']);const inp=box.querySelector('mf-box'),fbe=box.querySelector('.pfb');let signOk=!needSign;const pf=(m,k)=>{fbe.className='fb pfb'+(m?' '+(k||'bad'):'');fbe.innerHTML=m||'';if(m&&k==='bad')shake(fbe)};
  box.querySelectorAll('.sgnchip').forEach(ch=>ch.onclick=()=>{const want=p<0?'-':'+';
   if(ch.dataset.s===want){box.querySelectorAll('.sgnchip').forEach(x=>x.disabled=true);ch.classList.add('good');signOk=true;box.querySelector('.sgshow').textContent=p<0?MINUS:'+';box.querySelector('.szr').hidden=false;pf(`Yes: ${sw(d)} × ${sw(j===0?1:-1)} = ${sw(p)}.`,'good');inp.focus()}
   else{ch.classList.add('bad');pf(d<0&&j===1?`Careful! Both are <b>negative</b>, and negative × negative = <b>positive</b>.`:`One of them is negative, so the answer is <b>negative</b>.`,'bad')}});
@@ -885,102 +1035,222 @@ $('#modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#reset').onclick=()=>{const b=$('#reset');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Click again to reset all progress';setTimeout(()=>{delete b.dataset.arm;b.textContent='Reset my progress'},4000);return}
  delete b.dataset.arm;b.textContent='Reset my progress';const lt=P.lastTest;P={c:{}};if(lt)P.lastTest=lt;save();renderTop()};
 
-/* ================= Test yourself ================= */
+/* ================= look back at a finished step ================= */
+function copyOf(x,m=new Map()){if(!x||typeof x!=='object'||x instanceof Node)return x;if(m.has(x))return m.get(x);if(x instanceof Set)return new Set(x);if(x instanceof Map)return new Map(x);const o=Array.isArray(x)?[]:Object.create(Object.getPrototypeOf(x));m.set(x,o);for(const k of Object.keys(x))o[k]=copyOf(x[k],m);return o}
+function workOf(e){const k=e.cloneNode(true),A=[...e.querySelectorAll('mf-box')];[...k.querySelectorAll('mf-box')].forEach((b,i)=>{const s=document.createElement('span');s.className='bxv';s.innerHTML=MK(A[i].latex);b.replaceWith(s)});
+ k.querySelectorAll('.chk,.keys,.tray,.algb,.algh,.prod,textarea,.ownl,.pp,.fb,.seqout+.chips').forEach(x=>x.remove());k.querySelectorAll('.chips .chip').forEach(c=>{if(!c.classList.contains('good'))c.remove()});k.querySelectorAll('.row').forEach(r=>{if(!r.children.length)r.remove()});
+ k.querySelectorAll('button').forEach(b=>{b.disabled=true});k.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));return k.innerHTML}
+function snapStep(q,s,i){q.snap=q.snap||[];q.snap[i]=copyOf(q.st);q.snap[i].pick=false;try{s.workH=workOf(s.ctx.el)}catch(e){s.workH=''}q.view=null}
+function backStep(st,s,i,q){st.classList.add('back');const h=st.querySelector('.step-h');h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded','false');h.title='Look back at this step';
+ const go=()=>lookBack(q.view===i?null:i);h.onclick=go;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
+function lookBack(i){const q=G.q;if(!q)return;q.view=i;[...$('#steps').querySelectorAll('.step')].forEach((st,j)=>{const on=j===i;st.classList.toggle('open',on);const h=st.querySelector('.step-h');if(st.classList.contains('back'))h.setAttribute('aria-expanded',on);const o=st.querySelector('.bkbox');if(o)o.remove();
+  if(on){const s=q.steps[j];let hint='';try{hint=val(s.hint,q)||''}catch(e){}const b=el('div','bkbox',`${s.workH||''}${hint?`<p class="help"><b>Method:</b> ${hint}</p>`:''}`);let sb=st.querySelector('.step-b');if(!sb){sb=el('div','step-b');st.appendChild(sb)}sb.appendChild(b);typeset(b)}});drawBoard()}
+function boardOf(b,q){const v=q.view,old=v!=null&&q.snap&&q.snap[v];if(!old){b.classList.remove('past');b.innerHTML=q.board(q);return}
+ const live=q.st;q.st=q.snap[v];try{b.innerHTML=q.board(q)}finally{q.st=live}b.classList.add('past');
+ const p=el('div','pastbar',`<span>The picture after step ${v+1}</span>`),x=el('button','btn small',G.cur>=q.steps.length?'Back to the end':'Back to the current step');x.type='button';x.onclick=()=>lookBack(null);p.appendChild(x);b.prepend(p)}
+
+/* ================= Explore: change the picture, notice, then try the challenges =================
+   XP[tab]={t,p,s:{start values},ctl:[...],view(s),note(s),tasks:[{q,ok(s),a}|{q,o:[..],c,why}],hit(s,value)} */
+const XP={};let XS=null;
+function xpStart(){const X=XP[G.tab];G.q=null;XS={s:copyOf(val(X.s)),i:0,X};
+ $('#paper').innerHTML=`<p class="eyebrow"><span class="src">${TABS.find(t=>t.id===G.tab).name} · Explore</span><button class="btn small" id="xReset" type="button">Start again</button></p><h2>${X.t}</h2><div class="qtext"><p>${X.p}</p></div><div class="xc" id="xc"></div><div class="diagram" id="xv"></div><p class="xnote" id="xn" aria-live="polite"></p>`;
+ $('#xReset').onclick=()=>xpStart();typeset($('#paper .qtext'));xpCtl();xpDraw();xpTasks();$('#xv').onclick=e=>{const t=e.target.closest('[data-x]');if(t&&X.hit){X.hit(XS.s,t.dataset.x);xpCtl();xpCh()}}}
+function xpCtl(){const {X,s}=XS,c=$('#xc');c.innerHTML='';const L=(val(X.ctl,s)||[]).filter(Boolean);c.hidden=!L.length;L.forEach(o=>{
+  if(o.o){const r=el('div','xs',o.l?`<span>${o.l}</span>`:'');o.o.forEach(([v,t])=>{const b=el('button',null,t);b.type='button';b.setAttribute('aria-pressed',String(s[o.k]===v));b.onclick=()=>{s[o.k]=v;o.f&&o.f(s);xpCtl();xpCh()};r.appendChild(b)});c.appendChild(r)}
+  else if(o.f){const r=el('div','xs');const b=el('button',null,o.l);b.type='button';b.onclick=()=>{o.f(s);xpCtl();xpCh()};r.appendChild(b);const pr=c.lastChild;if(pr&&pr.dataset&&pr.dataset.b)pr.appendChild(b);else{r.dataset.b=1;c.appendChild(r)}}
+  else{const f=o.fm||(v=>String(v).replace('-','−'));const r=el('label','xr',`<span>${o.l}</span><input type="range" min="${o.a}" max="${o.b}" step="${o.d||1}" value="${s[o.k]}"><output>${f(s[o.k])}</output>`);const n=r.querySelector('input');n.oninput=()=>{s[o.k]=+n.value;r.querySelector('output').innerHTML=f(s[o.k]);xpCh()};c.appendChild(r)}});typeset(c)}
+function xpCh(){xpDraw();const T=XS.X.tasks[XS.i];if(T&&T.ok&&T.ok(XS.s)){XS.i++;xpTasks()}}
+function xpDraw(){$('#xv').innerHTML=XS.X.view(XS.s);typeset($('#xv'));const n=XS.X.note?XS.X.note(XS.s):'';$('#xn').innerHTML=n;$('#xn').hidden=!n;typeset($('#xn'))}
+function xpTasks(){const box=$('#steps'),{X,i}=XS;box.innerHTML='';X.tasks.forEach((T,j)=>{const d=el('div','xt '+(j<i?'ok':j===i?'now':'later'),`<p><span class="n">${j<i?'✓':'Challenge '+(j+1)}</span> ${j<=i?T.q:'Finish the one above first.'}</p>${j<i?`<p>${T.a||T.why||''}</p>`:''}`);
+  if(j===i&&T.o){const c=el('div','chips');T.o.map((h,k)=>k).sort(()=>Math.random()-.5).forEach(k=>{const b=el('button','chip',T.o[k]);b.type='button';b.onclick=()=>{if(k===T.c){XS.i++;xpTasks()}else{b.classList.add('bad');b.disabled=true;let f=d.querySelector('.fb');if(!f){f=el('p','fb bad');d.appendChild(f)}f.innerHTML=(T.no&&T.no[k])||'Not this one. Change the picture and look again.'}};c.appendChild(b)});d.appendChild(c)}
+  if(j===i&&T.ok&&T.ok(XS.s)){const b=el('button','btn small','It already fits. Tick it off');b.type='button';b.onclick=()=>{XS.i++;xpTasks()};d.appendChild(b)}
+  box.appendChild(d)});
+ if(i>=X.tasks.length){const f=el('div','finish','<div class="fh"><div><h3>You explored it all!</h3><p>Now practise with Easy.</p></div><button class="btn primary" type="button">Go to Easy</button></div>');f.querySelector('button').onclick=()=>{G.mode='easy';newQ()};box.appendChild(f)}typeset(box)}
+
+/* ================= cheat sheet ================= */
+let CS=[];
+const csM=t=>`<span class="m">${MK(t)}</span>`,csS=t=>t.replace(/(\\text\{[^}]*\})([=+])/g,'$1\\;$2\\;'),csT=h=>String(h).replace(/@@(.+?)@@/g,(m,t)=>csM(csS(t))).replace(/@(.+?)@/g,(m,t)=>MK(csS(t)));
+function csOpen(){const b=$('#csBody');b.innerHTML=CS.map(([h,t,f])=>`<section class="csc"><h3>${h}</h3>${csT(t)}${f||''}</section>`).join('');typeset(b);$('#cs').hidden=false;b.querySelectorAll('.m').forEach(m=>{const r=m.clientWidth/m.scrollWidth;if(r<1)m.style.fontSize=Math.max(12.5,20*r*.97)+'px'});document.body.classList.add('csopen');$('#csClose').focus()}
+function csClose(){$('#cs').hidden=true;document.body.classList.remove('csopen');$('#csOpen').focus()}
+$('#csOpen').onclick=csOpen;$('#csClose').onclick=csClose;$('#csPrint').onclick=()=>window.print();
+$('#cs').addEventListener('click',e=>{if(e.target.id==='cs')csClose()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#cs').hidden)csClose()});
+/* ================= Number Patterns: Explore, cheat sheet, exam questions ================= */
+/* dots of (n, T_n) */
+function xGraph(f,n0,max=10,line=true){const ys=[...Array(max)].map((_,i)=>f(i+1)),lo=Math.min(0,...ys),hi=Math.max(1,...ys),W=520,H=250,X=n=>44+n*(W-64)/max,Y=v=>H-26-(v-lo)/(hi-lo)*(H-56);
+ let s=`<line x1="44" x2="${W-6}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink-soft)"/><line x1="44" x2="44" y1="8" y2="${H-20}" stroke="var(--ink-soft)"/><text x="${W-8}" y="${Y(0)-7}" text-anchor="end" font-style="italic">n</text><text x="38" y="18" text-anchor="end" font-style="italic">T<tspan font-size="10" dy="4">n</tspan></text>`;
+ if(line)s+=`<polyline points="${ys.map((y,i)=>X(i+1)+','+Y(y)).join(' ')}" fill="none" stroke="var(--acc)" stroke-dasharray="5 5" opacity=".55"/>`;
+ ys.forEach((y,i)=>{const on=i+1===n0;s+=`<g data-x="${i+1}"><circle cx="${X(i+1)}" cy="${Y(y)}" r="17" fill="transparent"/><circle cx="${X(i+1)}" cy="${Y(y)}" r="${on?8:5.5}" fill="${on?'var(--sel)':'var(--acc)'}"/></g>${on?`<text x="${X(i+1)}" y="${Y(y)-14}" text-anchor="middle">${fmt(y)}</text>`:''}<text x="${X(i+1)}" y="${H-5}" text-anchor="middle" style="font-size:12px">${i+1}</text>`});
+ return `<svg class="xsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Graph of the terms against the position">${s}</svg>`}
+const XSEQ=[['add','Add the same number'],['mul','Multiply by the same number']];
+XP.miss={b:'change the rule and watch the whole sequence change.',t:'Build a sequence',p:'Choose the first term and the rule. The arrows show what happens from one term to the next.',
+ s:{r:'add',a:3,d:4,m:2},
+ ctl:s=>[{k:'r',l:'Rule',o:XSEQ},{k:'a',l:'First term',a:-10,b:20},s.r==='add'?{k:'d',l:'Number added',a:-6,b:9}:{k:'m',l:'Multiply by',o:[[2,'2'],[3,'3'],[-2,'−2'],[.5,fracH(1,2)]]}],
+ view(s){const v=[0,1,2,3,4,5].map(i=>s.r==='add'?s.a+i*s.d:s.a*Math.pow(s.m,i));return seqH(v.map(x=>({v:+x.toFixed(4),show:true})),v.slice(1).map(()=>s.r==='add'?opH(s.d):s.m===.5?'÷2':`×${pN(s.m)}`))},
+ note:s=>s.r==='add'?(s.d===0?'Adding 0: every term is the same.':`The terms go ${s.d>0?'up':'down'} by ${Math.abs(s.d)} each time. To go backwards, ${s.d>0?'subtract':'add'} ${Math.abs(s.d)}.`):s.m===.5?`Multiplying by ${fracH(1,2)} is the same as dividing by 2.`:s.m<0?'Multiplying by a negative number makes the signs switch.':`Each term is ${s.m} times the one before it. To go backwards, divide by ${s.m}.`,
+ tasks:[{q:'Make the sequence 5, 8, 11, 14, …',ok:s=>s.r==='add'&&s.a===5&&s.d===3,a:'Start at 5 and add 3 each time.'},
+  {q:'Make a sequence that goes <b>down</b> by 4 each time and starts at 20.',ok:s=>s.r==='add'&&s.a===20&&s.d===-4,a:'Going down by 4 means adding −4.'},
+  {q:'Make a sequence where the signs switch: +, −, +, −, …',ok:s=>s.r==='mul'&&s.m<0&&s.a!==0,a:'Multiplying by a negative number switches the sign every time.'},
+  {q:'The first term is 1. Which rule makes the 6th term bigger: “add 9” or “multiply by 3”?',o:['Multiply by 3','Add 9'],c:0,why:'Add 9 gives 46, but multiply by 3 gives 243.',no:{1:'Set the first term to 1 and try both rules. Look at the 6th term.'}}]};
+XP.term={b:'drag <i>n</i> along the sequence and see the formula work out each term.',t:'Drag along the sequence',p:'The formula is a machine: put the position <i>n</i> in, get the term out. Change <i>n</i>, or tap a dot.',
+ s:{a:3,b:2,n:4},ctl:()=>[{k:'n',l:'Position <i>n</i>',a:1,b:10},{k:'a',l:'Number in front of <i>n</i>',a:-5,b:6},{k:'b',l:'Number at the end',a:-9,b:20}],hit(s,v){s.n=+v},
+ view(s){const F=s.a?fLin(s.a,s.b):{h:fmt(s.b),sub:()=>fmt(s.b),f:()=>s.b};return `<p class="xbig">${TN} = ${F.h}</p>`+xGraph(n=>s.a*n+s.b,s.n)+`<p class="xbig">${Tk(s.n)} = ${s.a?F.sub(s.n)+' = ':''}<b>${fmt(s.a*s.n+s.b)}</b></p>`},
+ note:s=>s.a===0?'With 0 in front of <i>n</i>, every term is the same.':`From one dot to the next, <i>n</i> goes up by 1 and the term goes ${s.a>0?'up':'down'} by ${Math.abs(s.a)}. That is the number in front of <i>n</i>.`,
+ tasks:[{q:`With ${TN} = 3${N} + 2, move ${N} to find ${Tk(9)}.`,ok:s=>s.a===3&&s.b===2&&s.n===9,a:`${Tk(9)} = 3(9) + 2 = 29`},
+  {q:'Make the dots go <b>down</b> by 2 each time.',ok:s=>s.a===-2,a:`The number in front of ${N} is −2.`},
+  {q:`Make a formula where ${Tk(1)} = 10 and the terms go up by 4.`,ok:s=>s.a===4&&s.b===6,a:`${TN} = 4${N} + 6, because 4(1) + 6 = 10.`},
+  {q:`With ${TN} = 4${N} + 6, is 45 a term?`,o:['No. 45 falls between two dots','Yes. 45 is on the dashed line'],c:0,why:`4${N} + 6 = 45 gives ${N} = 9.75. Only whole-number positions have a term.`,no:{1:'Only the dots are terms. Is there a dot at 45?'}}]};
+XP.gen={b:'see why every term is the first term plus (<i>n</i> − 1) jumps.',t:'Count the jumps',p:'Every term starts at the first term (blue) and then takes some equal jumps (orange). Change the position and count the jumps.',
+ s:{a:4,d:3,n:3},ctl:()=>[{k:'n',l:'Position <i>n</i>',a:1,b:10},{k:'a',l:'First term',a:-6,b:20},{k:'d',l:'Common difference',a:-6,b:8}],
+ view(s){const dl=opH(s.d),t=s.a+(s.n-1)*s.d;let h='<div class="jumps">';for(let k=1;k<=s.n;k++)h+=`<div class="jr ${k===s.n?'key':''}"><span class="jl">${Tk(k)} = ${fmt(s.a+(k-1)*s.d)}</span><span class="jb"><span class="ja">${fmt(s.a)}</span>${k>7?`<span class="jd">${dl}</span><span class="jx">× ${k-1}</span>`:`<span class="jd">${dl}</span>`.repeat(k-1)}</span><span class="jc"><b>${k-1}</b> jump${k===2?'':'s'}</span></div>`;
+  return h+`</div><p class="xbig">${Tk(s.n)} = ${fmt(s.a)} + ${s.n-1} × ${pN(s.d)} = <b>${fmt(t)}</b></p>`},
+ note:s=>`The term in position ${s.n} has <b>${s.n-1}</b> jump${s.n===2?'':'s'}: one less than the position. So ${TN} = ${fmt(s.a)} + (${N} − 1) × ${pN(s.d)}${s.d?` = ${linH(s.d,s.a-s.d)}`:''}.`,
+ tasks:[{q:'Show a term that has exactly 6 jumps.',ok:s=>s.n===7,a:'Position 7 has 6 jumps.'},
+  {q:'How many jumps does the 100th term have?',o:['99','100','101'],c:0,why:'Always one less than the position: 100 − 1 = 99.',no:{1:'The first term already sits at the start with 0 jumps.',2:'The number of jumps is smaller than the position.'}},
+  {q:`Make ${TN} = 5${N} + 2. (Look at the formula in the box.)`,ok:s=>s.d===5&&s.a===7,a:'Common difference 5, first term 7: 7 + (<i>n</i> − 1) × 5 = 5<i>n</i> + 2.'},
+  {q:`Make ${TN} = 20 − 4${N}.`,ok:s=>s.d===-4&&s.a===16,a:'The first term is 16 and each jump is −4.'}]};
+XP.ctx={b:'grow a figure and see where each part of the formula comes from.',t:'Grow the pattern',p:'Choose a pattern and change the figure number. Blue-green parts are there from the start. The coloured groups are added one at a time.',
+ s:{id:'sq',n:3},ctl:()=>[{k:'id',l:'Pattern',o:[['sq','Squares'],['tri','Triangles'],['hex','Hexagons'],['tab','Tables and chairs'],['cross','Dots']]},{k:'n',l:'Figure number <i>n</i>',a:1,b:6}],
+ view(s){const C=CTX[s.id],c=C.a-C.d,t=C.a+(s.n-1)*C.d;return `<div class="figs"><figure class="fg"><div class="fgi">${DRAW[C.draw](s.n,'grp')}</div><figcaption>Figure ${s.n}</figcaption></figure></div><div class="legend"><span><i class="lg g0"></i>start: ${C.start}</span><span><i class="lg ga"></i><i class="lg gb"></i>${C.d} for each ${C.unit}</span></div><p class="xbig">${c} + ${s.n} × ${C.d} = <b>${t}</b> ${C.noun}</p>`},
+ note:s=>{const C=CTX[s.id];return `Figure ${N} has ${linH(C.d,C.a-C.d)} ${C.noun}: the ${C.d} is what each new ${C.unit} adds, and the ${C.a-C.d} is what was there at the start.`},
+ tasks:[{q:'Show 6 squares in a row. How many matchsticks are there?',ok:s=>s.id==='sq'&&s.n===6,a:'1 + 6 × 3 = 19 matchsticks.'},
+  {q:'Find a figure with exactly 21 dots.',ok:s=>s.id==='cross'&&s.n===5,a:'1 + 5 × 4 = 21 dots.'},
+  {q:'In the hexagon pattern, why is it 5 matchsticks for each hexagon, not 6?',o:['Hexagons next to each other share one side','One side is always missing','The first hexagon has 5 sides'],c:0,why:'The shared side was already counted.',no:{1:'Look closely: every hexagon is complete.',2:'Set the figure number to 1 and count its sides.'}},
+  {q:'How many chairs are needed for 6 tables in a row?',ok:s=>s.id==='tab'&&s.n===6,a:'2 + 6 × 2 = 14 chairs.'}]};
+const csSeq='<svg viewBox="0 0 260 74"><g text-anchor="middle"><text x="30" y="62">4</text><text x="95" y="62">7</text><text x="160" y="62">10</text><text x="225" y="62">13</text><g fill="none" stroke="var(--sel)" stroke-width="2"><path d="M34 44Q62 14 90 44"/><path d="M99 44Q127 14 155 44"/><path d="M164 44Q192 14 220 44"/></g><text x="62" y="20">+3</text><text x="127" y="20">+3</text><text x="192" y="20">+3</text></g></svg>';
+CS=[
+['Words to know',`<p>A <b>sequence</b> is a list of numbers that follows a rule. Each number is a <b>term</b>.</p><p>@T_1@ is the first term, @T_2@ the second, and @T_n@ is the <b>general term</b> (the <i>n</i>th term).</p>`,csSeq],
+['Find missing terms','<p>1. Compare terms next to each other. Is the same number added, or multiplied?</p><p>2. If not, look at how the differences change, or compare with squares and cubes.</p><p>3. Going <b>backwards</b>? Undo the rule.</p><p class="csw">Between two known terms, count the jumps, not the terms.</p>'],
+['Sequences to recognise','<table><tr><th>@n@</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr><tr><th>@n^2@</th><td>1</td><td>4</td><td>9</td><td>16</td><td>25</td></tr><tr><th>@n^3@</th><td>1</td><td>8</td><td>27</td><td>64</td><td>125</td></tr><tr><th>@n(n+1)@</th><td>2</td><td>6</td><td>12</td><td>20</td><td>30</td></tr></table>'],
+['Find a term from the formula','<p>Replace every <i>n</i> with the position, in brackets.</p>@@T_n=5n-3@@@@T_{20}=5(20)-3=97@@<p class="csx">Powers and brackets first, then ×, then + and −.</p>'],
+['General term (same number added)','@@T_n=a+(n-1)d@@<p><i>a</i> is the first term and <i>d</i> is the common difference.</p><p class="csx">4, 7, 10, 13, …</p>@@T_n=4+(n-1)\\times3@@@@=4+3n-3=3n+1@@<p>Check: @T_1=3(1)+1=4@ ✓</p>',csSeq],
+['When the terms go down','<p><i>d</i> is negative. Keep it in brackets.</p><p class="csx">20, 16, 12, 8, …</p>@@T_n=20+(n-1)(-4)@@@@=20-4n+4=24-4n@@<p class="csw">@(-1)\\times(-4)=+4@</p>'],
+['Not the same difference?','<p>Compare with @n^2@ or @n^3@.</p><p class="csx">2, 5, 10, 17, 26, … is 1 more than 1, 4, 9, 16, 25</p>@@T_n=n^2+1@@'],
+['Is X a term?','<p>Make an equation and solve for <i>n</i>.</p>@@4n+6=264@@@@n=\\frac{258}{4}=64.5@@<p><i>n</i> is <b>not a positive whole number</b>, so 264 is not a term.</p>'],
+['Patterns in figures',`<p>Count each figure, put the numbers in a table and find the general term.</p>@@3n+1@@<p>1 matchstick at the start, then 3 for each new square.</p>`,DRAW.sq(3,'grp').replace('aria-hidden="true"','aria-hidden="true" style="max-width:170px"')],
+['Explain why every term is …','<p>Take out the factor.</p>@@8n+12=4(2n+3)@@<p>4 × a whole number, so every term is a multiple of 4.</p>@@2n+1@@<p>@2n@ is even, so @2n+1@ is always odd.</p>']];
+/* exam questions */
+const exNo=(X,d,c,extra=[])=>{const nv=(X-c)/d;return S_chips({title:`Explain why ${fmt(X)} is not a term`,opts:[{h:`${N} = ${fracH(X-c,d)} is not a whole number, so ${fmt(X)} is not a term.`,ok:true},{h:`${fmt(X)} is too ${Math.abs(X)>100?'far away':'small'} from the terms given.`,why:'The sequence goes on forever. Use your value of <i>n</i>.'},{h:`${N} is ${Math.round(nv)} after rounding, so it is ${Tk(Math.round(nv))}.`,why:`Check: ${Tk(Math.round(nv))} = ${fmt(d*Math.round(nv)+c)}, not ${fmt(X)}.`},...extra],hint:'Positions are 1, 2, 3, … Is your <i>n</i> a whole number?',doneH:`${N} is not a whole number, so ${fmt(X)} is not a term.`})};
+function exGap(a,last,X,src,kind){const d=(last-a)/4,c=a-d,v=[0,1,2,3,4].map(i=>a+i*d),q={a,d,c,v,kind,src,st:{}};
+ q.title='Three missing terms';q.prompt=`<p>The first five terms of a sequence are <span class="m">${fmt(a)}, <i>p</i>, <i>q</i>, <i>r</i>, ${fmt(last)}</span>. The same number is subtracted each time to get the next term.</p><p>(a) Find <i>p</i>, <i>q</i> and <i>r</i>.</p><p>(b) Find an expression, in terms of ${N}, for the ${N}th term.</p><p>(c) Explain why ${fmt(X)} is not a term of this sequence.</p>`;q.eq=`${fmt(a)}, p, q, r, ${fmt(last)}`;q.key=kind;
+ q.board=q=>q.st.fill?boardGen(q):`<p class="lab">The sequence</p>${seqH(v.map((x,i)=>({v:x,show:i===0||i===4,cls:i===0||i===4?'':'blank'})),v.slice(1).map(()=>q.st.d?opH(d):'?'))}`;
+ q.steps=[S_num({title:'(a) What is added each time?',body:`Total change = ${fmt(last)} − ${fmt(a)} = [[0]]<br>There are 4 equal jumps, so each jump is [[1:sm]]`,ans:[last-a,d],hint:`${fmt(last)} − ${fmt(a)} is negative because the terms go down. Then divide by 4.`,wrong:b=>b.includes(0)?`Work out ${fmt(last)} − ${fmt(a)}. Watch the sign.`:`${fmt(last-a)} ÷ 4 = ?`,onOk:q=>{q.st.d=true},doneH:`Each jump is ${fmt(d)}.`}),
+  S_num({title:'(a) Find p, q and r',body:`<i>p</i> = [[0:sm]] &nbsp; <i>q</i> = [[1:sm]] &nbsp; <i>r</i> = [[2:sm]]`,ans:v.slice(1,4),hint:`<i>p</i> = ${fmt(a)}${sgn(d)}`,wrong:(b,g,t)=>t>1?`${fmt(v[b[0]])}${sgn(d)} = ${fmt(v[b[0]+1])}`:`Subtract ${-d} each time.`,onOk:q=>{q.st.fill=true},doneH:`<i>p</i> = <b>${fmt(v[1])}</b>, <i>q</i> = <b>${fmt(v[2])}</b>, <i>r</i> = <b>${fmt(v[3])}</b>`}),
+  S_num({title:'(b) Write the general term',pre:`${TN} = first term + (${N} − 1) × common difference`,body:`${TN} = [[0:sm]] + (${N} − 1) × [[1:sm]]`,ans:[a,d],hint:'First term, then the common difference.',wrong:()=>'First box: the first term. Second box: the number added each time (negative).',onOk:q=>{q.st.formula=true},doneH:`${TN} = ${fmt(a)} + (${N} − 1) × ${pN(d)}`}),
+  ...expandSteps(a,d),...eqSteps(d,c,X,{title1:`(c) Test ${fmt(X)}`}),exNo(X,d,c)];
+ q.finishMsg=`(a) ${v.slice(1,4).map(fmt).join(', ')} &nbsp; (b) ${TN} = ${linH(d,c)}`;return q}
+function exSpec(){const v=[10,14,18,22,26],q={a:10,d:4,c:6,v,kind:'x23',st:{},src:'2023 Specimen Paper 1, Question 26',title:'Is 264 a term?',eq:'10, 14, 18, 22, 26, …',key:'x23',board:boardGen};
+ q.prompt=`<p>The first five terms of a sequence are <span class="m">10, 14, 18, 22, 26</span>.</p><p>(a) Find an expression, in terms of ${N}, for ${TN}, the ${N}th term of the sequence.</p><p>(b) Explain why 264 is not a term of this sequence.</p>`;
+ q.steps=[S_num({title:'(a) Find the common difference',body:'<i>d</i> = [[0:sm]]',ans:[4],hint:'14 − 10',onOk:q=>{q.st.d=true},doneH:'<i>d</i> = 4'}),S_expr({title:`(a) Write ${TN}`,f:()=>n=>4*n+6,ansText:'4n+6',simple:true,hint:`${TN} = 10 + (${N} − 1) × 4. Expand and simplify.`,onOk:q=>{q.st.formula=q.st.simp=true},doneH:`${TN} = <b>4${N} + 6</b>`}),...eqSteps(4,6,264,{title1:'(b) Test 264'}),exNo(264,4,6)];return q}
+function ex2019(){const v=[20,28,36,44,52,60],q={a:20,d:8,c:12,v,kind:'x19',st:{},src:'2019 O-Level Paper 2, Question 5(b)',title:'Two terms are given',eq:'3rd term 36, 6th term 60',key:'x19'};
+ q.prompt=`<p>The same number is added each time to get the next term of a sequence. The 3rd term is 36 and the 6th term is 60.</p><p>(i) Find an expression, in terms of ${N}, for the ${N}th term.</p><p>(ii) Explain why every term of the sequence is a multiple of 4.</p>`;
+ q.board=q=>`<p class="lab">The sequence</p>${seqH(v.map((x,i)=>({v:x,show:i===2||i===5||q.st.a,cls:i===2||i===5?'':q.st.a?'got':'blank'})),v.slice(1).map(()=>q.st.d?'+8':'?'))}${q.st.simp?`<p class="big">${TN} = 8${N} + 12</p>`:''}`;
+ q.steps=[S_num({title:'(i) Share the change',body:`From ${Tk(3)} to ${Tk(6)} there are [[0:sm]] jumps<br>Each jump adds (60 − 36) ÷ jumps = [[1:sm]]`,ans:[3,8],hint:'Count the arrows from the 3rd term to the 6th term.',wrong:(b,g)=>g[0]===4?'That counts the terms. Count the arrows.':'60 − 36 = 24, shared by the jumps.',onOk:q=>{q.st.d=true},doneH:'24 ÷ 3 = 8, so each jump adds 8.'}),
+  S_num({title:'(i) Go back to the first term',body:`${Tk(1)} = 36 − 2 × 8 = [[0]]`,ans:[20],hint:'From the 3rd term, go back 2 jumps.',onOk:q=>{q.st.a=true},doneH:`${Tk(1)} = 20`}),
+  S_expr({title:`(i) Write ${TN}`,f:()=>n=>8*n+12,ansText:'8n+12',simple:true,hint:`${TN} = 20 + (${N} − 1) × 8`,onOk:q=>{q.st.simp=true},doneH:`${TN} = <b>8${N} + 12</b>`}),
+  S_expr({title:'(ii) Take out the factor 4',pre:`Write 8${N} + 12 with 4 outside a bracket.`,f:()=>n=>8*n+12,ansText:'4(2n+3)',ph:'e.g. 5(n + 2)',hint:'8 = 4 × 2 and 12 = 4 × 3.',must:/^4\*?\(/,mustMsg:'That is equal, but take the 4 out: 4( … ).',doneH:`8${N} + 12 = 4(2${N} + 3)`}),
+  S_chips({title:'(ii) Explain',opts:[{h:`2${N} + 3 is a whole number, so 4(2${N} + 3) is always a multiple of 4.`,ok:true},{h:'36 and 60 are both multiples of 4.',why:'Two terms are not enough. Explain why <b>every</b> term is a multiple of 4.'},{h:'The terms go up by 8, and 8 is a multiple of 4.',why:'That alone is not enough: 1, 9, 17, … also goes up by 8.'}],hint:'Use the bracket form.',doneH:`4 × a whole number, so every term is a multiple of 4.`})];return q}
+function ex2022(){const q={kind:'x22',st:{},src:'2022 O-Level Paper 1, Question 4',title:'A pattern of dots',eq:'5, 8, 11, 14 dots',key:'x22'};
+ const fig=(n,on)=>{let s='';const g=.4;for(let i=0;i<2*n;i++)s+=`<circle class="dt ${on?'ga':''}" cx="${i*g}" cy="${(n+2)*g}" r=".12"/>`;for(let j=0;j<n+2;j++)s+=`<circle class="dt ${on?(j<2?'g0':'gb'):''}" cx="${(n-1)*g}" cy="${j*g}" r=".12"/>`;return svgFig(-.12,-.12,(2*n-1)*g+.12,(n+2)*g+.12,s)};
+ q.prompt=`<p>The first four diagrams in a sequence are shown.</p><p>(a) Find the number of dots in Diagram 8.</p><p>(b) Find an expression, in terms of ${N}, for the number of dots in Diagram ${N}.</p><p>(c) Explain why it is not possible to have a diagram with 157 dots.</p>`;
+ q.board=q=>`<div class="figs">${[1,2,3,4].map(n=>`<figure class="fg"><div class="fgi">${fig(n,q.st.f)}</div><figcaption>Diagram ${n}<br>${3*n+2} dots</figcaption></figure>`).join('')}</div>${q.st.f?`<div class="legend"><span><i class="lg g0"></i>2 dots at the top</span><span><i class="lg gb"></i>${N} more dots going up</span><span><i class="lg ga"></i>2${N} dots along the bottom</span></div><p class="big">3${N} + 2</p>`:''}`;
+ q.steps=[S_num({title:'(a) Diagram 8',body:'Diagram 8 has [[0:sm]] dots',ans:[26],hint:'Each diagram adds 3 dots. From Diagram 4 to Diagram 8 is 4 more diagrams.',wrong:()=>'14 + 4 × 3 = ?',doneH:'14 + 4 × 3 = <b>26</b> dots'}),
+  S_expr({title:`(b) Diagram ${N}`,lhs:'Number of dots',f:()=>n=>3*n+2,ansText:'3n+2',simple:true,hint:`5 + (${N} − 1) × 3. Expand and simplify.`,onOk:q=>{q.st.f=true},doneH:`<b>3${N} + 2</b> dots`}),...eqSteps(3,2,157,{name:'Dots',title1:'(c) Test 157 dots'}),
+  S_chips({title:'(c) Explain',opts:[{h:`${N} = ${fracH(155,3)} is not a whole number, so there is no diagram with 157 dots.`,ok:true},{h:'157 is an odd number.',why:'Diagram 1 has 5 dots, which is odd too.'},{h:'157 is too many dots.',why:'The diagrams keep growing. Use your value of <i>n</i>.'}],hint:'Diagram numbers must be whole numbers.',doneH:`${N} is not a whole number, so it is not possible.`})];return q}
+const EX={gen:[{m:'hard',f:()=>exGap(39,11,-246,'2017 O-Level Paper 1, Question 20','x17')},{m:'hard',f:exSpec},{m:'hard',f:()=>exGap(17,-7,-345,'2022 CHIJ St Theresa’s Convent Prelim Paper 1, Question 19','xch')},{m:'hard',f:ex2019}],ctx:[{m:'medium',f:ex2022}]};
+
+TABS.forEach(t=>{t.blurb.explore=XP[t.id].b;const g=t.gen,E=(typeof EX!=='undefined'&&EX[t.id])||[];if(E.length)t.gen=m=>{const L=E.filter(e=>e.m===m);return L.length&&Math.random()<L.length/(L.length+4)?pick(L).f():g(m)}
+ if(typeof SRC!=='undefined'){const h=t.gen;t.gen=m=>{const q=h(m);if(!q.src&&SRC[q.kind])q.src=SRC[q.kind];return q}}});
+
+/* ================= Test yourself =================
+   Each question is worth 10 points, shared equally between its steps.
+   On a step: a wrong attempt costs 20% of the step's share (once per step), a hint 40%, the solution 80% (replaces the others).
+   Steps not reached score 0. The total is rounded down to a whole number, never below 0. */
 const TPLAN=[{tab:'miss',mode:'medium',label:'Missing terms'},{tab:'miss',mode:'hard',label:'Missing terms'},{tab:'term',mode:'medium',label:'Find a term'},{tab:'term',mode:'hard',label:'Find a term'},
  {tab:'gen',mode:'medium',label:'General term'},{tab:'gen',mode:'hard',label:'General term'},{tab:'ctx',mode:'medium',label:'Patterns in figures'},{tab:'ctx',mode:'hard',label:'Patterns in figures'}];
-const TRES={c:'Correct',p:'Partly correct',x:'Incorrect'};
-const tResOf=h=>h.show?'x':h.hint?'p':'c';
+const TCOST={wrong:.2,hint:.4,shown:.8};
+const tCls=p=>p>=10?'c':p>=5?'p':'x';
+function tS(q,k){q.th=q.th||{};return q.th[k]=q.th[k]||{wrong:0,hint:0,shown:0}}
+function tWrong(q,k){if(!TEST||!q||q.th==null)return;tS(q,k).wrong=1;tDots()}
+function tPts(q){const n=q.steps.length,share=10/n,done=Math.min(n,q.st.k||0);let t=0;
+ for(let k=0;k<done;k++){const h=(q.th||{})[k]||{};const f=h.shown?TCOST.shown:Math.min(1,(h.wrong?TCOST.wrong:0)+(h.hint?TCOST.hint:0));t+=share*(1-f)}
+ return Math.max(0,Math.floor(t+1e-6))}
+function tUsed(q){const hs=Object.values(q.th||{});const n=q.steps.length,done=Math.min(n,q.st.k||0);
+ const w=hs.filter(h=>h.wrong&&!h.shown).length,hi=hs.filter(h=>h.hint&&!h.shown).length,sh=hs.filter(h=>h.shown).length;const out=[];
+ const num=(x,one,many)=>`${x===1?'one':x===2?'two':x===3?'three':x} ${x===1?one:many}`;
+ if(w)out.push(num(w,'wrong attempt','wrong attempts'));if(hi)out.push(num(hi,'hint','hints'));if(sh)out.push(num(sh,'solution shown','solutions shown'));
+ if(done<n)out.push(`not finished (${done} of ${n} steps done)`);return out}
+const tCap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const tTxt=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.trim()};
 function tView(v){$('#tIntro').hidden=v!=='pick';$('#tResult').hidden=v!=='result';$('#tBar').hidden=v!=='run';
  document.body.classList.toggle('testing',v==='run');document.body.classList.toggle('intest',v!=='none')}
 function tPark(e){const f=document.createDocumentFragment();while(e.firstChild)f.appendChild(e.firstChild);return f}
 function tAllDone(countCur){return TPLAN.every((_,i)=>TEST.rows[i]||(countCur&&i===TEST.i))}
 function tNextOpen(){const n=TPLAN.length;for(let k=1;k<=n;k++){const j=(TEST.i+k)%n;if(!TEST.rows[j])return j}return TEST.i}
-function tStart(){G.saved={tab:G.tab,mode:G.mode};TEST={i:0,rows:[],slots:[],used:[]};tView('run');tQuestion();window.scrollTo({top:0})}
-function tQuestion(){const pl=TPLAN[TEST.i];G.tab=pl.tab;G.mode=pl.mode;let q,g=0;do{q=makeQ(pl.tab,pl.mode)}while(TEST.used.includes(pl.tab+':'+q.kind)&&g++<12);
- TEST.used.push(pl.tab+':'+q.kind);G.q=q;G.cur=0;renderPaper();renderSteps();tDots()}
+function tStart(){G.saved=G.saved||{tab:G.tab,mode:G.mode};const nm=$('#tName').value.trim(),cl=$('#tClass').value.trim();if(!nm||!cl){tCheckStart();return}
+ P.tWho={name:nm,cls:cl};save();TEST={i:0,rows:[],slots:[],used:[],who:{name:nm,cls:cl}};tView('run');tQuestion();window.scrollTo({top:0})}
+function tQuestion(){const pl=TPLAN[TEST.i];G.tab=pl.tab;G.mode=pl.mode;const q=makeQ(pl.tab,pl.mode,TEST.used);
+ TEST.used.push(pl.tab+':'+q.kind);q.th={};G.q=q;G.cur=0;renderPaper();renderSteps();tDots()}
 function tGo(j){if(!TEST||j===TEST.i||j<0||j>=TPLAN.length)return;
- TEST.slots[TEST.i]={q:G.q,cur:G.cur,dnd:G.dnd,pa:tPark($('#paper')),st:tPark($('#steps'))};TEST.i=j;const sl=TEST.slots[j];
- if(!sl){tQuestion()}else{G.q=sl.q;G.cur=sl.cur;G.dnd=sl.dnd||null;G.tab=sl.q.tab;G.mode=sl.q.mode;$('#paper').appendChild(sl.pa);$('#steps').appendChild(sl.st);tDots()}
+ TEST.slots[TEST.i]={q:G.q,cur:G.cur,pa:tPark($('#paper')),st:tPark($('#steps'))};TEST.i=j;const sl=TEST.slots[j];
+ if(!sl){tQuestion()}else{G.q=sl.q;G.cur=sl.cur;G.tab=sl.q.tab;G.mode=sl.q.mode;$('#paper').appendChild(sl.pa);$('#steps').appendChild(sl.st);tDots()}
  document.querySelectorAll('.tNext').forEach(b=>b.textContent=tAllDone()?'See my results':'Next question');window.scrollTo({top:0})}
+function tQOf(i){return i===TEST.i?G.q:(TEST.slots[i]&&TEST.slots[i].q)}
 function tDots(){if(!TEST)return;const d=$('#tDots');d.innerHTML='';
- TPLAN.forEach((p,i)=>{const r=TEST.rows[i];const sl=i===TEST.i?{q:G.q}:TEST.slots[i];let cls=r?r.res:'';if(!r&&sl&&sl.q&&(sl.q.flags.show||sl.q.flags.hint))cls=tResOf(sl.q.flags);if(!cls&&sl)cls='seen';
-  const s=el('span',cls+(i===TEST.i?' now':''),String(i+1));s.setAttribute('role','button');s.tabIndex=0;s.setAttribute('aria-label',`Question ${i+1}${r?': '+TRES[r.res]:''}`);
+ TPLAN.forEach((p,i)=>{const r=TEST.rows[i];const q=tQOf(i);const cls=r?tCls(r.pts):q?'seen':'';
+  const s=el('span',cls+(i===TEST.i?' now':''),String(i+1));s.setAttribute('role','button');s.tabIndex=0;s.setAttribute('aria-label',`Question ${i+1}${r?`: ${r.pts} out of 10`:q?': started':''}`);
   s.onclick=()=>tGo(i);s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tGo(i)}};d.appendChild(s)});
  $('#tPrev').disabled=TEST.i===0;$('#tNextQ').disabled=TEST.i===TPLAN.length-1;
  const done=!!TEST.rows[TEST.i];$('#tHint').disabled=done;$('#tShow').disabled=done;
- $('#tQn').textContent=`Question ${TEST.i+1} of ${TPLAN.length} · ${TPLAN[TEST.i].label}`}
-function tHelp(kind){if(!TEST||TEST.rows[TEST.i])return;const q=G.q,s=q.steps[G.cur];if(!s||!s.ctx)return;
- if(kind==='hint'){q.flags.hint++;s.ctx.fb(val(s.hint,q),'hint')}else{q.flags.show++;s.solve(s.ctx)}tDots()}
-function tDone(){const q=G.q;TEST.rows[TEST.i]={res:tResOf(q.flags),hint:q.flags.hint>0,shown:q.flags.show>0,label:TPLAN[TEST.i].label,eq:q.eq};tDots()}
-function tScoreTxt(s){const w=Math.floor(s);return s%1?(w?w+'½':'½'):String(w)}
-function tFinish(){const rows=TPLAN.map((p,i)=>TEST.rows[i]||{res:'x',none:true,label:p.label,eq:(TEST.slots[i]&&TEST.slots[i].q?TEST.slots[i].q.eq:(i===TEST.i&&G.q?G.q.eq:'—'))});
- const sc=rows.reduce((a,r)=>a+(r.res==='c'?1:r.res==='p'?.5:0),0);const n=TPLAN.length;
- P.lastTest={score:sc,n,when:Date.now()};save();;try{window.HubProgress&&HubProgress.test(sc*10, n*10)}catch(_hp){}
- $('#tScore').textContent=`${tScoreTxt(sc)} out of ${n}`;
- const cnt=k=>rows.filter(r=>r.res===k&&!r.none).length,un=rows.filter(r=>r.none).length;
- $('#tCounts').textContent=`${cnt('c')} correct · ${cnt('p')} partly correct · ${cnt('x')} incorrect${un?` · ${un} not finished`:''}`;
- $('#tTable').innerHTML='<tr><th>#</th><th>Question type</th><th>Question</th><th>Mark</th><th>Help used</th></tr>'+rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.label}</td><td>${r.eq}</td><td class="r-${r.res}">${r.none?'0':r.res==='c'?'1':r.res==='p'?'½':'0'}</td><td>${r.none?'Not finished':r.shown?'Show me':r.hint?'Hint':'None'}</td></tr>`).join('');
- TEST=null;$('#paper').innerHTML='';$('#steps').innerHTML='';tView('result');window.scrollTo({top:0})}
-function tBack(){TEST=null;tView('none');if(G.saved){G.tab=G.saved.tab;G.mode=G.saved.mode}newQ()}
-function tLastTxt(){const t=P.lastTest;return t?`Last time: ${tScoreTxt(t.score)} out of ${t.n} (${new Date(t.when).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}).`:'Not taken yet.'}
-$('#tOpen').onclick=()=>{if(TEST)return;$('#tLast').textContent=tLastTxt();tView('pick');window.scrollTo({top:0})};
+ $('#tQn').textContent=`Question ${TEST.i+1} of ${TPLAN.length} · ${TPLAN[TEST.i].label}`;
+ const left=TPLAN.length-TEST.rows.filter(Boolean).length;$('#tEnd').textContent=$('#tEnd').dataset.arm?$('#tEnd').textContent:'Submit test';$('#tEnd').title=left?`${left} question${left>1?'s':''} not finished`:''}
+function tHelp(kind){if(!TEST||TEST.rows[TEST.i])return;const q=G.q,s=q.steps[G.cur];if(!s||!s.ctx)return;const h=tS(q,G.cur);
+ if(kind==='hint'){h.hint=1;s.ctx.fb(val(s.hint,q),'hint')}else{h.shown=1;s.solve(s.ctx)}tDots()}
+function tRow(q,label,open){return {pts:tPts(q),used:tUsed(q),label,eq:q.eq||q.title,q,open}}
+function tDone(){const q=G.q;TEST.rows[TEST.i]=tRow(q,TPLAN[TEST.i].label);tDots()}
+function tDoneTxt(r){return r.used.length?tCap(r.used.join(', '))+'.':'No mistakes and no help. Well done!'}
+function tSubmit(){if(!TEST)return;tFinish()}
+/* "Revise next": the steps where help was needed, grouped by tab and level */
+function tRevise(rows){const tabName=id=>TABS.find(t=>t.id===id).name;const groups={};
+ rows.forEach((r,i)=>{const pl=TPLAN[i];const key=pl.tab+':'+pl.mode;const g=groups[key]=groups[key]||{tab:pl.tab,mode:pl.mode,w:0,steps:[],open:0};
+  const q=r.q;if(!q){g.ns=(g.ns||0)+1;g.w+=3;return}const n=q.steps.length,done=Math.min(n,q.st.k||0);
+  for(let k=0;k<n;k++){const h=(q.th||{})[k]||{};const wt=k>=done?0:h.shown?3:h.hint?2:h.wrong?1:0;if(wt){g.w+=wt;const t=tTxt(val(q.steps[k].title,q)).replace(/\.$/,'');if(!g.steps.includes(t))g.steps.push(t)}}
+  if(done<n){g.open++;g.w+=2}});
+ const list=Object.values(groups).filter(g=>g.w>0).sort((a,b)=>b.w-a.w).slice(0,4);
+ if(!list.length)return [{h:'Full marks with no help! Next, try the <b>Hard</b> level of <b>General term</b>, which has O-Level questions.',tab:'gen',mode:'hard'}];
+ return list.map(g=>{const nm=tabName(g.tab),lv=MODES[g.mode];const st=g.steps.slice(0,2).map(s=>`“${s.length>90?s.slice(0,88)+'…':s}”`).join(' and ');
+  const why=st?`You needed help with ${st}${g.steps.length>2?` and ${g.steps.length-2} more step${g.steps.length>3?'s':''}`:''}.`:g.open?`You did not finish ${g.open>1?'these questions':'this question'}.`:`You did not get to ${g.ns>1?'these questions':'this question'}.`;
+  const tip=g.w>5?' Read the cheat sheet for this part first.':'';
+  return {h:`<b>${nm} (${lv})</b>: ${why}${tip}`,tab:g.tab,mode:g.mode}})}
+function tFinish(){const rows=TPLAN.map((p,i)=>{if(TEST.rows[i])return TEST.rows[i];const q=tQOf(i);
+  return q?tRow(q,p.label,true):{pts:0,used:['not started'],label:p.label,eq:'—',open:true}});
+ const n=TPLAN.length,max=10*n,sc=rows.reduce((a,r)=>a+r.pts,0);const who=TEST.who||{};
+ P.lastTest={pts:sc,max,when:Date.now()};save();;try{window.HubProgress&&HubProgress.test(sc, max)}catch(_hp){}
+ $('#tWho').textContent=`${who.name||''} · ${who.cls||''} · ${new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}`;
+ $('#tScore').textContent=`${sc} / ${max} points`;
+ const un=rows.filter(r=>r.open).length;
+ $('#tCounts').textContent=`${rows.filter(r=>r.pts>=10).length} full marks · ${rows.filter(r=>r.pts>=5&&r.pts<10).length} at 5 to 9 points · ${rows.filter(r=>r.pts<5).length} at 0 to 4 points${un?` · ${un} not finished`:''}`;
+ $('#tTable').innerHTML='<tr><th>#</th><th>Question type</th><th>Question</th><th>Points</th><th>What was used</th></tr>'+rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.label}</td><td>${r.eq}</td><td class="r-${tCls(r.pts)}">${r.pts} / 10</td><td>${r.used.length?tCap(r.used.join(', ')):'Nothing'}</td></tr>`).join('');
+ const rv=tRevise(rows);$('#tRevise').innerHTML=rv.map(x=>`<li>${x.h} <button class="link" type="button" data-tab="${x.tab}" data-mode="${x.mode}">Practise this</button></li>`).join('');
+ TEST=null;$('#paper').innerHTML='';$('#steps').innerHTML='';typeset($('#tResult'));tView('result');window.scrollTo({top:0})}
+function tBack(){TEST=null;tView('none');if(G.saved){G.tab=G.saved.tab;G.mode=G.saved.mode;G.saved=null}newQ()}
+$('#tRevise').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;TEST=null;G.saved=null;G.tab=b.dataset.tab;G.mode=b.dataset.mode;tView('none');newQ();window.scrollTo({top:0})});
+function tLastTxt(){const t=P.lastTest;return t&&t.max?`Last time: ${t.pts} / ${t.max} (${new Date(t.when).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}).`:'Not taken yet.'}
+function tCheckStart(){$('#tStart').disabled=!($('#tName').value.trim()&&$('#tClass').value.trim())}
+$('#tPlanList').innerHTML=TPLAN.map(p=>`<li>${p.label} <span class="help">(${MODES[p.mode]})</span></li>`).join('');
+$('#tOpen').onclick=()=>{if(TEST)return;$('#tLast').textContent=tLastTxt();const w=P.tWho||{};if(!$('#tName').value)$('#tName').value=w.name||'';if(!$('#tClass').value)$('#tClass').value=w.cls||'';tCheckStart();tView('pick');window.scrollTo({top:0})};
+$('#tName').oninput=$('#tClass').oninput=tCheckStart;
+[$('#tName'),$('#tClass')].forEach(x=>x.addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('#tStart').disabled)tStart()}));
 $('#tCancel').onclick=()=>{tView('none')};
-$('#tStart').onclick=$('#tRetry').onclick=tStart;
+$('#tStart').onclick=tStart;
+$('#tRetry').onclick=()=>{$('#tLast').textContent=tLastTxt();tCheckStart();tView('pick');window.scrollTo({top:0})};
 $('#tBack').onclick=tBack;
 $('#tPrev').onclick=()=>{if(TEST)tGo(TEST.i-1)};$('#tNextQ').onclick=()=>{if(TEST)tGo(TEST.i+1)};
 $('#tHint').onclick=()=>tHelp('hint');$('#tShow').onclick=()=>tHelp('show');
-function armBtn(b,txt,orig,fn){if(!b.dataset.arm){b.dataset.arm=1;b.textContent=txt;setTimeout(()=>{delete b.dataset.arm;b.textContent=orig},4000);return}delete b.dataset.arm;b.textContent=orig;fn()}
+function armBtn(b,txt,orig,fn){if(!b.dataset.arm){b.dataset.arm=1;b.textContent=txt;setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.textContent=orig}},4000);return}delete b.dataset.arm;b.textContent=orig;fn()}
 $('#tQuit').onclick=()=>armBtn($('#tQuit'),'Click again to quit (no marks saved)','Quit test',tBack);
-$('#tEnd').onclick=()=>{if(!TEST)return;if(tAllDone()){tFinish();return}const left=TPLAN.length-TEST.rows.filter(Boolean).length;armBtn($('#tEnd'),`${left} not finished. Click again to finish`,'Finish test',tFinish)};
+$('#tEnd').onclick=()=>{if(!TEST)return;if(tAllDone()){tSubmit();return}const left=TPLAN.length-TEST.rows.filter(Boolean).length;armBtn($('#tEnd'),`${left} question${left>1?'s':''} not finished. Click again to submit`,'Submit test',tSubmit)};
 /* hooks for automated checks */
 window.NP={G,get TEST(){return TEST},TPLAN,step(){const s=G.q&&G.q.steps[G.cur];return s&&s.ctx},auto(){const c=this.step();if(c&&c.auto)c.auto()},parseExpr,isSimpleLin,parseNum};
 newQ();
-</script>
-<script>
-/* Test yourself: Name and Class (added for the E Math hub) */
-(function(){
-  var KEY='emathTestWho';
-  function $(id){return document.getElementById(id)}
-  function vis(e){return !!(e&&(e.offsetWidth||e.offsetHeight||e.getClientRects().length))}
-  function saved(){try{var w=JSON.parse(localStorage.getItem(KEY));if(w&&w.name)return w}catch(e){}
-    try{var p=JSON.parse(localStorage.getItem('mathhub.profile'));if(p&&p.name)return{name:p.name,cls:p.cls||''}}catch(e){}return{name:'',cls:''}}
-  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  var css=document.createElement('style');
-  css.textContent='.twho-f{display:flex;flex-wrap:wrap;gap:8px 12px;margin:12px 0}.twho-f label{display:flex;flex-direction:column;gap:3px;font-size:.85rem;font-weight:700;flex:1 1 160px;max-width:260px}.twho-f input{font:inherit;font-weight:400;padding:8px 10px;border:1.5px solid #c9d2e3;border-radius:10px;background:#fff;color:inherit;min-height:40px}.twho-f input:focus{outline:none;border-color:#2f5bd3}.twho-f input.need{border-color:#c62828;background:#fdecec}.twho-m{color:#c62828;font-size:.85rem;margin:-4px 0 8px;font-weight:700}.twho-r{margin:2px 0 8px;color:inherit;opacity:.8}';
-  document.head.appendChild(css);
-  function intro(){return [$('tIntro'),$('tPick')].filter(vis)[0]}
-  function results(){return [$('tRes'),$('tResult')].filter(vis)[0]}
-  function addForm(box){
-    if(box.querySelector('.twho-f'))return;
-    var w=saved(),f=document.createElement('div');f.className='twho-f';
-    f.innerHTML='<label>Name<input id="tName" maxlength="40" autocomplete="name" value="'+esc(w.name)+'"></label><label>Class<input id="tClass" maxlength="20" value="'+esc(w.cls)+'"></label>';
-    var h=box.querySelector('h2');
-    var after=h&&h.nextElementSibling&&h.nextElementSibling.tagName==='P'?h.nextElementSibling:h;
-    if(after)after.insertAdjacentElement('afterend',f);else box.prepend(f);
-    f.addEventListener('input',function(e){e.target.classList.remove('need');var m=box.querySelector('.twho-m');if(m)m.remove()});
-  }
-  function addLine(box){
-    if(box.querySelector('.twho-r'))return;
-    var w=saved();if(!w.name)return;
-    var p=document.createElement('p');p.className='twho-r';
-    p.innerHTML='<b>'+esc(w.name)+'</b> · Class '+esc(w.cls)+' · '+new Date().toLocaleDateString('en-SG',{day:'numeric',month:'long',year:'numeric'});
-    var h=box.querySelector('h2');if(h)h.insertAdjacentElement('afterend',p);else box.prepend(p);
-  }
-  var q=false;function tick(){q=false;var i=intro();if(i)addForm(i);var r=results();if(r)addLine(r)}
-  function queue(){if(!q){q=true;requestAnimationFrame(tick)}}
-  new MutationObserver(queue).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','style']});
-  queue();
-  // Start needs a name and class
-  document.addEventListener('click',function(e){
-    var b=e.target.closest&&e.target.closest('button');if(!b)return;
-    var box=intro();if(!box||!box.contains(b))return;
-    if(!/^\s*(start|begin|try again)/i.test(b.textContent))return;
-    var n=$('tName'),c=$('tClass');if(!n||!c)return;
-    var miss=[n,c].filter(function(x){return !x.value.trim()});
-    if(miss.length){e.preventDefault();e.stopImmediatePropagation();miss.forEach(function(x){x.classList.add('need')});miss[0].focus();
-      if(!box.querySelector('.twho-m')){var m=document.createElement('p');m.className='twho-m';m.textContent='Type your name and class first.';box.querySelector('.twho-f').insertAdjacentElement('afterend',m)}return}
-    try{localStorage.setItem(KEY,JSON.stringify({name:n.value.trim().replace(/\s+/g,' '),cls:c.value.trim().toUpperCase()}))}catch(_){}
-  },true);
-})();
 </script>
 </body></html>
