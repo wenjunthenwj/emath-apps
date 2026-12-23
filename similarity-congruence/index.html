@@ -283,12 +283,43 @@ details.ideas summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--
 .ttips{margin:0;padding-left:20px;display:grid;gap:6px;line-height:1.55}
 body.intest .moderow,body.intest #tabs,body.intest #tOpenBtn,body.intest .foot{display:none}
 body.tv-panel .grid{display:none}
-body.testing [data-act="hint"],body.testing [data-act="sol"],body.testing [data-act="next"],body.testing [data-act="chint"],body.testing [data-act="cshow"]{display:none}
+body.intest #csOpen,body.testing [data-act="hint"],body.testing [data-act="sol"],body.testing [data-act="next"],body.testing [data-act="chint"],body.testing [data-act="cshow"]{display:none}
 @media(max-width:560px){.tbar{padding:8px 10px}.tb1 .tsp{display:none}.thelp{width:100%}.thelp .btn{flex:1}.tdot{width:30px;height:30px}.ttab th:nth-child(4),.ttab td:nth-child(4){display:none}}
 /* tall brackets around fractions */
 .pr{font-size:1.5em;line-height:1;font-weight:300;vertical-align:-.1em;margin:0 1px}
 @media(max-width:560px){.mw{font-size:17px;padding:10px}}
-</style></head><body>
+/* ---- maths answer boxes (MathLive) and keypad ---- */
+math-field.box{display:inline-block;width:auto;min-width:130px;max-width:100%;padding:3px 10px;font-size:22px;--caret-color:var(--acc);--selection-background-color:#C7D2FE;--smart-fence-color:var(--ink)}
+math-field.box:focus-within{outline:none;border-style:solid;box-shadow:0 0 0 3px var(--acc-soft)}
+math-field.box::part(virtual-keyboard-toggle),math-field.box::part(menu-toggle){display:none}
+.mkeys{display:flex;flex-wrap:wrap;gap:6px}
+.mkeys button{min-width:44px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--paper);font:17px var(--f-math);cursor:pointer;padding:2px 8px;display:inline-flex;align-items:center;justify-content:center}
+.mkeys button:hover{border-color:var(--acc)}
+.mkeys sup{font-size:.68em;line-height:0}
+.kf{display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-size:12px}.kf i{font-style:normal;padding:1px 3px}.kf i:first-child{border-bottom:1.4px solid currentColor}
+.kr{display:inline-flex;align-items:stretch;line-height:1.1}.kr b{font-weight:400;border-top:1.4px solid currentColor;padding:1px 2px 0;font-size:13px}.kr svg{width:11px;height:20px}.kr sup{font-size:10px;margin-right:-5px;line-height:1}
+/* ---- cheat sheet ---- */
+.cs{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.csbox{background:var(--card);border-radius:16px;border-top:5px solid var(--acc);max-width:1160px;width:100%;padding:18px 22px 24px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.csh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.csh h2{margin:0;font:700 clamp(21px,3vw,28px)/1.2 var(--f-display)}
+.csh .row{display:flex;gap:8px}
+.cspart{margin:18px 0 10px;font:700 19px var(--f-display);color:var(--ink)}
+.csg{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.csc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper);display:grid;gap:8px;align-content:start;min-width:0}
+.csc h3{margin:0;font:700 17px var(--f-body);color:var(--acc)}
+.csc p,.csc ul,.csc ol{margin:0;font-size:15px}.csc ul,.csc ol{padding-left:20px;display:grid;gap:4px}
+.csc .cf{font:20px/1.7 var(--f-math);overflow-x:auto}
+.csc .cx{font-size:14px;color:var(--ink-soft)}
+.csc .warn{font-size:14.5px;color:var(--bad);font-weight:600}
+.csfig{display:flex;justify-content:center}.csfig svg{width:250px;max-width:100%;height:auto;max-height:190px}
+.csc table{border-collapse:collapse;font-size:14px;width:100%}.csc td,.csc th{border:1px solid var(--line);padding:4px 6px;text-align:center}
+body.csopen{overflow:hidden}
+.topbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+@media print{body.csopen{overflow:visible}body.csopen>*:not(.cs){display:none!important}.cs{position:static;background:none;padding:0;display:block}.csbox{box-shadow:none;border:0}.csh .row{display:none}.csc{break-inside:avoid}}
+.krt{display:inline-flex;align-items:stretch;vertical-align:middle}.krt>span{border-top:1.6px solid currentColor;padding:3px 3px 0}.krt svg{width:14px;height:auto;align-self:stretch}.krt sup{font-size:.6em;margin-right:-7px;align-self:flex-start;line-height:1.6}
+#exsvg{overflow:hidden}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script></head><body>
 <div class="page">
   <header class="top">
     <div class="brand">
@@ -296,7 +327,7 @@ body.testing [data-act="hint"],body.testing [data-act="sol"],body.testing [data-
       <p>Sec 3 · Chapter 9 Congruence and similarity tests · Chapter 10 Area and volume of similar figures and solids</p>
     </div>
     <div class="topR">
-      <button class="btn tybtn" id="tOpenBtn" type="button" data-act="ty-open">Test yourself</button>
+      <div class="topbtns"><button class="btn" id="csOpen" type="button">Cheat sheet</button><button class="btn tybtn" id="tOpenBtn" type="button" data-act="ty-open">Test yourself</button></div>
       <div class="overall" aria-live="polite">
         <div class="t"><span id="overallText"></span><span id="overallSub"></span></div>
         <div class="bar"><i id="overallBar"></i></div>
@@ -311,10 +342,10 @@ body.testing [data-act="hint"],body.testing [data-act="sol"],body.testing [data-
   </nav>
   <div class="moderow">
     <div class="modes" id="modes" role="group" aria-label="Difficulty">
-        <button type="button" data-mode="explore" aria-pressed="false">Explore</button>
         <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
         <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
         <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+        <button type="button" data-mode="explore" aria-pressed="false">Explore</button>
       </div>
     <p class="modeblurb" id="modeblurb"></p>
   </div>
@@ -336,23 +367,78 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a||1};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function nf(x){if(Math.abs(x-Math.round(x))<1e-9)return String(Math.round(x));return String(+x.toFixed(3))}
+function nf(x){if(Math.abs(x-Math.round(x))<1e-9)return String(Math.round(x));return String(Math.abs(x)<1?+x.toPrecision(4):+x.toFixed(3))}
 function fracH(n,d){if(d===1)return String(n);return`<span class="fr"><i>${n}</i><i>${d}</i></span>`}
 function ratH(n,d){const g=gcd(n,d);n/=g;d/=g;return fracH(n,d)}
 const FR=(a,b)=>`<span class="fr"><i>${a}</i><i>${b}</i></span>`;
 const PR=x=>`<span class="pr">(</span>${x}<span class="pr">)</span>`;
-/* typed answers: numbers, fractions and simple arithmetic such as 54*8/27, (3/2)^3, sqrt(9/4) */
-function evalExpr(str){
- const s=String(str).replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/√/g,'sqrt').replace(/∛/g,'cbrt').replace(/,/g,'').replace(/\s+/g,'').toLowerCase().replace(/(cm|mm|km|m|g|kg|ml|l|litres?|°)(\^?[23²³])?$/,'').replace(/²/g,'^2').replace(/³/g,'^3');
- if(!s)return NaN;let i=0;
- const peek=()=>s[i];
- function num(){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;if(j===i)throw 0;const v=parseFloat(s.slice(i,j));i=j;return v}
- function atom(){if(s.startsWith('sqrt',i)){i+=4;return Math.sqrt(atom())}if(s.startsWith('cbrt',i)){i+=4;return Math.cbrt(atom())}
-  if(peek()==='('){i++;const v=expr();if(peek()!==')')throw 0;i++;return v}if(peek()==='-'){i++;return-pow()}return num()}
- function pow(){let v=atom();if(peek()==='^'){i++;v=Math.pow(v,pow())}return v}
- function term(){let v=pow();for(;;){if(peek()==='*'){i++;v*=pow()}else if(peek()==='/'){i++;v/=pow()}else if(peek()==='('||peek()==='s'||peek()==='c'){v*=pow()}else break}return v}
- function expr(){let v=term();for(;;){if(peek()==='+'){i++;v+=term()}else if(peek()==='-'){i++;v-=term()}else break}return v}
- try{const v=expr();if(i<s.length)return NaN;return v}catch(e){return NaN}}
+/* ================= maths answer boxes =================
+   mboxHTML draws a MathLive box (a plain input if MathLive did not load) and mkeysHTML its keypad.
+   mbEval reads what was typed (LaTeX or plain text): numbers, fractions, powers, roots, trig in degrees and whole calculations. */
+const MB_ON=()=>!!(window.customElements&&customElements.get('math-field'));
+const MB_COARSE=!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches);
+try{if(window.MathfieldElement){MathfieldElement.fontsDirectory='https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/';MathfieldElement.soundsDirectory=null}}catch(e){}
+const mbEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function mboxHTML(id,val,label,cls){const a=`class="box${cls?' '+cls:''}" id="${id}" aria-label="${mbEsc(label||'Your answer')}"`;
+ return MB_ON()?`<math-field ${a} math-virtual-keyboard-policy="${MB_COARSE?'auto':'manual'}">${mbEsc(val)}</math-field>`:`<input ${a} autocomplete="off" value="${mbEsc(val)}">`}
+const KRT=x=>`<span class="kr">${x||''}<svg viewBox="0 0 11 20" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M0 12L3 11L6 19L11 .7"/></svg><b>□</b></span>`;
+const MKEY={frac:['<span class="kf"><i>□</i><i>□</i></span>','fraction','\\frac{#@}{#?}','/'],sq:['□<sup>2</sup>','squared','#@^{2}','^2'],cube:['□<sup>3</sup>','cubed','#@^{3}','^3'],pow:['□<sup>□</sup>','power','#@^{#?}','^'],
+ root:[KRT(),'square root','\\sqrt{#0}','sqrt('],croot:[KRT('<sup>3</sup>'),'cube root','\\sqrt[3]{#0}','cbrt('],times:['×','times','\\times','*'],par:['(□)','brackets','\\left(#0\\right)','('],pi:['π','pi','\\pi','pi'],neg:['−','minus','-','-'],
+ deg:['□°','degrees','^{\\circ}','°'],sin:['sin','sine','\\sin\\left(#?\\right)','sin('],cos:['cos','cosine','\\cos\\left(#?\\right)','cos('],tan:['tan','tangent','\\tan\\left(#?\\right)','tan('],
+ asin:['sin<sup>−1</sup>','inverse sine','\\sin^{-1}\\left(#?\\right)','asin('],acos:['cos<sup>−1</sup>','inverse cosine','\\cos^{-1}\\left(#?\\right)','acos('],atan:['tan<sup>−1</sup>','inverse tangent','\\tan^{-1}\\left(#?\\right)','atan('],
+ lt:['<span style="font:600 19px system-ui,sans-serif">←</span>','move left','@moveToPreviousChar'],rt:['<span style="font:600 19px system-ui,sans-serif">→</span>','move right','@moveToNextChar'],bk:['⌫','delete','@deleteBackward']};
+const mkeysHTML=(id,ks)=>`<div class="mkeys" role="group" aria-label="Maths keypad">${ks.map(k=>`<button type="button" data-mk="${k}" data-for="${id}" title="${MKEY[k][1]}" aria-label="${MKEY[k][1]}"><span>${MKEY[k][0]}</span></button>`).join('')}</div>`;
+document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('[data-mk]'))e.preventDefault()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mk]');if(!b)return;const f=document.getElementById(b.dataset.for),k=MKEY[b.dataset.mk];if(!f)return;const cmd=k[2][0]==='@'?k[2].slice(1):null;
+ if(f.tagName==='MATH-FIELD'){f.focus();const fr=/^\^/.test(k[3])&&f.selectionIsCollapsed&&f.position===f.lastOffset&&/^(.*?)(\\frac(?:\{(?:[^{}]|\{[^{}]*\})*\}|[^{}\\])(?:\{(?:[^{}]|\{[^{}]*\})*\}|[^{}\\]))$/.exec(f.value);
+  /* a power straight after a fraction: put the fraction in brackets first */
+  if(fr)f.setValue(`${fr[1]}\\left(${fr[2]}\\right)${k[3]==='^'?'^{\\placeholder{}}':'^{'+k[3][1]+'}'}`,{selectionMode:k[3]==='^'?'placeholder':'after'});
+  else f.executeCommand(cmd||['insert',k[2],{focus:true,selectionMode:'placeholder'}]);f.dispatchEvent(new Event('input',{bubbles:true}))}
+ else{if(cmd==='deleteBackward')f.value=f.value.slice(0,-1);else if(!cmd)f.value+=k[3];f.focus()}
+ f.classList.remove('bad')});
+if(MB_ON())document.addEventListener('focusin',e=>{const f=e.target;if(f&&f.tagName==='MATH-FIELD'&&!f._mbSet){f._mbSet=1;try{f.menuItems=[];f.inlineShortcuts=Object.assign({},f.inlineShortcuts,{'*':'\\times'})}catch(_){}}});
+/* typing a calculation: a slash after sin 30 takes the whole term as the numerator, sin^-1 then ( leaves the power, and a space never leaves a fraction */
+const MB_FR='\\\\frac(?:\\{(?:[^{}]|\\{[^{}]*\\})*\\}|[^{}\\\\])(?:\\{(?:[^{}]|\\{[^{}]*\\})*\\}|[^{}\\\\])';
+const MB_TERM=new RegExp('^(.*?)((?:\\d+(?:\\.\\d+)?|\\\\times|\\\\cdot|\\s|'+MB_FR+')*\\\\(?:sin|cos|tan)(?:\\^\\{-1\\})?\\s*(?:\\d+(?:\\.\\d+)?|\\\\left\\([^()]*\\\\right\\)|\\([^()]*\\))(?:\\^\\{?\\\\circ\\}?|°)?)$');
+document.addEventListener('keydown',e=>{const f=e.target;if(!f||f.tagName!=='MATH-FIELD'||e.ctrlKey||e.metaKey||e.altKey)return;const stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
+ if(e.key===' '){stop();return}
+ if(e.key==='('&&/\\(?:sin|cos|tan)\^\{-1\}$/.test(f.value)&&f.selectionIsCollapsed){f.position=f.lastOffset;return}
+ if(e.key==='/'&&f.selectionIsCollapsed&&f.position===f.lastOffset){const m=MB_TERM.exec(f.value);if(m){stop();f.setValue(`${m[1]}\\frac{${m[2].trim()}}{\\placeholder{}}`,{selectionMode:'placeholder'});f.dispatchEvent(new Event('input',{bubbles:true}))}}},true);
+/* returns {v} (NaN if it cannot be read), empty, plain (just one number) and s (the number as typed) */
+function mbEval(src){
+ let s=String(src==null?'':src).replace(/\\placeholder(\[[^\]]*\])?\{[^{}]*\}/g,'').replace(/[−–—]/g,'-').replace(/\\(?:left|right|displaystyle|bigl?|bigr?)(?![a-zA-Z])/g,'').replace(/\\(?:lparen|lbrack)(?![a-zA-Z])/g,'(').replace(/\\(?:rparen|rbrack)(?![a-zA-Z])/g,')')
+  .replace(/\\operatorname\{\\(?:mathrm|text)\{([^{}]*)\}\}/g,'\\mathrm{$1}').replace(/\\(?:text|mathrm|mathit|operatorname)\{\s*(?:cm|mm|km|m|kg|g|ml|l|litres?)\s*\}(\^\{?[23]\}?)?/gi,'').replace(/\\operatorname\{([a-z]+)\}/g,'\\$1').replace(/\{,\}/g,'').replace(/,/g,'')
+  .replace(/\^\{?\\circ\}?|\\degree|°/g,'').replace(/\\(?:times|cdot|ast)(?![a-zA-Z])|[×·∗]/g,'*').replace(/\\div(?![a-zA-Z])|÷/g,'/').replace(/\\[,;:! ]|~|\$/g,' ').replace(/\\colon(?![a-zA-Z])|:/g,'/').replace(/π|(?<![\\a-z])pi/g,'\\pi ')
+  .replace(/√/g,'sqrt').replace(/∛/g,'cbrt').replace(/²/g,'^2').replace(/³/g,'^3').replace(/½/g,'\\frac12').replace(/(?<![\\a-z])(a?sin|a?cos|a?tan|sqrt|cbrt)/g,'\\$1');
+ const eq=s.split(/=|\\approx/).map(x=>x.trim()).filter(Boolean);s=(eq.length?eq[eq.length-1]:'').replace(/(?<=[\d)}\s])(?:cm|mm|km|kg|ml|litres?|m|g|l)(\^\{?[23]\}?)?\s*$/i,'').replace(/\s+/g,' ').trim();
+ if(!s)return{v:NaN,empty:true};
+ const t0=s.replace(/ /g,'');if(/^-?(\d+\.?\d*|\.\d+)$/.test(t0))return{v:parseFloat(t0),plain:true,s:t0};
+ let i=0;const R=Math.PI/180,sk=()=>{while(s[i]===' ')i++},pk=()=>{sk();return s[i]},on=w=>{sk();return s.startsWith(w,i)&&!/[a-zA-Z]/.test(s[i+w.length]||'')};
+ const need=c=>{if(pk()!==c)throw 0;i++};
+ const arg=()=>{const c=pk();if(c==='{'){i++;const v=expr();need('}');return v}if(/\d/.test(c||'')){i++;return+c}return atom()};
+ function num(){sk();const m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;
+  if(/^\d+$/.test(m[0])){sk();const f=/^\\[dt]?frac(?:\{(\d+)\}|(\d))\s*(?:\{(\d+)\}|(\d))/.exec(s.slice(i));if(f){const a=+(f[1]||f[2]),b=+(f[3]||f[4]);if(a<b){i+=f[0].length;return+m[0]+a/b}}}
+  return parseFloat(m[0])}
+ function fn(n){let p=null;if(pk()==='^'){i++;p=arg()}let inv=n[0]==='a';if(p===-1){inv=true;p=null}const b=inv?n.replace(/^a/,''):n;
+  const x=pk()==='('||pk()==='{'?atom():pow();const v=inv?Math['a'+b](x)/R:Math[b](x*R);return p==null?v:Math.pow(v,p)}
+ function atom(){const c=pk();if(c==null)throw 0;if(c==='('){i++;const v=expr();need(')');return v}if(c==='{'){i++;const v=expr();need('}');return v}
+  if(c==='\\'){for(const f of['\\dfrac','\\tfrac','\\frac'])if(s.startsWith(f,i)){i+=f.length;const a=arg(),b=arg();return a/b}
+   if(s.startsWith('\\sqrt',i)){i+=5;let n=2;if(pk()==='['){i++;n=expr();need(']')}const x=arg();return n===3?Math.cbrt(x):Math.pow(x,1/n)}
+   if(s.startsWith('\\cbrt',i)){i+=5;return Math.cbrt(arg())}if(on('\\pi')){i+=3;return Math.PI}
+   for(const f of['arcsin','arccos','arctan','asin','acos','atan','sin','cos','tan'])if(s.startsWith('\\'+f,i)){i+=f.length+1;return fn(f.replace('arc','a'))}throw 0}
+  return num()}
+ function pow(){if(pk()==='-'){i++;return-pow()}let v=atom();if(pk()==='^'){i++;v=Math.pow(v,pk()==='-'?(i++,-arg()):arg())}return v}
+ function term(){let v=pow();for(;;){const c=pk();if(c==='*'){i++;v*=pow()}else if(c==='/'){i++;v/=pow()}else if(c==='('||c==='\\'||c==='{')v*=pow();else return v}}
+ function expr(){let v=term();for(;;){const c=pk();if(c==='+'){i++;v+=term()}else if(c==='-'){i++;v-=term()}else return v}}
+ try{const v=expr();sk();return i<s.length?{v:NaN}:{v}}catch(e){return{v:NaN}}}
+/* ================= cheat sheet ================= */
+function csInit(title,html){const d=document.createElement('div');d.className='cs';d.id='cs';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','csH');
+ d.innerHTML=`<div class="csbox"><div class="csh"><h2 id="csH">${title}</h2><div class="row"><button class="btn small" type="button" id="csPrint">Print</button><button class="btn small primary" type="button" id="csClose">Close</button></div></div><div id="csBody"></div></div>`;document.body.appendChild(d);
+ const E=id=>document.getElementById(id),shut=()=>{d.hidden=true;document.body.classList.remove('csopen');E('csOpen').focus()};
+ E('csOpen').addEventListener('click',()=>{if(!E('csBody').innerHTML)E('csBody').innerHTML=html();d.hidden=false;document.body.classList.add('csopen');E('csClose').focus()});
+ E('csClose').addEventListener('click',shut);E('csPrint').addEventListener('click',()=>print());d.addEventListener('click',e=>{if(e.target===d)shut()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!d.hidden)shut()})}
+const csCard=(h,b,fig)=>`<section class="csc"><h3>${h}</h3>${fig?`<div class="csfig">${fig}</div>`:''}${b}</section>`;
+const evalExpr=x=>mbEval(x).v;
 const close=(x,v,rel=0.004)=>isFinite(x)&&Math.abs(x-v)<=Math.max(1e-9,Math.abs(v)*rel);
 
 /* ================= reasons registry =================
@@ -1369,8 +1455,8 @@ VOL.coneTurn=d=>{
    {h:`${PR(FR('h',H))}³ = ${FR(nf(Va),Vc)}`,ok:true,fb:'Volume ratio = (length ratio)³, comparing the air cone with the whole container.'},
    {h:`${FR('h',H)} = ${FR(nf(Va),Vc)}`,ok:false,fb:'Volumes do not scale like lengths. The volume ratio is the cube of the length ratio.'},
    {h:`${PR(FR('h',H))}³ = ${FR(nf(Vw),Vc)}`,ok:false,fb:'The water no longer forms a cone. It is the air at the top that makes a cone similar to the container.'}])},
-  {t:'num',q:'Take the cube root. Give your answer correct to 3 significant figures.',pre:'h =',unit:'cm',val:ha,tol:.004,ok:`h = ${H} × ${radH(3,FR(an,ad))} = ${sf3(ha)} cm`},
-  {t:'num',q:'The water fills the rest of the height.',pre:'Depth of water =',unit:'cm',val:dep,tol:.02,ok:`Depth of water = ${H} − ${sf3(ha)} = ${sf3(dep)} cm`}];
+  {t:'num',q:'Take the cube root. Keep 5 significant figures, because you use this value again.',pre:'h =',unit:'cm',val:ha,tol:.004,ok:`h = ${H} × ${radH(3,FR(an,ad))} = ${Number(ha.toPrecision(5))} cm`},
+  {t:'num',q:'The water fills the rest of the height. Give the depth correct to 3 significant figures.',pre:'Depth of water =',unit:'cm',val:dep,tol:Math.max(.004,Math.abs(dep-(H-sf3(ha)))/dep+.002),ok:`Depth of water = ${H} − ${Number(ha.toPrecision(5))} = ${sf3(dep)} cm (to 3 s.f.)`}];
  return{kind:'vol',title:'Water in a cone, turned over',src:'O-Level style',text:[`A container is a right circular cone of height ${H} cm and volume ${Vc} cm³. It is held with its vertex pointing downwards and its axis vertical.`,`Water is poured in until the depth of the water is ${nf(h)} cm.`],
   ask:'(a) Find the volume of water in the container.<br>(b) The container is sealed and turned upside down so that its vertex points upwards. Find the new depth of the water, correct to 3 significant figures.',
   coneTurn:{t:p/q,a:ha/H,labH:H+' cm',labh:nf(h)+' cm'},steps:st}};
@@ -1777,7 +1863,7 @@ function enlSVG(){const s=ST.ex.st,k=s.k,C=s.ec,A=[0,0],B=[3,0];const o=4.3;cons
  h+=lab(A,'A',-14,18)+lab(B,'B',4,18)+lab(P2(A),'P',-14,18)+lab(P2(B),'Q',4,18)+lab(P2(C),'R',8,-8);
  const cp=exPx(C);h+=`<circle class="ex-drag" cx="${f1(cp[0])}" cy="${f1(cp[1])}" r="12"/><text class="ex-lab" x="${f1(cp[0]+12)}" y="${f1(cp[1]-12)}">C</text>`;return h}
 function enlRead(){const s=ST.ex.st,k=s.k,C=s.ec,A=[0,0],B=[3,0];const m={AB:3,BC:d2(B,C),AC:d2(A,C),aA:angAt(A,B,C),aB:angAt(B,A,C),aC:angAt(C,A,B)};
- return`<table class="ex-tab"><tr><th>△ABC</th><th>△PQR</th><th>ratio</th></tr>`+[['AB','PQ','AB'],['BC','QR','BC'],['AC','PR','AC']].map(([a,p,key])=>`<tr><td class="m">${a} = ${fmt1(m[key])}</td><td class="m">${p} = ${fmt1(m[key]*k)}</td><td class="m">${p}/${a} = ${k.toFixed(2)}</td></tr>`).join('')
+ return`<table class="ex-tab"><tr><th>△ABC</th><th>△PQR</th><th>ratio</th></tr>`+[['AB','PQ','AB'],['BC','QR','BC'],['AC','PR','AC']].map(([a,p,key])=>`<tr><td class="m">${a} = ${fmt1(m[key])}</td><td class="m">${p} = ${fmt1(m[key]*k)}</td><td class="m">${FR(p,a)} = ${k.toFixed(2)}</td></tr>`).join('')
  +[['A','P','aA'],['B','Q','aB'],['C','R','aC']].map(([a,p,key])=>`<tr><td class="m">∠${a} = ${fmt1(m[key])}°</td><td class="m">∠${p} = ${fmt1(m[key])}°</td><td class="ok">equal</td></tr>`).join('')+'</table>'}
 
 /* ---------- areas and volumes ---------- */
@@ -2182,8 +2268,8 @@ function checkStep(){const q=ST.q,ps=ST.ps,k=ps.bk;
   if(ps.rinv!=null&&ps.lines.some(l=>q.facts[l].k==='ratio')&&inv!==ps.rinv){if(TEST)tWrong();ps.msg={w:'build',c:'bad',h:`Keep the same triangle on top in every ratio. Your first ratio has ${inv?'the second':'the first'} triangle's side on top.`};return}
   const inp=$('#rin'),v=evalExpr(inp?inp.value:''),want=inv?1/f.val:f.val;ps.rv=inp?inp.value:'';
   if(!isFinite(v)){ps.msg={w:'build',c:'bad',h:'The sides match. Now type the value of the ratio, for example 3/2.'};return}
-  if(close(v,1/want,1e-6)&&!close(v,want,1e-6)){if(TEST)tWrong();ps.msg={w:'build',c:'bad',h:'That value is upside down. Divide the top side by the bottom side.'};return}
-  if(!close(v,want,1e-6)){if(TEST)tWrong();ps.msg={w:'build',c:'bad',h:fmt(`Not quite. Find {${ps.sl[0]}} and {${ps.sl[1]}} from the diagram (you may need to add two lengths), then divide.`,q)};return}
+  if(close(v,1/want)&&!close(v,want)){if(TEST)tWrong();ps.msg={w:'build',c:'bad',h:'That value is upside down. Divide the top side by the bottom side.'};return}
+  if(!close(v,want)){if(TEST)tWrong();ps.msg={w:'build',c:'bad',h:fmt(`Not quite. Find {${ps.sl[0]}} and {${ps.sl[1]}} from the diagram (you may need to add two lengths), then divide.`,q)};return}
   ps.rinv=inv;ps.lines.push(fi);ps.rvals[fi]=v;resetBuild();ps.msg={w:'build',c:'good',h:'Correct. Ratio added to your list.'+readyNote()};return}
  if(!ps.rk){ps.stOK=true;ps.msg={w:'build',c:'info',h:'The statement is right. Now choose the reason from the panel.'};return}
  const id=ps.rk,needPair=['alt','corr','int'].includes(id)&&parPairs(q).length>1;
@@ -2221,7 +2307,7 @@ function builderHTML(){const q=ST.q,ps=ST.ps,ks=q.kind==='cong'?['side','angle']
  let h=`<div class="builder">`;
  if(kinds.length>1)h+=`<div class="tools bk" role="group" aria-label="Statement type">${kinds.map(([k,l])=>`<button type="button" data-act="bk" data-k="${k}" aria-pressed="${ps.bk===k}">${l}</button>`).join('')}</div>`;
  const lab=ps.bk==='angle'?'Angles':ps.bk==='ratio'?'Ratio':'Sides';
- if(ps.bk==='ratio')h+=`<div class="brow"><span class="blab">${lab}</span><span class="bfrac">${slotHTML(0)}<i></i>${slotHTML(1)}</span><span class="beq">=</span><input class="box" id="rin" inputmode="decimal" autocomplete="off" aria-label="Ratio value" value="${esc(ps.rv||'')}"><button class="btn small" type="button" data-act="clearst">Clear</button></div>`;
+ if(ps.bk==='ratio')h+=`<div class="brow"><span class="blab">${lab}</span><span class="bfrac">${slotHTML(0)}<i></i>${slotHTML(1)}</span><span class="beq">=</span>${mboxHTML('rin',ps.rv,'Ratio value')}<button class="btn small" type="button" data-act="clearst">Clear</button></div>${mkeysHTML('rin',['frac','times','par','lt','rt','bk'])}`;
  else h+=`<div class="brow"><span class="blab">${lab}</span>${ps.bk==='angle'?'<span class="bang">∠</span>':''}${slotHTML(0)}<span class="beq">=</span>${ps.bk==='angle'?'<span class="bang">∠</span>':''}${slotHTML(1)}<button class="btn small" type="button" data-act="clearst">Clear</button></div>`;
  h+=`<p class="help">${ps.bk==='angle'?'Tap 3 points on the diagram with the vertex in the middle: for ∠ABC tap A, then B, then C. Then do the same for the matching angle.':ps.bk==='ratio'?'Tap a side of the second triangle for the top and its matching side of the first triangle for the bottom (or the other way round, as long as you keep it the same). Then type the value.':'Tap a side on the diagram (or its two end points), then tap the matching side of the other triangle.'} Tap a box to redo it.</p>`;
  if(ps.bk!=='ratio'){h+=`<div class="brow top"><span class="blab">Reason</span><div class="rgroups">`+reasonChips(q,ps.bk).map(([g,ids])=>`<div class="rg"><span class="gl">${g}</span><div class="chips">${ids.map(id=>{const bad=ps.rW.includes(id);return`<button type="button" class="chip sm${bad?' bad':''}" data-act="rchip" data-k="${id}" aria-pressed="${ps.rk===id}" ${bad?'disabled':''}>${chipText(id,ps.bk)}</button>`}).join('')}</div></div>`).join('');
@@ -2343,7 +2429,7 @@ function gRender(steps,g,label){
   if(s.t==='chips'){h+='<div class="chips">'+s.opts.map((o,oi)=>{const bad=W.includes(oi),good=done&&o.ok;return`<button type="button" class="chip${o.h.length>40||/[a-z]{4}/.test(o.h.replace(/<[^>]+>/g,''))?' txt':''}${bad?' bad':''}${good?' good':''}" data-act="gchip" data-s="${si}" data-o="${oi}" ${done||bad?'disabled':''}>${fmt(o.h,ST.q)}</button>`}).join('')+'</div>';
    if(done){const o=s.opts.find(x=>x.ok);h+=`<p class="fb good">${fmt(o.fb,ST.q)}</p>`}else if(W.length){h+=`<p class="fb bad">${fmt(s.opts[W[W.length-1]].fb,ST.q)}</p>`}}
   else{if(done)h+=`<div class="doneline">${fmt(s.ok,ST.q)}</div>`;
-   else{h+=`<div class="eqrow"><span>${fmt(s.pre,ST.q)}</span><input class="box${W.length?' bad':''}" id="gin-${si}" inputmode="decimal" autocomplete="off" aria-label="Answer" value="${esc(g.val||'')}"><span class="unit">${esc(s.unit||'')}</span><button type="button" class="btn primary" data-act="gnum" data-s="${si}">Check</button></div>`;
+   else{h+=`<div class="eqrow"><span>${fmt(s.pre,ST.q)}</span>${mboxHTML('gin-'+si,g.val,'Answer',W.length?'bad':'')}<span class="unit">${esc(s.unit||'')}</span><button type="button" class="btn primary" data-act="gnum" data-s="${si}">Check</button></div>${mkeysHTML('gin-'+si,['frac','sq','cube','root','croot','times','par','lt','rt','bk'])}`;
     if(W.length)h+=`<p class="fb bad">${W[W.length-1]}</p>`}}
   h+='</div>'});
  return h+'</div>'}
@@ -2351,13 +2437,13 @@ function gAct(a,el){const ps=ST.ps,steps=ST.q.steps||ST.q.follow.steps,g=ps.g,si
  if(ps.msg&&ps.msg.w==='follow')ps.msg=null;
  if(a==='gchip'){const oi=+el.dataset.o;if(s.opts[oi].ok)gNext(steps);else{if(TEST)tWrong();(g.wrong[si]=g.wrong[si]||[]).push(oi)}}
  else{const inp=$('#gin-'+si),v=evalExpr(inp.value);g.val=inp.value;const W=g.wrong[si]=g.wrong[si]||[];
-  if(!isFinite(v))W.push('Type a number, a fraction such as 27/8, or a calculation such as 48*27/8.');
+  if(!isFinite(v))W.push(`Type a number, a fraction such as ${FR(27,8)}, or a calculation such as 48 × ${FR(27,8)}. Check for empty boxes.`);
   else if(close(v,s.val,s.tol||0.004))gNext(steps);
   else if(TEST&&tWrong())0;
   else if(s.val!==1&&close(v,1/s.val))W.push('That is upside down. Keep shape 2 on top and shape 1 underneath.');
   else if(close(v,s.val*s.val)||close(v,Math.sqrt(s.val))||close(v,Math.cbrt(s.val))||close(v,s.val**3))W.push('Check the power. Lengths, areas and volumes scale with power 1, 2 and 3.');
   else W.push('Not quite. Check your working and try again.')}
- render();const nx=document.querySelector('.gstep:last-child input');if(nx&&a!=='gchip'&&ST.ps.g.i>si)nx.focus()}
+ render();const nx=document.querySelector('.gstep:last-child .box');if(nx&&a!=='gchip')nx.focus()}
 function gNext(steps){const g=ST.ps.g;g.val='';if(g.i<steps.length-1)g.i++;else{g.done=true;complete()}}
 
 /* ================= rendering ================= */
@@ -2445,6 +2531,7 @@ function render(){renderHeader();
 
 /* ================= events ================= */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;if(ST.ps)ST.ps.peek=null;act(b.dataset.act,b)});
+document.addEventListener('input',e=>{if(e.target.id==='rin'||(e.target.id||'').startsWith('gin-'))tStash()});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;if(t.id==='rin'){act('check',t)}else if(t.id&&t.id.startsWith('gin-')){gAct('gnum',{dataset:{s:t.id.slice(4)}})}});
 $('#modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ST.mode=b.dataset.mode;LS.set('tpl-ui',{tab:ST.tab,mode:ST.mode});newQuestion()});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;ST.tab=b.dataset.tab;LS.set('tpl-ui',{tab:ST.tab,mode:ST.mode});newQuestion()});
@@ -2474,5 +2561,45 @@ function checkBank(n=60){const errs=[];
  return errs}
 tInit();
 newQuestion();
+/* cheat sheet content */
+function csSim(){
+ /* small triangle pictures: sides marked with n ticks, angles with n arcs */
+ const T=(o)=>{const one=(P,m,c)=>{let h=`<path d="M${P.map(p=>p.join(' ')).join('L')}Z" fill="${c}" fill-opacity=".13" stroke="var(--ink)" stroke-width="1.7" stroke-linejoin="round"/>`;
+   const S=[[0,1],[1,2],[2,0]];(m.s||[]).forEach((n,i)=>{if(!n)return;const a=P[S[i][0]],b=P[S[i][1]],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,l=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l;
+    if(typeof n==='string'){const cx=(P[0][0]+P[1][0]+P[2][0])/3,cy=(P[0][1]+P[1][1]+P[2][1])/3;let nx=-uy,ny=ux;if((mx-cx)*nx+(my-cy)*ny<0){nx=-nx;ny=-ny}h+=`<text x="${mx+nx*12}" y="${my+ny*12+4}" text-anchor="middle" font-size="13" fill="var(--ink)">${n}</text>`;return}
+    for(let k=0;k<n;k++){const o=(k-(n-1)/2)*4.5;h+=`<path d="M${mx+ux*o-uy*6} ${my+uy*o+ux*6}L${mx+ux*o+uy*6} ${my+uy*o-ux*6}" stroke="#7C3AED" stroke-width="2"/>`}});
+   (m.a||[]).forEach((n,i)=>{if(!n)return;const v=P[i],p=P[(i+1)%3],q=P[(i+2)%3];const u=x=>{const l=Math.hypot(x[0]-v[0],x[1]-v[1]);return[(x[0]-v[0])/l,(x[1]-v[1])/l]};const a=u(p),b=u(q);
+    if(n==='r'){h+=`<path d="M${v[0]+a[0]*11} ${v[1]+a[1]*11}L${v[0]+(a[0]+b[0])*11} ${v[1]+(a[1]+b[1])*11}L${v[0]+b[0]*11} ${v[1]+b[1]*11}" fill="none" stroke="#C2410C" stroke-width="2"/>`;return}
+    for(let k=0;k<n;k++){const r=15+k*4,sw=a[0]*b[1]-a[1]*b[0]>0?1:0;h+=`<path d="M${v[0]+a[0]*r} ${v[1]+a[1]*r}A${r} ${r} 0 0 ${sw} ${v[0]+b[0]*r} ${v[1]+b[1]*r}" fill="none" stroke="#C2410C" stroke-width="2"/>`}});return h};
+  return`<svg viewBox="0 0 250 ${o.h||112}" role="img" aria-label="${o.t}">${one(o.P,o,'var(--t1)')}${one(o.Q,o.m2||o,'var(--t2)')}</svg>`};
+ const A=[[14,96],[108,96],[44,18]],B=A.map(p=>[p[0]+126,p[1]]),RT=[[18,96],[104,96],[18,24]],RB=RT.map(p=>[p[0]+126,p[1]]),sA=[[16,92],[82,92],[37,38]],sB=[[112,104],[232,104],[150,6]];
+ const cg=(t,m)=>T(Object.assign({t,P:A,Q:B},m)),sm=(t,m,m2)=>T(Object.assign({t,P:sA,Q:sB,h:122},m,{m2}));
+ const pb=()=>`<svg viewBox="0 0 250 150" role="img" aria-label="Perpendicular bisector"><path d="M40 78H210" stroke="var(--ink)" stroke-width="2"/><path d="M108 20A104 104 0 0 1 134 38M134 118A104 104 0 0 1 108 136M142 20A104 104 0 0 0 116 38M116 118A104 104 0 0 0 142 136" stroke="#0891B2" fill="none" stroke-width="1.8"/><path d="M125 8V148" stroke="var(--acc)" stroke-width="2.2"/><path d="M125 68h10v10M80 72v12M170 72v12" fill="none" stroke="var(--ink)" stroke-width="1.5"/><text x="26" y="83" class="dg-lab">A</text><text x="214" y="83" class="dg-lab">B</text></svg>`;
+ const ab=()=>{const r=70,t=56*Math.PI/180,c=[36,132],P=[c[0]+r,132],Q=[c[0]+r*Math.cos(t),132-r*Math.sin(t)],k=132;const R=[c[0]+k*Math.cos(t/2),132-k*Math.sin(t/2)];
+  return`<svg viewBox="0 0 250 150" role="img" aria-label="Angle bisector"><path d="M36 132H220M36 132L${36+140*Math.cos(t)} ${132-140*Math.sin(t)}" stroke="var(--ink)" stroke-width="2"/><path d="M${P[0]} 138A70 70 0 0 0 ${Q[0]-6} ${Q[1]-3}M${R[0]-14} ${R[1]-8}L${R[0]+10} ${R[1]+10}M${R[0]-4} ${R[1]-14}L${R[0]+3} ${R[1]+15}" stroke="#0891B2" fill="none" stroke-width="1.8"/><path d="M36 132L${36+190*Math.cos(t/2)} ${132-190*Math.sin(t/2)}" stroke="var(--acc)" stroke-width="2.2"/><text x="18" y="138" class="dg-lab">A</text><text x="224" y="138" class="dg-lab">B</text><text x="${36+140*Math.cos(t)+6}" y="${132-140*Math.sin(t)+10}" class="dg-lab">C</text></svg>`};
+ const sq=()=>{let h='';for(let i=0;i<3;i++)for(let j=0;j<3;j++)h+=`<rect x="${120+i*30}" y="${20+j*30}" width="30" height="30" fill="${(i+j)%2?'var(--t1)':'var(--t2)'}" fill-opacity=".18" stroke="var(--ink)"/>`;return`<svg viewBox="0 0 250 130" role="img" aria-label="One square, and a square three times as long made of 9 copies"><rect x="50" y="80" width="30" height="30" fill="var(--t2)" fill-opacity=".18" stroke="var(--ink)"/>${h}<text x="65" y="126" text-anchor="middle" font-size="13" fill="var(--ink)">1</text><text x="165" y="126" text-anchor="middle" font-size="13" fill="var(--ink)">× 3 gives 9 copies</text></svg>`};
+ const cu=()=>`<svg viewBox="0 0 250 150" role="img" aria-label="One cube, and a cube twice as long made of 8 cubes">${isoCube(1,34,62,104)}${isoCube(2,34,170,68)}<text x="62" y="146" text-anchor="middle" font-size="13" fill="var(--ink)">1</text><text x="170" y="146" text-anchor="middle" font-size="13" fill="var(--ink)">× 2 gives 8 cubes</text></svg>`;
+ const q2=x=>`${PR(FR('l₂','l₁'))}<sup>${x}</sup>`,cf=x=>`<p class="cf">${x}</p>`;
+ return`<h3 class="cspart">Chapter 9: Constructions</h3><div class="csg">`+
+ csCard('Perpendicular bisector','<ol><li>Open the compass to more than half of <i>AB</i>.</li><li>Draw arcs from <i>A</i>, then from <i>B</i> with the same radius.</li><li>Join the two points where the arcs cross.</li></ol><p>Every point on it is <b>equidistant from the points</b> <i>A</i> and <i>B</i>.</p>',pb())+
+ csCard('Angle bisector','<ol><li>Draw an arc from <i>A</i> that cuts both arms.</li><li>From each cut, draw arcs with the same radius that cross.</li><li>Join <i>A</i> to the crossing point.</li></ol><p>Every point on it is <b>equidistant from the lines</b> <i>AB</i> and <i>AC</i>.</p>',ab())+
+ `</div><h3 class="cspart">Chapter 9: Congruent triangles (same shape, same size)</h3><div class="csg">`+
+ csCard('SSS','<p>3 pairs of equal sides.</p>',cg('SSS',{s:[1,2,3]}))+csCard('SAS','<p>2 pairs of equal sides and the <b>included</b> angle (between them).</p>',cg('SAS',{s:[1,0,2],a:[1,0,0]}))+csCard('AAS','<p>2 pairs of equal angles and 1 pair of matching equal sides.</p>',cg('AAS',{s:[1,0,0],a:[1,2,0]}))+
+ csCard('RHS','<p>Right angle, equal hypotenuses and 1 more pair of equal sides.</p>',T({t:'RHS',P:RT,Q:RB,s:[1,2,0],a:['r',0,0]}))+csCard('Not tests','<p class="warn">AAA: same shape, but the size can differ.</p><p class="warn">SSA: the angle is not between the sides, so two different triangles can fit.</p>')+
+ `</div><h3 class="cspart">Chapter 9: Similar triangles (same shape, sides in the same ratio)</h3><div class="csg">`+
+ csCard('AA','<p>2 pairs of equal angles. The third pair must be equal too.</p>',sm('AA similarity',{a:[1,2,0]},{a:[1,2,0]}))+csCard('SSS','<p>All 3 pairs of sides are in the same ratio.</p>',sm('SSS similarity',{s:['4','5','3']},{s:['8','10','6']}))+csCard('SAS','<p>2 pairs of sides in the same ratio and the <b>included</b> angles equal.</p>',sm('SAS similarity',{s:['4',0,'3'],a:[1,0,0]},{s:['8',0,'6'],a:[1,0,0]}))+
+ `</div><h3 class="cspart">Chapter 9: Writing the proof</h3><div class="csg">`+
+ csCard('Set it out','<ol><li>One fact per line, with its reason in brackets.</li><li>Keep the vertices in matching order.</li><li>End with the test: <b>△<i>ABC</i> ≡ △<i>PQR</i> (SAS)</b> or <b>△<i>ABC</i> is similar to △<i>PQR</i> (AA)</b>.</li></ol><p class="cx">Order matters: <i>A</i> ↔ <i>P</i>, <i>B</i> ↔ <i>Q</i>, <i>C</i> ↔ <i>R</i>.</p>')+
+ csCard('Reasons you can use','<ul><li>common side, common ∠</li><li>vert. opp. ∠s</li><li>alt. ∠s or corr. ∠s, <i>AB</i> // <i>CD</i></li><li>base ∠s of isos. △</li><li>opp. sides or opp. ∠s of //gram</li><li>radii of the circle</li></ul><p class="warn">“Equal angles” on its own is not a reason.</p>')+
+ csCard('Finding a length','<p>Write the ratio of matching sides, with the same triangle on top each time.</p>'+cf(`${FR('<i>AB</i>','<i>PQ</i>')} = ${FR('<i>BC</i>','<i>QR</i>')} = ${FR('<i>AC</i>','<i>PR</i>')}`))+
+ `</div><h3 class="cspart">Chapter 10: Area and volume of similar figures and solids</h3><div class="csg">`+
+ csCard('Areas',cf(`${FR('A₂','A₁')} = ${q2(2)}`)+'<p>Works for any matching areas: faces, curved surfaces, total surface area.</p><p class="cx">Lengths × 3 gives area × 3<sup>2</sup> = 9.</p>',sq())+
+ csCard('Volumes and masses',cf(`${FR('V₂','V₁')} = ${q2(3)}`)+cf(`${FR('m₂','m₁')} = ${q2(3)}`)+'<p class="cx">The mass rule needs the same material. Lengths × 2 gives volume × 2<sup>3</sup> = 8.</p>',cu())+
+ csCard('Always go through the length ratio',cf(`${FR('l₂','l₁')} = ${KR2(FR('A₂','A₁'))} = ${KR2(FR('V₂','V₁'),3)}`)+`<p class="cx">Example: volumes 8 cm<sup>3</sup> and 27 cm<sup>3</sup>. Length ratio ${FR(3,2)}, so area ratio ${PR(FR(3,2))}<sup>2</sup> = ${FR(9,4)}.</p>`)+
+ csCard('Map scales','<p>On a map with scale 1 : <i>n</i>:</p><ul><li>1 cm represents <i>n</i> cm</li><li>1 cm<sup>2</sup> represents <i>n</i><sup>2</sup> cm<sup>2</sup></li></ul><p class="cx">1 : 50 000 means 1 cm represents 0.5 km, so 1 cm<sup>2</sup> represents 0.25 km<sup>2</sup>.</p>')+
+ csCard('Frustums and part-filled cones','<p>The small cone cut off is similar to the whole cone.</p><p>Frustum = whole cone − small cone.</p>'+`<p class="cx">Cut at half the height: small cone = ${PR(FR(1,2))}<sup>3</sup> = ${FR(1,8)} of the whole, so the frustum is ${FR(7,8)}.</p>`)+
+ csCard('Common mistakes','<ul><li>Using the length ratio directly on an area or a volume.</li><li>Going straight from an area ratio to a volume ratio. Find the length ratio first.</li><li>Comparing the height of a frustum with the height of a cone. Use the full cones.</li><li>Drawing a solid with every length × 3 to show “3 times as much”. The solid then looks like 27 times the volume (2023 O Level Paper 1).</li></ul>')+'</div>'}
+const KR2=(x,n)=>`<span class="krt">${n?`<sup>${n}</sup>`:''}<svg viewBox="0 0 14 40" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.6"><path vector-effect="non-scaling-stroke" d="M0 25L4 22L8 39L14 .8"/></svg><span>${x}</span></span>`;
+csInit('Cheat sheet: congruence, similarity, areas and volumes',csSim);
 </script>
 </body></html>
