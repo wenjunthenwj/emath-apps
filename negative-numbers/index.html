@@ -899,7 +899,7 @@ function mkMissing(){const t=pick(['m1','m2','d1','d2']);let x,b,c,ex,lhs;
  G_.paper=card({topic:'Missing number',h:'Find the missing number',q:`<p class="qbig">${ex}</p><p class="help">Decide the sign with the sign rules, then find the size.</p>`,noBoard:true});
  G_.board=()=>'';
  G_.steps.push(partMC({title:'Is the missing number positive or negative?',keep:true,opts:[{h:'Positive',ok:x>0,why:'Use the rule: same signs give a positive, different signs give a negative. Work backwards from the answer.'},{h:'Negative',ok:x<0,why:'Use the rule: same signs give a positive, different signs give a negative. Work backwards from the answer.'}]}),
-  partInt({title:'Find the missing number',lhs:'?',ans:x,work:`<div class="work"><div class="ln">Check: ${chk} ✓</div></div>`}));return G_}
+  partInt({title:'Find the missing number',hint:'Work backwards. If ? × 4 = 12, then ? = 12 ÷ 4. If ? ÷ 4 = 3, then ? = 3 × 4. If 12 ÷ ? = 3, then ? = 12 ÷ 3.',lhs:'?',ans:x,work:`<div class="work"><div class="ln">Check: ${chk} ✓</div></div>`}));return G_}
 function mkMDWord(){const t=pick(['quiz','temp','sub']);const S={};let G_;
  if(t==='quiz'){const p=rnd(2,4),m=rnd(1,2),c=rnd(3,8),w=rnd(c+1,c+7),tot=c*p+w*(-m);
   G_={S,steps:[],finishText:`Score = ${c} × ${p} + ${w} × (${fm(-m)}) = ${c*p} + (${fm(-w*m)}) = ${fm(tot)}.`};
@@ -950,7 +950,7 @@ function mkOne(){const k=rnd(11,99),out=Math.random()<.4,v=(k%2?-1:1)*(out?-1:1)
 function mkRoot(){const t=Math.random()<.75;const a=rnd(2,6),S={};let G_;
  if(t){const ex=rad(3,`−${a**3}`);G_={S,steps:[],finishText:`${ex} = −${a} because (−${a})³ = −${a**3}.`};
   G_.paper=card({topic:'Roots',h:'Work out',q:`<p class="qbig">${ex}</p>`});G_.board=()=>cardsHTML([-a,-a,-a],['×','×']);
-  G_.steps.push(partMC({title:'Which number cubed gives a negative answer?',keep:true,opts:[{h:'A negative number',ok:true},{h:'A positive number',why:'A positive number cubed is positive.'}]}),partInt({title:'Find the cube root',lhs:ex,ans:-a,hint:`Which number is ${a**3} the cube of? Then make it negative.`}))}
+  G_.steps.push(partMC({title:'Which number cubed gives a negative answer?',hint:'Try 2 × 2 × 2, then (−2) × (−2) × (−2). Look at the sign each time.',keep:true,opts:[{h:'A negative number',ok:true},{h:'A positive number',why:'A positive number cubed is positive.'}]}),partInt({title:'Find the cube root',lhs:ex,ans:-a,hint:`Which number is ${a**3} the cube of? Then make it negative.`}))}
  else{const ex=rad(2,`−${a*a}`);G_={S,steps:[],finishText:`${ex} is not a real number: any number squared is positive or zero.`};
   G_.paper=card({topic:'Roots',h:'Can you find it?',q:`<p class="qbig">${ex}</p>`});G_.board=()=>`${cardsHTML([a,a],['×'],{noTag:true})}${cardsHTML([-a,-a],['×'])}`;
   G_.steps.push(partMC({title:'Is there a number whose square is '+M('−'+a*a)+'?',opts:[{h:`No. ${a}² = ${a*a} and (−${a})² = ${a*a} too: a square is never negative.`,ok:true},{h:`Yes, −${a}`,why:`(−${a})² = (−${a}) × (−${a}) = +${a*a}, not −${a*a}.`},{h:`Yes, ${a}`,why:`${a}² = ${a*a}, not −${a*a}.`}]}))}

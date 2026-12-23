@@ -1183,6 +1183,7 @@ function solveEq(L,Rr){
   return sol;
 }
 function parseEq(raw){
+  { let d=0; for(const c of String(raw)){ if(c==='(')d++; else if(c===')')d--; else if(c==='='&&d>0) throw 'The = sign is inside the fraction or bracket. Press → to move out of it before you type the rest.'; } }
   const s=clean(raw).replace(/÷/g,'/').replace(/\*/g,'');
   if(!s) throw 'Type an equation first, e.g. 2x + 3 = 11.';
   const parts=s.split('='); if(parts.length!==2) throw 'An equation needs exactly one “=” sign.';
