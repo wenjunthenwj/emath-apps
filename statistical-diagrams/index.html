@@ -5,6 +5,9 @@
 <title>Stat Diagram Quest</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css">
+<script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
 <style>
 :root{
  --bg:#F2F4F6;--paper:#F8FAFB;--card:#FFFFFF;--ink:#16232F;--ink-soft:#56636F;--line:#D6DDE3;--grid:#E4E9EE;
@@ -438,6 +441,79 @@ body.intest .tabrow{display:none}
 .mkl{font:700 12.5px var(--f-body)}
 .cheat .cnote{font-size:13.5px;color:var(--ink-soft)}
 .ccard .ex{font:15px/1.5 var(--f-math)}
+/* ---- shared maths kit: tabs bar with the level row, maths answer boxes, keypad, Explore and cheat sheet ---- */
+html,body{font-size:16px}
+.page{grid-template-columns:minmax(0,1fr)}
+.tabsbar{display:flex;flex-wrap:wrap;gap:0 16px;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--line);min-width:0}
+.tabsbar .tabs{border-bottom:0;margin:0;flex:1 1 100%;min-width:0}
+.lvwrap{display:flex;align-items:center;gap:8px;padding:8px 0;margin-left:auto}
+.lvwrap .lvl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.modes{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);padding:3px;gap:2px}
+.modes button{border:0;background:transparent;padding:8px 16px;font-weight:600;font-size:14px;cursor:pointer;border-radius:9px;min-height:38px}
+.modes button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+.modes button.xpb{color:#7C3AED}.modes button.xpb[aria-pressed="true"]{background:#7C3AED;color:#fff}
+@media(max-width:700px){.lvwrap{margin-left:0;width:100%}.lvwrap .lvl{display:none}.modes button{padding:8px 13px}}
+.btn.hintb{background:#FEF3C7;border-color:#E3B341}.btn.showb{background:#FDE2E4;border-color:#E58A95}
+m-box{display:inline-block;vertical-align:middle;min-width:84px;max-width:100%;border:2px dashed var(--acc);border-radius:9px;background:#FFF8E6;color:var(--ink);text-align:center;margin:2px 4px;line-height:1.2;transition:border-color .15s}
+m-box math-field{display:block;width:100%;min-width:0;border:0;outline:none;background:transparent;font-size:21px;padding:3px 6px;--caret-color:var(--acc);--selection-background-color:#C7D2FE;--contains-highlight-background-color:transparent;--placeholder-color:#8A97AA;--placeholder-opacity:1}
+m-box math-field::part(virtual-keyboard-toggle),m-box math-field::part(menu-toggle){display:none}
+m-box input.plain{width:100%;border:0;background:transparent;font:19px var(--f-math);text-align:center;padding:6px 8px;outline:none}
+m-box:focus-within{border-style:solid;background:var(--card);box-shadow:0 0 0 3px var(--acc-soft)}
+m-box.sm{min-width:66px}m-box.lg{min-width:130px}m-box.xl{min-width:min(100%,260px)}
+m-box.bad{border-color:var(--bad);background:var(--bad-soft)}m-box.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+m-box[disabled]{opacity:.85}
+.mkeys{display:inline-flex;gap:6px;flex-wrap:wrap;padding:6px;border-radius:12px;background:var(--paper);border:1px solid var(--line);vertical-align:middle;max-width:100%}
+.mkeys button{min-width:44px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--card);font:18px var(--f-math);cursor:pointer;display:inline-grid;place-items:center;padding:2px 8px}
+.mkeys button:hover{border-color:var(--acc)}
+.mkeys button .ML__latex{font-size:16px;pointer-events:none}
+.mkeys .kw{font:600 14px var(--f-body);min-width:38px}
+/* explore */
+.xp{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.xp{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}}
+.xpc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;gap:12px;min-width:0;align-content:start;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(20,40,80,.35)}
+.xpc h2{margin:0;font:700 clamp(21px,2.6vw,26px)/1.2 var(--f-display)}
+.xpc p{margin:0}
+.xps{display:grid;gap:3px}
+.xps label{font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.xps input{width:100%;accent-color:#7C3AED;height:26px}
+.xpb2{display:flex;flex-wrap:wrap;gap:6px}
+.xpb2 button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-weight:600;font-size:14.5px;cursor:pointer;min-height:40px}
+.xpb2 button[aria-pressed="true"]{background:#7C3AED;border-color:#7C3AED;color:#fff}
+.xpsay{font-size:16.5px;padding:10px 14px;border-radius:12px;background:#F3ECFE;border:1px solid #7C3AED;overflow-x:auto;overflow-y:hidden}
+.xpsay p+p{margin-top:6px}
+.xptry{font-size:15px;color:var(--ink-soft)}.xptry b{color:var(--ink)}
+.xpv{min-width:0}.xpv svg{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:14px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.xpv svg text{font-family:var(--f-math);font-size:16px;fill:var(--ink)}
+.xpv svg .drag{cursor:grab;touch-action:none}
+.xpv svg .tap{cursor:pointer}
+/* cheat sheet */
+.sheet{columns:3 380px;column-gap:16px}
+.sheet .sec{break-inside:avoid;margin:0 0 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;gap:9px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.sheet .sec h3{margin:0;font:700 19px var(--f-display)}
+.sheet .sec p,.sheet .sec li{margin:0;font-size:15.5px}
+.sheet .sec ul,.sheet .sec ol{margin:0;padding-left:20px;display:grid;gap:5px}
+.sheet .key{padding:9px 12px;border-radius:10px;background:var(--acc-soft);border:1px solid var(--acc);overflow-x:auto;overflow-y:hidden;font-size:18px;text-align:center}
+.sheet .eg{padding:9px 12px;border-radius:10px;background:var(--paper);border:1px dashed var(--line);overflow-x:auto;overflow-y:hidden;font-size:17px;display:grid;gap:5px}
+.sheet .eg>div{line-height:1.7}
+.sheet .warn{padding:8px 12px;border-radius:10px;background:var(--sel-soft);border:1px solid var(--sel);font-size:15px}
+.sheet .fig svg{display:block;margin:0 auto;width:100%;max-width:340px;height:auto}
+.sheet .fig svg text,.sheet .figs svg text{font-family:var(--f-math);font-size:15px;fill:var(--ink)}
+.sheet .figs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.sheet .figs>div{flex:1 1 120px;max-width:190px;text-align:center;font-size:14px}.sheet .figs svg{width:100%;height:auto;display:block}
+.sheet table{border-collapse:collapse;width:100%;font-size:15px}.sheet td,.sheet th{border:1px solid var(--line);padding:6px 8px;text-align:left}.sheet th{background:var(--paper)}
+.sheethead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.sheethead h2{margin:0;font:700 26px var(--f-display)}
+body.cheat #tOpen{display:none!important}
+body.testing #cOpen,body.intest #cOpen,body.testing .tabsbar,body.intest .tabsbar{display:none!important}
+@media(max-width:560px){.sheet .key{font-size:15px}.sheet .eg{font-size:15px}.xpc{padding:14px 12px}m-box math-field{font-size:19px}}
+@media print{.tabsbar,.topR,.credit,.foot,#hubHome,.sheethead button{display:none!important}.sheet .sec{break-inside:avoid}}
+#xpHost,#shHost{display:none;min-width:0}
+body.xpon:not(.intest):not(.cheat) #xpHost,body.cheat #shHost{display:block}
+body.xpon:not(.intest):not(.cheat) #main,body.cheat #main,body.cheat .tabsbar,body.cheat .modeblurb,body.cheat .foot{display:none!important}
+m-box.box{min-width:0;padding:0;font:inherit}.box.wide{text-align:center}table.ft td m-box.box math-field{font-size:18px;padding:2px 3px}
+table.ft td m-box.box.sm{width:40px;min-width:0;margin:0}table.ft td:has(m-box.sm){padding-left:3px;padding-right:3px}.fxin m-box.box{padding:0;min-height:36px;margin:3px 2px}
+.tw{position:relative}.chart circle.dot:not([data-hit]){pointer-events:none}.xpv svg.chart{max-width:640px!important;width:100%}
+.tabrow .modes{margin-left:auto}.xpv .chart{background:#fff}.xpv svg[data-b]{border:0}.xpsay .tbl td{border:1px solid #CDB7F5;padding:4px 8px}.xpv .tk,.xpv .cnt,.xpv .axl{font-family:var(--f-body)}
+body.csopen .tabrow,body.csopen #modeblurb,body.csopen #main,body.csopen #xpHost,body.csopen .foot,body.csopen #tOpen{display:none!important}
 </style></head><body>
 <div class="page">
   <header class="top">
@@ -475,16 +551,139 @@ body.intest .tabrow{display:none}
         <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
         <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
         <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+        <button type="button" class="xpb" data-mode="explore" aria-pressed="false">Explore</button>
       </div></div>
   <p class="modeblurb" id="modeblurb"></p>
   <div class="grid" id="main">
     <section class="paper" id="paper" aria-label="Question"></section>
     <section class="steps" id="steps" aria-label="Working"></section>
   </div>
+  <div id="xpHost"></div>
   <div class="foot"><button class="link" id="reset" type="button">Reset my progress</button></div>
   <p class="credit">Made By WONJON</p>
 </div>
 <script>
+/* ================= shared maths kit =================
+   <m-box>: an answer box that is a MathLive editor. .value reads as plain text the app's checks understand:
+   3/4, -2, 2 1/2, 6x^2-5x, sqrt(136), 3pi. Any [data-mk] button types into the box last used.
+   KIT.evalNum works out typed working such as 2(-3)+1. KIT.explore / KIT.sheet draw the Explore view and the cheat sheet. */
+const KIT=(()=>{
+ const HAS=()=>!!(window.customElements&&customElements.get('math-field'));
+ try{if(window.MathfieldElement){MathfieldElement.fontsDirectory='https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/';MathfieldElement.soundsDirectory=null}}catch(e){}
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const ml=(t,display)=>{try{return MathLive.convertLatexToMarkup(t,{mathstyle:display?'displaystyle':'textstyle'})}catch(e){return esc(t)}};
+ const r=s=>String(s==null?'':s).replace(/@([^@]+)@/g,(m,t)=>ml(t));      // @latex@ inside ordinary text
+ /* ---- latex to plain text ---- */
+ function plain(L){
+  let s=String(L||'').replace(/\\(?:placeholder|mathrm|text|operatorname)(?:\[[^\]]*\])?\{([^{}]*)\}/g,'$1').replace(/\\(?:left|right|,|;|:|!|displaystyle|bigl|bigr)/g,'').replace(/\\ /g,' ').replace(/\{,\}/g,',').replace(/\\lbrack/g,'[').replace(/\\rbrack/g,']');
+  let i=0;
+  const arg=()=>{while(s[i]===' ')i++;if(s[i]==='{'){i++;const o=run('}');i++;return o}if(s[i]==='\\'){const m=/^\\[a-zA-Z]+/.exec(s.slice(i));if(m)return cmd()}return s[i++]||''};
+  const wrap=a=>/^-?[\d.]+$|^[a-zA-Z]$/.test(a)?a:'('+a+')';
+  function cmd(){const m=/^\\([a-zA-Z]+|.)/.exec(s.slice(i));i+=m[0].length;const c=m[1];
+   if(c==='frac'||c==='dfrac'||c==='tfrac'){const a=arg(),b=arg();return '\u0001'+wrap(a)+'/'+wrap(b)+'\u0002'}
+   if(c==='sqrt'){if(s[i]==='['){const j=s.indexOf(']',i),n=s.slice(i+1,j);i=j+1;return (n==='3'?'cbrt(':'sqrt(')+arg()+')'}return 'sqrt('+arg()+')'}
+   return ({pi:'pi',times:'*',cdot:'*',div:'/',degree:'°',circ:'°',lt:'<',gt:'>',le:'<=',leq:'<=',ge:'>=',geq:'>=',ne:'≠',theta:'θ','%':'%'})[c]||''}
+  function run(stop){let o='';while(i<s.length&&s[i]!==stop){const c=s[i];
+    if(c==='\\'){o+=cmd();continue}
+    if(c==='^'){i++;const a=arg();o+=a==='°'?'°':'^'+(/^\w$|^\d+$/.test(a)?a:'('+a+')');continue}
+    if(c==='_'){i++;arg();continue}
+    if(c==='{'){i++;o+=run('}');i++;continue}
+    o+=c;i++}return o}
+  let out=run('\u0003');
+  // 2\frac12 is a mixed number; (a)/(b) next to a letter or bracket needs its own brackets
+  out=out.replace(/(\d)\u0001(\d+\/\d+)\u0002/g,'$1 $2').replace(/\u0001([^\u0001\u0002]*)\u0002(?=[a-zA-Z(\d])/g,'($1)').replace(/([a-zA-Z)\d/])\u0001([^\u0001\u0002]*)\u0002/g,'$1($2)').replace(/[\u0001\u0002]/g,'');
+  return out.replace(/\s+/g,' ').trim()}
+ /* ---- numbers and working: 3, -2, 4.5, 2/3, 2 1/2, 2(-3)+1, 1/2 pi 4^2, sqrt(136) ---- */
+ function evalNum(raw){let s=String(raw==null?'':raw).replace(/[−–—]/g,'-').replace(/×|·/g,'*').replace(/÷/g,'/').replace(/π/g,'pi').replace(/²/g,'^2').replace(/³/g,'^3').replace(/(\d) (\d+)\/(\d+)/g,(m,w,n,d)=>'('+w+'+'+n+'/'+d+')');
+  s=s.replace(/(\d+)\((\d+)\+(\d+)\/(\d+)\)/g,(m,a,w,n,d)=>'('+a+w+'+'+n+'/'+d+')').replace(/\s+/g,'').replace(/^[a-zA-Z]=/,'');if(!s)return NaN;
+  const t=[];let i=0;while(i<s.length){let m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));if(m){t.push(+m[0]);i+=m[0].length;continue}if(s.startsWith('sqrt',i)){t.push('r');i+=4;continue}if(s.startsWith('pi',i)){t.push(Math.PI);i+=2;continue}if('+-*/^()'.includes(s[i])){t.push(s[i++]);continue}return NaN}
+  let p=0;const eat=c=>t[p]===c?(p++,true):false,atomNext=()=>typeof t[p]==='number'||t[p]==='('||t[p]==='r';
+  const sum=()=>{let v=prod();for(;;){if(eat('+'))v+=prod();else if(eat('-'))v-=prod();else return v}};
+  const prod=()=>{let v=un();for(;;){if(eat('*'))v*=un();else if(eat('/'))v/=un();else if(atomNext())v*=pow();else return v}};
+  const un=()=>eat('-')?-un():eat('+')?un():pow();
+  const pow=()=>{const b=atom();return eat('^')?Math.pow(b,un()):b};
+  const atom=()=>{if(typeof t[p]==='number')return t[p++];if(eat('r'))return Math.sqrt(atom());if(eat('(')){const v=sum();if(!eat(')'))throw 0;return v}throw 0};
+  try{const v=sum();return p===t.length&&isFinite(v)?v:NaN}catch(e){return NaN}}
+ const isWorking=raw=>/sqrt|pi|π|[\d)]\s*[+*×÷(^]|[\d)]\s*[-−]/.test(String(raw).replace(/^\s*[-−]/,''));
+ /* ---- the answer box ---- */
+ let last=null;
+ class MBox extends HTMLElement{
+  connectedCallback(){if(this._f)return;const ph=this.getAttribute('placeholder')||'',lab=this.getAttribute('aria-label')||'answer';
+   let f;if(HAS()){f=document.createElement('math-field');f.setAttribute('math-mode-space','\\,');f.setAttribute('math-virtual-keyboard-policy',matchMedia('(pointer: coarse)').matches?'auto':'manual');
+     if(ph)f.setAttribute('placeholder','\\text{'+ph+'}')}
+   else{f=document.createElement('input');f.className='plain';f.placeholder=ph;f.autocomplete='off'}
+   f.setAttribute('aria-label',lab);this._f=f;this.appendChild(f);
+   if(HAS())try{f.smartFence=true;f.popoverPolicy='off';f.menuItems=[];f.inlineShortcuts={pi:'\\pi',sqrt:'\\sqrt{#?}','*':'\\times'}}catch(e){}
+   f.addEventListener('focusin',()=>{last=this;this.dispatchEvent(new Event('focus'))});f.addEventListener('focus',()=>{last=this});
+   f.addEventListener('focusout',()=>this.dispatchEvent(new Event('blur')));
+   const v=this._v!=null?this._v:this.getAttribute('value'),L=this.getAttribute('data-latex');if(L&&HAS())f.setValue(L,{silenceNotifications:true});else if(v)this.value=v;
+   if(this.hasAttribute('disabled'))this.disabled=true}
+  get value(){const f=this._f;if(!f)return this._v||'';return f.tagName==='INPUT'?f.value:plain(f.getValue('latex'))}
+  set value(v){v=String(v==null?'':v);this._v=v;const f=this._f;if(!f)return;if(f.tagName==='INPUT'){f.value=v;return}
+   f.setValue(toTex(v),{silenceNotifications:true})}
+  get latex(){const f=this._f;return f&&f.tagName!=='INPUT'?f.getValue('latex'):this.value}
+  get disabled(){return this.hasAttribute('disabled')}
+  set disabled(b){this.toggleAttribute('disabled',!!b);const f=this._f;if(f){if(f.tagName==='INPUT')f.disabled=!!b;else f.readOnly=!!b}}
+  focus(){if(this._f&&!this.disabled)this._f.focus({preventScroll:true})}
+  select(){try{this._f.select()}catch(e){}}
+  key(k){const f=this._f;if(!f||this.disabled)return;const d=KEYS[k]||{c:k,p:k};this.focus();
+   if(f.tagName==='INPUT'){if(k==='del'){f.value=f.value.slice(0,-1)}else f.value+=d.p||''}
+   else if(d.x)f.executeCommand(d.x);else f.executeCommand(['insert',d.c,{focus:true,selectionMode:'placeholder'}]);
+   this.dispatchEvent(new Event('input',{bubbles:true}))}
+ }
+ customElements.define('m-box',MBox);
+ /* plain text to latex, for values the app fills in */
+ function toTex(v){let s=String(v).replace(/[−–]/g,'-').replace(/π|pi/g,'\\pi ').replace(/²/g,'^2').replace(/³/g,'^3').replace(/⁴/g,'^4');
+  let q;do{q=s;s=s.replace(/sqrt\(([^()]*)\)/g,'\\sqrt{$1}').replace(/cbrt\(([^()]*)\)/g,'\\sqrt[3]{$1}').replace(/\(([^()]+)\)\/\(([^()]+)\)/g,'\\frac{$1}{$2}').replace(/([\d.]+|[a-z])\/([\d.]+|[a-z])/g,'\\frac{$1}{$2}')}while(q!==s);
+  return s.replace(/\^\(([^()]*)\)/g,'^{$1}').replace(/\^(\d\d+)/g,'^{$1}').replace(/\*/g,'\\times ')}
+ const KEYS={neg:{h:'−',t:'-',c:'-',p:'-',l:'minus'},plus:{h:'+',t:'+',c:'+',p:'+',l:'plus'},times:{t:'\\times',c:'\\times ',p:'*',l:'times'},div:{t:'\\div',c:'\\div ',p:'/',l:'divide'},
+  frac:{t:'\\frac{\\square}{\\square}',c:'\\frac{#@}{#?}',p:'/',l:'fraction'},sq:{t:'\\square^2',c:'#@^{2}',p:'^2',l:'squared'},cube:{t:'\\square^3',c:'#@^{3}',p:'^3',l:'cubed'},pow:{t:'\\square^{\\square}',c:'#@^{#?}',p:'^',l:'power'},
+  cbrt:{t:'\\sqrt[3]{\\square}',c:'\\sqrt[3]{#0}',p:'cbrt(',l:'cube root'},
+  sqrt:{t:'\\sqrt{\\square}',c:'\\sqrt{#0}',p:'sqrt(',l:'square root'},pi:{t:'\\pi',c:'\\pi ',p:'pi',l:'pi'},deg:{t:'\\square^{\\circ}',c:'^{\\circ}',p:'°',l:'degrees'},
+  par:{t:'(\\,)',c:'\\left(#0\\right)',p:'(',l:'brackets'},dot:{t:'.',c:'.',p:'.',l:'decimal point'},comma:{t:',',c:',',p:',',l:'comma'},pct:{t:'\\%',c:'\\%',p:'%',l:'percent'},
+  left:{x:'moveToPreviousChar',l:'move left',w:'←'},right:{x:'moveToNextChar',l:'move right',w:'→'},del:{x:'deleteBackward',l:'delete',w:'⌫'}};
+ const keysH=(ids,o)=>'<span class="mkeys" role="group" aria-label="Maths keys">'+ids.concat(['left','right','del']).map(k=>{const d=KEYS[k]||{t:k,l:k};return `<button type="button" class="${d.w?'kw':''}" data-mk="${k}" tabindex="-1" title="${d.l}" aria-label="${d.l}">${d.w||d.h||ml(d.t)}</button>`}).join('')+'</span>';
+ const vis=b=>b&&b.isConnected&&!b.disabled&&b.getClientRects().length>0;
+ function target(btn){const host=btn.closest('.step,.xpc,.steps,.paper,#main')||document;if(vis(last)&&(host===document||host.contains(last)||!host.querySelector('m-box')))return last;
+  const all=[...host.querySelectorAll('m-box')].filter(vis);const pool=all.length?all:[...document.querySelectorAll('#main m-box')].filter(vis);return pool.find(b=>!b.classList.contains('good'))||pool[0]}
+ document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('[data-mk]'))e.preventDefault()});
+ document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('[data-mk]'))e.preventDefault()});
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mk]');if(!b)return;const m=target(b);if(m)m.key(b.dataset.mk)});
+ /* ---- Explore view: {title, intro, controls:[...], draw(state)->svg string, say(state)->html, tryIt} ----
+    controls: {k,label,min,max,step,fmt} slider | {k,opts:[[value,label],...]} buttons
+    drag: element with class "drag" and data-d="name" calls d.drag(state,name,x,y) in svg units; class "tap" data-t="name" calls d.tap(state,name) */
+ function explore(host,d){const S=d.S||(d.S=d.init());host.innerHTML='';const w=document.createElement('div');w.className='xp';host.appendChild(w);
+  const L=document.createElement('section');L.className='xpc';const V=document.createElement('section');V.className='xpc xpv';w.append(L,V);
+  L.innerHTML=`<h2>${r(d.title)}</h2><p>${r(d.intro)}</p><div class="xpctl" style="display:grid;gap:12px"></div><div class="xpsay" aria-live="polite"></div>${d.tryIt?`<p class="xptry"><b>Try this:</b> ${r(d.tryIt)}</p>`:''}`;
+  const ctl=L.querySelector('.xpctl'),say=L.querySelector('.xpsay');const syncs=[];
+  const paint=()=>{if(d.fix)d.fix(S);V.innerHTML=d.draw(S);say.innerHTML=r(d.say(S));syncs.forEach(f=>f())};
+  d.controls.forEach(c=>{if(c.opts){const g=document.createElement('div');g.className='xpb2';if(c.label){const s=document.createElement('b');s.innerHTML=r(c.label);s.style.alignSelf='center';g.appendChild(s)}
+     c.opts.forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.innerHTML=r(l);b.onclick=()=>{if(c.act)c.act(S,v);else S[c.k]=v;paint()};g.appendChild(b);syncs.push(()=>{if(c.k){b.setAttribute('aria-pressed',String(S[c.k]===v))}if(c.show)g.hidden=!c.show(S)})});ctl.appendChild(g)}
+    else{const g=document.createElement('div');g.className='xps';g.innerHTML=`<label><span>${r(typeof c.label==='function'?c.label(S):c.label)}</span><span class="xv"></span></label><input type="range" min="${c.min}" max="${c.max}" step="${c.step||1}" aria-label="${esc(String(c.aria||c.k))}">`;
+     const i=g.querySelector('input'),xv=g.querySelector('.xv');i.oninput=()=>{S[c.k]=+i.value;if(c.on)c.on(S);paint()};syncs.push(()=>{if(+i.value!==S[c.k])i.value=S[c.k];xv.innerHTML=r(c.fmt?c.fmt(S[c.k],S):'@'+String(S[c.k])+'@');if(c.show)g.hidden=!c.show(S)});ctl.appendChild(g)}});
+  let dg=null;const pt=e=>{const svg=V.querySelector('svg');const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+  V.addEventListener('pointerdown',e=>{const t=e.target.closest('.drag');if(t){dg=t.dataset.d;e.preventDefault();try{V.setPointerCapture(e.pointerId)}catch(_){}}});
+  V.addEventListener('pointermove',e=>{if(dg==null)return;const p=pt(e);d.drag(S,dg,p.x,p.y);paint()});
+  const end=()=>{dg=null};V.addEventListener('pointerup',end);V.addEventListener('pointercancel',end);
+  V.addEventListener('click',e=>{const t=e.target.closest('.tap');if(t){const p=pt(e);d.tap(S,t.dataset.t,p.x,p.y);paint()}});
+  paint()}
+ /* a small coordinate grid for Explore pictures: g.X, g.Y map to svg units */
+ function grid(o){const W=o.W||560,H=o.H||440,P=30;const X=x=>P+(x-o.x0)*(W-2*P)/(o.x1-o.x0),Y=y=>H-P-(y-o.y0)*(H-2*P)/(o.y1-o.y0);const f=n=>n.toFixed(1);let s='';
+  for(let x=Math.ceil(o.x0);x<=o.x1;x++)s+=`<line x1="${f(X(x))}" x2="${f(X(x))}" y1="${P}" y2="${H-P}" stroke="#E6ECF3"/>`+(x&&x%(o.sx||2)===0?`<text x="${f(X(x))}" y="${f(Y(0)+17)}" text-anchor="middle" style="font-size:13px">${String(x).replace('-','−')}</text>`:'');
+  for(let y=Math.ceil(o.y0);y<=o.y1;y++)s+=`<line y1="${f(Y(y))}" y2="${f(Y(y))}" x1="${P}" x2="${W-P}" stroke="#E6ECF3"/>`+(y&&y%(o.sy||2)===0?`<text x="${f(X(0)-7)}" y="${f(Y(y)+4)}" text-anchor="end" style="font-size:13px">${String(y).replace('-','−')}</text>`:'');
+  s+=`<path d="M${P-8} ${f(Y(0))}H${W-P+8}M${f(X(0))} ${H-P+8}V${P-8}" stroke="#14243A" stroke-width="1.7" fill="none"/><text x="${W-P+10}" y="${f(Y(0)-8)}" font-style="italic">x</text><text x="${f(X(0)+9)}" y="${P-8}" font-style="italic">y</text><text x="${f(X(0)-7)}" y="${f(Y(0)+17)}" text-anchor="end" style="font-size:13px" font-style="italic">O</text>`;
+  const line=(m,c,col,ex)=>{let a=o.x0,b=o.x1;if(m){const t=[(o.y0-c)/m,(o.y1-c)/m].sort((p,q)=>p-q);a=Math.max(a,t[0]);b=Math.min(b,t[1])}else if(c<o.y0||c>o.y1)return '';if(a>=b)return '';return `<line x1="${f(X(a))}" y1="${f(Y(m*a+c))}" x2="${f(X(b))}" y2="${f(Y(m*b+c))}" stroke="${col}" stroke-width="3" stroke-linecap="round" ${ex||''}/>`};
+  return {W,H,X,Y,ix:px=>o.x0+(px-P)*(o.x1-o.x0)/(W-2*P),iy:py=>o.y0+(H-P-py)*(o.y1-o.y0)/(H-2*P),line,open:lab=>`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(lab||'Graph')}">${s}`}}
+ function sheet(host,title,secs,back){host.innerHTML='';const h=document.createElement('div');h.className='sheethead';h.innerHTML=`<h2>${title}</h2><div><button class="btn" type="button">Print</button></div>`;h.querySelector('button').onclick=()=>print();
+  const g=document.createElement('div');g.className='sheet';secs.forEach(([t,b])=>{const s=document.createElement('section');s.className='sec';s.innerHTML=`<h3>${r(t)}</h3>${r(b)}`;g.appendChild(s)});host.append(h,g)}
+ /* one host each for Explore and the cheat sheet, placed after the question area; body classes switch between them */
+ /* keep the chosen tab in view when the tab bar scrolls sideways */
+ addEventListener('DOMContentLoaded',()=>{const t=document.getElementById('tabs');if(!t)return;const go=()=>{const b=t.querySelector('[aria-selected=true]');if(!b||t.scrollWidth<=t.clientWidth)return;const d=b.getBoundingClientRect(),w=t.getBoundingClientRect();if(d.left<w.left||d.right>w.right)t.scrollLeft+=d.left-w.left-(w.width-d.width)/2};
+  new MutationObserver(()=>requestAnimationFrame(go)).observe(t,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected']});go()});
+ function hosts(title,secs){const m=document.getElementById('main');['xpHost','shHost'].forEach(id=>{if(!document.getElementById(id)){const d=document.createElement('div');d.id=id;m.after(d)}});
+  const b=document.getElementById('cOpen');let made=false;b.onclick=()=>{const on=document.body.classList.toggle('cheat');if(on&&!made){sheet(document.getElementById('shHost'),title,typeof secs==='function'?secs():secs);made=true}b.textContent=on?'Back to practice':'Cheat sheet';b.setAttribute('aria-pressed',String(on));window.scrollTo({top:0})}}
+ function xpView(d){document.body.classList.toggle('xpon',!!d);if(d){const h=document.getElementById('xpHost');if(typeof d==='function'){h.innerHTML='';d(h)}else explore(h,d)}return !!d}
+ return {hosts,xpView,ml,r,plain,evalNum,isWorking,keysH,explore,grid,sheet,toTex}})();
 'use strict';
 /* ================= helpers ================= */
 const $=s=>document.querySelector(s);
@@ -519,7 +718,7 @@ const a3=v=>{if(v===0)return 0;const u=0.5*Math.pow(10,Math.floor(Math.log10(Mat
 function parseNum(s){s=String(s).replace(/[−–—]/g,'-').replace(/[$%,]/g,'').replace(/ /g,' ').trim();let m=s.match(/^([+-])?\s*(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
  if(m){const v=+m[2]+ +m[3]/+m[4];return m[1]==='-'?-v:v}
  s=s.replace(/\s+/g,'');for(let k=0;k<2;k++)s=s.replace(/^\((.*)\)$/,'$1');
- m=s.match(/^([+-])?(\d*\.?\d+)(?:\/([+-])?(\d*\.?\d+))?$/);if(!m)return null;let v=parseFloat(m[2]);
+ m=s.match(/^([+-])?(\d*\.?\d+)(?:\/([+-])?(\d*\.?\d+))?$/);if(!m){const w=KIT.evalNum(s);return isNaN(w)?null:w}let v=parseFloat(m[2]);
  if(m[4]!=null){const d=parseFloat(m[4]);if(!d)return null;v/=d;if(m[3]==='-')v=-v}return m[1]==='-'?-v:v}
 const near=(g,a)=>{const v=typeof a==='object'?a.v:a,tol=typeof a==='object'&&a.tol?a.tol:1e-6;return g!=null&&Math.abs(g-v)<=tol};
 const ansTxt=a=>{if(a&&a.txt)return a.txt;const v=typeof a==='object'?a.v:a;return Number.isInteger(v)?String(v):String(+v.toFixed(6))};
@@ -547,7 +746,7 @@ const d3s=v=>(Number.isInteger(v)||Math.abs(v-sig3(v))<1e-9)?dp(v):clean(v)?`${n
 const plural=(n,w,ws)=>`${n} ${n===1?w:(ws||w+'s')}`;
 
 /* ================= state, progress ================= */
-const MODES={easy:'Easy',medium:'Medium',hard:'Hard'};
+const MODES={easy:'Easy',medium:'Medium',hard:'Hard',explore:'Explore'};
 const KEY='statsStudio.v1';
 let P=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{c:{}}}catch(e){return{c:{}}}})();
 if(!P.c)P.c={};
@@ -559,14 +758,14 @@ let TEST=null;
 /* ================= the step engine ================= */
 function makeQ(tab,mode,avoid){const tb=TABS.find(t=>t.id===tab);let q,g=0;do{q=tb.gen(mode)}while(((q.key&&q.key===G.last[tab+mode])||(G.last[tab+mode+'k']===q.kind&&g<3)||(avoid&&avoid.includes(tab+':'+q.kind)))&&g++<14);G.last[tab+mode]=q.key||q.kind;G.last[tab+mode+'k']=q.kind;
  q.flags={hint:0,show:0};q.tab=tab;q.mode=mode;q.st=q.st||{};q.st.k=0;return q}
-function newQ(){G.q=makeQ(G.tab,G.mode);G.cur=0;renderAll();window.scrollTo({top:Math.min(window.scrollY,($('#tabs').offsetTop||0)-10)})}
+function newQ(){if(KIT.xpView(G.mode==='explore'&&XPL[G.tab])){G.q=null;renderTop();return}G.q=makeQ(G.tab,G.mode);G.cur=0;renderAll();window.scrollTo({top:Math.min(window.scrollY,($('#tabs').offsetTop||0)-10)})}
 function renderAll(){renderTop();renderPaper();renderSteps()}
 function renderTop(){const tabs=$('#tabs');tabs.innerHTML='';
- TABS.forEach(t=>{if(t.grp){const g=el('span','tg',t.grp);tabs.appendChild(g)}const b=el('button',null,`<span class="ic">${t.ic}</span>${t.name}<span class="tc">${count(t.id,G.mode)}</span>`);b.type='button';b.setAttribute('role','tab');b.dataset.tab=t.id;b.setAttribute('aria-selected',t.id===G.tab);b.onclick=()=>{if(TEST)return;G.tab=t.id;newQ()};tabs.appendChild(b)});
+ TABS.forEach(t=>{if(t.grp){const g=el('span','tg',t.grp);tabs.appendChild(g)}const b=el('button',null,`<span class="ic">${t.ic}</span>${t.name}${G.mode==='explore'?'':`<span class="tc">${count(t.id,G.mode)}</span>`}`);b.type='button';b.setAttribute('role','tab');b.dataset.tab=t.id;b.setAttribute('aria-selected',t.id===G.tab);b.onclick=()=>{if(TEST)return;G.tab=t.id;newQ()};tabs.appendChild(b)});
  $('#modes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===G.mode));
- const tb=TABS.find(t=>t.id===G.tab);$('#modeblurb').innerHTML=`${MODES[G.mode]}: ${tb.blurb[G.mode]}`;
+ const tb=TABS.find(t=>t.id===G.tab);$('#modeblurb').innerHTML=`${MODES[G.mode]}: ${G.mode==='explore'?'change the picture and see what happens. Nothing here is marked.':tb.blurb[G.mode]}`;
  let tot=0;for(const k in P.c)for(const m in P.c[k])tot+=P.c[k][m];
- $('#overallText').textContent=`${tot} question${tot===1?'':'s'} completed`;$('#overallSub').textContent=`${MODES[G.mode]} · ${tb.name}: ${count(G.tab,G.mode)}`;
+ $('#overallText').textContent=`${tot} question${tot===1?'':'s'} completed`;$('#overallSub').textContent=G.mode==='explore'?tb.name:`${MODES[G.mode]} · ${tb.name}: ${count(G.tab,G.mode)}`;
  $('#overallBar').style.width=Math.min(100,tot/60*100)+'%'}
 function count(t,m){return (P.c[t]&&P.c[t][m])||0}
 function renderPaper(){const q=G.q,p=$('#paper');const tb=TABS.find(t=>t.id===q.tab);
@@ -588,9 +787,9 @@ function mountStep(s,b){const body=el('div','sb'),fb=el('p','fb');fb.setAttribut
   redraw:drawBoard};
  s.ctx=c;s.mount(c);
  const tools=el('div','row tools prac');
- const h=el('button','btn small','Hint');h.type='button';h.onclick=()=>{G.q.flags.hint++;c.fb(val(s.hint,G.q),'hint')};tools.appendChild(h);
- const sh=el('button','btn small soft','Show me');sh.type='button';sh.onclick=()=>{G.q.flags.show++;s.solve(c)};tools.appendChild(sh);
- b.appendChild(tools);const f=body.querySelector('input.box');if(f&&window.matchMedia('(min-width:900px)').matches)setTimeout(()=>f.focus({preventScroll:true}),30)}
+ const h=el('button','btn small hintb','Hint');h.type='button';h.onclick=()=>{G.q.flags.hint++;c.fb(val(s.hint,G.q),'hint')};tools.appendChild(h);
+ const sh=el('button','btn small showb','Show solution');sh.type='button';sh.onclick=()=>{G.q.flags.show++;s.solve(c)};tools.appendChild(sh);
+ b.appendChild(tools);const f=body.querySelector('m-box.box');if(f&&window.matchMedia('(min-width:900px)').matches)setTimeout(()=>f.focus({preventScroll:true}),30)}
 function onFinish(){const q=G.q;if(TEST){tDone();return}
  P.c[q.tab]=P.c[q.tab]||{};P.c[q.tab][q.mode]=(P.c[q.tab][q.mode]||0)+1;save();renderTop()}
 function finishCard(){const q=G.q;
@@ -609,15 +808,15 @@ $('#paper').addEventListener('click',e=>{const q=G.q;if(!q)return;
 $('#paper').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-hit]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 
 /* ================= step builders ================= */
-function boxH(i,cls){return `<input class="box${cls?' '+cls:''}" data-i="${i}" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="answer box ${+i+1}">`}
+function boxH(i,cls){return `<m-box class="box${cls?' '+cls:''}" data-i="${i}" aria-label="answer box ${+i+1}"></m-box>`}
 const marks=h=>h.replace(/\[\[(\d+)(?::(\w+))?\]\]/g,(_,i,c)=>boxH(i,c));
-function notSimplest(raw){const m=String(raw).replace(/\s+/g,'').match(/^-?(\d+)\/(\d+)$/);return m&&gcd(+m[1],+m[2])>1}
+function notSimplest(raw){const m=String(raw).replace(/[\s()]+/g,'').match(/^-?(\d+)\/(\d+)$/);return m&&gcd(+m[1],+m[2])>1}
 /* number boxes. o: title, pre, body (with [[i]] boxes), ans[], wrong(bad,got,tries,q), hint, doneH, onOk, cls (body class), onMount(q,c), onInput(q,c,i,ok) */
 function S_num(o){
  const finish=(c,shown)=>{o.onOk&&o.onOk(c.q,shown);c.done(val(o.doneH,c.q,shown))};
  return {title:o.title,hint:o.hint,
- mount(c){c.el.innerHTML=(o.pre?`<div class="help">${val(o.pre,c.q)}</div>`:'')+`<div class="eqrows${o.cls?' '+o.cls:''}">${marks(val(o.body,c.q))}</div>${o.post?`<div class="help">${val(o.post,c.q)}</div>`:''}<div class="row"><button type="button" class="btn primary chk">Check</button></div>`;
-  const ins=[...c.el.querySelectorAll('input.box')];const ans=val(o.ans,c.q);c.ins=ins;
+ mount(c){c.el.innerHTML=(o.pre?`<div class="help">${val(o.pre,c.q)}</div>`:'')+`<div class="eqrows${o.cls?' '+o.cls:''}">${marks(val(o.body,c.q))}</div>${o.post?`<div class="help">${val(o.post,c.q)}</div>`:''}<div class="row"><button type="button" class="btn primary chk">Check</button>${KIT.keysH(['frac','dot','plus','times','div','par'])}</div>`;
+  const ins=[...c.el.querySelectorAll('m-box.box')];const ans=val(o.ans,c.q);c.ins=ins;
   if(o.onMount)o.onMount(c.q,c);
   if(o.onInput)ins.forEach(x=>x.addEventListener('input',()=>{const i=+x.dataset.i;o.onInput(c.q,c,i,near(parseNum(x.value),ans[i]))}));
   const check=()=>{const empty=ins.find(x=>!x.value.trim()&&!x.disabled);if(empty){shake(empty);empty.focus();c.fb(ins.length>1?'Fill in every box first.':'Type your answer in the box first.','hint');return}
@@ -628,7 +827,7 @@ function S_num(o){
    c.fb(o.wrong?o.wrong(bad,got,c.tries,c.q):(c.tries>=2&&o.hint?val(o.hint,c.q):`Not quite. Check the red box${bad.length>1?'es':''}.`),'bad')};
   c.el.querySelector('.chk').onclick=check;onEnter(ins,check);c.check=check;
   c.auto=()=>{ins.forEach(x=>{x.value=ansTxt(ans[+x.dataset.i])});check()}},
- solve(c){const ans=val(o.ans,c.q);c.el.querySelectorAll('input.box').forEach(x=>{x.value=ansTxt(ans[+x.dataset.i]);x.classList.add('good');x.classList.remove('bad');x.disabled=true;if(o.onInput)o.onInput(c.q,c,+x.dataset.i,true)});finish(c,true)}}}
+ solve(c){const ans=val(o.ans,c.q);c.el.querySelectorAll('m-box.box').forEach(x=>{x.value=ansTxt(ans[+x.dataset.i]);x.classList.add('good');x.classList.remove('bad');x.disabled=true;if(o.onInput)o.onInput(c.q,c,+x.dataset.i,true)});finish(c,true)}}}
 /* choose one. o: title, pre, opts [{h, ok, why}] (or a function of q), hint, doneH, onOk, explain (adds an optional write-your-own box), model (model answer), row, keep */
 function S_chips(o){
  const finish=(c,shown)=>{o.onOk&&o.onOk(c.q,shown);c.done(o.doneH?val(o.doneH,c.q,shown):o.model?modelH(val(o.model,c.q)):(c.opts.find(x=>x.ok)||{}).h)};
@@ -1790,20 +1989,75 @@ function genMis(mode){const kind=pick({easy:['axis','title','choose'],medium:['o
 function cheatH(){const dot=dotSVG({lo:0,hi:5,counts:[1,3,4,2,1,0],xl:'Number of siblings',W:300},{});
  const sl=stemH({rows:[{s:'1',R:[2,5,8]},{s:'2',R:[0,3,3,7]},{s:'3',R:[1,4]}],key:'Key: 2 | 3 means 23',rowCol:j=>j});
  const hs=histSVG({edges:[140,150,160,170,180],f:[4,9,6,3],max:10,maj:2,xl:'Height, <i>h</i> (cm)',yl:'Frequency',col:i=>i,W:320,H:210,L:48,mids:[1,1,1,1]},{});
+ const lv=levelSVG([2,7,4,9,3],['A','B','C','D','E'],{mean:5}),ls=listSVG([3,5,6,8,9,14],{hi:[2,3],pos:1}),mo=dotSVG({lo:5,hi:9,counts:[1,2,4,3,1],xl:'Shoe size',W:280},{hiCols:[2]});
+ const bar=(s,t)=>{const y=v=>100-(v-s)/(100-s)*80;return `<svg viewBox="0 0 150 132" style="width:46%;max-width:170px" role="img" aria-label="Bars of 92 and 96 with the axis starting at ${s}">${[[36,92,0],[88,96,1]].map(([x,v,i])=>`<rect x="${x}" y="${y(v)}" width="40" height="${100-y(v)}" fill="${CC(i)}" fill-opacity=".6" stroke="var(--ink)"/><text class="tk" x="${x+20}" y="${y(v)-4}" text-anchor="middle">${v}</text>`).join('')}<path d="M26 10V100H140" fill="none" stroke="var(--ink)" stroke-width="1.6"/><text class="tk" x="21" y="104" text-anchor="end">${s}</text><text class="tk" x="80" y="124" text-anchor="middle">${t}</text></svg>`};
  return `<h3>Chapter 13: Statistical diagrams</h3><div class="cg">
  <div class="ccard"><b class="t">Dot diagram</b>${dot}<ul><li>For a <b>small</b> set of numerical data. Each dot is one data value.</li><li>Stack the dots evenly in columns above a number line drawn to scale.</li><li>Probability: P(event) = ${frT('number of favourable outcomes','total number of outcomes')}</li></ul></div>
  <div class="ccard c2"><b class="t">Stem-and-leaf diagram</b>${sl}<ul><li>Stem = tens digit, leaf = units digit. Leaves in <b>ascending order</b> and <b>equally spaced</b>.</li><li>Always give a <b>key</b>. It keeps the actual values, so the median is easy to find.</li><li>Back-to-back: the left leaves increase from the stem outwards.</li></ul></div>
  <div class="ccard c3"><b class="t">Histogram</b>${hs}<ul><li>Bars touch (no gaps). Height = frequency. Use <b>equal class widths</b>.</li><li>Class interval 140 ≤ <i>h</i> &lt; 150 includes 140 but not 150.</li><li><b>Mid-value</b> = ${frT('lower boundary + upper boundary','2')}, e.g. ${frT('140 + 150','2')} = 145.</li><li><b>Modal class</b>: the class with the highest frequency.</li></ul></div>
  <div class="ccard c4"><b class="t">Which diagram?</b><table class="tbl"><tr><th>Dot diagram</th><td>small data sets; shows each value</td></tr><tr><th>Stem-and-leaf</th><td>up to about 50 values; keeps the actual values and shows the shape</td></tr><tr><th>Histogram</th><td>large data sets, grouped into class intervals; the actual values are lost</td></tr></table><p class="cnote">Group data when there are many different values, each with a low frequency.</p></div></div>
  <h3>Chapter 14: Averages of statistical data</h3><div class="cg">
- <div class="ccard c5"><b class="t">Mean</b><div class="f">mean = ${frT('sum of data values','number of data values')}</div><div class="f">${meanF()}</div><ul><li>Grouped data: use the mid-value as <i>x</i>. The answer is an <b>estimate</b>.</li><li>Sum = mean × number of values. Combine groups using totals.</li></ul></div>
- <div class="ccard c6"><b class="t">Median</b><div class="f">the ${frT('<i>n</i> + 1','2')}th value, in order</div><ul><li>If <i>n</i> is even: the mean of the two middle values.</li><li>Frequency table: use running totals to find the middle position.</li><li>Not affected by extreme values.</li></ul></div>
- <div class="ccard c7"><b class="t">Mode</b><ul><li>The value with the <b>highest frequency</b> (not the frequency itself).</li><li>There may be more than one mode, or no mode.</li><li>Grouped data: the <b>modal class</b>.</li><li>The only average for categorical data (e.g. favourite colour).</li></ul></div>
- <div class="ccard c2"><b class="t">Which average? Is it misleading?</b><table class="tbl"><tr><th>Mean</th><td>no extreme values; uses every value</td></tr><tr><th>Median</th><td>extreme values present (a very high value pulls the mean up)</td></tr><tr><th>Mode</th><td>most common or most popular; categorical data</td></tr></table><ul><li>Diagrams mislead with: an axis not starting at 0, a biased title, unequal class widths, leaves not equally spaced, a number line not to scale.</li><li>Answer in two parts: the feature, then how it misleads.</li></ul></div></div>`}
+ <div class="ccard c5"><b class="t">Mean</b>${lv}<div class="f">mean = ${frT('sum of data values','number of data values')}</div><div class="f">${meanF()}</div><ul><li>Grouped data: use the mid-value as <i>x</i>. The answer is an <b>estimate</b>.</li><li>Sum = mean × number of values. Combine groups using totals.</li></ul></div>
+ <div class="ccard c6"><b class="t">Median</b>${ls}<div class="f">the ${frT('<i>n</i> + 1','2')}th value, in order</div><ul><li>If <i>n</i> is even: the mean of the two middle values.</li><li>Frequency table: use running totals to find the middle position.</li><li>Not affected by extreme values.</li></ul></div>
+ <div class="ccard c7"><b class="t">Mode</b>${mo}<ul><li>The value with the <b>highest frequency</b> (not the frequency itself).</li><li>There may be more than one mode, or no mode.</li><li>Grouped data: the <b>modal class</b>.</li><li>The only average for categorical data (e.g. favourite colour).</li></ul></div>
+ <div class="ccard c2"><b class="t">Which average? Is it misleading?</b><table class="tbl"><tr><th>Mean</th><td>no extreme values; uses every value</td></tr><tr><th>Median</th><td>extreme values present (a very high value pulls the mean up)</td></tr><tr><th>Mode</th><td>most common or most popular; categorical data</td></tr></table><div style="display:flex;justify-content:center;gap:10px">${bar(90,'misleading')}${bar(0,'fair')}</div><ul><li>Diagrams mislead with: an axis not starting at 0, a biased title, unequal class widths, leaves not equally spaced, a number line not to scale.</li><li>Answer in two parts: the feature, then how it misleads.</li></ul></div></div>`}
 let cheatDone=false;
-function toggleCheat(on){const c=$('#cheat');const show=on!=null?on:c.hidden;if(show&&!cheatDone){c.innerHTML=cheatH();cheatDone=true}c.hidden=!show;$('#cOpen').setAttribute('aria-expanded',show);$('#cOpen').textContent=show?'Hide cheat sheet':'Cheat sheet'}
-$('#cOpen').onclick=()=>{toggleCheat();if(!$('#cheat').hidden)$('#cheat').scrollIntoView({behavior:'smooth',block:'start'})};
+function toggleCheat(on){const c=$('#cheat');const show=on!=null?on:c.hidden;if(show&&!cheatDone){c.innerHTML=cheatH();cheatDone=true}c.hidden=!show;$('#cOpen').setAttribute('aria-expanded',show);$('#cOpen').textContent=show?'Back to practice':'Cheat sheet';document.body.classList.toggle('csopen',show)}
+$('#cOpen').onclick=()=>{toggleCheat();window.scrollTo({top:0})};
 
+/* ================= Explore views, one for each tab ================= */
+/* columns of a dot diagram become places to tap */
+const xpDots=(o,st)=>dotSVG(Object.assign({hitCols:true},o),Object.assign({showCnt:true},st)).replace(/class="col([^"]*)" data-hit="v(\d+)"/g,'class="col$1 tap" data-t="$2"');
+const xpVals=(S,lo)=>S.c.flatMap((n,i)=>Array(n).fill(i+(lo||0)));
+const xpTap=(S,t)=>{const k=+t;S.c[k]=S.op==='add'?Math.min(7,S.c[k]+1):Math.max(0,S.c[k]-1)};
+const XADD=[{k:'op',opts:[['add','Add dots'],['del','Remove dots']]},{opts:[[0,'Clear all']],act:S=>{S.c=S.c.map(()=>0)}}];
+const xpT=(x,y,t,c,o)=>`<text x="${x}" y="${y}" text-anchor="middle" style="fill:${c||'var(--ink)'};${o||''}">${t}</text>`;
+const XPL={
+ dot:{title:'One dot for every value',intro:'A class was asked: “How many siblings do you have?” Tap above a number to add that student’s dot.',init:()=>({c:[1,3,4,2,1,0,0],op:'add'}),controls:XADD,
+  draw:S=>xpDots({lo:0,hi:6,counts:S.c,maxDots:7,xl:'Number of siblings'},{hiCols:(()=>{const m=Math.max(...S.c);return m?S.c.map((n,i)=>n===m?i:-1).filter(i=>i>=0):[]})()}),tap:xpTap,
+  say:S=>{const v=xpVals(S);if(!v.length)return 'No dots yet. Tap above a number to start.';const few=S.c[0]+S.c[1];return `<p><b>${plural(v.length,'dot')}</b>, so <b>${plural(v.length,'student')}</b>.</p><p>Smallest value ${v[0]}, largest value ${v[v.length-1]}.</p><p>P(fewer than 2 siblings) = ${frT(few,v.length)}</p>`},
+  tryIt:'make a diagram for 12 students where the most common answer is 1 sibling and one student has 6.'},
+ stem:{title:'Split each value into a stem and a leaf',intro:'Marks of 12 students. Add the values one at a time and watch where each one goes.',init:()=>({n:4,ord:0}),
+  V:[34,27,41,38,22,35,49,31,27,43,38,30],controls:[{k:'n',label:'Values added',aria:'values added',min:0,max:12},{k:'ord',opts:[[0,'As they arrive'],[1,'Leaves in order']]}],
+  draw(S){const v=this.V.slice(0,S.n),L=S.n?this.V[S.n-1]:null;const rows=[2,3,4].map(s=>{const l=v.filter(x=>stemOf(x)===s).map(leafOf);return {s:String(s),R:S.ord?sortN(l):l}});
+   const hi=[];if(L!=null){const j=stemOf(L)-2;hi.push('R'+j+'_'+rows[j].R.lastIndexOf(leafOf(L)))}
+   return dataTableH(this.V,{per:6}).replace(/<td/g,(m=>{let i=-1;return ()=>{i++;return i<S.n?'<td style="opacity:.35"':'<td'}})())+`<div style="margin-top:14px">${stemH({rows,key:'Key: 2 | 7 means 27 marks',rowCol:j=>j},{hi})}</div>`},
+  say(S){const L=S.n?this.V[S.n-1]:null;const a=L==null?'Move the slider to add the first value.':`<p>The last value added is <b>${L}</b>: stem <b>${stemOf(L)}</b>, leaf <b>${leafOf(L)}</b>.</p>`;return a+(S.n?S.ord?'<p>In order, the smallest and largest values and the middle value are easy to read.</p>':'<p>Every value can still be read from the diagram. Next, put the leaves in order.</p>':'')},
+  tryIt:'add all 12 values, put the leaves in order, then count to the 6th and 7th values. They are the middle two.'},
+ hist:{title:'How wide should the classes be?',intro:'The heights, in cm, of 40 students. Change the class width and watch the shape.',init:()=>({w:1}),W:[2,5,10,20],controls:[{k:'w',label:'Class width',aria:'class width',min:0,max:3,fmt:v=>'@'+[2,5,10,20][v]+'@ cm'}],
+  F(S){const w=this.W[S.w],e=[];for(let x=140;x<=180;x+=w)e.push(x);return {w,e,f:e.slice(0,-1).map(a=>TB_HTS.filter(v=>v>=a&&v<a+w).length)}},
+  draw(S){const {w,e,f}=this.F(S),mx=Math.max(...f);const A=mx>20?[30,5]:mx>10?[20,5]:[10,2];return histSVG({edges:e,f,max:A[0],maj:A[1],mnr:A[1],xl:'Height, <i>h</i> (cm)',yl:'Frequency',col:i=>i%6,W:560,H:380,mids:w>=5?f.map(()=>1):null},{lab:f.map((v,i)=>v?i:-1)}).replace(/<text class="tk"[^>]*>(\d+)<\/text>/g,(m,n)=>w===2&&+n>=140&&(+n)%10?'':m)},
+  say(S){const {w,e,f}=this.F(S),m=Math.max(...f),k=f.map((v,i)=>v===m?i:-1).filter(i=>i>=0);return `<p><b>${f.length} classes</b> of width ${w} cm. The frequencies still add up to ${sum(f)}.</p><p>${k.length===1?`Modal class: ${ivv(e[k[0]],e[k[0]+1],'h')}, with ${m} students.`:`${k.length} classes share the highest frequency, ${m}.`}</p><p>${w===2?'Too many narrow classes: the shape is bumpy and hard to see.':w===20?'Too few wide classes: most of the detail is lost.':'The shape is clear: most heights are near the middle.'}</p>`},
+  tryIt:'explain why the modal class changes when you change the class width, although the data stay the same.'},
+ mean:{title:'The mean is the level height',intro:'Five friends have these numbers of stickers. Drag the top of a bar, then level the bars out so that everyone has the same number.',init:()=>({v:[2,7,4,9,3],lev:0}),controls:[{k:'lev',opts:[[0,'Show each friend'],[1,'Level them out']]}],Y:v=>350-v*26,
+  draw(S){const m=sum(S.v)/5;let h='';for(let g=0;g<=12;g+=2)h+=`<path d="M56 ${this.Y(g)}H470" stroke="#E6ECF3"/>`+xpT(40,this.Y(g)+5,g,'var(--ink-soft)','font-size:14px');
+   S.v.forEach((v,i)=>{const x=72+i*80,y=this.Y(v),ym=this.Y(m),b=350;if(S.lev){h+=`<rect x="${x}" y="${ym}" width="54" height="${b-ym}" fill="${CC(i)}" fill-opacity=".5" stroke="var(--ink)"/>`;if(v>m)h+=`<rect x="${x}" y="${y}" width="54" height="${ym-y}" fill="none" stroke="${CC(i)}" stroke-width="2" stroke-dasharray="5 4"/>`+xpT(x+27,(y+ym)/2+5,`${MINUS}${dp(v-m)}`,'var(--bad)');else if(v<m)h+=`<rect x="${x}" y="${ym}" width="54" height="${y-ym}" fill="#C9F0D6" stroke="var(--ok)" stroke-dasharray="4 3"/>`+xpT(x+27,(y+ym)/2+5,`+${dp(m-v)}`,'var(--ok)')}
+    else h+=`<g class="drag" data-d="${i}"><rect x="${x}" y="${y}" width="54" height="${b-y}" fill="${CC(i)}" fill-opacity=".6" stroke="var(--ink)"/><rect x="${x-6}" y="${y-14}" width="66" height="30" fill="transparent"/><rect x="${x+12}" y="${y-4}" width="30" height="8" rx="4" fill="#7C3AED"/></g>`+xpT(x+27,y-12,v,'','font-weight:700');h+=xpT(x+27,372,['Ali','Devi','Siti','Raju','Joyce'][i],'var(--ink-soft)','font-size:14px')});
+   return `<svg viewBox="0 0 580 390" role="img" aria-label="Five bars and their mean">${h}<path d="M56 350H470" stroke="var(--ink)" stroke-width="2"/><path d="M56 ${this.Y(m)}H480" stroke="#7C3AED" stroke-width="3" stroke-dasharray="8 5"/>${xpT(528,this.Y(m)+5,'mean '+dp(m),'#7C3AED','font-weight:700')}</svg>`},
+  drag(S,d,x,y){S.v[+d]=Math.max(0,Math.min(12,Math.round((350-y)/26)))},
+  say:S=>{const t=sum(S.v);return `<p>Mean = ${frT(S.v.join(' + '),5)} = ${frT(t,5)} = <b>${dp(t/5)}</b></p><p>${S.lev?'What comes off the tall bars fills up the short bars exactly.':`Total ${t}, shared equally by 5 friends.`}</p>`},
+  tryIt:'change the bars but keep the mean at 5. What must stay the same?'},
+ median:{title:'The median is in the middle',intro:'The values are always kept in order. Add a value, or change the largest one, and watch the middle.',init:()=>({v:[3,5,6,8,9],top:14}),controls:[{k:'top',label:'Largest value',aria:'largest value',min:10,max:60},{label:'Add a value:',opts:[2,4,6,7,9].map(n=>[n,String(n)]),act:(S,n)=>{if(S.v.length<11)S.v.push(n)}},{opts:[[0,'Start again']],act:S=>{S.v=[3,5,6,8,9];S.top=14}}],
+  draw(S){const a=sortN(S.v.concat(S.top)),n=a.length,m=n%2?[(n-1)/2]:[n/2-1,n/2];return `<div style="padding:24px 8px;background:#fff;border:1px solid var(--line);border-radius:14px">${listSVG(a,{hi:m,pos:1}).replace(/<svg /,'<svg data-b="1" ')}<p class="cap" style="text-align:center;margin:12px 0 0">The small numbers show each value’s position.</p></div>`},
+  say(S){const a=sortN(S.v.concat(S.top)),n=a.length,md=medianOf(a);return `<p>${n} values. Middle position = ${frT(n+' + 1',2)} = <b>${nf((n+1)/2)}</b></p><p>${n%2?`The median is the ${ordinal((n+1)/2)} value: <b>${nf(md)}</b>`:`The median is halfway between the ${ordinal(n/2)} and ${ordinal(n/2+1)} values: ${frT(nf(a[n/2-1])+' + '+nf(a[n/2]),2)} = <b>${nf(md)}</b>`}</p>`},
+  tryIt:'drag the largest value from 10 to 60. Does the median change? Why not?'},
+ mode:{title:'The mode has the tallest column',intro:'Shoe sizes sold in a shop. Tap to add or remove dots.',init:()=>({c:[0,2,4,3,1,0,0],op:'add'}),controls:XADD,tap:xpTap,
+  draw:S=>{const m=Math.max(...S.c),u=S.c.filter(x=>x).length>1&&S.c.every(x=>x===0||x===m);return xpDots({lo:5,hi:11,counts:S.c,maxDots:7,xl:'Shoe size'},{hiCols:m&&!u?S.c.map((n,i)=>n===m?i:-1).filter(i=>i>=0):[]})},
+  say:S=>{const m=Math.max(...S.c);if(!m)return 'No dots yet.';const ms=S.c.map((n,i)=>n===m?i+5:0).filter(x=>x),used=S.c.filter(x=>x).length;if(ms.length===used&&used>1)return `<p>Every size was sold the same number of times, so there is <b>no mode</b>.</p>`;return `<p>${ms.length===1?`The mode is <b>size ${ms[0]}</b>.`:`There are <b>${ms.length} modes</b>: size ${ms.join(' and size ')}.`}</p><p>Its frequency is ${m}. The mode is the <b>size</b>, not the ${m}.</p>`},
+  tryIt:'make a diagram with two modes, then one with no mode.'},
+ mix:{title:'One extreme value',intro:'Six pocket money amounts. Drag the last one far away and compare the mean, median and mode.',init:()=>({x:7}),controls:[{k:'x',label:'The last amount',aria:'last amount',min:7,max:40,fmt:v=>'$'+v}],B:[3,4,4,5,6],X:v=>40+v*12.5,
+  draw(S){const a=this.B.concat(S.x),mn=sum(a)/6,X=this.X;let h=`<path d="M30 190H555" stroke="var(--ink)" stroke-width="2"/>`;for(let t=0;t<=40;t+=5)h+=`<path d="M${X(t)} 190v7" stroke="var(--ink)" stroke-width="1.5"/>`+xpT(X(t),214,t);const seen={};a.forEach((v,i)=>{seen[v]=(seen[v]||0)+1;const last=i===5;h+=`<circle ${last?'class="drag" data-d="x"':''} cx="${X(v)}" cy="${190-12*seen[v]+(-2)*(seen[v]-1)}" r="${last?8:6}" fill="${last?'#7C3AED':'#0E7490'}"/>`});
+   const mk=(v,y,c,t,sh)=>`<path d="M${X(v)} 222V${y-14}" stroke="${c}" stroke-dasharray="4 3" stroke-width="1.6"/><path d="M${X(v)} 220l-7 11h14z" fill="${c}"/><text x="${X(v)+(sh||10)}" y="${y}" style="fill:${c};font-weight:700">${t}</text>`;
+   return `<svg viewBox="0 0 580 330" role="img" aria-label="Number line with the mean, median and mode">${xpT(290,30,'Pocket money ($)','var(--ink-soft)','font-size:15px')}${h}${mk(4,316,'#B45309','mode 4')}${mk(medianOf(a),286,'#15803D','median '+dp(medianOf(a)))}${mk(mn,256,'#B91C1C','mean '+dp(mn))}</svg>`},
+  drag(S,d,x){S.x=Math.max(7,Math.min(40,Math.round((x-40)/12.5)))},
+  say(S){const a=this.B.concat(S.x),mn=sum(a)/6;const ab=a.filter(v=>v>mn).length;return `<table class="tbl" style="width:100%;border-collapse:collapse"><tr><td>Mean</td><td><b>$${mn.toFixed(2)}</b></td></tr><tr><td>Median</td><td><b>$4.50</b></td></tr><tr><td>Mode</td><td><b>$4</b></td></tr></table><p style="margin-top:8px">${ab===1?'Only <b>one</b> person gets more than the mean. The mean is misleading here, so use the <b>median</b>.':'The mean and median are close, so either one describes the group well.'}</p>`},
+  tryIt:'find the smallest last amount that makes the mean more than every other amount.'},
+ mis:{title:'Where does the axis start?',intro:'Two brands of light bulb: Brand A lasts 920 hours and Brand B lasts 960 hours. Slide the start of the vertical axis up from 0.',init:()=>({s:900}),controls:[{k:'s',label:'The axis starts at',aria:'start of the axis',min:0,max:900,step:100,fmt:v=>'@'+v+'@'}],
+  draw(S){const T=40,B=340,Y=v=>B-(v-S.s)/(1000-S.s)*(B-T);const st=S.s>=900?20:S.s>=700?50:S.s>=400?100:200;let h='';for(let g=S.s;g<=1000;g+=st)h+=`<path d="M80 ${Y(g)}H520" stroke="#E6ECF3"/>`+`<text x="70" y="${Y(g)+5}" text-anchor="end" style="font-size:14px">${g}</text>`;
+   [[150,920,0,'Brand A'],[330,960,1,'Brand B']].forEach(([x,v,i,n])=>{h+=`<rect x="${x}" y="${Y(v)}" width="110" height="${B-Y(v)}" fill="${CC(i)}" fill-opacity=".6" stroke="var(--ink)"/>`+xpT(x+55,Y(v)-8,v,'','font-weight:700')+xpT(x+55,364,n)});
+   return `<svg viewBox="0 0 560 384" role="img" aria-label="Bar chart of the lifetimes of two brands">${h}<path d="M80 28V340H530" fill="none" stroke="var(--ink)" stroke-width="2"/>${S.s?`<path d="M72 330l16-6M72 322l16-6" stroke="var(--bad)" stroke-width="2.5"/>`:''}<text x="20" y="190" text-anchor="middle" transform="rotate(-90 20 190)" style="font-size:14px">Lifetime (hours)</text></svg>`},
+  say:S=>{const k=(960-S.s)/(920-S.s);return `<p>Bar B looks <b>${dp(+k.toPrecision(3))} times</b> as tall as bar A.</p><p>Really, 960 ÷ 920 = <b>1.04</b>. Brand B lasts only 40 hours longer.</p><p>${S.s?'The axis does not start at 0, so the difference looks <b>bigger than it is</b>.':'The axis starts at 0, so the heights are fair.'}</p>`},
+  tryIt:'write a two-part exam answer: name the feature, then explain how it misleads.'}};
 /* ================= tabs ================= */
 const ICO={dot:'<svg viewBox="0 0 18 16" aria-hidden="true"><path d="M1 14.5h16" stroke="currentColor" stroke-width="1.4"/><g fill="currentColor"><circle cx="4" cy="11.5" r="1.8"/><circle cx="9" cy="11.5" r="1.8"/><circle cx="9" cy="7" r="1.8"/><circle cx="9" cy="2.5" r="1.8"/><circle cx="14" cy="11.5" r="1.8"/><circle cx="14" cy="7" r="1.8"/></g></svg>',
  stem:'<svg viewBox="0 0 18 16" aria-hidden="true"><path d="M6 1v14" stroke="currentColor" stroke-width="1.6"/><text x="1" y="6" font-size="6" fill="currentColor">1</text><text x="1" y="13" font-size="6" fill="currentColor">2</text><path d="M8.5 4h3M13 4h3M8.5 11h3M13 11h2" stroke="currentColor" stroke-width="2.2"/></svg>',

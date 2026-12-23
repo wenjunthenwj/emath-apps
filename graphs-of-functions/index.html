@@ -287,6 +287,11 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
 .xplore{display:grid;gap:8px}
 .xplore .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .xplore input[type=range]{width:200px;accent-color:var(--curve)}
+.modes button[data-mode="explore"]{color:var(--curve)}.modes button[data-mode="explore"][aria-pressed=true]{background:var(--curve);color:#fff}
+.xpick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.btn.on{border-color:var(--curve);box-shadow:inset 0 0 0 1px var(--curve)}
+.xside{display:grid;gap:10px}.xside p{margin:0 0 8px;line-height:1.7}.xside .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.xread{display:grid;gap:8px}.xread p{margin:0}
+.xeq{font-size:1.15rem;padding:5px 12px;border:1px solid var(--line);border-radius:10px;overflow-x:auto}.xsl{display:grid;gap:4px;margin-bottom:6px}.xsl input{width:100%;accent-color:var(--curve)}
+.xhelp{margin:6px 8px 2px;font-size:14px;color:var(--soft)}.xtab{border-collapse:collapse;width:100%}.xtab td,.xtab th{border:1px solid var(--line);padding:5px 9px;text-align:left}
 .xfacts{margin:0;padding-left:18px;line-height:1.7}
 /* container */
 .cont{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
@@ -315,7 +320,7 @@ body.intest #tOpen,body.intest #cOpen,body.intest .modeblurb{display:none}
 .tdonebox{margin-top:10px}
 @media (max-width:1480px){.tab small{display:none}.tab{min-height:44px}}
 @media (max-width:980px){.grid{grid-template-columns:1fr}.colL{position:static}.two-col{grid-template-columns:1fr}}
-@media (max-width:560px){.tab small{display:none}.tab{min-height:44px;padding:6px 9px}.choices.grid2{grid-template-columns:1fr}.lvwrap{margin-left:0}.modes button{padding:0 11px}}
+@media (max-width:560px){.tab small{display:none}.tab{min-height:44px;padding:6px 9px}.choices.grid2{grid-template-columns:1fr}.lvwrap{margin-left:0}.modes button{padding:0 9px}}
 @media print{.tabsbar,.top .topR,.credit{display:none}.cheat .sec{break-inside:avoid;box-shadow:none}}
 </style></head>
 <body class="cheat">
@@ -359,6 +364,7 @@ body.intest #tOpen,body.intest #cOpen,body.intest .modeblurb{display:none}
     <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
     <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
     <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+    <button type="button" data-mode="explore" aria-pressed="false">Explore</button>
    </div></div><p class="modeblurb" id="blurb"></p></div>
  <main id="main"></main>
  <p class="credit">Made By WONJON</p>
@@ -4629,7 +4635,7 @@ const XFAM = [
   { id: 'const', lab: () => `${Y} = ${v('a')}`, f: a => x => a, facts: a => ['A horizontal line (n = 0).', `It cuts the y-axis at (0, ${fmt(a)}).`] },
   { id: 'rec', lab: () => `${Y} = ${fr(v('a'), X)}`, f: a => x => a / x, breaks: [0], facts: a => ['Not defined at x = 0: there is a BREAK in the graph. Never join across x = 0.', a > 0 ? 'Branches in the 1st and 3rd quadrants.' : 'Branches in the 2nd and 4th quadrants.', 'Gets closer and closer to both axes but never touches them (asymptotes x = 0 and y = 0).', 'Rotational symmetry of order 2 about O.'] },
   { id: 'inv2', lab: () => `${Y} = ${fr(v('a'), X + sup2)}`, f: a => x => a / (x * x), breaks: [0], facts: a => ['Not defined at x = 0: there is a BREAK in the graph.', a > 0 ? 'Both branches above the x-axis (y is always positive).' : 'Both branches below the x-axis (y is always negative).', 'Symmetric about the y-axis.', 'Never touches either axis.'] },
-  { id: 'exp', lab: () => `${Y} = ${v('k')}(${pw(v('a'), X)})`, f: (a, b) => x => a * Math.pow(b, x), facts: (a, b) => [`Cuts the y-axis at (0, ${fmt(a)}) because ${b}<sup>0</sup> = 1.`, a > 0 ? 'Always above the x-axis; never touches it.' : 'Always below the x-axis; never touches it.', 'Gets very close to the x-axis on the left (asymptote y = 0).', `A bigger base (a = ${b}) grows faster.`] }
+  { id: 'exp', lab: () => `${Y} = ${v('k')}(${pw(v('a'), X)})`, f: (a, b) => x => a * Math.pow(b, x), facts: (a, b) => [`Cuts the y-axis at (0, ${fmt(a)}) because ${b}<sup>0</sup> = 1.`, a > 0 ? 'Always above the x-axis; never touches it.' : 'Always below the x-axis; never touches it.', 'Gets very close to the x-axis on the left (asymptote y = 0).', a > 0 ? `A bigger base makes it rise faster (here the base is ${b}).` : `A bigger base makes it fall faster (here the base is ${b}).`] }
 ];
 function mountExplorer(host) {
   host.innerHTML = '';
@@ -4643,7 +4649,7 @@ function mountExplorer(host) {
   const fb = wrap.querySelector('#xFams');
   XFAM.forEach(F => { const b = el('button', 'btn small', M(F.lab())); b.type = 'button'; b.onclick = () => { st.fam = F; draw(); }; b.dataset.id = F.id; fb.appendChild(b); });
   const A = wrap.querySelector('#xA'), B = wrap.querySelector('#xB');
-  A.oninput = () => { st.a = +A.value || 0.5; draw(); }; B.oninput = () => { st.b = +B.value; draw(); };
+  A.oninput = () => { if (!+A.value) A.value = st.a > 0 ? -0.5 : 0.5; st.a = +A.value; draw(); }; B.oninput = () => { st.b = +B.value; draw(); };
   function draw() {
     fb.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.id === st.fam.id));
     const isE = st.fam.id === 'exp';
@@ -6432,16 +6438,96 @@ const TABS = [
   { id: 'real', name: 'Real-world graphs', sub: 'Speed, distance, rates' }
 ];
 const SUBS = {
-  identify: [['practice', 'Practice'], ['explore', 'Explore the shapes']],
-  real: [['st', 'Speed–time'], ['dt', 'Distance–time'], ['rate', 'Rates & containers'], ['demo', 'Container demos']]
+  real: [['st', 'Speed–time'], ['dt', 'Distance–time'], ['rate', 'Rates & containers']]
 };
+/* ================= Explore: live demos for every tab =================
+   Each demo: name, cfg (graph axes), init() state, draw(g, s) redraws the layers, panel(s) controls, read(s) live text, pts(s) draggable points, move(k, p, s, g). */
+const eqn = t => `<div class="xeq">${M(t)}</div>`;
+const sgn = (n, t = '') => `${n < 0 ? MINUS : '+'} ${t && Math.abs(n) === 1 ? '' : fmt(Math.abs(n))}${t}`;
+const FAM2 = {
+  rec: { lab: fr(v('a'), X), n: -1, f: a => x => a / x, breaks: [0] }, inv2: { lab: fr(v('a'), X + sup2), n: -2, f: a => x => a / (x * x), breaks: [0] },
+  quad: { lab: v('a') + X + sup2, n: 2, f: a => x => a * x * x }, cub: { lab: v('a') + X + sup3, n: 3, f: a => x => a * x ** 3 }
+};
+const cubicC = x => x ** 3 - 4 * x + 1;
+const tanC = x => x * x / 2 - 2 * x + 1;
+const segPos = (P, t) => { let d = 0; for (let i = 0; i < P.length - 1; i++) { const [a, va] = P[i], [b, vb] = P[i + 1]; if (t <= a) break; const e = Math.min(t, b), ve = va + (vb - va) * (e - a) / (b - a); d += (va + ve) / 2 * (e - a); } return d; };
+const EXPL = {
+  identify: [{ id: 'shapes', name: 'Slide the constants', mount(host) { const c = el('section', 'card qcard'); c.innerHTML = '<h2>Explore the shapes</h2><p style="margin:0 0 8px;color:var(--soft)">Pick a family and slide the constant. Watch which quadrants the graph is in, where it crosses the axes and where it breaks.</p>'; const x = el('div'); c.appendChild(x); host.appendChild(c); mountExplorer(x); } }],
+  sketch: [
+    { id: 'exp', name: 'Two points fix an exponential graph', cfg: { xmin: -2, xmax: 4, ymin: -4, ymax: 40, xs: { cm: 1.6, u: 1 }, ys: { cm: 1, u: 4 } }, init: () => ({ k: 3, b: 12 }),
+      pts: s => [['A', 0, s.k], ['B', 2, s.b]],
+      move(k, p, s) { if (k === 'A') s.k = clamp(Math.round(p.y), 1, 9); else s.b = clamp(Math.round(p.y), 1, 38); },
+      draw(g, s) { const a = Math.sqrt(s.b / s.k); g.fn(x => s.k * Math.pow(a, x), { w: 3 }); g.seg(2, 0, 2, s.b, { layer: 'constr', color: 'var(--soft)', w: 1.4, dash: '5 5' }); g.dot(0, s.k, { r: 9, color: 'var(--warn)', label: `A(0, ${s.k})`, dx: -12, dy: -12, anchor: 'end', size: 15 }); g.dot(2, s.b, { r: 9, color: 'var(--warn)', label: `B(2, ${s.b})`, dx: 14, dy: 6, size: 15 }); },
+      panel: () => `<p>The curve is ${M(Y + ' = ' + v('k') + pw(v('a'), X))}, where ${M(v('a') + ' &gt; 0')}. Drag A and B up and down.</p>`,
+      read(s) { const q = s.b / s.k, a = Math.sqrt(q); return `<p><b>A</b> is on the ${v('y')}-axis, so ${M(X + ' = 0')}.</p>` + eqn(`${s.k} = ${v('k')} × ${pw(v('a'), 0)} = ${v('k')}`) + `<p><b>B</b> then gives ${v('a')}.</p>` + eqn(`${s.b} = ${s.k} × ${pw(v('a'), 2)}`) + eqn(`${pw(v('a'), 2)} = ${s.k === 1 ? s.b : fr(s.b, s.k)}${s.k === 1 ? '' : s.b % s.k === 0 ? ' = ' + s.b / s.k : gcd(s.b, s.k) > 1 ? ' = ' + fracS(s.b, s.k) : ''}`) + eqn(`${v('a')} ${Math.abs(a - sf(a, 3)) < 1e-9 ? '=' : '≈'} ${fmt(sf(a, 3))}`) + `<p class="note">${a > 1.0001 ? `${M(v('a') + ' &gt; 1')}: the graph <b>rises</b> from left to right.` : a < .9999 ? `${M('0 &lt; ' + v('a') + ' &lt; 1')}: the graph <b>falls</b> from left to right.` : `${M(v('a') + ' = 1')}: the graph is a horizontal line.`} It never touches the ${v('x')}-axis.</p>`; } },
+    { id: 'one', name: 'One point fixes the constant', cfg: { xmin: -5, xmax: 5, ymin: -10, ymax: 10, xs: { cm: 1, u: 1 }, ys: { cm: 1, u: 2 } }, init: () => ({ f: 'rec', x: 2, y: 3 }),
+      pts: s => [['P', s.x, s.y]],
+      move(k, p, s) { const x = clamp(Math.round(p.x), -4, 4), y = clamp(Math.round(p.y), -9, 9); if (x) s.x = x; if (y) s.y = y; },
+      draw(g, s) { const F = FAM2[s.f], a = s.y / Math.pow(s.x, F.n); if (F.breaks) g.vline(0, { color: 'var(--h)', w: 1.6, dash: '7 5', layer: 'constr' }); g.fn(F.f(a), { breaks: F.breaks, w: 3 }); g.dot(s.x, s.y, { r: 9, color: 'var(--warn)', label: `P(${fmt(s.x)}, ${fmt(s.y)})`, dx: s.x > 0 ? 13 : -13, dy: s.y > 0 ? -12 : 22, anchor: s.x > 0 ? 'start' : 'end', size: 15 }); },
+      panel: s => `<p>Pick an equation, then drag P anywhere.</p><div class="row">${Object.keys(FAM2).map(k => `<button type="button" class="btn small ${s.f === k ? 'on' : ''}" data-set="f:${k}">${M(Y + ' = ' + FAM2[k].lab)}</button>`).join('')}</div>`,
+      read(s) { const F = FAM2[s.f], a = s.y / Math.pow(s.x, F.n), x = s.x < 0 ? `(${fmt(s.x)})` : s.x, xp = F.n === -1 ? fmt(s.x) : pw(x, Math.abs(F.n)), k = Math.pow(s.x, Math.abs(F.n));
+        return eqn(`${fmt(s.y)} = ${F.n < 0 ? fr(v('a'), xp) : v('a') + ' × ' + xp}`) + eqn(`${v('a')} = ${F.n < 0 ? fmt(s.y) + ' × ' + (k < 0 ? `(${fmt(k)})` : k) : fr(fmt(s.y), fmt(k))}${F.n < 0 || Number.isInteger(a) ? ' = ' + fmt(a) : gcd(s.y, k) > 1 || k < 0 || s.y < 0 ? ' = ' + fracS(s.y, k) : ''}`) + `<p class="note">${a > 0 ? 'The constant is <b>positive</b>' : 'The constant is <b>negative</b>'}. ${{ rec: a > 0 ? 'Branches in the 1st and 3rd quadrants.' : 'Branches in the 2nd and 4th quadrants.', inv2: a > 0 ? 'Both branches are above the x-axis.' : 'Both branches are below the x-axis.', quad: a > 0 ? 'U-shaped, with a minimum point at O.' : '∩-shaped, with a maximum point at O.', cub: a > 0 ? 'Rises from left to right.' : 'Falls from left to right.' }[s.f]}</p>`; } }],
+  long: [
+    { id: 'tan', name: 'From chord to tangent', cfg: { xmin: -2, xmax: 6, ymin: -4, ymax: 8, xs: { cm: 1, u: 1 }, ys: { cm: 1, u: 1 } }, init: () => ({ x: 4, h: -3 }),
+      pts: s => [['P', s.x, tanC(s.x)]],
+      move(k, p, s) { s.x = clamp(Math.round(p.x * 2) / 2, -1, 5); },
+      draw(g, s) { s.h = clamp(s.h, -2 - s.x, 0); const y = tanC(s.x), m = s.h ? (tanC(s.x + s.h) - y) / s.h : s.x - 2, col = s.h ? 'var(--line2)' : 'var(--tan)', c = y - m * s.x; g.fn(tanC, { w: 3 }); g.lineMC(m, c, { color: col, w: 2.6 }); let x1 = s.x, x2 = s.x + 2; if (m * x2 + c > 7.6 || m * x2 + c < -3.8 || x2 > 5.8 || s.x === 4) { x2 = s.x; x1 = s.x - 2; }
+        const y1 = m * x1 + c, y2 = m * x2 + c; g.poly([[x1, y1], [x2, y1], [x2, y2]], { fill: 'rgba(245,158,11,.2)' }); const o = { color: 'var(--warn)', w: 2, layer: 'constr' }; g.seg(x1, y1, x2, y1, o); g.seg(x2, y1, x2, y2, o); g.label((x1 + x2) / 2, y1, '2', { dy: y2 >= y1 ? (Math.abs(y1) < .8 ? 34 : 18) : -8, bold: true, size: 15 }); if (Math.abs(m) > .05) g.label(x2, (y1 + y2) / 2, fmt(+(2 * m).toFixed(3)), { dx: 8, dy: 5, anchor: 'start', bold: true, size: 15 });
+        if (s.h) g.dot(s.x + s.h, tanC(s.x + s.h), { r: 6, color: 'var(--line2)', label: 'Q', dx: -10, dy: 18, anchor: 'end', size: 16 }); g.dot(s.x, y, { r: 9, color: 'var(--warn)', label: 'P', dx: -12, dy: -10, anchor: 'end', size: 16 }); },
+      panel: s => `<p>Drag P along the curve. Then slide Q towards P until the line only <b>touches</b> the curve.</p><label class="xsl"><span>Gap between Q and P: <b data-xv="h"></b></span><input type="range" data-xs="h" min="-3" max="0" step="0.25" value="${s.h}"></label>`,
+      read(s) { const y = tanC(s.x), m = s.h ? (tanC(s.x + s.h) - y) / s.h : s.x - 2; return eqn(`Gradient = ${fr('vertical change', 'horizontal change')}`) + eqn(`= ${fr(fmt(+(2 * m).toFixed(3)), 2)} = ${fmt(+m.toFixed(3))}`) + `<p class="note">${s.h ? `This line cuts the curve twice, so it is a <b>chord</b>. Its gradient is only an estimate of the gradient at P.` : m === 0 ? `This is the <b>tangent</b> at P. It is horizontal, so the gradient is 0. P is the <b>turning point</b>.` : `This is the <b>tangent</b> at P. Its gradient is the gradient of the curve at ${M(X + ' = ' + fmt(s.x))}.`}</p><p>On paper, draw a long tangent and use two points far apart on it.</p>`; } },
+    { id: 'line', name: 'Solve equations with a line', cfg: { xmin: -3, xmax: 3, ymin: -8, ymax: 10, xs: { cm: 2, u: 1 }, ys: { cm: 1, u: 2 } }, init: () => ({ m: 1, c: 1 }),
+      pts: s => [['C', 0, s.c]],
+      move(k, p, s) { s.c = clamp(Math.round(p.y), -7, 9); },
+      draw(g, s) { g.fn(cubicC, { w: 3 }); g.lineMC(s.m, s.c, { w: 2.8 }); lineRoots(s).forEach(x => { const y = s.m * x + s.c; g.seg(x, y, x, 0, { layer: 'constr', color: 'var(--warn)', w: 1.8, dash: '5 4' }); g.dot(x, y, { r: 6, color: 'var(--ink)' }); g.dot(x, 0, { r: 4, color: 'var(--warn)' }); }); g.dot(0, s.c, { r: 9, color: 'var(--warn)' }); },
+      panel: s => `<p>The curve ${M(`${Y} = ${X}${sup3} ${MINUS} 4${X} + 1`)} is drawn. Drag the point on the ${v('y')}-axis and change the gradient. Where the line meets the curve, both ${v('y')}-values are equal.</p><label class="xsl"><span>Gradient of the line: <b data-xv="m"></b></span><input type="range" data-xs="m" min="-4" max="4" step="1" value="${s.m}"></label>`,
+      read(s) { const L = s.m ? `${s.m === 1 ? '' : s.m === -1 ? MINUS : fmt(s.m)}${X}${s.c ? ' ' + sgn(s.c) : ''}` : fmt(s.c), p = -4 - s.m, q = 1 - s.c, R = lineRoots(s);
+        return `<p>Line: ${M(Y + ' = ' + L)}</p>` + eqn(`${X}${sup3} ${MINUS} 4${X} + 1 = ${L}`) + eqn(`${X}${sup3}${p ? ' ' + sgn(p, X) : ''}${q ? ' ' + sgn(q) : ''} = 0`) + `<p class="note">${R.length ? `The line meets the curve ${R.length === 1 ? 'once' : R.length === 2 ? 'twice' : R.length + ' times'} on this graph.${lineAll(s) > R.length ? ' It also meets the curve outside this grid, so there are more solutions than you can see.' : ''} The solution${R.length > 1 ? 's' : ''} here ${R.length > 1 ? 'are' : 'is'} the ${v('x')}-coordinate${R.length > 1 ? 's' : ''}: ${M(X + (R.some(x => Math.abs(x * 10 - Math.round(x * 10)) > 1e-3) ? ' ≈ ' : ' = ') + R.map(x => fmt(+x.toFixed(1))).join(', '))}.` : 'The line does not meet the curve on this graph.'}</p><p>In the exam you go the other way: rearrange the given equation until one side is <b>exactly</b> the curve. The other side is the line to draw.</p>`; } }],
+  real: [
+    { id: 'area', name: 'Area under a speed–time graph', two: { xmin: 0, xmax: 14, ymin: 0, ymax: 120, xs: { cm: 1, u: 2 }, ys: { cm: 1, u: 20 }, xlab: 'Time, t (s)', ylab: 'Distance (m)', maxW: 420, maxH: 340 }, cfg: { xmin: 0, xmax: 14, ymin: 0, ymax: 12, xs: { cm: 1.5, u: 2 }, ys: { cm: 1.3, u: 2 }, xlab: 'Time, t (s)', ylab: 'Speed (m/s)' }, init: () => ({ v: 10, t: 6 }),
+      prof: s => [[0, 0], [4, s.v], [10, s.v], [14, 0]],
+      pts: s => [['T', s.t, 0], ['V', 4, s.v]],
+      move(k, p, s) { if (k === 'V') s.v = clamp(Math.round(p.y), 2, 12); else s.t = clamp(Math.round(p.x * 2) / 2, 0, 14); },
+      draw(g, s, h) { const P = this.prof(s), at = pwl(P, s.t), A = P.filter(p => p[0] < s.t); if (s.t > 0) g.poly([[0, 0], ...A.slice(1), [s.t, at], [s.t, 0]], { fill: 'rgba(37,99,235,.22)' }); for (let i = 0; i < 3; i++) g.seg(P[i][0], P[i][1], P[i + 1][0], P[i + 1][1], { color: 'var(--curve)', w: 3.2 }); g.seg(s.t, 0, s.t, at, { color: 'var(--warn)', w: 2.4 }); g.dot(4, s.v, { r: 9, color: 'var(--warn)' }); g.dot(s.t, 0, { r: 9, color: 'var(--warn)' });
+        if (h) { h.fn(t => segPos(P, t), { w: 3, x1: Math.max(s.t, .01) }); h.fn(t => segPos(P, t), { w: 1.6, dash: '4 5', op: .4 }); h.dot(s.t, segPos(P, s.t), { r: 7, color: 'var(--warn)' }); } },
+      panel: () => `<p>Drag the point on the time axis to let time run. Drag the top corner to change the greatest speed. The distance–time graph below draws itself.</p><div class="figcard" data-two></div>`,
+      read(s) { const P = this.prof(s), t = s.t, d = segPos(P, t), a = Math.min(t, 4), va = s.v * a / 4, parts = []; if (t > 0) parts.push(`${fr(1, 2)} × ${fmt(a)} × ${fmt(va)}`); if (t > 4) parts.push(`${fmt(Math.min(t, 10) - 4)} × ${fmt(s.v)}`); if (t > 10) parts.push(t === 14 ? `${fr(1, 2)} × 4 × ${fmt(s.v)}` : `${fr(1, 2)}(${fmt(s.v)} + ${fmt(pwl(P, t))}) × ${fmt(t - 10)}`);
+        return eqn(parts.length ? `Distance = ${parts.join(' + ')}` : 'Distance = 0 m') + (parts.length ? eqn(`${Math.abs(d - +d.toFixed(2)) < 1e-9 ? '=' : '≈'} ${fmt(+d.toFixed(2))} m`) : '') + `<p class="note">${t < 4 ? 'Speeding up: the distance–time curve gets <b>steeper</b>.' : t < 10 ? 'Constant speed: the distance–time graph is a <b>straight line</b>.' : t < 14 ? 'Slowing down: the distance–time curve gets <b>gentler</b>.' : `Stopped. Average speed = ${M(fr('total distance', 'total time') + ' = ' + fr(fmt(d), 14) + (Math.abs(d / 14 - sf(d / 14)) < 1e-9 ? ' = ' : ' ≈ ') + fmt(sf(d / 14)))} m/s.`}</p>`; } },
+    { id: 'dist', name: 'Tell the story of a journey', cfg: { xmin: 0, xmax: 60, ymin: 0, ymax: 6, xs: { cm: 1.5, u: 10 }, ys: { cm: 1.4, u: 1 }, xlab: 'Time (min)', ylab: 'Distance from home (km)' }, init: () => ({ d: [0, 3, 3, 5, 0] }),
+      pts: s => s.d.map((d, i) => ['' + i, i * 15, d]),
+      move(k, p, s) { s.d[k] = clamp(Math.round(p.y * 2) / 2, 0, 6); },
+      draw(g, s) { const C = ['var(--c-a,#2563EB)', '#7C3AED', '#0E7490', '#B45309']; for (let i = 0; i < 4; i++) { g.seg(i * 15, s.d[i], i * 15 + 15, s.d[i + 1], { color: C[i], w: 3.6 }); g.label(i * 15 + 7.5, (s.d[i] + s.d[i + 1]) / 2, String(i + 1), { dy: s.d[i] + s.d[i + 1] > 11 ? 22 : -12, bold: true, size: 15, color: C[i] }); } s.d.forEach((d, i) => g.dot(i * 15, d, { r: 9, color: 'var(--warn)' })); },
+      panel: () => `<p>Drag the points up and down, then tell the story of the journey. Each section lasts 15 minutes, which is ${M(fr(1, 4))} hour.</p>`,
+      read(s) { const D = s.d; let tot = 0; const rows = [0, 1, 2, 3].map(i => { const d = D[i + 1] - D[i]; tot += Math.abs(d); return `<tr><td>${i + 1}</td><td>${d === 0 ? 'at rest' : d > 0 ? 'going away from home' : 'coming back'}</td><td>${fmt(Math.abs(d) * 4)} km/h</td></tr>`; }).join(''); return `<table class="xtab"><tr><th>Section</th><th>What happens</th><th>Speed</th></tr>${rows}</table>` + `<p>Total distance = ${fmt(tot)} km in 1 hour, so the average speed is ${fmt(tot)} km/h.</p><p class="note">Speed = gradient. Steeper means faster, horizontal means at rest, and a negative gradient means coming back.</p>`; } },
+    { id: 'cont', name: 'Fill a container', mount: containerDemo }]
+};
+function lineRoots(s) { const f = x => x ** 3 - (4 + s.m) * x + 1 - s.c, out = [], add = x => { if (Math.abs(x) <= 3 + 1e-9 && Math.abs(s.m * x + s.c) <= 10 && s.m * x + s.c >= -8 && !out.some(o => Math.abs(o - x) < .02)) out.push(x); }; const N = 6000; let p = f(-3); if (Math.abs(p) < 1e-9) add(-3); for (let i = 1; i <= N; i++) { const x = -3 + 6 * i / N, q = f(x); if (Math.abs(q) < 1e-9) add(x); else if (p * q < 0) add(bisect(f, x - 6 / N, x)); p = q; } const c = Math.sqrt(Math.max(0, (4 + s.m) / 3)); [c, -c].forEach(x => { if (Math.abs(f(x)) < 1e-6) add(x); }); return out.sort((a, b) => a - b); }
+/* how many real roots the cubic has altogether, on or off the grid */
+function lineAll(s) { const p = -4 - s.m, q = 1 - s.c, D = -4 * p ** 3 - 27 * q * q; return p === 0 && q === 0 ? 1 : D > 0 ? 3 : D === 0 ? 2 : 1; }
+const fracS = (n, d) => { const g = gcd(n, d), t = Math.abs(n / g), b = Math.abs(d / g); return (n * d < 0 ? MINUS : '') + (b === 1 ? t : fr(t, b)); };
+const XST = {};
+function renderExplore(host) {
+  const L = EXPL[state.tab], d = L.find(x => x.id === XST[state.tab]) || L[0];
+  if (L.length > 1) { const row = el('div', 'row xpick'); L.forEach(x => { const b = el('button', 'btn small' + (x === d ? ' on' : ''), x.name); b.type = 'button'; b.setAttribute('aria-pressed', x === d); b.onclick = () => { XST[state.tab] = x.id; render(); }; row.appendChild(b); }); host.appendChild(row); }
+  if (d.mount) { const box = el('div'); host.appendChild(box); d.mount(box); return; }
+  const s = d.init(), grid = el('div', 'grid'), fig = el('section', 'card figcard'), fh = el('div'), side = el('section', 'card qcard xside'); fig.append(fh, el('p', 'xhelp', 'Drag the orange points.')); grid.append(fig, side); host.appendChild(grid);
+  const g = new Graph(fh, Object.assign({ maxW: 640, maxH: 560 }, d.cfg)); let g2 = null;
+  const ctl = el('div', 'xctl'), read = el('div', 'xread');
+  const panel = () => { ctl.innerHTML = `<h2>${d.name}</h2>` + mathify(d.panel(s)); const two = ctl.querySelector('[data-two]'); if (two) g2 = new Graph(two, d.two);
+    ctl.querySelectorAll('[data-xs]').forEach(i => i.oninput = () => { s[i.dataset.xs] = +i.value; draw(); }); ctl.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { const [k, val] = b.dataset.set.split(':'); s[k] = val; panel(); draw(); }); };
+  function draw() { [g, g2].forEach(G => G && ['shade', 'fn', 'lines', 'constr', 'user', 'marks'].forEach(n => G.clear(n))); d.draw(g, s, g2); read.innerHTML = mathify(d.read(s)); ctl.querySelectorAll('[data-xs]').forEach(i => { if (+i.value !== s[i.dataset.xs]) i.value = s[i.dataset.xs]; }); ctl.querySelectorAll('[data-xv]').forEach(e => { e.textContent = fmt(Math.abs(s[e.dataset.xv]) * (e.dataset.xv === 'h' ? 1 : Math.sign(s[e.dataset.xv]))); }); }
+  side.append(ctl, read); panel(); draw();
+  let hold = null;
+  g.setTool({ cursor: 'grab', down(p) { let bd = 34; hold = null; d.pts(s).forEach(([k, x, y]) => { const r = Math.hypot(g.X(x) - p.px, g.Y(y) - p.py); if (r < bd) { bd = r; hold = k; } }); if (hold == null) return false; }, move(p) { if (hold != null) { d.move(hold, p, s, g); draw(); } }, up() { hold = null; } });
+  fh.firstChild.style.touchAction = 'pan-y';
+}
 const LV_EL = document.querySelector('.lvwrap'), BLURB_EL = $('blurb');
-const state = { tab: 'identify', cheat: false, mode: 'easy', sub: { identify: 'practice', real: 'st' }, recent: {} };
+const state = { tab: 'identify', cheat: false, mode: 'easy', sub: { real: 'st' }, recent: {} };
 const BLURB = {
-  identify: { easy: `match sketches of ${M(Y + ' = ' + v('a') + X + sup3)}, ${M(v('a') + X + sup2)}, ${M(fr(v('a'), X))}, ${M(fr(v('a'), X + sup2))}, ${M(v('k') + '(' + v('a') + '<sup>' + X + '</sup>)')} and straight lines to their equations.`, medium: 'tell graphs apart by the sign of the constant, then say what gives it away.', hard: 'harder look-alikes: shifted graphs and general cubics.' },
-  sketch: { easy: `read a point off a sketch and find a constant, e.g. ${v('k')} and ${v('a')} in ${M(Y + ' = ' + v('k') + '(' + v('a') + '<sup>' + X + '</sup>)')}.`, medium: `reciprocal and inverse square graphs, laws like ${M(v('F') + ' = ' + fr(v('k'), X + sup2))}, and possible equations.`, hard: 'fractional bases, cubics and possible equations with the right sign.' },
-  long: { easy: 'complete the table, plot the points, draw a smooth curve and read off values.', medium: 'add tangents with the ruler, gradients and suitable straight lines.', hard: 'full O-Level questions: suitable lines, solving equations, inequalities and tangents.' },
-  real: { easy: 'areas under speed–time graphs, speeds from distance–time graphs, and filling containers.', medium: 'unknown times and speeds, drawing journeys, speed–time curves and filling tanks.', hard: 'two-object questions with algebra (T and v), tangents on curves, and rates.' }
+  identify: { easy: `match sketches of ${M(Y + ' = ' + v('a') + X + sup3)}, ${M(v('a') + X + sup2)}, ${M(fr(v('a'), X))}, ${M(fr(v('a'), X + sup2))}, ${M(v('k') + '(' + v('a') + '<sup>' + X + '</sup>)')} and straight lines to their equations.`, medium: 'tell graphs apart by the sign of the constant, then say what gives it away.', hard: 'harder look-alikes: shifted graphs and general cubics.', explore: 'slide the constants and watch each family of graphs change.' },
+  sketch: { easy: `read a point off a sketch and find a constant, e.g. ${v('k')} and ${v('a')} in ${M(Y + ' = ' + v('k') + '(' + v('a') + '<sup>' + X + '</sup>)')}.`, medium: `reciprocal and inverse square graphs, laws like ${M(v('F') + ' = ' + fr(v('k'), X + sup2))}, and possible equations.`, hard: 'fractional bases, cubics and possible equations with the right sign.', explore: 'drag points and see how they fix the constants.' },
+  long: { easy: 'complete the table, plot the points, draw a smooth curve and read off values.', medium: 'add tangents with the ruler, gradients and suitable straight lines.', hard: 'full O-Level questions: suitable lines, solving equations, inequalities and tangents.', explore: 'see what a tangent is, and why a line solves an equation.' },
+  real: { easy: 'areas under speed–time graphs, speeds from distance–time graphs, and filling containers.', medium: 'unknown times and speeds, drawing journeys, speed–time curves and filling tanks.', hard: 'two-object questions with algebra (T and v), tangents on curves, and rates.', explore: 'build speed and distance graphs, and fill containers.' }
 };
 let RUN = null;
 function drawTabs() {
@@ -6472,18 +6558,16 @@ function render() {
   if (typeof TEST !== 'undefined' && TEST) return;
   const main = $('main'); LV_EL.remove(); BLURB_EL.remove(); main.innerHTML = '';
   if (state.cheat) { RUN = null; renderCheat(main); return; }
-  /* control row: practice/explore (or speed/distance/rates) and the level buttons */
+  /* control row: speed/distance/rates (practice only) and Easy, Medium, Hard, Explore */
   const subs = SUBS[state.tab], row = el('div', 'ctlrow');
-  if (subs) {
+  if (subs && state.mode !== 'explore') {
     const seg = el('div', 'subseg');
     subs.forEach(([id, lab]) => { const b = el('button', '', lab); b.type = 'button'; b.setAttribute('aria-pressed', state.sub[state.tab] === id); b.onclick = () => { state.sub[state.tab] = id; render(); }; seg.appendChild(b); });
-    row.append(el('span', 'lvl', state.tab === 'real' ? 'Graphs' : 'Mode'), seg);
+    row.append(el('span', 'lvl', 'Graphs'), seg);
   }
-  const demo = state.tab === 'real' && state.sub.real === 'demo';
-  if (!demo) row.appendChild(LV_EL); main.append(row); if (!demo) main.append(BLURB_EL);
+  row.appendChild(LV_EL); main.append(row, BLURB_EL);
   const host = el('div', ''); main.appendChild(host);
-  if (demo) { RUN = null; containerDemo(host); return; }
-  if (state.tab === 'identify' && state.sub.identify === 'explore') { RUN = null; const c = el('section', 'card qcard'); c.innerHTML = '<h2 style="font-size:1.25rem;margin-bottom:6px">Explore the shapes</h2><p style="margin:0 0 8px;color:var(--soft)">Pick a family and slide the constant. Watch which quadrants the graph is in, where it crosses the axes and where it breaks.</p>'; const x = el('div'); c.appendChild(x); host.appendChild(c); mountExplorer(x); return; }
+  if (state.mode === 'explore') { RUN = null; renderExplore(host); return; }
   const q = makeQ(state.tab, state.mode, state.sub[state.tab]);
   startRunner(q, host);
 }
