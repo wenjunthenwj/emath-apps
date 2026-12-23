@@ -7202,7 +7202,7 @@ function drillTestBuild(t, level) {
     equalchords: {
       init: { A: 140, B: 70, C: 230, D: 300, lock: true }, anim: 'C',
       opts: [{ k: 'lock', label: 'Keep CD = AB' }],
-      onOpt: function (S, k) { if (k === 'lock' && !S.lock) S.D = getD(S); /* freeze D where it was */ },
+      onOpt: function (S, k) { if (k === 'lock' && !S.lock) S.D = norm(S.C + (S.B - S.A)); /* leave D where it is */ },
       drag: function (S) { return S.lock ? ['A', 'B', 'C'] : ['A', 'B', 'C', 'D']; },
       set: function (S, n, v) {
         var T = Object.assign({}, S); T[n] = v;
@@ -7265,7 +7265,8 @@ function drillTestBuild(t, level) {
       draw: function (d, S) {
         var g = PROPS.tangentsext.geo(S), o = g.o, T = g.T, A = g.A, B = g.B;
         d.arc(T, A, o, 28, 0, d1(angle(T, A, o)), 42).arc(T, o, B, 28, 0, d1(angle(T, o, B)), 42);
-        d.arc(o, A, T, 16, 1, d1(angle(o, A, T)), 29).arc(o, T, B, 16, 1, d1(angle(o, T, B)), 29);
+        var roomy = g.dd > 104; /* close to the circle the labels would overlap, so only the read-out gives the angles at O */
+        d.arc(o, A, T, 16, 1, roomy ? d1(angle(o, A, T)) : '', 29).arc(o, T, B, 16, 1, roomy ? d1(angle(o, T, B)) : '', 29);
         d.circle(g.C).seg(T, A, 'tan').seg(T, B, 'tan').seg(o, A).seg(o, B).seg(o, T, 'soft').tick(A, T, 1).tick(B, T, 1).right(A, T, o, 8).right(B, T, o, 8);
         var u = unit(o, T);
         d.lab(A, 'A').lab(B, 'B').lab(T, 'T', u.x * 15, u.y * 15).dot(o).text(o.x - u.x * 13, o.y - u.y * 13 + 4, 'O', 'pl');
@@ -7650,14 +7651,14 @@ function drillTestBuild(t, level) {
     tangentsext: ['Drag T far away, then close to the circle. What happens to ∠ATB?', 'Add ∠ATO and ∠AOT. Why is the total always 90°?'],
     anglecentre: ['Drag P along the major arc. Which angles stay the same?', 'Drag P onto the minor arc. Which angle at O is twice ∠APB now?', 'Make ∠AOB = 180°. What is ∠APB?'],
     semicircle: ['Drag P anywhere on the circle. What is ∠APB?', 'Turn off “Keep AB a diameter” and move B. Is ∠APB still 90°?'],
-    samesegment: ['Drag one of the angles along its arc. When are the two angles equal?', 'Drag it to the other side of the chord. What do the two angles add up to?'],
+    samesegment: ['Drag P or Q along the arc. When are the two angles equal?', 'Drag Q to the other side of the chord. What do the two angles add up to?'],
     opposite: ['Drag any vertex. Which pairs of angles add up to 180°?', 'Can you make all four angles 90°?'],
     midpoint: ['Drag the points. What stays half of the third side?', 'Which angles show that the two lines are parallel?'],
     tangentchord: ['Drag B round the circle. Which two angles always match?', 'Make the chord a diameter. What is the angle now?']
   };
   function pmOK(S, min) { return far(S.P, [S.A, S.B], min) && cdist(S.A, S.B) >= min; }
   /* each proof: goal, a live figure and lines. A line has a statement, its reason, two wrong reasons, and hl: which parts to colour */
-  var CQ = circ(130, 112, 80), CT = circ(96, 115, 62);
+  var CQ = circ(130, 112, 80), CT = circ(80, 115, 50);
   PROPS.px1 = {
     init: { A: 215, B: 325, C: 90, n: 0 }, drag: function () { return ['A', 'B', 'C']; }, anim: 'C',
     set: function (S, n, v) { var T = Object.assign({}, S); T[n] = v; var s = norm(T.B - T.A); if (s < 30 || s > 160 || inArc(T.C, T.A, T.B) || !far(T.C, [T.A, T.B], 10)) return false; S[n] = v; return true; },
@@ -7673,7 +7674,7 @@ function drillTestBuild(t, level) {
   };
   PROPS.px2 = {
     init: { T: { x: 226, y: 118 }, n: 0 }, drag: function () { return ['T']; }, free: { T: true },
-    set: function (S, n, p) { var x = Math.max(14, Math.min(244, p.x)), y = Math.max(16, Math.min(214, p.y)), dd = Math.hypot(x - CT.x, y - CT.y); if (dd < 84) { var u = dd > 0.01 ? { x: (x - CT.x) / dd, y: (y - CT.y) / dd } : { x: 1, y: 0 }; x = CT.x + u.x * 84; y = CT.y + u.y * 84; } S.T = { x: x, y: y }; return true; },
+    set: function (S, n, p) { var x = Math.max(14, Math.min(244, p.x)), y = Math.max(16, Math.min(214, p.y)), dd = Math.hypot(x - CT.x, y - CT.y); if (dd < 124) { var u = dd > 0.01 ? { x: (x - CT.x) / dd, y: (y - CT.y) / dd } : { x: 1, y: 0 }; x = CT.x + u.x * 124; y = CT.y + u.y * 124; } S.T = { x: x, y: y }; return true; },
     animStep: function (S) { S.ph = (S.ph || 0) + 0.06; S.T = { x: 210 + 22 * Math.cos(S.ph), y: 115 + 50 * Math.sin(S.ph) }; return true; },
     geo: function (S) { var o = { x: CT.x, y: CT.y }, dd = dist(o, S.T), th = Math.acos(CT.r / dd) * 180 / Math.PI, ph = degOf(CT, S.T); return { o: o, A: on(CT, ph + th), B: on(CT, ph - th), T: S.T, t: 2 * (90 - th), c: 2 * th }; },
     draw: function (d, S) {

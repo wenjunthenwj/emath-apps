@@ -187,6 +187,7 @@ svg text{font-family:var(--f-body)}
 .tform label{display:grid;gap:4px;font-weight:600;font-size:14px}
 .tform input{padding:8px 10px;border-radius:9px;border:1.5px solid var(--line);min-width:200px}
 .rtab{width:100%;border-collapse:collapse;font-size:15px}.rtab th,.rtab td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.rtab td{overflow-wrap:anywhere}@media(max-width:640px){.rtab{font-size:14px}.rtab th:nth-child(3),.rtab td:nth-child(3){display:none}.rtab th,.rtab td{padding:7px 5px}}
 .rtab td.pts{font-weight:700;white-space:nowrap}
 body.testing #browse,body.testing .blurb,body.testing #tOpenBtn,body.testing .prac,body.testing .src{display:none!important}
 body.intest #browse,body.intest .blurb,body.intest #practice,body.intest #explore{display:none!important}
@@ -397,7 +398,17 @@ function envs() { return VALS.map(row => { const e = {}; LET.forEach((l, k) => e
 const close = (a, b, tol) => isFinite(a) && isFinite(b) && Math.abs(a - b) <= (tol || 1e-7) * Math.max(1, Math.abs(a), Math.abs(b));
 function sameValue(ast, target) { const T = typeof target === 'string' ? parseLatex(target) : target; return envs().every(e => { let a, b; try { a = ev(ast, e); b = ev(T, e); } catch (x) { return false; } return isFinite(a) && isFinite(b) && close(a, b, 1e-7); }); }
 const rclose = (a, b) => isFinite(a) && isFinite(b) && (b === 0 ? Math.abs(a) < 1e-12 : Math.abs(a - b) <= 1e-9 * Math.abs(b));
-function readAst(latex) { try { return parseLatex(latex); } catch (e) { return null; } }
+/* also reads "x = 4", "$4581.67" and a finished calculation such as 4.2/2 = 2.1 (every side must have the same value) */
+function readAst(latex) {
+  const s = String(latex).replace(/\\\$|\$|\\%|%/g, '');
+  try { return parseLatex(s); } catch (e) { }
+  try {
+    const p = s.split('=').map(x => x.trim()).filter(Boolean); if (p.length < 2) return null;
+    if (/^[a-zA-Z]$/.test(p[0])) p.shift();
+    const A = p.map(x => parseLatex(x)), v = A.map(a => ev(a, {}));
+    return v.every(x => Math.abs(x - v[0]) <= 1e-3 * Math.max(1, Math.abs(v[0]))) ? A[A.length - 1] : null;
+  } catch (e) { return null; }
+}
 const supTip = l => /\^\{?\d\}?(\\left\(|\(|[a-z])/.test(String(l).replace(/\s/g, '')) ? ' Tip: the cursor may have left the power box. For an index like $2x+2$ or $\\frac{1}{5}$, press ^ then type ( … ) or use the fraction key inside the power.' : '';
 const NOREAD = 'I can\'t read that yet. Check for empty boxes or a missing bracket. If you made a fraction or a power, press → to come out of it before typing more.';
 const CK = {
@@ -483,7 +494,7 @@ try { if (window.MathfieldElement) { MathfieldElement.fontsDirectory = 'https://
 const KEYDEF = {
   pow: { l: '\\square^{n}', ins: '#@^{#?}', t: '^', tip: 'power' },
   sq: { l: '\\square^{2}', ins: '#@^{2}', t: '^2', tip: 'squared' },
-  frac: { l: '\\frac{\\square}{\\square}', ins: '\\frac{#?}{#?}', t: '/', tip: 'fraction' },
+  frac: { l: '\\frac{\\square}{\\square}', ins: '\\frac{#@}{#?}', t: '/', tip: 'fraction' },
   root: { l: '\\sqrt{\\square}', ins: '\\sqrt{#?}', t: 'sqrt(', tip: 'square root' },
   nroot: { l: '\\sqrt[n]{\\square}', ins: '\\sqrt[#?]{#?}', t: 'root(', tip: 'nth root' },
   ten: { l: '\\times10^{n}', ins: '\\times10^{#?}', t: '*10^', tip: 'times ten to the power' },
@@ -1294,7 +1305,7 @@ const EXPLORE = {
 /* ================= app shell: tabs, levels, practice, explore ================= */
 const TABS = [
   { id: 'laws', name: 'Laws of Indices', ic: 'aᵐ·aⁿ', gen: genLaws, keys: 'idx', blurb: ['Laws 1 to 5 one at a time: pick the law, then use it.', 'Numbers and letters together: deal with the numbers, then each letter.', 'Several laws in one question, and finding an unknown index.'] },
-  { id: 'zneg', name: 'Zero, Negative & Rational', ic: 'a⁻ⁿ', gen: genZneg, keys: 'num', blurb: ['What a⁰, a⁻ⁿ and a^(1/n) mean, and evaluating them.', 'Fractional powers like 8^(2/3), and writing answers in positive index form.', 'Roots, fractional and negative indices together, in positive index form.'] },
+  { id: 'zneg', name: 'Zero, Negative & Rational', ic: 'a⁻ⁿ', gen: genZneg, keys: 'num', blurb: ['What $a^{0}$, $a^{-n}$ and $a^{\\frac{1}{n}}$ mean, and evaluating them.', 'Fractional powers like $8^{\\frac{2}{3}}$, and writing answers in positive index form.', 'Roots, fractional and negative indices together, in positive index form.'] },
   { id: 'mixed', name: 'Put It Together', ic: 'aˣ=b', gen: genMixed, keys: 'idx', blurb: ['Simple equations like 2ˣ = 32, and evaluating with the laws.', 'Equations with a common base, evaluating, and O-Level simplifying.', 'O-Level and prelim style: find k, simultaneous index equations, factorising powers.'] },
   { id: 'ci', name: 'Compound Interest', ic: '%', gen: genCI, keys: 'money', blurb: ['Every question starts the same way: how often is interest added? Then the rate per period and n.', 'Finding the interest, comparing simple and compound interest, and comparing banks.', 'Working backwards: find the principal, the rate, or the sum borrowed.'] },
   { id: 'sf', name: 'Standard Form', ic: '×10ⁿ', gen: genSF, keys: 'sf', blurb: ['Converting large and small numbers, and SI prefixes like mega and nano.', 'Multiplying, dividing, adding and subtracting numbers in standard form.', 'Real-world problems from O-Level papers and the textbook.'] }
@@ -1312,7 +1323,7 @@ function renderTabs() {
   $('#tabs').innerHTML = TABS.map((t, i) => '<button role="tab" type="button" data-t="' + t.id + '" aria-selected="' + (t.id === cur.tab) + '"><span class="ic">' + t.ic + '</span>' + (i + 1) + '. ' + t.name + '</button>').join('');
   document.querySelectorAll('#lv button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lvl === String(cur.lvl))));
   const t = tabOf(cur.tab);
-  $('#blurb').textContent = cur.lvl === 'explore' ? 'Explore: play with the picture first, then try Easy, Medium and Hard.' : t.blurb[+cur.lvl - 1];
+  $('#blurb').innerHTML = cur.lvl === 'explore' ? 'Explore: play with the picture first, then try Easy, Medium and Hard.' : tx(t.blurb[+cur.lvl - 1]);
 }
 function updateProg() {
   let solved = 0, got = 0;
