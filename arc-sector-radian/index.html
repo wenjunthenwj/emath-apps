@@ -152,10 +152,11 @@ table.t{border-collapse:collapse;font-size:15px}table.t th,table.t td{border:1px
 .csg{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
 .csc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper);display:grid;gap:8px;align-content:start;min-width:0}
 .csc h3{margin:0;font-size:16px;color:var(--acc)}
-.csc p{margin:0;font-size:15px}.csc .m{font-size:19px;overflow-x:auto}.csc .csx{font-size:14px;color:var(--ink-soft)}
+.csc p{margin:0;font-size:15px}.csc .m{font-size:19px;overflow:visible;line-height:1.5;padding:2px 0}
+.csfig{display:flex;justify-content:center;margin-top:2px}.csfig svg{width:230px;max-width:100%;height:auto;max-height:180px}.csc .csx{font-size:14px;color:var(--ink-soft)}
 .csc .warn{font-size:14px;color:var(--bad)}
-.rtab,.csc table{display:block;overflow-x:auto}
-.csc table{border-collapse:collapse;font-size:14px;width:100%}.csc td,.csc th{border:1px solid var(--line);padding:3px 6px;text-align:center}
+.rtab{display:block;overflow-x:auto}
+.csc table{border-collapse:collapse;font-size:13px;width:100%;table-layout:fixed}.csc td,.csc th{border:1px solid var(--line);padding:3px 2px;text-align:center}.csc th{width:62px}
 body.csopen{overflow:hidden}
 @media print{body.csopen>*:not(.cs){display:none!important}.cs{position:static;background:none;padding:0}.csbox{box-shadow:none;border:0}.csh .row{display:none}}
 .ok-tag{color:var(--ok);font-weight:700}.bad-tag{color:var(--bad);font-weight:700}
@@ -409,7 +410,12 @@ function envs() { return VALS.map(row => { const e = {}; LET.forEach((l, k) => e
 const close = (a, b, tol) => isFinite(a) && isFinite(b) && Math.abs(a - b) <= (tol || 1e-7) * Math.max(1, Math.abs(a), Math.abs(b));
 function sameValue(ast, target) { const T = typeof target === 'string' ? parseLatex(target) : target; return envs().every(e => { let a, b; try { a = ev(ast, e); b = ev(T, e); } catch (x) { return false; } return isFinite(a) && isFinite(b) && close(a, b, 1e-7); }); }
 const rclose = (a, b) => isFinite(a) && isFinite(b) && (b === 0 ? Math.abs(a) < 1e-12 : Math.abs(a - b) <= 1e-9 * Math.abs(b));
-function readAst(latex) { try { return parseLatex(latex); } catch (e) { return null; } }
+function normL(l) {
+  return String(l).replace(/π/g, '\\pi ').replace(/θ/g, '\\theta ').replace(/×/g, '\\times ').replace(/\\lparen/g, '(').replace(/\\rparen/g, ')')
+    .replace(/\\right[.?]/g, '\\right)').replace(/\\(?:big|Big|bigg|Bigg)[lr]?(?=[()[\]])/g, '').replace(/\\placeholder(?:\[[^\]]*\])*\{\}/g, '{}')
+    .replace(/\{\s*\}/g, '').replace(/\\(?:mathit|mathrm|mathbf|mathnormal)\{(\\pi|\\theta|[0-9.]+)\}/g, '$1');
+}
+function readAst(latex) { try { return parseLatex(normL(latex)); } catch (e) { try { return parseLatex(latex); } catch (e2) { return null; } } }
 
 /* ================= answer checkers: return true, {ok,work}, or a message ================= */
 const NOREAD = 'I can\'t read that yet. Check for empty boxes or a missing bracket. If you made a fraction or a power, press → to come out of it before typing more.';
@@ -451,10 +457,12 @@ const CK = {
       let x; try { x = ev(a, {}); } catch (e) { return 'Type your answer in terms of $\\pi$ (use the $\\pi$ key).'; }
       if (!close(x, v, 1e-9)) return Math.abs(x - v) < 0.006 * Math.abs(v) ? 'That is a decimal approximation. Give the exact answer in terms of $\\pi$.' : close(x, v * 180 / Math.PI, 1e-6) ? 'That is in degrees. Give the answer in radians, in terms of $\\pi$.' : 'Not quite. Check your working, or open the hint.';
       if (!/\\pi/.test(latex)) return 'Correct value, but leave the answer in terms of $\\pi$.';
-      if (/\d\.\d/.test(latex)) return 'Use fractions, not decimals, in an exact answer.';
+      const isWork = /\\times|\\cdot|\\div|[+]|[^{\s]\s*-|\\left\(|\)/.test(latex) || (latex.match(/\\frac/g) || []).length > 1;
+      if (/\d\.\d/.test(latex) && !isWork) return 'Use fractions, not decimals, in an exact answer.';
       if (a[0] === 'deg') return 'This answer is in radians, so leave out the degree sign.';
-      if (/\\times|\\cdot|\\div|[+]|[^{\s]\s*-/.test(latex)) return { ok: true, work: true };
-      const ints = (latex.match(/\d+/g) || []).map(Number); if (ints.length === 2 && gcd(ints[0], ints[1]) > 1) return 'Correct, but simplify the fraction.';
+      if (isWork) return { ok: true, work: true };
+      const fm = latex.match(/^\\frac\{?(\d*)\\pi\s*\}?\{?(\d+)\}?$/); if (fm && fm[1] && gcd(+fm[1], +fm[2]) > 1) return 'Correct, but simplify the fraction.';
+      if (!fm && (latex.match(/\d+/g) || []).length >= 2 && !/^\d*\\pi$/.test(latex)) return { ok: true, work: true };
       return true;
     };
   }
@@ -659,6 +667,8 @@ function mount(Q, host, ctx) {
         const v = (f.value || '').trim();
         if (!v) { fb.className = 'fb bad'; fb.textContent = 'Type your answer in the box first.'; return; }
         let r; try { r = s.ck(v); } catch (e) { r = NOREAD; }
+        if (r === NOREAD && f.getValue) for (const fmt of ['latex-unstyled', 'latex-expanded']) { let v2; try { v2 = f.getValue(fmt); } catch (e) { continue; } if (!v2 || v2 === v) continue; try { r = s.ck(v2); } catch (e) { r = NOREAD; } if (r !== NOREAD) break; }
+        if (r === NOREAD) try { console.warn('Slice of Pi could not read:', v); } catch (e) { }
         if (r === true || (r && r.ok)) { fb.textContent = ''; complete(pi, si, el, false, r && r.work ? v : null); }
         else { fb.className = 'fb bad'; fb.innerHTML = tx(r); f.classList && f.classList.add('bad'); if (r !== NOREAD && !/^Type /.test(r)) ctx.onWrong && ctx.onWrong(key(pi, si)); }
       };
@@ -1639,17 +1649,29 @@ function tFinish() {
 
 /* ================= cheat sheet ================= */
 function csHTML() {
-  const C = (h, body) => '<section class="csc"><h3>' + h + '</h3>' + body + '</section>', m = l => '<p class="m">' + M(l) + '</p>', ex = t => '<p class="csx">' + tx(t) + '</p>';
+  const fg = (F, f) => { F.maxH = 190; F.w = 250; F.pad = 34; if (f) f(F); return '<div class="csfig">' + figSVG(F, []) + '</div>'; };
+  const thick = k => F => F.draw.push({ d: F.R[k].d, c: '#E0553D', w: 4.5 });
+  const FIG = {
+    rad: fg(sectorFig(1, 1, { dir: PI / 2, rL: 'r', sL: 's=r', thL: '1\\text{ rad}', shade: ['sec'] }), thick('arc')),
+    conv: fg(sectorFig(1, PI, { dir: PI / 2, names: ['O', '', ''], shade: ['sec'], thL: '\\pi\\text{ rad}=180^{\\circ}', angle: false }), F => { F.lab[F.lab.length - 1].p = [0, 0.3]; }),
+    arc: fg(sectorFig(1, 1.2, { dir: PI / 2, rL: 'r', sL: 's', thL: '\\theta' }), thick('arc')),
+    sec: fg(sectorFig(1, 1.2, { dir: PI / 2, rL: 'r', thL: '\\theta', shade: ['sec'] })),
+    per: fg(sectorFig(1, 1.2, { dir: PI / 2, rL: 'r', rL2: 'r', thL: '\\theta', sL: 'r\\theta' }), thick('perim')),
+    maj: fg(sectorFig(1, 1.3, { dir: PI / 2, full: 1, thL: '\\theta', shade: ['major'] }), F => F.lab.push(ML([0.42, -0.5], '2\\pi-\\theta', [0, 0]))),
+    seg: fg(sectorFig(1, 1.5, { dir: PI / 2, chord: 1, rL: 'r', thL: '\\theta', shade: ['seg'] })),
+    ring: fg(ringFig(1, 0.55, 1.2, { dir: PI / 2, shade: ['ann'] }))
+  };
+  const C = (h, body, f) => '<section class="csc"><h3>' + h + '</h3>' + body + (f ? FIG[f] : '') + '</section>', m = l => '<p class="m">' + M(l) + '</p>', ex = t => '<p class="csx">' + tx(t) + '</p>';
   return [
-    C('What is a radian?', '<p>1 radian is the angle at the centre when the arc is exactly <b>one radius</b> long.</p>' + m('\\pi\\text{ rad}=180^{\\circ}') + m('2\\pi\\text{ rad}=360^{\\circ}') + ex('So 1 rad $\\approx57.3^{\\circ}$.')),
-    C('Converting', m('\\text{degrees}\\to\\text{radians: }\\times\\frac{\\pi}{180^{\\circ}}') + m('\\text{radians}\\to\\text{degrees: }\\times\\frac{180^{\\circ}}{\\pi}') + ex('$135^{\\circ}=135\\times\\frac{\\pi}{180}=\\frac{3\\pi}{4}$ rad.  $\\frac{5\\pi}{6}$ rad $=\\frac{5\\times180^{\\circ}}{6}=150^{\\circ}$.')),
+    C('What is a radian?', '<p>1 radian is the angle at the centre when the arc is exactly <b>one radius</b> long.</p>' + m('\\pi\\text{ rad}=180^{\\circ}') + m('2\\pi\\text{ rad}=360^{\\circ}') + ex('So 1 rad $\\approx57.3^{\\circ}$.'), 'rad'),
+    C('Converting', m('\\text{degrees}\\to\\text{radians: }\\times\\frac{\\pi}{180^{\\circ}}') + m('\\text{radians}\\to\\text{degrees: }\\times\\frac{180^{\\circ}}{\\pi}') + ex('$135^{\\circ}=135\\times\\frac{\\pi}{180}=\\frac{3\\pi}{4}$ rad.  $\\frac{5\\pi}{6}$ rad $=\\frac{5\\times180^{\\circ}}{6}=150^{\\circ}$.'), 'conv'),
     C('Common angles', '<table><tr><th>degrees</th><td>30°</td><td>45°</td><td>60°</td><td>90°</td><td>180°</td><td>270°</td><td>360°</td></tr><tr><th>radians</th><td>' + M('\\frac{\\pi}{6}') + '</td><td>' + M('\\frac{\\pi}{4}') + '</td><td>' + M('\\frac{\\pi}{3}') + '</td><td>' + M('\\frac{\\pi}{2}') + '</td><td>' + M('\\pi') + '</td><td>' + M('\\frac{3\\pi}{2}') + '</td><td>' + M('2\\pi') + '</td></tr></table>'),
-    C('Arc length', m('s=r\\theta\\quad(\\theta\\text{ in radians})') + '<p>Degree version: ' + M('s=\\frac{\\theta}{360^{\\circ}}\\times2\\pi r') + '</p>' + ex('$r=8$, $\\theta=1.2$: $s=8\\times1.2=9.6$ cm.')),
-    C('Area of a sector', m('A=\\frac{1}{2}r^{2}\\theta\\quad(\\theta\\text{ in radians})') + '<p>Degree version: ' + M('A=\\frac{\\theta}{360^{\\circ}}\\times\\pi r^{2}') + '</p>' + ex('Also $A=\\frac{1}{2}rs$ when you know the arc length $s$.')),
-    C('Perimeter of a sector', m('P=2r+r\\theta') + ex('Two radii plus the arc. Do not forget the radii!')),
-    C('Major arc and major sector', '<p>Reflex angle ' + M('=2\\pi-\\theta') + '.</p>' + m('\\text{major arc}=r\\left(2\\pi-\\theta\\right)') + m('\\text{major sector}=\\frac{1}{2}r^{2}\\left(2\\pi-\\theta\\right)')),
-    C('Segment', m('\\text{segment}=\\frac{1}{2}r^{2}\\theta-\\frac{1}{2}r^{2}\\sin\\theta') + m('\\text{chord}=2r\\sin\\frac{\\theta}{2}') + ex('Sector minus triangle. Calculator in <b>radian</b> mode for $\\sin\\theta$.')),
-    C('Shaded regions: add and subtract', '<p>Break the shape into pieces you know: sectors, triangles, squares. Decide which to <b>add</b> and which to <b>take away</b>.</p>' + ex('Ring piece = big sector − small sector. Tangent kite − sector. Leaf = 2 sectors − square.')),
+    C('Arc length', m('s=r\\theta\\quad(\\theta\\text{ in radians})') + '<p>Degree version: ' + M('s=\\frac{\\theta}{360^{\\circ}}\\times2\\pi r') + '</p>' + ex('$r=8$, $\\theta=1.2$: $s=8\\times1.2=9.6$ cm.'), 'arc'),
+    C('Area of a sector', m('A=\\frac{1}{2}r^{2}\\theta\\quad(\\theta\\text{ in radians})') + '<p>Degree version: ' + M('A=\\frac{\\theta}{360^{\\circ}}\\times\\pi r^{2}') + '</p>' + ex('Also $A=\\frac{1}{2}rs$ when you know the arc length $s$.'), 'sec'),
+    C('Perimeter of a sector', m('P=2r+r\\theta') + ex('Two radii plus the arc. Do not forget the radii!'), 'per'),
+    C('Major arc and major sector', '<p>Reflex angle ' + M('=2\\pi-\\theta') + '.</p>' + m('\\text{major arc}=r\\left(2\\pi-\\theta\\right)') + m('\\text{major sector}=\\frac{1}{2}r^{2}\\left(2\\pi-\\theta\\right)'), 'maj'),
+    C('Segment', m('\\text{segment}=\\frac{1}{2}r^{2}\\theta-\\frac{1}{2}r^{2}\\sin\\theta') + m('\\text{chord}=2r\\sin\\frac{\\theta}{2}') + ex('Sector minus triangle. Calculator in <b>radian</b> mode for $\\sin\\theta$.'), 'seg'),
+    C('Shaded regions: add and subtract', '<p>Break the shape into pieces you know: sectors, triangles, squares. Decide which to <b>add</b> and which to <b>take away</b>.</p>' + ex('Ring piece = big sector − small sector. Tangent kite − sector. Leaf = 2 sectors − square.'), 'ring'),
     C('Useful facts', '<p>• Tangent ⟂ radius: ' + M('\\angle=\\frac{\\pi}{2}') + '.</p><p>• Angle at centre = 2 × angle at circumference.</p><p>• Equal chords subtend equal angles at the centre.</p><p>• Angles in a triangle add up to ' + M('\\pi') + '; at a point, ' + M('2\\pi') + '.</p>'),
     C('Finding θ or r', m('\\theta=\\frac{s}{r}\\qquad\\theta=\\frac{2A}{r^{2}}') + m('r=\\frac{s}{\\theta}\\qquad r=\\sqrt{\\frac{2A}{\\theta}}') + ex('A sector angle must be less than $2\\pi$: reject any $\\theta$ bigger than that.')),
     C('Exam checklist', '<p>• Is the angle in degrees or radians? Use the matching formula.</p><p>• Calculator in <b>radian</b> mode for sin, cos, tan of radian angles.</p><p>• Keep 5 s.f. in working; final answers to 3 s.f. (angles in degrees to 1 d.p.).</p><p>• "In terms of ' + M('\\pi') + '" means exact: keep the ' + M('\\pi') + '.</p>')
