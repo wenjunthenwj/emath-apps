@@ -481,7 +481,7 @@ const KIT=(()=>{
     o+=c;i++}return o}
   let out=run('\u0003');
   // 2\frac12 is a mixed number; (a)/(b) next to a letter or bracket needs its own brackets
-  out=out.replace(/(\d)\u0001(\d+\/\d+)\u0002/g,'$1 $2').replace(/\u0001([^\u0001\u0002]*)\u0002(?=[a-zA-Z(\d])/g,'($1)').replace(/([a-zA-Z)\d])\u0001([^\u0001\u0002]*)\u0002/g,'$1($2)').replace(/[\u0001\u0002]/g,'');
+  out=out.replace(/(\d)\u0001(\d+\/\d+)\u0002/g,'$1 $2').replace(/\u0001([^\u0001\u0002]*)\u0002(?=[a-zA-Z(\d])/g,'($1)').replace(/([a-zA-Z)\d/])\u0001([^\u0001\u0002]*)\u0002/g,'$1($2)').replace(/[\u0001\u0002]/g,'');
   return out.replace(/\s+/g,' ').trim()}
  /* ---- numbers and working: 3, -2, 4.5, 2/3, 2 1/2, 2(-3)+1, 1/2 pi 4^2, sqrt(136) ---- */
  function evalNum(raw){let s=String(raw==null?'':raw).replace(/[−–—]/g,'-').replace(/×|·/g,'*').replace(/÷/g,'/').replace(/π/g,'pi').replace(/²/g,'^2').replace(/³/g,'^3').replace(/(\d) (\d+)\/(\d+)/g,(m,w,n,d)=>'('+w+'+'+n+'/'+d+')');

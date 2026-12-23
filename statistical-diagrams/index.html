@@ -510,7 +510,8 @@ body.testing #cOpen,body.intest #cOpen,body.testing .tabsbar,body.intest .tabsba
 body.xpon:not(.intest):not(.cheat) #xpHost,body.cheat #shHost{display:block}
 body.xpon:not(.intest):not(.cheat) #main,body.cheat #main,body.cheat .tabsbar,body.cheat .modeblurb,body.cheat .foot{display:none!important}
 m-box.box{min-width:0;padding:0;font:inherit}.box.wide{text-align:center}table.ft td m-box.box math-field{font-size:18px;padding:2px 3px}
-.tw{position:relative}.xpv svg.chart{max-width:640px!important;width:100%}
+table.ft td m-box.box.sm{width:40px;min-width:0;margin:0}table.ft td:has(m-box.sm){padding-left:3px;padding-right:3px}.fxin m-box.box{padding:0;min-height:36px;margin:3px 2px}
+.tw{position:relative}.chart circle.dot:not([data-hit]){pointer-events:none}.xpv svg.chart{max-width:640px!important;width:100%}
 .tabrow .modes{margin-left:auto}.xpv .chart{background:#fff}.xpv svg[data-b]{border:0}.xpsay .tbl td{border:1px solid #CDB7F5;padding:4px 8px}.xpv .tk,.xpv .cnt,.xpv .axl{font-family:var(--f-body)}
 body.csopen .tabrow,body.csopen #modeblurb,body.csopen #main,body.csopen #xpHost,body.csopen .foot,body.csopen #tOpen{display:none!important}
 </style></head><body>
@@ -590,7 +591,7 @@ const KIT=(()=>{
     o+=c;i++}return o}
   let out=run('\u0003');
   // 2\frac12 is a mixed number; (a)/(b) next to a letter or bracket needs its own brackets
-  out=out.replace(/(\d)\u0001(\d+\/\d+)\u0002/g,'$1 $2').replace(/\u0001([^\u0001\u0002]*)\u0002(?=[a-zA-Z(\d])/g,'($1)').replace(/([a-zA-Z)\d])\u0001([^\u0001\u0002]*)\u0002/g,'$1($2)').replace(/[\u0001\u0002]/g,'');
+  out=out.replace(/(\d)\u0001(\d+\/\d+)\u0002/g,'$1 $2').replace(/\u0001([^\u0001\u0002]*)\u0002(?=[a-zA-Z(\d])/g,'($1)').replace(/([a-zA-Z)\d/])\u0001([^\u0001\u0002]*)\u0002/g,'$1($2)').replace(/[\u0001\u0002]/g,'');
   return out.replace(/\s+/g,' ').trim()}
  /* ---- numbers and working: 3, -2, 4.5, 2/3, 2 1/2, 2(-3)+1, 1/2 pi 4^2, sqrt(136) ---- */
  function evalNum(raw){let s=String(raw==null?'':raw).replace(/[−–—]/g,'-').replace(/×|·/g,'*').replace(/÷/g,'/').replace(/π/g,'pi').replace(/²/g,'^2').replace(/³/g,'^3').replace(/(\d) (\d+)\/(\d+)/g,(m,w,n,d)=>'('+w+'+'+n+'/'+d+')');
