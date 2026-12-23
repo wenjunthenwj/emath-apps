@@ -238,7 +238,74 @@ body.intest #tOpenBtn{display:none}
 body.intest #sheetBtn{display:none}
 .topR .row{flex-wrap:wrap;justify-content:flex-end}
 .brand{flex:1 1 360px;min-width:0}
+/* ===== Explore (last option in every topic tab) ===== */
+#xpview{--x1:#2563EB;--x2:#D97706;--x3:#15803D;--x4:#BE185D;--xm:'STIX Two Text','Cambria','Times New Roman',serif;display:grid;gap:16px;min-width:0}
+#xpview[hidden]{display:none}
+.xp-lead{margin:0;color:var(--ink-soft);font-size:16px;max-width:90ch}
+.xp-h{margin:0;font:700 clamp(22px,2.6vw,27px)/1.2 var(--f-display)}
+.xp-w{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:940px){.xp-w{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}}
+.xp-c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;gap:12px;min-width:0;align-content:start}
+.xp-c h3{margin:0;font:700 18px/1.3 var(--f-body)}
+.xp-c p{margin:0;font-size:16px;line-height:1.6}
+.xp-c .sm{font-size:14.5px;color:var(--ink-soft)}
+.xp-fig svg{display:block;width:100%;height:auto;max-height:480px;margin:0 auto;user-select:none;-webkit-user-select:none}
+.xp-fig svg text{font-family:var(--xm);fill:var(--ink)}
+.xp-fig svg .u{font-family:var(--f-body)}
+.xp-fig [data-d]{cursor:grab;touch-action:none}
+.xp-fig [data-d]:focus{outline:none}
+.xp-fig [data-d]:focus-visible .hl{stroke:var(--ink);stroke-width:3}
+.xp-fig [data-c]{cursor:pointer}
+.xp-ctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.xp-ctl label{display:inline-flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-weight:600;font-size:15.5px}
+.xp-ctl input[type=range]{width:160px;height:28px;accent-color:var(--acc)}
+.xp-ctl output{font:600 19px var(--xm);min-width:34px}
+.xp-seg{display:inline-flex;flex-wrap:wrap;gap:3px;border:1px solid var(--line);border-radius:11px;padding:3px;background:var(--paper)}
+.xp-seg button{border:0;background:transparent;border-radius:8px;padding:7px 12px;min-height:38px;font:600 14.5px var(--f-body);color:var(--ink);cursor:pointer}
+.xp-seg button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+.xp-lab{font-weight:600;font-size:15.5px;margin-right:4px}
+.xp-b{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:42px;font:600 15px var(--f-body);cursor:pointer}
+.xp-b:hover{border-color:var(--acc)}
+.xp-b.pri{background:var(--acc);color:var(--acc-ink);border-color:transparent}
+.xp-ln{font:20px/1.75 var(--xm);padding:4px 12px;border-left:3px solid var(--acc);background:var(--paper);border-radius:0 8px 8px 0;overflow-x:auto}
+.xp-ln .t{font:14.5px var(--f-body);color:var(--ink-soft);margin-left:8px}
+.xp-key{font-size:16.5px;line-height:1.6;padding:10px 14px;border-radius:10px;background:var(--acc-soft)}
+.xp-key.ok{background:var(--ok-soft)}.xp-key.no{background:var(--bad-soft)}
+.xp-m{font-family:var(--xm);font-size:1.14em;white-space:nowrap}
+.xp-fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .14em;line-height:1.15}
+.xp-fr>span{padding:0 .22em}.xp-fr>span:first-child{border-bottom:1.4px solid currentColor}
+.xp-rt{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap;line-height:1.35}
+.xp-rt svg{width:.62em!important;flex:none;margin-right:-1px;height:auto!important}
+.xp-rt>span{border-top:1.5px solid currentColor;padding:0 .15em 0 .1em}
+.xp-cv{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 .1em;line-height:1.2}
+.xp-cv>span{display:inline-grid;text-align:center;padding:.05em .1em}
+.xp-cv::before,.xp-cv::after{content:"";width:.32em;border:1.6px solid currentColor}
+.xp-cv::before{border-right:0;border-radius:.6em 0 0 .6em/50% 0 0 50%;border-top-color:transparent;border-bottom-color:transparent}
+.xp-cv::after{border-left:0;border-radius:0 .6em .6em 0/0 50% 50% 0;border-top-color:transparent;border-bottom-color:transparent}
+.xp-cv.mx>span{gap:4px 16px;padding:.1em .3em}
+.xp-ar{position:relative;display:inline-block;font-style:italic;line-height:1;padding-top:.26em}
+.xp-ar svg{position:absolute;left:0;top:0;width:100%!important;height:.3em!important;overflow:visible}
+.xp-t{border-collapse:collapse;font-size:16px;width:100%}
+.xp-t th,.xp-t td{border:1px solid var(--line);padding:5px 8px;text-align:center}
+.xp-t th{background:var(--paper);font-weight:600}
+.xp-tw{overflow-x:auto}
+.xp-ops{display:grid;gap:8px}
+.xp-ops button{text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px;min-height:46px;font:16px/1.5 var(--f-body);cursor:pointer}
+.xp-ops button:hover:not(:disabled){border-color:var(--acc)}
+.xp-ops button.g{border-color:var(--ok);background:var(--ok-soft)}.xp-ops button.b{border-color:var(--bad);background:var(--bad-soft)}
+.xp-src{font-size:14px;font-weight:600;color:var(--ink-soft)}
+.xp-sub{display:flex;flex-wrap:wrap;gap:6px}
+.xp-sub span{font:18px var(--xm);border:1px solid var(--line);border-radius:8px;padding:3px 9px;background:var(--paper)}
+[data-xp-btn][data-xp-btn]{border-left:1px solid var(--line)}
+@media(max-width:560px){.xp-c{padding:14px 12px}.xp-ctl input[type=range]{width:100%;min-width:200px}}
 
+.xp-pill{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:700 13.5px var(--f-body);cursor:pointer;min-height:34px}
+.xp-pill[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+/* end Explore */
+/* small pictures in the cheat sheet */
+.csfig{display:block;width:100%;max-width:300px;height:auto;margin:4px auto 6px}
+.csfig text{font:italic 15px 'STIX Two Text','Cambria','Times New Roman',serif;fill:var(--ink);text-anchor:middle}
+.csfig text.n{font-style:normal;font-size:13px}.csfig text.w{font:600 12px var(--f-body)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
 </head><body>
@@ -1640,7 +1707,7 @@ const SHEET=[
   ['Discount r%',`sale price = ${FR('100 − r','100')} × marked price`],
   ['Packs needed','= quantity ÷ pack size, then <b>round UP</b>'],
   ['Price per item','= total cost ÷ number of items; charge a little above it']]},
- {h:'🧾 Interest, loans & tax',c:'#15803D',items:[
+ {h:'🧾 Interest, loans & tax',c:'#15803D',f:`<svg class="csfig" viewBox="0 0 280 120" role="img" aria-label="Tiered bands: each part of the amount is charged at its own rate"><line x1="16" y1="100" x2="266" y2="100" stroke="var(--ink)" stroke-width="2" /><rect x="16" y="84" width="60" height="16" fill="none" stroke="var(--ink)" stroke-width="1.5"/><rect x="16" y="84" width="60" height="16" fill="#15803D" fill-opacity=".4"/><text x="46" y="76" class="w">0%</text><rect x="76" y="66" width="60" height="34" fill="none" stroke="var(--ink)" stroke-width="1.5"/><rect x="76" y="66" width="60" height="34" fill="#2563EB" fill-opacity=".4"/><text x="106" y="58" class="w">2%</text><rect x="136" y="36" width="130" height="64" fill="none" stroke="var(--ink)" stroke-width="1.5"/><rect x="136" y="36" width="60" height="64" fill="#D97706" fill-opacity=".4"/><text x="201" y="28" class="w">3.5%</text><text x="46" y="115" class="w">first band</text><text x="106" y="115" class="w">next</text><text x="196" y="115" class="w">the rest</text></svg>`,items:[
   ['Simple interest',`I = ${FR('PRT','100')}`],
   ['Compound interest',`A = P(1 + ${FR('r','100')})<sup>n</sup>`],
   ['Changing yearly rates','multiply year by year: P × (1 + r₁%) × (1 + r₂%) × …'],
@@ -1649,7 +1716,7 @@ const SHEET=[
   ['Tiered rates','fill each band in order; each rate only applies to the amount in its band'],
   ['Exchange rate','check the direction: S$1 = £x means × x to get £, ÷ x to get S$'],
   ['Cents to dollars','÷ 100']]},
- {h:'📦 Measurement',c:'#C42842',items:[
+ {h:'📦 Measurement',c:'#C42842',f:`<svg class="csfig" viewBox="0 0 300 190" role="img" aria-label="Triangle, trapezium, sector, cylinder, cone and sphere"><g fill="var(--c)" fill-opacity=".13" stroke="var(--ink)" stroke-width="1.8"><path d="M12 76L88 76L60 16Z"/><path d="M112 76L196 76L176 22L134 22Z"/><path d="M216 70L286 70A70 70 0 0 0 256.2 12.7Z"/><path d="M20 112V164A30 9 0 0 0 80 164V112"/><ellipse cx="50" cy="112" rx="30" ry="9"/><path d="M118 164L154 104L190 164A36 9 0 0 1 118 164Z"/><circle cx="250" cy="138" r="36"/></g><g fill="none" stroke="var(--ink)" stroke-width="1.3" stroke-dasharray="4 3"><path d="M60 16V76M150 22V76M154 104V166M154 166H190M50 112H80M250 138H286M214 138A36 9 0 0 1 286 138"/></g><text x="68" y="56" class="">h</text><text x="48" y="90" class="">b</text><text x="142" y="54" class="">h</text><text x="155" y="18" class="">a</text><text x="155" y="90" class="">b</text><text x="234" y="66" class="">θ</text><text x="250" y="86" class="">r</text><text x="90" y="142" class="">h</text><text x="65" y="108" class="">r</text><text x="146" y="142" class="">h</text><text x="172" y="162" class="">r</text><text x="268" y="134" class="">r</text></svg>`,items:[
   ['Triangle',`A = ${FR('1','2')}bh = ${FR('1','2')}ab sin C`],
   ['Trapezium',`A = ${FR('1','2')}(a + b)h`],
   ['Circle','A = πr², C = 2πr'],
@@ -1666,7 +1733,7 @@ const SHEET=[
   ['km/h ↔ m/s','× 3.6 from m/s to km/h, ÷ 3.6 from km/h to m/s'],
   ['Map scale 1 : n','real length = map length × n; real area = map area × n²'],
   ['Journeys','track each stage in a table; add stops, charging or waiting time']]},
- {h:'📐 Angles & trigonometry',c:'#7C3AED',items:[
+ {h:'📐 Angles & trigonometry',c:'#7C3AED',f:`<svg class="csfig" viewBox="0 0 280 110" role="img" aria-label="Right-angled triangle with opposite, adjacent and hypotenuse, and a bearing measured clockwise from north"><path d="M16 88L132 88L132 22Z" fill="var(--c)" fill-opacity=".13" stroke="var(--ink)" stroke-width="1.8"/><path d="M122 88V78H132" fill="none" stroke="var(--ink)" stroke-width="1.3"/><path d="M48 88A32 32 0 0 0 43.8 72.2" fill="none" stroke="var(--c)" stroke-width="2"/><text x="58" y="82" class="">θ</text><text x="74" y="104" class="w">adj</text><text x="148" y="60" class="w">opp</text><text x="62" y="48" class="w">hyp</text><line x1="204" y1="88" x2="204" y2="26" stroke="var(--ink)" stroke-width="1.8" /><path d="M204 20L199.9 29.1L208.1 29.1Z" fill="var(--ink)"/><line x1="204" y1="88" x2="257.1" y2="51.4" stroke="var(--c)" stroke-width="2.4" /><path d="M262 48L252.2 49.8L256.8 56.5Z" fill="var(--c)"/><path d="M204 62A26 26 0 0 1 225.4 73.3" fill="none" stroke="var(--c)" stroke-width="2"/><text x="204" y="14" class="w">N</text><text x="226" y="58" class="w">045°</text></svg>`,items:[
   ['Pythagoras',`c = ${RT('a² + b²')}`],
   ['SOH CAH TOA',`sin θ = ${FR('opp','hyp')}, cos θ = ${FR('adj','hyp')}, tan θ = ${FR('opp','adj')}`],
   ['Sine rule',`${FR('a','sin A')} = ${FR('b','sin B')} = ${FR('c','sin C')}`],
@@ -1686,7 +1753,7 @@ const SHEET=[
   ['Accuracy','money to 2 d.p. (nearest cent); others to 3 s.f.; angles to 1 d.p.'],
   ['Working','keep at least 5 s.f. until the final answer'],
   ['Conclusion','answer the question asked, using the words of the question']]}];
-function showSheet(){const st=$('#stage');st.innerHTML=mathify(`<div class="sheet">${SHEET.map(b=>`<section class="shc" style="--c:${b.c}"><h3>${b.h}</h3><dl>${b.items.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></section>`).join('')}</div><p class="muted" style="text-align:center">Tip: print this page (Ctrl + P) for a one-page revision sheet.</p>`);}
+function showSheet(){const st=$('#stage');st.innerHTML=mathify(`<div class="sheet">${SHEET.map(b=>`<section class="shc" style="--c:${b.c}"><h3>${b.h}</h3>${b.f||''}<dl>${b.items.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></section>`).join('')}</div><p class="muted" style="text-align:center">Tip: print this page (Ctrl + P) for a one-page revision sheet.</p>`);}
 
 /* ===== TEST YOURSELF ===== */
 let TEST=null; // {i, qs:[], slots:[], rows:[], name, cls}
@@ -1760,5 +1827,141 @@ QS.forEach(q=>{const pn=paperNums(q);let n=0,sc=0;q.parts.forEach(p=>{const st=p
 $('#tOpenBtn').onclick=tIntro;$('#sheetBtn').onclick=()=>{if(tab==='sheet')return;tab='sheet';LS.set('prwcLab.tab',tab);renderTabs();newQ();window.scrollTo({top:0});};$('#tName').oninput=tCanStart;$('#tClass').oninput=tCanStart;$('#tStart').onclick=tStart;$('#tCancel').onclick=()=>{tView('none');newQ();};
 $('#tPrev').onclick=()=>tOpen(TEST.i-1);$('#tNext').onclick=()=>tOpen(TEST.i+1);$('#tHint').onclick=()=>tHelp('hint');$('#tSol').onclick=()=>tHelp('show');$('#tSubmit').onclick=tSubmit;$('#tQuit').onclick=tQuit;
 renderTabs();updProg();newQ();
+</script>
+<script>
+/* ===== Explore kit: small helpers shared by this app's Explore panels =====
+   A panel is {title, lead, w:[widgets], ask, exam}. A widget has
+   st (state), ctl(s) (controls), fig(s) (SVG), out(s) (working), and optional act, click, drag. */
+const XK=(()=>{
+ const n2=(v,d=2)=>{const r=Math.round(v*10**d)/10**d;return(r<0?'−':'')+Math.abs(r).toLocaleString('en-SG',{maximumFractionDigits:d,useGrouping:Math.abs(r)>=10000})};
+ const sf=(v,n=3)=>{if(!v)return'0';const p=n-1-Math.floor(Math.log10(Math.abs(v))),r=Math.round(v*10**p)/10**p;return(r<0?'−':'')+Math.abs(r).toFixed(Math.max(0,p))};
+ const money=v=>'$'+Math.abs(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,(m,o,s)=>s.indexOf('.')>o?' ':'');
+ const M=h=>`<span class="xp-m">${h}</span>`,I=x=>`<i>${x}</i>`;
+ const FR=(a,b)=>`<span class="xp-fr"><span>${a}</span><span>${b}</span></span>`;
+ const RT=x=>`<span class="xp-rt"><svg viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true"><path d="M2 62 L14 54 L30 96 L59 1" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg><span>${x}</span></span>`;
+ const CV=(x,y)=>`<span class="xp-cv"><span><span>${x}</span><span>${y}</span></span></span>`;
+ const MX=R=>`<span class="xp-cv mx"><span style="grid-template-columns:repeat(${R[0].length},auto)">${R.flat().map(x=>`<span>${x}</span>`).join('')}</span></span>`;
+ /* tall brackets round a fraction */
+ const BR=x=>`<span class="xp-cv"><span>${x}</span></span>`;
+ const AR=x=>`<span class="xp-ar"><svg viewBox="0 0 40 8" preserveAspectRatio="none" aria-hidden="true"><path d="M1 4H39M33 1L39 4L33 7" fill="none" stroke="currentColor" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>${x}</span>`;
+ const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+ /* fraction in lowest terms */
+ const Q=(a,b)=>{const g=gcd(a,b)||1;a/=g;b/=g;if(b<0){a=-a;b=-b}return b===1?n2(a):(a<0?'−':'')+FR(Math.abs(a),b)};
+ const ln=(h,t)=>`<div class="xp-ln">${h}${t?`<span class="t">${t}</span>`:''}</div>`;
+ const key=(h,c='')=>`<div class="xp-key ${c}">${h}</div>`;
+ const rng=(k,lab,a,b,step=1)=>`<label>${lab} <input type="range" data-r="${k}" min="${a}" max="${b}" step="${step}"><output data-o="${k}"></output></label>`;
+ const seg=(k,items,lab='')=>`<span>${lab?`<span class="xp-lab">${lab}</span>`:''}<span class="xp-seg" role="group">${items.map(([v,h])=>`<button type="button" data-s="${k}" data-v="${v}">${h}</button>`).join('')}</span></span>`;
+ const btn=(a,h,pri)=>`<button type="button" class="xp-b${pri?' pri':''}" data-a="${a}">${h}</button>`;
+ /* SVG pieces */
+ const svg=(w,h,s,lab='Diagram')=>`<svg viewBox="0 0 ${w} ${h}" role="group" aria-label="${lab}" style="max-width:${w*1.25}px">${s}</svg>`;
+ const L=(x1,y1,x2,y2,c='var(--ink)',w=2,x='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${x}/>`;
+ const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${o.s||18}"${o.c?` style="fill:${o.c}"`:''}${o.b?' font-weight="700"':''}${o.i?' font-style="italic"':''}${o.u?' class="u"':''}>${t}</text>`;
+ const arrow=(x1,y1,x2,y2,c,w=3,x='')=>{const a=Math.atan2(y2-y1,x2-x1),d=Math.hypot(x2-x1,y2-y1);if(d<4)return'';const s=Math.min(13,d*.5),bx=x2-s*.8*Math.cos(a),by=y2-s*.8*Math.sin(a);const p=k=>`${(x2-s*Math.cos(a+k)).toFixed(1)} ${(y2-s*Math.sin(a+k)).toFixed(1)}`;return L(x1,y1,bx,by,c,w,x)+`<path d="M${x2} ${y2}L${p(.42)}L${p(-.42)}Z" fill="${c}"/>`};
+ const handle=(id,x,y,c,lab,r=11)=>`<g data-d="${id}" data-x="${x}" data-y="${y}" tabindex="0" role="button" aria-label="${lab}. Drag it, or use the arrow keys."><circle cx="${x}" cy="${y}" r="24" fill="transparent"/><circle class="hl" cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#fff" stroke-width="3"/></g>`;
+ /* axes: plane(x0,x1,y0,y1,W,H) gives px(), py() and their inverses */
+ const plane=(x0,x1,y0,y1,W,H,p={l:46,r:16,t:16,b:40})=>{const px=x=>p.l+(x-x0)/(x1-x0)*(W-p.l-p.r),py=y=>H-p.b-(y-y0)/(y1-y0)*(H-p.t-p.b);return{px,py,ix:X=>x0+(X-p.l)/(W-p.l-p.r)*(x1-x0),iy:Y=>y0+(H-p.b-Y)/(H-p.t-p.b)*(y1-y0),
+  grid(sx,sy,o={}){let s='';for(let x=Math.ceil(x0/sx)*sx;x<=x1+1e-9;x+=sx){s+=L(px(x),py(y0),px(x),py(y1),'var(--line)',1);if(!o.nx&&(x||!o.cross))s+=T(px(x),py(Math.max(y0,o.cross?0:y0))+20,n2(x),{s:14})}
+   for(let y=Math.ceil(y0/sy)*sy;y<=y1+1e-9;y+=sy){s+=L(px(x0),py(y),px(x1),py(y),'var(--line)',1);if(!o.ny&&(y||!o.cross))s+=T(px(o.cross?0:x0)-8,py(y)+5,n2(y),{s:14,a:'end'})}
+   const ax=o.cross?0:x0,ay=o.cross?0:y0;s+=L(px(x0),py(ay),px(x1),py(ay))+L(px(ax),py(y0),px(ax),py(y1));if(o.cross)s+=T(px(0)-10,py(0)+20,'O',{s:15,i:1});return s}}};
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ let C=null,on=false,was=null,timers=[],view=null;
+ const stop=()=>{timers.forEach(clearInterval);timers=[]};
+ const every=(ms,f)=>{const t=setInterval(()=>{if(f()===false)clearInterval(t)},ms);timers.push(t)};
+ function widget(w,box){const s=w.s=w.s||JSON.parse(JSON.stringify(w.st));
+  box.innerHTML=`<section class="xp-c">${w.h?`<h3>${w.h}</h3>`:''}${w.p?`<p>${w.p}</p>`:''}<div class="xp-ctl"></div><div class="xp-fig"></div></section><section class="xp-c" aria-live="polite"></section>`;
+  const ctl=box.querySelector('.xp-ctl'),fig=box.querySelector('.xp-fig'),out=box.lastElementChild,last={};
+  const put=(el,k,h)=>{if(last[k]!==h){last[k]=h;el.innerHTML=h;el.hidden=!h}};
+  const draw=()=>{if(w.fix)w.fix(s);put(ctl,'c',w.ctl?w.ctl(s):'');
+   ctl.querySelectorAll('[data-r]').forEach(i=>{const k=i.dataset.r;if(+i.value!==s[k])i.value=s[k];const o=ctl.querySelector(`[data-o="${k}"]`);o.innerHTML=w.show&&w.show[k]?w.show[k](s[k],s):n2(s[k])});
+   ctl.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(s[b.dataset.s])===b.dataset.v));
+   const f=document.activeElement&&fig.contains(document.activeElement)&&document.activeElement.closest('[data-d],[data-c]');const fk=f&&(f.dataset.d?`[data-d="${f.dataset.d}"]`:`[data-c="${f.dataset.c}"]`);
+   put(fig,'f',w.fig(s));if(fk){const e=fig.querySelector(fk);if(e&&e!==document.activeElement)e.focus({preventScroll:true})}
+   put(out,'o',w.out(s))};
+  ctl.addEventListener('input',e=>{const k=e.target.dataset.r;if(k){stop();s[k]=+e.target.value;draw()}});
+  box.addEventListener('click',e=>{const t=e.target.closest('[data-s],[data-a],[data-c]');if(!t)return;
+   if(t.dataset.s){stop();const v=t.dataset.v,o=s[t.dataset.s];s[t.dataset.s]=typeof o==='number'?+v:v;if(w.on)w.on(t.dataset.s,s)}
+   else if(t.dataset.a){stop();w.act[t.dataset.a](s,draw)}else w.click(t.dataset.c,s);draw()});
+  const at=e=>{const v=fig.querySelector('svg'),r=v.getBoundingClientRect(),b=v.viewBox.baseVal;const k=Math.min(r.width/b.width,r.height/b.height);return[(e.clientX-r.left-(r.width-b.width*k)/2)/k,(e.clientY-r.top-(r.height-b.height*k)/2)/k]};
+  let d=null;
+  fig.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-d]');if(!t)return;e.preventDefault();stop();const[x,y]=at(e);d={id:t.dataset.d,dx:+t.dataset.x-x,dy:+t.dataset.y-y};fig.setPointerCapture(e.pointerId)});
+  fig.addEventListener('pointermove',e=>{if(!d)return;const[x,y]=at(e);w.drag(d.id,x+d.dx,y+d.dy,s);draw()});
+  ['pointerup','pointercancel'].forEach(n=>fig.addEventListener(n,()=>d=null));
+  fig.addEventListener('keydown',e=>{const c=e.target.closest('[data-c]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();w.click(c.dataset.c,s);draw();return}
+   const t=e.target.closest('[data-d]'),K={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!t||!K)return;e.preventDefault();const g=w.step||[10,10];w.drag(t.dataset.d,+t.dataset.x+K[0]*g[0],+t.dataset.y+K[1]*g[1],s);draw()});
+  draw()}
+ function ask(a){const el=document.createElement('section');el.className='xp-c';el.innerHTML=`<h3>Your turn: predict, then check above</h3><p>${a.q}</p><div class="xp-ops">${a.o.map(([h],i)=>`<button type="button" data-i="${i}">${h}</button>`).join('')}</div><div aria-live="polite"></div>`;
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const o=a.o[+b.dataset.i];b.className=o[1]?'g':'b';el.lastElementChild.innerHTML=key((o[1]?'<b>Yes.</b> ':'<b>Not quite.</b> ')+o[2],o[1]?'ok':'no');if(o[1])el.querySelectorAll('[data-i]').forEach(x=>x.disabled=true)});return el}
+ function exam(x){const el=document.createElement('section');el.className='xp-c';el.innerHTML=`<h3>Use it in an exam question</h3><p class="xp-src">${x.src}</p><div>${x.q}</div><div class="xp-ctl"><button type="button" class="xp-b" aria-expanded="false">Show solution</button></div><div hidden>${x.a}</div>`;
+  const b=el.querySelector('button'),s=el.lastElementChild;s.style.cssText='gap:8px';b.onclick=()=>{s.hidden=!s.hidden;s.style.display=s.hidden?'none':'grid';b.textContent=s.hidden?'Show solution':'Hide solution';b.setAttribute('aria-expanded',!s.hidden)};return el}
+ function render(){stop();const id=C.tab(),P=C.panels[id];view.innerHTML='';if(!P)return;const nat=C.native&&C.native[id];
+  document.body.classList.toggle('xpnat',!!(nat&&nat.keep));
+  const g=document.querySelector(C.before);if(nat&&nat.keep)g.after(view);else g.before(view);
+  if(P.title){const h=document.createElement('div');h.innerHTML=`<h2 class="xp-h">${P.title}</h2><p class="xp-lead">${P.lead||''}</p>`;view.appendChild(h)}
+  if(nat)nat.on(view);
+  (P.w||[]).forEach(w=>{const b=document.createElement('div');b.className='xp-w';view.appendChild(b);widget(w,b)});
+  if(P.ask||P.exam){const b=document.createElement('div');b.className='xp-w';if(P.ask)b.appendChild(ask(P.ask));if(P.exam)b.appendChild(exam(P.exam));view.appendChild(b)}}
+ function sync(){const g=C.group();if(!g)return;let b=g.querySelector('[data-xp-btn]');if(!b){b=document.createElement('button');b.type='button';b.dataset.xpBtn='1';b.textContent='Explore';if(C.cls)b.className=C.cls;g.appendChild(b)}
+  const lv=[...g.querySelectorAll(C.lv)];if(on){const p=lv.find(x=>x.getAttribute('aria-pressed')==='true');if(p)was=lv.indexOf(p);lv.forEach(x=>x.getAttribute('aria-pressed')!=='false'&&x.setAttribute('aria-pressed','false'))}
+  if(b.getAttribute('aria-pressed')!==String(on))b.setAttribute('aria-pressed',String(on))}
+ function show(){on=true;document.body.classList.add('xpon');view.hidden=false;render();sync()}
+ function hide(k){if(!on)return;on=false;stop();const nat=C.native&&C.native[C.tab()];document.body.classList.remove('xpon','xpnat');view.hidden=true;view.innerHTML='';
+  const lv=[...C.group().querySelectorAll(C.lv)],i=k==null?was:k;lv.forEach((x,j)=>x.setAttribute('aria-pressed',String(j===i)));sync();if(C.off)C.off()}
+ function start(c){C=c;view=document.createElement('div');view.id='xpview';view.hidden=true;document.querySelector(c.before).before(view);
+  const st=document.createElement('style');st.textContent=c.hide.split(',').map(x=>'body.xpon '+x.trim()).join(',')+'{display:none!important}'+(c.keep||'');document.head.appendChild(st);
+  sync();new MutationObserver(sync).observe(document.querySelector(c.watch),{childList:true,subtree:true});
+  /* note what was pressed before the app redraws its tab bar, then act once the app has finished */
+  let hit=null;
+  document.addEventListener('click',e=>{const t=e.target,l=t.closest&&t.closest(C.lv);hit=!t.closest?null:t.closest('[data-xp-btn]')?{xp:1}:l?{lv:[...C.group().querySelectorAll(C.lv)].indexOf(l)}:t.closest(C.leave)?{leave:1}:t.closest(C.tabSel)?{tab:1}:null},true);
+  document.addEventListener('click',()=>{const h=hit;hit=null;if(!h)return;if(h.xp){if(!on)show();return}if(!on)return;
+   if('lv' in h){if(h.lv>=0)hide(h.lv)}else if(h.leave)hide();else show()})}
+ return{n2,sf,money,M,I,FR,RT,CV,MX,BR,AR,Q,gcd,ln,key,rng,seg,btn,svg,L,T,arrow,handle,plane,clamp,every,start,show,hide,isOn:()=>on}})();
+
+/* ===== Explore panels: one for each topic tab ===== */
+(()=>{const{n2,sf,BR,M,I,FR,RT,ln,key,rng,seg,btn,svg,L,T,handle,plane,clamp}=XK;
+const m$=v=>'$'+Math.abs(v).toFixed(2).replace(/^(\d{2,})(\d{3})\./,'$1 $2.').replace(/^(\d)(\d{3})\./,'$1$2.');
+const poly=(p,c,w=3.5,x='')=>`<polyline points="${p.map(a=>a.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" ${x}/>`;
+const bar=(x,y,w,h,c,t)=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${h}" rx="5" fill="${c}" fill-opacity=".45" stroke="${c}"/>${t&&w>58?T(x+w/2,y+h/2+6,t,{s:15,u:1}):''}`;
+const cost={title:'Explore: you can only buy whole packs',lead:'Packs of 12 cupcake boxes cost $8.40. Slide the number of boxes you need and see how many packs you must buy.',
+ w:[{h:'Round up',st:{n:50},ctl:()=>rng('n','Boxes needed',5,84),fig(s){const p=Math.ceil(s.n/12);let o='';for(let k=0;k<p;k++){const x=14+(k%4)*124,y=12+Math.floor(k/4)*138;o+=`<rect x="${x}" y="${y}" width="114" height="124" rx="10" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>`;for(let i=0;i<12;i++){const u=k*12+i<s.n;o+=`<rect x="${x+9+(i%4)*25}" y="${y+16+Math.floor(i/4)*33}" width="21" height="26" rx="4" fill="${u?'var(--x1)':'none'}" fill-opacity="${u?.75:1}" stroke="${u?'var(--x1)':'var(--ink-soft)'}" ${u?'':'stroke-dasharray="3 3"'}/>`}}return svg(510,p>4?290:150,o)},
+  out(s){const q=s.n/12,p=Math.ceil(q);return`${ln(`${s.n} ÷ 12 = ${q%1?sf(q,3):q}`)}${ln(`Buy ${p} pack${p>1?'s':''}`,q%1?'round up, even if the decimal is small':'exact, so no rounding')}${ln(`${p} × $8.40 = ${m$(p*8.4)}`)}${key(q%1?`${Math.floor(q)} pack${Math.floor(q)===1?'':'s'} would leave you ${s.n-Math.floor(q)*12} box${s.n-Math.floor(q)*12>1?'es':''} short. You have ${p*12-s.n} spare.`:'Every box is used.')}`}},
+ {h:'Profit is a percentage of the cost price',st:{c:150,p:36,d:15},ctl:()=>rng('c','Cost price, $',50,200,10)+rng('p','Profit, %',5,60)+rng('d','Then a discount, %',0,40),fig(s){const g=s.c*(1+s.p/100),f=g*(1-s.d/100),k=470/330;return svg(510,220,T(20,20,'Cost price',{u:1,s:15,a:'start'})+bar(20,28,s.c*k,36,'var(--x1)',m$(s.c))+T(20,92,'Marked price',{u:1,s:15,a:'start'})+bar(20,100,s.c*k,36,'var(--x1)')+bar(20+s.c*k,100,(g-s.c)*k,36,'var(--x3)',m$(g-s.c))+T(20,164,'Sale price',{u:1,s:15,a:'start'})+bar(20,172,f*k,36,'var(--x2)',m$(f)))},
+  out(s){const g=s.c*(1+s.p/100),f=g*(1-s.d/100);return`${ln(`Marked price = ${100+s.p}% of $${s.c} = ${m$(g)}`)}${ln(`Sale price = ${100-s.d}% of ${m$(g)} = ${m$(f)}`)}${key(`${f>s.c+.004?`Still a profit of ${m$(f-s.c)}`:f<s.c-.004?`Now a loss of ${m$(s.c-f)}`:'No profit and no loss'}. The profit is a percentage of the <b>cost price</b>, but the discount is a percentage of the <b>marked price</b>. Do not subtract ${s.d}% from ${s.p}%.`)}`}}],
+ ask:{q:'You need 100 tiles. They come in packs of 15. How many packs do you buy?',o:[['6',0,'6 packs give only 90 tiles.'],['6.67',0,'A shop will not sell part of a pack.'],['7',1,'100 ÷ 15 = 6.67, so round up to 7 packs.']]},
+ exam:{src:'2026 NCHS Prelim P1 Q9',q:'<p>A shop imports a smart watch and sells it at a certain price. During a sale, the shop offers a 15% storewide discount. With the 15% discount, the shop still makes a profit of 36% on the cost price of the watch. Given that the selling price of the watch during the sale is $204, calculate the original profit made if the shop did not have the storewide discount.</p>',a:ln(`Original selling price = $204 ÷ 0.85 = $240`,'$204 is 85% of it')+ln(`Cost price = $204 ÷ 1.36 = $150`,'$204 is 136% of it')+ln(`Original profit = $240 − $150 = $90`)}};
+const deal={title:'Explore: which plan is cheaper?',lead:'Two phone plans. Plan A has a high monthly fee and a low rate. Plan B has a low fee and a high rate. Drag the line to the amount you use.',
+ w:[{st:{a:30,p:2,b:12,q:5,x:4},ctl:()=>rng('a','Plan A fee, $',0,50)+rng('p','A, $ for each GB',1,8)+rng('b','Plan B fee, $',0,50)+rng('q','B, $ for each GB',1,8)+rng('x','Data used, GB',0,15),fig(s){const g=plane(0,15,0,120,540,370,{l:54,r:18,t:16,b:48}),f=(a,p)=>{const e=Math.min(15,(120-a)/p);return[[g.px(0),g.py(a)],[g.px(e),g.py(a+p*e)]]};const y=[s.a+s.p*s.x,s.b+s.q*s.x];let o=g.grid(1,20)+poly(f(s.a,s.p),'var(--x1)',4)+poly(f(s.b,s.q),'var(--x2)',4)+L(g.px(s.x),g.py(0),g.px(s.x),g.py(120),'var(--x4)',2.4,'stroke-dasharray="7 5"');y.forEach((v,i)=>{if(v<=120)o+=`<circle cx="${g.px(s.x)}" cy="${g.py(v)}" r="6" fill="var(--x${i+1})"/>`});
+   const k=(s.b-s.a)/(s.p-s.q);if(s.p!==s.q&&k>0&&k<15&&s.a+s.p*k<=120)o+=`<circle cx="${g.px(k)}" cy="${g.py(s.a+s.p*k)}" r="11" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;return svg(540,370,o+T(66,34,'Plan A',{a:'start',u:1,b:1,s:16,c:'var(--x1)'})+T(66,56,'Plan B',{a:'start',u:1,b:1,s:16,c:'var(--x2)'})+T(300,362,'data used (GB)',{u:1,s:14})+handle('x',g.px(s.x),g.py(0),'var(--x4)','Data used',8))},step:[31.2,10],
+  drag(id,x,y,s){s.x=clamp(Math.round((x-54)/468*15),0,15)},
+  out(s){const y=[s.a+s.p*s.x,s.b+s.q*s.x],k=(s.b-s.a)/(s.p-s.q);return`<h3>For ${s.x} GB</h3>${ln(`Plan A: ${s.a} + ${s.p} × ${s.x} = $${y[0]}`)}${ln(`Plan B: ${s.b} + ${s.q} × ${s.x} = $${y[1]}`)}${key(y[0]===y[1]?'Both plans cost the same here.':`Choose <b>Plan ${y[0]<y[1]?'A':'B'}</b>. It is $${Math.abs(y[0]-y[1])} cheaper.`,'ok')}${s.p!==s.q&&k>0?ln(`${s.a} + ${s.p}${I('x')} = ${s.b} + ${s.q}${I('x')}, so ${I('x')} = ${n2(k)}`,'break-even point'):'<p>With these numbers the lines never cross, so one plan is always cheaper.</p>'}<p class="sm">In your answer, show the cost of <b>both</b> plans, then say which one is better.</p>`}}],
+ ask:{q:'Two plans cost the same at 6 GB. You use 10 GB each month. Which plan is better?',o:[['The one with the lower monthly fee',0,'That one is cheaper before the break-even point.'],['The one with the lower rate for each GB',1,'Past the break-even point, the gentler line is lower.'],['It makes no difference',0,'They are equal only at 6 GB.']]},
+ exam:{src:'Adapted from 2024 Canberra Prelim P2 Q3(b)',q:'<p>Mr Tan wants to invest $55 000 for 3 years. Plan A pays simple interest of 0.97% per year, and a payout of 10% of the investment at the end. Plan B pays compound interest of 3.78% per year, compounded yearly. Which plan should he choose? Support your answer with calculations.</p>',a:ln(`Plan A: ${FR('55 000 × 0.97 × 3','100')} + 10% × 55 000 = 1600.50 + 5500 = $7100.50`)+ln(`Plan B: 55 000${BR(`1 + ${FR('3.78','100')}`)}<sup>3</sup> − 55 000 = $6475.73`)+'<p>He should choose <b>Plan A</b>, as it earns more.</p>'}};
+const BD=[[0,20,0],[20,30,2],[30,40,3.5],[40,80,7],[80,120,11.5]];
+const rate={title:'Explore: each band has its own rate',lead:'Income tax fills up the bands from the left. Drag the income and see which part is taxed at which rate.',
+ w:[{st:{x:52},step:[4,4],ctl:()=>rng('x','Chargeable income, thousand dollars',5,120),show:{x:v=>`$${v} 000`},fig(s){const X=v=>16+v*3.98,H=[14,44,68,114,166],C=['var(--ink-soft)','var(--x3)','var(--x1)','var(--x2)','var(--x4)'];let o='';BD.forEach(([a,b,r],i)=>{const w=clamp(s.x-a,0,b-a);o+=`<rect x="${X(a)}" y="${250-H[i]}" width="${X(b)-X(a)}" height="${H[i]}" fill="none" stroke="var(--line)" stroke-width="2"/><rect x="${X(a)}" y="${250-H[i]}" width="${w*3.98}" height="${H[i]}" fill="${C[i]}" fill-opacity=".5"/>`+T((X(a)+X(b))/2,250-H[i]-8,r+'%',{s:15,b:1,u:1})+T(X(b),270,b,{s:14})});return svg(510,300,o+L(16,250,494,250)+T(16,270,'0',{s:14})+T(255,294,'income (thousand dollars)',{u:1,s:14})+handle('x',X(s.x),250,'var(--x4)','Income',9))},
+  drag(id,x,y,s){s.x=clamp(Math.round((x-16)/3.98),5,120)},
+  out(s){let t=0;const R=BD.filter(b=>s.x>b[0]).map(([a,b,r])=>{const w=Math.min(s.x,b)-a,v=w*10*r;t+=v;return ln(`${a?'Next':'First'} $${w} 000 × ${r}% = $${n2(v)}`)}).join('');const last=BD.filter(b=>s.x>b[0]).pop();return`<h3>Tax = $${n2(t)}</h3>${R}${key(`Only the money in the top band is taxed at ${last[2]}%. It is wrong to work out ${last[2]}% of the whole $${s.x} 000.`)}<p class="sm">These rates are for practice. Always use the table given in the question.</p>`}}],
+ ask:{q:'In the bands above, your income goes up from $40 000 to $41 000. How much more tax do you pay?',o:[['$70',1,'Only the extra $1000 is taxed at 7%.'],['$2870',0,'That is 7% of the whole income.'],['$35',0,'The extra $1000 is in the 7% band, not the 3.5% band.']]},
+ exam:{src:'Adapted from 2019 O-Level P2 Q3(a)',q:'<p>A camera costs $620 in Singapore. The same camera costs £389 in London. The exchange rate is $1 = £0.58. In which place is the camera cheaper, and by how many dollars?</p>',a:ln(`£389 = $(389 ÷ 0.58) = $670.69`,'divide, as £0.58 is worth $1')+ln(`670.69 − 620 = 50.69`)+'<p>It is cheaper in <b>Singapore</b>, by $50.69.</p>'}};
+const pack={title:'Explore: how many tins fit?',lead:'Tins stand in rows inside a box. Count how many fit along each edge, and see how much space is wasted.',
+ w:[{st:{L:32,W:24,r:4},ctl:()=>rng('L','Box length, cm',20,48)+rng('W','Box width, cm',16,32)+rng('r','Tin radius, cm',2,6),fig(s){const k=470/48,a=Math.floor(s.L/2/s.r),b=Math.floor(s.W/2/s.r);let o=`<rect x="20" y="24" width="${s.L*k}" height="${s.W*k}" fill="var(--x2)" fill-opacity=".22" stroke="var(--ink)" stroke-width="2.5"/>`;for(let i=0;i<a;i++)for(let j=0;j<b;j++)o+=`<circle cx="${20+(2*i+1)*s.r*k}" cy="${24+(2*j+1)*s.r*k}" r="${s.r*k-1}" fill="var(--x1)" fill-opacity=".55" stroke="var(--x1)" stroke-width="2"/>`;return svg(510,s.W*k+58,o+T(20+s.L*k/2,16,s.L+' cm',{s:16})+T(20+s.L*k/2,s.W*k+48,'top view, box is one tin deep',{u:1,s:14}))},
+  out(s){const a=Math.floor(s.L/2/s.r),b=Math.floor(s.W/2/s.r),n=a*b,u=n*Math.PI*s.r**2,v=s.L*s.W,w=(1-u/v)*100;return`${ln(`Along the length: ${s.L} ÷ ${2*s.r} = ${n2(s.L/2/s.r)}, so ${a} tins`,s.L%(2*s.r)?'round down':'')}${ln(`Along the width: ${s.W} ÷ ${2*s.r} = ${n2(s.W/2/s.r)}, so ${b} tins`,s.W%(2*s.r)?'round down':'')}${ln(`${a} × ${b} = ${n} tins`)}${ln(`Empty space = ${FR(`${v} − ${n} × π × ${s.r}<sup>2</sup>`,v)} × 100% = ${sf(w)}%`,'the depth cancels out')}${key(`Do not divide the areas. ${M(`${FR(v,`π × ${s.r}<sup>2</sup>`)} = ${n2(v/Math.PI/s.r**2,1)}`)}, but you cannot cut a tin to fill the gaps.`)}`}}],
+ ask:{q:'A shelf is 50 cm long. Each tin is 8 cm wide. How many tins fit in one row?',o:[['6',1,'50 ÷ 8 = 6.25. Round down, as a quarter of a tin will not fit.'],['7',0,'7 tins need 56 cm.'],['6.25',0,'The number of tins must be a whole number.']]},
+ exam:{src:'Adapted from 2024 O-Level P2 Q9(a)',q:`<p>A candle maker melts wax and pours it into a mould that is a cube with sides of 5 cm. The mass of wax, in grams, is found by multiplying the volume, in cm<sup>3</sup>, by 0.765. Find the mass of wax needed to fill the mould.</p>`,a:ln(`Volume = 5<sup>3</sup> = 125 cm<sup>3</sup>`)+ln(`Mass = 125 × 0.765 = 95.625 = 95.6 g`,'3 s.f.')}};
+const trav={title:'Explore: average speed includes the stops',lead:'Set a journey in three stages: drive, rest, drive again. The dashed line shows the average speed for the whole journey.',
+ w:[{st:{a:60,t:60,r:30,b:90,u:60},ctl:()=>rng('a','First speed, km/h',20,100,10)+rng('t','for, min',30,120,30)+rng('r','Rest, min',0,60,15)+rng('b','Second speed, km/h',20,100,10)+rng('u','for, min',30,120,30),fig(s){const d=s.a*s.t/60,e=d+s.b*s.u/60,g=plane(0,300,0,400,540,370,{l:56,r:18,t:16,b:48}),P=(x,y)=>[g.px(x),g.py(y)];const o=g.grid(30,50)+poly([P(0,0),P(s.t,d)],'var(--x1)',4.5)+poly([P(s.t,d),P(s.t+s.r,d)],'var(--x2)',4.5)+poly([P(s.t+s.r,d),P(s.t+s.r+s.u,e)],'var(--x3)',4.5)+poly([P(0,0),P(s.t+s.r+s.u,e)],'var(--x4)',2.6,'stroke-dasharray="8 6"');return svg(540,370,o+T(300,362,'time (min)',{u:1,s:14})+T(64,14,'distance (km)',{u:1,s:14,a:'start'}))},
+  out(s){const d=s.a*s.t/60,f=s.b*s.u/60,h=(s.t+s.r+s.u)/60;return`${ln(`Distance = ${s.a} × ${n2(s.t/60)} + ${s.b} × ${n2(s.u/60)} = ${n2(d+f)} km`)}${ln(`Time = ${s.t} + ${s.r} + ${s.u} = ${s.t+s.r+s.u} min = ${n2(h,3)} h`)}${ln(`Average speed = ${FR(n2(d+f),n2(h,3))} = ${sf((d+f)/h)} km/h`,'3 s.f.')}${key(`The mean of the two speeds is ${n2((s.a+s.b)/2)} km/h. ${Math.abs((s.a+s.b)/2-(d+f)/h)<.05?'It matches only because there is no rest and both parts take the same time.':'That is not the average speed. Use total distance and total time.'}`)}`}}],
+ ask:{q:'On the graph, what does the flat part mean?',o:[['Driving at a steady speed',0,'A steady speed is a sloping straight line.'],['Not moving',1,'Time passes but the distance does not change.'],['Going back home',0,'The distance from the start would go down.']]},
+ exam:{src:'Adapted from 2024 O-Level P1 Q6(b)',q:'<p>A map has a scale of 1 : 200 000. On the map, a road is 18.9 cm long. Find the actual length of the road in kilometres.</p>',a:ln(`1 cm represents 200 000 cm = 2 km`)+ln(`18.9 × 2 = 37.8 km`)}};
+const geo={title:'Explore: where should you stand?',lead:'A screen hangs on a wall above your eye level. Drag the viewer. Too near or too far, and the screen looks small.',
+ w:[{st:{x:4,b:1,t:3},step:[45,10],ctl:()=>rng('b','Bottom of screen above eye level, m',.5,2,.5)+rng('t','Top of screen above eye level, m',2.5,4,.5)+rng('x','Distance from the wall, m',.5,10,.1),fig(s){const X=v=>490-v*45,Y=v=>240-v*45,e=[X(s.x),Y(0)];const al=Math.atan(s.t/s.x),be=Math.atan(s.b/s.x),r=Math.min(46,s.x*30),pt=(q)=>[e[0]+r*Math.cos(q),e[1]-r*Math.sin(q)];return svg(530,300,`<path d="M${e}L490 ${Y(s.b)}V${Y(s.t)}Z" fill="var(--x2)" fill-opacity=".2"/>`+L(490,20,490,262)+L(10,262,520,262)+L(...e,490,240,'var(--ink-soft)',1.6,'stroke-dasharray="5 5"')+L(...e,490,Y(s.t),'var(--x1)',2.6)+L(...e,490,Y(s.b),'var(--x3)',2.6)+L(490,Y(s.b),490,Y(s.t),'var(--x4)',9)+`<path d="M${pt(be)}A${r} ${r} 0 0 0 ${pt(al)}" fill="none" stroke="var(--x4)" stroke-width="4"/>`+handle('x',...e,'var(--x4)','Viewer')+T((e[0]+490)/2,257,n2(s.x,1)+' m',{s:16})+T(e[0],290,'viewer',{u:1,s:14}))},
+  drag(id,x,y,s){s.x=clamp(Math.round((490-x)/4.5)/10,.5,10)},
+  out(s){const D=180/Math.PI,a=Math.atan(s.t/s.x)*D,b=Math.atan(s.b/s.x)*D,best=Math.sqrt(s.t*s.b),x=n2(s.x,1);return`${ln(`To the top: tan<sup>−1</sup>${BR(FR(s.t,x))} = ${a.toFixed(3)}°`)}${ln(`To the bottom: tan<sup>−1</sup>${BR(FR(s.b,x))} = ${b.toFixed(3)}°`)}${ln(`Viewing angle = ${(a-b).toFixed(1)}°`,'1 d.p.')}${key(Math.abs(s.x-best)<.06?`<b>This is the best place to stand.</b> Anywhere else gives a smaller viewing angle.`:`Move ${s.x>best?'nearer to':'further from'} the wall to make the viewing angle bigger.`,Math.abs(s.x-best)<.06?'ok':'')}<p class="sm">In exam questions, split the picture into right-angled triangles that share the horizontal distance.</p>`}}],
+ ask:{q:'A question gives a building’s height above the ground and the person’s eye level at 1.6 m. What do you do first?',o:[['Use the full height of the building',0,'The angle of elevation is measured from the eye, not from the ground.'],['Take away 1.6 m from the height',1,'The triangle starts at eye level, so its vertical side is the height above the eye.'],['Add 1.6 m to the height',0,'That makes the triangle taller than the building.']]}};
+const enrg={title:'Explore: from watts to dollars',lead:'Pick a power and how long it runs. One block is 1 kilowatt used for 1 hour: 1 kWh.',
+ w:[{st:{w:1200,h:5,d:30,c:29},ctl:()=>rng('w','Power, W',50,2000,50)+rng('h','Hours each day',.5,12,.5)+rng('d','Days',1,31)+rng('c','Price of 1 kWh, cents',20,40),fig(s){const e=s.w/1000*s.h,k=38;let o='';for(let i=0;i<Math.ceil(e-1e-9);i++){const f=Math.min(1,e-i),x=16+(i%12)*(k+2),y=30+Math.floor(i/12)*(k+6);o+=`<rect x="${x}" y="${y}" width="${k}" height="${k}" rx="6" fill="none" stroke="var(--line)" stroke-width="2"/><rect x="${x}" y="${y+k*(1-f)}" width="${k}" height="${k*f}" rx="6" fill="var(--x2)" fill-opacity=".6"/>`}return svg(510,34+Math.ceil(e/12)*(k+6),o+T(16,18,'Energy in one day, 1 block = 1 kWh',{u:1,s:15,a:'start'}))},
+  out(s){const e=s.w/1000*s.h;return`${ln(`${s.w} W = ${n2(s.w/1000,3)} kW`,'divide by 1000')}${ln(`One day: ${n2(s.w/1000,3)} × ${n2(s.h)} = ${n2(e,3)} kWh`)}${ln(`${s.d} day${s.d>1?'s':''}: ${n2(e,3)} × ${s.d} = ${n2(e*s.d,3)} kWh`)}${ln(`Cost = ${n2(e*s.d,3)} × $${(s.c/100).toFixed(2)} = ${m$(e*s.d*s.c/100)}`,'nearest cent')}${key('Change watts to kilowatts before you multiply, and cents to dollars before you write the answer.')}`}}],
+ ask:{q:'A 500 W fan runs for 2 hours. How much energy does it use?',o:[['1000 kWh',0,'That is 1000 watt hours. Change W to kW first.'],['1 kWh',1,'0.5 kW × 2 h = 1 kWh.'],['250 kWh',0,'Multiply the power by the time. Do not divide.']]},
+ exam:{src:'Adapted from 2023 O-Level P2 Q9(a)',q:'<p>A television has a power of 165 W. It is switched on for 5 hours. Work out the energy it uses, in kilowatt hours (kWh).</p>',a:ln(`165 W = 0.165 kW`)+ln(`0.165 × 5 = 0.825 kWh`)}};
+XK.start({before:'#stage',watch:'#tabs',group:()=>document.querySelector('#lvls'),cls:'xp-pill',lv:'[data-l]',tabSel:'#tabs button',tab:()=>tab,hide:'#blurb,#qnav,#stage',leave:'#tOpenBtn,#sheetBtn',panels:{cost,deal,rate,pack,trav,geo,enrg}})})();
 </script>
 </body></html>

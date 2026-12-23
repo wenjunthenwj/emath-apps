@@ -112,6 +112,12 @@ button,input{font:inherit;color:inherit}
 .box.sm{width:64px}
 .box.wide{flex:1;min-width:120px;width:auto;text-align:left;letter-spacing:.02em}
 .box.expr{width:100%;text-align:left;font-size:22px;letter-spacing:.06em;padding:6px 12px;min-height:48px}
+math-field.box{display:inline-block;padding:3px 8px;--caret-color:var(--acc);--selection-background-color:#C7D2FE;--contains-highlight-background-color:transparent}
+math-field.box.sm{min-width:84px;width:auto;max-width:100%}math-field.box.wide{min-width:140px}math-field.box.fr{width:auto;min-width:96px;font-size:23px;text-align:center}
+math-field.box.expr{letter-spacing:0;display:block}.tp-type math-field.box.expr{display:inline-block}
+math-field.box::part(virtual-keyboard-toggle),math-field.box::part(menu-toggle){display:none}
+math-field.box:focus-within{border-style:solid;background:var(--card);outline:none;box-shadow:0 0 0 3px var(--acc-soft)}
+@media(pointer:fine){.keypad .dg{display:none}}
 .box:focus{border-style:solid;background:var(--card);outline:none;box-shadow:0 0 0 3px var(--acc-soft)}
 .box.bad{border-color:var(--bad);background:var(--bad-soft)}.box.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
 .setin{display:flex;align-items:center;gap:6px;font:30px var(--f-math);flex-wrap:nowrap;min-width:0}
@@ -177,9 +183,6 @@ details.ideas summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--
 .foot{display:flex;justify-content:flex-end}.link{background:none;border:0;padding:4px 0;color:var(--ink-soft);text-decoration:underline;cursor:pointer;font-size:13px}
 
 /* transparency sheets */
-.tabs .tp-tab{margin-left:auto;color:var(--sel)}
-.tabs .tp-tab[aria-selected="true"]{color:var(--sel);border-bottom-color:var(--sel)}
-@media(max-width:560px){.tabs .tp-tab{margin-left:0}}
 body.tpmode .modes,body.tpmode .overall{visibility:hidden}
 .tpview{display:grid;gap:16px}
 .tp-card0{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;gap:12px;min-width:0;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(30,30,90,.35)}
@@ -346,7 +349,71 @@ body.intest .tpview{display:none!important}
 .revise{background:var(--sel-soft);border:1px solid var(--sel);border-radius:12px;padding:10px 14px}
 .revise ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
 @media(max-width:600px){.tbar{padding:8px 10px;gap:8px}.tdot{width:24px;height:24px}.tres td:nth-child(4),.tres th:nth-child(4){display:none}}
-</style></head><body>
+/* ===== Explore (last option in every topic tab) ===== */
+#xpview{--x1:#2563EB;--x2:#D97706;--x3:#15803D;--x4:#BE185D;--xm:'STIX Two Text','Cambria','Times New Roman',serif;display:grid;gap:16px;min-width:0}
+#xpview[hidden]{display:none}
+.xp-lead{margin:0;color:var(--ink-soft);font-size:16px;max-width:90ch}
+.xp-h{margin:0;font:700 clamp(22px,2.6vw,27px)/1.2 var(--f-display)}
+.xp-w{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:940px){.xp-w{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}}
+.xp-c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;gap:12px;min-width:0;align-content:start}
+.xp-c h3{margin:0;font:700 18px/1.3 var(--f-body)}
+.xp-c p{margin:0;font-size:16px;line-height:1.6}
+.xp-c .sm{font-size:14.5px;color:var(--ink-soft)}
+.xp-fig svg{display:block;width:100%;height:auto;max-height:480px;margin:0 auto;user-select:none;-webkit-user-select:none}
+.xp-fig svg text{font-family:var(--xm);fill:var(--ink)}
+.xp-fig svg .u{font-family:var(--f-body)}
+.xp-fig [data-d]{cursor:grab;touch-action:none}
+.xp-fig [data-d]:focus{outline:none}
+.xp-fig [data-d]:focus-visible .hl{stroke:var(--ink);stroke-width:3}
+.xp-fig [data-c]{cursor:pointer}
+.xp-ctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.xp-ctl label{display:inline-flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-weight:600;font-size:15.5px}
+.xp-ctl input[type=range]{width:160px;height:28px;accent-color:var(--acc)}
+.xp-ctl output{font:600 19px var(--xm);min-width:34px}
+.xp-seg{display:inline-flex;flex-wrap:wrap;gap:3px;border:1px solid var(--line);border-radius:11px;padding:3px;background:var(--paper)}
+.xp-seg button{border:0;background:transparent;border-radius:8px;padding:7px 12px;min-height:38px;font:600 14.5px var(--f-body);color:var(--ink);cursor:pointer}
+.xp-seg button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+.xp-lab{font-weight:600;font-size:15.5px;margin-right:4px}
+.xp-b{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:42px;font:600 15px var(--f-body);cursor:pointer}
+.xp-b:hover{border-color:var(--acc)}
+.xp-b.pri{background:var(--acc);color:var(--acc-ink);border-color:transparent}
+.xp-ln{font:20px/1.75 var(--xm);padding:4px 12px;border-left:3px solid var(--acc);background:var(--paper);border-radius:0 8px 8px 0;overflow-x:auto}
+.xp-ln .t{font:14.5px var(--f-body);color:var(--ink-soft);margin-left:8px}
+.xp-key{font-size:16.5px;line-height:1.6;padding:10px 14px;border-radius:10px;background:var(--acc-soft)}
+.xp-key.ok{background:var(--ok-soft)}.xp-key.no{background:var(--bad-soft)}
+.xp-m{font-family:var(--xm);font-size:1.14em;white-space:nowrap}
+.xp-fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .14em;line-height:1.15}
+.xp-fr>span{padding:0 .22em}.xp-fr>span:first-child{border-bottom:1.4px solid currentColor}
+.xp-rt{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap;line-height:1.35}
+.xp-rt svg{width:.62em!important;flex:none;margin-right:-1px;height:auto!important}
+.xp-rt>span{border-top:1.5px solid currentColor;padding:0 .15em 0 .1em}
+.xp-cv{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 .1em;line-height:1.2}
+.xp-cv>span{display:inline-grid;text-align:center;padding:.05em .1em}
+.xp-cv::before,.xp-cv::after{content:"";width:.32em;border:1.6px solid currentColor}
+.xp-cv::before{border-right:0;border-radius:.6em 0 0 .6em/50% 0 0 50%;border-top-color:transparent;border-bottom-color:transparent}
+.xp-cv::after{border-left:0;border-radius:0 .6em .6em 0/0 50% 50% 0;border-top-color:transparent;border-bottom-color:transparent}
+.xp-cv.mx>span{gap:4px 16px;padding:.1em .3em}
+.xp-ar{position:relative;display:inline-block;font-style:italic;line-height:1;padding-top:.26em}
+.xp-ar svg{position:absolute;left:0;top:0;width:100%!important;height:.3em!important;overflow:visible}
+.xp-t{border-collapse:collapse;font-size:16px;width:100%}
+.xp-t th,.xp-t td{border:1px solid var(--line);padding:5px 8px;text-align:center}
+.xp-t th{background:var(--paper);font-weight:600}
+.xp-tw{overflow-x:auto}
+.xp-ops{display:grid;gap:8px}
+.xp-ops button{text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px;min-height:46px;font:16px/1.5 var(--f-body);cursor:pointer}
+.xp-ops button:hover:not(:disabled){border-color:var(--acc)}
+.xp-ops button.g{border-color:var(--ok);background:var(--ok-soft)}.xp-ops button.b{border-color:var(--bad);background:var(--bad-soft)}
+.xp-src{font-size:14px;font-weight:600;color:var(--ink-soft)}
+.xp-sub{display:flex;flex-wrap:wrap;gap:6px}
+.xp-sub span{font:18px var(--xm);border:1px solid var(--line);border-radius:8px;padding:3px 9px;background:var(--paper)}
+[data-xp-btn][data-xp-btn]{border-left:1px solid var(--line)}
+@media(max-width:560px){.xp-c{padding:14px 12px}.xp-ctl input[type=range]{width:100%;min-width:200px}}
+
+.xp-pill{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:700 13.5px var(--f-body);cursor:pointer;min-height:34px}
+.xp-pill[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+/* end Explore */</style>
+<script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script></head><body>
 <div class="page">
   <header class="top">
     <div class="brand">
@@ -376,7 +443,6 @@ body.intest .tpview{display:none!important}
     <section class="paper" id="paper" aria-label="Question"></section>
     <section class="steps" id="steps" aria-label="Working"></section>
   </div>
-  <section class="tpview" id="tpview" aria-label="Transparency visualizer" hidden></section>
   <div class="foot"><button class="link" id="reset" type="button">Reset my progress</button></div>
   <p class="credit">Made By WONJON</p>
 </div>
@@ -579,8 +645,8 @@ function chooseExpr(list,Lk,used,o={}){const L=LAY(Lk);const has=L.has;
 /* ================= state ================= */
 const TABS=[
  {id:'fill',name:'Fill the Venn',ic:'<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="10" r="6.5"/><circle cx="14" cy="10" r="6.5"/><circle cx="6" cy="9" r="1.1" fill="currentColor"/><circle cx="11" cy="11" r="1.1" fill="currentColor"/><circle cx="16" cy="8" r="1.1" fill="currentColor"/></svg>'},
- {id:'find',name:'Find the set',ic:'<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 3c-2 0-2 2-2 3.5S4 9 3 10c1 1 2 2 2 3.5S5 17 7 17M15 3c2 0 2 2 2 3.5s1 2.5 2 3.5c-1 1-2 2-2 3.5s0 3.5-2 3.5"/><path d="M9 13.5c.3-3 1.2-6 2-6s1.7 3 2 6"/></svg>'},
  {id:'sub',name:'Subsets',ic:'<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="10" r="8"/><circle cx="13" cy="11.5" r="4"/></svg>'},
+ {id:'find',name:'Find the set',ic:'<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 3c-2 0-2 2-2 3.5S4 9 3 10c1 1 2 2 2 3.5S5 17 7 17M15 3c2 0 2 2 2 3.5s1 2.5 2 3.5c-1 1-2 2-2 3.5s0 3.5-2 3.5"/><path d="M9 13.5c.3-3 1.2-6 2-6s1.7 3 2 6"/></svg>'},
  {id:'shade',name:'Shade the region',ic:'<svg viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.7"><clipPath id="tic"><circle cx="8" cy="10" r="6.5"/></clipPath><g clip-path="url(#tic)"><path d="M3 15l9-9M6 17l9-9M1 11l8-8" stroke-width="1.2"/></g><circle cx="8" cy="10" r="6.5"/><circle cx="14" cy="10" r="6.5"/></svg>'}];
 const BLURB={
  fill:{easy:'Easy: two sets and a small universal set. Some elements are already in. Drag or tap each number into its region, then answer one question about it.',medium:'Medium: bigger universal sets, letters as well as numbers, and diagrams where one set sits inside another or the sets do not meet.',hard:'Hard: three sets, rules written as inequalities, and no elements filled in for you.'},
@@ -589,13 +655,13 @@ const BLURB={
  shade:{easy:'Easy: shade A ∪ B, A ∩ B, A′ and friends, then pick the notation for a shaded region.',medium:'Medium: brackets and complements, subset and disjoint diagrams, and typing the notation yourself.',hard:'Hard: three-set diagrams. Shade compound regions and describe shaded regions in set notation.'}};
 let mode='easy',tab='fill';
 const STK='vlab-v1';let ST={done:{}};
-try{const s=JSON.parse(localStorage.getItem(STK)||'null');if(s&&s.done)ST=s;const md=localStorage.getItem('vlab-mode');if(['easy','medium','hard'].includes(md))mode=md;const tb=localStorage.getItem('vlab-tab');if(tb==='tp'||TABS.some(t=>t.id===tb))tab=tb}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(STK)||'null');if(s&&s.done)ST=s;const md=localStorage.getItem('vlab-mode');if(['easy','medium','hard'].includes(md))mode=md;const tb=localStorage.getItem('vlab-tab');if(tb==='tp')tab='shade';else if(TABS.some(t=>t.id===tb))tab=tb}catch(e){}
 function saveST(){try{localStorage.setItem(STK,JSON.stringify(ST));localStorage.setItem('vlab-mode',mode);localStorage.setItem('vlab-tab',tab)}catch(e){}showST()}
 function tabCount(t,m){return ST.done[t+'-'+m]||0}
 function showST(){let d=0;for(const t of TABS)for(const m of['easy','medium','hard'])d+=tabCount(t.id,m);
- $('overallText').textContent=`${d} question${d===1?'':'s'} completed`;$('overallSub').textContent=`${tab==='tp'?'Transparency visualizer':`${cap(mode)} · ${TABS.find(t=>t.id===tab).name}: ${tabCount(tab,mode)}`}`;
+ $('overallText').textContent=`${d} question${d===1?'':'s'} completed`;$('overallSub').textContent=`${cap(mode)} · ${TABS.find(t=>t.id===tab).name}: ${tabCount(tab,mode)}`;
  $('overallBar').style.width=Math.min(100,100*(d%10)/10+(d&&d%10===0?100:0))+'%';renderTabs()}
-function renderTabs(){$('tabs').innerHTML=TABS.map(t=>`<button type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id===tab}">${t.ic}${t.name}<span class="tc">${tabCount(t.id,mode)}</span></button>`).join('')+`<button type="button" role="tab" class="tp-tab" data-tab="tp" aria-selected="${tab==='tp'}">${TPIC}Transparency visualizer</button>`}
+function renderTabs(){$('tabs').innerHTML=TABS.map(t=>`<button type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id===tab}">${t.ic}${t.name}<span class="tc">${tabCount(t.id,mode)}</span></button>`).join('')}
 
 let G=null;
 function fb(html,kind='bad'){if(kind==='bad'&&TEST&&G)tWrong(G.cur);const el=document.querySelector('.step.now [data-fb]');if(!el)return;el.className='fb '+kind;el.innerHTML=html;if(kind==='bad'||kind==='hint'){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}}
@@ -604,15 +670,15 @@ function stepHTML(s,ix){const st=ix<G.cur?'done':ix===G.cur?'now':'locked';const
 /* keep a picture of the diagram at the end of each part, so a finished part can be looked at again */
 function snapPart(){const s=G&&G.steps[G.cur];if(!s||!G.V||!G.V.L||!$('vwrap'))return;try{s.snap=vennSVG(Object.assign({},G.V,{live:false,over:[],bad:[],sel:null}),{noid:true,aria:'Venn diagram at the end of this part'})}catch(e){}}
 function renderSteps(scroll){$('steps').innerHTML=G.steps.map(stepHTML).join('')+(G.cur>=G.steps.length?finishCard():'');
- const s=G.steps[G.cur];if(s&&s.bind)s.bind();
+ setupMF($('steps'),G.N||[]);const s=G.steps[G.cur];if(s&&s.bind)s.bind();
  if(scroll){const el=document.querySelector('.step.now')||document.querySelector('.finish');if(el){const r=el.getBoundingClientRect();if(r.top<0||r.top>innerHeight-120)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}}}
-function renderStepsKeep(){const vals=[...document.querySelectorAll('.step.now input')].map(i=>[i.value,i.className]);renderSteps();document.querySelectorAll('.step.now input').forEach((i,k)=>{if(vals[k]){i.value=vals[k][0];i.className=vals[k][1]}});syncEmpty()}
+function renderStepsKeep(){const vals=[...document.querySelectorAll('.step.now .mbx')].map(i=>[i.value,i.className]);renderSteps();document.querySelectorAll('.step.now .mbx').forEach((i,k)=>{if(vals[k]){i.value=vals[k][0];i.className=vals[k][1]}});syncEmpty()}
 function advance(){snapPart();G.cur++;if(G.cur>=G.steps.length&&!G.counted){G.counted=true;if(TEST)tDone();else countDone()}const s=G.steps[G.cur];G.V.over=[];G.V.bad=[];if(s&&s.enter)s.enter();renderPaper();renderSteps(true)}
 function completePart(){const s=G.steps[G.cur];if(s.complete)s.complete();advance()}
 let ideasOpen=false;
 function renderPaper(){$('paper').innerHTML=G.paper()+ideasHTML();const d=$('paper').querySelector('details.ideas');if(d)d.addEventListener('toggle',()=>ideasOpen=d.open);bindVenn()}
 function redrawVenn(){const w=$('vwrap');if(w){w.innerHTML=vennSVG(G.V,{aria:G.aria});bindVenn()}const t=$('tray');if(t)t.outerHTML=trayHTML()}
-function newQ(){tpClose();if(tab==='tp'){showTP();return}hideTP();PID=0;G=tab==='fill'?makeFillX():tab==='find'?makeFindX():tab==='sub'?makeSubX():makeShade();G.cur=0;const s=G.steps[0];if(s.enter)s.enter();renderPaper();renderSteps();$('modeblurb').textContent=BLURB[tab][mode];showST()}
+function newQ(){tpClose();hideTP();PID=0;G=tab==='fill'?makeFillX():tab==='find'?makeFindX():tab==='sub'?makeSubX():makeShade();G.cur=0;const s=G.steps[0];if(s.enter)s.enter();renderPaper();renderSteps();$('modeblurb').textContent=BLURB[tab][mode];showST()}
 function countDone(){ST.done[tab+'-'+mode]=(ST.done[tab+'-'+mode]||0)+1;saveST()}
 function finishCard(){if(TEST)return tFinBox();return`<div class="finish"><div><h3>Question complete</h3><p>${G.finishText||'Nice work. Ready for another one?'}</p></div><button class="btn primary" type="button" data-act="next">Next question</button></div>`}
 function eyebrow(src){if(TEST)return`<p class="eyebrow"><span class="src">Test question ${TEST.i+1} of ${TPLAN.length} · ${TPLAN[TEST.i].label}</span></p>`;return`<p class="eyebrow"><span class="src">${src} · ${cap(mode)}</span><button class="btn small" type="button" data-act="new">New question</button></p>`}
@@ -624,36 +690,75 @@ function ideasHTML(){return`<details class="ideas"${ideasOpen?' open':''}><summa
 <li>${M('B ⊂ A')} means B is a proper subset of A: every element of B is in A, and A has more. ${M('B ⊆ A')} allows B = A. ${M('B ⊄ A')} means B is not a subset.</li>
 <li>If ${M('B ⊂ A')} then ${M('A ∩ B = B')} and ${M('A ∪ B = A')}. A set with n elements has 2<sup>n</sup> subsets and 2<sup>n</sup> − 1 proper subsets.</li>
 <li>Tick method: tick the regions for each part, then keep the regions that the final ${M('∪')} or ${M('∩')} needs.</li>
-<li>Typing: press U for ${M('∪')}, N for ${M('∩')} and the apostrophe key for ${M('′')}.</li></ul></details>`}
+<li>Typing: every answer box shows proper math as you type. Press U for ${M('∪')}, N for ${M('∩')} and the apostrophe key for ${M('′')}.</li></ul></details>`}
+
+/* ================= answer boxes =================
+   Math editors (MathLive), or plain boxes when MathLive cannot load. val() reads either as plain text such as (A ∪ B)′. */
+try{if(window.MathfieldElement){MathfieldElement.fontsDirectory='https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/';MathfieldElement.soundsDirectory=null}}catch(e){}
+const HAS_ML=()=>!!(window.customElements&&customElements.get('math-field'));
+const TEX={'∪':'\\cup ','∩':'\\cap ','′':'^{\\prime}','∅':'\\varnothing ','ξ':'\\xi ','−':'-','×':'\\times ','sup':'^{#?}','frac':'\\frac{#@}{#?}'};
+const toTex=t=>String(t).replace(/[∪∩′∅ξ−×]/g,c=>TEX[c]);
+function fromTex(t){return String(t).replace(/\\placeholder(\[[^\]]*\])?\{[^}]*\}/g,'').replace(/\\(left|right)(\.|\\(?=[{}]))?/g,'').replace(/\\(mathrm|mathit|text|operatorname)\{([^}]*)\}/g,'$2')
+ .replace(/\\cup(?![a-z])/g,'∪').replace(/\\cap(?![a-z])/g,'∩').replace(/\\(varnothing|emptyset)(?![a-z])/g,'∅').replace(/\\xi(?![a-z])/g,'ξ').replace(/\^\{((\\prime|\\doubleprime|')+)\}|\^\\prime/g,(m,x)=>x?x.replace(/\\doubleprime/g,'′′').replace(/\\prime|'/g,'′'):'′').replace(/\\prime|'/g,'′')
+ .replace(/\^\{(′*)\}/g,'$1').replace(/\\times|\\cdot/g,'×').replace(/\\[ ,;:!]|\\(quad|enspace|thinspace)/g,' ').replace(/\{,\}/g,',').replace(/\\([{}])/g,'$1').replace(/\\lbrace/g,'{').replace(/\\rbrace/g,'}').replace(/\\lparen/g,'(').replace(/\\rparen/g,')')}
+const isMF=el=>el.tagName==='MATH-FIELD';
+const val=el=>isMF(el)?fromTex(el.value):el.value;
+const setVal=(el,t)=>{el.value=isMF(el)?toTex(t):t};
+function mbox(cls,attrs,label,ph,ini){return HAS_ML()?`<math-field class="box mbx ${cls}" ${attrs} data-ph="${esc(ph||'')}" data-ini="${esc(ini||'')}" math-virtual-keyboard-policy="manual" aria-label="${esc(label)}"></math-field>`:`<input class="box mbx ${cls}" ${attrs} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(ph||'')}" value="${esc(ini||'')}" aria-label="${esc(label)}">`}
+/* settings that MathLive only takes from code; run after a box is drawn */
+function setupMF(root,N){root.querySelectorAll('math-field.mbx').forEach(m=>{if(m._ok)return;m._ok=1;const ex=m.matches('[data-expr],[data-tpexpr]'),sc={};
+ if(ex){Object.assign(sc,{u:'\\cup',U:'\\cup',n:'\\cap',N:'\\cap'});N.forEach(x=>{sc[x.toLowerCase()]=x;if('UN'.includes(x))delete sc[x]})}
+ m.smartFence=false;m.smartMode=false;m.menuItems=[];m.mathModeSpace='\\,';m.inlineShortcuts=sc;m.inlineShortcutTimeout=0;
+ if(m.dataset.f==='frac')m.placeholder='\\frac{a}{b}';else if(m.dataset.ph)m.placeholder='\\text{'+m.dataset.ph.replace(/ ?([^\x20-\x7E]) ?/g,(x,c)=>` }${TEX[c]||c}\\text{ `)+'}';
+ if(m.dataset.ini)m.value=toTex(m.dataset.ini)})}
+/* deleting a ′ leaves an empty raised box behind; take it away */
+function tidyMF(el){if(isMF(el)&&/\^\{\}$/.test(el.value)){el.value=el.value.replace(/\^\{\}$/,'');el.position=el.lastOffset}}
+/* one keypad key pressed: k is a character, sup, frac, ⌫ or clr */
+function pressKey(el,k){const fine=matchMedia('(pointer:fine)').matches;
+ if(isMF(el)){if(k==='clr')el.value='';else if(k==='⌫'){const v=el.value;el.executeCommand('deleteBackward');if(el.value===v)el.executeCommand('deleteBackward')}else{const had=el.contains(document.activeElement)||document.activeElement===el;if(!had)el.focus();el.insert(k===','?',\\,':TEX[k]||k,{focus:true,feedback:false,selectionMode:k==='sup'||k==='frac'?'placeholder':'after'})}if(fine)el.focus()}
+ else{const v=el.value;let a=el.selectionStart??v.length,b=el.selectionEnd??a;if(document.activeElement!==el)a=b=v.length;if(k==='sup')k='^';if(k==='frac')k='/';
+  if(k==='clr'){el.value='';a=0}else if(k==='⌫'){if(a===b&&a>0)a--;el.value=v.slice(0,a)+v.slice(b)}else{el.value=v.slice(0,a)+k+v.slice(b);a+=k.length}
+  if(fine)el.focus();try{el.setSelectionRange(a,a)}catch(_){}}
+ el.classList.remove('bad');el.dispatchEvent(new Event('input',{bubbles:true}))}
+const KN={sup:['x<sup>□</sup>','power'],frac:['<span style="display:inline-grid;justify-items:center;font-size:13px;line-height:1.25"><span style="border-bottom:1.5px solid;padding:0 3px">□</span><span>□</span></span>','fraction'],'⌫':['⌫','Delete'],clr:['Clear','Clear']};
+/* touch screens also get digit (or letter) keys, as the math editor does not open the phone keyboard */
+function numPad(keys,touch){const b=(k,c='')=>`<button type="button" class="${c}${k==='⌫'||k==='clr'?' k-fn':''}" data-act="key" data-k="${esc(k)}" aria-label="${esc(KN[k]?KN[k][1]:k)}">${KN[k]?KN[k][0]:esc(k)}</button>`;return`<div class="keypad" data-keypad>${touch.map(k=>b(k,'dg')).join('')}${keys.map(k=>b(k)).join('')}${b('⌫')}${b('clr')}</div>`}
+const DIG=[...'1234567890'];
+/* works out a typed number such as 7 or 2^{3}-1 or 30-(12+4); NaN if it cannot */
+function calcVal(el){let t=val(el).replace(/\\[dt]?frac/g,'\\frac').replace(/\s+/g,'');const F=/\\frac(\{([^{}]*)\}|(\d))(\{([^{}]*)\}|(\d))/;while(F.test(t))t=t.replace(F,(m,a,x,y,b,u,w)=>`((${x??y})/(${u??w}))`);
+ t=t.replace(/[−–]/g,'-').replace(/×/g,'*').replace(/\^\{([^{}]*)\}/g,'**($1)').replace(/\^/g,'**').replace(/\)\(|(\d)\(/g,(m,d)=>d?d+'*(':')*(');
+ if(!t||!/^[\d+\-*/().]+$/.test(t))return NaN;try{return Function('return('+t+')')()}catch(e){return NaN}}
 
 /* ================= common part controls ================= */
 function ctrls(s,o={}){const st=s.st;return`<div class="row">${o.noCheck?'':`<button class="btn primary" type="button" data-act="chk">${o.checkLabel||'Check'}</button>`}${o.extra||''}${s.tp?'<button class="btn small tpbtn" type="button" data-act="tp">Use transparencies</button>':''}${(st.tries>=1||o.hintNow)&&s.hint?'<button class="btn small" type="button" data-act="hint">Hint</button>':''}${st.tries>=2?'<button class="btn small soft" type="button" data-act="show">Show answer</button>':''}</div>${st.hint&&s.hint?`<div class="fb hint">${typeof s.hint==='function'?s.hint():s.hint}</div>`:''}<p class="fb" data-fb aria-live="polite"></p>`}
 function workLines(e,N,valOf){const subs=subExprs(e,N);if(subs.length<2)return'';return`<div class="work">${subs.map((x,i)=>`<div class="ln${i===subs.length-1?' fin':''}">${fx(x,N)} = ${valOf(x)}</div>`).join('')}</div>`}
 function parseList(str){let s=String(str||'').trim();if(/^(∅|\{\s*\}|ø|Ø|phi|empty)$/i.test(s))return[];s=s.replace(/[{}]/g,'').replace(/[−–]/g,'-');if(!s)return null;
  const t=s.split(/[\s,;]+/).filter(Boolean).map(x=>/^-?\d+$/.test(x)?String(parseInt(x,10)):x.toLowerCase());return t}
-function syncEmpty(){document.querySelectorAll('.setin').forEach(w=>{const i=w.querySelector('input');w.classList.toggle('isEmpty',i&&i.value.trim()==='∅')})}
+function syncEmpty(){document.querySelectorAll('.setin').forEach(w=>{const i=w.querySelector('.mbx');w.classList.toggle('isEmpty',!!i&&val(i).trim()==='∅')})}
 
+/* touch keys for a list: the elements of ξ if they are letters, otherwise digits */
+function listKeys(o){if(!o.ans.concat(G.V&&G.V.items?G.V.items.map(x=>x.lab):[]).some(x=>/[a-z]/i.test(String(x)))&&!/\b[a-z],/.test(o.ph||''))return DIG;const L=G.V&&G.V.items&&G.V.items.length?G.V.items.map(x=>String(x.lab)):[...'abcdefghijklmnopqrstuvwxyz'];return[...new Set(L)]}
 /* list the elements of a set */
 function partList(o){const s={st:{tries:0},tp:o.tp,title:o.title,hint:o.hint,enter:o.enter,
- body:()=>`${o.help?`<p class="help">${o.help}</p>`:''}<div class="setin"><span class="m">${o.lhs} =</span><span class="br">{</span><input class="box wide" data-in autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${o.ph||'e.g. 2, 3, 5'}" aria-label="Elements of ${esc(o.lhs)}"><span class="br">}</span><button class="btn small" type="button" data-act="empty" title="The empty set">∅</button></div><p class="help">Separate elements with commas. If there are none, press ${M('∅')}.</p>${ctrls(s,{hintNow:o.hintNow})}`,
- check(){const inp=document.querySelector('.step.now [data-in]');const v=parseList(inp.value);if(v===null)return fb('Type the elements first.','hint');
+ body:()=>`${o.help?`<p class="help">${o.help}</p>`:''}<div class="setin"><span class="m">${o.lhs} =</span><span class="br">{</span>${mbox('wide','data-in','Elements of '+o.lhs,o.ph||'e.g. 2, 3, 5')}<span class="br">}</span><button class="btn small" type="button" data-act="empty" title="The empty set">∅</button></div>${numPad([','],listKeys(o))}<p class="help">Separate elements with commas. If there are none, press ${M('∅')}.</p>${ctrls(s,{hintNow:o.hintNow})}`,
+ check(){const inp=document.querySelector('.step.now [data-in]');const v=parseList(val(inp));if(v===null)return fb('Type the elements first.','hint');
   const want=new Set(o.ans.map(String));const got=new Set(v);const extra=[...got].filter(x=>!want.has(x)),miss=[...want].filter(x=>!got.has(x));
-  if(!extra.length&&!miss.length){inp.className='box wide good';completePart();return}
+  if(!extra.length&&!miss.length){inp.classList.add('good');completePart();return}
   s.st.tries++;if(o.onWrong)o.onWrong(s.st);renderStepsKeep();document.querySelector('.step.now [data-in]').classList.add('bad');
   let msg=!want.size?`Not quite. Check whether any element fits ${M(o.lhs)} at all.`:extra.length&&miss.length?`Not yet. ${plural(extra.length,'element')} should not be there, and ${plural(miss.length,'element is','elements are')} missing.`:extra.length?`Close. ${plural(extra.length,'element')} in your list ${extra.length===1?'does':'do'} not belong.`:`Close. You are missing ${plural(miss.length,'element')}.`;
   fb(msg+(s.st.tries===1&&s.hint?' Try the hint.':''))},
  done:()=>`<div class="doneline">${o.lhs} = ${setTxt(o.ans.map(String))}</div>${o.work||''}`};return s}
 /* a single number, e.g. n(A ∩ B) */
 function partNum(o){const s={st:{tries:0},tp:o.tp,title:o.title,hint:o.hint,enter:o.enter,
- body:()=>`${o.help?`<p class="help">${o.help}</p>`:''}<div class="eqrow"><span>${o.lhs} =</span><input class="box sm" data-in inputmode="numeric" autocomplete="off" aria-label="${esc(o.lhs)}"></div>${ctrls(s,{hintNow:o.hintNow})}`,
- check(){const inp=document.querySelector('.step.now [data-in]');const t=inp.value.trim().replace(/[−–]/g,'-');if(!t)return fb('Type a number first.','hint');
-  if(!/^-?\d+$/.test(t))return fb('Type a whole number.','hint');
+ body:()=>`${o.help?`<p class="help">${o.help}</p>`:''}<div class="eqrow"><span>${o.lhs} =</span>${mbox('sm','data-in',o.lhs)}</div>${numPad(['+','−','×','sup'],DIG)}${ctrls(s,{hintNow:o.hintNow})}`,
+ check(){const inp=document.querySelector('.step.now [data-in]');if(!val(inp).trim())return fb('Type a number first.','hint');const t=calcVal(inp);
+  if(!Number.isInteger(t))return fb('Type a whole number, or a sum that gives one.','hint');
   if(+t===o.ans){completePart();return}s.st.tries++;if(o.onWrong)o.onWrong(s.st);renderStepsKeep();document.querySelector('.step.now [data-in]').classList.add('bad');fb((o.wrong&&o.wrong(+t))||'Not quite.'+(s.hint&&s.st.tries===1?' Try the hint.':''))},
  done:()=>`<div class="doneline">${o.lhs} = ${o.ans}</div>${o.work||''}`};return s}
 /* a probability as a fraction */
 function partFrac(o){const g=gcd(o.n,o.d)||1,n=o.n/g,d=o.d/g;const s={st:{tries:0},title:o.title,hint:o.hint,enter:o.enter,
- body:()=>`${o.help?`<p class="help">${o.help}</p>`:''}<div class="eqrow"><span>${o.lhs} =</span><span class="frin"><input class="box" data-in data-f="n" inputmode="numeric" autocomplete="off" aria-label="Numerator"><i></i><input class="box" data-in data-f="d" inputmode="numeric" autocomplete="off" aria-label="Denominator"></span></div><p class="help">Give the fraction in its simplest form.</p>${ctrls(s)}`,
- check(){const[ni,di]=document.querySelectorAll('.step.now [data-in]');const x=ni.value.trim(),y=di.value.trim();if(!x||!y)return fb('Fill in the top and the bottom of the fraction.','hint');
+ body:()=>`${o.help?`<p class="help">${o.help}</p>`:''}<div class="eqrow"><span>${o.lhs} =</span>${HAS_ML()?mbox('fr','data-in data-f="frac"','Fraction'):`<span class="frin">${mbox('','data-in data-f="n"','Numerator')}<i></i>${mbox('','data-in data-f="d"','Denominator')}</span>`}</div>${numPad(['frac'],DIG)}<p class="help">Give the fraction in its simplest form.</p>${ctrls(s)}`,
+ check(){const[ni,di]=document.querySelectorAll('.step.now [data-in]');let x,y;if(di){x=ni.value.trim();y=di.value.trim()}else{const m=ni.value.replace(/\\placeholder\{[^}]*\}/g,'').replace(/\s/g,'').match(/^\\[dt]?frac(?:\{([^{}]*)\}|(\d))(?:\{([^{}]*)\}|(\d))$/);x=m?m[1]??m[2]:val(ni).trim();y=m?m[3]??m[4]:x&&'1'}if(!x||!y)return fb('Fill in the top and the bottom of the fraction.','hint');
   if(!/^\d+$/.test(x)||!/^\d+$/.test(y)||+y===0)return fb('Use whole numbers on top and bottom.','hint');
   if(+x*d===+y*n){if(+x===n&&+y===d){completePart();return}return fb(`Right value. Now simplify it: divide the top and bottom by ${gcd(+x,+y)}.`,'hint')}
   s.st.tries++;renderStepsKeep();fb('Not quite.'+(s.hint&&s.st.tries===1?' Try the hint.':''))},
@@ -858,10 +963,10 @@ function describePart(e,G0,lvl){const N=G0.N,V=G0.V,Lk=V.L,has=LAY(Lk).has,want=
  const s={st:{tries:0},tp:{e:null,describe:true},title:'Describe the shaded region in set notation',
   enter:()=>{V.shaded=want.slice();V.live=false;V.bad=[]},
   hint:()=>`Name each shaded region on its own first, then join them. The shaded part is ${want.map(m=>`${M(regNote(m,N))} (${regWords(m,N)})`).join(', ')}. Look for a shorter way to say the same thing, such as a complement.`,
-  body:()=>`<input class="box expr" data-in data-expr autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. (${N[0]} ∪ ${N[1]})′" aria-label="Your answer in set notation">
+  body:()=>`${mbox('expr','data-in data-expr','Your answer in set notation',`e.g. (${N[0]} ∪ ${N[1]})′`)}
    <div class="keypad" data-keypad>${N.map(n=>`<button type="button" class="k-set" data-act="key" data-k="${n}">${n}</button>`).join('')}<button type="button" data-act="key" data-k="∪" title="union">∪</button><button type="button" data-act="key" data-k="∩" title="intersection">∩</button><button type="button" data-act="key" data-k="′" title="complement">′</button><button type="button" data-act="key" data-k="(">(</button><button type="button" data-act="key" data-k=")">)</button><button type="button" class="k-fn" data-act="key" data-k="⌫" aria-label="Delete">⌫</button><button type="button" class="k-fn" data-act="key" data-k="clr">Clear</button></div>
    <p class="help">On a keyboard, U gives ${M('∪')}, N gives ${M('∩')} and ' gives ${M('′')}.</p>${last?`<div class="mini-fb"><p class="help">Your answer ${M(esc(last.t))} would shade this:</p>${mini(Lk,N,last.r,'Your answer')}</div>`:''}${ctrls(s)}`,
-  check(){const inp=document.querySelector('.step.now [data-expr]');const r=parseSet(inp.value,N);if(r.err)return fb(perrMsg(r),'hint');
+  check(){const inp=document.querySelector('.step.now [data-expr]');const r=parseSet(val(inp),N);if(r.err)return fb(perrMsg(r),'hint');
    const got=regsOf(r,has);if(got.join()===want.join()){typed=fx(r,N);completePart();return}
    s.st.tries++;last={t:fx(r,N),r:got};renderStepsKeep();document.querySelector('.step.now [data-expr]').classList.add('bad');
    fb(`Not quite. Compare your regions below with the shaded ones.${s.st.tries===1?' Try the hint.':''}`)},
@@ -903,14 +1008,14 @@ function simplest(e,Lk,k){const has=LAY(Lk).has,sg=sig(e,has);const cand=[{t:'E'
 function simpExprs(Lk,k,n){const P=[];for(let i=0;i<k;i++)for(let j=0;j<k;j++)if(i!==j){if(i<j)P.push(I(S(i),S(j)),U(S(i),S(j)));P.push(I(S(i),C(S(j))),U(C(S(i)),S(j)),I(C(S(i)),S(j)))}
  if(k===3)P.push(I(U(S(0),S(1)),S(2)),U(I(S(0),S(1)),S(2)),I(S(0),U(S(1),S(2))),U(S(0),I(S(1),S(2))),I(I(S(0),S(1)),S(2)),U(U(S(0),S(1)),S(2)));
  const has=LAY(Lk).has,out=[],seen=new Set();for(const e of shuffle(P)){const b=simplest(e,Lk,k);if(!b||leaves(b)>=leaves(e))continue;const sg=sig(e,has);if(seen.has(sg))continue;seen.add(sg);out.push(e);if(out.length===n)break}return out}
-function exprInput(N,extra,ph){return`<input class="box expr" data-in data-expr autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${ph}" aria-label="Your answer in set notation">
+function exprInput(N,extra,ph){return`${mbox('expr','data-in data-expr','Your answer in set notation',ph)}
  <div class="keypad" data-keypad>${N.map(n=>`<button type="button" class="k-set" data-act="key" data-k="${n}">${n}</button>`).join('')}<button type="button" data-act="key" data-k="∪" title="union">∪</button><button type="button" data-act="key" data-k="∩" title="intersection">∩</button><button type="button" data-act="key" data-k="′" title="complement">′</button><button type="button" data-act="key" data-k="(">(</button><button type="button" data-act="key" data-k=")">)</button>${extra?'<button type="button" data-act="key" data-k="∅" title="empty set">∅</button><button type="button" data-act="key" data-k="ξ" title="universal set">ξ</button>':''}<button type="button" class="k-fn" data-act="key" data-k="⌫" aria-label="Delete">⌫</button><button type="button" class="k-fn" data-act="key" data-k="clr">Clear</button></div>
  <p class="help">On a keyboard, U gives ${M('∪')}, N gives ${M('∩')} and ' gives ${M('′')}.</p>`}
 function partSimplify(e,N,Lk){const has=LAY(Lk).has,k=N.length,best=simplest(e,Lk,k),bt=fx(best,N),t=fx(e,N),want=sig(e,has);let typed=null;
  const s={st:{tries:0},title:`Simplify ${M(t)}`,
   hint:()=>`Picture ${M(t)} on the diagram. Which regions does it cover? The answer is a single set${bt.includes('′')?' or its complement':''}${best.t==='E'||best.t==='U'?`, or ${M('∅')} or ${M('ξ')}`:''}.`,
   body:()=>`<p class="help">Use the diagram on the left. Give the simplest answer: a single set, ${M('∅')} or ${M('ξ')} where possible.</p>${exprInput(N,true,'e.g. '+N[0])}${ctrls(s)}`,
-  check(){const inp=document.querySelector('.step.now [data-expr]');const r=parseSet(inp.value,N);if(r.err)return fb(perrMsg(r),'hint');
+  check(){const inp=document.querySelector('.step.now [data-expr]');const r=parseSet(val(inp),N);if(r.err)return fb(perrMsg(r),'hint');
    if(sig(r,has)!==want){s.st.tries++;renderStepsKeep();document.querySelector('.step.now [data-expr]').classList.add('bad');return fb(`That covers different regions from ${M(t)}.${s.st.tries===1?' Try the hint.':''}`)}
    if(leaves(r)>leaves(best))return fb('That is equal, but it can be written more simply.','hint');typed=fx(r,N);completePart()},
   done:()=>`<div class="doneline">${t} = ${typed||bt}</div><p class="help">${best.t==='E'?'Nothing is in that region in this diagram.':best.t==='U'?'Together they cover the whole of ξ.':`It covers exactly the same regions as ${M(bt)}.`}</p>`};return s}
@@ -1037,19 +1142,16 @@ function endDrag(e,cancel){if(!drag)return;const d=drag;drag=null;if(d.ghost)d.g
 document.addEventListener('pointerup',e=>endDrag(e,false));
 document.addEventListener('pointercancel',e=>endDrag(e,true));
 document.addEventListener('click',e=>{const tr=e.target.closest('[data-tray]');if(tr&&!e.target.closest('[data-it]')&&G&&G.fill&&G.V.sel!=null&&G.V.items[G.V.sel].pos!=null)placeItem(G.V.sel,null,false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&G&&G.fill&&G.V.sel!=null){G.V.sel=null;redrawVenn()}const t=e.target.closest&&e.target.closest('.tray [data-it]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const i=+t.dataset.it;G.V.sel=G.V.sel===i?null:i;redrawVenn()}
- if(e.key==='Enter'&&e.target.matches&&e.target.matches('.step.now input')){e.preventDefault();const s=G.steps[G.cur];if(s&&s.check)s.check()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&G&&G.fill&&G.V.sel!=null){G.V.sel=null;redrawVenn()}const t=e.target.closest&&e.target.closest('.tray [data-it]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const i=+t.dataset.it;G.V.sel=G.V.sel===i?null:i;redrawVenn()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('.step.now .mbx')){e.preventDefault();e.stopPropagation();const s=G.steps[G.cur];if(s&&s.check)s.check()}},true);
 
 /* ================= typing set notation ================= */
-document.addEventListener('input',e=>{const t=e.target;if(t.matches('[data-expr]')){const p=t.selectionStart;const N=G.N;
+document.addEventListener('input',e=>{const t=e.target;if(t.matches('[data-expr],[data-tpexpr]'))tidyMF(t);if(t.matches('input[data-expr]')){const p=t.selectionStart;const N=G.N;
   t.value=t.value.replace(/[uU]/g,'∪').replace(/[nN]/g,'∩').replace(/['’‘`]/g,'′').replace(/[a-z]/g,c=>N.includes(c.toUpperCase())?c.toUpperCase():c);try{t.setSelectionRange(p,p)}catch(_){}t.classList.remove('bad')}
- if(t.matches('.setin input')){if(/^\s*\{\s*\}\s*$/.test(t.value))t.value='∅';syncEmpty();t.classList.remove('bad')}
- if(t.matches('.eqrow input,.frin input'))t.classList.remove('bad')});
+ if(t.matches('.setin .mbx')){if(/^\s*\{\s*\}\s*$/.test(val(t)))setVal(t,'∅');syncEmpty()}
+ if(t.matches('.mbx'))t.classList.remove('bad')});
 document.addEventListener('mousedown',e=>{if(e.target.closest('[data-keypad],.setin .btn'))e.preventDefault()});
-function keyIn(k){const inp=document.querySelector('.step.now [data-expr]');if(!inp)return;let a=inp.selectionStart??inp.value.length,b=inp.selectionEnd??a;if(document.activeElement!==inp){a=b=inp.value.length}
- if(k==='clr'){inp.value='';a=0}else if(k==='⌫'){if(a===b&&a>0){inp.value=inp.value.slice(0,a-1)+inp.value.slice(b);a--}else{inp.value=inp.value.slice(0,a)+inp.value.slice(b)}}
- else{inp.value=inp.value.slice(0,a)+k+inp.value.slice(b);a+=k.length}
- inp.classList.remove('bad');if(matchMedia('(pointer:fine)').matches)inp.focus();try{inp.setSelectionRange(a,a)}catch(_){}}
+function keyIn(k){const all=[...document.querySelectorAll('.step.now .mbx')],inp=all.find(x=>x===document.activeElement)||all[0];if(inp)pressKey(inp,k)}
 
 
 /* ================= transparency sheets ================= */
@@ -1112,7 +1214,7 @@ function tpHead(T){if(T.ctx!=='tab')return T.note?`<p class="tp-note">${T.note}<
  <div><p class="tp-h">Try one</p><div class="chips">${tpEx(T).map((x,i)=>`<button type="button" class="chip mth" data-tpa="ex" data-i="${i}">${x.t}</button>`).join('')}</div></div></div></div>`}
 function tpMake(T){const quick=[];T.N.forEach((n,i)=>quick.push(S(i),C(S(i))));const full=T.sheets.length>=6;
  return`<div class="tp-make"><p class="tp-h">Make a sheet</p><div class="chips">${quick.map(e=>`<button type="button" class="chip mth" data-tpa="add" data-x="${esc(fx(e,T.N))}"${full?' disabled':''}>${fx(e,T.N)}</button>`).join('')}</div></div>
- <div class="tp-type"><input class="box expr" data-tpexpr autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="or type one, e.g. (${T.N[0]} ∪ ${T.N[1]})′" aria-label="Set for a new sheet" value="${esc(T.typed)}"><button type="button" class="btn primary" data-tpa="addtyped"${full?' disabled':''}>Make sheet</button></div>
+ <div class="tp-type">${mbox('expr','data-tpexpr','Set for a new sheet',`e.g. (${T.N[0]} ∪ ${T.N[1]})′`,T.typed)}<button type="button" class="btn primary" data-tpa="addtyped"${full?' disabled':''}>Make sheet</button></div>
  <div class="keypad" data-keypad>${T.N.map(n=>`<button type="button" class="k-set" data-tpk="${n}">${n}</button>`).join('')}<button type="button" data-tpk="∪" title="union">∪</button><button type="button" data-tpk="∩" title="intersection">∩</button><button type="button" data-tpk="′" title="complement">′</button><button type="button" data-tpk="(">(</button><button type="button" data-tpk=")">)</button><button type="button" class="k-fn" data-tpk="⌫" aria-label="Delete">⌫</button></div>
  <p class="fb" data-tpfb aria-live="polite"></p>${full?'<p class="help">That is the most sheets you can have. Remove one to make another.</p>':''}`}
 function tpRender(){const T=TPS;if(!T||!T.root)return;const foc=document.activeElement&&document.activeElement.matches&&document.activeElement.matches('[data-tpexpr]');
@@ -1122,7 +1224,7 @@ function tpRender(){const T=TPS;if(!T||!T.root)return;const foc=document.activeE
  <div class="seg" role="group" aria-label="How to combine the sheets"><button type="button" data-tpa="mode" data-m="i" aria-pressed="${T.mode==='i'}"><b>∩</b>Where all overlap</button><button type="button" data-tpa="mode" data-m="u" aria-pressed="${T.mode==='u'}"><b>∪</b>Anywhere coloured</button></div>
  <button type="button" class="btn small${T.hi?' primary':''}" data-tpa="hi" aria-pressed="${T.hi}"${on.length?'':' disabled'}>${T.hi?'Hide highlight':'Highlight result'}</button></div></div>
  <div class="tp-card0"><p class="tp-h"><span>Your sheets</span><span>${T.sheets.length} of 6</span></p><div class="tp-tray">${T.sheets.length?T.sheets.map(x=>tpCard(T,x)).join(''):'<p class="help">No sheets yet. Tap a set below.</p>'}</div>${tpMake(T)}</div></div>`;
- T.fresh=null;if(foc){const i=T.root.querySelector('[data-tpexpr]');if(i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(_){}}}}
+ setupMF(T.root,T.N);T.fresh=null;if(foc){const i=T.root.querySelector('[data-tpexpr]');if(i){i.focus()}}}
 function tpFb(msg){const el=TPS&&TPS.root.querySelector('[data-tpfb]');if(el){el.className='fb hint';el.innerHTML=msg}}
 function tpAddExpr(str){const T=TPS;const r=parseSet(str,T.N);if(r.err){tpFb(perrMsg(r));return false}
  if(r.t==='U'||r.t==='E'){tpFb('A sheet needs a set made from '+T.N.join(', ')+'.');return false}
@@ -1135,11 +1237,11 @@ function tpSlide(T,moves,after){const tb=T.root.querySelector('[data-tptable]');
  setTimeout(()=>{if(TPS!==T)return;if(after)after();tpRender();if(moves.some(([,dx,dy])=>dx===0&&dy===0))tpClick(T)},wait)}
 function tpClick(T){const tb=T.root.querySelector('[data-tptable]');if(tb){tb.classList.remove('click');void tb.offsetWidth;tb.classList.add('click')}}
 function tpScatterSpot(x){const sp=TPSPOT[x.col];return[sp[0],sp[1]]}
-function showTP(){document.querySelector('.grid').hidden=true;$('tpview').hidden=false;document.body.classList.add('tpmode');
- $('modeblurb').textContent='Make clear sheets for sets, drag them around and stack them on the diagram to see unions, intersections and complements.';
- if(!TPTAB){TPTAB=tpNew({L:'2o',N:['A','B'],root:$('tpview'),ctx:'tab'});['A′','B'].forEach(x=>tpAdd(TPTAB,parseSet(x,TPTAB.N)))}
- TPS=TPTAB;tpRender();showST()}
-function hideTP(){document.querySelector('.grid').hidden=false;$('tpview').hidden=true;document.body.classList.remove('tpmode');if(TPS&&TPS.ctx==='tab')TPS=null}
+/* the visualizer sits in the Explore option of the Shade the region tab */
+function showTP(slot){
+ if(TPTAB)TPTAB.root=slot;else{TPTAB=tpNew({L:'2o',N:['A','B'],root:slot,ctx:'tab'});['A′','B'].forEach(x=>tpAdd(TPTAB,parseSet(x,TPTAB.N)))}
+ TPS=TPTAB;tpRender()}
+function hideTP(){if(TPS&&TPS.ctx==='tab')TPS=null}
 function tpPieces(e){if(!e)return{p:[],m:'i'};if(e.t==='i'||e.t==='u'){const flat=[];(function f(x){if(x.t===e.t){f(x.a);f(x.b)}else flat.push(x)})(e);return{p:flat.slice(0,6),m:e.t}}
  if(e.t==='c'&&(e.a.t==='i'||e.a.t==='u')){const r=tpPieces(e.a);r.flip=true;return r}return{p:[e],m:'i'}}
 let tpReturn=null;
@@ -1154,17 +1256,15 @@ function tpOpen(tp){tpClose();tpReturn=document.activeElement;const w=document.c
  else T.note=`Here is the sheet for ${lab(tp.e)}. Drag it onto the diagram${tp.e.t==='c'?`, or make a sheet for ${lab(tp.e.a)} and press Flip to see how the complement works`:''}.`;
  TPS=T;tpRender();w.querySelector('.tp-mh .btn').focus()}
 function tpClose(){const m=document.querySelector('.tp-modal');if(!m)return;m.remove();document.body.classList.remove('tp-open');
- TPS=tab==='tp'?TPTAB:null;if(tpReturn&&document.body.contains(tpReturn))tpReturn.focus();tpReturn=null}
+ TPS=TPTAB&&document.body.contains(TPTAB.root)?TPTAB:null;if(tpReturn&&document.body.contains(tpReturn))tpReturn.focus();tpReturn=null}
 function tpSheet(id){return TPS&&TPS.sheets.find(x=>x.id===id)}
 document.addEventListener('click',e=>{if(!TPS)return;const t=e.target.closest('[data-tpa],[data-tpcard],[data-tpk]');if(!t||!(TPS.root.contains(t)||t.closest('.tp-modal')))return;const T=TPS;
  if(t.dataset.tpcard){const x=tpSheet(+t.dataset.tpcard);if(!x)return;const to=tpSnapped(x)?tpScatterSpot(x):[0,0];if(!tpSnapped(x)){T.sheets=T.sheets.filter(y=>y!==x).concat(x)}tpSlide(T,[[x,to[0],to[1]]],()=>{if(!tpOn(T).length)T.hi=false});return}
- if(t.dataset.tpk){const inp=T.root.querySelector('[data-tpexpr]');if(!inp)return;const k=t.dataset.tpk;let a=inp.selectionStart??inp.value.length,b=inp.selectionEnd??a;if(document.activeElement!==inp){a=b=inp.value.length}
-  if(k==='⌫'){if(a===b&&a>0){inp.value=inp.value.slice(0,a-1)+inp.value.slice(b);a--}else inp.value=inp.value.slice(0,a)+inp.value.slice(b)}else{inp.value=inp.value.slice(0,a)+k+inp.value.slice(b);a+=k.length}
-  T.typed=inp.value;if(matchMedia('(pointer:fine)').matches)inp.focus();try{inp.setSelectionRange(a,a)}catch(_){}return}
+ if(t.dataset.tpk){const inp=T.root.querySelector('[data-tpexpr]');if(!inp)return;pressKey(inp,t.dataset.tpk);T.typed=val(inp);return}
  const a=t.dataset.tpa;
  if(a==='close')return tpClose();
  if(a==='add'){if(tpAddExpr(t.dataset.x))tpRender();return}
- if(a==='addtyped'){const inp=T.root.querySelector('[data-tpexpr]');T.typed=inp?inp.value:'';if(!T.typed.trim())return tpFb('Type a set first, for example '+T.N[0]+'′ ∩ '+T.N[1]+'.');if(tpAddExpr(T.typed)){T.typed='';tpRender()}return}
+ if(a==='addtyped'){const inp=T.root.querySelector('[data-tpexpr]');T.typed=inp?val(inp):'';if(!T.typed.trim())return tpFb('Type a set first, for example '+T.N[0]+'′ ∩ '+T.N[1]+'.');if(tpAddExpr(T.typed)){T.typed='';tpRender()}return}
  if(a==='flip'){const x=tpSheet(+t.dataset.sid);if(x){x.e=x.e.t==='c'?x.e.a:C(x.e);tpRender()}return}
  if(a==='del'){T.sheets=T.sheets.filter(x=>x.id!==+t.dataset.sid);if(!tpOn(T).length)T.hi=false;tpRender();return}
  if(a==='mode'){T.mode=t.dataset.m;tpRender();return}
@@ -1174,10 +1274,10 @@ document.addEventListener('click',e=>{if(!TPS)return;const t=e.target.closest('[
  if(a==='lay'){const l=TPLAYS.find(x=>x.k===t.dataset.k);if(!l||l.k===T.L)return;const keep=T.sheets.map(x=>fx(x.e,T.N));T.L=l.k;T.N=l.N.slice();T.sheets=[];T.hi=false;
   keep.forEach(str=>{const r=parseSet(str,T.N);if(!r.err)tpAdd(T,r)});if(!T.sheets.length)['A′','B'].forEach(x=>tpAdd(T,parseSet(x,T.N)));tpRender();return}
  if(a==='ex'){const x=tpEx(T)[+t.dataset.i];T.sheets=[];T.hi=false;T.mode=x.m;x.s.forEach(str=>tpAdd(T,parseSet(str,T.N)));tpRender();T.root.querySelectorAll('.tp-fl').forEach(el=>el.classList.add('drop'));return}});
-document.addEventListener('input',e=>{const t=e.target;if(!TPS||!t.matches||!t.matches('[data-tpexpr]'))return;const p=t.selectionStart,N=TPS.N;
+document.addEventListener('input',e=>{const t=e.target;if(!TPS||!t.matches||!t.matches('[data-tpexpr]'))return;if(isMF(t)){TPS.typed=val(t);return}const p=t.selectionStart,N=TPS.N;
  t.value=t.value.replace(/[uU]/g,'∪').replace(/[nN]/g,'∩').replace(/['’‘`]/g,'′').replace(/[a-z]/g,c=>N.includes(c.toUpperCase())?c.toUpperCase():c);try{t.setSelectionRange(p,p)}catch(_){}TPS.typed=t.value});
 document.addEventListener('keydown',e=>{if(!TPS)return;if(e.key==='Escape'&&document.querySelector('.tp-modal')){tpClose();return}
- if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-tpexpr]')){e.preventDefault();const b=TPS.root.querySelector('[data-tpa="addtyped"]');if(b)b.click()}});
+ if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-tpexpr]')){e.preventDefault();const b=TPS.root.querySelector('[data-tpa="addtyped"]');if(b)b.click()}},true);
 /* dragging a sheet around the table; it clicks into place when it is close to lined up */
 const TPNEAR=.07;
 document.addEventListener('pointerdown',e=>{if(!TPS||e.button>0)return;const t=e.target.closest('[data-fl]');if(!t||!TPS.root.contains(t))return;const T=TPS,x=tpSheet(+t.dataset.fl);if(!x)return;
@@ -1393,7 +1493,7 @@ const TPLAN=[
 const TABNAME={fill:'Fill the Venn',find:'Find the set',sub:'Subsets',shade:'Shade the region'};
 function tView(v){const show=(id,on)=>{$(id).hidden=!on};
  show('tIntro',v==='pick');show('tRes',v==='result');show('tBar',v==='run');
- document.querySelector('.grid').hidden=v==='pick'||v==='result';if(v!=='none')$('tpview').hidden=true;
+ document.querySelector('.grid').hidden=v==='pick'||v==='result';
  document.body.classList.toggle('testing',v==='run');document.body.classList.toggle('intest',v!=='none')}
 function tLast(){try{return JSON.parse(localStorage.getItem(TKEY)||'null')}catch(e){return null}}
 function tIntro(){if(!PRAC)PRAC={mode,tab};tpClose();csClose();const L=tLast();let who={};try{who=JSON.parse(localStorage.getItem(TWHO)||'{}')}catch(e){}
@@ -1470,7 +1570,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
  if(a==='hint'){s.st.hint=true;renderStepsKeep();return}
  if(a==='show'){s.st.shown=true;completePart();return}
  if(a==='clear'){G.V.shaded=[];G.V.bad=[];redrawVenn();return}
- if(a==='empty'){const i=document.querySelector('.step.now .setin input');if(i){i.value='∅';i.classList.remove('bad');syncEmpty()}return}
+ if(a==='empty'){const i=document.querySelector('.step.now .setin .mbx');if(i){setVal(i,'∅');i.classList.remove('bad');syncEmpty()}return}
  if(a==='key')return keyIn(t.dataset.k);
  if(a==='sym'){s.choice[+t.dataset.r]=t.dataset.y;renderSteps();return}
  if(a==='mc')return s.pick(+t.dataset.i);
@@ -1478,5 +1578,144 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
 $('reset').onclick=()=>{ST={done:{}};saveST();newQ()};
 document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
 newQ();
+</script>
+<script>
+/* ===== Explore kit: small helpers shared by this app's Explore panels =====
+   A panel is {title, lead, w:[widgets], ask, exam}. A widget has
+   st (state), ctl(s) (controls), fig(s) (SVG), out(s) (working), and optional act, click, drag. */
+const XK=(()=>{
+ const n2=(v,d=2)=>{const r=Math.round(v*10**d)/10**d;return(r<0?'−':'')+Math.abs(r).toLocaleString('en-SG',{maximumFractionDigits:d,useGrouping:Math.abs(r)>=10000})};
+ const sf=(v,n=3)=>{if(!v)return'0';const p=n-1-Math.floor(Math.log10(Math.abs(v))),r=Math.round(v*10**p)/10**p;return(r<0?'−':'')+Math.abs(r).toFixed(Math.max(0,p))};
+ const money=v=>'$'+Math.abs(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,(m,o,s)=>s.indexOf('.')>o?' ':'');
+ const M=h=>`<span class="xp-m">${h}</span>`,I=x=>`<i>${x}</i>`;
+ const FR=(a,b)=>`<span class="xp-fr"><span>${a}</span><span>${b}</span></span>`;
+ const RT=x=>`<span class="xp-rt"><svg viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true"><path d="M2 62 L14 54 L30 96 L59 1" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg><span>${x}</span></span>`;
+ const CV=(x,y)=>`<span class="xp-cv"><span><span>${x}</span><span>${y}</span></span></span>`;
+ const MX=R=>`<span class="xp-cv mx"><span style="grid-template-columns:repeat(${R[0].length},auto)">${R.flat().map(x=>`<span>${x}</span>`).join('')}</span></span>`;
+ /* tall brackets round a fraction */
+ const BR=x=>`<span class="xp-cv"><span>${x}</span></span>`;
+ const AR=x=>`<span class="xp-ar"><svg viewBox="0 0 40 8" preserveAspectRatio="none" aria-hidden="true"><path d="M1 4H39M33 1L39 4L33 7" fill="none" stroke="currentColor" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>${x}</span>`;
+ const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+ /* fraction in lowest terms */
+ const Q=(a,b)=>{const g=gcd(a,b)||1;a/=g;b/=g;if(b<0){a=-a;b=-b}return b===1?n2(a):(a<0?'−':'')+FR(Math.abs(a),b)};
+ const ln=(h,t)=>`<div class="xp-ln">${h}${t?`<span class="t">${t}</span>`:''}</div>`;
+ const key=(h,c='')=>`<div class="xp-key ${c}">${h}</div>`;
+ const rng=(k,lab,a,b,step=1)=>`<label>${lab} <input type="range" data-r="${k}" min="${a}" max="${b}" step="${step}"><output data-o="${k}"></output></label>`;
+ const seg=(k,items,lab='')=>`<span>${lab?`<span class="xp-lab">${lab}</span>`:''}<span class="xp-seg" role="group">${items.map(([v,h])=>`<button type="button" data-s="${k}" data-v="${v}">${h}</button>`).join('')}</span></span>`;
+ const btn=(a,h,pri)=>`<button type="button" class="xp-b${pri?' pri':''}" data-a="${a}">${h}</button>`;
+ /* SVG pieces */
+ const svg=(w,h,s,lab='Diagram')=>`<svg viewBox="0 0 ${w} ${h}" role="group" aria-label="${lab}" style="max-width:${w*1.25}px">${s}</svg>`;
+ const L=(x1,y1,x2,y2,c='var(--ink)',w=2,x='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${x}/>`;
+ const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${o.s||18}"${o.c?` style="fill:${o.c}"`:''}${o.b?' font-weight="700"':''}${o.i?' font-style="italic"':''}${o.u?' class="u"':''}>${t}</text>`;
+ const arrow=(x1,y1,x2,y2,c,w=3,x='')=>{const a=Math.atan2(y2-y1,x2-x1),d=Math.hypot(x2-x1,y2-y1);if(d<4)return'';const s=Math.min(13,d*.5),bx=x2-s*.8*Math.cos(a),by=y2-s*.8*Math.sin(a);const p=k=>`${(x2-s*Math.cos(a+k)).toFixed(1)} ${(y2-s*Math.sin(a+k)).toFixed(1)}`;return L(x1,y1,bx,by,c,w,x)+`<path d="M${x2} ${y2}L${p(.42)}L${p(-.42)}Z" fill="${c}"/>`};
+ const handle=(id,x,y,c,lab,r=11)=>`<g data-d="${id}" data-x="${x}" data-y="${y}" tabindex="0" role="button" aria-label="${lab}. Drag it, or use the arrow keys."><circle cx="${x}" cy="${y}" r="24" fill="transparent"/><circle class="hl" cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#fff" stroke-width="3"/></g>`;
+ /* axes: plane(x0,x1,y0,y1,W,H) gives px(), py() and their inverses */
+ const plane=(x0,x1,y0,y1,W,H,p={l:46,r:16,t:16,b:40})=>{const px=x=>p.l+(x-x0)/(x1-x0)*(W-p.l-p.r),py=y=>H-p.b-(y-y0)/(y1-y0)*(H-p.t-p.b);return{px,py,ix:X=>x0+(X-p.l)/(W-p.l-p.r)*(x1-x0),iy:Y=>y0+(H-p.b-Y)/(H-p.t-p.b)*(y1-y0),
+  grid(sx,sy,o={}){let s='';for(let x=Math.ceil(x0/sx)*sx;x<=x1+1e-9;x+=sx){s+=L(px(x),py(y0),px(x),py(y1),'var(--line)',1);if(!o.nx&&(x||!o.cross))s+=T(px(x),py(Math.max(y0,o.cross?0:y0))+20,n2(x),{s:14})}
+   for(let y=Math.ceil(y0/sy)*sy;y<=y1+1e-9;y+=sy){s+=L(px(x0),py(y),px(x1),py(y),'var(--line)',1);if(!o.ny&&(y||!o.cross))s+=T(px(o.cross?0:x0)-8,py(y)+5,n2(y),{s:14,a:'end'})}
+   const ax=o.cross?0:x0,ay=o.cross?0:y0;s+=L(px(x0),py(ay),px(x1),py(ay))+L(px(ax),py(y0),px(ax),py(y1));if(o.cross)s+=T(px(0)-10,py(0)+20,'O',{s:15,i:1});return s}}};
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ let C=null,on=false,was=null,timers=[],view=null;
+ const stop=()=>{timers.forEach(clearInterval);timers=[]};
+ const every=(ms,f)=>{const t=setInterval(()=>{if(f()===false)clearInterval(t)},ms);timers.push(t)};
+ function widget(w,box){const s=w.s=w.s||JSON.parse(JSON.stringify(w.st));
+  box.innerHTML=`<section class="xp-c">${w.h?`<h3>${w.h}</h3>`:''}${w.p?`<p>${w.p}</p>`:''}<div class="xp-ctl"></div><div class="xp-fig"></div></section><section class="xp-c" aria-live="polite"></section>`;
+  const ctl=box.querySelector('.xp-ctl'),fig=box.querySelector('.xp-fig'),out=box.lastElementChild,last={};
+  const put=(el,k,h)=>{if(last[k]!==h){last[k]=h;el.innerHTML=h;el.hidden=!h}};
+  const draw=()=>{if(w.fix)w.fix(s);put(ctl,'c',w.ctl?w.ctl(s):'');
+   ctl.querySelectorAll('[data-r]').forEach(i=>{const k=i.dataset.r;if(+i.value!==s[k])i.value=s[k];const o=ctl.querySelector(`[data-o="${k}"]`);o.innerHTML=w.show&&w.show[k]?w.show[k](s[k],s):n2(s[k])});
+   ctl.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(s[b.dataset.s])===b.dataset.v));
+   const f=document.activeElement&&fig.contains(document.activeElement)&&document.activeElement.closest('[data-d],[data-c]');const fk=f&&(f.dataset.d?`[data-d="${f.dataset.d}"]`:`[data-c="${f.dataset.c}"]`);
+   put(fig,'f',w.fig(s));if(fk){const e=fig.querySelector(fk);if(e&&e!==document.activeElement)e.focus({preventScroll:true})}
+   put(out,'o',w.out(s))};
+  ctl.addEventListener('input',e=>{const k=e.target.dataset.r;if(k){stop();s[k]=+e.target.value;draw()}});
+  box.addEventListener('click',e=>{const t=e.target.closest('[data-s],[data-a],[data-c]');if(!t)return;
+   if(t.dataset.s){stop();const v=t.dataset.v,o=s[t.dataset.s];s[t.dataset.s]=typeof o==='number'?+v:v;if(w.on)w.on(t.dataset.s,s)}
+   else if(t.dataset.a){stop();w.act[t.dataset.a](s,draw)}else w.click(t.dataset.c,s);draw()});
+  const at=e=>{const v=fig.querySelector('svg'),r=v.getBoundingClientRect(),b=v.viewBox.baseVal;const k=Math.min(r.width/b.width,r.height/b.height);return[(e.clientX-r.left-(r.width-b.width*k)/2)/k,(e.clientY-r.top-(r.height-b.height*k)/2)/k]};
+  let d=null;
+  fig.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-d]');if(!t)return;e.preventDefault();stop();const[x,y]=at(e);d={id:t.dataset.d,dx:+t.dataset.x-x,dy:+t.dataset.y-y};fig.setPointerCapture(e.pointerId)});
+  fig.addEventListener('pointermove',e=>{if(!d)return;const[x,y]=at(e);w.drag(d.id,x+d.dx,y+d.dy,s);draw()});
+  ['pointerup','pointercancel'].forEach(n=>fig.addEventListener(n,()=>d=null));
+  fig.addEventListener('keydown',e=>{const c=e.target.closest('[data-c]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();w.click(c.dataset.c,s);draw();return}
+   const t=e.target.closest('[data-d]'),K={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!t||!K)return;e.preventDefault();const g=w.step||[10,10];w.drag(t.dataset.d,+t.dataset.x+K[0]*g[0],+t.dataset.y+K[1]*g[1],s);draw()});
+  draw()}
+ function ask(a){const el=document.createElement('section');el.className='xp-c';el.innerHTML=`<h3>Your turn: predict, then check above</h3><p>${a.q}</p><div class="xp-ops">${a.o.map(([h],i)=>`<button type="button" data-i="${i}">${h}</button>`).join('')}</div><div aria-live="polite"></div>`;
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const o=a.o[+b.dataset.i];b.className=o[1]?'g':'b';el.lastElementChild.innerHTML=key((o[1]?'<b>Yes.</b> ':'<b>Not quite.</b> ')+o[2],o[1]?'ok':'no');if(o[1])el.querySelectorAll('[data-i]').forEach(x=>x.disabled=true)});return el}
+ function exam(x){const el=document.createElement('section');el.className='xp-c';el.innerHTML=`<h3>Use it in an exam question</h3><p class="xp-src">${x.src}</p><div>${x.q}</div><div class="xp-ctl"><button type="button" class="xp-b" aria-expanded="false">Show solution</button></div><div hidden>${x.a}</div>`;
+  const b=el.querySelector('button'),s=el.lastElementChild;s.style.cssText='gap:8px';b.onclick=()=>{s.hidden=!s.hidden;s.style.display=s.hidden?'none':'grid';b.textContent=s.hidden?'Show solution':'Hide solution';b.setAttribute('aria-expanded',!s.hidden)};return el}
+ function render(){stop();const id=C.tab(),P=C.panels[id];view.innerHTML='';if(!P)return;const nat=C.native&&C.native[id];
+  document.body.classList.toggle('xpnat',!!(nat&&nat.keep));
+  const g=document.querySelector(C.before);if(nat&&nat.keep)g.after(view);else g.before(view);
+  if(P.title){const h=document.createElement('div');h.innerHTML=`<h2 class="xp-h">${P.title}</h2><p class="xp-lead">${P.lead||''}</p>`;view.appendChild(h)}
+  if(nat)nat.on(view);
+  (P.w||[]).forEach(w=>{const b=document.createElement('div');b.className='xp-w';view.appendChild(b);widget(w,b)});
+  if(P.ask||P.exam){const b=document.createElement('div');b.className='xp-w';if(P.ask)b.appendChild(ask(P.ask));if(P.exam)b.appendChild(exam(P.exam));view.appendChild(b)}}
+ function sync(){const g=C.group();if(!g)return;let b=g.querySelector('[data-xp-btn]');if(!b){b=document.createElement('button');b.type='button';b.dataset.xpBtn='1';b.textContent='Explore';if(C.cls)b.className=C.cls;g.appendChild(b)}
+  const lv=[...g.querySelectorAll(C.lv)];if(on){const p=lv.find(x=>x.getAttribute('aria-pressed')==='true');if(p)was=lv.indexOf(p);lv.forEach(x=>x.getAttribute('aria-pressed')!=='false'&&x.setAttribute('aria-pressed','false'))}
+  if(b.getAttribute('aria-pressed')!==String(on))b.setAttribute('aria-pressed',String(on))}
+ function show(){on=true;document.body.classList.add('xpon');view.hidden=false;render();sync()}
+ function hide(k){if(!on)return;on=false;stop();const nat=C.native&&C.native[C.tab()];document.body.classList.remove('xpon','xpnat');view.hidden=true;view.innerHTML='';
+  const lv=[...C.group().querySelectorAll(C.lv)],i=k==null?was:k;lv.forEach((x,j)=>x.setAttribute('aria-pressed',String(j===i)));sync();if(C.off)C.off()}
+ function start(c){C=c;view=document.createElement('div');view.id='xpview';view.hidden=true;document.querySelector(c.before).before(view);
+  const st=document.createElement('style');st.textContent=c.hide.split(',').map(x=>'body.xpon '+x.trim()).join(',')+'{display:none!important}'+(c.keep||'');document.head.appendChild(st);
+  sync();new MutationObserver(sync).observe(document.querySelector(c.watch),{childList:true,subtree:true});
+  /* note what was pressed before the app redraws its tab bar, then act once the app has finished */
+  let hit=null;
+  document.addEventListener('click',e=>{const t=e.target,l=t.closest&&t.closest(C.lv);hit=!t.closest?null:t.closest('[data-xp-btn]')?{xp:1}:l?{lv:[...C.group().querySelectorAll(C.lv)].indexOf(l)}:t.closest(C.leave)?{leave:1}:t.closest(C.tabSel)?{tab:1}:null},true);
+  document.addEventListener('click',()=>{const h=hit;hit=null;if(!h)return;if(h.xp){if(!on)show();return}if(!on)return;
+   if('lv' in h){if(h.lv>=0)hide(h.lv)}else if(h.leave)hide();else show()})}
+ return{n2,sf,money,M,I,FR,RT,CV,MX,BR,AR,Q,gcd,ln,key,rng,seg,btn,svg,L,T,arrow,handle,plane,clamp,every,start,show,hide,isOn:()=>on}})();
+
+/* ===== Explore panels: one for each topic tab ===== */
+(()=>{const{n2,M,I,FR,Q,ln,key,rng,seg,btn,svg,L,T,handle,clamp}=XK;
+const PR={m2:['multiples of 2',x=>x%2===0],m3:['multiples of 3',x=>x%3===0],odd:['odd numbers',x=>x%2===1],pr:['prime numbers',x=>[2,3,5,7,11].includes(x)],f12:['factors of 12',x=>12%x===0],g6:['numbers more than 6',x=>x>6]};
+const RN=['only in ξ, outside both circles','in A only','in B only','in both A and B'],RS=['(A ∪ B)′','A ∩ B′','A′ ∩ B','A ∩ B'];
+const lst=a=>a.length?'{'+a.join(', ')+'}':'∅';
+const circ=(x,y,r,c,f=.14)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" fill-opacity="${f}" stroke="${c}" stroke-width="2.6"/>`;
+const frame=(w,h)=>`<rect x="6" y="6" width="${w-12}" height="${h-12}" rx="4" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>`+T(26,34,'ξ',{s:22,i:1});
+const fill={title:'Explore: how the rules sort the numbers',lead:'Change the rule for each set and watch the numbers 1 to 12 move to their regions. Every number belongs in exactly one region.',
+ w:[{st:{a:'m3',b:'f12',sel:6},ctl:()=>seg('a',Object.entries(PR).map(([k,v])=>[k,v[0]]),`${M(I('A'))} =`)+seg('b',Object.entries(PR).map(([k,v])=>[k,v[0]]),`${M(I('B'))} =`),
+  reg(s,x){return(PR[s.a][1](x)?1:0)+(PR[s.b][1](x)?2:0)},
+  fig(s){const R=[[],[],[],[]];for(let x=1;x<=12;x++)R[this.reg(s,x)].push(x);const P=[(i,n)=>[250+(i-(n-1)/2)*36,322],(i,n)=>g(i,n,142,3),(i,n)=>g(i,n,358,3),(i,n)=>g(i,n,250,2)];
+   function g(i,n,cx,c){const r=Math.ceil(n/c),row=Math.floor(i/c),k=Math.min(c,n-row*c);return[cx+(i%c-(k-1)/2)*38,162+(row-(r-1)/2)*38]}
+   const sr=this.reg(s,s.sel);let o=frame(500,350)+circ(180,162,122,'var(--x1)',sr&1?.26:.12)+circ(320,162,122,'var(--x2)',sr&2?.26:.12)+T(76,62,'A',{i:1,s:24,c:'var(--x1)'})+T(424,62,'B',{i:1,s:24,c:'var(--x2)'});
+   R.forEach((a,r)=>a.forEach((x,i)=>{const[X,Y]=P[r](i,a.length),on=x===s.sel;o+=`<g data-c="${x}" tabindex="0" role="button" aria-label="${x}, ${RN[r]}"><circle class="hl" cx="${X}" cy="${Y}" r="16" fill="${on?'var(--ink)':'var(--card)'}" stroke="var(--ink)" stroke-width="1.6"/>${T(X,Y+6,x,{s:17,c:on?'var(--card)':''})}</g>`}));return svg(500,350,o,'Venn diagram of the numbers 1 to 12')},
+  click(c,s){s.sel=+c},
+  out(s){const r=this.reg(s,s.sel),all=[...Array(12)].map((_,i)=>i+1),A=all.filter(PR[s.a][1]),B=all.filter(PR[s.b][1]),U=all.filter(x=>A.includes(x)||B.includes(x)),N=A.filter(x=>B.includes(x));
+   return`<h3>Follow the number ${s.sel}</h3><p class="sm">Tap any number on the diagram.</p><p>Is ${s.sel} in ${M(I('A'))} (${PR[s.a][0]})? <b>${r&1?'Yes':'No'}</b><br>Is ${s.sel} in ${M(I('B'))} (${PR[s.b][0]})? <b>${r&2?'Yes':'No'}</b></p>${key(`So ${s.sel} goes ${r?RN[r]:'outside both circles'}. That region is ${M(RS[r])}.`)}
+   ${ln(`${I('A')} = ${lst(A)}`)}${ln(`${I('B')} = ${lst(B)}`)}${ln(`${I('A')} ∩ ${I('B')} = ${lst(N)}`,'in both')}${ln(`${I('A')} ∪ ${I('B')} = ${lst(U)}`,'in A or B or both')}${ln(`${I('A')}′ = ${lst(all.filter(x=>!A.includes(x)))}`,'everything outside A')}`}}],
+ ask:{q:`${M(I('A'))} = {multiples of 3} and ${M(I('B'))} = {factors of 12}. Which numbers go in the overlap?`,o:[['3, 6 and 12',1,'3, 6 and 12 are multiples of 3 that are also factors of 12.'],['3, 6, 9 and 12',0,'9 is a multiple of 3, but 12 ÷ 9 is not a whole number, so 9 is in A only.'],['1, 2 and 4',0,'These are factors of 12 but not multiples of 3, so they are in B only.']]},
+ exam:{src:'2023 CGS Prelim P1 Q19(a)(i)',q:`<p>${M(`ξ = {${I('x')} : ${I('x')} is an integer and 0 ≤ ${I('x')} &lt; 12}`)}<br>${M(`${I('A')} = {${I('x')} : ${I('x')} is divisible by 4}`)}<br>${M(`${I('B')} = {${I('x')} : ${I('x')} is an integer and −2${I('x')} + 1 ≤ −6}`)}<br>List the set ${M(`${I('A')} ∪ ${I('B')}′`)}.</p>`,a:ln(`${I('A')} = {0, 4, 8}`)+ln(`−2${I('x')} ≤ −7, so ${I('x')} ≥ 3.5`,'flip the sign when dividing by −2')+ln(`${I('B')} = {4, 5, 6, …, 11}, so ${I('B')}′ = {0, 1, 2, 3}`)+ln(`${I('A')} ∪ ${I('B')}′ = {0, 1, 2, 3, 4, 8}`)}};
+const sub={title:'Explore: inside, overlapping or separate?',lead:'Drag circle B. The picture tells you the relationship between the sets. Then switch elements in and out to find every subset of a set.',
+ w:[{h:'Drag circle B',st:{x:330,y:165,r:62},step:[12,12],ctl:()=>btn('in','Put B inside A')+btn('ov','Overlap')+btn('out','Separate'),act:{in(s){s.x=165;s.y=175},ov(s){s.x=270;s.y=165},out(s){s.x=385;s.y=165}},
+  rel(s){const d=Math.hypot(s.x-175,s.y-165);return d+s.r<=112?'sub':d>=112+s.r?'dis':'ov'},
+  fig(s){return svg(500,330,frame(500,330)+circ(175,165,112,'var(--x1)')+T(82,74,'A',{i:1,s:24,c:'var(--x1)'})+`<g data-d="b" data-x="${s.x}" data-y="${s.y}" tabindex="0" role="button" aria-label="Circle B. Drag it, or use the arrow keys."><circle class="hl" cx="${s.x}" cy="${s.y}" r="${s.r}" fill="var(--x2)" fill-opacity=".3" stroke="var(--x2)" stroke-width="2.6"/>${T(s.x,s.y+8,'B',{i:1,s:24,c:'var(--x2)'})}</g>`)},
+  drag(id,x,y,s){s.x=clamp(x,75,425);s.y=clamp(y,75,255)},
+  out(s){const r=this.rel(s),A=I('A'),B=I('B');const o={sub:['B is inside A',`Every element of ${M(B)} is also in ${M(A)}.`,[`${B} ⊂ ${A}`,'B is a proper subset of A'],[`${A} ∩ ${B} = ${B}`,'the overlap is all of B'],[`${A} ∪ ${B} = ${A}`,'B adds nothing new']],
+    dis:['A and B are separate',`No element is in both sets. They are <b>disjoint</b>.`,[`${B} ⊄ ${A}`,'B is not a subset of A'],[`${A} ∩ ${B} = ∅`,'nothing in the overlap'],[`n(${A} ∪ ${B}) = n(${A}) + n(${B})`,'nothing is counted twice']],
+    ov:['A and B overlap',`Some elements of ${M(B)} are in ${M(A)} and some are not.`,[`${B} ⊄ ${A}`,'part of B is outside A'],[`${A} ∩ ${B} ≠ ∅`,'the overlap can hold elements'],[`n(${A} ∪ ${B}) = n(${A}) + n(${B}) − n(${A} ∩ ${B})`,'take off the overlap once']]}[r];return`<h3>${o[0]}</h3><p>${o[1]}</p>`+o.slice(2).map(x=>ln(...x)).join('')}},
+ {h:'Switch elements in and out',p:'Every element has two choices: in the subset, or not in it. Tap the elements to build subsets.',st:{n:3,on:0,seen:[0]},ctl:s=>seg('n',[[1,'1 element'],[2,'2 elements'],[3,'3 elements'],[4,'4 elements']])+btn('all','Show all subsets'),on(k,s){s.on=0;s.seen=[0]},act:{all(s){s.seen=[...Array(2**s.n)].map((_,i)=>i)}},
+  nm(s,m){return lst([...'abcd'].slice(0,s.n).filter((_,i)=>m>>i&1).map(I))},
+  fig(s){let o='';for(let i=0;i<s.n;i++){const x=250+(i-(s.n-1)/2)*110,on=s.on>>i&1;o+=`<g data-c="${i}" tabindex="0" role="button" aria-label="${'abcd'[i]} is ${on?'in':'out'}"><rect class="hl" x="${x-42}" y="16" width="84" height="104" rx="14" fill="${on?'var(--x1)':'var(--paper)'}" stroke="var(--x1)" stroke-width="2.4"/>${T(x,68,'abcd'[i],{i:1,s:38,c:on?'#fff':''})}${T(x,102,on?'in':'out',{u:1,s:16,c:on?'#fff':'var(--ink-soft)'})}</g>`}return svg(500,136,o)},
+  click(c,s){s.on^=1<<+c;if(!s.seen.includes(s.on))s.seen.push(s.on)},
+  out(s){const t=2**s.n;return`<h3>Subsets found: ${s.seen.length} of ${t}</h3><p>Now showing ${M(this.nm(s,s.on))}</p><div class="xp-sub">${s.seen.slice().sort((a,b)=>a-b).map(m=>`<span>${this.nm(s,m)}</span>`).join('')}</div>${ln(`${Array(s.n).fill(2).join(' × ')} = 2<sup>${s.n}</sup> = ${t}`,'2 choices for each element')}${s.seen.length===t?key(`That is all of them. Remember that ${M('∅')} and the whole set count as subsets. Leave out the whole set for <b>proper</b> subsets: ${M(`2<sup>${s.n}</sup> − 1 = ${t-1}`)}.`,'ok'):''}`}}],
+ ask:{q:`${M(`${I('A')} ∩ ${I('B')} = ${I('A')}`)}. Which picture fits?`,o:[['Circle A is inside circle B',1,'If the overlap is all of A, every element of A is in B, so A ⊆ B.'],['Circle B is inside circle A',0,'Then the overlap would be all of B, so A ∩ B = B.'],['A and B do not touch',0,'Then the overlap would be empty: A ∩ B = ∅.']]},
+ exam:{src:'2024 BVSS Prelim P1 Q7(b)',q:`<p>${M(`ξ = {${I('x')} : ${I('x')} is an integer}`)}, ${M(`${I('A')} = {${I('x')} : ${I('x')} ≤ 9}`)} and ${M(`${I('B')} = {2, 4, 6, 8}`)}. State and explain whether the following mathematical statements are true or false.</p><p>(i) ${M(`${I('B')} ⊂ ${I('A')}`)} &emsp; (ii) ${M(`${I('B')} ∈ ${I('A')}`)}</p>`,a:`<p>(i) <b>True.</b> Every element of B (2, 4, 6 and 8) is at most 9, so it is in A.</p><p>(ii) <b>False.</b> B is a set, not an element of A. The symbol ${M('∈')} is only for elements, such as ${M(`2 ∈ ${I('A')}`)}.</p>`}};
+const find={title:'Explore: slide the overlap',lead:'Two clubs share some members. Slide the overlap to see what happens to the other regions, and how big or small the overlap can be.',
+ w:[{st:{t:30,a:18,b:14,x:6},fix(s){s.lo=Math.max(0,s.a+s.b-s.t);s.hi=Math.min(s.a,s.b);s.x=clamp(s.x,s.lo,s.hi)},ctl:()=>rng('a',M(`n(${I('A')})`),1,30)+rng('b',M(`n(${I('B')})`),1,30)+rng('x',M(`n(${I('A')} ∩ ${I('B')})`),0,30)+btn('mn','Smallest overlap')+btn('mx','Largest overlap'),act:{mn(s){s.x=s.lo},mx(s){s.x=s.hi}},
+  fig(s){const o=s.a+s.b-s.x;let g='';for(let i=0;i<30;i++){const A=i<s.a,B=i>=s.a-s.x&&i<o;const X=12+(i%30)*15.9;g+=`<rect x="${X}" y="262" width="14" height="22" rx="2" fill="${A?'var(--x1)':'var(--line)'}" fill-opacity="${A?.8:.5}"/><rect x="${X}" y="288" width="14" height="22" rx="2" fill="${B?'var(--x2)':'var(--line)'}" fill-opacity="${B?.85:.5}"/>`}
+   const f=s.x===0?200:s.x===s.hi?0:120,ra=s.x===s.hi&&s.a<s.b?56:92,rb=s.x===s.hi&&s.b<s.a?56:92,xa=250-f/2-(f===200?0:0),xb=250+f/2,full=f===0;
+   let v=frame(500,350)+circ(xa,128,ra,'var(--x1)')+circ(xb,128,rb,'var(--x2)');
+   if(full){const eq=s.a===s.b,big=Math.max(s.a,s.b)-s.x;v+=T(250,136,s.x,{s:28,b:1})+(eq?'':T(250,62,big,{s:24}))+T(136,62,s.a>=s.b?'A':'B',{i:1,s:22})+(eq?T(364,62,'B',{i:1,s:22}):T(250,100,s.a<s.b?'A':'B',{i:1,s:18}))}
+   else v+=T(xa-(f===200?0:42),136,s.a-s.x,{s:26})+T(xb+(f===200?0:42),136,s.b-s.x,{s:26})+(s.x?T(250,136,s.x,{s:28,b:1}):'')+T(xa-86,54,'A',{i:1,s:22})+T(xb+86,54,'B',{i:1,s:22});
+   return svg(500,350,v+T(460,236,s.t-o,{s:26})+g+T(12,336,'Blue: in A. Orange: in B. 30 people in all.',{a:'start',u:1,s:14}))},
+  out(s){const A=I('A'),B=I('B'),o=s.a+s.b-s.x;return`<h3>${s.t} people altogether</h3>${ln(`n(${A} ∪ ${B}) = ${s.a} + ${s.b} − ${s.x} = ${o}`,'the overlap was counted twice')}${ln(`n((${A} ∪ ${B})′) = ${s.t} − ${o} = ${s.t-o}`,'in neither')}${ln(`Largest n(${A} ∩ ${B}) = ${s.hi}`,'the smaller set fits inside the bigger one')}${ln(`Smallest n(${A} ∩ ${B}) = ${s.lo}`,s.a+s.b>s.t?`${s.a} + ${s.b} − ${s.t}`:'the sets can be separate')}${key(s.x===s.lo&&s.x===s.hi?'Only one overlap is possible here.':s.x===s.hi?'The overlap cannot be bigger than the smaller set.':s.x===s.lo?(s.lo?'If the overlap were any smaller, the two sets together would need more than 30 people.':'The sets do not overlap at all.'):'Look at the bars: where blue sits above orange, those people are in both.')}`}}],
+ ask:{q:`${M('n(ξ) = 30')}, ${M(`n(${I('A')}) = 20`)} and ${M(`n(${I('B')}) = 16`)}. What is the smallest possible value of ${M(`n(${I('A')} ∩ ${I('B')})`)}?`,o:[['0',0,'20 + 16 = 36, which is more than 30. Some people must be in both.'],['6',1,'20 + 16 − 30 = 6 people must be counted twice.'],['16',0,'That is the largest overlap, when B is inside A.']]},
+ exam:{src:'2026 SPS Prelim P1 Q24(a)',q:`<p>${M(`ξ = {${I('x')} : ${I('x')} is an integer, 1 ≤ ${I('x')} ≤ 12}`)}<br>${M(`${I('A')} = {${I('x')} : ${I('x')} is a multiple of 3}`)}<br>${M(`${I('B')} = {${I('x')} : ${I('x')} is a factor of 12}`)}<br>Find ${M(`n(${I('A')} ∪ ${I('B')})′`)}.</p>`,a:ln(`${I('A')} = {3, 6, 9, 12}, ${I('B')} = {1, 2, 3, 4, 6, 12}`)+ln(`${I('A')} ∪ ${I('B')} = {1, 2, 3, 4, 6, 9, 12}`,'7 elements')+ln(`n(${I('A')} ∪ ${I('B')})′ = 12 − 7 = 5`)}};
+const X=I('A'),Y=I('B');
+const shade={ask:{q:`Use the sheets above. Which one covers the same region as ${M(`(${X} ∪ ${Y})′`)}?`,o:[[M(`${X}′ ∩ ${Y}′`),1,`Outside both circles means not in ${M(X)} <b>and</b> not in ${M(Y)}.`],[M(`${X}′ ∪ ${Y}′`),0,`That covers everything except the overlap, so it equals ${M(`(${X} ∩ ${Y})′`)}.`],[M(`${X}′ ∩ ${Y}`),0,`That is only the part of ${M(Y)} outside ${M(X)}.`]]}};
+XK.start({before:'.grid',watch:'.tabsbar',group:()=>document.querySelector('.tabsbar .modes'),lv:'[data-mode]',tabSel:'[data-tab]',tab:()=>tab,hide:'.grid,#modeblurb',leave:'#testBtn',off:hideTP,
+ native:{shade:{on(v){const d=document.createElement('div');d.id='tpslot';d.className='tpview';v.appendChild(d);showTP(d)}}},panels:{fill,sub,find,shade}})})();
 </script>
 </body></html>
