@@ -293,6 +293,7 @@ body.testing [data-act="hint"],body.testing [data-act="sol"],body.testing [data-
   <header class="top">
     <div class="brand">
       <h1><svg viewBox="0 0 44 32" aria-hidden="true"><path d="M3 29 L13 6 L21 29 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M22 29 L35 3 L42 29 Z" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="2.2" stroke-linejoin="round"/></svg>Similarity and Congruency Proofs Lab</h1>
+      <p>Sec 3 · Chapter 9 Congruence and similarity tests · Chapter 10 Area and volume of similar figures and solids</p>
     </div>
     <div class="topR">
       <button class="btn tybtn" id="tOpenBtn" type="button" data-act="ty-open">Test yourself</button>
@@ -1944,14 +1945,14 @@ let TPRAC=null;     /* practice state saved while a test is open */
 let TLAST=null;     /* last results (for Try again) */
 const TKEY='tpl-test-last',TWHO='tpl-test-who';
 const TDEFS={
- proof:{name:'Proofs test',title:'Congruence and similarity proofs',plan:[
+ proof:{name:'Chapter 9: Proofs test',start:'Start Chapter 9 test',title:'Chapter 9: Congruence and similarity proofs',plan:[
   {tab:'cong',mode:'easy',label:'Congruence proof'},
   {tab:'sim',mode:'easy',label:'Similarity proof'},
   {tab:'cong',mode:'medium',label:'Congruence proof with angle properties'},
   {tab:'sim',mode:'medium',label:'Similarity proof, then a length'},
   {tab:'cong',mode:'hard',label:'Congruence proof, exam style'},
   {tab:'sim',mode:'hard',label:'Similarity proof, exam style'}]},
- vol:{name:'Areas & volumes test',title:'Similar areas and volumes',plan:[
+ vol:{name:'Chapter 10: Areas and volumes test',start:'Start Chapter 10 test',title:'Chapter 10: Area and volume of similar figures and solids',plan:[
   {tab:'vol',mode:'easy',label:'From a length ratio'},
   {tab:'vol',mode:'easy',label:'From a length ratio'},
   {tab:'vol',mode:'medium',label:'Working backwards'},
@@ -1969,7 +1970,7 @@ function tLastText(k){const l=(LS.get(TKEY,{})||{})[k];return l?`Last time: ${l.
 function tOpen(){if(TEST)return;if(!TPRAC)TPRAC={tab:ST.tab,mode:ST.mode,q:ST.q,ps:ST.ps};const w=tWho();
  $('#tIntro').innerHTML=`<h2>Test yourself</h2><p>Choose a test. Each question is worth <b>10 points</b>. If you are stuck, <b>Hint</b> and <b>Show solution</b> are there, but they cost some points, and so do wrong attempts. Your practice scores are not changed.</p>
  <div class="tfields"><label>Name<input id="tName" autocomplete="off" value="${esc(w.name)}"></label><label>Class<input id="tClass" autocomplete="off" value="${esc(w.cls)}"></label></div>
- <div class="tcards">${Object.entries(TDEFS).map(([k,d])=>`<div class="tcard"><h3>${d.title}</h3><ol>${d.plan.map(p=>`<li>${p.label} <span class="tlv">(${MODEN[p.mode]})</span></li>`).join('')}</ol><p class="tmeta">${d.plan.length} questions · ${d.plan.length*10} points</p><p class="tlast">${tLastText(k)}</p><button class="btn primary tstart" type="button" data-act="ty-start" data-k="${k}">Start ${d.name.toLowerCase()}</button></div>`).join('')}</div>
+ <div class="tcards">${Object.entries(TDEFS).map(([k,d])=>`<div class="tcard"><h3>${d.title}</h3><ol>${d.plan.map(p=>`<li>${p.label} <span class="tlv">(${MODEN[p.mode]})</span></li>`).join('')}</ol><p class="tmeta">${d.plan.length} questions · ${d.plan.length*10} points</p><p class="tlast">${tLastText(k)}</p><button class="btn primary tstart" type="button" data-act="ty-start" data-k="${k}">${d.start}</button></div>`).join('')}</div>
  <p class="help" id="tNeed">Fill in your name and class to start.</p>
  <div class="row"><button class="btn" type="button" data-act="ty-back">Back to practice</button></div>`;
  tView('pick');tFields();window.scrollTo(0,0)}
