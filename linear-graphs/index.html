@@ -5,6 +5,7 @@
 <title>Coordinate Quest: Coordinates and Linear Graphs</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css">
 <style>
 /* Layout: the question and its graph on the left (sticky on wide screens), the steps to answer on the right. */
 :root{
@@ -178,7 +179,89 @@ body.intest:not(.testing) .grid{display:none}
 @media(max-width:560px){.paper{padding:14px 10px}.gwrap{padding:2px}.step-h{padding:12px 14px}.step-b{padding:0 14px 14px}.amt{width:104px}.amt.sm{width:64px}}
 @media(max-width:560px){.gr .tk{font-size:18px;stroke-width:4px}.gr .at{font-size:17px}.gr .av{font-size:24px}.gr .pl,.gr .ll,.gr .vl{font-size:22px}.gr .pl.bad{font-size:18px}.gr .tl{font-size:18px}.gr .ll.word{font-size:18px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body>
+/* ===== shared features: maths answer boxes, keypad, tabs bar, Explore, cheat sheet ===== */
+:root{--pur:#7C3AED;--pur-soft:#EDE4FD}
+[data-mb]{display:none!important}
+math-field.mb{display:inline-block;vertical-align:middle;min-width:110px;max-width:100%;padding:3px 8px;border:2px dashed var(--acc);border-radius:9px;background:var(--slot,#FFF8E6);color:var(--ink);font-size:21px;text-align:center;--caret-color:var(--acc);--selection-background-color:#C7D2FE;--placeholder-color:#7A879B}
+math-field.mb::part(container){justify-content:center}
+math-field.mb::part(content){justify-content:center}
+math-field.mb:focus-within{outline:none;border-style:solid;background:var(--card);box-shadow:0 0 0 3px var(--acc-soft)}
+math-field.mb::part(virtual-keyboard-toggle),math-field.mb::part(menu-toggle){display:none}
+.bad[data-mb]+math-field.mb{border-color:var(--bad);background:var(--bad-soft)}
+.good[data-mb]+math-field.mb{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+[data-mb]:disabled+math-field.mb{border-style:solid;border-color:var(--ok);background:var(--ok-soft)}
+.frin math-field.mb{min-width:78px;font-size:19px}
+.mbkeys{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-basis:100%}
+.mbkeys button{min-width:44px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:18px var(--f-math);cursor:pointer;padding:2px 8px;display:inline-flex;align-items:center;justify-content:center}
+.mbkeys button:hover{border-color:var(--acc)}
+.mbkeys .ML__latex,.mx .ML__latex{pointer-events:none}
+.mx{display:inline-block;vertical-align:middle;font-size:1.06em;max-width:100%}
+.tabbar{min-width:0;max-width:100%;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:2px solid var(--line)}
+.tabbar .tabs{border-bottom:0;flex:0 1 auto;min-width:0;max-width:100%}
+.tabbar .modes{margin:0 0 6px;flex:none}
+.tabbar .modes #xpBtn{border-left:1px solid var(--line);margin-left:3px}
+.tabbar .modes #xpBtn[aria-pressed="true"]{background:var(--pur);color:#fff}
+body:has(.tpanel:not([hidden])) .tabbar,body:has(#tBar:not([hidden])) .tabbar,body:has(#tBar:not([hidden])) #csOpen{display:none!important}
+.tabbar.noexp .modes{display:none}
+body.exploring .page>.grid,body.exploring #modeblurb,body.exploring .page>.foot{display:none!important}
+.btn.hintb,.btn[data-act="hint"],.hintbtn{background:#FFF6D6;border-color:#EBCB6B;color:#6B4E00}
+.btn.solb,.btn[data-act="show"]{background:#FBE5E9;border-color:#E8A5B1;color:#8E1B30}
+#explore{display:grid;gap:16px;min-width:0}
+#explore h2{margin:0;font:700 26px var(--f-display)}
+.xgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));align-items:start}
+.xcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;gap:12px;min-width:0;align-content:start}
+.xcard h3{margin:0;font:700 19px var(--f-body)}.xcard>p{margin:0;font-size:16px}
+.xctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.xctl label{display:inline-flex;gap:8px;align-items:center;font-weight:600;font-size:16px}
+.xctl input[type=range]{width:160px;accent-color:var(--pur);min-height:32px}
+.xctl output{font:600 20px var(--f-math);min-width:34px;text-align:center}
+.xseg{display:inline-flex;flex-wrap:wrap;gap:4px}
+.xseg button,.xbtn{min-height:42px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:16px;cursor:pointer}
+.xseg button:hover,.xbtn:hover{border-color:var(--pur)}
+.xseg button[aria-pressed="true"]{background:var(--pur);border-color:var(--pur);color:#fff}
+.xv{min-width:0;overflow-x:auto;overflow-y:hidden;display:grid;gap:10px;font-size:18px}
+.xv svg{display:block;max-width:100%;height:auto}
+.xv svg text{font-family:var(--f-body)}.xv svg .m{font-family:var(--f-math)}
+.xv [data-on]{cursor:pointer}
+.xsay{padding:10px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line);font-size:18px;line-height:1.6;overflow-x:auto}
+.xq{border-top:1px dashed var(--line);padding-top:12px;display:grid;gap:8px}
+.xq p{margin:0;font-size:17px}.xq .o{display:flex;flex-wrap:wrap;gap:8px}
+.xq .o button{min-height:44px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;cursor:pointer}
+.xq .o button:hover{border-color:var(--pur)}.xq .o button.y{border-color:var(--ok);background:var(--ok-soft)}.xq .o button.n{border-color:var(--bad);background:var(--bad-soft)}
+.xq .w{font-size:16px;font-weight:600}.xq .w:empty{display:none}.xq .w.y{color:var(--ok)}.xq .w.n{color:var(--bad)}
+.xblk{display:flex;flex-wrap:wrap;gap:5px;align-items:flex-end}
+.xb{width:42px;height:42px;border-radius:9px;display:inline-grid;place-items:center;font:600 20px var(--f-math);color:#fff;background:var(--acc);border:0;padding:0}
+.xb.off{opacity:.22}
+.xt{border-collapse:collapse;font-size:17px}.xt th,.xt td{border:1px solid var(--line);padding:5px 12px;text-align:center}.xt th{background:var(--paper)}.xt .hl{background:var(--pur-soft);font-weight:700}
+.csx-wrap{position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.csbox{background:var(--card);border-radius:16px;border-top:5px solid var(--acc);max-width:1160px;width:100%;padding:18px 22px 24px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.csh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.csh h2{margin:0;font:700 26px var(--f-display)}
+.csg{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.csc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper);display:grid;gap:8px;align-content:start;min-width:0}
+.csc h3{margin:0;font:700 17px var(--f-body);color:var(--acc)}
+.csc p{margin:0;font-size:16px;line-height:1.55}.csc .m{font-size:19px;overflow-x:auto;padding:2px 0}
+.csc .eg{color:var(--ink-soft)}.csc .warn{color:var(--bad);font-weight:600}
+.csc ol,.csc ul{margin:0;padding-left:20px;font-size:16px;line-height:1.55}
+.csc table{border-collapse:collapse;font-size:15px;width:100%}.csc td,.csc th{border:1px solid var(--line);padding:4px 6px;text-align:center}
+.csc svg{display:block;max-width:100%;height:auto;margin-inline:auto}
+.csc svg text{font-family:var(--f-body)}
+body.csopen{overflow:hidden}
+.srcline{margin:0;font-size:14px;font-style:italic;color:var(--ink-soft)}
+@media(max-width:860px){.tabbar .tabs{width:100%}.tabbar .modes{width:auto;max-width:100%;flex-wrap:wrap}}
+@media print{body.csopen .page{display:none!important}body.csopen{overflow:visible}.csx-wrap{position:static;background:none;padding:0;display:block}.csbox{box-shadow:none;border:0;max-width:none}.csh .row{display:none}.csc{break-inside:avoid}}
+.shake[data-mb]+math-field.mb{animation:shake .35s}
+.csc .m .mx{margin:3px 0}
+.fr{align-items:stretch}.fr .fn,.fr .fd{text-align:center}.fr .fn{border-bottom:0}.fr .fd{border-top:1.4px solid currentColor}
+.tabs .ic:has(.fr){height:auto;padding:2px 6px}
+
+.ansrow math-field.mb{min-width:96px!important}
+.tv td.in math-field.mb{min-width:62px!important;padding:3px 4px}
+#explore svg.gr{max-width:560px;width:100%;margin-inline:auto}
+.eyebrow .src{text-transform:none;letter-spacing:.02em;font-size:13px}
+@media(max-width:560px){table.tv th,table.tv td{padding:4px 3px;min-width:36px}.tv td.in math-field.mb{min-width:46px!important;font-size:17px}}
+@media(max-width:560px){:is(#tTable,.ttab) :is(td,th):nth-child(2){display:none}.tqq,.tbl td.tq{min-width:0}:is(#tTable,.ttab) :is(td,th){padding-left:5px;padding-right:5px}:is(#tTable,.ttab) td{overflow-wrap:anywhere}:is(#tTable,.ttab) th{white-space:nowrap}}
+</style><script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
+</head><body>
 <div class="page">
   <header class="top">
     <div class="brand">
@@ -186,7 +269,7 @@ body.intest:not(.testing) .grid{display:none}
       <p>Sec 1 · Chapter 6 Linear functions and graphs. Plot points, draw lines, read graphs and find gradients.</p>
     </div>
     <div class="topR">
-      <div class="toprow"><button class="btn tbtn" id="tOpen" type="button">Test yourself</button></div>
+      <div class="toprow"><button class="btn" id="csOpen" type="button">📋 Cheat sheet</button><button class="btn tbtn" id="tOpen" type="button">📝 Test yourself</button></div>
       <div class="overall" id="overall" aria-live="polite"></div>
     </div>
   </header>
@@ -203,13 +286,15 @@ body.intest:not(.testing) .grid{display:none}
    <button class="btn small" id="tPrev" type="button">‹ Prev</button><div class="tdots" id="tDots"></div><button class="btn small" id="tNextB" type="button">Next ›</button>
    <div class="row" style="margin-left:auto"><button class="btn small hintb" id="tHint" type="button">Hint</button><button class="btn small showb" id="tShow" type="button">Show me</button><button class="btn small soft" id="tQuit" type="button">Quit test</button></div></section>
 
-  <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
-  <div class="levelrow"><span class="lvlab">Level</span>
+  <div class="tabbar">
+    <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
     <div class="modes" role="group" aria-label="Difficulty" id="modes">
       <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
       <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
       <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
-    </div></div>
+      <button type="button" id="xpBtn" aria-pressed="false">🔍 Explore</button>
+    </div>
+  </div>
 
   <main class="grid">
     <section class="paper" aria-label="Question and graph">
@@ -262,6 +347,15 @@ function parseVal(raw){
   m=s.match(/^([+-]?)\s*(\d+\.?\d*|\.\d+)$/); if(m) return (m[1]==='-'?-1:1)*+m[2];
   return NaN;
 }
+/* works out + − × ÷ and brackets, so (9−3)/(5−2) counts as 2 */
+function evalExp(raw){
+  const s=String(raw==null?'':raw).replace(/[−–—]/g,'-').replace(/×/g,'*').replace(/÷/g,'/').replace(/\s+/g,''); let i=0; if(!/^[\d.+\-*/()]+$/.test(s)) return NaN;
+  const sum=()=>{ let v=prod(); while(s[i]==='+'||s[i]==='-'){ const o=s[i++], w=prod(); v=o==='+'?v+w:v-w; } return v; };
+  const prod=()=>{ let v=one(); while(i<s.length&&(s[i]==='*'||s[i]==='/'||s[i]==='(')){ const o=s[i]==='('?'*':s[i++], w=one(); v=o==='*'?v*w:v/w; } return v; };
+  const one=()=>{ if(s[i]==='-'){ i++; return -one(); } if(s[i]==='('){ i++; const v=sum(); if(s[i++]!==')') return NaN; return v; } const m=s.slice(i).match(/^(\d+\.?\d*|\.\d+)/); if(!m) return NaN; i+=m[0].length; return +m[0]; };
+  const v=sum(); return i===s.length&&isFinite(v)?v:NaN;
+}
+const valIn=raw=>{ const v=parseVal(raw); return isNaN(v)?evalExp(raw):v; };
 const fmtTime=mins=>{ mins=Math.round(mins); return String(Math.floor(mins/60)).padStart(2,'0')+String(mins%60).padStart(2,'0'); };
 function parseTime(raw){
   let s=String(raw||'').toLowerCase().replace(/\s+/g,''); const pm=/pm/.test(s); s=s.replace(/a\.?m\.?|p\.?m\.?|hours|hrs|hr|h$/g,'');
@@ -292,7 +386,7 @@ function clip(p,q,c){ // ends of the infinite line through p and q, inside the g
 }
 const f1=v=>Math.round(v*10)/10;
 // labels inside the SVG: HTML italics and fractions become SVG tspans (HTML tags would break the SVG)
-const sv=h=>String(h).replace(/<span class="fr"><span class="fn">(.*?)<\/span><span class="fd">(.*?)<\/span><\/span>/g,'$1/$2').replace(/<i class="v">(.*?)<\/i>/g,'<tspan font-style="italic" font-family="STIX Two Text,Cambria,Times New Roman,serif">$1</tspan>').replace(/<(?!\/?tspan)[^>]+>/g,'');
+const sv=h=>String(h).replace(/<span class="fr"><span class="fn">(.*?)<\/span><span class="fd">(.*?)<\/span><\/span>/g,(_,n,d)=>`<tspan dy="-.5em" font-size="72%" text-decoration="underline">${n}</tspan><tspan dx="-${(.5*(n.length+d.length)/2).toFixed(2)}em" dy="1.14em" font-size="72%">${d}</tspan><tspan dy="-.46em" dx="2">\u200b</tspan>`).replace(/<i class="v">(.*?)<\/i>/g,'<tspan font-style="italic" font-family="STIX Two Text,Cambria,Times New Roman,serif">$1</tspan>').replace(/<(?!\/?tspan)[^>]+>/g,'');
 function itemSvg(it,c,g){
   const X=g.X,Y=g.Y; const cls=it.cls||'';
   switch(it.k){
@@ -478,7 +572,7 @@ function genTable(lv,o={}){
   const tbl=`<div class="tvw"><table class="tv"><tr><th>x</th>${cols.map(cl=>`<td>${fmt(cl.x)}</td>`).join('')}</tr><tr><th>y</th>${cols.map(cl=>`<td>${fmt(cl.y)}</td>`).join('')}</tr></table></div>`;
   return {tab:1,lvl:lv,graph:cfg,title:lv==='easy'?`Draw the graph of ${eq}`:`Table of values for ${eq}`,
     text:lv==='easy'?`The table shows some values of ${X} and ${Y} for the function ${eq}. Plot the points and join them to draw the graph.${tbl}`:`Complete the table of values for ${eq}. Then plot the points and draw the graph for ${X} from ${fmt(xs[0])} to ${fmt(xs[xs.length-1])}.`,
-    sum:`${strip(eq)} for x from ${fmt(xs[0])} to ${fmt(xs[xs.length-1])}${sumExtra}`,stages};
+    sum:`${eq} for x from ${fmt(xs[0])} to ${fmt(xs[xs.length-1])}${sumExtra}`,stages};
 }
 
 /* ================= Tab 3: reading a line ================= */
@@ -527,7 +621,7 @@ function genRead(lv,o={}){
   const stages=[pickStage(m,c,cfg,'x',a),readNum('x',a,ansA),pickStage(m,c,cfg,'y',b),readNum('y',b,ansB)];
   let text=`The graph shows a straight line. Use the graph to find the value of ${Y} when ${X} = ${fmt(a)}, and the value of ${X} when ${Y} = ${fmt(b)}.`;
   if(lv==='medium') text+=` Each small square is 0.5 units.`;
-  let sum=`Line ${strip(eqH(m,c))}: y = ${fmt(ansA.y)} when x = ${fmt(a)}; x = ${fmt(ansB.x)} when y = ${fmt(b)}`;
+  let sum=`Line ${eqH(m,c)}: y = ${fmt(ansA.y)} when x = ${fmt(a)}; x = ${fmt(ansB.x)} when y = ${fmt(b)}`;
   if(lv==='hard'){
     const q=pick([8,10,12,15,20]), h=pick([6,7,9,11].filter(v=>v!==q)), k=r6(m*h+c);
     text=`The graph of ${eqH(m,c)} is drawn for ${X} from ${MINUS}3 to 3. Notice the scale on the ${Y}-axis: each big square is 2 units. Use the graph, then the equation.`;
@@ -561,16 +655,29 @@ function gradStages(m,c,cfg,hard){
       why:v=>{ const r=riseOf(), u=runOf(); if(sx!==1&&near(v,u/sx)) return `You counted squares. Use the scale: each big square on the ${X}-axis is ${sx} units.`; if(near(v,-u)) return 'We always go from left to right, so the run is positive.'; if(near(v,r)&&!near(u,r)) return 'That is the rise. The run is the change across.'; return ''; },
       note:()=>{ const [p,q]=pq(); return `Run = ${fmt(q[0])} ${MINUS} ${p[0]<0?'('+fmt(p[0])+')':fmt(p[0])} = ${fmt(runOf())}`; }}),
     numS('Find the gradient',`Gradient = ${frH('rise','run')} =`,m,'',{
-      hint:()=>`Gradient = rise ÷ run = ${fmt(riseOf())} ÷ ${fmt(runOf())}. You can type a fraction like ${m<0?'-':''}3/2.`,
+      hint:()=>`Gradient = rise ÷ run = ${fmt(riseOf())} ÷ ${fmt(runOf())}. You can also type the working, such as ${frH(fmt(riseOf()),fmt(runOf()))}.`,
       why:v=>{ if(!near(riseOf(),0)&&near(v,runOf()/riseOf())) return 'Upside down! The gradient is rise ÷ run, not run ÷ rise.'; if(near(v,-m)) return `Check the sign: the line slopes ${m>0?'upwards':'downwards'}, so the gradient is ${m>0?'positive':'negative'}.`; return 'Divide the rise by the run.'; },
       note:()=>`Gradient = ${frH(fmt(riseOf()),fmt(runOf()))} = ${fracH(m)}`})];
   {
     st.push(numS(`Read the ${Y}-intercept from the graph`,`${iv('c')} =`,c,'',{help:`The ${Y}-intercept ${iv('c')} is the ${Y}-value where the line cuts the ${Y}-axis.`,why:v=>!near(m,0)&&!near(c,0)&&near(v,-c/m)?`That is where the line cuts the ${X}-axis. The ${Y}-intercept is where it cuts the ${Y}-axis (the up-down axis).`:near(v,-c)&&!near(c,0)?'Check the sign: is the point above or below the x-axis?':'',hint:`The ${Y}-intercept is where the line cuts the ${Y}-axis (where ${X} = 0).${sy!==1?` Use the scale on the ${Y}-axis.`:''}`,hgfx:[{k:'dot',x:0,y:c,cls:'hl',r:7}],note:`The line cuts the ${Y}-axis at ${P(0,c)}, so the ${Y}-intercept is ${fmt(c)}.`}));
-    st.push({type:'eq',title:'Write down the equation of the line',prompt:`Use ${Y} = ${iv('m')}${X} + ${iv('c')}, where ${iv('m')} is the gradient and ${iv('c')} is the ${Y}-intercept.`,ans:{m,c},hint:`${iv('m')} = ${fracH(m)} (the gradient you found) and ${iv('c')} = ${fmt(c)} (the ${Y}-intercept). Type a negative number with −, and a fraction like 3/2.`,note:`${iv('m')} = ${fracH(m)}, ${iv('c')} = ${fmt(c)}, so the equation is ${eqH(m,c)}.`});
+    st.push({type:'eq',title:'Write down the equation of the line',prompt:`Use ${Y} = ${iv('m')}${X} + ${iv('c')}, where ${iv('m')} is the gradient and ${iv('c')} is the ${Y}-intercept.`,ans:{m,c},hint:`${iv('m')} = ${fracH(m)} (the gradient you found) and ${iv('c')} = ${fmt(c)} (the ${Y}-intercept). Type a negative number with −, and a fraction like ${frH(3,2)}.`,note:`${iv('m')} = ${fracH(m)}, ${iv('c')} = ${fmt(c)}, so the equation is ${eqH(m,c)}.`});
   }
   return st;
 }
+/* a real prelim question, with the paper shown above it */
+function realLine(){
+  const cfg=grid(-2,6,-3,9), C={x:3,y:0}, eq=`6${X} + 3${Y} = 18`;
+  return {tab:3,lvl:'hard',src:'Clementi Town Secondary 2015 Prelim P1 Q3',graph:cfg,title:`The line ${eq}`,text:`The line ${eq} crosses the ${X}-axis at ${iv('C')}.<br>(a) Find the coordinates of point ${iv('C')}.<br>(b) Find the gradient of the line.`,
+    sum:`Line ${eq}: C(3, 0), gradient −2`,
+    stages:[chipsStage(`(a) What is true at every point on the ${X}-axis?`,'',[{h:`${Y} = 0`,ok:true,m:1},{h:`${X} = 0`,m:1,why:`${X} = 0 is true on the ${Y}-axis. On the ${X}-axis you have not moved up or down.`},{h:`${X} = ${Y}`,m:1,why:`Look at a point on the ${X}-axis such as ${P(5,0)}.`}],{note:`At ${iv('C')}, ${Y} = 0.`}),
+      Object.assign(coordStage('',C,`(a) Write down the coordinates of ${iv('C')}`),{hint:`Put ${Y} = 0 into the equation: 6${X} + 3(0) = 18, so 6${X} = 18.`,note:`6${X} = 18, so ${X} = 3 and ${iv('C')} is ${P(3,0)}.`}),
+      numS(`(b) Find a second point: what is ${Y} when ${X} = 0?`,`${Y} =`,6,'',{hint:`6(0) + 3${Y} = 18, so 3${Y} = 18.`,note:`The line cuts the ${Y}-axis at ${P(0,6)}.`}),
+      {type:'plot',title:'(b) Plot the two points',prompt:'Click on the grid to plot each point, in order.',targets:[{x:3,y:0,lab:'C'},{x:0,y:6,lab:'D'}]},
+      {type:'line',title:'(b) Draw the line',prompt:'Click the two points you plotted.',target:{k:'fn',m:-2,c:6,from:-1,to:4,eq},hint:'Click the crosses at C and D.',note:`This is the graph of ${eq}.`},
+      numS('(b) Find the gradient of the line',`Gradient = ${frH('rise','run')} =`,-2,'',{hgfx:[{k:'tri',p:[0,6],q:[3,0],rl:'rise = −6',ul:'run = 3'}],hint:`From ${P(0,6)} to ${P(3,0)} the line goes down 6 and right 3. You can type the working, such as ${frH('0 − 6','3 − 0')}.`,why:v=>near(v,2)?'The line slopes downwards from left to right, so the gradient is negative.':near(v,-.5)?'Upside down! The gradient is rise ÷ run.':'',note:`Gradient = ${frH('0 − 6','3 − 0')} = ${frH('−6','3')} = −2`})]};
+}
 function genGrad(lv,o={}){
+  if(lv==='hard'&&!o.v&&Math.random()<.2) return realLine();
   if(lv==='hard'&&(o.v==='special'||(!o.v&&Math.random()<.3))) return genSpecial();
   let cfg,m,c,pts,kind='';
   for(let t=0;t<3000;t++){
@@ -584,7 +691,7 @@ function genGrad(lv,o={}){
   const text=lv==='hard'?`Find the gradient of the line. Then read its ${Y}-intercept and write down its equation. Look carefully at the scale on ${kind==='xs'?`the ${X}-axis: each big square is 2 units`:`the ${Y}-axis: each big square is 2 units`}.`
     :`Find the gradient of the straight line by choosing two points on it and working out ${frH('rise','run')}. Then read the ${Y}-intercept ${iv('c')} from the graph and write down the equation in the form ${Y} = ${iv('m')}${X} + ${iv('c')}.`;
   return {tab:3,lvl:lv,graph:cfg,base:[{k:'inf',p:[0,c],q:[1,m+c],cls:'given'}],title:'Gradient and equation of a line',text,
-    sum:`Line ${strip(eqH(m,c))}: gradient ${fracT(m)}, y-intercept ${fmt(c)}`,stages:gradStages(m,c,cfg,lv==='hard')};
+    sum:`Line ${eqH(m,c)}: gradient ${fracH(m)}, y-intercept ${fmt(c)}`,stages:gradStages(m,c,cfg,lv==='hard')};
 }
 function genSpecial(){
   const cfg=grid(-6,6,-6,6); const k=pick([-1,1])*rnd(1,4), h=pick([-1,1])*rnd(1,4);
@@ -786,7 +893,7 @@ function allItems(){
 }
 function render(){
   const T=TABS[Q.tab];
-  $('eyebrow').textContent=TEST?`Test question ${TEST.i+1} of ${TPLAN.length} · ${TPLAN[TEST.i].label}`:`${T.name} · ${cap(Q.lvl)}`;
+  $('eyebrow').textContent=TEST?`Test question ${TEST.i+1} of ${TPLAN.length} · ${TPLAN[TEST.i].label}`:`${T.name} · ${cap(Q.lvl)}${Q.src?' · '+Q.src:''}`;
   $('qTitle').innerHTML=Q.title; $('qText').innerHTML=Q.text?`<div class="problem">${Q.text}</div>`:'';
   renderGraph(); renderSteps(); renderFinish(); renderTabs();
   $('ideas').innerHTML=T.ideas.map(s=>`<li>${s}</li>`).join('');
@@ -805,7 +912,7 @@ function renderGraph(){
   const gf=$('gfb'); gf.className='fb '+(live?G.fb.c:''); gf.innerHTML=live?G.fb.h:'';
 }
 function renderTabs(){
-  $('tabs').innerHTML=TABS.map((t,i)=>`<button role="tab" type="button" data-tab="${i}" aria-selected="${i===tab}"><span class="ic">${t.ic}</span>${t.name}${store.solved[i]?`<span class="tc">${store.solved[i]}</span>`:''}</button>`).join('');
+  $('tabs').innerHTML=TABS.map((t,i)=>`<button role="tab" type="button" data-tab="${i}" aria-selected="${i===tab}"><span class="ic">${t.ic}</span>${i+1}. ${t.name}${store.solved[i]?`<span class="tc">${store.solved[i]}</span>`:''}</button>`).join('');
   const tot=store.solved.reduce((a,b)=>a+b,0);
   $('overall').textContent=tot?`Questions solved: ${tot}`:'Pick a part and start graphing.';
 }
@@ -869,7 +976,7 @@ function wrong(i,msg,keys){ const g=G.st[i]; g.badk=keys||[]; setFb(msg,'bad'); 
   const e=document.querySelector(`[data-st="${i}"][data-k="${(keys&&keys[0])||'v'}"]`)||document.querySelector(`[data-st="${i}"][data-k]`); if(e){ e.classList.add('shake'); if(kbd) e.focus({preventScroll:true}); } kbd=false; }
 function check(i){
   if(i!==G.si) return; const st=Q.stages[i], g=G.st[i]; g.badk=[];
-  if(st.type==='num'){ const v=parseVal(g.vals.v); if(isNaN(v)) return wrong(i,'Type a number, for example 3, −2, 1.5 or 3/2.');
+  if(st.type==='num'){ const v=valIn(g.vals.v); if(isNaN(v)) return wrong(i,`Type a number, for example 3, −2, 1.5 or ${frH(3,2)}.`);
     const a=valOf(st.ans); if(near(v,a,st.tol||1e-6)) return advance();
     return wrong(i,(st.why&&st.why(v))||'Not quite. Try again, or use a hint.'); }
   if(st.type==='time'){ const v=parseTime(g.vals.v); if(isNaN(v)) return wrong(i,'Type a time in 24-hour form, for example 0930 or 1415.');
@@ -881,7 +988,7 @@ function check(i){
     const bad=[]; if(!near(x,a.x)) bad.push('x'); if(!near(y,a.y)) bad.push('y');
     if(near(Math.abs(x),Math.abs(a.x))&&near(Math.abs(y),Math.abs(a.y))) return wrong(i,`Check the sign${bad.length>1?'s':''}. Left of the ${Y}-axis, ${X} is negative. Below the ${X}-axis, ${Y} is negative.`,bad);
     return wrong(i,bad.length>1?'Not quite. Count the squares from the origin again.':`The ${bad[0]}-coordinate is not right. Count again from the origin.`,bad); }
-  if(st.type==='eq'){ const m=parseVal(g.vals.m), c=parseVal(g.vals.c), a=valOf(st.ans); if(isNaN(m)||isNaN(c)) return wrong(i,'Type a number in each box (use − for a negative number).',isNaN(m)?['m']:['c']);
+  if(st.type==='eq'){ const m=valIn(g.vals.m), c=valIn(g.vals.c), a=valOf(st.ans); if(isNaN(m)||isNaN(c)) return wrong(i,'Type a number in each box (use − for a negative number).',isNaN(m)?['m']:['c']);
     const okm=near(m,a.m), okc=near(c,a.c); if(okm&&okc) return advance();
     if(near(m,a.c)&&near(c,a.m)) return wrong(i,`Swapped: the gradient goes in front of ${X}, the ${Y}-intercept is the number on its own.`,['m','c']);
     return wrong(i,!okm&&!okc?'Both numbers need another look.':!okm?'The gradient (the number in front of x) is not right.':`The ${Y}-intercept (the number on its own) is not right. Check its sign.`,[!okm?'m':'',!okc?'c':''].filter(Boolean)); }
@@ -1056,7 +1163,7 @@ function tFinish(){
   try{localStorage.setItem(TKEY,JSON.stringify({score:sc,n:TPLAN.length,when:Date.now()}))}catch(e){};try{window.HubProgress&&HubProgress.test(sc*10, TPLAN.length*10)}catch(_hp){}
   $('tScore').textContent=`${fmtScore(sc)} out of ${TPLAN.length}`;
   $('tCounts').textContent=`${cnt('c')} correct · ${cnt('p')} partly correct · ${cnt('x')} incorrect`;
-  $('tTable').innerHTML='<tr><th>#</th><th>Type</th><th>Question</th><th>Mark</th><th>Help used</th></tr>'+rows.map((r,j)=>`<tr><td>${j+1}</td><td>${r.label}</td><td>${esc(r.eq)}</td><td class="rc ${r.res}">${r.res==='c'?'1':r.res==='p'?'½':'0'}</td><td>${r.shown?'Show me':r.hint?'Hint':'None'}</td></tr>`).join('');
+  $('tTable').innerHTML='<tr><th>#</th><th>Type</th><th>Question</th><th>Mark</th><th>Help used</th></tr>'+rows.map((r,j)=>`<tr><td>${j+1}</td><td>${r.label}</td><td>${r.eq.replace(/(^|[ ;,])([xy])(?=[ ,;])/g,(_,a,b)=>a+iv(b))}</td><td class="rc ${r.res}">${r.res==='c'?'1':r.res==='p'?'½':'0'}</td><td>${r.shown?'Show me':r.hint?'Hint':'None'}</td></tr>`).join('');
   TEST=null; tView('result');
 }
 let quitArm=0;
@@ -1069,6 +1176,212 @@ $('tDots').addEventListener('click',e=>{ const d=e.target.closest('[data-j]'); i
 $('tDots').addEventListener('keydown',e=>{ const d=e.target.closest('[data-j]'); if(d&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); tGo(+d.dataset.j); } });
 
 newQuestion();
+</script>
+<script>
+/* ===== shared features: maths answer boxes, keypad, Explore, cheat sheet =====
+   The same block is used by the six Sec 1 apps (Ch 1 to 6). Each app calls KIT({...}) once with its own
+   keypad, Explore demos and cheat sheet.
+   Maths answer boxes: every answer <input> the app draws is hidden and a MathLive <math-field> sits right
+   after it. What the student types is written back to the input as plain text (3/4, x^2), so the app's own
+   checking code does not change. If MathLive cannot load, the plain inputs still work. */
+const KIT=(()=>{
+const HASML=!!(window.MathfieldElement&&window.customElements&&customElements.get('math-field'));
+if(HASML){MathfieldElement.fontsDirectory='https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/';MathfieldElement.soundsDirectory=null}
+/* typeset LaTeX, used as M`\frac{1}{2}` */
+function M(s,...v){const t=typeof s==='string'?s:String.raw(s,...v);
+ try{return `<span class="mx">${window.MathLive?MathLive.convertLatexToMarkup(t,{defaultMode:'inline-math'}):MathfieldElement&&t}</span>`}catch(e){return `<span class="mx">${t}</span>`}}
+
+const MBSEEN=new Map();/* plain text -> the LaTeX the student typed, so a redrawn box shows exactly the same thing */
+function mbPlain(L){let i=0;const s=L;
+ const arg=()=>{while(s[i]===' ')i++;if(s[i]==='{'){i++;const r=run('}');i++;return r}if(s[i]==='\\'){return cmd()}return s[i++]||''};
+ const whole=t=>{if(t[0]!=='(')return false;let d=0;for(let j=0;j<t.length;j++){if(t[j]==='(')d++;if(t[j]===')'&&--d===0)return j===t.length-1}return false};
+ const wrap=t=>/^[-−]?[\w.]*$/.test(t)||whole(t)?t:`(${t})`;
+ function frac(out){const a=arg(),b=arg();if(!a&&!b)return'';const nx=s.slice(i).replace(/^(\\,|\s)+/,'');const core=wrap(a)+'/'+wrap(b);
+  if(/\d$/.test(out))return' '+core;/* mixed number */
+  return /^([a-zA-Z(]|\\left\()/.test(nx)?`(${core})`:core}
+ function cmd(out=''){const m=/^\\([a-zA-Z]+|.)/.exec(s.slice(i));i+=m?m[0].length:1;const c=m?m[1]:'';
+  if(/^[dt]?frac$/.test(c))return frac(out);
+  if(c==='sqrt'){let n='';if(s[i]==='['){const e=s.indexOf(']',i);n=s.slice(i+1,e);i=e+1}return(n==='3'?'cbrt':'sqrt')+`(${arg()})`}
+  if(c==='placeholder'){if(s[i]==='[')i=s.indexOf(']',i)+1;arg();return''}
+  if(/^(text|mathrm|operatorname|mathit|mathbf)$/.test(c))return arg();
+  return{times:'×',cdot:'×',ast:'×',div:'÷',lbrace:'{',rbrace:'}',lbrack:'[',rbrack:']',lparen:'(',rparen:')',' ':' ',':':' ',';':' ',colon:':',degree:'°',circ:'°',pi:'π',minus:'-','%':'%','$':'$'}[c]||''}
+ function run(end){let o='';while(i<s.length&&s[i]!==end){const ch=s[i];
+   if(ch==='\\')o+=cmd(o);
+   else if(ch==='^'){i++;const p=arg();if(p)o+=p==='°'?p:'^'+(/^\d+$|^[a-z]$/.test(p)?p:`(${p})`)}
+   else if(ch==='{'){i++;o+=run('}');i++}
+   else if(ch==='~'){o+=' ';i++}
+   else if(ch==='*'){o+='×';i++}
+   else{if(ch!==' ')o+=ch;i++}}
+  return o}
+ return run('').replace(/\s+/g,' ').trim()}
+function mbLatex(t){t=String(t==null?'':t);if(!t)return'';if(MBSEEN.has(t))return MBSEEN.get(t);
+ const atom='(\\((?:[^()]|\\([^()]*\\))*\\)|[\\d.]+[a-z]?|[a-z])',un=x=>/^\(.*\)$/.test(x)?x.slice(1,-1):x;
+ return t.replace(/−/g,'-').replace(/\^\(([^()]*)\)/g,'^{$1}').replace(/\^(-?\w+)/g,'^{$1}')
+  .replace(/(\d) (?=\d+\s*\/)/g,'$1')
+  .replace(new RegExp(atom+'\\s*/\\s*'+atom,'gi'),(m,a,b)=>`\\frac{${un(a)}}{${un(b)}}`)
+  .replace(/×/g,'\\times ').replace(/÷/g,'\\div ').replace(/π/g,'\\pi ')}
+const mbPh=t=>!t?'':/[a-z]{2,}/i.test(t.replace(/^e\.g\.\s*/,''))?`\\text{${t}}`:/^e\.g\./.test(t)?`\\text{e.g. }${mbLatex(t.replace(/^e\.g\.\s*/,''))}`:mbLatex(t);
+
+const IVAL=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+const COARSE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+function mbUpgrade(inp,cfg){
+ if(inp._mf||!inp.isConnected)return;
+ const cs=getComputedStyle(inp),w=inp.offsetWidth,h=inp.offsetHeight,had=document.activeElement===inp;
+ const mf=document.createElement('math-field');inp._mf=mf;mf._inp=inp;mf.className='mb';
+ mf.setAttribute('math-virtual-keyboard-policy',COARSE?'auto':'manual');
+ mf.setAttribute('aria-label',inp.getAttribute('aria-label')||'Your answer');if(inp.title)mf.title=inp.title;
+ if(w)mf.style.minWidth=Math.min(w,320)+'px';if(h)mf.style.minHeight=h+'px';if(w)mf.style.fontSize=cs.fontSize;
+ if(inp.placeholder)mf.setAttribute('placeholder',mbPh(inp.placeholder));
+ inp.setAttribute('data-mb','');inp.tabIndex=-1;inp.insertAdjacentElement('afterend',mf);
+ try{mf.inlineShortcuts={};mf.smartFence=true;mf.smartMode=false;mf.mathModeSpace='\\ ';mf.menuItems=[];mf.popoverPolicy='off';mf.environmentPopoverPolicy='off'}catch(e){}
+ const set=v=>{const p=mf.value;if(mbPlain(p)!==v)mf.setValue(mbLatex(v),{silenceNotifications:true})};
+ if(IVAL.get.call(inp))set(IVAL.get.call(inp));
+ if(inp.disabled||inp.readOnly)mf.readOnly=true;
+ Object.defineProperty(inp,'value',{configurable:true,get(){return IVAL.get.call(inp)},set(v){v=String(v==null?'':v);IVAL.set.call(inp,v);set(v)}});
+ Object.defineProperty(inp,'placeholder',{configurable:true,get(){return inp.getAttribute('placeholder')||''},set(v){if(v===inp.getAttribute('placeholder'))return;inp.setAttribute('placeholder',v);mf.setAttribute('placeholder',mbPh(v))}});
+ inp.focus=()=>mf.focus();inp.select=()=>mf.executeCommand('selectAll');inp.setSelectionRange=()=>{};
+ /* MathLive reports typing a moment late, so the box is read again on Enter and when it loses focus */
+ const sync=()=>{const L=mf.value,p=mbPlain(L);MBSEEN.set(p,L);if(p===IVAL.get.call(inp))return;IVAL.set.call(inp,p);inp.dispatchEvent(new Event('input',{bubbles:true}))};
+ mf.addEventListener('input',e=>{e.stopPropagation();sync()});mf.addEventListener('focusout',()=>{if(inp.isConnected)sync()});
+ mf.addEventListener('change',e=>e.stopPropagation());
+ mf.addEventListener('keydown',e=>e.stopPropagation());
+ mf.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();sync();inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))}},true);
+ mf.addEventListener('focusin',()=>{KITLAST=mf});
+ if(had)mf.focus();
+}
+let KITLAST=null;
+const KEYS={neg:['-','-','minus sign'],frac:['\\frac{\\square}{\\square}','\\frac{#@}{#?}','fraction'],mixed:['1\\frac{\\square}{\\square}','\\frac{#?}{#?}','fraction part of a mixed number'],sq:['\\square^{2}','#@^{2}','squared'],pow:['\\square^{n}','#@^{#?}','power'],
+ times:['\\times','\\times','times'],plus:['+','+','plus'],br:['(\\;)','\\left(#?\\right)','brackets'],eq:['=','=','equals'],comma:[',',',','comma'],colon:[':',':','colon'],dot:['.','.','decimal point'],
+ lt:['\\leftarrow',null,'move left','moveToPreviousChar'],rt:['\\rightarrow',null,'move right','moveToNextChar'],bk:['⌫',null,'delete','deleteBackward']};
+function mbKeys(list,scope){const b=document.createElement('div');b.className='mbkeys';b.setAttribute('role','group');b.setAttribute('aria-label','Maths keypad');
+ list.forEach(k=>{const d=KEYS[k]||[k,k,k];const x=document.createElement('button');x.type='button';x.title=d[2];x.setAttribute('aria-label',d[2]);x.innerHTML=k==='bk'?'⌫':M(d[0]);
+  x.addEventListener('pointerdown',e=>e.preventDefault());x.addEventListener('mousedown',e=>e.preventDefault());
+  x.addEventListener('click',e=>{e.stopPropagation();const all=[...scope.querySelectorAll('math-field.mb')].filter(f=>!f.readOnly);if(!all.length)return;
+   const f=all.includes(KITLAST)?KITLAST:all.find(f=>!f.value)||all[0];f.focus();KITLAST=f;
+   if(d[3])f.executeCommand(d[3]);else f.executeCommand(['insert',d[1],{focus:true,selectionMode:'placeholder'}])});b.appendChild(x)});
+ return b}
+function mbSweep(cfg){
+ const ins=[...document.querySelectorAll('.page input')].filter(i=>!i._mf&&i.matches(cfg.boxes)&&!i.closest('#explore,.csx-wrap,.twho')&&i.id!=='tName'&&i.id!=='tClass'&&i.offsetWidth);
+ ins.forEach(i=>mbUpgrade(i,cfg));
+ const scopes=new Set(ins.map(i=>i.closest(cfg.scope)).filter(Boolean));
+ scopes.forEach(sc=>{let ks=[];sc.querySelectorAll('input[data-mb]').forEach(i=>{if(!i.disabled)cfg.keys(i).forEach(k=>{if(!ks.includes(k))ks.push(k)})});
+  const old=sc.querySelector('.mbkeys');if(old)old.remove();if(!ks.length)return;
+  const pad=mbKeys([...ks,'lt','rt','bk'],sc);const last=[...sc.querySelectorAll('math-field.mb')].pop();
+  let at=last;const stop=cfg.row||'.eqrow,.frow,.row,.amtrow,.ansrow,table,.tblw,p,label';let r=last.closest(stop);while(r&&sc.contains(r)&&r!==sc){at=r;r=r.parentElement&&r.parentElement.closest(stop)}
+  at.insertAdjacentElement('afterend',pad)})}
+
+/* ---- Explore: small demos with sliders and buttons ----
+   demo = {t:title, p:instruction, s:{start values}, c:[controls], v:S=>picture, on:{action(S,arg)}, q:[{a:question,o:[options],k:correct,w:why}]}
+   controls: ['r',key,label,min,max,step]  ['s',key,label,[[value,text]...]]  ['b',action,label] */
+const fmN=n=>String(n).replace('-','−');
+function xDemo(d){const S=JSON.parse(JSON.stringify(d.s||{}));const c=document.createElement('section');c.className='xcard';
+ c.innerHTML=`<h3>${d.t}</h3><p>${d.p}</p><div class="xctl"></div><div class="xv" aria-live="polite"></div>${d.q?`<div class="xq"><p></p><div class="o"></div><p class="w" aria-live="polite"></p></div>`:''}`;
+ const ctl=c.querySelector('.xctl'),v=c.querySelector('.xv');
+ const draw=()=>{v.innerHTML=d.v(S);ctl.querySelectorAll('[data-r]').forEach(i=>{i.nextElementSibling.textContent=fmN(S[i.dataset.r]);if(+i.value!==S[i.dataset.r])i.value=S[i.dataset.r]});
+  ctl.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(S[b.dataset.s])===b.dataset.v))};
+ (d.c||[]).forEach(k=>{
+  if(k[0]==='r'){const l=document.createElement('label');l.innerHTML=`<span>${k[2]}</span><input type="range" data-r="${k[1]}" min="${k[3]}" max="${k[4]}" step="${k[5]||1}"><output></output>`;const i=l.querySelector('input');i.value=S[k[1]];i.oninput=()=>{S[k[1]]=+i.value;if(d.fix)d.fix(S,k[1]);draw()};ctl.appendChild(l)}
+  else if(k[0]==='s'){const g=document.createElement('div');g.className='xseg';g.setAttribute('role','group');g.setAttribute('aria-label',(k[2]||'Choose').replace(/<[^>]+>/g,''));g.innerHTML=k[3].map(o=>`<button type="button" data-s="${k[1]}" data-v="${o[0]}">${o[1]}</button>`).join('');
+   g.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const o=k[3].find(o=>String(o[0])===b.dataset.v);S[k[1]]=o[0];if(d.fix)d.fix(S,k[1]);draw()};ctl.appendChild(g)}
+  else{const b=document.createElement('button');b.type='button';b.className='xbtn';b.innerHTML=k[2];b.onclick=()=>{d.on[k[1]](S,k[3]);draw()};ctl.appendChild(b)}});
+ if(!ctl.children.length)ctl.remove();
+ v.addEventListener('click',e=>{const x=e.target.closest('[data-on]');if(!x)return;const[a,...r]=x.dataset.on.split(':');d.on[a](S,r.join(':'));draw()});
+ v.addEventListener('keydown',e=>{const x=e.target.closest('[data-on]');if(x&&x.tagName!=='BUTTON'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const[a,...r]=x.dataset.on.split(':');d.on[a](S,r.join(':'));draw()}});
+ if(d.q){let n=0;const box=c.querySelector('.xq'),show=()=>{const q=d.q[n%d.q.length];box.querySelector('p').innerHTML='<b>Predict:</b> '+q.a;const w=box.querySelector('.w');w.className='w';w.textContent='';
+   box.querySelector('.o').innerHTML=q.o.map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join('');};
+  box.querySelector('.o').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.nx){n++;show();return}const q=d.q[n%d.q.length],ok=+b.dataset.i===q.k,w=box.querySelector('.w');b.className=ok?'y':'n';w.className='w '+(ok?'y':'n');w.innerHTML=ok?'Yes. '+q.w:'Not quite. Try it on the picture above, then choose again.';
+   if(ok){box.querySelectorAll('.o button').forEach(x=>x.disabled=true);if(d.q.length>1)box.querySelector('.o').insertAdjacentHTML('beforeend','<button type="button" data-nx="1">Another one</button>')}};show()}
+ draw();return c}
+
+const TEX=M;
+function KIT(cfg){
+ const page=document.querySelector('.page'),$k=s=>document.querySelector(s);
+ cfg.boxes=cfg.boxes||'input.box,input.amt,input.exp';cfg.scope=cfg.scope||'.step';cfg.keys=cfg.keys||(()=>[]);
+ /* Explore */
+ const xp=document.createElement('section');xp.id='explore';xp.hidden=true;xp.setAttribute('aria-label','Explore');$k('.page>.grid').insertAdjacentElement('beforebegin',xp);
+ const btn=$k('#xpBtn'),modes=btn.parentElement;let on=false,shown=null,lastMode=null;
+ const fill=()=>{const t=cfg.tab(),e=cfg.explore[t];$k('.tabbar').classList.toggle('noexp',!e);if(!on||shown===t)return;if(!e){leave();return}shown=t;xp.innerHTML=`<h2>Explore: ${e.h}</h2><div class="xgrid"></div>`;const g=xp.querySelector('.xgrid');e.d.forEach(d=>g.appendChild(xDemo(d)))};
+ const enter=()=>{if(on)return;on=true;shown=null;lastMode=modes.querySelector('[data-mode][aria-pressed="true"]');document.body.classList.add('exploring');xp.hidden=false;btn.setAttribute('aria-pressed','true');modes.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed','false'));fill()};
+ function leave(b){if(!on)return;on=false;document.body.classList.remove('exploring');xp.hidden=true;btn.setAttribute('aria-pressed','false');const m=b||lastMode;modes.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===m))}
+ btn.onclick=e=>{e.stopPropagation();enter()};
+ document.addEventListener('click',e=>{const m=e.target.closest('[data-mode]');if(m&&on)leave(m);if(e.target.closest('#tOpen,#tBtn'))leave();});
+ /* the apps redraw the tabs bar on every click, so look at the click on its way down and act once the app has finished */
+ document.addEventListener('click',e=>{if(e.target.closest('#tabs button'))setTimeout(()=>{if(on&&cfg.explore[cfg.tab()])modes.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed','false'));fill()})},true);
+ fill();
+ /* cheat sheet */
+ const cs=document.createElement('div');cs.className='csx-wrap';cs.hidden=true;cs.setAttribute('role','dialog');cs.setAttribute('aria-modal','true');cs.setAttribute('aria-labelledby','csH');
+ cs.innerHTML=`<div class="csbox"><div class="csh"><h2 id="csH">${cfg.cheat.h}</h2><div class="row"><button class="btn small" type="button" id="csPrint">Print</button><button class="btn small primary" type="button" id="csClose">Close</button></div></div><div class="csg">${cfg.cheat.c.map(([h,b])=>`<section class="csc"><h3>${h}</h3>${b}</section>`).join('')}</div></div>`;
+ document.body.appendChild(cs);
+ const csOff=()=>{cs.hidden=true;document.body.classList.remove('csopen');$k('#csOpen').focus()};
+ $k('#csOpen').onclick=()=>{cs.hidden=false;document.body.classList.add('csopen');cs.scrollTop=0;$k('#csClose').focus()};
+ cs.onclick=e=>{if(e.target===cs||e.target.id==='csClose')csOff();if(e.target.id==='csPrint')window.print()};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!cs.hidden)csOff()});
+ /* maths answer boxes */
+ if(HASML){let q=false;const go=()=>{q=false;mbSweep(cfg)};
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes'){const i=m.target;if(i._mf)i._mf.readOnly=i.disabled||i.readOnly;else q=true}else if(m.addedNodes.length)q=true}if(q)go()}).observe(page,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','readonly','hidden','open']});go()}
+}
+KIT.M=TEX;
+/* put a key into one box: KIT.key(input,'frac') */
+KIT.key=(inp,k)=>{const f=inp._mf,d=KEYS[k]||[k,k,k];if(!f)return false;f.focus();KITLAST=f;f.executeCommand(['insert',d[1],{focus:true,selectionMode:'placeholder'}]);return true};
+return KIT})();
+/* ---- Coordinate Quest: Explore and cheat sheet ---- */
+(()=>{
+const L_=KIT.M,say=h=>`<div class="xsay">${h}</div>`,hp=h=>`<br><span class="help">${h}</span>`;
+/* the app's own graph drawing, without the parts that follow the mouse */
+const gr=(c,it)=>graphSvg(c,it).replace(/<line id="ghl"[^>]*\/>/,'').replace(/<path id="ghost"[^>]*\/>/,'').replace(/id="arw"/,'id="arwX"').replace(/url\(#arw\)/g,'url(#arwX)');
+const ln=(m,c,o={})=>Object.assign({k:'inf',p:[0,c],q:[1,m+c],cls:'given'},o),pt=(x,y,lab,cls='user',o={})=>Object.assign({k:'pt',x,y,lab,cls},o);
+const MS=[[-2,fmt(-2)],[-1,fmt(-1)],[-.5,fracH(-.5)],[.5,fracH(.5)],[1,'1'],[2,'2']];
+const EX={
+ 0:{h:'where is the point?',d:[
+  {t:'Move the point',p:'Change x and y. Then swap the two numbers and see where the point goes.',s:{x:4,y:-2,w:0},c:[['r','x','<i>x</i>',-5,5],['r','y','<i>y</i>',-5,5],['s','w','Also show',[[0,'one point'],[1,'the swapped point']]]],
+   v:S=>gr(grid(-5,5,-5,5,{maxH:360}),[{k:'guide',pts:[[0,0],[S.x,0],[S.x,S.y]]},pt(S.x,S.y,P(S.x,S.y),'user',S.x>2?{dx:-9,anc:'end'}:{}),...(S.w&&S.x!==S.y?[pt(S.y,S.x,P(S.y,S.x),'bad',S.y>2?{dx:-9,anc:'end'}:{})]:[])])+say(`From the origin: ${S.x||S.y?walk({x:S.x,y:S.y}):'do not move'}.${S.w?hp(S.x===S.y?'The two numbers are equal, so swapping changes nothing.':`${P(S.x,S.y)} and ${P(S.y,S.x)} are different points. The order matters.`):''}`),
+   q:[{a:`The point ${P(-3,0)} is …`,o:[`on the ${X}-axis`,`on the ${Y}-axis`,'at the origin'],k:0,w:'You go left 3 and stay at height 0.'},{a:`${P(-2,5)} is … of the origin.`,o:['left and above','right and below','left and below'],k:0,w:'x is negative (left) and y is positive (up).'}]},
+  {t:'What do the points share?',p:'Choose a kind of line and move it. Look at the coordinates of the points on it.',s:{k:0,a:3},c:[['s','k','Line',[[0,`${X} = a`],[1,`${Y} = a`]]],['r','a','<i>a</i>',-4,4]],
+   v:S=>{const v=!S.k,p=[-3,0,2,4].map(t=>v?[S.a,t]:[t,S.a]);return gr(grid(-5,5,-5,5,{maxH:360}),[{k:'inf',p:v?[S.a,0]:[0,S.a],q:v?[S.a,1]:[1,S.a],cls:'given'},...p.map(q=>pt(q[0],q[1],P(q[0],q[1]),'user',q[0]>2?{dx:-8,anc:'end'}:{}))])+say(`Every point has ${v?X:Y}-coordinate <b>${fmt(S.a)}</b>, so the line is ${v?X:Y} = ${fmt(S.a)}. It is ${v?'vertical':'horizontal'}.`)},
+   q:[{a:`The ${Y}-axis is the line …`,o:[`${X} = 0`,`${Y} = 0`],k:0,w:'Every point on the y-axis has x-coordinate 0.'}]}]},
+ 1:{h:'from a rule to a line',d:[
+  {t:'Input and output',p:`Choose the rule ${Y} = ${iv('m')}${X} + ${iv('c')}. Watch the table and the graph change together.`,s:{m:2,c:1},c:[['s','m','m',MS],['r','c','<i>c</i>',-3,3]],
+   v:S=>{const xs=[-2,-1,0,1,2];return `<table class="xt"><tr><th>${X}</th>${xs.map(x=>`<td>${fmt(x)}</td>`).join('')}</tr><tr><th>${Y}</th>${xs.map(x=>`<td class="hl">${fmt(S.m*x+S.c)}</td>`).join('')}</tr></table>`+gr(grid(-4,4,-8,8,{ys:2,maxH:320}),[ln(S.m,S.c),...xs.map(x=>pt(x,S.m*x+S.c,''))])+say(`${eqH(S.m,S.c)}${hp(`Each time ${X} goes up by 1, ${Y} goes ${S.m>0?'up':'down'} by ${fracH(Math.abs(S.m))}. The steps are equal, so the points make a straight line.`)}`)},
+   q:[{a:`For ${eqH(3,-2)}, when ${X} = −1, ${Y} = …`,o:['1','−5','−1'],k:1,w:'3(−1) − 2 = −3 − 2 = −5.'}]},
+  {t:'One point is wrong',p:`Four points come from the same rule. Move the middle point until all five line up.`,s:{y:4},c:[['r','y','Middle point',-3,6]],
+   v:S=>{const ok=S.y===1;return gr(grid(-3,3,-4,7,{maxH:380}),[...(ok?[ln(2,1)]:[]),...[-2,-1,1,2].map(x=>pt(x,2*x+1,'')),pt(0,S.y,P(0,S.y),ok?'ok':'bad')])+say(ok?`All five points are on ${eqH(2,1)}.`:'The middle point is not in line. When you plot a table and one point is out of line, check that calculation again.')},
+   q:[{a:'A table gives 3, 5, 7, 8, 11 for equal steps in x. Which value looks wrong?',o:['5','7','8'],k:2,w:'It goes up by 2 each time, so it should be 9.'}]}]},
+ 2:{h:'read across and down',d:[
+  {t:'Slide along the line',p:`This is the graph of ${eqH(.5,1)}. Slide x and follow the dashed lines.`,s:{x:4},c:[['r','x','<i>x</i>',-6,6]],
+   v:S=>{const y=.5*S.x+1;return gr(grid(-6,6,-3,5,{ym:2,maxH:360}),[ln(.5,1),{k:'guide',pts:[[S.x,0],[S.x,y],[0,y]]},{k:'dot',x:S.x,y,cls:'hl',r:7}])+say(`When ${X} = ${fmt(S.x)}, ${Y} = <b>${fmt(y)}</b>${hp(`${P(S.x,y)} is on the line. Check: ${fracH(.5)}(${fmt(S.x)}) + 1 = ${fmt(y)}.`)}`)},
+   q:[{a:`On this graph, which ${X} gives ${Y} = 3?`,o:['4','2.5','1'],k:0,w:'Go across from 3 on the y-axis to the line, then down to 4.'}]},
+  {t:'Watch the scale',p:'The same line on two different scales. Choose what each big square stands for.',s:{s:1},c:[['s','s','Each big square on the y-axis',[[1,'1 unit'],[2,'2 units'],[4,'4 units']]]],
+   v:S=>gr(grid(0,6,0,12,{ys:S.s,maxH:330,ar:S.s===1?.5:S.s===2?.8:1}),[ln(2,0),{k:'guide',pts:[[4,0],[4,8],[0,8]]},{k:'dot',x:4,y:8,cls:'hl',r:7}])+say(`The dashed line is ${8/S.s} big square${8/S.s>1?'s':''} up, and ${8/S.s} × ${S.s} = <b>8</b>.${hp('The line looks steeper or flatter, but the point is still (4, 8). Always read the numbers on the axis.')}`),
+   q:[{a:'5 big squares stand for 10 units. A point is 3 big squares up. Its value is …',o:['3','6','15'],k:1,w:'Each big square is 2 units, so 3 × 2 = 6.'}]}]},
+ 3:{h:'how steep is it?',d:[
+  {t:'Any triangle gives the same gradient',p:'Choose a line, then make the triangle bigger or smaller.',s:{m:.5,r:4},c:[['s','m','Gradient',MS],['r','r','Run',1,4]],
+   v:S=>{const r=S.r,a=S.m>0?-2:-2,c=0,y0=S.m*a+c,ry=S.m*r;return gr(grid(-5,5,-5,5,{maxH:360}),[ln(S.m,c),{k:'tri',p:[a,y0],q:[a+r,y0+ry],rl:'rise = '+fmt(ry),ul:'run = '+r},{k:'dot',x:a,y:y0},{k:'dot',x:a+r,y:y0+ry}])+say(`Gradient = ${frH('rise','run')} = ${frH(fmt(ry),r)} = <b>${fracH(S.m)}</b>${hp('The size of the triangle changes, but rise ÷ run stays the same.')}`)},
+   q:[{a:'A line goes down 6 when it goes across 2. Its gradient is …',o:['3','−3','−12'],k:1,w:'−6 ÷ 2 = −3. It goes down, so it is negative.'}]},
+  {t:'What m and c do',p:`Change ${iv('m')} and ${iv('c')} one at a time. The orange line is ${eqH(1,0)}.`,s:{m:2,c:-1},c:[['r','m','<i>m</i>',-4,4],['r','c','<i>c</i>',-4,4]],
+   v:S=>gr(grid(-5,5,-5,5,{maxH:360}),[ln(1,0,{cls:'alt'}),ln(S.m,S.c),{k:'dot',x:0,y:S.c,cls:'hl',r:7}])+say(`<b>${eqH(S.m,S.c)}</b>${hp(`${S.m===0?'The gradient is 0, so the line is horizontal.':`It slopes ${S.m>0?'upwards':'downwards'} from left to right.`} It cuts the ${Y}-axis at ${fmt(S.c)}.`)}`),
+   q:[{a:`Which line is the steepest?`,o:[eqH(2,5),eqH(-4,1),eqH(3,0)],k:1,w:'The size of −4 is the biggest. The minus sign only tells you it slopes down.'},{a:`The ${Y}-intercept of ${eqH(3,-2)} is …`,o:['3','−2','2'],k:1,w:'c = −2.'}]}]},
+ 4:{h:'graphs that tell a story',d:[
+  {t:'Ride along the graph',p:'Move the time slider. The bicycle on the road matches the dot on the graph.',s:{t:.5},c:[['r','t','Time (h)',0,4,.5]],
+   v:S=>{const pts=[[0,0],[1,15],[2,15],[4,35]],t=S.t,d=t<=1?15*t:t<=2?15:15+10*(t-2),sp=t<1?15:t<2?0:10;return `<svg viewBox="0 0 560 64" width="560" height="64" role="img" aria-label="Bicycle ${fmt(d)} km along the road"><line x1="30" x2="530" y1="48" y2="48" stroke="var(--ink-soft)" stroke-width="6" stroke-linecap="round"/><text x="30" y="16" font-size="15" text-anchor="middle">Home</text><text x="520" y="16" font-size="15" text-anchor="middle">Park</text><g transform="translate(${30+d/35*500} 34)" stroke="var(--acc)" stroke-width="3" fill="none"><circle cx="-10" cy="2" r="9"/><circle cx="12" cy="2" r="9"/><path d="M-10 2L-2 -10L10 -10L12 2M-2 -10L2 2L-10 2M10 -10L13 -16"/></g></svg>`+gr(grid(0,4,0,40,{xs:1,xm:2,ys:10,ym:2,xl:'Time (hours)',yl:'Distance (km)',maxH:300}),[{k:'seg',pts,cls:'given'},{k:'guide',pts:[[t,0],[t,d],[0,d]]},{k:'dot',x:t,y:d,cls:'hl',r:8}])+say(`After ${fmt(t)} h: <b>${fmt(d)} km</b> from home.${hp(t===4?'The ride is over.':sp?`Now the line is ${sp===15?'steep':'less steep'}: the gradient is the speed, ${sp} km/h.`:'The graph is flat, so the bicycle is not moving.')}`)},
+   q:[{a:'A steeper line on a distance-time graph means …',o:['a longer rest','a faster speed','a hill'],k:1,w:'More km for each hour.'}]},
+  {t:'Fixed fee and rate',p:'Set the fixed fee and the charge for each kilometre. See what each one does to the line.',s:{f:4,r:1},c:[['r','f','Fixed fee ($)',0,10],['r','r','For each km ($)',0,3,.5]],
+   v:S=>gr(grid(0,10,0,40,{ys:5,xl:'Distance (km)',yl:'Cost ($)',maxH:320}),[{k:'seg',pts:[[0,S.f],[10,S.f+10*S.r]],cls:'given'},{k:'dot',x:0,y:S.f,cls:'hl',r:7}])+say(`${eqH(S.r,S.f)}${hp(`The line starts at ${money(S.f)} (the fixed fee) and goes up ${money(S.r)} for each km (the gradient). For 6 km the cost is ${money(S.f+6*S.r)}.`)}`),
+   q:[{a:`A cost graph is ${eqH(2,5)}. The fixed fee is …`,o:['$2','$5','$7'],k:1,w:'At x = 0 the cost is already $5.'}]}]}
+};
+const mini=(m,c,l)=>`<div style="text-align:center;flex:1">${`<svg viewBox="0 0 90 70" width="90" height="70" role="img" aria-label="${l}"><path d="M45 4V66M4 35H86" stroke="var(--ink-soft)"/><line ${m} stroke="var(--acc)" stroke-width="3.5" stroke-linecap="round"/></svg>`}<div style="font-size:14px"><b>${c}</b><br>${l}</div></div>`;
+KIT({tab:()=>tab,explore:EX,boxes:'input.ansin',scope:'.step',row:'.ansrow,.tvw',
+ keys:i=>{const st=Q.stages[+i.dataset.st];return st&&st.type==='time'?['colon']:['neg','frac','dot',...(st&&st.type==='num'?['br']:[])]},
+ cheat:{h:'Linear functions and graphs cheat sheet',c:[
+ ['Coordinates',gr(grid(-4,4,-3,3,{maxH:300}),[{k:'guide',pts:[[0,0],[3,0],[3,2]]},pt(3,2,P(3,2),'user',{dx:-9,anc:'end'}),pt(-2,-1,P(-2,-1))])+`<p>(${X}, ${Y}): across first, then up or down. The origin is ${P(0,0)}.</p>`],
+ ['Horizontal and vertical lines',gr(grid(-4,4,-3,3,{maxH:300}),[{k:'inf',p:[2,0],q:[2,1],cls:'given',lab:`${X} = 2`},{k:'inf',p:[0,-1],q:[1,-1],cls:'alt',lab:`${Y} = −1`,labAt:[-3.9,-.8]}])+`<p>${X} = <i>a</i> is vertical. ${Y} = <i>b</i> is horizontal.</p>`],
+ ['Drawing a graph from a rule',`<ol><li>Make a table of values.</li><li>Plot each (${X}, ${Y}).</li><li>Join the points with a straight line.</li></ol><table><tr><th>${X}</th><td>−1</td><td>0</td><td>1</td><td>2</td></tr><tr><th>${Y}</th><td>−1</td><td>1</td><td>3</td><td>5</td></tr></table><p class="m">${eqH(2,1)}: when ${X} = −1, ${Y} = 2(−1) + 1 = −1</p>`],
+ ['Reading a graph',`<p>To find ${Y}: go from ${X} up or down to the line, then across.</p><p>To find ${X}: go from ${Y} across to the line, then up or down.</p><p class="warn">Check what one square stands for on each axis.</p>`],
+ ['Gradient',gr(grid(0,6,0,5,{maxH:260}),[ln(.5,1),{k:'tri',p:[2,2],q:[4,3],rl:'rise',ul:'run'}])+`<p class="m">Gradient = ${L_`\frac{\text{rise}}{\text{run}}=\frac{\text{vertical change}}{\text{horizontal change}}`}</p>`],
+ ['Kinds of gradient',`<div style="display:flex;flex-wrap:wrap;gap:10px">${mini('x1="15" y1="58" x2="75" y2="12"','positive','slopes up')}${mini('x1="15" y1="12" x2="75" y2="58"','negative','slopes down')}${mini('x1="8" y1="22" x2="82" y2="22"','0','horizontal')}${mini('x1="62" y1="6" x2="62" y2="64"','undefined','vertical')}</div>`],
+ ['Equation of a line',`<p class="m">${L_`y=mx+c`}</p><p>${iv('m')} is the gradient. ${iv('c')} is the ${Y}-intercept, where the line cuts the ${Y}-axis.</p><p class="m">${eqH(-2,3)}: gradient −2, cuts the ${Y}-axis at 3</p>`],
+ ['Where a line cuts the axes',`<p>On the ${X}-axis, ${Y} = 0. On the ${Y}-axis, ${X} = 0.</p><p class="m">6${X} + 3${Y} = 18<br>${Y} = 0: ${X} = 3, so ${P(3,0)}<br>${X} = 0: ${Y} = 6, so ${P(0,6)}</p>`],
+ ['Real-world graphs',`<table><tr><th>Graph</th><th>Gradient</th><th>Cuts vertical axis</th></tr><tr><td>distance-time</td><td>speed</td><td>starting distance</td></tr><tr><td>cost</td><td>charge for each unit</td><td>fixed fee</td></tr><tr><td>water in a tank</td><td>litres per minute</td><td>volume at the start</td></tr></table><p>A flat part on a distance-time graph means not moving.</p><p class="warn">Change minutes to hours for km/h.</p>`]]}});
+})();
 </script>
 <script>
 /* Test yourself: Name and Class (added for the E Math hub) */

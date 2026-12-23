@@ -5,6 +5,7 @@
 <title>Algebra Moves</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css">
 <style>
 /* Layout: the question and its algebra board on the left (sticky on wide screens), the steps to answer on the right. */
 :root{
@@ -235,19 +236,101 @@ details.ideas summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--
 .legend .ft{min-width:24px;height:22px;font-size:13px;line-height:18px}
 @media(max-width:560px){.expr{font-size:24px}.res{font-size:21px}.tl{font-size:21px;padding:8px 10px;min-width:52px}.ft{min-width:30px;height:32px;font-size:17px}.fline{font-size:21px}.paren{font-size:34px}.nbig{font-size:36px}.big{font-size:21px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body>
+/* ===== shared features: maths answer boxes, keypad, tabs bar, Explore, cheat sheet ===== */
+:root{--pur:#7C3AED;--pur-soft:#EDE4FD}
+[data-mb]{display:none!important}
+math-field.mb{display:inline-block;vertical-align:middle;min-width:110px;max-width:100%;padding:3px 8px;border:2px dashed var(--acc);border-radius:9px;background:var(--slot,#FFF8E6);color:var(--ink);font-size:21px;text-align:center;--caret-color:var(--acc);--selection-background-color:#C7D2FE;--placeholder-color:#7A879B}
+math-field.mb::part(container){justify-content:center}
+math-field.mb::part(content){justify-content:center}
+math-field.mb:focus-within{outline:none;border-style:solid;background:var(--card);box-shadow:0 0 0 3px var(--acc-soft)}
+math-field.mb::part(virtual-keyboard-toggle),math-field.mb::part(menu-toggle){display:none}
+.bad[data-mb]+math-field.mb{border-color:var(--bad);background:var(--bad-soft)}
+.good[data-mb]+math-field.mb{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+[data-mb]:disabled+math-field.mb{border-style:solid;border-color:var(--ok);background:var(--ok-soft)}
+.frin math-field.mb{min-width:78px;font-size:19px}
+.mbkeys{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-basis:100%}
+.mbkeys button{min-width:44px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:18px var(--f-math);cursor:pointer;padding:2px 8px;display:inline-flex;align-items:center;justify-content:center}
+.mbkeys button:hover{border-color:var(--acc)}
+.mbkeys .ML__latex,.mx .ML__latex{pointer-events:none}
+.mx{display:inline-block;vertical-align:middle;font-size:1.06em;max-width:100%}
+.tabbar{min-width:0;max-width:100%;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:2px solid var(--line)}
+.tabbar .tabs{border-bottom:0;flex:0 1 auto;min-width:0;max-width:100%}
+.tabbar .modes{margin:0 0 6px;flex:none}
+.tabbar .modes #xpBtn{border-left:1px solid var(--line);margin-left:3px}
+.tabbar .modes #xpBtn[aria-pressed="true"]{background:var(--pur);color:#fff}
+body:has(.tpanel:not([hidden])) .tabbar,body:has(#tBar:not([hidden])) .tabbar,body:has(#tBar:not([hidden])) #csOpen{display:none!important}
+.tabbar.noexp .modes{display:none}
+body.exploring .page>.grid,body.exploring #modeblurb,body.exploring .page>.foot{display:none!important}
+.btn.hintb,.btn[data-act="hint"],.hintbtn{background:#FFF6D6;border-color:#EBCB6B;color:#6B4E00}
+.btn.solb,.btn[data-act="show"]{background:#FBE5E9;border-color:#E8A5B1;color:#8E1B30}
+#explore{display:grid;gap:16px;min-width:0}
+#explore h2{margin:0;font:700 26px var(--f-display)}
+.xgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));align-items:start}
+.xcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;gap:12px;min-width:0;align-content:start}
+.xcard h3{margin:0;font:700 19px var(--f-body)}.xcard>p{margin:0;font-size:16px}
+.xctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.xctl label{display:inline-flex;gap:8px;align-items:center;font-weight:600;font-size:16px}
+.xctl input[type=range]{width:160px;accent-color:var(--pur);min-height:32px}
+.xctl output{font:600 20px var(--f-math);min-width:34px;text-align:center}
+.xseg{display:inline-flex;flex-wrap:wrap;gap:4px}
+.xseg button,.xbtn{min-height:42px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:16px;cursor:pointer}
+.xseg button:hover,.xbtn:hover{border-color:var(--pur)}
+.xseg button[aria-pressed="true"]{background:var(--pur);border-color:var(--pur);color:#fff}
+.xv{min-width:0;overflow-x:auto;overflow-y:hidden;display:grid;gap:10px;font-size:18px}
+.xv svg{display:block;max-width:100%;height:auto}
+.xv svg text{font-family:var(--f-body)}.xv svg .m{font-family:var(--f-math)}
+.xv [data-on]{cursor:pointer}
+.xsay{padding:10px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line);font-size:18px;line-height:1.6;overflow-x:auto}
+.xq{border-top:1px dashed var(--line);padding-top:12px;display:grid;gap:8px}
+.xq p{margin:0;font-size:17px}.xq .o{display:flex;flex-wrap:wrap;gap:8px}
+.xq .o button{min-height:44px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;cursor:pointer}
+.xq .o button:hover{border-color:var(--pur)}.xq .o button.y{border-color:var(--ok);background:var(--ok-soft)}.xq .o button.n{border-color:var(--bad);background:var(--bad-soft)}
+.xq .w{font-size:16px;font-weight:600}.xq .w:empty{display:none}.xq .w.y{color:var(--ok)}.xq .w.n{color:var(--bad)}
+.xblk{display:flex;flex-wrap:wrap;gap:5px;align-items:flex-end}
+.xb{width:42px;height:42px;border-radius:9px;display:inline-grid;place-items:center;font:600 20px var(--f-math);color:#fff;background:var(--acc);border:0;padding:0}
+.xb.off{opacity:.22}
+.xt{border-collapse:collapse;font-size:17px}.xt th,.xt td{border:1px solid var(--line);padding:5px 12px;text-align:center}.xt th{background:var(--paper)}.xt .hl{background:var(--pur-soft);font-weight:700}
+.csx-wrap{position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.csbox{background:var(--card);border-radius:16px;border-top:5px solid var(--acc);max-width:1160px;width:100%;padding:18px 22px 24px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.csh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.csh h2{margin:0;font:700 26px var(--f-display)}
+.csg{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.csc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper);display:grid;gap:8px;align-content:start;min-width:0}
+.csc h3{margin:0;font:700 17px var(--f-body);color:var(--acc)}
+.csc p{margin:0;font-size:16px;line-height:1.55}.csc .m{font-size:19px;overflow-x:auto;padding:2px 0}
+.csc .eg{color:var(--ink-soft)}.csc .warn{color:var(--bad);font-weight:600}
+.csc ol,.csc ul{margin:0;padding-left:20px;font-size:16px;line-height:1.55}
+.csc table{border-collapse:collapse;font-size:15px;width:100%}.csc td,.csc th{border:1px solid var(--line);padding:4px 6px;text-align:center}
+.csc svg{display:block;max-width:100%;height:auto;margin-inline:auto}
+.csc svg text{font-family:var(--f-body)}
+body.csopen{overflow:hidden}
+.srcline{margin:0;font-size:14px;font-style:italic;color:var(--ink-soft)}
+@media(max-width:860px){.tabbar .tabs{width:100%}.tabbar .modes{width:auto;max-width:100%;flex-wrap:wrap}}
+@media print{body.csopen .page{display:none!important}body.csopen{overflow:visible}.csx-wrap{position:static;background:none;padding:0;display:block}.csbox{box-shadow:none;border:0;max-width:none}.csh .row{display:none}.csc{break-inside:avoid}}
+.shake[data-mb]+math-field.mb{animation:shake .35s}
+.csc .m .mx{margin:3px 0}
+.fr{align-items:stretch}.fr .fn,.fr .fd{text-align:center}.fr .fn{border-bottom:0}.fr .fd{border-top:1.4px solid currentColor}
+.tabs .ic:has(.fr){height:auto;padding:2px 6px}
+
+.area2{display:inline-grid;font-family:var(--f-math);align-items:center;justify-items:center;margin:0 auto}
+.area2 .o{padding:0 12px;font-size:22px;color:var(--let)}.area2 .i{padding:0 8px 6px;font-size:20px}
+.area2 .c{align-self:stretch;justify-self:stretch;min-width:104px;min-height:66px;display:grid;place-items:center;border:2px solid var(--let);margin:0 -1px;font-size:22px;background:var(--card)}
+.area2 .c.f{background:var(--let-soft)}
+.srcq{letter-spacing:.02em;text-transform:none;font-size:13px}
+.xtl{white-space:nowrap;display:inline-grid;place-items:center;border-radius:6px;font:600 18px var(--f-math);border:2px solid var(--let);background:var(--let-soft);color:var(--let);height:36px}
+.xtl.n{border-color:var(--neg);background:var(--neg-soft);color:var(--neg)}.xtl.u{border-color:var(--num);background:var(--num-soft);color:var(--num)}.xtl.z{opacity:.28}
+.xrow{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.xlab{min-width:58px;font:600 20px var(--f-math)}
+@media(max-width:560px){.area2 .c{min-width:62px;font-size:19px}#board .exwrap,#board>div:has(>.area2){max-width:100%;overflow-x:auto;overflow-y:hidden}}
+</style><script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
+</head><body>
 <div class="page">
   <header class="top">
     <div class="brand">
       <h1>Algebra Moves<svg viewBox="0 0 54 34" aria-hidden="true"><rect x="2" y="12" width="20" height="20" rx="5" fill="var(--num-soft)" stroke="var(--num)" stroke-width="1.6"/><text x="12" y="27" text-anchor="middle" font-family="STIX Two Text,serif" font-size="15" font-weight="600" fill="var(--num)">3</text><rect x="32" y="12" width="20" height="20" rx="5" fill="var(--let-soft)" stroke="var(--let)" stroke-width="1.6"/><text x="42" y="27" text-anchor="middle" font-family="STIX Two Text,serif" font-style="italic" font-size="16" font-weight="600" fill="var(--let)">x</text><path d="M12 10 Q27 -4 40 9" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round"/><path d="M40 9l-5-1M40 9l0-5" stroke="var(--acc)" stroke-width="2" stroke-linecap="round"/></svg></h1>
     </div>
     <div class="topR">
-      <div class="toprow"><button class="btn tbtn" id="tOpen" type="button">Test yourself</button>
-      <div class="modes" role="group" aria-label="Difficulty" id="modes">
-        <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
-        <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
-        <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
-      </div></div>
+      <div class="toprow"><button class="btn" id="csOpen" type="button">📋 Cheat sheet</button><button class="btn tbtn" id="tOpen" type="button">📝 Test yourself</button>
+</div>
       <div class="overall" aria-live="polite">
         <div class="t"><span id="overallText"></span><span id="overallSub"></span></div>
         <div class="bar"><i id="overallBar"></i></div>
@@ -261,7 +344,15 @@ details.ideas summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--
    <div class="row"><button class="btn primary" id="tRetry" type="button">Try again</button><button class="btn" id="tBack" type="button">Back to practice</button></div></section>
   <section class="tbar" id="tBar" hidden><span class="tqn" id="tQn"></span><div class="row"><button class="btn small" id="tPrev" type="button">‹ Prev</button><div class="tdots" id="tDots"></div><button class="btn small" id="tNext" type="button">Next ›</button></div>
    <div class="row" style="margin-left:auto"><button class="btn small primary" id="tEnd" type="button">Finish test</button><button class="btn small soft" id="tQuit" type="button">Quit test</button></div></section>
-  <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
+  <div class="tabbar">
+    <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
+    <div class="modes" role="group" aria-label="Difficulty" id="modes">
+        <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
+        <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
+        <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+      <button type="button" id="xpBtn" aria-pressed="false">🔍 Explore</button>
+    </div>
+  </div>
   <p class="modeblurb" id="modeblurb"></p>
   <div class="grid" id="main">
     <section class="paper" id="paper" aria-label="Question"></section>
@@ -306,10 +397,12 @@ const nH=n=>n<0?MINUS+Math.abs(n):String(n);
 const pN=n=>n<0?`(${MINUS}${Math.abs(n)})`:String(n);
 function fH(f){return (f.n<0?MINUS:'')+cnum(f)}
 /* mini maths formatter: letters italic, ^2 superscript, * as ×, / as ÷, - as minus, {a|b} as a fraction */
-function mfi(s){let o='';for(let i=0;i<s.length;i++){const c=s[i];if(c==='^'){o+=`<sup>${s[++i]}</sup>`}else if(/[a-z]/.test(c))o+=`<i>${c}</i>`;else if(c==='*')o+='<span class="tx">×</span>';else if(c==='-')o+=` ${MINUS} `;else if(c==='~')o+=MINUS;else if(c==='/')o+=' ÷ ';else o+=c}return o.replace(/ {2,}/g,' ').replace(/\( /g,'(').replace(/^ /,'')}
-function mf(s){let o='',re=/\{([^{}|]*)\|([^{}]*)\}/g,last=0,m;while((m=re.exec(s))){o+=mfi(s.slice(last,m.index))+fracH(mfi(m[1]),mfi(m[2]));last=re.lastIndex}return o+mfi(s.slice(last))}
+function mfi(s){let o='';for(let i=0;i<s.length;i++){const c=s[i];if(c==='^'){o+=`<sup>${s[++i]}</sup>`}else if(/[a-z]/.test(c))o+=`<i>${c}</i>`;else if(c==='*')o+='<span class="tx">×</span>';else if(c==='-')o+=` ${MINUS} `;else if(c==='~')o+=MINUS;else if(c==='/')o+=' ÷ ';else o+=c}return o.replace(/ {2,}/g,' ').replace(/\( /g,'(')}
+function mf(s){let o='',re=/\{([^{}|]*)\|([^{}]*)\}/g,last=0,m;while((m=re.exec(s))){o+=mfi(s.slice(last,m.index))+fracH(mfi(m[1]),mfi(m[2]));last=re.lastIndex}return (o+mfi(s.slice(last))).replace(/^ /,'')}
 /* parsing what students type */
-function norm(s){return String(s).replace(/[−–—]/g,'-').replace(/\s+/g,'').replace(/²/g,'^2').replace(/³/g,'^3').replace(/[×*]/g,'').toLowerCase()}
+/* a mixed number becomes one fraction: 1 1/3 is 4/3 */
+const unmix=s=>s.replace(/(\d+)\s+\(?(\d+)\s*\/\s*(\d+)\)?(\s*[a-zA-Z(])?/g,(_,w,a,b,x)=>{const f=`${w*b+ +a}/${b}`;return x?`(${f})${x.trim()}`:f});
+function norm(s){return unmix(String(s)).replace(/[−–—]/g,'-').replace(/\s+/g,'').replace(/(\d)[×*](?=\d)/g,'$1?').replace(/²/g,'^2').replace(/³/g,'^3').replace(/[×*]/g,'').toLowerCase().replace(/^\(-([^()]*)\)/,'-($1)').replace(/^-\((\d+)\)/,'-$1')}
 function parseNum(s){s=norm(s);let m=s.match(/^([+-])?\(?(\d+)(?:\/(\d+))?\)?$/);if(m){if(m[3]==='0')return null;return F((m[1]==='-'?-1:1)*+m[2],m[3]?+m[3]:1)}
  m=s.match(/^([+-])?(\d*)\.(\d+)$/);if(m){const d=10**m[3].length;return F((m[1]==='-'?-1:1)*Math.round(parseFloat((m[2]||'0')+'.'+m[3])*d),d)}return null}
 function parseTerm(s){s=norm(s);if(!s)return null;let m=s.match(/^([+-])?(\d+)?([a-z]+)\/(\d+)$/);   // x/2, 3x/4
@@ -356,7 +449,7 @@ function newQ(){const tb=TABS.find(t=>t.id===G.tab);let q,guard=0;do{q=tb.gen(G.
  q.flags={hint:0,show:0};q.tab=G.tab;q.mode=G.mode;G.q=q;G.cur=0;G.signRow=null;G.dnd=null;G.boardClick=null;clearPick();renderAll();window.scrollTo({top:Math.min(window.scrollY,($('#tabs').offsetTop||0)-10)})}
 function renderAll(){renderTop();renderPaper();renderSteps()}
 function renderTop(){const tabs=$('#tabs');tabs.innerHTML='';
- TABS.forEach((t,i)=>{const b=el('button',null,`<span class="ic">${t.ic}</span>${t.name}<span class="tc">${count(t.id,G.mode)}</span>`);b.setAttribute('role','tab');b.setAttribute('aria-selected',t.id===G.tab);b.onclick=()=>{if(G.test)return;G.tab=t.id;newQ()};tabs.appendChild(b)});
+ TABS.forEach((t,i)=>{const b=el('button',null,`<span class="ic">${t.ic}</span>${i+1}. ${t.name}<span class="tc">${count(t.id,G.mode)}</span>`);b.setAttribute('role','tab');b.setAttribute('aria-selected',t.id===G.tab);b.onclick=()=>{if(G.test)return;G.tab=t.id;newQ()};tabs.appendChild(b)});
  tabs.hidden=!!G.test;$('#modes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===G.mode));
  const tb=TABS.find(t=>t.id===G.tab);$('#modeblurb').innerHTML=G.test?'':`${MODES[G.mode]}: ${tb.blurb[G.mode]}`;
  let tot=0;for(const k in P.c)for(const m in P.c[k])tot+=P.c[k][m];
@@ -366,7 +459,7 @@ function count(t,m){return (P.c[t]&&P.c[t][m])||0}
 function renderPaper(){const q=G.q,p=$('#paper');
  p.innerHTML=`<p class="eyebrow"><span class="src">${q.topic} · ${MODES[q.mode||G.mode]}</span>${G.test?'':'<button class="btn small" id="newQ" type="button">New question</button>'}</p><h2>${q.title}</h2>${q.prompt?`<div class="qtext">${q.prompt}</div>`:''}<div class="diagram" id="board"></div>${q.ideas?`<details class="ideas"><summary>Key ideas</summary>${q.ideas}</details>`:''}`;
  const nb=$('#newQ');if(nb)nb.onclick=newQ;drawBoard()}
-function drawBoard(){const b=$('#board');if(!b||!G.q)return;b.innerHTML='';G.q.board(b);if(G.q.after)requestAnimationFrame(()=>G.q.after(b))}
+function drawBoard(){const b=$('#board');if(!b||!G.q)return;b.innerHTML='';G.q.board(b);const q=G.q;if(q.after)requestAnimationFrame(()=>q.after(b))}
 function renderSteps(){const q=G.q,box=$('#steps');box.innerHTML='';G.dnd=null;G.boardClick=null;clearPick();
  q.steps.forEach((s,i)=>{const st=el('section','step '+(i<G.cur?'done':i===G.cur?'now':'locked'));const title=typeof s.title==='function'?s.title():s.title;
   st.innerHTML=`<div class="step-h"><span class="num">${i<G.cur?'✓':i+1}</span><h3>${title}</h3><span class="pill">${i<G.cur?'Done':i===G.cur?'Now':'Later'}</span></div>`;
@@ -381,8 +474,8 @@ function mountStep(s,b){const body=el('div','sb'),fb=el('p','fb');fb.setAttribut
   redraw:drawBoard};
  s.ctx=c;s.mount(c);
  const tools=el('div','row tools');
- if(s.hint){const h=el('button','btn small','Hint');h.type='button';h.onclick=()=>{G.q.flags.hint++;c.fb(typeof s.hint==='function'?s.hint():s.hint,'hint')};tools.appendChild(h)}
- if(s.solve){const sh=el('button','btn small soft','Show me');sh.type='button';sh.onclick=()=>{G.q.flags.show++;s.solve(c)};tools.appendChild(sh)}
+ if(s.hint){const h=el('button','btn small hintb','Hint');h.type='button';h.onclick=()=>{G.q.flags.hint++;c.fb(typeof s.hint==='function'?s.hint():s.hint,'hint')};tools.appendChild(h)}
+ if(s.solve){const sh=el('button','btn small soft solb','Show me');sh.type='button';sh.onclick=()=>{G.q.flags.show++;s.solve(c)};tools.appendChild(sh)}
  b.appendChild(tools);const f=body.querySelector('input');if(f&&window.matchMedia('(min-width:900px)').matches)setTimeout(()=>f.focus({preventScroll:true}),30)}
 function onFinish(){const q=G.q;if(G.test){const sc=q.flags.show?0:q.flags.hint?.5:1;G.test.res[G.test.i]=sc;renderTBar();const fb=document.querySelector('.finish .btn.primary');if(fb&&testAllDone())fb.textContent='See my results';return}
  P.c[q.tab]=P.c[q.tab]||{};P.c[q.tab][q.mode]=(P.c[q.tab][q.mode]||0)+1;save();renderTop()}
@@ -444,7 +537,7 @@ function openMerge(c,pp,L,A,B,after){const a=A.t.c,b=B.t.c,sum=fadd(a,b),v=B.t.v
  const vv=vH(v);
  if(!frac){pp.innerHTML=`<div class="prod"><div class="q">${sH(A.t)} and ${sH(B.t)}</div><p class="help">Add the coefficients (the numbers in front${v?'':''}). ${v?`The letter${v.length>1?'s':''} ${vv} stay${v.length>1?'':'s'} the same.`:''}</p>
   <div class="eqrow">${pC(a)} + ${pC(b)} = <input class="box sm" autocomplete="off" aria-label="sum of coefficients"> <span class="help">so the new term is ☐${vv}</span></div><div class="row"><button type="button" class="btn primary">Check</button></div></div>`;
-  const inp=pp.querySelector('input'),go=()=>{const g=parseNum(inp.value);if(!g){shake(inp);return}if(feq(g,sum)){apply()}else{inp.classList.add('bad');c.fb(feq(g,fneg(sum))?'Right size, wrong sign. '+addHint(a,b):addHint(a,b),'bad')}};
+  const inp=pp.querySelector('input'),go=()=>{const g=parseNum(inp.value);if(!g){shake(inp);c.fb('Type just the number in front. The letter is already there.','bad');return}if(feq(g,sum)){apply()}else{inp.classList.add('bad');c.fb(feq(g,fneg(sum))?'Right size, wrong sign. '+addHint(a,b):addHint(a,b),'bad')}};
   pp.querySelector('.btn').onclick=go;onEnter([inp],go);inp.focus();return}
  const Ld=lcm(a.d,b.d),na=a.n*Ld/a.d,nb=b.n*Ld/b.d;
  pp.innerHTML=`<div class="prod"><div class="q">${sH(A.t)} and ${sH(B.t)}</div><p class="help">The coefficients are fractions. Change them to the same denominator, <b>${Ld}</b>, then add the tops. Type a minus sign if a top is negative.</p>
@@ -468,7 +561,7 @@ function inputStep(o){return{title:o.title,hint:o.hint,mount(c){c.el.innerHTML=(
 const wantNum=n=>s=>{const g=parseNum(s);return !!g&&feq(g,typeof n==='number'?F(n):n)};
 const wantTerm=(t,label)=>s=>{const g=parseTerm(s);if(!g)return s?'Type a term such as −9x or 6.':false;if(teq(g,t))return true;if(teq(g,tneg(t)))return `Check the sign of ${label||'this one'}.`;return false};
 /* ================= 1. Notation ================= */
-const IDEAS_NOTA=`<ul><li><b>3x</b> means 3 × x. We write the number first and leave out the × sign. 1x is written as x.</li><li><b>xy</b> means x × y, and xy = yx.</li><li><b>x²</b> means x × x (not 2 × x). <b>x³</b> means x × x × x.</li><li><b>x/y</b> means x ÷ y.</li><li>2n ≠ 2 + n and n² ≠ 2n (except when n = 2).</li><li>n/2 = ½n and (n + 1)/3 = ⅓(n + 1).</li><li>A number in front of a bracket multiplies the <b>whole</b> bracket: 3(x + 2) = 3 × (x + 2).</li></ul>`;
+const IDEAS_NOTA=`<ul><li><b>3x</b> means 3 × x. We write the number first and leave out the × sign. 1x is written as x.</li><li><b>xy</b> means x × y, and xy = yx.</li><li><b>x²</b> means x × x (not 2 × x). <b>x³</b> means x × x × x.</li><li><b>${mf('{x|y}')}</b> means x ÷ y.</li><li>2n ≠ 2 + n and n² ≠ 2n (except when n = 2).</li><li>${mf('{n|2}')} = ${mf('{1|2}n')} and ${mf('{n + 1|3}')} = ${mf('{1|3}(n + 1)')}.</li><li>A number in front of a bracket multiplies the <b>whole</b> bracket: 3(x + 2) = 3 × (x + 2).</li></ul>`;
 const V1=[{x:1},{x:2},{x:3},{x:4},{x:5}];
 const NOTA=[
  {k:'3x',lv:'easy',vars:V1,f:v=>3*v.x,ok:['3*x','x + x + x'],bad:[['3 + x',v=>3+v.x,'3 + x adds 3. But 3x means 3 <b>lots of</b> x, which is 3 × x.'],['x*x*x',v=>v.x**3,'x × x × x is x³ (three x’s multiplied). 3x is three x’s <b>added</b>.']],
@@ -486,7 +579,7 @@ const NOTA=[
  {k:'(2n)^2',lv:'medium',vars:V1.map(o=>({n:o.x})),f:v=>(2*v.n)**2,ok:['2n*2n','4n^2'],bad:[['2n^2',v=>2*v.n**2,'The bracket means the <b>whole</b> 2n is squared, including the 2.'],['2*n*n',v=>2*v.n**2,'That is 2n². With the bracket, the 2 is squared too: 2n × 2n.']],un:['2n','2n']},
  {k:'x^2y',lv:'medium',vars:[{x:2,y:3},{x:3,y:2},{x:1,y:5},{x:4,y:1}],f:v=>v.x**2*v.y,ok:['x*x*y'],bad:[['x*y*y',v=>v.x*v.y**2,'The power 2 belongs to the x only, so it is x × x × y.'],['(xy)^2',v=>(v.x*v.y)**2,'Without a bracket, only the x is squared.'],['2xy',v=>2*v.x*v.y,'The small 2 is a power, not a number to multiply by.']],un:['x','x','y']},
  {k:'{n|2}',lv:'medium',vars:[{n:2},{n:4},{n:6},{n:10}],f:v=>F(v.n,2),ok:['{1|2}n','n/2'],bad:[['{2|n}',v=>F(2,v.n),'n over 2 means n ÷ 2. 2 over n is 2 ÷ n, which is different.'],['n - 2',v=>v.n-2,'A fraction line means divide, not subtract.']],un:null},
- {k:'{n + 1|3}',lv:'medium',vars:[{n:2},{n:5},{n:8},{n:11}],f:v=>F(v.n+1,3),ok:['{1|3}(n + 1)','(n + 1)/3'],bad:[['n + {1|3}',v=>F(3*v.n+1,3),'The fraction line is under the <b>whole</b> top, n + 1. So all of n + 1 is divided by 3.'],['{1|3}n + 1',v=>F(v.n+3,3),'⅓ must multiply the whole of (n + 1), so you need the bracket.']],un:null},
+ {k:'{n + 1|3}',lv:'medium',vars:[{n:2},{n:5},{n:8},{n:11}],f:v=>F(v.n+1,3),ok:['{1|3}(n + 1)','(n + 1)/3'],bad:[['n + {1|3}',v=>F(3*v.n+1,3),'The fraction line is under the <b>whole</b> top, n + 1. So all of n + 1 is divided by 3.'],['{1|3}n + 1',v=>F(v.n+3,3),fracH(1,3)+' must multiply the whole of (n + 1), so you need the bracket.']],un:null},
  {k:'5(a - b)',lv:'medium',vars:[{a:4,b:1},{a:6,b:2},{a:3,b:1},{a:7,b:3}],f:v=>5*(v.a-v.b),ok:['5*(a - b)','5a - 5b'],bad:[['5*a - b',v=>5*v.a-v.b,'The 5 multiplies the whole bracket, so b is multiplied by 5 too.'],['5a - b',v=>5*v.a-v.b,'The 5 multiplies b as well: 5(a − b) = 5a − 5b.']],un:null},
  {k:'ab^2',lv:'medium',vars:[{a:3,b:2},{a:2,b:3},{a:5,b:1},{a:1,b:4}],f:v=>v.a*v.b**2,ok:['a*b*b'],bad:[['a*b*a*b',v=>(v.a*v.b)**2,'That is (ab)². In ab² only the b is squared.'],['2ab',v=>2*v.a*v.b,'The small 2 is a power on b, not a number to multiply by.']],un:['a','b','b']}];
 function valH(v){return Object.keys(v).map(k=>`<i>${k}</i> = ${v[k]}`).join(', ')}
@@ -514,7 +607,7 @@ function notaQ(it){const trap=it.bad.find(b=>b[1])||it.bad[0];
   solve(c){q.st=1;c.done(`${mf(it.k)} = ${it.ok.map(mf).join(' = ')}`)}});
  q.steps.push(inputStep({title:`Test it with a number: when ${valH(ask)}, work out ${mf(it.k)}`,hint:`Replace each letter with its value, then use the meaning: ${mf(it.ok[0])}.`,
   fields:[{label:`${mf(it.k)} = []`,want:s=>{const g=parseNum(s);if(!g)return false;if(feq(g,val))return true;if(feq(g,tv))return `That is the value of ${mf(trap[0])}. But ${mf(it.k)} means ${mf(it.ok[0])}.`;return false},why:`Use ${mf(it.ok[0])} with ${valH(ask)}.`}],
-  note:'You can type a fraction like 3/2.',onOk:()=>{q.st=2},doneH:`When ${valH(ask)}: ${mf(it.k)} = ${numH(val)}, but ${mf(trap[0])} = ${numH(tv)}. Different!`}));
+  note:`You can type a fraction such as ${fracH(3,2)}. Use the fraction key or type /.`,onOk:()=>{q.st=2},doneH:`When ${valH(ask)}: ${mf(it.k)} = ${numH(val)}, but ${mf(trap[0])} = ${numH(tv)}. Different!`}));
  q.summary=()=>[`${mf(it.k)} = ${it.ok.map(mf).join(' = ')}`,`${mf(it.k)} ≠ ${mf(trap[0])}`];return q}
 /* words to algebra */
 const WORDS=[
@@ -532,7 +625,7 @@ function wordQ(){const it=pick(WORDS.filter(w=>w.ok!==G.last.nota));const val=to
   board(b){b.appendChild(el('div','words',it.w));if(q.st>=1)b.appendChild(el('div','nbig',mf(it.ok)));else b.appendChild(el('div','nbig','?'));if(q.st>=2)b.appendChild(el('p','cap',`Check: when ${valH(it.v)}, ${mf(it.ok)} = ${numH(val)}`))},steps:[]};
  q.steps.push(chooseStep({title:'Which expression matches the words?',hint:'Look for the key words: <b>sum</b> = add, <b>product</b> = multiply, “subtract A <b>from</b> B” = B − A, “divide A <b>by</b> B” = A over B.',
   opts:shuffle([{h:mf(it.ok),ok:true},...it.bad.map(b=>({h:mf(b[0]),why:b[1]}))]),onOk:()=>{q.st=1},doneH:mf(it.ok)}));
- q.steps.push(inputStep({title:`Use it: when ${valH(it.v)}, find the value`,hint:`Put the values into ${mf(it.ok)}. Remember letters next to each other are multiplied.`,fields:[{label:`${mf(it.ok)} = []`,want:wantNum(val)}],note:'You can type a fraction like 5/3.',onOk:()=>{q.st=2},doneH:`${mf(it.ok)} = ${numH(val)}`}));
+ q.steps.push(inputStep({title:`Use it: when ${valH(it.v)}, find the value`,hint:`Put the values into ${mf(it.ok)}. Remember letters next to each other are multiplied.`,fields:[{label:`${mf(it.ok)} = []`,want:wantNum(val)}],note:`You can type a fraction such as ${fracH(5,3)}. Use the fraction key or type /.`,onOk:()=>{q.st=2},doneH:`${mf(it.ok)} = ${numH(val)}`}));
  q.summary=()=>[`${it.w.replace(/<[^>]+>/g,'')}`,`= ${mf(it.ok)}`];return q}
 /* evaluating with negative numbers */
 const bN=n=>`(${nH(n)})`;
@@ -549,7 +642,7 @@ function evalQ(){const it=pick(EVT);let x,y;do{x=R(2,6)*(Math.random()<.4||it.s=
  const [b1,b2]=it.bad(x,y);
  q.steps.push(chooseStep({title:'Substitute the values. Which line is correct?',hint:'Every letter is replaced by its value in brackets, and the hidden × signs are still there: 3x means 3 × x.',
   opts:shuffle([{h:it.sub(x,y),ok:true},{h:b1,why:'Without brackets, the number and the value run together (for example 3 and −2 look like 3−2). Put each negative value in brackets.'},{h:b2,why:'3x means 3 × x, not 3 + x. Letters next to numbers are multiplied.'}]),onOk:()=>{q.st=1},doneH:it.sub(x,y)}));
- q.steps.push(inputStep({title:'Now work it out',hint:`${it.w(x,y)}. Remember: subtracting a negative is the same as adding, and (−a) × (−a) is positive.`,fields:[{label:`${it.sub(x,y)} = []`,want:s=>{const g=parseNum(s);if(!g)return false;if(feq(g,val))return true;if(feq(g,fneg(val)))return 'Check the sign of your answer.';return false}}],note:'You can type a fraction like −2/5.',onOk:()=>{q.st=2},doneH:`= ${numH(val)}`}));
+ q.steps.push(inputStep({title:'Now work it out',hint:`${it.w(x,y)}. Remember: subtracting a negative is the same as adding, and (−a) × (−a) is positive.`,fields:[{label:`${it.sub(x,y)} = []`,want:s=>{const g=parseNum(s);if(!g)return false;if(feq(g,val))return true;if(feq(g,fneg(val)))return 'Check the sign of your answer.';return false}}],note:`You can type a fraction such as −${fracH(2,5)}. Use the fraction key or type /.`,onOk:()=>{q.st=2},doneH:`= ${numH(val)}`}));
  q.summary=()=>[mf(it.s),`= ${it.sub(x,y)}`,`= ${it.w(x,y)}`,`= ${numH(val)}`];return q}
 /* ================= 2. Like terms ================= */
 const IDEAS_LIKE=`<ul><li><b>Like terms</b> have exactly the same letters with the same powers: 2x and 5x, −3xy and 2yx, 7 and −4. <b>Unlike terms</b>: 2x and −3xy, 2x and x².</li><li>To add or subtract like terms, add or subtract their <b>coefficients</b>. The letters stay the same.</li><li>It works just like numbers: (−2) + (−3) = −5, so (−2x) + (−3x) = −5x. And 5 − (−2) = 5 + 2, so 5x − (−2x) = 5x + 2x = 7x.</li><li>The sign in front of a term belongs to it, and moves with it.</li><li>+ (−a) = −a &nbsp;and&nbsp; − (−a) = +a.</li><li>Unlike terms cannot be combined: 2x + 3y + 1 stays as it is.</li></ul>`;
@@ -631,7 +724,10 @@ function mulTxt(p,lead){const m=p.m;if(m.c.n===-1&&m.c.d===1&&!m.v)return lead?M
 function mulChip(p,lead){const m=p.m;const unit=Math.abs(m.c.n)===1&&m.c.d===1&&!m.v;const s=unit?'1':magH(m.c,m.v);return (isNeg(m)?MINUS:(lead?'':'+'))+s}
 function partsText(parts){return parts.map((p,i)=>p.k==='t'?tH(p.t,i===0):`${mulTxt(p,i===0)}(${eH(p.inner)})`).join('')}
 function expanded(parts){const a=[];parts.forEach(p=>{if(p.k==='t')a.push(p.t);else p.inner.forEach(t=>a.push(tmul(p.m,t)))});return a}
-function genExp(mode){let parts,v=pick(['x','y','a','p']),w=pick(['y','b','q'].filter(z=>z!==v));
+/* real exam questions, with the paper shown above them */
+const SRC=(t,s)=>`${t} <span class="srcq">(${s})</span>`;
+function genExp(mode){if(mode==='hard'&&Math.random()<.2)return expQ([{k:'b',m:T(2),inner:[T(5,'a'),T(3,'b')]},{k:'b',m:T(-3),inner:[T(1,'a'),T(-2,'b')]}],mode,{topic:SRC('Expanding brackets','STC 2022 Prelim P1 Q1')});
+ let parts,v=pick(['x','y','a','p']),w=pick(['y','b','q'].filter(z=>z!==v));
  const in2=(neg)=>{const a=R(1,6),b=R(1,9);let s=neg===undefined?sgnR():neg;return Math.random()<.65?[T(a,v),T(s*b)]:[T(a,v),T(s*b,w)]};
  if(mode==='easy'){parts=[{k:'b',m:T(R(2,9)),inner:in2()}]}
  else if(mode==='medium'){const r=Math.random();
@@ -654,7 +750,7 @@ function expQ(parts,mode,o={}){parts.forEach(p=>{if(p.k==='b')p.prod=p.inner.map
     if(q.mulKnown){if(i>0)ex_.insertAdjacentHTML('beforeend','<span class="op"> </span>');ex_.insertAdjacentHTML('beforeend',`<span class="mul ${q.dragOn&&p.prod.some(x=>!x)?'drag':'static'}" data-b="${i}">${mulChip(p,i===0)}</span>`)}
     else ex_.insertAdjacentHTML('beforeend',`<span>${mulTxt(p,i===0)}</span>`);
     ex_.insertAdjacentHTML('beforeend','(');p.inner.forEach((t,j)=>{ex_.insertAdjacentHTML('beforeend',`<span class="it${p.prod[j]?' used':q.dragOn?' live':''}${q.curT===i+':'+j?' cur':''}" data-b="${i}" data-j="${j}">${tH(t,j===0)}</span>`)});ex_.insertAdjacentHTML('beforeend',')')});
-   wrap.innerHTML='<svg class="arcs"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs></svg>';wrap.appendChild(ex_);b.appendChild(wrap);
+   wrap.innerHTML='<svg class="arcs" width="0" height="0"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs></svg>';wrap.appendChild(ex_);b.appendChild(wrap);
    if(q.dragOn||parts.some(p=>p.k==='b'&&p.prod.some(x=>x))){let first=true;const segs=[];
     parts.forEach(p=>{if(p.k==='t'){segs.push(`<span>${tH(p.t,first)}</span>`);first=false;return}p.prod.forEach(r=>{segs.push(r?`<span class="got">${tH(r,first)}</span>`:`<span class="slot">${first?'':'±'}?</span>`);first=false})});
     b.appendChild(el('div','res','= '+segs.join('')))}
@@ -698,18 +794,16 @@ function expQ(parts,mode,o={}){parts.forEach(p=>{if(p.k==='b')p.prod=p.inner.map
  if(needCollect){const L=mkLike(ex);q.steps.push(Object.assign(mergeStep(q,L,{title:'Collect like terms: drag them together'}),{}));const ms=q.steps[q.steps.length-1];const m0=ms.mount;ms.mount=c=>{q.L=L;q.likeOn=true;m0(c)}}
  q.summary=()=>{const a=[partsText(parts),'= '+eH(ex)+'<span class="lbl">multiply every term inside each bracket</span>'];if(needCollect)a.push('= '+eH(q.L?likeTerms(q.L):final)+'<span class="lbl">collect like terms</span>');return a};
  return q}
-function drawArcs(b){const wrap=b.querySelector('.exwrap');if(!wrap)return;const svg=wrap.querySelector('svg.arcs');const W=wrap.scrollWidth,H=wrap.scrollHeight;svg.setAttribute('width',W);svg.setAttribute('height',H);
+function drawArcs(b){const wrap=b.querySelector('.exwrap');if(!wrap)return;const svg=wrap.querySelector('svg.arcs');svg.setAttribute('width',0);svg.setAttribute('height',0);const W=wrap.scrollWidth,H=wrap.scrollHeight;svg.setAttribute('width',W);svg.setAttribute('height',H);
  [...svg.querySelectorAll('path.arc')].forEach(p=>p.remove());const wr=wrap.getBoundingClientRect();
  wrap.querySelectorAll('.it.used').forEach(it=>{const m=wrap.querySelector(`.mul[data-b="${it.dataset.b}"]`);if(!m)return;const a=m.getBoundingClientRect(),t=it.getBoundingClientRect();
   const x1=a.left+a.width/2-wr.left+wrap.scrollLeft,y1=a.top-wr.top+2,x2=t.left+t.width/2-wr.left+wrap.scrollLeft,y2=t.top-wr.top+2;const lift=Math.min(40,16+Math.abs(x2-x1)*.18);
   const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('class','arc');p.setAttribute('d',`M${x1} ${y1} Q${(x1+x2)/2} ${Math.min(y1,y2)-lift*1.6} ${x2} ${y2-2}`);p.setAttribute('marker-end','url(#ah)');svg.appendChild(p)})}
 window.addEventListener('resize',()=>{const b=$('#board');if(b)drawArcs(b)});
-function areaModel(b,p,cap){const n=p.inner.length,w=Math.min(130,330/n),h=64,ox=44,oy=26;let s=`<svg class="area" viewBox="0 0 ${ox+w*n+8} ${oy+h+6}" width="${ox+w*n+8}">`;
- const sg=t=>(isNeg(t)?'−':'');const mm=p.m;const ml=Math.abs(mm.c.n)===1&&mm.c.d===1&&!mm.v?sg(mm)+'1':sg(mm)+plainT(mm);
- s+=`<text x="${ox/2}" y="${oy+h/2}">${ml}</text>`;
- p.inner.forEach((t,j)=>{s+=`<text class="s" x="${ox+w*j+w/2}" y="${oy-12}">${sg(t)+plainT(t)}</text><rect class="${p.prod[j]?'f':''}" x="${ox+w*j}" y="${oy}" width="${w}" height="${h}"/><text x="${ox+w*j+w/2}" y="${oy+h/2}">${p.prod[j]?sg(p.prod[j])+plainT(p.prod[j]):'?'}</text>`});
- s+='</svg>';b.appendChild(el('div',null,s));if(cap)b.appendChild(el('p','cap','Multiply the number outside by every term inside: each box is one product.'))}
-function plainT(t){const a=fabs(t.c);let num=(a.n===1&&a.d===1&&t.v)?'':(a.d===1?a.n:a.n+'/'+a.d);let v='';let i=0;while(i<t.v.length){let j=i;while(j<t.v.length&&t.v[j]===t.v[i])j++;v+=`<tspan font-style="italic">${t.v[i]}</tspan>`+(j-i>1?`<tspan dy="-7" font-size="12">${j-i}</tspan><tspan dy="7"></tspan>`:'');i=j}return num+v}
+function areaModel(b,p,cap){const n=p.inner.length;let s=`<div class="area2" style="grid-template-columns:auto repeat(${n},auto)"><span></span>`;
+ s+=p.inner.map(t=>`<span class="i">${tH(t,true)}</span>`).join('')+`<span class="o">${tH(p.m,true)}</span>`;
+ p.prod.forEach(r=>{s+=`<span class="c${r?' f':''}">${r?tH(r,true):'?'}</span>`});
+ s+='</div>';b.appendChild(el('div',null,s));if(cap)b.appendChild(el('p','cap','Multiply the number outside by every term inside: each box is one product.'))}
 /* ================= 4. Factorising ================= */
 const IDEAS_FAC=`<ul><li><b>Factorisation</b> is the reverse of expansion: 2x + 2y = 2(x + y).</li><li>Find what is common to <b>every</b> term and take it out in front of a bracket.</li><li>Do the <b>numbers first</b> (the HCF of the coefficients), then the <b>letters</b>.</li><li>Factorise <b>completely</b>: 6xy − 9x = 3x(2y − 3). Taking out only 3 gives 3(2xy − 3x), which is not complete.</li><li>If everything in a term is taken out, <b>1</b> is left behind: 6x² + 3x = 3x(2x + 1).</li><li>If every term is negative, take out a negative factor and <b>change the signs</b> inside: −6x − 15 = −3(2x + 5).</li><li>Always check by expanding your answer.</li></ul>`;
 function primes(n){const a=[];for(let p=2;p*p<=n;p++)while(n%p===0){a.push(p);n/=p}if(n>1)a.push(n);return a}
@@ -725,7 +819,8 @@ function termOfTiles(ts){let c=F(1),v='';ts.forEach(x=>{if(x.k==='n'||x.k==='s')
 function outH(t){if(t.c.n===1&&t.c.d===1)return t.v?vH(t.v):'';if(t.c.n===-1&&t.c.d===1)return MINUS+(t.v?vH(t.v):'');return tH(t,true)}
 function commonVals(terms,kinds){let common=null;terms.forEach(ts=>{const m={};ts.filter(x=>kinds.includes(x.k)).forEach(x=>{m[tval(x)]=(m[tval(x)]||0)+1});
  if(!common)common=m;else{for(const k in common)common[k]=Math.min(common[k],m[k]||0)}});return Object.keys(common||{}).filter(k=>common[k]>0)}
-function genFac(mode){const v=pick(['x','y','a','p']),w=pick(['y','b','z','q'].filter(z=>z!==v));let out,inner,guard=0;
+function genFac(mode){if(mode==='hard'&&Math.random()<.2){const out=T(3),inner=[T(6,'a'),T(-8,'b'),T(5,'c')];return facQ(expanded([{k:'b',m:out,inner}]),out,inner,mode,{topic:SRC('Factorising','2024 O-Level P1 Q7(a)')})}
+ const v=pick(['x','y','a','p']),w=pick(['y','b','z','q'].filter(z=>z!==v));let out,inner,guard=0;
  const ok=()=>{const cs=inner.map(t=>Math.abs(t.c.n));if(cs.reduce(gcd)!==1)return false;const letters=inner.map(t=>new Set(t.v));if([...letters[0]].some(l=>letters.every(s=>s.has(l))))return false;
   if(isNeg(out)&&inner.some(isNeg))return false;if(!isNeg(out)&&inner.every(isNeg))return false;if(new Set(inner.map(t=>t.v)).size<inner.length)return false;return expanded([{k:'b',m:out,inner}]).every(t=>Math.abs(t.c.n)<=72)};
  do{if(mode==='easy'){const r=Math.random();if(r<.35){out=T(-R(2,6));inner=[T(R(1,7),v),T(R(1,9))]}else{out=T(R(2,9));inner=r<.8?[T(R(1,7),v),T(R(1,9)*sgnR())]:[T(R(2,9)),T(-R(1,7),v)]}}
@@ -782,7 +877,7 @@ function facQ(ex,out,inner,mode,o={}){const terms=ex.map(tilesOf);const pulled=[
   lead:`<p class="help">Everything in <b>${tH(ex[emptyAt],true)}</b> was taken out.</p>`,opts:[{h:'1',ok:true},{h:'0',why:`If we wrote 0, expanding would give ${outH(out)} × 0 = 0, not ${tH(ex[emptyAt],true)}. Anything divided by itself is 1.`},{h:'nothing',why:'We must write something there, or expanding would not give back the term we started with.'}],doneH:`${tH(ex[emptyAt],true)} ÷ ${outH(out)} = ${tH(inner[emptyAt],true)}`}));const es=q.steps[q.steps.length-1],em=es.mount;es.mount=c=>{q.phase='empty';c.redraw();em(c)};}
  q.summary=()=>[eH(ex),`= ${answer}`];return q}
 /* ================= 5. Fractional coefficients ================= */
-const IDEAS_FRAC=`<ul><li>n/2 = ½n, and (n + 1)/3 = ⅓(n + 1). Dividing by 3 is the same as multiplying by ⅓.</li><li>Expanding works the same way with fractions: ⅔(6x − 9) = 4x − 6. Cancel before you multiply.</li><li>To add like terms with fractional coefficients, change the fractions to the <b>same denominator</b> first: ½x − ⅛x = 4/8 x − 1/8 x = 3/8 x.</li><li>To write as a single fraction: find the LCD, multiply each top by the right number, then expand and collect like terms.</li><li>Put a <b>bracket</b> around each top. A minus in front of a fraction applies to its <b>whole</b> top: − (3x − 2)/5 → −3(3x − 2) = −9x + 6.</li></ul>`;
+const IDEAS_FRAC=`<ul><li>${mf('{n|2}')} = ${mf('{1|2}n')}, and ${mf('{n + 1|3}')} = ${mf('{1|3}(n + 1)')}. Dividing by 3 is the same as multiplying by ${fracH(1,3)}.</li><li>Expanding works the same way with fractions: ${mf('{2|3}(6x - 9)')} = ${mf('4x - 6')}. Cancel before you multiply.</li><li>To add like terms with fractional coefficients, change the fractions to the <b>same denominator</b> first: ${mf('{1|2}x - {1|8}x = {4|8}x - {1|8}x = {3|8}x')}.</li><li>To write as a single fraction: find the LCD, multiply each top by the right number, then expand and collect like terms.</li><li>Put a <b>bracket</b> around each top. A minus in front of a fraction applies to its <b>whole</b> top: in ${mf('{x|3} - {3x - 2|5}')} the second top becomes −3(3x − 2) = −9x + 6.</li></ul>`;
 function genFrac(mode){if(mode==='easy')return Math.random()<.55?fracExpQ():fracFacQ();if(mode==='medium')return fracLikeQ();return singleFracQ()}
 function fracExpQ(){const d=pick([2,3,4,5]);let p;do{p=R(1,d*2-1)}while(gcd(p,d)!==1||p===d);const s=Math.random()<.3?-1:1;const v=pick(['x','y','a']);
  const inner=[T(d*R(1,4),v),T(d*R(1,5)*sgnR())];return expQ([{k:'b',m:T(F(s*p,d)),inner}],'frac',{topic:'Fractional coefficients',ideas:IDEAS_FRAC,noArea:true,noInner:false})}
@@ -836,11 +931,11 @@ function singleFracQ(){let A,B,s,L,kA,kB,top,guard=0;
  q.summary=()=>[exprH,`= ${combH}`,`= ${expH}`,`= ${finH}`];return q}
 /* ================= tabs, test, start ================= */
 TABS=[
- {id:'nota',name:'Notation',ic:'x²',gen:genNota,blurb:{easy:'what do 3x, xy, x², x/y and 3(x + 2) mean? Pick the matching expressions, then test with a number.',medium:'trickier notation with powers, brackets and fractions, such as 2n² and (2n)².',hard:'turn words into algebra, and evaluate expressions with negative numbers.'}},
+ {id:'nota',name:'Notation',ic:'x²',gen:genNota,blurb:{easy:`what do 3x, xy, x², ${mf('{x|y}')} and 3(x + 2) mean? Pick the matching expressions, then test with a number.`,medium:'trickier notation with powers, brackets and fractions, such as 2n² and (2n)².',hard:'turn words into algebra, and evaluate expressions with negative numbers.'}},
  {id:'like',name:'Like terms',ic:'+x',gen:genLike,blurb:{easy:'spot like terms, and combine two like terms by adding their coefficients.',medium:'three or four terms in one letter. Tidy the signs, then drag like terms together.',hard:'two letters and constants. Tidy the signs, then drag like terms together.'}},
  {id:'exp',name:'Expanding',ic:'a( )',gen:genExp,blurb:{easy:'drag the number outside the bracket onto every term inside.',medium:'a negative number in front of the bracket: every sign inside changes.',hard:'two brackets or a longer bracket, then collect like terms.'}},
  {id:'fac',name:'Factorising',ic:'( )',gen:genFac,blurb:{easy:'split the numbers into prime factors and take out what is common.',medium:'numbers first, then letters. Includes taking out a negative.',hard:'three terms. Factorise completely.'}},
- {id:'frac',name:'Fractions',ic:'½x',gen:genFrac,blurb:{easy:'expand a fraction times a bracket, or take out a common fraction.',medium:'collect like terms with fractional coefficients.',hard:'write as a single fraction. Watch the minus in front of a fraction!'}}];
+ {id:'frac',name:'Fractions',ic:fracH('x',2),gen:genFrac,blurb:{easy:'expand a fraction times a bracket, or take out a common fraction.',medium:'collect like terms with fractional coefficients.',hard:'write as a single fraction. Watch the minus in front of a fraction!'}}];
 const TESTQ=[['nota','medium'],['nota','hard'],['like','hard'],['exp','medium'],['exp','hard'],['fac','medium'],['fac','hard'],['frac','hard']];
 const TNAME={nota:'Notation',like:'Like terms',exp:'Expanding',fac:'Factorising',frac:'Fractions'};
 $('#modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||G.test)return;G.mode=b.dataset.mode;newQ()});
@@ -868,6 +963,224 @@ $('#reset').onclick=()=>{if(!confirmReset())return;P={c:{}};save();renderTop()};
 function confirmReset(){const b=$('#reset');if(b.dataset.arm){delete b.dataset.arm;b.textContent='Reset my progress';return true}b.dataset.arm=1;b.textContent='Click again to reset all progress';setTimeout(()=>{delete b.dataset.arm;b.textContent='Reset my progress'},4000);return false}
 newQ();
 
+</script>
+<script>
+/* ===== shared features: maths answer boxes, keypad, Explore, cheat sheet =====
+   The same block is used by the six Sec 1 apps (Ch 1 to 6). Each app calls KIT({...}) once with its own
+   keypad, Explore demos and cheat sheet.
+   Maths answer boxes: every answer <input> the app draws is hidden and a MathLive <math-field> sits right
+   after it. What the student types is written back to the input as plain text (3/4, x^2), so the app's own
+   checking code does not change. If MathLive cannot load, the plain inputs still work. */
+const KIT=(()=>{
+const HASML=!!(window.MathfieldElement&&window.customElements&&customElements.get('math-field'));
+if(HASML){MathfieldElement.fontsDirectory='https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/';MathfieldElement.soundsDirectory=null}
+/* typeset LaTeX, used as M`\frac{1}{2}` */
+function M(s,...v){const t=typeof s==='string'?s:String.raw(s,...v);
+ try{return `<span class="mx">${window.MathLive?MathLive.convertLatexToMarkup(t,{defaultMode:'inline-math'}):MathfieldElement&&t}</span>`}catch(e){return `<span class="mx">${t}</span>`}}
+
+const MBSEEN=new Map();/* plain text -> the LaTeX the student typed, so a redrawn box shows exactly the same thing */
+function mbPlain(L){let i=0;const s=L;
+ const arg=()=>{while(s[i]===' ')i++;if(s[i]==='{'){i++;const r=run('}');i++;return r}if(s[i]==='\\'){return cmd()}return s[i++]||''};
+ const whole=t=>{if(t[0]!=='(')return false;let d=0;for(let j=0;j<t.length;j++){if(t[j]==='(')d++;if(t[j]===')'&&--d===0)return j===t.length-1}return false};
+ const wrap=t=>/^[-−]?[\w.]*$/.test(t)||whole(t)?t:`(${t})`;
+ function frac(out){const a=arg(),b=arg();if(!a&&!b)return'';const nx=s.slice(i).replace(/^(\\,|\s)+/,'');const core=wrap(a)+'/'+wrap(b);
+  if(/\d$/.test(out))return' '+core;/* mixed number */
+  return /^([a-zA-Z(]|\\left\()/.test(nx)?`(${core})`:core}
+ function cmd(out=''){const m=/^\\([a-zA-Z]+|.)/.exec(s.slice(i));i+=m?m[0].length:1;const c=m?m[1]:'';
+  if(/^[dt]?frac$/.test(c))return frac(out);
+  if(c==='sqrt'){let n='';if(s[i]==='['){const e=s.indexOf(']',i);n=s.slice(i+1,e);i=e+1}return(n==='3'?'cbrt':'sqrt')+`(${arg()})`}
+  if(c==='placeholder'){if(s[i]==='[')i=s.indexOf(']',i)+1;arg();return''}
+  if(/^(text|mathrm|operatorname|mathit|mathbf)$/.test(c))return arg();
+  return{times:'×',cdot:'×',ast:'×',div:'÷',lbrace:'{',rbrace:'}',lbrack:'[',rbrack:']',lparen:'(',rparen:')',' ':' ',':':' ',';':' ',colon:':',degree:'°',circ:'°',pi:'π',minus:'-','%':'%','$':'$'}[c]||''}
+ function run(end){let o='';while(i<s.length&&s[i]!==end){const ch=s[i];
+   if(ch==='\\')o+=cmd(o);
+   else if(ch==='^'){i++;const p=arg();if(p)o+=p==='°'?p:'^'+(/^\d+$|^[a-z]$/.test(p)?p:`(${p})`)}
+   else if(ch==='{'){i++;o+=run('}');i++}
+   else if(ch==='~'){o+=' ';i++}
+   else if(ch==='*'){o+='×';i++}
+   else{if(ch!==' ')o+=ch;i++}}
+  return o}
+ return run('').replace(/\s+/g,' ').trim()}
+function mbLatex(t){t=String(t==null?'':t);if(!t)return'';if(MBSEEN.has(t))return MBSEEN.get(t);
+ const atom='(\\((?:[^()]|\\([^()]*\\))*\\)|[\\d.]+[a-z]?|[a-z])',un=x=>/^\(.*\)$/.test(x)?x.slice(1,-1):x;
+ return t.replace(/−/g,'-').replace(/\^\(([^()]*)\)/g,'^{$1}').replace(/\^(-?\w+)/g,'^{$1}')
+  .replace(/(\d) (?=\d+\s*\/)/g,'$1')
+  .replace(new RegExp(atom+'\\s*/\\s*'+atom,'gi'),(m,a,b)=>`\\frac{${un(a)}}{${un(b)}}`)
+  .replace(/×/g,'\\times ').replace(/÷/g,'\\div ').replace(/π/g,'\\pi ')}
+const mbPh=t=>!t?'':/[a-z]{2,}/i.test(t.replace(/^e\.g\.\s*/,''))?`\\text{${t}}`:/^e\.g\./.test(t)?`\\text{e.g. }${mbLatex(t.replace(/^e\.g\.\s*/,''))}`:mbLatex(t);
+
+const IVAL=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+const COARSE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+function mbUpgrade(inp,cfg){
+ if(inp._mf||!inp.isConnected)return;
+ const cs=getComputedStyle(inp),w=inp.offsetWidth,h=inp.offsetHeight,had=document.activeElement===inp;
+ const mf=document.createElement('math-field');inp._mf=mf;mf._inp=inp;mf.className='mb';
+ mf.setAttribute('math-virtual-keyboard-policy',COARSE?'auto':'manual');
+ mf.setAttribute('aria-label',inp.getAttribute('aria-label')||'Your answer');if(inp.title)mf.title=inp.title;
+ if(w)mf.style.minWidth=Math.min(w,320)+'px';if(h)mf.style.minHeight=h+'px';if(w)mf.style.fontSize=cs.fontSize;
+ if(inp.placeholder)mf.setAttribute('placeholder',mbPh(inp.placeholder));
+ inp.setAttribute('data-mb','');inp.tabIndex=-1;inp.insertAdjacentElement('afterend',mf);
+ try{mf.inlineShortcuts={};mf.smartFence=true;mf.smartMode=false;mf.mathModeSpace='\\ ';mf.menuItems=[];mf.popoverPolicy='off';mf.environmentPopoverPolicy='off'}catch(e){}
+ const set=v=>{const p=mf.value;if(mbPlain(p)!==v)mf.setValue(mbLatex(v),{silenceNotifications:true})};
+ if(IVAL.get.call(inp))set(IVAL.get.call(inp));
+ if(inp.disabled||inp.readOnly)mf.readOnly=true;
+ Object.defineProperty(inp,'value',{configurable:true,get(){return IVAL.get.call(inp)},set(v){v=String(v==null?'':v);IVAL.set.call(inp,v);set(v)}});
+ Object.defineProperty(inp,'placeholder',{configurable:true,get(){return inp.getAttribute('placeholder')||''},set(v){if(v===inp.getAttribute('placeholder'))return;inp.setAttribute('placeholder',v);mf.setAttribute('placeholder',mbPh(v))}});
+ inp.focus=()=>mf.focus();inp.select=()=>mf.executeCommand('selectAll');inp.setSelectionRange=()=>{};
+ /* MathLive reports typing a moment late, so the box is read again on Enter and when it loses focus */
+ const sync=()=>{const L=mf.value,p=mbPlain(L);MBSEEN.set(p,L);if(p===IVAL.get.call(inp))return;IVAL.set.call(inp,p);inp.dispatchEvent(new Event('input',{bubbles:true}))};
+ mf.addEventListener('input',e=>{e.stopPropagation();sync()});mf.addEventListener('focusout',()=>{if(inp.isConnected)sync()});
+ mf.addEventListener('change',e=>e.stopPropagation());
+ mf.addEventListener('keydown',e=>e.stopPropagation());
+ mf.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();sync();inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))}},true);
+ mf.addEventListener('focusin',()=>{KITLAST=mf});
+ if(had)mf.focus();
+}
+let KITLAST=null;
+const KEYS={neg:['-','-','minus sign'],frac:['\\frac{\\square}{\\square}','\\frac{#@}{#?}','fraction'],mixed:['1\\frac{\\square}{\\square}','\\frac{#?}{#?}','fraction part of a mixed number'],sq:['\\square^{2}','#@^{2}','squared'],pow:['\\square^{n}','#@^{#?}','power'],
+ times:['\\times','\\times','times'],plus:['+','+','plus'],br:['(\\;)','\\left(#?\\right)','brackets'],eq:['=','=','equals'],comma:[',',',','comma'],colon:[':',':','colon'],dot:['.','.','decimal point'],
+ lt:['\\leftarrow',null,'move left','moveToPreviousChar'],rt:['\\rightarrow',null,'move right','moveToNextChar'],bk:['⌫',null,'delete','deleteBackward']};
+function mbKeys(list,scope){const b=document.createElement('div');b.className='mbkeys';b.setAttribute('role','group');b.setAttribute('aria-label','Maths keypad');
+ list.forEach(k=>{const d=KEYS[k]||[k,k,k];const x=document.createElement('button');x.type='button';x.title=d[2];x.setAttribute('aria-label',d[2]);x.innerHTML=k==='bk'?'⌫':M(d[0]);
+  x.addEventListener('pointerdown',e=>e.preventDefault());x.addEventListener('mousedown',e=>e.preventDefault());
+  x.addEventListener('click',e=>{e.stopPropagation();const all=[...scope.querySelectorAll('math-field.mb')].filter(f=>!f.readOnly);if(!all.length)return;
+   const f=all.includes(KITLAST)?KITLAST:all.find(f=>!f.value)||all[0];f.focus();KITLAST=f;
+   if(d[3])f.executeCommand(d[3]);else f.executeCommand(['insert',d[1],{focus:true,selectionMode:'placeholder'}])});b.appendChild(x)});
+ return b}
+function mbSweep(cfg){
+ const ins=[...document.querySelectorAll('.page input')].filter(i=>!i._mf&&i.matches(cfg.boxes)&&!i.closest('#explore,.csx-wrap,.twho')&&i.id!=='tName'&&i.id!=='tClass'&&i.offsetWidth);
+ ins.forEach(i=>mbUpgrade(i,cfg));
+ const scopes=new Set(ins.map(i=>i.closest(cfg.scope)).filter(Boolean));
+ scopes.forEach(sc=>{let ks=[];sc.querySelectorAll('input[data-mb]').forEach(i=>{if(!i.disabled)cfg.keys(i).forEach(k=>{if(!ks.includes(k))ks.push(k)})});
+  const old=sc.querySelector('.mbkeys');if(old)old.remove();if(!ks.length)return;
+  const pad=mbKeys([...ks,'lt','rt','bk'],sc);const last=[...sc.querySelectorAll('math-field.mb')].pop();
+  let at=last;const stop=cfg.row||'.eqrow,.frow,.row,.amtrow,.ansrow,table,.tblw,p,label';let r=last.closest(stop);while(r&&sc.contains(r)&&r!==sc){at=r;r=r.parentElement&&r.parentElement.closest(stop)}
+  at.insertAdjacentElement('afterend',pad)})}
+
+/* ---- Explore: small demos with sliders and buttons ----
+   demo = {t:title, p:instruction, s:{start values}, c:[controls], v:S=>picture, on:{action(S,arg)}, q:[{a:question,o:[options],k:correct,w:why}]}
+   controls: ['r',key,label,min,max,step]  ['s',key,label,[[value,text]...]]  ['b',action,label] */
+const fmN=n=>String(n).replace('-','−');
+function xDemo(d){const S=JSON.parse(JSON.stringify(d.s||{}));const c=document.createElement('section');c.className='xcard';
+ c.innerHTML=`<h3>${d.t}</h3><p>${d.p}</p><div class="xctl"></div><div class="xv" aria-live="polite"></div>${d.q?`<div class="xq"><p></p><div class="o"></div><p class="w" aria-live="polite"></p></div>`:''}`;
+ const ctl=c.querySelector('.xctl'),v=c.querySelector('.xv');
+ const draw=()=>{v.innerHTML=d.v(S);ctl.querySelectorAll('[data-r]').forEach(i=>{i.nextElementSibling.textContent=fmN(S[i.dataset.r]);if(+i.value!==S[i.dataset.r])i.value=S[i.dataset.r]});
+  ctl.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(S[b.dataset.s])===b.dataset.v))};
+ (d.c||[]).forEach(k=>{
+  if(k[0]==='r'){const l=document.createElement('label');l.innerHTML=`<span>${k[2]}</span><input type="range" data-r="${k[1]}" min="${k[3]}" max="${k[4]}" step="${k[5]||1}"><output></output>`;const i=l.querySelector('input');i.value=S[k[1]];i.oninput=()=>{S[k[1]]=+i.value;if(d.fix)d.fix(S,k[1]);draw()};ctl.appendChild(l)}
+  else if(k[0]==='s'){const g=document.createElement('div');g.className='xseg';g.setAttribute('role','group');g.setAttribute('aria-label',(k[2]||'Choose').replace(/<[^>]+>/g,''));g.innerHTML=k[3].map(o=>`<button type="button" data-s="${k[1]}" data-v="${o[0]}">${o[1]}</button>`).join('');
+   g.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const o=k[3].find(o=>String(o[0])===b.dataset.v);S[k[1]]=o[0];if(d.fix)d.fix(S,k[1]);draw()};ctl.appendChild(g)}
+  else{const b=document.createElement('button');b.type='button';b.className='xbtn';b.innerHTML=k[2];b.onclick=()=>{d.on[k[1]](S,k[3]);draw()};ctl.appendChild(b)}});
+ if(!ctl.children.length)ctl.remove();
+ v.addEventListener('click',e=>{const x=e.target.closest('[data-on]');if(!x)return;const[a,...r]=x.dataset.on.split(':');d.on[a](S,r.join(':'));draw()});
+ v.addEventListener('keydown',e=>{const x=e.target.closest('[data-on]');if(x&&x.tagName!=='BUTTON'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const[a,...r]=x.dataset.on.split(':');d.on[a](S,r.join(':'));draw()}});
+ if(d.q){let n=0;const box=c.querySelector('.xq'),show=()=>{const q=d.q[n%d.q.length];box.querySelector('p').innerHTML='<b>Predict:</b> '+q.a;const w=box.querySelector('.w');w.className='w';w.textContent='';
+   box.querySelector('.o').innerHTML=q.o.map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join('');};
+  box.querySelector('.o').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.nx){n++;show();return}const q=d.q[n%d.q.length],ok=+b.dataset.i===q.k,w=box.querySelector('.w');b.className=ok?'y':'n';w.className='w '+(ok?'y':'n');w.innerHTML=ok?'Yes. '+q.w:'Not quite. Try it on the picture above, then choose again.';
+   if(ok){box.querySelectorAll('.o button').forEach(x=>x.disabled=true);if(d.q.length>1)box.querySelector('.o').insertAdjacentHTML('beforeend','<button type="button" data-nx="1">Another one</button>')}};show()}
+ draw();return c}
+
+const TEX=M;
+function KIT(cfg){
+ const page=document.querySelector('.page'),$k=s=>document.querySelector(s);
+ cfg.boxes=cfg.boxes||'input.box,input.amt,input.exp';cfg.scope=cfg.scope||'.step';cfg.keys=cfg.keys||(()=>[]);
+ /* Explore */
+ const xp=document.createElement('section');xp.id='explore';xp.hidden=true;xp.setAttribute('aria-label','Explore');$k('.page>.grid').insertAdjacentElement('beforebegin',xp);
+ const btn=$k('#xpBtn'),modes=btn.parentElement;let on=false,shown=null,lastMode=null;
+ const fill=()=>{const t=cfg.tab(),e=cfg.explore[t];$k('.tabbar').classList.toggle('noexp',!e);if(!on||shown===t)return;if(!e){leave();return}shown=t;xp.innerHTML=`<h2>Explore: ${e.h}</h2><div class="xgrid"></div>`;const g=xp.querySelector('.xgrid');e.d.forEach(d=>g.appendChild(xDemo(d)))};
+ const enter=()=>{if(on)return;on=true;shown=null;lastMode=modes.querySelector('[data-mode][aria-pressed="true"]');document.body.classList.add('exploring');xp.hidden=false;btn.setAttribute('aria-pressed','true');modes.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed','false'));fill()};
+ function leave(b){if(!on)return;on=false;document.body.classList.remove('exploring');xp.hidden=true;btn.setAttribute('aria-pressed','false');const m=b||lastMode;modes.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===m))}
+ btn.onclick=e=>{e.stopPropagation();enter()};
+ document.addEventListener('click',e=>{const m=e.target.closest('[data-mode]');if(m&&on)leave(m);if(e.target.closest('#tOpen,#tBtn'))leave();});
+ /* the apps redraw the tabs bar on every click, so look at the click on its way down and act once the app has finished */
+ document.addEventListener('click',e=>{if(e.target.closest('#tabs button'))setTimeout(()=>{if(on&&cfg.explore[cfg.tab()])modes.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed','false'));fill()})},true);
+ fill();
+ /* cheat sheet */
+ const cs=document.createElement('div');cs.className='csx-wrap';cs.hidden=true;cs.setAttribute('role','dialog');cs.setAttribute('aria-modal','true');cs.setAttribute('aria-labelledby','csH');
+ cs.innerHTML=`<div class="csbox"><div class="csh"><h2 id="csH">${cfg.cheat.h}</h2><div class="row"><button class="btn small" type="button" id="csPrint">Print</button><button class="btn small primary" type="button" id="csClose">Close</button></div></div><div class="csg">${cfg.cheat.c.map(([h,b])=>`<section class="csc"><h3>${h}</h3>${b}</section>`).join('')}</div></div>`;
+ document.body.appendChild(cs);
+ const csOff=()=>{cs.hidden=true;document.body.classList.remove('csopen');$k('#csOpen').focus()};
+ $k('#csOpen').onclick=()=>{cs.hidden=false;document.body.classList.add('csopen');cs.scrollTop=0;$k('#csClose').focus()};
+ cs.onclick=e=>{if(e.target===cs||e.target.id==='csClose')csOff();if(e.target.id==='csPrint')window.print()};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!cs.hidden)csOff()});
+ /* maths answer boxes */
+ if(HASML){let q=false;const go=()=>{q=false;mbSweep(cfg)};
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes'){const i=m.target;if(i._mf)i._mf.readOnly=i.disabled||i.readOnly;else q=true}else if(m.addedNodes.length)q=true}if(q)go()}).observe(page,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','readonly','hidden','open']});go()}
+}
+KIT.M=TEX;
+/* put a key into one box: KIT.key(input,'frac') */
+KIT.key=(inp,k)=>{const f=inp._mf,d=KEYS[k]||[k,k,k];if(!f)return false;f.focus();KITLAST=f;f.executeCommand(['insert',d[1],{focus:true,selectionMode:'placeholder'}]);return true};
+return KIT})();
+/* ---- Algebra: Explore and cheat sheet ---- */
+(()=>{
+const X=KIT.M,say=h=>`<div class="xsay">${h}</div>`,hp=h=>`<br><span class="help">${h}</span>`;
+const rowT=(lab,h)=>`<div class="xrow"><span class="xlab">${lab}</span>${h}</div>`;
+const tl=(t,w,c='')=>`<span class="xtl ${c}" style="width:${w}px">${t}</span>`,rpt=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+/* a rectangle cut into columns; rows of unit height so the area can be seen */
+function rect(o){const u=o.u||24,H=o.h*u;let x=46,s='';const W=o.cols.reduce((a,c)=>a+c.w*u,0)+x+6;
+ s+=`<text class="m" x="22" y="${32+H/2+6}" text-anchor="middle" font-size="19" font-weight="700" fill="var(--let)">${o.lab}</text>`;
+ o.cols.forEach(c=>{const w=c.w*u;s+=`<rect x="${x}" y="32" width="${w}" height="${H}" fill="${c.f}" stroke="${c.s}" stroke-width="2"/>`;
+  for(let i=1;i<o.h;i++)s+=`<line x1="${x}" x2="${x+w}" y1="${32+i*u}" y2="${32+i*u}" stroke="${c.s}" stroke-width="1" opacity=".6"/>`;(c.cut||[]).forEach(k=>{s+=`<line x1="${x+k*u}" x2="${x+k*u}" y1="32" y2="${32+H}" stroke="${c.s}" stroke-width="1" opacity=".6"/>`});
+  s+=`<text class="m" x="${x+w/2}" y="22" text-anchor="middle" font-size="18" fill="var(--ink)">${c.t}</text>`;x+=w});
+ return `<svg width="${W}" height="${H+38}" viewBox="0 0 ${W} ${H+38}" role="img" aria-label="Rectangle model">${s}</svg>`}
+const LET={f:'var(--let-soft)',s:'var(--let)'},NUM={f:'var(--num-soft)',s:'var(--num)'},ix='<tspan font-style="italic">x</tspan>';
+const cuts=n=>rpt(n,i=>i+',').split(',').filter(Boolean).map(Number).slice(1);
+const co=(n,v)=>n===1&&v?'':n;
+const EX={
+ nota:{h:'what do the letters stand for?',d:[
+  {t:`${mf('3x')}, ${mf('x + 3')} and ${mf('x^2')}`,p:'Change the value of x. Watch which expressions stay different.',s:{x:2},c:[['r','x','<i>x</i>',1,5]],
+   v:S=>{const w=S.x*22;return rowT(mf('3x'),rpt(3,()=>tl(S.x,w)))+rowT(mf('x + 3'),tl(S.x,w)+rpt(3,()=>tl(1,22,'u')))+rowT(mf('x^2'),`<svg width="${S.x*18+2}" height="${S.x*18+2}" role="img" aria-label="${S.x} by ${S.x} square">${rpt(S.x*S.x,i=>`<rect x="${1+(i%S.x)*18}" y="${1+Math.floor(i/S.x)*18}" width="18" height="18" fill="var(--let-soft)" stroke="var(--let)"/>`)}</svg>`)+
+     say(`When ${mf('x = '+S.x)}: ${mf('3x')} = 3 × ${S.x} = <b>${3*S.x}</b>, &nbsp; ${mf('x + 3')} = <b>${S.x+3}</b>, &nbsp; ${mf('x^2')} = ${S.x} × ${S.x} = <b>${S.x**2}</b>, &nbsp; ${mf('x^3')} = <b>${S.x**3}</b>`)},
+   q:[{a:`When ${mf('x = 4')}, what is ${mf('2x^2')}?`,o:['16','32','64'],k:1,w:'Only the x is squared: 2 × 4 × 4 = 32.'},{a:`${mf('5x')} means …`,o:['5 + x','5 × x','x to the power 5'],k:1,w:'A number next to a letter means multiply.'}]},
+  {t:'Does the bracket matter?',p:'Change n. Compare the two expressions, one with a bracket and one without.',s:{n:3,k:0},c:[['s','k','Pair',[[0,mf('2n^2')+' and '+mf('(2n)^2')],[1,mf('{n + 6|3}')+' and '+mf('n + {6|3}')],[2,mf('2(n + 3)')+' and '+mf('2n + 3')]]],['r','n','<i>n</i>',0,9]],
+   v:S=>{const n=S.n,P=[[mf('2n^2'),`2 × ${n} × ${n}`,F(2*n*n),mf('(2n)^2'),`${2*n} × ${2*n}`,F(4*n*n),'The bracket squares the 2 as well.'],[mf('{n + 6|3}'),fracH(n+6,3),F(n+6,3),mf('n + {6|3}'),`${n} + 2`,F(n+2),'The long fraction line acts like a bracket: the whole top is divided by 3.'],[mf('2(n + 3)'),`2 × ${n+3}`,F(2*n+6),mf('2n + 3'),`${2*n} + 3`,F(2*n+3),'The bracket means both n and 3 are doubled.']][S.k];
+    return `<table class="xt"><tr><th></th><th>working</th><th>value</th></tr><tr><td>${P[0]}</td><td>${P[1]}</td><td class="hl">${fH(P[2])}</td></tr><tr><td>${P[3]}</td><td>${P[4]}</td><td class="hl">${fH(P[5])}</td></tr></table>`+say((feq(P[2],P[5])?`They are equal when n = ${n}, but only for this value.`:'The values are <b>different</b>.')+hp(P[6]))},
+   q:[{a:`Which is the same as ${mf('{1|3}(n + 6)')}?`,o:[mf('{n + 6|3}'),mf('n + {6|3}')],k:0,w:'One third of the whole bracket is the whole bracket divided by 3.'}]}]},
+ like:{h:'algebra tiles',d:[
+  {t:'Tiles that cancel',p:'Blue tiles are x and red tiles are −x. A blue and a red make a zero pair. Change the number of each.',s:{a:5,b:-3,c:2},c:[['r','a','<i>x</i> tiles',0,8],['r','b','−<i>x</i> tiles',-8,0],['r','c','Number tiles',-6,6]],
+   v:S=>{const k=Math.min(S.a,-S.b),r=T(S.a+S.b,'x'),c=T(S.c);const res=[r,c].filter(t=>t.c.n!==0);return `<div class="xrow">${rpt(S.a,i=>tl('<i>x</i>',46,i<k?'z':''))}</div><div class="xrow">${rpt(-S.b,i=>tl(MINUS+'<i>x</i>',46,'n'+(i<k?' z':'')))}</div><div class="xrow">${rpt(Math.abs(S.c),()=>tl(S.c>0?'1':MINUS+'1',34,S.c>0?'u':'n'))}</div>`+say(`${eH([T(S.a,'x'),T(S.b,'x'),c].filter(t=>t.c.n!==0))} = <b>${eH(res)}</b>${hp(`${S.a} + (${nH(S.b)}) = ${nH(S.a+S.b)}, so there ${Math.abs(S.a+S.b)===1?'is 1 tile':`are ${Math.abs(S.a+S.b)} tiles`} with <i>x</i> left. The number tiles have no <i>x</i>, so they stay separate.`)}`)},
+   q:[{a:mf('4x - 9x')+' = …',o:[mf('5x'),mf('~5x'),'−5'],k:1,w:'4 blue tiles cancel 4 red tiles and 5 red tiles are left.'},{a:mf('3x + 2')+' can be written as …',o:[mf('5x'),'it cannot be simplified'],k:1,w:'3x and 2 are unlike terms.'}]},
+  {t:'Why unlike terms stay apart',p:'Each bar shows its value. Change x and y and compare the totals.',s:{x:3,y:2},c:[['r','x','<i>x</i>',1,5],['r','y','<i>y</i>',1,5]],
+   v:S=>rowT('',rpt(3,()=>tl('<i>x</i>',S.x*18+10))+rpt(2,()=>tl('<i>y</i>',S.y*18+10,'u')))+`<table class="xt"><tr><th>${mf('3x + 2y')}</th><th>${mf('5xy')}</th><th>${mf('5x')}</th></tr><tr><td class="hl">${3*S.x+2*S.y}</td><td>${5*S.x*S.y}</td><td>${5*S.x}</td></tr></table>`+say(`Three <i>x</i> bars and two <i>y</i> bars cannot be written as 5 of anything, because the bars can have different lengths. ${mf('3x + 2y')} is already simplified.`),
+   q:[{a:'Which pair are like terms?',o:[mf('2x')+' and '+mf('2y'),mf('3xy')+' and '+mf('~yx'),mf('x')+' and '+mf('x^2')],k:1,w:'xy and yx are the same product, so the letters match.'}]}]},
+ exp:{h:'area of a rectangle',d:[
+  {t:'One rectangle, two parts',p:'The rectangle is a high and x + b wide. Its whole area is the sum of the two parts.',s:{a:3,b:2},c:[['r','a','Height <i>a</i>',1,6],['r','b','<i>b</i>',1,6]],
+   v:S=>rect({h:S.a,lab:S.a,cols:[{w:5,t:ix,...LET},{w:S.b,t:S.b,cut:cuts(S.b),...NUM}]})+say(`${co(S.a,1)}(<i>x</i> + ${S.b}) = <b>${co(S.a,1)}<i>x</i> + ${S.a*S.b}</b>${hp(`${S.a} row${S.a>1?'s':''} of <i>x</i> and ${S.a} row${S.a>1?'s':''} of ${S.b}. The ${S.a} multiplies both parts.`)}`),
+   q:[{a:`${mf('4(x + 5)')} = …`,o:[mf('4x + 5'),mf('4x + 20'),mf('4x + 9')],k:1,w:'4 rows of 5 make 20.'}]},
+  {t:'What a negative outside does',p:'Choose the number outside and the sign inside. Watch the signs of the answer.',s:{m:-2,b:-3},c:[['r','m','Outside',-5,5],['r','b','Inside',-6,6]],fix:S=>{if(S.m===0)S.m=-1;if(S.b===0)S.b=1},
+   v:S=>{const i=[T(4,'x'),T(S.b)],r=i.map(t=>tmul(T(S.m),t)),m=S.m===1?'':S.m===-1?MINUS:nH(S.m);return `<table class="xt"><tr><th>×</th>${i.map(t=>`<th>${tH(t,true)}</th>`).join('')}</tr><tr><th>${nH(S.m)}</th>${r.map(t=>`<td class="hl">${tH(t,true)}</td>`).join('')}</tr></table>`+say(`${m}(${eH(i)}) = <b>${eH(r)}</b>${hp(S.m<0?'The number outside is negative, so <b>every</b> sign changes.':'The number outside is positive, so every sign stays the same.')}`)},
+   q:[{a:`${mf('~3(x - 4)')} = …`,o:[mf('~3x - 12'),mf('~3x + 12'),mf('~3x - 4')],k:1,w:'−3 × (−4) = +12.'},{a:`${mf('5 - (x - 2)')} = …`,o:[mf('3 - x'),mf('7 - x')],k:1,w:'5 − x + 2 = 7 − x.'}]}]},
+ fac:{h:'build a full rectangle',d:[
+  {t:'Arrange the tiles',p:`You have 6 tiles of x and 12 tiles of 1. Choose the number of rows. Can both kinds share the rows equally?`,s:{h:2},c:[['r','h','Rows',1,8]],
+   v:S=>{const a=6/S.h,b=12/S.h,ok=6%S.h===0&&12%S.h===0;if(!ok){const g=(n,t,w,c)=>rpt(S.h,r=>`<div class="xrow">${rpt(Math.floor(n/S.h)+(r<n%S.h?1:0),()=>tl(t,w,c))||'<span class="help">empty</span>'}</div>`);return `<div style="display:flex;gap:18px;flex-wrap:wrap"><div style="display:grid;gap:4px">${g(6,'<i>x</i>',46,'')}</div><div style="display:grid;gap:4px">${g(12,'1',26,'u')}</div></div>`+say(`${S.h} is not a factor of both 6 and 12, so the rows are uneven. Try another number.`)}
+    return rpt(S.h,()=>`<div class="xrow">${rpt(a,()=>tl('<i>x</i>',46))}${rpt(b,()=>tl('1',26,'u'))}</div>`)+say(`${mf('6x + 12')} = <b>${co(S.h,1)}(${co(a,1)}<i>x</i> + ${b})</b>${hp(S.h===6?'6 is the highest common factor, so the bracket has no common factor left. Factorised completely!':`It works, but ${co(a,1)}<i>x</i> and ${b} still share a factor of ${6/S.h}. Not complete yet.`)}`)},
+   q:[{a:`${mf('8x + 12')} factorised completely is …`,o:[mf('2(4x + 6)'),mf('4(2x + 3)'),mf('8(x + 4)')],k:1,w:'4 is the HCF of 8 and 12.'}]},
+  {t:'Is it complete yet?',p:`Choose what to take out of ${mf('12xy - 18x')}. Look at what is left inside.`,s:{k:0},c:[['s','k','Take out',[[0,'2'],[1,'6'],[2,mf('x')],[3,mf('6x')]]]],
+   v:S=>{const o=[T(2),T(6),T(1,'x'),T(6,'x')][S.k],i=[tmul(T(F(1,o.c.n)),T(12,o.v?'y':'xy')),T(F(-18,o.c.n),o.v?'':'x')];return `<table class="xt"><tr><th>÷ ${tH(o,true)}</th>${i.map(t=>`<td class="hl">${tH(t,true)}</td>`).join('')}</tr></table>`+say(`${mf('12xy - 18x')} = <b>${tH(o,true)}(${eH(i)})</b>${hp(['Both terms still have a 3 and an x.','Both terms still have an x.','Both terms still have a 6.','Nothing is common inside the bracket. Factorised completely!'][S.k])}`)},
+   q:[{a:`${mf('5ab + 5a')} = …`,o:[mf('5a(b + 1)'),mf('5a(b)'),mf('5a(b + 0)')],k:0,w:'5a ÷ 5a = 1, so 1 is left behind.'},{a:`${mf('~4x - 8')} = …`,o:[mf('~4(x - 2)'),mf('~4(x + 2)')],k:1,w:'−8 ÷ (−4) = +2.'}]}]},
+ frac:{h:'parts of x',d:[
+  {t:'Cut the bars to match',p:`We want ${mf('{1|2}x - {1|3}x')}. Change the number of parts in one x until both fractions end on a cut.`,s:{d:4},c:[['r','d','Parts in one <i>x</i>',2,12]],
+   v:S=>{const W=380,bar=(f,c,y,lab)=>{const fit=Number.isInteger(+(f*S.d).toFixed(6));return `<text class="m" x="0" y="${y+26}" font-size="17" fill="var(--ink)">${lab}</text><rect x="66" y="${y}" width="${W}" height="38" fill="var(--paper)" stroke="var(--ink)"/><rect x="66" y="${y}" width="${W*f}" height="38" fill="${c}" opacity=".45"/>`+rpt(S.d-1,i=>`<line x1="${66+W*(i+1)/S.d}" x2="${66+W*(i+1)/S.d}" y1="${y}" y2="${y+38}" stroke="var(--ink)"/>`)+`<text x="${76+W}" y="${y+26}" font-size="19" fill="${fit?'var(--ok)':'var(--bad)'}">${fit?'✓':'✗'}</text>`},ok=S.d%6===0;
+    return `<svg width="475" height="92" viewBox="0 0 475 92" role="img" aria-label="Half of x and a third of x, cut into ${S.d} parts">${bar(1/2,'var(--let)',2,'half')}${bar(1/3,'var(--num)',50,'third')}</svg>`+say(ok?`${fracH(S.d/2,S.d)}<i>x</i> ${MINUS} ${fracH(S.d/3,S.d)}<i>x</i> = ${fracH(S.d/6,S.d)}<i>x</i>${S.d>6?` = ${fracH(1,6)}<i>x</i>`:''}${hp(S.d===6?'6 is the lowest common denominator.':'12 works too, but 6 is the lowest common denominator.')}`:'At least one fraction does not end on a cut. Try another number of parts.')},
+   q:[{a:`${mf('{3|4}x - {1|2}x')} = …`,o:[mf('{1|4}x'),mf('{2|2}x'),mf('{1|2}x')],k:0,w:'Two quarters are the same as one half, and 3 − 2 = 1 quarter.'}]},
+  {t:'The minus in front of a fraction',p:`Change x and see which line has the same value as ${mf('{x|2} - {x - 3|4}')}.`,s:{x:5},c:[['r','x','<i>x</i>',-6,9]],
+   v:S=>{const x=S.x,v=F(x+3,4),a=F(x-3,4);const g=(f,ok)=>`<td class="${ok?'hl':''}">${fH(f)} ${ok?'✓':'✗'}</td>`;return `<table class="xt"><tr><th>Line</th><th>value at <i>x</i> = ${nH(x)}</th></tr><tr><td>${mf('{x|2} - {x - 3|4}')}</td><td class="hl">${fH(v)}</td></tr><tr><td>${mf('{2x - x - 3|4}')}</td>${g(a,feq(a,v))}</tr><tr><td>${mf('{2x - (x - 3)|4}')}</td>${g(v,true)}</tr></table>`+say(`The minus belongs to the <b>whole</b> top, so keep the bracket: ${mf('2x - (x - 3) = 2x - x + 3 = x + 3')}.`)},
+   q:[{a:`${mf('{x|3} - {x - 1|6}')} = …`,o:[mf('{x - 1|6}'),mf('{x + 1|6}')],k:1,w:'2x − (x − 1) = 2x − x + 1 = x + 1.'}]}]}
+};
+const lets=()=>[...new Set((String((G.q&&G.q.key)||'').replace(/<[^>]+>/g,'').match(/[a-z]/g)||[]))].slice(0,4);
+KIT({tab:()=>G.tab,explore:EX,boxes:'input.box',scope:'.prod,.step',row:'.eqrow,.row',
+ keys:i=>i.classList.contains('sm')||i.dataset.k?['neg']:G.tab==='nota'?['neg','frac']:G.tab==='frac'?['neg','frac',...lets()]:['neg','sq',...lets()],
+ cheat:{h:'Algebra cheat sheet',c:[
+ ['Algebraic notation',`<table><tr><th>We write</th><th>It means</th></tr><tr><td>${mf('3x')}</td><td>${mf('3*x')}</td></tr><tr><td>${mf('xy')}</td><td>${mf('x*y')}</td></tr><tr><td>${mf('x^2')}</td><td>${mf('x*x')}</td></tr><tr><td>${mf('4x^3')}</td><td>${mf('4*x*x*x')}</td></tr><tr><td>${mf('{x|y}')}</td><td>${mf('x/y')}</td></tr><tr><td>${mf('3(x + 2)')}</td><td>${mf('3*(x + 2)')}</td></tr></table><p class="warn">${mf('2n^2')} is not ${mf('(2n)^2')}. &nbsp; ${mf('2n')} is not ${mf('2 + n')}.</p>`],
+ ['Words to algebra',`<table><tr><th>Words</th><th>Algebra</th></tr><tr><td>sum of <i>x</i> and 3<i>y</i></td><td>${mf('x + 3y')}</td></tr><tr><td>product of <i>x</i> and 3<i>y</i></td><td>${mf('3xy')}</td></tr><tr><td>subtract <i>x</i> <b>from</b> 7</td><td>${mf('7 - x')}</td></tr><tr><td>divide 2<i>p</i> <b>by</b> 5<i>q</i></td><td>${mf('{2p|5q}')}</td></tr><tr><td>cube of <i>f</i></td><td>${mf('f^3')}</td></tr></table>`],
+ ['Substituting values',`<p>Put every value in brackets.</p><p class="m">When <i>x</i> = −2 and <i>y</i> = 3:<br>${mf('x^2 - 4xy')}<br>= (−2)<sup>2</sup> − 4(−2)(3)<br>= 4 + 24 = 28</p><p class="warn">(−2)<sup>2</sup> = 4, but −2<sup>2</sup> = −4.</p>`],
+ ['Like terms',`<p>Like terms have the <b>same letters with the same powers</b>. Add or subtract their coefficients.</p><p class="m">${mf('5x - 3y - 2x + y')}<br>= ${mf('3x - 2y')}</p><p class="warn"><i>x</i> and ${mf('x^2')} are unlike terms.</p>`],
+ ['Two signs together',`<table><tr><th>Signs</th><th>Becomes</th><th>Example</th></tr><tr><td>+ (−)</td><td>−</td><td>${mf('5x + (~2x) = 3x')}</td></tr><tr><td>− (−)</td><td>+</td><td>${mf('5x - (~2x) = 7x')}</td></tr></table>`],
+ ['Expanding',rect({h:3,u:22,lab:'a',cols:[{w:5,t:'b',...LET},{w:4,t:'c',...NUM}]})+`<p class="m">${mf('a(b + c) = ab + ac')}</p><p class="m">${mf('~2(3x - 4) = ~6x + 8')}</p><p class="warn">A negative outside changes every sign inside.</p>`],
+ ['Factorising',`<ol><li>Take out the HCF of the numbers.</li><li>Take out every letter that is in <b>all</b> the terms.</li><li>Check by expanding.</li></ol><p class="m">${mf('12xy - 18x = 6x(2y - 3)')}</p><p class="m">${mf('6x^2 + 3x = 3x(2x + 1)')}</p><p class="warn">If a whole term is taken out, 1 is left.</p>`],
+ ['Fractional coefficients',`<p class="m">${mf('{x|3} = {1|3}x')} &nbsp;&nbsp; ${mf('{2|3}(6x - 9) = 4x - 6')}</p><p>Same denominator first, then add or subtract.</p><p class="m">${mf('{1|2}x - {1|8}x = {4|8}x - {1|8}x = {3|8}x')}</p>`],
+ ['Writing as a single fraction',`<ol><li>Find the LCD.</li><li>Put each top in a bracket and multiply.</li><li>Expand, then collect like terms.</li></ol><p class="m">${mf('{2x|3} - {x - 1|4}')}<br>= ${mf('{8x - 3(x - 1)|12}')}<br>= ${mf('{8x - 3x + 3|12} = {5x + 3|12}')}</p>`]]}});
+})();
 </script>
 <script>
 /* Test yourself: Name and Class (added for the E Math hub) */
