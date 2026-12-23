@@ -331,7 +331,7 @@ button.ball:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
 .mkbar{position:fixed;z-index:50;display:none;gap:4px;padding:5px;border-radius:12px;background:var(--card);border:1.5px solid var(--acc);box-shadow:0 10px 26px -8px rgba(40,20,90,.45)}
-.mkbar.on{display:flex}
+.mkbar.on{display:flex;flex-wrap:wrap;max-width:calc(100vw - 16px)}
 .mkbar button{min-width:40px;height:38px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:600 17px var(--f-math);cursor:pointer;display:inline-grid;place-items:center}
 .mkbar button:hover{border-color:var(--acc);background:var(--acc-soft)}
 .mkbar .fr{font-size:13px}.mkbar .sm{font:600 12px var(--f-body)}
@@ -340,6 +340,7 @@ button.ball:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 :root{color-scheme:light;--bg:#F7F5FC;--paper:#FBFAFF}
 .hbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .hbtns .btn{min-height:42px;font-size:15px}
+.page{grid-template-columns:minmax(0,1fr)}
 .tabbar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 14px;border-bottom:2px solid var(--line);margin-top:-6px}
 .tabbar .tabs{border-bottom:0;margin-top:0;flex:1 1 auto;min-width:0}
 .tabbar .modes{margin-bottom:6px;flex:none}
@@ -431,7 +432,74 @@ body.testing .sbtn,body.testing #newq,body.testing .vsw{display:none!important}
 @media print{body.printsheet .page{display:none}body.printsheet .sheet{position:static;background:none;padding:0}body.printsheet .sheet-h .row{display:none}body.printsheet .sheet-in{box-shadow:none}}
 
 body.testing #cheatBtn{display:none}
-</style></head><body>
+/* small pictures in the cheat sheet */
+.csfig{display:block;width:100%;max-width:300px;height:auto;margin:4px auto 6px}
+.csfig text{font:italic 15px 'STIX Two Text','Cambria','Times New Roman',serif;fill:var(--ink);text-anchor:middle}
+.csfig text.n{font-style:normal;font-size:13px}.csfig text.w{font:600 12px var(--f-body)}
+/* ===== Explore (last option in every topic tab) ===== */
+#xpview{--x1:#2563EB;--x2:#D97706;--x3:#15803D;--x4:#BE185D;--xm:'STIX Two Text','Cambria','Times New Roman',serif;display:grid;gap:16px;min-width:0}
+#xpview[hidden]{display:none}
+.xp-lead{margin:0;color:var(--ink-soft);font-size:16px;max-width:90ch}
+.xp-h{margin:0;font:700 clamp(22px,2.6vw,27px)/1.2 var(--f-display)}
+.xp-w{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:940px){.xp-w{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}}
+.xp-c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;gap:12px;min-width:0;align-content:start}
+.xp-c h3{margin:0;font:700 18px/1.3 var(--f-body)}
+.xp-c p{margin:0;font-size:16px;line-height:1.6}
+.xp-c .sm{font-size:14.5px;color:var(--ink-soft)}
+.xp-fig svg{display:block;width:100%;height:auto;max-height:480px;margin:0 auto;user-select:none;-webkit-user-select:none}
+.xp-fig svg text{font-family:var(--xm);fill:var(--ink)}
+.xp-fig svg .u{font-family:var(--f-body)}
+.xp-fig [data-d]{cursor:grab;touch-action:none}
+.xp-fig [data-d]:focus{outline:none}
+.xp-fig [data-d]:focus-visible .hl{stroke:var(--ink);stroke-width:3}
+.xp-fig [data-c]{cursor:pointer}
+.xp-ctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.xp-ctl label{display:inline-flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-weight:600;font-size:15.5px}
+.xp-ctl input[type=range]{width:160px;height:28px;accent-color:var(--acc)}
+.xp-ctl output{font:600 19px var(--xm);min-width:34px}
+.xp-seg{display:inline-flex;flex-wrap:wrap;gap:3px;border:1px solid var(--line);border-radius:11px;padding:3px;background:var(--paper)}
+.xp-seg button{border:0;background:transparent;border-radius:8px;padding:7px 12px;min-height:38px;font:600 14.5px var(--f-body);color:var(--ink);cursor:pointer}
+.xp-seg button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+.xp-lab{font-weight:600;font-size:15.5px;margin-right:4px}
+.xp-b{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:42px;font:600 15px var(--f-body);cursor:pointer}
+.xp-b:hover{border-color:var(--acc)}
+.xp-b.pri{background:var(--acc);color:var(--acc-ink);border-color:transparent}
+.xp-ln{font:20px/1.75 var(--xm);padding:4px 12px;border-left:3px solid var(--acc);background:var(--paper);border-radius:0 8px 8px 0;overflow-x:auto}
+.xp-ln .t{font:14.5px var(--f-body);color:var(--ink-soft);margin-left:8px}
+.xp-key{font-size:16.5px;line-height:1.6;padding:10px 14px;border-radius:10px;background:var(--acc-soft)}
+.xp-key.ok{background:var(--ok-soft)}.xp-key.no{background:var(--bad-soft)}
+.xp-m{font-family:var(--xm);font-size:1.14em;white-space:nowrap}
+.xp-fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .14em;line-height:1.15}
+.xp-fr>span{padding:0 .22em}.xp-fr>span:first-child{border-bottom:1.4px solid currentColor}
+.xp-rt{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap;line-height:1.35}
+.xp-rt svg{width:.62em!important;flex:none;margin-right:-1px;height:auto!important}
+.xp-rt>span{border-top:1.5px solid currentColor;padding:0 .15em 0 .1em}
+.xp-cv{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 .1em;line-height:1.2}
+.xp-cv>span{display:inline-grid;text-align:center;padding:.05em .1em}
+.xp-cv::before,.xp-cv::after{content:"";width:.32em;border:1.6px solid currentColor}
+.xp-cv::before{border-right:0;border-radius:.6em 0 0 .6em/50% 0 0 50%;border-top-color:transparent;border-bottom-color:transparent}
+.xp-cv::after{border-left:0;border-radius:0 .6em .6em 0/0 50% 50% 0;border-top-color:transparent;border-bottom-color:transparent}
+.xp-cv.mx>span{gap:4px 16px;padding:.1em .3em}
+.xp-ar{position:relative;display:inline-block;font-style:italic;line-height:1;padding-top:.26em}
+.xp-ar svg{position:absolute;left:0;top:0;width:100%!important;height:.3em!important;overflow:visible}
+.xp-t{border-collapse:collapse;font-size:16px;width:100%}
+.xp-t th,.xp-t td{border:1px solid var(--line);padding:5px 8px;text-align:center}
+.xp-t th{background:var(--paper);font-weight:600}
+.xp-tw{overflow-x:auto}
+.xp-ops{display:grid;gap:8px}
+.xp-ops button{text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px;min-height:46px;font:16px/1.5 var(--f-body);cursor:pointer}
+.xp-ops button:hover:not(:disabled){border-color:var(--acc)}
+.xp-ops button.g{border-color:var(--ok);background:var(--ok-soft)}.xp-ops button.b{border-color:var(--bad);background:var(--bad-soft)}
+.xp-src{font-size:14px;font-weight:600;color:var(--ink-soft)}
+.xp-sub{display:flex;flex-wrap:wrap;gap:6px}
+.xp-sub span{font:18px var(--xm);border:1px solid var(--line);border-radius:8px;padding:3px 9px;background:var(--paper)}
+[data-xp-btn][data-xp-btn]{border-left:1px solid var(--line)}
+@media(max-width:560px){.xp-c{padding:14px 12px}.xp-ctl input[type=range]{width:100%;min-width:200px}}
+
+.xp-pill{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:700 13.5px var(--f-body);cursor:pointer;min-height:34px}
+.xp-pill[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+/* end Explore */</style></head><body>
 <div class="page">
   <header class="top">
     <div class="brand">
@@ -4073,7 +4141,7 @@ const BANK=[
     expl:`So ${V('n')} = ${n}: ${k} ${a(X)} and ${n-k} ${a(Y)}. The tree now shows the numbers.`,onDone(){st.n=n}},
    PTH(`one ${it.one} is ${a(X)} and the other is ${a(Y)}`,kk=>cnt(kk,X)===1,{note:'Either order counts.'})]}}},
 {id:'a-addk',tab:'alg',level:'hard',src:'Based on 2025 Crescent Girls Prelim P1 Q4, O-Level 2023 P1 Q13',make(){
- const{it,ks,outs}=kindsCtx(2),a=k=>adj(outs,k),[X,Y]=ks;let r,b,k,f;do{r=ri(1,6);b=ri(3,10);k=ri(1,9);f=Q((r+k)*(r+k-1),(r+b+k)*(r+b+k-1))}while(f.d>80||f.n===0);
+ const{it,ks,outs}=kindsCtx(2),a=k=>adj(outs,k),[X,Y]=ks;let r,b,k,f;do{r=ri(2,6);b=ri(3,10);k=ri(1,9);f=Q((r+k)*(r+k-1),(r+b+k)*(r+b+k-1))}while(f.d>80||f.n===0);
  const t=r+b;
  return{title:`Adding ${a(X)} ${it.many}`,outs,pic:bagPic({[X]:r,[Y]:b}),
   text:`<p>${cap(it.box)} contains ${r} ${a(X)} and ${b} ${a(Y)} ${it.many}. ${V('k')} more ${a(X)} ${it.many} are added. Two ${it.many} are then taken at random without replacement.</p>`,
@@ -4130,27 +4198,25 @@ function gridQ(level,op,fl){
 
 /* ================= state ================= */
 const $=id=>document.getElementById(id);
-const TABS=[{id:'tree',name:'Tree diagrams',ic:'<svg class="ic" viewBox="0 0 20 20"><path d="M3 10 L10 4 M3 10 L10 16 M10 4 L17 2 M10 4 L17 7 M10 16 L17 13 M10 16 L17 18" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'},
+const TABS=[{id:'grid',name:'Possibility diagrams',ic:'<svg class="ic" viewBox="0 0 20 20"><g fill="currentColor"><circle cx="5" cy="5" r="1.6"/><circle cx="10" cy="5" r="1.6"/><circle cx="15" cy="5" r="1.6"/><circle cx="5" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="15" cy="10" r="1.6"/><circle cx="5" cy="15" r="1.6"/><circle cx="10" cy="15" r="1.6"/><circle cx="15" cy="15" r="1.6"/></g></svg>'},
+ {id:'tree',name:'Tree diagrams',ic:'<svg class="ic" viewBox="0 0 20 20"><path d="M3 10 L10 4 M3 10 L10 16 M10 4 L17 2 M10 4 L17 7 M10 16 L17 13 M10 16 L17 18" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'},
  {id:'fill',name:'Complete the tree',ic:'<svg class="ic" viewBox="0 0 20 20"><path d="M2 10 L9 5 M2 10 L9 15" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="11" y="2" width="7" height="6" rx="1.5" stroke="currentColor" stroke-dasharray="2 1.5" fill="none" stroke-width="1.5"/><rect x="11" y="12" width="7" height="6" rx="1.5" stroke="currentColor" stroke-dasharray="2 1.5" fill="none" stroke-width="1.5"/></svg>'},
- {id:'grid',name:'Possibility diagrams',ic:'<svg class="ic" viewBox="0 0 20 20"><g fill="currentColor"><circle cx="5" cy="5" r="1.6"/><circle cx="10" cy="5" r="1.6"/><circle cx="15" cy="5" r="1.6"/><circle cx="5" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="15" cy="10" r="1.6"/><circle cx="5" cy="15" r="1.6"/><circle cx="10" cy="15" r="1.6"/><circle cx="15" cy="15" r="1.6"/></g></svg>'},
- {id:'alg',name:'Algebra',ic:'<svg class="ic" viewBox="0 0 20 20"><text x="2" y="15" font-size="14" font-style="italic" font-family="serif" fill="currentColor">n</text><path d="M11 10h7" stroke="currentColor" stroke-width="1.6"/><text x="12" y="8" font-size="7" fill="currentColor">3</text><text x="12" y="17" font-size="7" fill="currentColor">n</text></svg>'},
- {id:'bag',name:'Bag demo',ic:'<svg class="ic" viewBox="0 0 20 20"><path d="M7 3h6l-1.5 3c3 1.5 4.5 4 4.5 7 0 3-2.5 4.5-6 4.5S4 16 4 13c0-3 1.5-5.5 4.5-7z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/><circle cx="8.5" cy="12.5" r="1.5" fill="currentColor"/><circle cx="12" cy="13.5" r="1.5" fill="currentColor"/></svg>'}];
+ {id:'alg',name:'Algebra',ic:'<svg class="ic" viewBox="0 0 20 20"><text x="2" y="15" font-size="14" font-style="italic" font-family="serif" fill="currentColor">n</text><path d="M11 10h7" stroke="currentColor" stroke-width="1.6"/><text x="12" y="8" font-size="7" fill="currentColor">3</text><text x="12" y="17" font-size="7" fill="currentColor">n</text></svg>'}];
 const BLURB={
  tree:{easy:'Easy: put-back draws, spinners, coins and dice. You are told how many paths or orders to look for.',medium:'Medium: most questions start by completing the tree, so watch the bag change after each pick (take 1 off that colour and 1 off the total). Then without replacement, sharing, independent events and decimals.',hard:'Hard: complete the tree, then full O-Level style questions with three picks, two-way tables and games that stop early. You add the paths straight away.'},
  fill:{easy:'Easy: two kinds, two draws. The bag tracker shows what is left before each pick.',medium:'Medium: three kinds, or three draws, and "put back" versus "not put back". The tracker appears if you get stuck.',hard:'Hard: three kinds over three draws, and balls moved from one box to another.'},
  grid:{easy:'Easy: add two scores, fill in a few cells, then tap the outcomes you need.',medium:'Medium: multiply scores, or take the larger number.',hard:'Hard: scoring rules with a coin, and a third box added to the diagram.'},
- bag:{easy:'Teacher demo: set up any bag, then pick balls out one at a time. The bag, the fractions and the tree update after every pick.'},
  alg:{easy:'Easy: write probabilities with a letter and solve simple equations.',medium:'Medium: a tree in terms of n, then find n.',hard:'Hard: form and solve a quadratic, and reject the impossible answer.'}};
 const ROMAN=['i','ii','iii','iv','v','vi','vii','viii'];
-let mode='easy',tab='tree',bags={},G=null,ST={done:0,steps:0,first:0};
+let mode='easy',tab='grid',bags={},G=null,ST={done:0,steps:0,first:0};
 const STK='ppl-progress';
-try{Object.assign(ST,JSON.parse(localStorage.getItem(STK)||'{}'));const md=localStorage.getItem('ppl-mode');if(['easy','medium','hard'].includes(md))mode=md;const tb=localStorage.getItem('ppl-tab');if(TABS.some(t=>t.id===tb))tab=tb}catch(e){}
+try{Object.assign(ST,JSON.parse(localStorage.getItem(STK)||'{}'));const md=localStorage.getItem('ppl-mode');if(['easy','medium','hard'].includes(md))mode=md;const tb=localStorage.getItem('ppl-tab');if(TABS.some(t=>t.id===tb))tab=tb;else if(tb==='bag')tab='tree'}catch(e){}
 function saveST(){try{localStorage.setItem(STK,JSON.stringify(ST));localStorage.setItem('ppl-mode',mode);localStorage.setItem('ppl-tab',tab)}catch(e){}showST()}
 function showST(){$('overallText').textContent=`${ST.done} question${ST.done===1?'':'s'} solved`;$('overallSub').textContent=ST.steps?`${ST.first}/${ST.steps} parts right first time`:'Right first time';$('overallBar').style.width=(ST.steps?ST.first/ST.steps*100:0)+'%'}
 function award(first){ST.steps++;if(first)ST.first++;saveST()}
 function nextTemplate(){const key=tab+mode;if(!bags[key]||!bags[key].length){let b=shuffle(BANK.filter(t=>t.level===mode&&t.tab===tab));if(!b.length)b=shuffle(BANK.filter(t=>t.tab===tab));if(G&&b.length>1&&b[0].id===G.tid)b.push(b.shift());bags[key]=b}return bags[key].shift()}
 
-function newQuestion(t){if(!t&&tab==='bag'){newDemo();return}t=t||nextTemplate();const q=t.make();
+function newQuestion(t){t=t||nextTemplate();const q=t.make();
  if(t.fillFirst&&q.tree&&!q.parts.some(p=>p.t==='fill')){const keys=pickKeys(q.tree,t.fillFirst,k=>k.length>=2);q.blanks=keys;q.parts.unshift({t:'fill',keys})}q.level=t.level;q.src=q.src||t.src;q.blanks=q.blanks||[];q.tab=t.tab;
  G={tid:t.id,q,parts:q.parts.map(p=>({...p,done:false,tries:0,st:null,msg:null})),cur:0,sel:new Set(),walk:'',cellSel:new Set(),inp:{},leafVals:{},fillOk:{},cellOk:{},solOpen:null,complete:false,tip:'',focusKey:null};
  G.letters={};q.blanks.forEach((k,i)=>G.letters[k]='abcdefghijklmnopqrstuvwxyz'[i]);
@@ -4386,9 +4452,11 @@ function mkLayout(vars){const F={latex:'\\frac{#0}{#?}',class:'action'},T={latex
 const focusBox=el=>{if(el.tagName!=='MATH-FIELD'){el.focus({preventScroll:true});return}setTimeout(()=>{const a=document.activeElement;if(a===el||(a&&/^(INPUT|MATH-FIELD)$/.test(a.tagName)&&a.isConnected))return;try{if(el.isConnected)el.focus({preventScroll:true})}catch(e){}},30)};
 if(ML){try{MathfieldElement.fontsDirectory=null;MathfieldElement.soundsDirectory=null;MathfieldElement.keypressSound=null;MathfieldElement.plonkSound=null;mathVirtualKeyboard.layouts=[mkLayout([])]}catch(e){}}
 // what the student typed, as plain text the marker can read: \frac{a}{b} -> (a)/(b), × -> *
-function mfText(mf){let t=mf.getValue('ascii-math')||'';t=t.replace(/xx/g,'*').replace(/[×·]/g,'*');
+function mfText(mf){let t=mf.getValue('ascii-math')||'';t=t.replace(/xx/g,'*').replace(/[×·∗⋅]/g,'*').replace(/\*\*/g,'*');
+ /* 2(5), (2)(5) and (2)5 mean multiply */
+ t=t.replace(/(\d|\))\(/g,'$1*(').replace(/\)(?=[\da-z])/g,')*');
  for(let i=0;i<4;i++)t=t.replace(/\(\(([^()]*)\)\)/g,'($1)').replace(/\((\d+(?:\.\d+)?|[a-z])\)/g,'$1');return t}
-function inp(k,cls='',ph=''){if(ML&&!/^cell/.test(k)){const st=G.inpSt&&G.inpSt[k];return`<math-field class="box ${cls} ${st||''}" data-k="${esc(k)}" math-virtual-keyboard-policy="auto" smart-fence="false" aria-label="Answer">${esc((G.lx||{})[k]||'')}</math-field>`}const v=G.inp[k]||'',st=G.inpSt&&G.inpSt[k];return`<input class="box ${cls} ${st||''}" data-k="${esc(k)}" value="${esc(v)}" autocomplete="off" spellcheck="false" autocapitalize="off" inputmode="text" placeholder="${ph}" aria-label="Answer">`}
+function inp(k,cls='',ph=''){if(ML&&!/^cell/.test(k)){const st=G.inpSt&&G.inpSt[k];return`<math-field class="box ${cls} ${st||''}" data-k="${esc(k)}" math-virtual-keyboard-policy="auto" aria-label="Answer">${esc((G.lx||{})[k]||'')}</math-field>`}const v=G.inp[k]||'',st=G.inpSt&&G.inpSt[k];return`<input class="box ${cls} ${st||''}" data-k="${esc(k)}" value="${esc(v)}" autocomplete="off" spellcheck="false" autocapitalize="off" inputmode="text" placeholder="${ph}" aria-label="Answer">`}
 function msgH(m){return m?`<p class="fb ${m.kind}">${m.html}</p>`:''}
 const setSt=(k,s)=>{G.inpSt=G.inpSt||{};G.inpSt[k]=s};
 const evQ=p=>tree().leaves.filter(n=>p.test(n.key)).map(n=>n.key);
@@ -4731,7 +4799,7 @@ const mkbar=document.createElement('div');mkbar.className='mkbar';mkbar.setAttri
 let mkFor=null;
 function mkVars(){const p=activePart();if(p&&p.alg)return p.alg.vars;if(p&&p.t==='fill'&&isAlgTree())return G.q.tree.vars||[];return[]}
 function mkShow(mf){mkFor=mf;const vs=mkVars();
- mkbar.innerHTML=`<button type="button" data-mk="frac" title="Fraction"><span class="fr"><i>□</i><i>□</i></span></button><button type="button" data-mk="down" class="sm" title="Move to the bottom of the fraction">↓ bottom</button><button type="button" data-mk="out" class="sm" title="Move out of the fraction">out →</button><button type="button" data-mk="times" title="Times">×</button><button type="button" data-mk="minus" title="Minus">−</button><button type="button" data-mk="br" title="Brackets">( )</button>${vs.map(v=>`<button type="button" data-mk="v" data-v="${v}"><i>${v}</i></button>`).join('')}<button type="button" data-mk="del" class="sm" title="Delete">⌫</button>`;
+ mkbar.innerHTML=`<button type="button" data-mk="frac" title="Fraction"><span class="fr"><i>□</i><i>□</i></span></button><button type="button" data-mk="down" class="sm" title="Move to the bottom of the fraction">↓ bottom</button><button type="button" data-mk="out" class="sm" title="Move out of the fraction">out →</button><button type="button" data-mk="times" title="Times">×</button><button type="button" data-mk="plus" title="Plus">+</button><button type="button" data-mk="minus" title="Minus">−</button><button type="button" data-mk="br" title="Brackets">( )</button>${vs.map(v=>`<button type="button" data-mk="v" data-v="${v}"><i>${v}</i></button>`).join('')}<button type="button" data-mk="del" class="sm" title="Delete">⌫</button>`;
  mkbar.classList.add('on');mkPlace()}
 function mkPlace(){if(!mkFor||!mkFor.isConnected){mkbar.classList.remove('on');return}const r=mkFor.getBoundingClientRect(),w=mkbar.offsetWidth,h=mkbar.offsetHeight||50,g=8;
  // try spots around the box and keep the first that covers no other answer box
@@ -4749,18 +4817,26 @@ if(ML){document.addEventListener('focusin',e=>{if(e.target.tagName!=='MATH-FIELD
  // * types a times sign, as in the exam
  // typing 4/9+1/3: once the bottom of a fraction is just a number, + − × carry on outside the fraction
  const leaveNumDen=m=>{try{const md=m._mathfield.model,a=md.at(md.position);if(a&&a.parentBranch==='below'&&a.parent&&a.parent.type==='genfrac'){const kids=(a.parent.below||[]).filter(x=>x.type!=='first');if(kids.length&&kids.every(x=>/^[0-9.]$/.test(x.value)))m.executeCommand('moveAfterParent')}}catch(err){}};
+ /* (a)(b)/ puts the whole product on top of the fraction, not just the last bracket */
+ const wholeOnTop=m=>{try{const md=m._mathfield.model,end=md.position;if(!md.selectionIsCollapsed)return false;let a=md.at(end),depth=0,groups=0,n=0;
+   for(;a&&a.type!=='first';a=a.leftSibling){const v=a.value;if(a.type==='leftright')groups++;else if(v===')'){depth++;groups++}else if(v==='('){if(!depth)break;depth--}else if(!depth&&(a.type==='mbin'||a.type==='mrel'||'+-−×=*'.includes(v||' ')))break;n++}
+   if(!a||depth||!groups||n<2)return false;const from=md.offsetOf(a);
+   /* one bracket on its own already works */
+   const t=m.getValue(from,end,'ascii-math');let d=0,top=0;for(const c of t){if(c==='(')d++;else if(c===')'){d--;if(!d)top++}else if(!d&&c.trim())top++}if(top<2)return false;
+   m.selection={ranges:[[from,end]]};m.executeCommand(['insert','\\frac{#0}{#?}']);return true}catch(err){return false}};
  document.addEventListener('keydown',e=>{const m=e.target;if(m.tagName!=='MATH-FIELD'||e.ctrlKey||e.metaKey)return;
+  if(e.key==='/'&&wholeOnTop(m)){e.preventDefault();e.stopPropagation();return}
   if(['+','-','*','×'].includes(e.key))leaveNumDen(m);
   if(e.key==='*'||e.key==='×'){e.preventDefault();e.stopPropagation();m.executeCommand(['insert','\\times'])}},true);
  mkbar.addEventListener('mousedown',e=>e.preventDefault());
  mkbar.addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b||!mkFor)return;const mf=mkFor,m=b.dataset.mk;
-  if(m==='frac')mf.executeCommand(['insert','\\frac{#0}{#?}']);else if(m==='times')mf.executeCommand(['insert','\\times']);else if(m==='minus')mf.executeCommand(['insert','-']);
+  if(m==='frac')mf.executeCommand(['insert','\\frac{#0}{#?}']);else if(m==='times'){leaveNumDen(mf);mf.executeCommand(['insert','\\times'])}else if(m==='plus'){leaveNumDen(mf);mf.executeCommand(['insert','+'])}else if(m==='minus')mf.executeCommand(['insert','-']);
   else if(m==='br')mf.executeCommand(['insert','\\left(#0\\right)']);else if(m==='v')mf.executeCommand(['insert',b.dataset.v]);
   else if(m==='down')mf.executeCommand('moveDown');else if(m==='out')mf.executeCommand('moveAfterParent');else if(m==='del')mf.executeCommand('deleteBackward');
   mf.focus();const k=mf.dataset.k;if(k&&G){G.lx=G.lx||{};G.lx[k]=mf.value;G.inp[k]=mfText(mf);if(G.inpSt&&G.inpSt[k]==='bad'){G.inpSt[k]='';mf.classList.remove('bad')}}mkPlace()})}
 
 /* ================= v3: data questions, two-digit numbers, groups, samples ================= */
-TABS.splice(TABS.findIndex(t=>t.id==='bag'),0,{id:'data',name:'From data',ic:'<svg class="ic" viewBox="0 0 20 20"><circle cx="7.5" cy="10" r="5.5" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="12.5" cy="10" r="5.5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>'});
+TABS.push({id:'data',name:'From data',ic:'<svg class="ic" viewBox="0 0 20 20"><circle cx="7.5" cy="10" r="5.5" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="12.5" cy="10" r="5.5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>'});
 BLURB.data={easy:'Easy: read a frequency table, tap the values you need, then find simple probabilities.',medium:'Medium: stem-and-leaf diagrams and Venn diagrams. Tap the data, then choose two people without replacement on a tree.',hard:'Hard: full prelim-style data questions, including "one and the other" and "at least one of three".'};
 const sumV=o=>Object.values(o).reduce((a,b)=>a+b,0);
 /* why each branch has its value, for trees built from counts (no bag picture) */
@@ -4904,7 +4980,7 @@ function cheatH(){const sf=svgFrac,X=(x,y)=>`<text class="tr-p" x="${x}" y="${y}
  const F=(a,b)=>fr(a,b),R=(l,r)=>`<div class="cs-row"><span>${l}</span><span class="mm">${r}</span></div>`;
  return`<div class="cs-grid">
  <section><h3>1. The basics</h3>${R('Probability of an event',`P(<i>A</i>) = ${F('number of outcomes in <i>A</i>','total number of equally likely outcomes')}`)}${R('Range','0 ≤ P(<i>A</i>) ≤ 1')}${R('Opposite event',`P(not <i>A</i>) = 1 − P(<i>A</i>)`)}${R('All outcomes','add up to 1')}</section>
- <section><h3>2. Possibility diagrams</h3><p>Use when two things happen together and every outcome is equally likely (two dice, a coin and a spinner, two bags of cards).</p>${R('Probability',`P = ${F('number of cells that fit','total number of cells')}`)}<p class="cs-tip">Two dice give 6 × 6 = 36 cells. Fill in the whole grid before you count.</p></section>
+ <section><h3>2. Possibility diagrams</h3><p>Use when two things happen together and every outcome is equally likely (two dice, a coin and a spinner, two bags of cards).</p>${R('Probability',`P = ${F('number of cells that fit','total number of cells')}`)}<svg class="csfig" viewBox="0 0 240 202" role="img" aria-label="Possibility diagram for the sum of two dice with the five cells that show 8 shaded"><line x1="60" y1="30" x2="60" y2="198" stroke="var(--line)" stroke-width="1.2" /><line x1="60" y1="30" x2="228" y2="30" stroke="var(--line)" stroke-width="1.2" /><line x1="88" y1="30" x2="88" y2="198" stroke="var(--line)" stroke-width="1.2" /><line x1="60" y1="58" x2="228" y2="58" stroke="var(--line)" stroke-width="1.2" /><line x1="116" y1="30" x2="116" y2="198" stroke="var(--line)" stroke-width="1.2" /><line x1="60" y1="86" x2="228" y2="86" stroke="var(--line)" stroke-width="1.2" /><line x1="144" y1="30" x2="144" y2="198" stroke="var(--line)" stroke-width="1.2" /><line x1="60" y1="114" x2="228" y2="114" stroke="var(--line)" stroke-width="1.2" /><line x1="172" y1="30" x2="172" y2="198" stroke="var(--line)" stroke-width="1.2" /><line x1="60" y1="142" x2="228" y2="142" stroke="var(--line)" stroke-width="1.2" /><line x1="200" y1="30" x2="200" y2="198" stroke="var(--line)" stroke-width="1.2" /><line x1="60" y1="170" x2="228" y2="170" stroke="var(--line)" stroke-width="1.2" /><line x1="228" y1="30" x2="228" y2="198" stroke="var(--line)" stroke-width="1.2" /><line x1="60" y1="198" x2="228" y2="198" stroke="var(--line)" stroke-width="1.2" /><text x="74" y="24" class="n">1</text><text x="48" y="49" class="n">1</text><text x="74" y="49" class="n">2</text><text x="74" y="77" class="n">3</text><text x="74" y="105" class="n">4</text><text x="74" y="133" class="n">5</text><text x="74" y="161" class="n">6</text><text x="74" y="189" class="n">7</text><text x="102" y="24" class="n">2</text><text x="48" y="77" class="n">2</text><text x="102" y="49" class="n">3</text><text x="102" y="77" class="n">4</text><text x="102" y="105" class="n">5</text><text x="102" y="133" class="n">6</text><text x="102" y="161" class="n">7</text><rect x="89" y="171" width="26" height="26" rx="5" fill="var(--acc)" fill-opacity=".22"/><text x="102" y="189" class="n"><tspan font-weight="700">8</tspan></text><text x="130" y="24" class="n">3</text><text x="48" y="105" class="n">3</text><text x="130" y="49" class="n">4</text><text x="130" y="77" class="n">5</text><text x="130" y="105" class="n">6</text><text x="130" y="133" class="n">7</text><rect x="117" y="143" width="26" height="26" rx="5" fill="var(--acc)" fill-opacity=".22"/><text x="130" y="161" class="n"><tspan font-weight="700">8</tspan></text><text x="130" y="189" class="n">9</text><text x="158" y="24" class="n">4</text><text x="48" y="133" class="n">4</text><text x="158" y="49" class="n">5</text><text x="158" y="77" class="n">6</text><text x="158" y="105" class="n">7</text><rect x="145" y="115" width="26" height="26" rx="5" fill="var(--acc)" fill-opacity=".22"/><text x="158" y="133" class="n"><tspan font-weight="700">8</tspan></text><text x="158" y="161" class="n">9</text><text x="158" y="189" class="n">10</text><text x="186" y="24" class="n">5</text><text x="48" y="161" class="n">5</text><text x="186" y="49" class="n">6</text><text x="186" y="77" class="n">7</text><rect x="173" y="87" width="26" height="26" rx="5" fill="var(--acc)" fill-opacity=".22"/><text x="186" y="105" class="n"><tspan font-weight="700">8</tspan></text><text x="186" y="133" class="n">9</text><text x="186" y="161" class="n">10</text><text x="186" y="189" class="n">11</text><text x="214" y="24" class="n">6</text><text x="48" y="189" class="n">6</text><text x="214" y="49" class="n">7</text><rect x="201" y="59" width="26" height="26" rx="5" fill="var(--acc)" fill-opacity=".22"/><text x="214" y="77" class="n"><tspan font-weight="700">8</tspan></text><text x="214" y="105" class="n">9</text><text x="214" y="133" class="n">10</text><text x="214" y="161" class="n">11</text><text x="214" y="189" class="n">12</text><text x="144" y="10" class="w">first die</text><text x="20" y="118" class="w">second</text><text x="20" y="132" class="w">die</text></svg>${R('Sum of 8',`P(8) = ${F(5,36)}`)}<p class="cs-tip">Two dice give 6 × 6 = 36 cells. Fill in the whole grid before you count.</p></section>
  <section><h3>3. Tree diagrams</h3>${R('AND along a path','multiply')}${R('OR between paths','add')}${R('Branches from one point','add up to 1')}${R('Order matters','(R, B) and (B, R) are two paths')}</section>
  <section class="cs-wide"><h3>4. With or without replacement</h3><p>A bag has 5 red and 3 blue counters. Two are taken <b>without replacement</b>: after one red is taken, only 4 red are left out of 7.</p><div class="cs-two">${tr}<div>
   ${R('Both red',`${F(5,8)} × ${F(4,7)} = ${F(20,56)} = ${F(5,14)}`)}${R('One of each',`${F(5,8)} × ${F(3,7)} + ${F(3,8)} × ${F(5,7)} = ${F(15,28)}`)}${R('With replacement','the second branches are the same as the first')}</div></div></section>
@@ -4993,5 +5069,147 @@ const _rs=renderSteps;renderSteps=function(){_rs();if(TEST)tDots()};
 $('reset').onclick=()=>{ST={done:0,steps:0,first:0};saveST()};
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>G&&renderDiagram(),150)});
 newQuestion();
+/* the hub button must not cover the on-screen keyboard */
+if(ML&&window.mathVirtualKeyboard)try{mathVirtualKeyboard.addEventListener('geometrychange',()=>{const b=document.getElementById('hubHome');if(b)b.style.visibility=mathVirtualKeyboard.boundingRect.height>0?'hidden':''})}catch(e){}
+</script>
+<script>
+/* ===== Explore kit: small helpers shared by this app's Explore panels =====
+   A panel is {title, lead, w:[widgets], ask, exam}. A widget has
+   st (state), ctl(s) (controls), fig(s) (SVG), out(s) (working), and optional act, click, drag. */
+const XK=(()=>{
+ const n2=(v,d=2)=>{const r=Math.round(v*10**d)/10**d;return(r<0?'−':'')+Math.abs(r).toLocaleString('en-SG',{maximumFractionDigits:d,useGrouping:Math.abs(r)>=10000})};
+ const sf=(v,n=3)=>{if(!v)return'0';const p=n-1-Math.floor(Math.log10(Math.abs(v))),r=Math.round(v*10**p)/10**p;return(r<0?'−':'')+Math.abs(r).toFixed(Math.max(0,p))};
+ const money=v=>'$'+Math.abs(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,(m,o,s)=>s.indexOf('.')>o?' ':'');
+ const M=h=>`<span class="xp-m">${h}</span>`,I=x=>`<i>${x}</i>`;
+ const FR=(a,b)=>`<span class="xp-fr"><span>${a}</span><span>${b}</span></span>`;
+ const RT=x=>`<span class="xp-rt"><svg viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true"><path d="M2 62 L14 54 L30 96 L59 1" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg><span>${x}</span></span>`;
+ const CV=(x,y)=>`<span class="xp-cv"><span><span>${x}</span><span>${y}</span></span></span>`;
+ const MX=R=>`<span class="xp-cv mx"><span style="grid-template-columns:repeat(${R[0].length},auto)">${R.flat().map(x=>`<span>${x}</span>`).join('')}</span></span>`;
+ /* tall brackets round a fraction */
+ const BR=x=>`<span class="xp-cv"><span><span>${x}</span></span></span>`;
+ const AR=x=>`<span class="xp-ar"><svg viewBox="0 0 40 8" preserveAspectRatio="none" aria-hidden="true"><path d="M1 4H39M33 1L39 4L33 7" fill="none" stroke="currentColor" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>${x}</span>`;
+ const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+ /* fraction in lowest terms */
+ const Q=(a,b)=>{const g=gcd(a,b)||1;a/=g;b/=g;if(b<0){a=-a;b=-b}return b===1?n2(a):(a<0?'−':'')+FR(Math.abs(a),b)};
+ const ln=(h,t)=>`<div class="xp-ln">${h}${t?`<span class="t">${t}</span>`:''}</div>`;
+ const key=(h,c='')=>`<div class="xp-key ${c}">${h}</div>`;
+ const rng=(k,lab,a,b,step=1)=>`<label>${lab} <input type="range" data-r="${k}" min="${a}" max="${b}" step="${step}"><output data-o="${k}"></output></label>`;
+ const seg=(k,items,lab='')=>`<span>${lab?`<span class="xp-lab">${lab}</span>`:''}<span class="xp-seg" role="group">${items.map(([v,h])=>`<button type="button" data-s="${k}" data-v="${v}">${h}</button>`).join('')}</span></span>`;
+ const btn=(a,h,pri)=>`<button type="button" class="xp-b${pri?' pri':''}" data-a="${a}">${h}</button>`;
+ /* SVG pieces */
+ const svg=(w,h,s,lab='Diagram')=>`<svg viewBox="0 0 ${w} ${h}" role="group" aria-label="${lab}" style="max-width:${w*1.25}px">${s}</svg>`;
+ const L=(x1,y1,x2,y2,c='var(--ink)',w=2,x='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${x}/>`;
+ const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${o.s||18}"${o.c?` style="fill:${o.c}"`:''}${o.b?' font-weight="700"':''}${o.i?' font-style="italic"':''}${o.u?' class="u"':''}>${t}</text>`;
+ const arrow=(x1,y1,x2,y2,c,w=3,x='')=>{const a=Math.atan2(y2-y1,x2-x1),d=Math.hypot(x2-x1,y2-y1);if(d<4)return'';const s=Math.min(13,d*.5),bx=x2-s*.8*Math.cos(a),by=y2-s*.8*Math.sin(a);const p=k=>`${(x2-s*Math.cos(a+k)).toFixed(1)} ${(y2-s*Math.sin(a+k)).toFixed(1)}`;return L(x1,y1,bx,by,c,w,x)+`<path d="M${x2} ${y2}L${p(.42)}L${p(-.42)}Z" fill="${c}"/>`};
+ const handle=(id,x,y,c,lab,r=11)=>`<g data-d="${id}" data-x="${x}" data-y="${y}" tabindex="0" role="button" aria-label="${lab}. Drag it, or use the arrow keys."><circle cx="${x}" cy="${y}" r="24" fill="transparent"/><circle class="hl" cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#fff" stroke-width="3"/></g>`;
+ /* axes: plane(x0,x1,y0,y1,W,H) gives px(), py() and their inverses */
+ const plane=(x0,x1,y0,y1,W,H,p={l:46,r:16,t:16,b:40})=>{const px=x=>p.l+(x-x0)/(x1-x0)*(W-p.l-p.r),py=y=>H-p.b-(y-y0)/(y1-y0)*(H-p.t-p.b);return{px,py,ix:X=>x0+(X-p.l)/(W-p.l-p.r)*(x1-x0),iy:Y=>y0+(H-p.b-Y)/(H-p.t-p.b)*(y1-y0),
+  grid(sx,sy,o={}){let s='';for(let x=Math.ceil(x0/sx)*sx;x<=x1+1e-9;x+=sx){s+=L(px(x),py(y0),px(x),py(y1),'var(--line)',1);if(!o.nx&&(x||!o.cross))s+=T(px(x),py(Math.max(y0,o.cross?0:y0))+20,n2(x),{s:14})}
+   for(let y=Math.ceil(y0/sy)*sy;y<=y1+1e-9;y+=sy){s+=L(px(x0),py(y),px(x1),py(y),'var(--line)',1);if(!o.ny&&(y||!o.cross))s+=T(px(o.cross?0:x0)-8,py(y)+5,n2(y),{s:14,a:'end'})}
+   const ax=o.cross?0:x0,ay=o.cross?0:y0;s+=L(px(x0),py(ay),px(x1),py(ay))+L(px(ax),py(y0),px(ax),py(y1));if(o.cross)s+=T(px(0)-10,py(0)+20,'O',{s:15,i:1});return s}}};
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ let C=null,on=false,was=null,timers=[],view=null;
+ const stop=()=>{timers.forEach(clearInterval);timers=[]};
+ const every=(ms,f)=>{const t=setInterval(()=>{if(f()===false)clearInterval(t)},ms);timers.push(t)};
+ function widget(w,box){const s=w.s=w.s||JSON.parse(JSON.stringify(w.st));
+  box.innerHTML=`<section class="xp-c">${w.h?`<h3>${w.h}</h3>`:''}${w.p?`<p>${w.p}</p>`:''}<div class="xp-ctl"></div><div class="xp-fig"></div></section><section class="xp-c" aria-live="polite"></section>`;
+  const ctl=box.querySelector('.xp-ctl'),fig=box.querySelector('.xp-fig'),out=box.lastElementChild,last={};
+  const put=(el,k,h)=>{if(last[k]!==h){last[k]=h;el.innerHTML=h;el.hidden=!h}};
+  const draw=()=>{if(w.fix)w.fix(s);put(ctl,'c',w.ctl?w.ctl(s):'');
+   ctl.querySelectorAll('[data-r]').forEach(i=>{const k=i.dataset.r;if(+i.value!==s[k])i.value=s[k];const o=ctl.querySelector(`[data-o="${k}"]`);o.innerHTML=w.show&&w.show[k]?w.show[k](s[k],s):n2(s[k])});
+   ctl.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(s[b.dataset.s])===b.dataset.v));
+   const f=document.activeElement&&fig.contains(document.activeElement)&&document.activeElement.closest('[data-d],[data-c]');const fk=f&&(f.dataset.d?`[data-d="${f.dataset.d}"]`:`[data-c="${f.dataset.c}"]`);
+   put(fig,'f',w.fig(s));if(fk){const e=fig.querySelector(fk);if(e&&e!==document.activeElement)e.focus({preventScroll:true})}
+   put(out,'o',w.out(s))};
+  ctl.addEventListener('input',e=>{const k=e.target.dataset.r;if(k){stop();s[k]=+e.target.value;draw()}});
+  box.addEventListener('click',e=>{const t=e.target.closest('[data-s],[data-a],[data-c]');if(!t)return;
+   if(t.dataset.s){stop();const v=t.dataset.v,o=s[t.dataset.s];s[t.dataset.s]=typeof o==='number'?+v:v;if(w.on)w.on(t.dataset.s,s)}
+   else if(t.dataset.a){stop();w.act[t.dataset.a](s,draw)}else w.click(t.dataset.c,s);draw()});
+  const at=e=>{const v=fig.querySelector('svg'),r=v.getBoundingClientRect(),b=v.viewBox.baseVal;const k=Math.min(r.width/b.width,r.height/b.height);return[(e.clientX-r.left-(r.width-b.width*k)/2)/k,(e.clientY-r.top-(r.height-b.height*k)/2)/k]};
+  let d=null;
+  fig.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-d]');if(!t)return;e.preventDefault();stop();const[x,y]=at(e);d={id:t.dataset.d,dx:+t.dataset.x-x,dy:+t.dataset.y-y};fig.setPointerCapture(e.pointerId)});
+  fig.addEventListener('pointermove',e=>{if(!d)return;const[x,y]=at(e);w.drag(d.id,x+d.dx,y+d.dy,s);draw()});
+  ['pointerup','pointercancel'].forEach(n=>fig.addEventListener(n,()=>d=null));
+  fig.addEventListener('keydown',e=>{const c=e.target.closest('[data-c]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();w.click(c.dataset.c,s);draw();return}
+   const t=e.target.closest('[data-d]'),K={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!t||!K)return;e.preventDefault();const g=w.step||[10,10];w.drag(t.dataset.d,+t.dataset.x+K[0]*g[0],+t.dataset.y+K[1]*g[1],s);draw()});
+  draw()}
+ function ask(a){const el=document.createElement('section');el.className='xp-c';el.innerHTML=`<h3>Your turn: predict, then check above</h3><p>${a.q}</p><div class="xp-ops">${a.o.map(([h],i)=>`<button type="button" data-i="${i}">${h}</button>`).join('')}</div><div aria-live="polite"></div>`;
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const o=a.o[+b.dataset.i];b.className=o[1]?'g':'b';el.lastElementChild.innerHTML=key((o[1]?'<b>Yes.</b> ':'<b>Not quite.</b> ')+o[2],o[1]?'ok':'no');if(o[1])el.querySelectorAll('[data-i]').forEach(x=>x.disabled=true)});return el}
+ function exam(x){const el=document.createElement('section');el.className='xp-c';el.innerHTML=`<h3>Use it in an exam question</h3><p class="xp-src">${x.src}</p><div>${x.q}</div><div class="xp-ctl"><button type="button" class="xp-b" aria-expanded="false">Show solution</button></div><div hidden>${x.a}</div>`;
+  const b=el.querySelector('button'),s=el.lastElementChild;s.style.cssText='gap:8px';b.onclick=()=>{s.hidden=!s.hidden;s.style.display=s.hidden?'none':'grid';b.textContent=s.hidden?'Show solution':'Hide solution';b.setAttribute('aria-expanded',!s.hidden)};return el}
+ function render(){stop();const id=C.tab(),P=C.panels[id];view.innerHTML='';if(!P)return;const nat=C.native&&C.native[id];
+  document.body.classList.toggle('xpnat',!!(nat&&nat.keep));
+  const g=document.querySelector(C.before);if(nat&&nat.keep)g.after(view);else g.before(view);
+  if(P.title){const h=document.createElement('div');h.innerHTML=`<h2 class="xp-h">${P.title}</h2><p class="xp-lead">${P.lead||''}</p>`;view.appendChild(h)}
+  if(nat)nat.on(view);
+  (P.w||[]).forEach(w=>{const b=document.createElement('div');b.className='xp-w';view.appendChild(b);widget(w,b)});
+  if(P.ask||P.exam){const b=document.createElement('div');b.className='xp-w';if(P.ask)b.appendChild(ask(P.ask));if(P.exam)b.appendChild(exam(P.exam));view.appendChild(b)}}
+ function sync(){const g=C.group();if(!g)return;let b=g.querySelector('[data-xp-btn]');if(!b){b=document.createElement('button');b.type='button';b.dataset.xpBtn='1';b.textContent='Explore';if(C.cls)b.className=C.cls;g.appendChild(b)}
+  const lv=[...g.querySelectorAll(C.lv)];if(on){const p=lv.find(x=>x.getAttribute('aria-pressed')==='true');if(p)was=lv.indexOf(p);lv.forEach(x=>x.getAttribute('aria-pressed')!=='false'&&x.setAttribute('aria-pressed','false'))}
+  if(b.getAttribute('aria-pressed')!==String(on))b.setAttribute('aria-pressed',String(on))}
+ function show(){on=true;document.body.classList.add('xpon');view.hidden=false;render();sync()}
+ function hide(k){if(!on)return;on=false;stop();const nat=C.native&&C.native[C.tab()];document.body.classList.remove('xpon','xpnat');view.hidden=true;view.innerHTML='';
+  const lv=[...C.group().querySelectorAll(C.lv)],i=k==null?was:k;lv.forEach((x,j)=>x.setAttribute('aria-pressed',String(j===i)));sync();if(C.off)C.off()}
+ function start(c){C=c;view=document.createElement('div');view.id='xpview';view.hidden=true;document.querySelector(c.before).before(view);
+  const st=document.createElement('style');st.textContent=c.hide.split(',').map(x=>'body.xpon '+x.trim()).join(',')+'{display:none!important}'+(c.keep||'');document.head.appendChild(st);
+  sync();new MutationObserver(sync).observe(document.querySelector(c.watch),{childList:true,subtree:true});
+  /* note what was pressed before the app redraws its tab bar, then act once the app has finished */
+  let hit=null;
+  document.addEventListener('click',e=>{const t=e.target,l=t.closest&&t.closest(C.lv);hit=!t.closest?null:t.closest('[data-xp-btn]')?{xp:1}:l?{lv:[...C.group().querySelectorAll(C.lv)].indexOf(l)}:t.closest(C.leave)?{leave:1}:t.closest(C.tabSel)?{tab:1}:null},true);
+  document.addEventListener('click',()=>{const h=hit;hit=null;if(!h)return;if(h.xp){if(!on)show();return}if(!on)return;
+   if('lv' in h){if(h.lv>=0)hide(h.lv)}else if(h.leave)hide();else show()})}
+ return{n2,sf,money,M,I,FR,RT,CV,MX,BR,AR,Q,gcd,ln,key,rng,seg,btn,svg,L,T,arrow,handle,plane,clamp,every,start,show,hide,isOn:()=>on}})();
+
+/* ===== Explore panels: one for each topic tab ===== */
+(()=>{const{n2,sf,M,I,FR,Q,ln,key,rng,seg,btn,svg,L,T,clamp,gcd}=XK;
+const P=x=>`P(${x})`;const prime=n=>n>1&&![2,3,5,7].some(p=>p<n&&n%p===0);
+const OPS={sum:['Sum',(a,b)=>a+b],dif:['Difference',(a,b)=>Math.abs(a-b)],pro:['Product',(a,b)=>a*b],max:['Larger number',Math.max]};
+const EV={pr:['prime',prime],ev:['even',x=>x%2===0],gt:['more than 7',x=>x>7],six:['equal to 6',x=>x===6]};
+const grid={title:'Explore: every outcome in one grid',lead:'Pick two dice and a rule. Each cell is one equally likely outcome, so probability becomes counting cells.',
+ w:[{st:{a:6,b:6,op:'sum',ev:'pr',h:'',n:0,k:0},ctl:()=>seg('a',[[4,'4 faces'],[6,'6 faces']],'Die 1')+seg('b',[[4,'4 faces'],[6,'6 faces'],[8,'8 faces']],'Die 2')+seg('op',Object.entries(OPS).map(([k,v])=>[k,v[0]]),'Score')+seg('ev',Object.entries(EV).map(([k,v])=>[k,v[0]]),'Event: the score is')+btn('roll','Roll 100 times'),
+  on(k,s){s.n=s.k=0;s.h=''},act:{roll(s,d){let t=0;XK.every(60,()=>{for(let i=0;i<10;i++){const a=1+Math.floor(Math.random()*s.a),b=1+Math.floor(Math.random()*s.b);s.n++;if(EV[s.ev][1](OPS[s.op][1](a,b)))s.k++;s.h=a+','+b}d();return++t<10})}},
+  fig(s){const c=52,x0=90,y0=62;let o=T(x0+s.a*c/2,22,'First die',{u:1,s:16,b:1})+`<g transform="rotate(-90 24 ${y0+s.b*c/2})">${T(24,y0+s.b*c/2,'Second die',{u:1,s:16,b:1})}</g>`;
+   for(let i=1;i<=s.a;i++)o+=T(x0+(i-.5)*c,50,i,{b:1});for(let j=1;j<=s.b;j++)o+=T(68,y0+(j-.5)*c+6,j,{b:1});
+   for(let i=1;i<=s.a;i++)for(let j=1;j<=s.b;j++){const v=OPS[s.op][1](i,j),y=EV[s.ev][1](v),k=i+','+j;o+=`<g data-c="${k}" tabindex="0" role="button" aria-label="${i} and ${j} give ${v}"><rect class="hl" x="${x0+(i-1)*c}" y="${y0+(j-1)*c}" width="${c-3}" height="${c-3}" rx="7" fill="${y?'var(--acc)':'var(--paper)'}" stroke="${s.h===k?'var(--x2)':'var(--line)'}" stroke-width="${s.h===k?4:1.4}"/>${T(x0+(i-.5)*c-1,y0+(j-.5)*c+6,v,{s:20,c:y?'#fff':''})}</g>`}
+   return svg(x0+s.a*c+20,y0+s.b*c+12,o,'Possibility diagram')},click(c,s){s.h=c},
+  out(s){let k=0;for(let i=1;i<=s.a;i++)for(let j=1;j<=s.b;j++)if(EV[s.ev][1](OPS[s.op][1](i,j)))k++;const t=s.a*s.b,h=s.h&&s.h.split(',').map(Number);
+   return`<h3>Count the shaded cells</h3>${h?`<p>First die ${h[0]}, second die ${h[1]}: the ${OPS[s.op][0].toLowerCase()} is <b>${OPS[s.op][1](...h)}</b>.</p>`:'<p class="sm">Tap a cell to see where it comes from.</p>'}${ln(`Total cells = ${s.a} × ${s.b} = ${t}`)}${ln(`${P(EV[s.ev][0])} = ${FR(k,t)}${k&&gcd(k,t)>1?' = '+Q(k,t):k?'':' = 0'}`,'shaded cells over total cells')}${s.n?ln(`After ${s.n} rolls: ${FR(s.k,s.n)} = ${sf(s.k/s.n)}`,`the grid says ${sf(k/t)}`)+'<p class="sm">Keep rolling. With more rolls, the two values get closer.</p>':''}${key('The outcomes (2, 5) and (5, 2) are different cells. Count both.')}`}}],
+ ask:{q:'Two 6-sided dice are rolled. Which sum is the most likely?',o:[['6',0,'6 has 5 cells: (1, 5), (2, 4), (3, 3), (4, 2), (5, 1).'],['7',1,'7 fills the whole diagonal: 6 cells out of 36, more than any other sum.'],['12',0,'12 has only one cell: (6, 6).']]},
+ exam:{src:'2022 XMS Prelim P1 Q20(b)(i)',q:'<p>The faces of a 4-sided die are numbered from 3 to 6. Two such dice are thrown and the product of the numbers shown on each die was calculated. Using the possibility diagram, find the probability that the product of the numbers is a prime number.</p>',a:'<p>Each product has two factors that are both at least 3, for example 3 × 5 = 15. A prime number has only 1 and itself as factors, so none of the 16 products is prime.</p>'+ln(`${P('prime')} = ${FR(0,16)} = 0`)}};
+const tree={ask:{q:'A bag has 4 red and 4 blue balls. Two are taken without putting back. After a red ball is taken first, what is the probability that the second is red?',o:[[FR(4,8),0,'One red ball has gone, so there are not 4 red balls in a bag of 8 any more.'],[FR(3,7),1,'3 red balls are left out of 7 balls.'],[FR(3,8),0,'The total has dropped as well: only 7 balls are left.']]},
+ exam:{src:'2026 GMS Prelim P2 Q8(b)(i)',q:`<p>A box contains a deck of playing cards, with 12 picture cards and 40 number cards. Two cards are taken from the box at random, without replacement. Alexis says that the probability that both are number cards is ${FR(100,169)}. Explain what Alexis has done wrong and correct her mistake.</p>`,a:`<p>Alexis worked out ${M(`${FR(40,52)} × ${FR(40,52)}`)}, as if the first card was put back.</p>`+ln(`${FR(40,52)} × ${FR(39,51)} = ${FR(10,17)}`,'39 number cards left out of 51')}};
+const fill={title:'Explore: why we multiply along the branches',lead:'The square stands for all the possible outcomes. Cut it for the first draw, then cut each part again for the second draw. Each piece is one path of the tree.',
+ w:[{st:{r:4,b:3,rep:'0',c:'RR'},fix(s){if(s.rep==='0'&&s.r+s.b<2)s.b=2-s.r},ctl:()=>rng('r','Red balls',1,8)+rng('b','Blue balls',1,8)+seg('rep',[['0','Not put back'],['1','Put back']],'After the first draw'),
+  pr(s,k){const n=s.r+s.b,q=s.rep==='1'?0:1,f=x=>x==='R'?s.r:s.b;return[[f(k[0]),n],[f(k[1])-(q&&k[0]===k[1]?1:0),n-q]]},
+  fig(s){const C={R:'var(--o-red)',B:'var(--o-blue)'};let o='';const S=230,X=330,Y=36;
+   const y1={R:82,B:238},y2={RR:30,RB:134,BR:186,BB:290};
+   const fr=(x,y,a,b)=>`<rect x="${x-17}" y="${y-22}" width="34" height="44" rx="6" fill="var(--card)"/>`+T(x,y-4,a,{s:16})+L(x-11,y+1,x+11,y+1,'var(--ink)',1.4)+T(x,y+17,b,{s:16});
+   for(const f of'RB'){const on=s.c[0]===f,p=this.pr(s,f+'R')[0];o+=L(20,160,130,y1[f],on?C[f]:'var(--ink-soft)',on?4:2)+fr(75,(160+y1[f])/2,...p);for(const g of'RB'){const k=f+g,o2=s.c===k,q=this.pr(s,k)[1];o+=`<g data-c="${k}" tabindex="0" role="button" aria-label="Path ${k}">${L(130,y1[f],258,y2[k],'transparent',26)}${L(130,y1[f],258,y2[k],o2?C[g]:'var(--ink-soft)',o2?4:2)}${fr(196,(y1[f]+y2[k])/2,...q)}<circle class="hl" cx="272" cy="${y2[k]}" r="15" fill="${C[g]}" stroke="#fff" stroke-width="2"/>${T(272,y2[k]+6,g,{u:1,s:15,b:1,c:'#fff'})}</g>`}o+=`<circle cx="130" cy="${y1[f]}" r="15" fill="${C[f]}"/>`+T(130,y1[f]+6,f,{u:1,s:15,b:1,c:'#fff'})}
+   let x=X;for(const f of'RB'){const w=S*this.pr(s,f+'R')[0][0]/(s.r+s.b);let y=Y;for(const g of'RB'){const k=f+g,[a,b]=this.pr(s,k)[1],h=S*a/b;if(h>0)o+=`<g data-c="${k}" tabindex="0" role="button" aria-label="Piece ${k}"><rect class="hl" x="${x}" y="${y}" width="${w}" height="${h}" fill="${C[g]}" fill-opacity="${s.c===k?.85:.22}" stroke="var(--ink)" stroke-width="1.6"/>${w>30&&h>22?T(x+w/2,y+h/2+6,k,{u:1,s:16,b:1,c:s.c===k?'#fff':''}):''}</g>`;y+=h}o+=T(x+w/2,Y+S+22,f+' first',{u:1,s:14});x+=w}
+   return svg(580,312,o+T(445,22,'Area = probability',{u:1,s:15,b:1}),'Tree diagram and area model')},click(c,s){s.c=c},
+  out(s){const[a,b]=this.pr(s,s.c),W={R:'red',B:'blue'},k=s.c,o=k[0]===k[1]?null:k[1]+k[0],N=a[0]*b[0],D=a[1]*b[1];const O=o&&this.pr(s,o);const tot=O?N+O[0][0]*O[1][0]:0;
+   return`<h3>${W[k[0]]==='red'?'Red':'Blue'}, then ${W[k[1]]}</h3><p class="sm">Tap a path or a piece of the square.</p><p>The first draw keeps ${FR(...a)} of the square. The second draw keeps ${FR(...b)} <b>of that part</b>. A fraction of a fraction means multiply.</p>${ln(`${FR(...a)} × ${FR(...b)} = ${Q(N,D)}`,'multiply along the path')}${O?ln(`${P('one of each')} = ${Q(N,D)} + ${Q(O[0][0]*O[1][0],D)} = ${Q(tot,D)}`,'two paths: add'):''}${key(s.rep==='1'?'Put back: the bag is the same each time, so both second cuts are at the same height. The draws are <b>independent</b>.':'Not put back: the second cut moves, because the first ball changes what is left. The draws are <b>dependent</b>.')}`}}],
+ ask:{q:'What do the four path probabilities add up to?',o:[['1',1,'The four pieces fill the whole square, and one of them must happen.'],['2',0,'Each pair of branches adds up to 1, but the four full paths share one whole square.'],['It depends on the bag',0,'Move the sliders. The pieces change size, but they always fill the square.']]},
+ exam:{src:'2022 Hua Yi Sec Prelim P1 Q12',q:`<p>The probabilities of Andrew, Ben and Caleb passing the driving test are ${FR(3,5)}, ${FR(2,3)} and ${FR(3,4)} respectively.</p><p>(a) Find the probability that only Andrew passes the driving test.<br>(b) Find the probability that at least one of them passes the driving test.</p>`,a:ln(`(a) ${FR(3,5)} × ${FR(1,3)} × ${FR(1,4)} = ${FR(1,20)}`,'Ben and Caleb fail')+ln(`(b) 1 − ${FR(2,5)} × ${FR(1,3)} × ${FR(1,4)} = 1 − ${FR(1,30)} = ${FR(29,30)}`,'1 − P(all fail)')}};
+const n=I('n');
+const alg={title:'Explore: how many balls are in the bag?',lead:'You know how many balls are red, and the probability of taking two red balls. Slide n until the probability matches the target. Then see how algebra finds it in one go.',
+ w:[{st:{r:4,t:10,n:16},fix(s){s.n=Math.max(s.n,s.r);if(s.t<=s.r)s.t=s.r+3},ctl:()=>rng('n',`${M(n)}, the number of balls`,2,20)+btn('new','New mystery bag'),act:{new(s){const o=s.t;s.r=3+Math.floor(Math.random()*4);do{s.t=s.r+2+Math.floor(Math.random()*(16-s.r))}while(s.t===o);s.n=20}},
+  fig(s){const f=x=>s.r*(s.r-1)/x/(x-1),X=x=>52+(x-2)*24,Y=p=>262-p*222;let o=L(52,262,500,262)+L(52,262,52,30)+T(276,304,'number of balls, n',{u:1,s:15})+T(60,22,'P(both red)',{u:1,s:15,a:'start'})+T(44,45,'1',{a:'end',s:15})+T(44,267,'0',{a:'end',s:15});
+   for(let x=2;x<=20;x+=2)o+=T(X(x),282,x,{s:14});o+=L(52,Y(f(s.t)),500,Y(f(s.t)),'var(--x4)',2.4,'stroke-dasharray="8 6"')+T(496,Y(f(s.t))-8,'target',{u:1,s:15,a:'end',c:'var(--x4)',b:1});
+   for(let x=s.r;x<=20;x++)o+=`<circle cx="${X(x)}" cy="${Y(f(x))}" r="${x===s.n?9:5}" fill="${x===s.n?(x===s.t?'var(--ok)':'var(--acc)'):'var(--ink-soft)'}"/>`;
+   for(let i=0;i<s.n;i++)o+=`<circle cx="${62+(i%20)*22.6}" cy="334" r="9.5" fill="${i<s.r?'var(--o-red)':'var(--o-white)'}" stroke="var(--ink)" stroke-width="1.5"/>`;return svg(520,356,o)},
+  out(s){const k=s.r*(s.r-1),d=s.t*(s.t-1),g=gcd(k,d),ok=s.n===s.t;return`<h3>${s.r} red balls, ${M(n)} balls in all</h3>${ln(`Target: ${P('both red')} = ${FR(k/g,d/g)}`)}${ln(`With ${n} = ${s.n}: ${FR(s.r,s.n)} × ${FR(s.r-1,s.n-1)} = ${Q(k,s.n*(s.n-1))}`)}${key(ok?`It matches. ${M(`${n} = ${s.t}`)}.`:s.n>s.t?'Too small. Fewer balls in the bag would make red more likely.':'Too big. More balls in the bag would make red less likely.',ok?'ok':'')}${ok?`<h3>The same thing with algebra</h3>${ln(`${FR(s.r,n)} × ${FR(s.r-1,`${n} − 1`)} = ${FR(k/g,d/g)}`)}${ln(`${n}(${n} − 1) = ${d}`)}${ln(`${n}<sup>2</sup> − ${n} − ${d} = 0`)}${ln(`(${n} − ${s.t})(${n} + ${s.t-1}) = 0`)}${ln(`${n} = ${s.t} or ${n} = −${s.t-1}`,`reject −${s.t-1}: a bag cannot hold a negative number of balls`)}`:''}`}}],
+ ask:{q:`A bag has ${M(n)} balls and 3 are green. Two are taken without putting back. Which expression is ${M(P('both green'))}?`,o:[[M(`${FR(3,n)} × ${FR(2,`${n} − 1`)}`),1,'After one green ball goes, 2 green balls are left out of n − 1.'],[M(`${FR(3,n)} × ${FR(3,n)}`),0,'That is for putting the first ball back.'],[M(`${FR(3,n)} × ${FR(2,n)}`),0,'The total drops too, from n to n − 1.']]},
+ exam:{src:'2020 O-Level P2 Q9(b)',q:`<p>A bag contains ${M(n)} balls. 21 of the balls are blue and the rest are pink. Leon takes two balls from the bag, at random, without replacement. The probability that Leon takes two pink balls is ${FR(1,8)}. Write down an equation to represent this information and show that it simplifies to ${M(`${n}<sup>2</sup> − 49${n} + 528 = 0`)}.</p>`,a:ln(`${FR(`${n} − 21`,n)} × ${FR(`${n} − 22`,`${n} − 1`)} = ${FR(1,8)}`,'n − 21 pink balls')+ln(`8(${n} − 21)(${n} − 22) = ${n}(${n} − 1)`)+ln(`8${n}<sup>2</sup> − 344${n} + 3696 = ${n}<sup>2</sup> − ${n}`)+ln(`7${n}<sup>2</sup> − 343${n} + 3696 = 0`)+ln(`${n}<sup>2</sup> − 49${n} + 528 = 0`,'divide by 7 (shown)')+`<p class="sm">Solving gives ${M(`${n} = 33`)} or ${M(`${n} = 16`)}. Reject 16, because there are already 21 blue balls.</p>`}};
+const CT=[['walk','Walk','var(--o-blue)'],['cyc','Cycle','var(--o-green)'],['bus','Bus','var(--o-orange)']];
+const data={title:'Explore: choosing two people from a group',lead:'Change how many students travel each way, then pick two students at random. How often do they match?',
+ w:[{st:{walk:8,cyc:6,bus:10,a:-1,b:-1},on(){},fix(s){const t=s.walk+s.cyc+s.bus;if(t<2)s.bus=2;if(s.a>=t||s.b>=t)s.a=s.b=-1},ctl:()=>CT.map(c=>rng(c[0],c[1],0,12)).join('')+btn('go','Pick two students',1),act:{go(s){const t=s.walk+s.cyc+s.bus;s.a=Math.floor(Math.random()*t);do s.b=Math.floor(Math.random()*t);while(s.b===s.a)}},
+  ty(s,i){return i<s.walk?0:i<s.walk+s.cyc?1:2},
+  fig(s){let o='',i=0;const cnt=[0,0,0];CT.forEach((c,r)=>{o+=T(12,52+r*74,c[1],{u:1,s:17,a:'start',b:1});for(let k=0;k<s[c[0]];k++,i++){const x=92+k*36,y=46+r*74,on=i===s.a||i===s.b;o+=`<g opacity="${s.a<0||on?1:.3}"><circle cx="${x}" cy="${y-11}" r="8" fill="${c[2]}"/><path d="M${x-13} ${y+17}a13 14 0 0 1 26 0z" fill="${c[2]}"/>${on?`<circle cx="${x}" cy="${y}" r="25" fill="none" stroke="var(--ink)" stroke-width="3"/>`:''}</g>`}});return svg(530,228,o,'Students grouped by transport')},
+  out(s){const t=s.walk+s.cyc+s.bus,A=CT.map(c=>s[c[0]]),S=A.reduce((q,x)=>q+x*(x-1),0),m=s.a>=0&&[this.ty(s,s.a),this.ty(s,s.b)];return`<h3>${t} students in all</h3>${m?key(`${CT[m[0]][1]} and ${CT[m[1]][1].toLowerCase()}: ${m[0]===m[1]?'the same type.':'different types.'}`,m[0]===m[1]?'ok':''):''}${A.map((x,i)=>ln(`${P(`both ${CT[i][1].toLowerCase()}`)} = ${FR(x,t)} × ${FR(Math.max(0,x-1),t-1)}`)).join('')}${ln(`${P('same type')} = ${FR(A.map(x=>x*Math.max(0,x-1)).join(' + '),t*(t-1))} = ${Q(S,t*(t-1))}`,'add the three cases')}${ln(`${P('different types')} = 1 − ${Q(S,t*(t-1))} = ${Q(t*(t-1)-S,t*(t-1))}`)}`}}],
+ ask:{q:'Why does the second fraction have one less on the bottom?',o:[['The same student cannot be picked twice',1,'After one student is picked, only the others are left to choose from.'],['The probability must get smaller',0,'It does not have to get smaller. For different types, the second fraction can be bigger than the first.'],['To simplify the fraction',0,'Simplifying does not change the value. Here the number of students left really changes.']]},
+ exam:{src:'2023 O-Level P2 Q7(b)(ii)',q:'<p>In a class of 24 students, 8 walk to school, 6 cycle to school and the rest travel to school by bus. Two students are selected from the class at random. Find the probability that they both use the same type of transport to travel to school.</p>',a:ln(`${FR(8,24)} × ${FR(7,23)} + ${FR(6,24)} × ${FR(5,23)} + ${FR(10,24)} × ${FR(9,23)}`,'24 − 8 − 6 = 10 by bus')+ln(`= ${FR('56 + 30 + 90',552)} = ${FR(176,552)} = ${FR(22,69)}`)}};
+XK.start({before:'#mainGrid',watch:'.tabbar',group:()=>document.querySelector('.tabbar .modes'),lv:'[data-mode]',tabSel:'[data-tab]',tab:()=>tab,hide:'.grid,#modeblurb',keep:'body.xpon.xpnat #mainGrid{display:grid!important}',leave:'#testBtn,#tStart',off(){if(G&&G.demo)newQuestion()},
+ native:{tree:{keep:1,on:newDemo}},panels:{grid,tree,fill,alg,data}})})();
 </script>
 </body></html>

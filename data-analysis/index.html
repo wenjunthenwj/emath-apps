@@ -336,7 +336,7 @@ math-field.box::part(content){padding:2px 0;justify-content:center}
 math-field.mx{display:inline-block;border:0;background:transparent;font-size:19px;padding:0;color:var(--ink);vertical-align:middle;pointer-events:none;--selection-background-color:transparent}
 math-field.mx.sm{font-size:16px}
 .mkbar{position:fixed;z-index:60;display:none;gap:4px;padding:5px;border-radius:12px;background:var(--card);border:1.5px solid var(--acc);box-shadow:0 10px 26px -8px rgba(20,60,60,.4)}
-.mkbar.on{display:flex}
+.mkbar.on{display:flex;flex-wrap:wrap;max-width:calc(100vw - 16px)}
 .mkbar button{min-width:40px;height:38px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:600 17px var(--f-math);cursor:pointer;display:inline-grid;place-items:center}
 .mkbar button:hover{border-color:var(--acc);background:var(--acc-soft)}
 .mkbar .fr{font-size:13px}.mkbar .sm{font:600 12px var(--f-body)}.mkbar sup{font-size:.6em}
@@ -389,8 +389,75 @@ body.testing .cheatbtn{display:none}
 .twhoR{margin:0 0 6px;color:var(--ink-soft)}
 .trev{margin-top:16px;border:1px solid var(--amb,#B45309);background:var(--amb-soft,#FEF3C7);border-radius:10px;padding:10px 16px}.trev h3{margin:0 0 6px;font-size:16px}.trev ul{margin:0;padding-left:20px;display:grid;gap:4px}
 @media print{body>*:not(#cheat){display:none!important}.cheat{position:static;background:none;padding:0}.cheat-in{box-shadow:none;border:0}.cheat-top .row{display:none}.cs{break-inside:avoid}}
-@media(max-width:560px){.tqh{display:block}.tqh .lab{display:block;margin-bottom:4px}.lvls{padding-left:6px}.lv{padding:4px 9px;font-size:12.5px}.cheat-grid{grid-template-columns:minmax(0,1fr)}.cheat-in{padding:14px}}
-</style></head><body>
+@media(max-width:560px){.tqh{display:block}.tqh .lab{display:block;margin-bottom:4px}.page{grid-template-columns:minmax(0,1fr)}.tabs{flex-wrap:wrap}.tab .tc{display:none}.lvls{padding-left:0;margin-left:0;flex-wrap:wrap;flex:1 1 100%}.dtw{overflow-x:auto}.tend{min-width:0}.lv{padding:4px 9px;font-size:12.5px}.cheat-grid{grid-template-columns:minmax(0,1fr)}.cheat-in{padding:14px}}
+/* small pictures in the cheat sheet */
+.csfig{display:block;width:100%;max-width:300px;height:auto;margin:4px auto 6px}
+.csfig text{font:italic 15px 'STIX Two Text','Cambria','Times New Roman',serif;fill:var(--ink);text-anchor:middle}
+.csfig text.n{font-style:normal;font-size:13px}.csfig text.w{font:600 12px var(--f-body)}
+/* ===== Explore (last option in every topic tab) ===== */
+#xpview{--x1:#2563EB;--x2:#D97706;--x3:#15803D;--x4:#BE185D;--xm:'STIX Two Text','Cambria','Times New Roman',serif;display:grid;gap:16px;min-width:0}
+#xpview[hidden]{display:none}
+.xp-lead{margin:0;color:var(--ink-soft);font-size:16px;max-width:90ch}
+.xp-h{margin:0;font:700 clamp(22px,2.6vw,27px)/1.2 var(--f-display)}
+.xp-w{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:940px){.xp-w{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}}
+.xp-c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;gap:12px;min-width:0;align-content:start}
+.xp-c h3{margin:0;font:700 18px/1.3 var(--f-body)}
+.xp-c p{margin:0;font-size:16px;line-height:1.6}
+.xp-c .sm{font-size:14.5px;color:var(--ink-soft)}
+.xp-fig svg{display:block;width:100%;height:auto;max-height:480px;margin:0 auto;user-select:none;-webkit-user-select:none}
+.xp-fig svg text{font-family:var(--xm);fill:var(--ink)}
+.xp-fig svg .u{font-family:var(--f-body)}
+.xp-fig [data-d]{cursor:grab;touch-action:none}
+.xp-fig [data-d]:focus{outline:none}
+.xp-fig [data-d]:focus-visible .hl{stroke:var(--ink);stroke-width:3}
+.xp-fig [data-c]{cursor:pointer}
+.xp-ctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.xp-ctl label{display:inline-flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-weight:600;font-size:15.5px}
+.xp-ctl input[type=range]{width:160px;height:28px;accent-color:var(--acc)}
+.xp-ctl output{font:600 19px var(--xm);min-width:34px}
+.xp-seg{display:inline-flex;flex-wrap:wrap;gap:3px;border:1px solid var(--line);border-radius:11px;padding:3px;background:var(--paper)}
+.xp-seg button{border:0;background:transparent;border-radius:8px;padding:7px 12px;min-height:38px;font:600 14.5px var(--f-body);color:var(--ink);cursor:pointer}
+.xp-seg button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+.xp-lab{font-weight:600;font-size:15.5px;margin-right:4px}
+.xp-b{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:42px;font:600 15px var(--f-body);cursor:pointer}
+.xp-b:hover{border-color:var(--acc)}
+.xp-b.pri{background:var(--acc);color:var(--acc-ink);border-color:transparent}
+.xp-ln{font:20px/1.75 var(--xm);padding:4px 12px;border-left:3px solid var(--acc);background:var(--paper);border-radius:0 8px 8px 0;overflow-x:auto}
+.xp-ln .t{font:14.5px var(--f-body);color:var(--ink-soft);margin-left:8px}
+.xp-key{font-size:16.5px;line-height:1.6;padding:10px 14px;border-radius:10px;background:var(--acc-soft)}
+.xp-key.ok{background:var(--ok-soft)}.xp-key.no{background:var(--bad-soft)}
+.xp-m{font-family:var(--xm);font-size:1.14em;white-space:nowrap}
+.xp-fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .14em;line-height:1.15}
+.xp-fr>span{padding:0 .22em}.xp-fr>span:first-child{border-bottom:1.4px solid currentColor}
+.xp-rt{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap;line-height:1.35}
+.xp-rt svg{width:.62em!important;flex:none;margin-right:-1px;height:auto!important}
+.xp-rt>span{border-top:1.5px solid currentColor;padding:0 .15em 0 .1em}
+.xp-cv{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 .1em;line-height:1.2}
+.xp-cv>span{display:inline-grid;text-align:center;padding:.05em .1em}
+.xp-cv::before,.xp-cv::after{content:"";width:.32em;border:1.6px solid currentColor}
+.xp-cv::before{border-right:0;border-radius:.6em 0 0 .6em/50% 0 0 50%;border-top-color:transparent;border-bottom-color:transparent}
+.xp-cv::after{border-left:0;border-radius:0 .6em .6em 0/0 50% 50% 0;border-top-color:transparent;border-bottom-color:transparent}
+.xp-cv.mx>span{gap:4px 16px;padding:.1em .3em}
+.xp-ar{position:relative;display:inline-block;font-style:italic;line-height:1;padding-top:.26em}
+.xp-ar svg{position:absolute;left:0;top:0;width:100%!important;height:.3em!important;overflow:visible}
+.xp-t{border-collapse:collapse;font-size:16px;width:100%}
+.xp-t th,.xp-t td{border:1px solid var(--line);padding:5px 8px;text-align:center}
+.xp-t th{background:var(--paper);font-weight:600}
+.xp-tw{overflow-x:auto}
+.xp-ops{display:grid;gap:8px}
+.xp-ops button{text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px;min-height:46px;font:16px/1.5 var(--f-body);cursor:pointer}
+.xp-ops button:hover:not(:disabled){border-color:var(--acc)}
+.xp-ops button.g{border-color:var(--ok);background:var(--ok-soft)}.xp-ops button.b{border-color:var(--bad);background:var(--bad-soft)}
+.xp-src{font-size:14px;font-weight:600;color:var(--ink-soft)}
+.xp-sub{display:flex;flex-wrap:wrap;gap:6px}
+.xp-sub span{font:18px var(--xm);border:1px solid var(--line);border-radius:8px;padding:3px 9px;background:var(--paper)}
+[data-xp-btn][data-xp-btn]{border-left:1px solid var(--line)}
+@media(max-width:560px){.xp-c{padding:14px 12px}.xp-ctl input[type=range]{width:100%;min-width:200px}}
+
+.xp-pill{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:700 13.5px var(--f-body);cursor:pointer;min-height:34px}
+.xp-pill[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+/* end Explore */</style></head><body>
 <div class="page">
   <header class="top">
     <div class="brand">
@@ -4508,15 +4575,17 @@ const ML=typeof MathfieldElement!=='undefined';
 function mkLayout(){const F={latex:'\\frac{#0}{#?}',class:'action',tooltip:'Fraction'};
  return{label:'123',rows:[['7','8','9',F,{latex:'#@^{#?}',class:'action',tooltip:'Power'},'[backspace]'],
   ['4','5','6',{latex:'\\sqrt{#0}',class:'action',tooltip:'Square root'},{label:'↓',command:'moveDown',class:'action',tooltip:'Bottom of fraction'}],
-  ['1','2','3','-',{label:'→|',command:'moveAfterParent',class:'action',tooltip:'Out of fraction or root'}],
+  ['1','2','3','+','-',{latex:'\\times'},{label:'→|',command:'moveAfterParent',class:'action',tooltip:'Out of fraction or root'}],
   ['0','.','(',')',{latex:'\\%'},{latex:'\\pi'},'[left]','[right]','[hide-keyboard]']]}}
 if(ML){try{MathfieldElement.fontsDirectory=null;MathfieldElement.soundsDirectory=null;MathfieldElement.keypressSound=null;MathfieldElement.plonkSound=null;mathVirtualKeyboard.layouts=[mkLayout()]}catch(e){}}
 const focusBox=el=>{if(el.tagName!=='MATH-FIELD'){el.focus({preventScroll:true});return}setTimeout(()=>{const a=document.activeElement;if(a===el||(a&&/^(INPUT|MATH-FIELD)$/.test(a.tagName)&&a.isConnected&&!a.closest('#cheat')))return;try{if(el.isConnected)el.focus({preventScroll:true})}catch(e){}},30)};
 /* what the student typed, as plain text the marker can read: \frac{a}{b} -> a/b, \sqrt{x} -> sqrt(x) */
-function mfText(mf){let t=mf.getValue('ascii-math')||'';t=t.replace(/xx/g,'*').replace(/[×·]/g,'*').replace(/\\%|%/g,'%');
+function mfText(mf){let t=mf.getValue('ascii-math')||'';t=t.replace(/xx/g,'*').replace(/[×·∗⋅]/g,'*').replace(/\*\*/g,'*').replace(/\\%|%/g,'%');
+ /* 2(5), (2)(5) and (2)5 mean multiply */
+ t=t.replace(/(\d|\))\(/g,'$1*(').replace(/\)(?=[\da-z])/g,')*');
  for(let i=0;i<4;i++)t=t.replace(/\(\(([^()]*)\)\)/g,'($1)').replace(/\((\d+(?:\.\d+)?|[a-z])\)/g,'$1');return t}
 function mfBox(id,cls,aria,lx){if(!ML)return`<input class="box${cls}" id="${id}" inputmode="decimal" autocomplete="off" aria-label="${aria}" value="${esc(lx||'')}">`;
- return`<math-field class="box${cls}" id="${id}" math-virtual-keyboard-policy="auto" smart-fence="false" aria-label="${aria}">${esc(lx||'')}</math-field>`}
+ return`<math-field class="box${cls}" id="${id}" math-virtual-keyboard-policy="auto" aria-label="${aria}">${esc(lx||'')}</math-field>`}
 function rawVal(id){const el=$(id);if(!el)return'';return el.tagName==='MATH-FIELD'?mfText(el):el.value}
 function lxVal(id){const el=$(id);return el?el.value:''}
 /* reads what a student typed: 12, 12.5, −3, 3/8, 37.5%, $1 200, and simple expressions such as 2/3 + 1, √2, 3² */
@@ -4530,7 +4599,7 @@ function parseNum(s){if(s==null)return NaN;s=String(s).trim().replace(/[−–]/
 const mkbar=document.createElement('div');mkbar.className='mkbar';mkbar.setAttribute('role','toolbar');mkbar.setAttribute('aria-label','Maths keys');document.body.appendChild(mkbar);
 let mkFor=null;
 function mkShow(mf){mkFor=mf;
- mkbar.innerHTML=`<button type="button" data-mk="frac" title="Fraction"><span class="fr"><i>□</i><i>□</i></span></button><button type="button" data-mk="down" class="sm" title="Move to the bottom of the fraction">↓ bottom</button><button type="button" data-mk="pow" title="Power">□<sup>□</sup></button><button type="button" data-mk="sqrt" title="Square root"><span class="rad"><svg class="rad-s" viewBox="0 0 10 20" preserveAspectRatio="none"><path d="M0 12.5 2.6 11 6 19.5 9.6 .8 10 .8"/></svg><span class="rad-b">□</span></span></button><button type="button" data-mk="out" class="sm" title="Move out of the fraction, power or root">out →</button><button type="button" data-mk="minus" title="Negative or minus">−</button><button type="button" data-mk="pct" title="Per cent">%</button><button type="button" data-mk="del" class="sm" title="Delete">⌫</button>`;
+ mkbar.innerHTML=`<button type="button" data-mk="frac" title="Fraction"><span class="fr"><i>□</i><i>□</i></span></button><button type="button" data-mk="down" class="sm" title="Move to the bottom of the fraction">↓ bottom</button><button type="button" data-mk="pow" title="Power">□<sup>□</sup></button><button type="button" data-mk="sqrt" title="Square root"><span class="rad"><svg class="rad-s" viewBox="0 0 10 20" preserveAspectRatio="none"><path d="M0 12.5 2.6 11 6 19.5 9.6 .8 10 .8"/></svg><span class="rad-b">□</span></span></button><button type="button" data-mk="out" class="sm" title="Move out of the fraction, power or root">out →</button><button type="button" data-mk="minus" title="Negative or minus">−</button><button type="button" data-mk="plus" title="Plus">+</button><button type="button" data-mk="times" title="Multiply">×</button><button type="button" data-mk="pct" title="Per cent">%</button><button type="button" data-mk="del" class="sm" title="Delete">⌫</button>`;
  mkbar.classList.add('on');mkPlace()}
 function mkPlace(){if(!mkFor||!mkFor.isConnected){mkbar.classList.remove('on');return}const r=mkFor.getBoundingClientRect(),w=mkbar.offsetWidth,h=mkbar.offsetHeight||50,g=8;
  const others=[...document.querySelectorAll('.box,.btn.primary')].filter(e=>e!==mkFor).map(e=>e.getBoundingClientRect()).filter(b=>b.width&&b.height);
@@ -4546,14 +4615,23 @@ if(ML){document.addEventListener('focusin',e=>{if(e.target.tagName!=='MATH-FIELD
  addEventListener('scroll',mkPlace,true);addEventListener('resize',mkPlace);
  /* typing 3/8+1: once the bottom of a fraction is just a number, + − × carry on outside it */
  const leaveNumDen=m=>{try{const md=m._mathfield.model,a=md.at(md.position);if(a&&a.parentBranch==='below'&&a.parent&&a.parent.type==='genfrac'){const kids=(a.parent.below||[]).filter(x=>x.type!=='first');if(kids.length&&kids.every(x=>/^[0-9.]$/.test(x.value)))m.executeCommand('moveAfterParent')}}catch(err){}};
+ /* (a)(b)/ puts the whole product on top of the fraction, not just the last bracket */
+ const wholeOnTop=m=>{try{const md=m._mathfield.model,end=md.position;if(!md.selectionIsCollapsed)return false;let a=md.at(end),depth=0,groups=0,n=0;
+   for(;a&&a.type!=='first';a=a.leftSibling){const v=a.value;if(a.type==='leftright')groups++;else if(v===')'){depth++;groups++}else if(v==='('){if(!depth)break;depth--}else if(!depth&&(a.type==='mbin'||a.type==='mrel'||'+-−×=*'.includes(v||' ')))break;n++}
+   if(!a||depth||!groups||n<2)return false;const from=md.offsetOf(a);
+   /* one bracket on its own already works */
+   const t=m.getValue(from,end,'ascii-math');let d=0,top=0;for(const c of t){if(c==='(')d++;else if(c===')'){d--;if(!d)top++}else if(!d&&c.trim())top++}if(top<2)return false;
+   m.selection={ranges:[[from,end]]};m.executeCommand(['insert','\\frac{#0}{#?}']);return true}catch(err){return false}};
  document.addEventListener('keydown',e=>{const m=e.target;if(m.tagName!=='MATH-FIELD'||e.ctrlKey||e.metaKey)return;
+  if(e.key==='/'&&wholeOnTop(m)){e.preventDefault();e.stopPropagation();return}
   if(['+','-','*','×'].includes(e.key))leaveNumDen(m);
   if(e.key==='*'||e.key==='×'){e.preventDefault();e.stopPropagation();m.executeCommand(['insert','\\times'])}},true);
  document.addEventListener('input',e=>{const t=e.target;if(t.tagName==='MATH-FIELD'&&t.classList.contains('bad'))t.classList.remove('bad')});
  mkbar.addEventListener('mousedown',e=>e.preventDefault());
  mkbar.addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b||!mkFor)return;const mf=mkFor,m=b.dataset.mk;
   if(m==='frac')mf.executeCommand(['insert','\\frac{#0}{#?}']);else if(m==='pow')mf.executeCommand(['insert','^{#?}']);else if(m==='sqrt')mf.executeCommand(['insert','\\sqrt{#0}']);
-  else if(m==='minus')mf.executeCommand(['insert','-']);else if(m==='pct')mf.executeCommand(['insert','\\%']);
+  else if(m==='minus')mf.executeCommand(['insert','-']);else if(m==='plus'){leaveNumDen(mf);mf.executeCommand(['insert','+'])}else if(m==='times'){leaveNumDen(mf);mf.executeCommand(['insert','\\times'])}
+  else if(m==='pct')mf.executeCommand(['insert','\\%']);
   else if(m==='down')mf.executeCommand('moveDown');else if(m==='out')mf.executeCommand('moveAfterParent');else if(m==='del')mf.executeCommand('deleteBackward');
   mf.classList.remove('bad');mf.focus();mkPlace()})}
 
@@ -4726,6 +4804,8 @@ if(!TABS.find(t=>t.id===tab)||tab==='test')tab='cf';
 $('testbtn').onclick=enterTest;
 renderTabs();newQuestion();
 window.__dal={setCalcMode:m=>{calcMode=m},get G(){return G},CS,calcKey,newQuestion,setTab:t=>{tab=t;renderTabs();newQuestion()},get TEST(){return TEST},newTest,enterTest,exitTest,curStage,BANK,stageDone,check,reveal,G_lines:()=>G.lines};
+/* the hub button must not cover the on-screen keyboard */
+if(ML&&window.mathVirtualKeyboard)try{mathVirtualKeyboard.addEventListener('geometrychange',()=>{const b=document.getElementById('hubHome');if(b)b.style.visibility=mathVirtualKeyboard.boundingRect.height>0?'hidden':''})}catch(e){}
 </script>
 <div class="cheat" id="cheat" hidden role="dialog" aria-modal="true" aria-labelledby="cheatT">
  <div class="cheat-in">
@@ -4740,6 +4820,7 @@ window.__dal={setCalcMode:m=>{calcMode=m},get G(){return G},CS,calcKey,newQuesti
      <li><b>A value from a percentage</b>: start on the vertical axis at <i>p</i>% of <i>n</i>, go across, then down.</li>
     </ul></section>
    <section class="cs"><h3><span class="csn">2</span>Median, quartiles, percentiles (from a curve)</h3>
+    <svg class="csfig" viewBox="0 0 300 162" role="img" aria-label="Cumulative frequency curve with lines at a quarter, a half and three quarters of n going across to the curve and down to the quartiles"><line x1="40" y1="15" x2="40" y2="140" stroke="var(--ink)" stroke-width="2" /><line x1="40" y1="140" x2="284" y2="140" stroke="var(--ink)" stroke-width="2" /><polyline points="40.0,138.8 48.0,138.4 56.0,137.8 64.0,137.1 72.0,136.1 80.0,134.7 88.0,132.9 96.0,130.6 104.0,127.5 112.0,123.6 120.0,118.8 128.0,112.9 136.0,105.9 144.0,97.9 152.0,89.2 160.0,80.0 168.0,70.8 176.0,62.1 184.0,54.1 192.0,47.1 200.0,41.2 208.0,36.4 216.0,32.5 224.0,29.4 232.0,27.1 240.0,25.3 248.0,23.9 256.0,22.9 264.0,22.2 272.0,21.6 280.0,21.2" fill="none" stroke="var(--ink)" stroke-width="2.4"/><line x1="40" y1="110" x2="131.4" y2="110" stroke="#2563EB" stroke-width="2" stroke-dasharray="5 4"/><line x1="131.4" y1="110" x2="131.4" y2="140" stroke="#2563EB" stroke-width="2" stroke-dasharray="5 4"/><text x="127.4" y="157" class="">Q₁</text><text x="22" y="109" style="font-size:12px">n</text><text x="22" y="122" style="font-size:12px" >4</text><line x1="15" y1="111.5" x2="29" y2="111.5" stroke="var(--ink)" stroke-width="1" /><line x1="40" y1="80" x2="160" y2="80" stroke="#BE185D" stroke-width="2" stroke-dasharray="5 4"/><line x1="160" y1="80" x2="160" y2="140" stroke="#BE185D" stroke-width="2" stroke-dasharray="5 4"/><text x="160" y="157" class="">Q₂</text><text x="22" y="79" style="font-size:12px">n</text><text x="22" y="92" style="font-size:12px" >2</text><line x1="15" y1="81.5" x2="29" y2="81.5" stroke="var(--ink)" stroke-width="1" /><line x1="40" y1="50" x2="188.6" y2="50" stroke="#2563EB" stroke-width="2" stroke-dasharray="5 4"/><line x1="188.6" y1="50" x2="188.6" y2="140" stroke="#2563EB" stroke-width="2" stroke-dasharray="5 4"/><text x="192.6" y="157" class="">Q₃</text><text x="22" y="49" style="font-size:12px">3n</text><text x="22" y="62" style="font-size:12px" >4</text><line x1="15" y1="51.5" x2="29" y2="51.5" stroke="var(--ink)" stroke-width="1" /><text style="text-anchor:start" x="48" y="12" class="w">cumulative frequency</text><text x="22" y="24" style="font-size:12px">n</text></svg>
     <div class="fx"><span>Lower quartile Q₁</span><math-field read-only class="mx">\text{start at }\frac{n}{4}</math-field></div>
     <div class="fx"><span>Median Q₂</span><math-field read-only class="mx">\text{start at }\frac{n}{2}</math-field></div>
     <div class="fx"><span>Upper quartile Q₃</span><math-field read-only class="mx">\text{start at }\frac{3n}{4}</math-field></div>
@@ -4790,5 +4871,164 @@ window.__dal={setCalcMode:m=>{calcMode=m},get G(){return G},CS,calcKey,newQuesti
   </div>
  </div>
 </div>
+<script>
+/* ===== Explore kit: small helpers shared by this app's Explore panels =====
+   A panel is {title, lead, w:[widgets], ask, exam}. A widget has
+   st (state), ctl(s) (controls), fig(s) (SVG), out(s) (working), and optional act, click, drag. */
+const XK=(()=>{
+ const n2=(v,d=2)=>{const r=Math.round(v*10**d)/10**d;return(r<0?'−':'')+Math.abs(r).toLocaleString('en-SG',{maximumFractionDigits:d,useGrouping:Math.abs(r)>=10000})};
+ const sf=(v,n=3)=>{if(!v)return'0';const p=n-1-Math.floor(Math.log10(Math.abs(v))),r=Math.round(v*10**p)/10**p;return(r<0?'−':'')+Math.abs(r).toFixed(Math.max(0,p))};
+ const money=v=>'$'+Math.abs(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,(m,o,s)=>s.indexOf('.')>o?' ':'');
+ const M=h=>`<span class="xp-m">${h}</span>`,I=x=>`<i>${x}</i>`;
+ const FR=(a,b)=>`<span class="xp-fr"><span>${a}</span><span>${b}</span></span>`;
+ const RT=x=>`<span class="xp-rt"><svg viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true"><path d="M2 62 L14 54 L30 96 L59 1" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg><span>${x}</span></span>`;
+ const CV=(x,y)=>`<span class="xp-cv"><span><span>${x}</span><span>${y}</span></span></span>`;
+ const MX=R=>`<span class="xp-cv mx"><span style="grid-template-columns:repeat(${R[0].length},auto)">${R.flat().map(x=>`<span>${x}</span>`).join('')}</span></span>`;
+ /* tall brackets round a fraction */
+ const BR=x=>`<span class="xp-cv"><span><span>${x}</span></span></span>`;
+ const AR=x=>`<span class="xp-ar"><svg viewBox="0 0 40 8" preserveAspectRatio="none" aria-hidden="true"><path d="M1 4H39M33 1L39 4L33 7" fill="none" stroke="currentColor" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>${x}</span>`;
+ const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+ /* fraction in lowest terms */
+ const Q=(a,b)=>{const g=gcd(a,b)||1;a/=g;b/=g;if(b<0){a=-a;b=-b}return b===1?n2(a):(a<0?'−':'')+FR(Math.abs(a),b)};
+ const ln=(h,t)=>`<div class="xp-ln">${h}${t?`<span class="t">${t}</span>`:''}</div>`;
+ const key=(h,c='')=>`<div class="xp-key ${c}">${h}</div>`;
+ const rng=(k,lab,a,b,step=1)=>`<label>${lab} <input type="range" data-r="${k}" min="${a}" max="${b}" step="${step}"><output data-o="${k}"></output></label>`;
+ const seg=(k,items,lab='')=>`<span>${lab?`<span class="xp-lab">${lab}</span>`:''}<span class="xp-seg" role="group">${items.map(([v,h])=>`<button type="button" data-s="${k}" data-v="${v}">${h}</button>`).join('')}</span></span>`;
+ const btn=(a,h,pri)=>`<button type="button" class="xp-b${pri?' pri':''}" data-a="${a}">${h}</button>`;
+ /* SVG pieces */
+ const svg=(w,h,s,lab='Diagram')=>`<svg viewBox="0 0 ${w} ${h}" role="group" aria-label="${lab}" style="max-width:${w*1.25}px">${s}</svg>`;
+ const L=(x1,y1,x2,y2,c='var(--ink)',w=2,x='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${x}/>`;
+ const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${o.s||18}"${o.c?` style="fill:${o.c}"`:''}${o.b?' font-weight="700"':''}${o.i?' font-style="italic"':''}${o.u?' class="u"':''}>${t}</text>`;
+ const arrow=(x1,y1,x2,y2,c,w=3,x='')=>{const a=Math.atan2(y2-y1,x2-x1),d=Math.hypot(x2-x1,y2-y1);if(d<4)return'';const s=Math.min(13,d*.5),bx=x2-s*.8*Math.cos(a),by=y2-s*.8*Math.sin(a);const p=k=>`${(x2-s*Math.cos(a+k)).toFixed(1)} ${(y2-s*Math.sin(a+k)).toFixed(1)}`;return L(x1,y1,bx,by,c,w,x)+`<path d="M${x2} ${y2}L${p(.42)}L${p(-.42)}Z" fill="${c}"/>`};
+ const handle=(id,x,y,c,lab,r=11)=>`<g data-d="${id}" data-x="${x}" data-y="${y}" tabindex="0" role="button" aria-label="${lab}. Drag it, or use the arrow keys."><circle cx="${x}" cy="${y}" r="24" fill="transparent"/><circle class="hl" cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#fff" stroke-width="3"/></g>`;
+ /* axes: plane(x0,x1,y0,y1,W,H) gives px(), py() and their inverses */
+ const plane=(x0,x1,y0,y1,W,H,p={l:46,r:16,t:16,b:40})=>{const px=x=>p.l+(x-x0)/(x1-x0)*(W-p.l-p.r),py=y=>H-p.b-(y-y0)/(y1-y0)*(H-p.t-p.b);return{px,py,ix:X=>x0+(X-p.l)/(W-p.l-p.r)*(x1-x0),iy:Y=>y0+(H-p.b-Y)/(H-p.t-p.b)*(y1-y0),
+  grid(sx,sy,o={}){let s='';for(let x=Math.ceil(x0/sx)*sx;x<=x1+1e-9;x+=sx){s+=L(px(x),py(y0),px(x),py(y1),'var(--line)',1);if(!o.nx&&(x||!o.cross))s+=T(px(x),py(Math.max(y0,o.cross?0:y0))+20,n2(x),{s:14})}
+   for(let y=Math.ceil(y0/sy)*sy;y<=y1+1e-9;y+=sy){s+=L(px(x0),py(y),px(x1),py(y),'var(--line)',1);if(!o.ny&&(y||!o.cross))s+=T(px(o.cross?0:x0)-8,py(y)+5,n2(y),{s:14,a:'end'})}
+   const ax=o.cross?0:x0,ay=o.cross?0:y0;s+=L(px(x0),py(ay),px(x1),py(ay))+L(px(ax),py(y0),px(ax),py(y1));if(o.cross)s+=T(px(0)-10,py(0)+20,'O',{s:15,i:1});return s}}};
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ let C=null,on=false,was=null,timers=[],view=null;
+ const stop=()=>{timers.forEach(clearInterval);timers=[]};
+ const every=(ms,f)=>{const t=setInterval(()=>{if(f()===false)clearInterval(t)},ms);timers.push(t)};
+ function widget(w,box){const s=w.s=w.s||JSON.parse(JSON.stringify(w.st));
+  box.innerHTML=`<section class="xp-c">${w.h?`<h3>${w.h}</h3>`:''}${w.p?`<p>${w.p}</p>`:''}<div class="xp-ctl"></div><div class="xp-fig"></div></section><section class="xp-c" aria-live="polite"></section>`;
+  const ctl=box.querySelector('.xp-ctl'),fig=box.querySelector('.xp-fig'),out=box.lastElementChild,last={};
+  const put=(el,k,h)=>{if(last[k]!==h){last[k]=h;el.innerHTML=h;el.hidden=!h}};
+  const draw=()=>{if(w.fix)w.fix(s);put(ctl,'c',w.ctl?w.ctl(s):'');
+   ctl.querySelectorAll('[data-r]').forEach(i=>{const k=i.dataset.r;if(+i.value!==s[k])i.value=s[k];const o=ctl.querySelector(`[data-o="${k}"]`);o.innerHTML=w.show&&w.show[k]?w.show[k](s[k],s):n2(s[k])});
+   ctl.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(s[b.dataset.s])===b.dataset.v));
+   const f=document.activeElement&&fig.contains(document.activeElement)&&document.activeElement.closest('[data-d],[data-c]');const fk=f&&(f.dataset.d?`[data-d="${f.dataset.d}"]`:`[data-c="${f.dataset.c}"]`);
+   put(fig,'f',w.fig(s));if(fk){const e=fig.querySelector(fk);if(e&&e!==document.activeElement)e.focus({preventScroll:true})}
+   put(out,'o',w.out(s))};
+  ctl.addEventListener('input',e=>{const k=e.target.dataset.r;if(k){stop();s[k]=+e.target.value;draw()}});
+  box.addEventListener('click',e=>{const t=e.target.closest('[data-s],[data-a],[data-c]');if(!t)return;
+   if(t.dataset.s){stop();const v=t.dataset.v,o=s[t.dataset.s];s[t.dataset.s]=typeof o==='number'?+v:v;if(w.on)w.on(t.dataset.s,s)}
+   else if(t.dataset.a){stop();w.act[t.dataset.a](s,draw)}else w.click(t.dataset.c,s);draw()});
+  const at=e=>{const v=fig.querySelector('svg'),r=v.getBoundingClientRect(),b=v.viewBox.baseVal;const k=Math.min(r.width/b.width,r.height/b.height);return[(e.clientX-r.left-(r.width-b.width*k)/2)/k,(e.clientY-r.top-(r.height-b.height*k)/2)/k]};
+  let d=null;
+  fig.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-d]');if(!t)return;e.preventDefault();stop();const[x,y]=at(e);d={id:t.dataset.d,dx:+t.dataset.x-x,dy:+t.dataset.y-y};fig.setPointerCapture(e.pointerId)});
+  fig.addEventListener('pointermove',e=>{if(!d)return;const[x,y]=at(e);w.drag(d.id,x+d.dx,y+d.dy,s);draw()});
+  ['pointerup','pointercancel'].forEach(n=>fig.addEventListener(n,()=>d=null));
+  fig.addEventListener('keydown',e=>{const c=e.target.closest('[data-c]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();w.click(c.dataset.c,s);draw();return}
+   const t=e.target.closest('[data-d]'),K={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!t||!K)return;e.preventDefault();const g=w.step||[10,10];w.drag(t.dataset.d,+t.dataset.x+K[0]*g[0],+t.dataset.y+K[1]*g[1],s);draw()});
+  draw()}
+ function ask(a){const el=document.createElement('section');el.className='xp-c';el.innerHTML=`<h3>Your turn: predict, then check above</h3><p>${a.q}</p><div class="xp-ops">${a.o.map(([h],i)=>`<button type="button" data-i="${i}">${h}</button>`).join('')}</div><div aria-live="polite"></div>`;
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const o=a.o[+b.dataset.i];b.className=o[1]?'g':'b';el.lastElementChild.innerHTML=key((o[1]?'<b>Yes.</b> ':'<b>Not quite.</b> ')+o[2],o[1]?'ok':'no');if(o[1])el.querySelectorAll('[data-i]').forEach(x=>x.disabled=true)});return el}
+ function exam(x){const el=document.createElement('section');el.className='xp-c';el.innerHTML=`<h3>Use it in an exam question</h3><p class="xp-src">${x.src}</p><div>${x.q}</div><div class="xp-ctl"><button type="button" class="xp-b" aria-expanded="false">Show solution</button></div><div hidden>${x.a}</div>`;
+  const b=el.querySelector('button'),s=el.lastElementChild;s.style.cssText='gap:8px';b.onclick=()=>{s.hidden=!s.hidden;s.style.display=s.hidden?'none':'grid';b.textContent=s.hidden?'Show solution':'Hide solution';b.setAttribute('aria-expanded',!s.hidden)};return el}
+ function render(){stop();const id=C.tab(),P=C.panels[id];view.innerHTML='';if(!P)return;const nat=C.native&&C.native[id];
+  document.body.classList.toggle('xpnat',!!(nat&&nat.keep));
+  const g=document.querySelector(C.before);if(nat&&nat.keep)g.after(view);else g.before(view);
+  if(P.title){const h=document.createElement('div');h.innerHTML=`<h2 class="xp-h">${P.title}</h2><p class="xp-lead">${P.lead||''}</p>`;view.appendChild(h)}
+  if(nat)nat.on(view);
+  (P.w||[]).forEach(w=>{const b=document.createElement('div');b.className='xp-w';view.appendChild(b);widget(w,b)});
+  if(P.ask||P.exam){const b=document.createElement('div');b.className='xp-w';if(P.ask)b.appendChild(ask(P.ask));if(P.exam)b.appendChild(exam(P.exam));view.appendChild(b)}}
+ function sync(){const g=C.group();if(!g)return;let b=g.querySelector('[data-xp-btn]');if(!b){b=document.createElement('button');b.type='button';b.dataset.xpBtn='1';b.textContent='Explore';if(C.cls)b.className=C.cls;g.appendChild(b)}
+  const lv=[...g.querySelectorAll(C.lv)];if(on){const p=lv.find(x=>x.getAttribute('aria-pressed')==='true');if(p)was=lv.indexOf(p);lv.forEach(x=>x.getAttribute('aria-pressed')!=='false'&&x.setAttribute('aria-pressed','false'))}
+  if(b.getAttribute('aria-pressed')!==String(on))b.setAttribute('aria-pressed',String(on))}
+ function show(){on=true;document.body.classList.add('xpon');view.hidden=false;render();sync()}
+ function hide(k){if(!on)return;on=false;stop();const nat=C.native&&C.native[C.tab()];document.body.classList.remove('xpon','xpnat');view.hidden=true;view.innerHTML='';
+  const lv=[...C.group().querySelectorAll(C.lv)],i=k==null?was:k;lv.forEach((x,j)=>x.setAttribute('aria-pressed',String(j===i)));sync();if(C.off)C.off()}
+ function start(c){C=c;view=document.createElement('div');view.id='xpview';view.hidden=true;document.querySelector(c.before).before(view);
+  const st=document.createElement('style');st.textContent=c.hide.split(',').map(x=>'body.xpon '+x.trim()).join(',')+'{display:none!important}'+(c.keep||'');document.head.appendChild(st);
+  sync();new MutationObserver(sync).observe(document.querySelector(c.watch),{childList:true,subtree:true});
+  /* note what was pressed before the app redraws its tab bar, then act once the app has finished */
+  let hit=null;
+  document.addEventListener('click',e=>{const t=e.target,l=t.closest&&t.closest(C.lv);hit=!t.closest?null:t.closest('[data-xp-btn]')?{xp:1}:l?{lv:[...C.group().querySelectorAll(C.lv)].indexOf(l)}:t.closest(C.leave)?{leave:1}:t.closest(C.tabSel)?{tab:1}:null},true);
+  document.addEventListener('click',()=>{const h=hit;hit=null;if(!h)return;if(h.xp){if(!on)show();return}if(!on)return;
+   if('lv' in h){if(h.lv>=0)hide(h.lv)}else if(h.leave)hide();else show()})}
+ return{n2,sf,money,M,I,FR,RT,CV,MX,BR,AR,Q,gcd,ln,key,rng,seg,btn,svg,L,T,arrow,handle,plane,clamp,every,start,show,hide,isOn:()=>on}})();
+
+/* ===== Explore panels: one for each topic tab ===== */
+(()=>{const{n2,sf,BR,M,I,FR,RT,ln,key,rng,seg,btn,svg,L,T,handle,plane,clamp}=XK;
+const Q1=M('Q<sub>1</sub>'),Q2=M('Q<sub>2</sub>'),Q3=M('Q<sub>3</sub>');
+const ply=(p,c,w=3,x='')=>`<polyline points="${p.map(a=>a.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" ${x}/>`;
+const mean_=a=>a.reduce((x,y)=>x+y,0)/a.length,sd_=a=>{const m=mean_(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};
+const cf={title:'Explore: from bars to a running total',lead:'Drag the tops of the bars. The curve underneath is the running total of the bars, plotted at the end of each class.',
+ w:[{st:{f:[4,10,18,14,8,6],x:35},step:[8,7],ctl:()=>rng('x',`Read at ${M(`${I('x')} =`)}`,0,60)+btn('mid','Most in the middle')+btn('lo','Most are low')+btn('hi','Most are high'),act:{mid(s){s.f=[3,9,18,18,9,3]},lo(s){s.f=[18,16,12,8,4,2]},hi(s){s.f=[2,4,8,12,16,18]}},
+  c(s){let t=0;return[[0,0],...s.f.map((v,i)=>[(i+1)*10,t+=v])]},
+  fig(s){const A=plane(0,60,0,20,540,210,{l:56,r:16,t:14,b:30}),c=this.c(s),n=c[6][1],top=Math.max(40,Math.ceil(n/20)*20),B=plane(0,60,0,top,540,290,{l:56,r:16,t:14,b:48});const k=mono(c),cl=['var(--x1)','var(--x2)','var(--x3)','var(--x4)','#7C3AED','#0E7490'];
+   let o=A.grid(10,5);s.f.forEach((v,i)=>{o+=`<rect x="${A.px(i*10)+1}" y="${A.py(v)}" width="${A.px(10)-A.px(0)-2}" height="${A.py(0)-A.py(v)}" fill="${cl[i]}" fill-opacity=".55"/>`+T(A.px(i*10+5),A.py(v)-14>8?A.py(v)-14:A.py(v)+26,v,{b:1,s:16})+handle('b'+i,A.px(i*10+5),A.py(v),cl[i],`Bar ${i+1}`,7)});
+   let b=B.grid(10,top>60?20:10);let t=0;s.f.forEach((v,i)=>{for(let j=0;j<=i;j++){const y0=c[j][1],y1=c[j+1][1];b+=`<rect x="${B.px((i+1)*10)-7}" y="${B.py(y1)}" width="14" height="${B.py(y0)-B.py(y1)}" fill="${cl[j]}" fill-opacity=".5"/>`}});
+   const p=[];for(let x=0;x<=60;x++)p.push([B.px(x),B.py(k(x))]);b+=ply(p,'var(--ink)');c.slice(1).forEach(q=>b+=`<circle cx="${B.px(q[0])}" cy="${B.py(q[1])}" r="5" fill="var(--ink)"/>`);
+   const y=k(s.x);b+=ply([[B.px(s.x),B.py(0)],[B.px(s.x),B.py(y)],[B.px(0),B.py(y)]],'var(--x4)',2.6,'stroke-dasharray="7 5"')+handle('x',B.px(s.x),B.py(0),'var(--x4)','Reading line',8)+T(300,284,'time, x minutes',{u:1,s:14});
+   return svg(540,510,o+T(62,10,'frequency',{u:1,s:13,a:'start'})+`<g transform="translate(0 218)">${b}${T(62,10,'cumulative frequency',{u:1,s:13,a:'start'})}</g>`)},
+  drag(id,x,y,s){if(id==='x')s.x=clamp(Math.round((x-56)/468*60),0,60);else s.f[+id[1]]=clamp(Math.round((180-y)/166*20),0,20);if(!s.f.some(v=>v))s.f[2]=5},
+  out(s){const c=this.c(s),k=mono(c),y=Math.round(k(s.x)),n=c[6][1];return`<h3>${n} students in all</h3><div class="xp-tw"><table class="xp-t"><tr><th>Time ${M(I('x')+' (min)')}</th><th>Frequency</th><th>Running total</th></tr>${s.f.map((v,i)=>`<tr><td>${M(`${i*10} &lt; ${I('x')} ≤ ${i*10+10}`)}</td><td>${v}</td><td>${M(`${I('x')} ≤ ${i*10+10}`)}: <b>${c[i+1][1]}</b></td></tr>`).join('')}</table></div>${ln(`About ${y} students took ${s.x} minutes or less`,'up to the curve, then across')}${ln(`About ${n} − ${y} = ${n-y} took more than ${s.x} minutes`,'subtract from the total')}${key('A tall bar makes the curve climb steeply. An empty class makes it flat.')}`}}],
+ ask:{q:`The class ${M(`20 &lt; ${I('x')} ≤ 30`)} brings the running total to 32. Where do you plot this point?`,o:[[M('(25, 32)'),0,'The middle of the class is for estimating the mean. You have only counted everyone once you reach the end of the class.'],[M('(30, 32)'),1,'All 32 values are at most 30, so plot it at the upper end of the class.'],[M('(20, 32)'),0,'At 20 you have not counted this class yet.']]},
+ exam:{src:'Adapted from 2023 SNGS Prelim P2 Q7(b)',q:`<p>A cumulative frequency curve shows the heights of 70 adults. One adult is selected at random. The probability that this adult is shorter than ${M(I('h')+' cm')} is ${FR(2,5)}. Which value on the cumulative frequency axis do you use to find ${M(I('h'))}?</p>`,a:ln(`${FR(2,5)} × 70 = 28`,'28 adults are shorter than h cm')+'<p>Start at 28 on the vertical axis, go across to the curve, then down to read the height.</p>'}};
+const quartP={title:'Explore: cut the group into four equal parts',lead:'Slide the spread and the centre of the marks. The quartile lines always start at the same places on the vertical axis, but land at different marks.',
+ w:[{st:{m:50,w:10,p:50},ctl:()=>rng('m','Centre',30,70)+rng('w','Spread',4,16)+rng('p','Percentile',5,95,5),
+  F:(s,x)=>80/(1+Math.exp(-(x-s.m)/s.w*1.6)),inv:(s,c)=>s.m-s.w/1.6*Math.log(80/c-1),
+  fig(s){const A=plane(0,100,0,80,540,400,{l:58,r:16,t:16,b:96});let o=A.grid(10,10,{});const p=[];for(let x=0;x<=100;x+=1)p.push([A.px(x),A.py(this.F(s,x))]);
+   const q=[20,40,60].map(c=>this.inv(s,c)),cl=['var(--x1)','var(--x4)','var(--x1)'];o+=`<rect x="${A.px(q[0])}" y="${A.py(80)}" width="${A.px(q[2])-A.px(q[0])}" height="${A.py(0)-A.py(80)}" fill="var(--x1)" fill-opacity=".1"/>`+ply(p,'var(--ink)');
+   q.forEach((x,i)=>{const c=20*(i+1);o+=ply([[A.px(0),A.py(c)],[A.px(x),A.py(c)],[A.px(x),A.py(0)]],cl[i],2.4)});
+   const pc=.8*s.p,x=this.inv(s,pc);o+=ply([[A.px(0),A.py(pc)],[A.px(x),A.py(pc)],[A.px(x),A.py(0)]],'var(--x2)',2.4,'stroke-dasharray="6 5"');
+   const Y=350;o+=L(A.px(q[0]),Y,A.px(q[2]),Y,'var(--x1)',6)+T((A.px(q[0])+A.px(q[2]))/2,Y+24,'IQR: the middle 40 students',{u:1,s:15,c:'var(--x1)',b:1})+T(300,394,'mark',{u:1,s:14})+T(64,12,'cumulative frequency (80 students)',{u:1,s:13,a:'start'});return svg(540,400,o)},
+  out(s){const q=[20,40,60].map(c=>this.inv(s,c)),r=q.map(x=>Math.round(x*10)/10),pc=.8*s.p;return`<h3>Read across, then down</h3>${ln(`Q<sub>1</sub>: ${FR(1,4)} × 80 = 20, so Q<sub>1</sub> ≈ ${n2(r[0],1)}`)}${ln(`Median: ${FR(1,2)} × 80 = 40, so Q<sub>2</sub> ≈ ${n2(r[1],1)}`)}${ln(`Q<sub>3</sub>: ${FR(3,4)} × 80 = 60, so Q<sub>3</sub> ≈ ${n2(r[2],1)}`)}${ln(`IQR = ${n2(r[2],1)} − ${n2(r[0],1)} = ${n2(r[2]-r[0],1)}`)}${ln(`${s.p}th percentile: ${FR(s.p,100)} × 80 = ${n2(pc)}, so the mark is about ${n2(this.inv(s,pc),1)}`,'orange line')}${key(s.w<=7?'A steep curve: marks are packed close together, so the IQR is small.':s.w>=13?'A gentle curve: marks are spread out, so the IQR is large.':'Slide the centre. The median moves, but the IQR stays the same.')}`}}],
+ ask:{q:'Two classes have the same median, but the curve for class A is steeper in the middle. Which class is more consistent?',o:[['Class A',1,'A steep middle means a small interquartile range, so the marks are closer together.'],['Class B',0,'A gentle curve means the marks are more spread out.'],['They are the same',0,'The same median only tells you the averages match, not the spread.']]},
+ exam:{src:'2023 SNGS Prelim P2 Q7(d)',q:'<p>The heights of 70 adults were measured. A mistake has been discovered when measuring the heights of the adults. An additional 2 cm needs to be added to all the heights. Explain how the median height and the interquartile range have been affected by this mistake.</p>',a:`<p>Every height goes up by 2 cm, so the <b>median increases by 2 cm</b>.</p>`+ln(`(Q<sub>3</sub> + 2) − (Q<sub>1</sub> + 2) = Q<sub>3</sub> − Q<sub>1</sub>`)+'<p>So the <b>interquartile range does not change</b>.</p>'}};
+const box={title:'Explore: drag the data, watch the box',lead:'Eleven quiz scores sit on the number line. Drag any dot and see which parts of the box-and-whisker plot move.',
+ w:[{st:{d:[4,7,9,10,12,13,15,16,19,21,26],dy:''},step:[16.3,10],ctl:()=>btn('up','Add 3 to every score')+btn('out','Make one very high score')+btn('eq','Squeeze the middle')+btn('rs','Start again'),
+  act:{up(s){if(Math.max(...s.d)<=27)s.d=s.d.map(x=>x+3);else s.full=1},out(s){s.d.sort((a,b)=>a-b);s.d[10]=30},eq(s){s.d=[4,11,12,12,13,13,14,14,15,16,26]},rs(s){s.d=[4,7,9,10,12,13,15,16,19,21,26]}},
+  fig(s){const X=v=>25+v*16.3,cnt={};let o='';const[a,q1,m,q3,b]=five5(s.d);
+   o+=`<rect x="${X(q1)}" y="26" width="${Math.max(1,X(q3)-X(q1))}" height="70" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="2.6"/>`+L(X(a),61,X(q1),61,'var(--acc)',2.6)+L(X(q3),61,X(b),61,'var(--acc)',2.6)+L(X(a),42,X(a),80,'var(--acc)',2.6)+L(X(b),42,X(b),80,'var(--acc)',2.6)+L(X(m),26,X(m),96,'var(--x4)',4);
+   [q1,m,q3].forEach((v,i)=>o+=L(X(v),96,X(v),250,i===1?'var(--x4)':'var(--acc)',1.5,'stroke-dasharray="4 5"'));
+   const lb=[[a,'S'],[q1,'Q₁'],[m,'M'],[q3,'Q₃'],[b,'L']];let px=-99;lb.forEach(([v,t])=>{const x=Math.max(X(v),px+26);px=x;o+=T(x,18,t,{s:16,i:1})});
+   o+=L(20,250,520,250);for(let v=0;v<=30;v++){o+=L(X(v),250,X(v),v%5?255:260,'var(--ink)',1.5);if(v%5===0)o+=T(X(v),278,v,{s:15})}
+   s.d.forEach((v,i)=>{const k=cnt[v]=(cnt[v]||0)+1;o+=handle(i,X(v),250-k*20,v===m?'var(--x4)':'var(--x1)',`Score ${v}`,9)});return svg(540,290,o)},
+  drag(id,x,y,s){s.d[+id]=clamp(Math.round((x-25)/16.3),0,30)},
+  out(s){const a=s.d.slice().sort((x,y)=>x-y),[l,q1,m,q3,b]=five5(a),full=s.full;s.full=0;return`${full?key('The number line stops at 30, so there is no room to add 3. Move the highest score down first.','no'):''}<h3>In order</h3>${ln(a.map((v,i)=>i===5?`<b style="color:var(--x4)">${v}</b>`:i===2||i===8?`<b style="color:var(--acc)">${v}</b>`:v).join(', '),'3rd, 6th and 9th values')}${ln(`Median = ${m}, Q<sub>1</sub> = ${q1}, Q<sub>3</sub> = ${q3}`)}${ln(`IQR = ${q3} − ${q1} = ${q3-q1}`,'length of the box')}${ln(`Range = ${b} − ${l} = ${b-l}`,'end to end')}${key('Drag only the highest score. The range changes, but the box stays still. That is why the IQR is a safer measure of spread when there is an extreme value.')}`}}],
+ ask:{q:'One whisker is much longer than the other. What does that tell you?',o:[['There are more values in the long whisker',0,'Each whisker holds about a quarter of the data, however long it is.'],['The values there are more spread out',1,'The same quarter of the data covers a wider stretch of the number line.'],['The median is wrong',0,'The median can sit anywhere. The two sides need not match.']]},
+ exam:{src:'Adapted from 2023 O-Level P2 Q7(a)(i)',q:'<p>A box-and-whisker plot shows the times teachers at a school took to travel to school. The upper quartile is 50 minutes. There are 18 teachers who took more than 50 minutes to travel to school. Work out the number of teachers in the school.</p>',a:'<p>One quarter of the teachers are above the upper quartile.</p>'+ln(`18 × 4 = 72 teachers`)}};
+function five5(d){const a=d.slice().sort((x,y)=>x-y);return[a[0],a[2],a[5],a[8],a[10]]}
+const calc={title:'Explore: what the calculator is working out',lead:'Tap + and − to stack the marks. The mean is the balance point. The standard deviation tells you how far the marks usually are from it.',
+ w:[{st:{f:[1,2,4,2,1,0]},ctl:()=>btn('a','All together')+btn('b','Two far groups')+btn('c','Spread evenly'),act:{a(s){s.f=[0,0,8,0,0,0]},b(s){s.f=[4,0,0,0,4,0]},c(s){s.f=[2,2,2,2,2,2]}},
+  st_(s){const n=s.f.reduce((a,b)=>a+b,0),fx=s.f.reduce((a,f,i)=>a+f*(i+1),0),fxx=s.f.reduce((a,f,i)=>a+f*(i+1)**2,0),m=fx/n;return{n,fx,fxx,m,sd:Math.sqrt(Math.max(0,fxx/n-m*m))}},
+  fig(s){const z=this.st_(s),X=x=>70+(x-1)*80;let o='';const a=X(z.m-z.sd),b=X(z.m+z.sd);o+=`<rect x="${a}" y="20" width="${b-a}" height="190" fill="var(--x2)" fill-opacity=".16"/>`+L(24,210,516,210);
+   s.f.forEach((f,i)=>{for(let k=0;k<f;k++)o+=`<circle cx="${X(i+1)}" cy="${199-k*21}" r="9.5" fill="var(--x1)"/>`;o+=T(X(i+1),231,i+1,{b:1});
+    [['−',-1,-18],['+',1,18]].forEach(([t,d,dx])=>o+=`<g data-c="${i}:${d}" tabindex="0" role="button" aria-label="${d>0?'Add a':'Remove a'} mark of ${i+1}"><rect class="hl" x="${X(i+1)+dx-16}" y="264" width="32" height="34" rx="8" fill="var(--paper)" stroke="var(--line)" stroke-width="1.6"/>${T(X(i+1)+dx,288,t,{s:22,b:1})}</g>`)});
+   o+=`<path d="M${X(z.m)} 212l-13 24h26z" fill="var(--x4)"/>`+L(X(z.m),20,X(z.m),210,'var(--x4)',2,'stroke-dasharray="5 5"')+T(X(z.m),256,'mean '+sf(z.m),{u:1,s:14,b:1,c:'var(--x4)'});return svg(540,304,o)},
+  click(c,s){const[i,d]=c.split(':').map(Number);s.f[i]=clamp(s.f[i]+d,0,9);if(!s.f.some(v=>v))s.f[i]=1},
+  out(s){const z=this.st_(s);return`<div class="xp-tw"><table class="xp-t"><tr><th>Mark ${M(I('x'))}</th>${s.f.map((_,i)=>`<td>${i+1}</td>`).join('')}</tr><tr><th>${M(I('f'))}</th>${s.f.map(f=>`<td>${f}</td>`).join('')}</tr><tr><th>${M(I('fx'))}</th>${s.f.map((f,i)=>`<td>${f*(i+1)}</td>`).join('')}</tr><tr><th>${M(I('fx')+'<sup>2</sup>')}</th>${s.f.map((f,i)=>`<td>${f*(i+1)**2}</td>`).join('')}</tr></table></div>${ln(`Mean = ${FR(`Σ${I('fx')}`,`Σ${I('f')}`)} = ${FR(z.fx,z.n)} = ${sf(z.m,5).replace(/\.?0+$/,'')}`)}${ln(`SD = ${RT(`${FR(`Σ${I('fx')}<sup>2</sup>`,`Σ${I('f')}`)} − (mean)<sup>2</sup>`)}`)}${ln(`= ${RT(`${FR(z.fxx,z.n)} − ${BR(FR(z.fx,z.n))}<sup>2</sup>`)} = ${z.sd<1e-6?0:sf(z.sd)}`,'3 s.f.')}${key(z.sd<1e-6?'Every mark is the same, so there is no spread at all: the standard deviation is 0.':'The orange band is one standard deviation on each side of the mean.')}`}}],
+ ask:{q:'Which set of marks has the largest standard deviation?',o:[['3, 3, 3, 3',0,'No spread at all, so the standard deviation is 0.'],['2, 3, 3, 4',0,'These marks stay close to the mean of 3.'],['1, 1, 5, 5',1,'Every mark is 2 away from the mean of 3, so the standard deviation is 2.']]},
+ exam:{src:'2024 FMSS Prelim P1 Q11(a)',q:'<p>The frequency table shows the Mathematics quiz marks of 25 students. The mean marks is 13.8.</p><div class="xp-tw"><table class="xp-t"><tr><th>Marks</th><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td></tr><tr><th>Number of students</th><td>5</td><td>5</td><td>7</td><td>6</td><td>2</td></tr></table></div><p>Find the standard deviation of the marks.</p>',a:ln(`Σ${I('fx')}<sup>2</sup> = 5(12)<sup>2</sup> + 5(13)<sup>2</sup> + 7(14)<sup>2</sup> + 6(15)<sup>2</sup> + 2(16)<sup>2</sup> = 4799`)+ln(`SD = ${RT(`${FR(4799,25)} − 13.8<sup>2</sup>`)} = ${RT('1.52')} = 1.23`,'3 s.f.')}};
+const row=(a,y,c,X)=>{const k={};let o='';a.forEach(v=>{const n=k[v]=(k[v]||0)+1;o+=`<circle cx="${X(v)}" cy="${y-n*15+3}" r="7" fill="${c}"/>`});const m=mean_(a),d=sd_(a);return`<rect x="${X(m-d)}" y="${y+5}" width="${X(m+d)-X(m-d)}" height="9" rx="4" fill="${c}" fill-opacity=".4"/>`+o+L(X(m),y-52,X(m),y+18,'var(--x4)',3)};
+const DD=[4,6,7,7,8,8,8,9,9,10,12];
+const sd={title:'Explore: shift it or stretch it',lead:'Add a number to every value, or multiply every value. Which one changes the spread?',
+ w:[{st:{k:0,m:1},ctl:()=>rng('k','Add to every value',-3,10)+seg('m',[[1,'× 1'],[2,'× 2'],[3,'× 3']],'Multiply every value by')+btn('rs','Start again'),act:{rs(s){s.k=0;s.m=1}},
+  fig(s){const X=v=>24+v*10.6,B=DD.map(v=>v*s.m+s.k);let o=row(DD,96,'var(--x1)',X)+row(B,240,'var(--x2)',X)+T(16,24,'Before',{u:1,b:1,s:16,a:'start',c:'var(--x1)'})+T(16,166,'After',{u:1,b:1,s:16,a:'start',c:'var(--x2)'});for(const y of[116,260]){o+=L(20,y,526,y);for(let v=0;v<=45;v+=5)o+=L(X(v),y,X(v),y+6,'var(--ink)',1.5)+T(X(v),y+22,v,{s:14})}return svg(540,290,o)},
+  out(s){const m=mean_(DD),d=sd_(DD);return`<h3>Multiply by ${s.m}, then ${s.k<0?'subtract '+(-s.k):'add '+s.k}</h3><div class="xp-tw"><table class="xp-t"><tr><th></th><th>Before</th><th>After</th></tr><tr><th>Mean</th><td>${sf(m)}</td><td>${sf(m*s.m+s.k)}</td></tr><tr><th>Standard deviation</th><td>${sf(d)}</td><td>${sf(d*s.m)}</td></tr></table></div>${ln(`New mean = ${s.m} × ${sf(m)} ${s.k<0?'−':'+'} ${Math.abs(s.k)} = ${sf(m*s.m+s.k)}`)}${ln(`New SD = ${s.m} × ${sf(d,5)} = ${sf(d*s.m)}`,'the number added does not matter')}${key(s.m===1?(s.k?'Every dot moved the same distance, so the gaps between them did not change. The spread is the same.':'Move the slider and watch the coloured band under the dots.'):`Every gap between the dots is now ${s.m} times as wide, so the standard deviation is ${s.m} times as large.`)}`}}],
+ ask:{q:'Every employee gets a pay rise of $60. What happens to the mean and standard deviation of the salaries?',o:[['Both go up by $60',0,'The mean does, but the gaps between salaries stay the same.'],['The mean goes up by $60 and the standard deviation stays the same',1,'Adding the same amount shifts every value without spreading them out.'],['Neither changes',0,'Everyone earns more, so the mean must go up.']]},
+ exam:{src:'2024 FMSS Prelim P1 Q11(b)',q:'<p>The mean of the quiz marks of 25 students is 13.8 and the standard deviation is 1.23. It was discovered that there was a mistake in the recording of the quiz marks. The correct mark for each student was 3 more than the recorded mark. A student commented that the spread of the quiz marks in the class is now wider after the addition of marks. Explain why his comment is wrong using mean and standard deviation of the marks.</p>',a:'<p>The mean increases by 3 to 16.8, but the standard deviation stays at 1.23. The standard deviation measures the spread, so the spread has not changed.</p>'}};
+const bell=(m,s,c,A)=>{const p=[];for(let x=0;x<=100;x++)p.push([A.px(x),A.py(Math.exp(-((x-m)**2)/2/s/s)*20/s)]);return ply(p,c)+`<path d="M${p.map(a=>a.join(' ')).join('L')}Z" fill="${c}" fill-opacity=".14"/>`+L(A.px(m),A.py(20/s),A.px(m),A.py(0),c,2,'stroke-dasharray="6 5"')};
+const exam={title:'Explore: write a comparison that scores the marks',lead:'Set the mean and standard deviation of two classes. See the two sentences an exam answer needs: one about the average, one about the spread.',
+ w:[{st:{a:62,p:8,b:54,q:14},ctl:()=>rng('a','Class A mean',30,75)+rng('p','Class A SD',5,18)+rng('b','Class B mean',30,75)+rng('q','Class B SD',5,18),
+  fig(s){const A=plane(0,100,0,4.2,540,260,{l:16,r:16,t:22,b:40});return svg(540,260,A.grid(10,9,{ny:1})+bell(s.a,s.p,'var(--x1)',A)+bell(s.b,s.q,'var(--x2)',A)+T(30,24,'Class A',{u:1,b:1,s:16,a:'start',c:'var(--x1)'})+T(30,46,'Class B',{u:1,b:1,s:16,a:'start',c:'var(--x2)'})+T(270,256,'mark',{u:1,s:14}))},
+  out(s){const hi=s.a>s.b?'A':'B',lo=s.p<s.q?'A':'B',v={A:[s.a,s.p],B:[s.b,s.q]},o=x=>x==='A'?'B':'A';return`<h3>A full answer</h3>${key(s.a===s.b?`<b>1. Average:</b> On average, the two classes did equally well, as both means are ${s.a} marks.`:`<b>1. Average:</b> On average, class ${hi} scored higher than class ${o(hi)}, as its mean of ${v[hi][0]} marks is higher than ${v[o(hi)][0]} marks.`)}${key(s.p===s.q?`<b>2. Spread:</b> The marks are equally spread out, as both standard deviations are ${s.p} marks.`:`<b>2. Spread:</b> The marks of class ${lo} are more consistent, as its standard deviation of ${v[lo][1]} marks is smaller than ${v[o(lo)][1]} marks.`)}<p class="sm">Each sentence says who, says what it means in this situation, and quotes both numbers.</p>`}}],
+ ask:{q:'Which sentence compares the spread properly?',o:[['The standard deviation of A is lower.',0,'True, but it does not say what this means for the marks.'],['The marks of A are more consistent, as its SD of 8 is smaller than 14.',1,'It says what the numbers mean and quotes both of them.'],['A did better because its SD is lower.',0,'The standard deviation is about spread. Use the mean to say who did better.']]},
+ exam:{src:'2024 O-Level P1 Q21(b)',q:'<p>The mean number of text messages Li received per day for 8 days is 17.5. The standard deviation for Li’s data is 7.89. For the same 8 days, Li’s sister also received some text messages. For her data, the mean is 20 and the standard deviation is 9.51. By commenting on (1) the means and (2) the standard deviations, compare the distributions for the number of text messages received by Li and his sister.</p>',a:'<p>1. On average, Li’s sister received more text messages per day than Li, as her mean of 20 is higher than 17.5.</p><p>2. The number of messages Li received each day was more consistent, as the standard deviation of 7.89 is smaller than 9.51.</p>'}};
+XK.start({before:'.grid',watch:'#tabs',group:()=>document.querySelector('#tabs .lvls'),cls:'xp-pill',lv:'[data-lv]',tabSel:'[data-tab]',tab:()=>tab,hide:'.grid,#blurb,#newqtop,#fab',leave:'#testbtn',panels:{cf,quart:quartP,box,calc,sd,exam}})})();
+</script>
 </body>
 </html>
