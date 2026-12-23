@@ -33,6 +33,7 @@ Same setup as the A Math hub ([math-apps](https://github.com/wenjunthenwj/math-a
 | `statistical-diagrams/` | Sec 2 Ch 13–14 | Statistical Diagrams, Averages (Stat Diagram Quest) |
 | `quadratic-equations/` | Sec 3 Ch 1 | Quadratic Equations and Functions (Quadratic Lab) |
 | `indices/` | Sec 3 Ch 3 | Indices and Standard Form (Power Up) |
+| `coordinate-geometry/` | Sec 3 Ch 4 | Coordinate Geometry (Point to Point) |
 | `graphs-of-functions/` | Sec 3 Ch 5 | Graphs of Functions and Graphical Solution (Graphing Simulator) |
 | `trigonometry/` | Sec 3 Ch 6–7 | Trigonometry, Bearings and 3D Problems (Triangle Trig Explorer) |
 | `similarity-congruence/` | Sec 3 Ch 9 | Congruence and Similarity Tests (Similarity and Congruency Proofs Lab) |
