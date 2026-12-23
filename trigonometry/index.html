@@ -61,7 +61,7 @@ i.v,.qtext i,.mth i,.step i,.chip i,.fml i{font-family:var(--f-math);font-style:
 .m{font-family:var(--f-math);white-space:nowrap}
 .nw{white-space:nowrap}
 .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;font-size:.92em;margin:0 3px;font-family:var(--f-math);white-space:nowrap}
-.fr>span{padding:1px 4px;display:inline-flex;align-items:center;gap:3px}.fr>span:first-child{border-bottom:1.3px solid currentColor}
+.fr>span{padding:1px 4px;display:inline-block;text-align:center}.fr .sl{margin:0 2px;vertical-align:middle}.fr>span:first-child{border-bottom:1.3px solid currentColor}
 .diagram{background-color:var(--paper);background-image:radial-gradient(var(--grid) 1.3px,transparent 1.4px);background-size:18px 18px;border:1px solid var(--line);border-radius:12px;padding:6px;position:relative}
 .diagram svg{display:block;width:100%;max-width:560px;margin:0 auto;height:auto;user-select:none;-webkit-user-select:none;overflow:visible}
 .nts{position:absolute;right:10px;bottom:6px;font-size:11.5px;color:var(--ink-soft);font-style:italic}
@@ -210,7 +210,7 @@ i.v,.qtext i,.mth i,.step i,.chip i,.fml i{font-family:var(--f-math);font-style:
 .ttable th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
 .ttable .r-c{color:var(--ok);font-weight:700}.ttable .r-p{color:var(--hint);font-weight:700}.ttable .r-x{color:var(--bad);font-weight:700}
 .trow{display:flex;gap:10px;flex-wrap:wrap}
-body.intest .tabrow,body.intest .modeblurb,body.intest .foot,body.intest #tOpen{display:none}
+body.intest .tabrow,body.intest .modeblurb,body.intest .foot,body.intest #tOpen,body.intest #csOpen{display:none}
 .tabrow{display:flex;align-items:flex-end;gap:10px 14px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-top:-6px;min-width:0}
 .tabrow .tabs{flex:1 1 560px;border-bottom:0;margin-top:0;min-width:0}
 .tabrow .modes{margin:0 0 6px auto}
@@ -229,15 +229,53 @@ body.intest .tabrow,body.intest .modeblurb,body.intest .foot,body.intest #tOpen{
 body.intest:not(.testing) .grid{display:none}
 body.testing [data-act="hint"],body.testing [data-act="show"],body.testing [data-act="guide"],body.testing [data-act="skip"],body.testing [data-act="scshow"],body.testing [data-act="rashow"],body.testing .rahelp{display:none}
 @media(max-width:560px){.tbar{padding:10px}.tbar .thelp{width:100%}.tbar .thelp .btn{flex:1 1 auto}.ttable .hide-s{display:none}.tpanel{padding:18px 16px}.tbar .wd{display:none}.tabrow .tabs{flex:1 1 100%}.tabrow .modes{margin:0 0 6px;width:100%}.tbar .tnav{flex-wrap:nowrap;gap:5px}.tbar .tdots{gap:4px}.tbar .tdot{width:21px;height:21px}}
-</style></head><body>
+/* ---- maths answer boxes (MathLive) and keypad ---- */
+math-field.box{display:inline-block;width:auto;min-width:130px;max-width:100%;padding:3px 10px;font-size:22px;--caret-color:var(--acc);--selection-background-color:#C7D2FE;--smart-fence-color:var(--ink)}
+math-field.box:focus-within{outline:none;border-style:solid;box-shadow:0 0 0 3px var(--acc-soft)}
+math-field.box::part(virtual-keyboard-toggle),math-field.box::part(menu-toggle){display:none}
+.mkeys{display:flex;flex-wrap:wrap;gap:6px}
+.mkeys button{min-width:44px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--paper);font:17px var(--f-math);cursor:pointer;padding:2px 8px;display:inline-flex;align-items:center;justify-content:center}
+.mkeys button:hover{border-color:var(--acc)}
+.mkeys sup{font-size:.68em;line-height:0}
+.kf{display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-size:12px}.kf i{font-style:normal;padding:1px 3px}.kf i:first-child{border-bottom:1.4px solid currentColor}
+.kr{display:inline-flex;align-items:stretch;line-height:1.1}.kr b{font-weight:400;border-top:1.4px solid currentColor;padding:1px 2px 0;font-size:13px}.kr svg{width:11px;height:20px}.kr sup{font-size:10px;margin-right:-5px;line-height:1}
+/* ---- cheat sheet ---- */
+.cs{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.csbox{background:var(--card);border-radius:16px;border-top:5px solid var(--acc);max-width:1160px;width:100%;padding:18px 22px 24px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.csh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.csh h2{margin:0;font:700 clamp(21px,3vw,28px)/1.2 var(--f-display)}
+.csh .row{display:flex;gap:8px}
+.cspart{margin:18px 0 10px;font:700 19px var(--f-display);color:var(--ink)}
+.csg{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.csc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper);display:grid;gap:8px;align-content:start;min-width:0}
+.csc h3{margin:0;font:700 17px var(--f-body);color:var(--acc)}
+.csc p,.csc ul,.csc ol{margin:0;font-size:15px}.csc ul,.csc ol{padding-left:20px;display:grid;gap:4px}
+.csc .cf{font:20px/1.7 var(--f-math);overflow-x:auto}
+.csc .cx{font-size:14px;color:var(--ink-soft)}
+.csc .warn{font-size:14.5px;color:var(--bad);font-weight:600}
+.csfig{display:flex;justify-content:center}.csfig svg{width:250px;max-width:100%;height:auto;max-height:190px}
+.csc table{border-collapse:collapse;font-size:14px;width:100%}.csc td,.csc th{border:1px solid var(--line);padding:4px 6px;text-align:center}
+body.csopen{overflow:hidden}
+.topbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+@media print{body.csopen{overflow:visible}body.csopen>*:not(.cs){display:none!important}.cs{position:static;background:none;padding:0;display:block}.csbox{box-shadow:none;border:0}.csh .row{display:none}.csc{break-inside:avoid}}
+.xt{font:17px var(--f-math);fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+#xsvg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}.xh{cursor:grab;touch-action:none}
+.xside p{margin:0}.xside [data-live]{display:grid;gap:10px}.xeq{font:19px/1.7 var(--f-math);overflow-x:auto;padding:4px 12px;border-radius:8px;background:var(--paper);border:1px solid var(--line)}
+.xsl{display:grid;gap:4px;font-size:14.5px}.xsl input{width:100%;accent-color:var(--sel)}.xtab{border-collapse:collapse;font:18px var(--f-math)}.xtab td,.xtab th{border:1px solid var(--line);padding:5px 14px;text-align:center}
+.xflat{max-width:330px;width:100%;height:auto}.xflow{border-top:1px solid var(--line);padding-top:10px;font-size:14.5px}.xflow ol{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+.chip[aria-pressed="true"]{border-color:var(--sel);background:var(--sel-soft)}.chip.good{border-color:var(--ok);background:var(--ok-soft);opacity:1}
+.modes button[data-mode="explore"]{color:var(--sel)}.modes button[data-mode="explore"][aria-pressed="true"]{background:var(--sel);color:#fff}
+.cs .xt{font-size:25px}.cs .xt[font-size]{font-size:20px}
+@media(max-width:560px){.modes button{padding:8px 8px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script></head><body>
 <div class="page">
   <header class="top">
     <div class="brand">
       <h1><svg viewBox="0 0 46 36" aria-hidden="true"><path d="M3 32 L40 32 L28 6 Z" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 32 A9 9 0 0 0 11.2 28" fill="none" stroke="var(--sel)" stroke-width="2"/><path d="M41 15 V3 M38 6.5 L41 2.5 L44 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Triangle Trig Explorer</h1>
-      <p>Sec 3 E-Math further trigonometry. Choose the right rule, drop each value into its place in the formula, then calculate. Questions come from the textbook, O Level papers and school prelims, with fresh numbers each time.</p>
+      <p>Sec 3 · Chapter 6 Further trigonometry · Chapter 7 Applications of trigonometry. Choose the right rule, drop each value into its place in the formula, then calculate. Questions come from the textbook, O Level papers and school prelims, with fresh numbers each time.</p>
     </div>
     <div class="topR">
-      <div class="toprow"><button class="btn tbtn" id="tOpen" type="button">Test yourself</button></div>
+      <div class="toprow"><button class="btn tbtn" id="csOpen" type="button">Cheat sheet</button><button class="btn tbtn" id="tOpen" type="button">Test yourself</button></div>
       <div class="overall" aria-live="polite">
         <div class="t"><span id="overallText"></span><span id="overallSub"></span></div>
         <div class="bar"><i id="overallBar"></i></div>
@@ -249,6 +287,7 @@ body.testing [data-act="hint"],body.testing [data-act="show"],body.testing [data
     <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
     <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
     <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+    <button type="button" data-mode="explore" aria-pressed="false">Explore</button>
   </div></div>
   <p class="modeblurb" id="modeblurb"></p>
   <section class="tpanel" id="tPick" hidden aria-label="Test yourself"></section>
@@ -290,14 +329,74 @@ const tri=L=>`<span class="nw">△<i>${L.join('')}</i></span>`;
 const LETS=[['A','B','C'],['P','Q','R'],['X','Y','Z'],['D','E','F'],['L','M','N'],['J','K','L'],['E','F','G'],['S','T','U']];
 const UNITS=['cm','cm','m','m','km'];
 
+/* ================= maths answer boxes =================
+   mboxHTML draws a MathLive box (a plain input if MathLive did not load) and mkeysHTML its keypad.
+   mbEval reads what was typed (LaTeX or plain text): numbers, fractions, powers, roots, trig in degrees and whole calculations. */
+const MB_ON=()=>!!(window.customElements&&customElements.get('math-field'));
+const MB_COARSE=!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches);
+try{if(window.MathfieldElement){MathfieldElement.fontsDirectory='https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/';MathfieldElement.soundsDirectory=null}}catch(e){}
+const mbEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function mboxHTML(id,val,label,cls){const a=`class="box${cls?' '+cls:''}" id="${id}" aria-label="${mbEsc(label||'Your answer')}"`;
+ return MB_ON()?`<math-field ${a} math-virtual-keyboard-policy="${MB_COARSE?'auto':'manual'}">${mbEsc(val)}</math-field>`:`<input ${a} autocomplete="off" value="${mbEsc(val)}">`}
+const KRT=x=>`<span class="kr">${x||''}<svg viewBox="0 0 11 20" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M0 12L3 11L6 19L11 .7"/></svg><b>□</b></span>`;
+const MKEY={frac:['<span class="kf"><i>□</i><i>□</i></span>','fraction','\\frac{#@}{#?}','/'],sq:['□<sup>2</sup>','squared','#@^{2}','^2'],cube:['□<sup>3</sup>','cubed','#@^{3}','^3'],pow:['□<sup>□</sup>','power','#@^{#?}','^'],
+ root:[KRT(),'square root','\\sqrt{#0}','sqrt('],croot:[KRT('<sup>3</sup>'),'cube root','\\sqrt[3]{#0}','cbrt('],times:['×','times','\\times','*'],par:['(□)','brackets','\\left(#0\\right)','('],pi:['π','pi','\\pi','pi'],neg:['−','minus','-','-'],
+ deg:['□°','degrees','^{\\circ}','°'],sin:['sin','sine','\\sin\\left(#?\\right)','sin('],cos:['cos','cosine','\\cos\\left(#?\\right)','cos('],tan:['tan','tangent','\\tan\\left(#?\\right)','tan('],
+ asin:['sin<sup>−1</sup>','inverse sine','\\sin^{-1}\\left(#?\\right)','asin('],acos:['cos<sup>−1</sup>','inverse cosine','\\cos^{-1}\\left(#?\\right)','acos('],atan:['tan<sup>−1</sup>','inverse tangent','\\tan^{-1}\\left(#?\\right)','atan('],
+ lt:['<span style="font:600 19px system-ui,sans-serif">←</span>','move left','@moveToPreviousChar'],rt:['<span style="font:600 19px system-ui,sans-serif">→</span>','move right','@moveToNextChar'],bk:['⌫','delete','@deleteBackward']};
+const mkeysHTML=(id,ks)=>`<div class="mkeys" role="group" aria-label="Maths keypad">${ks.map(k=>`<button type="button" data-mk="${k}" data-for="${id}" title="${MKEY[k][1]}" aria-label="${MKEY[k][1]}"><span>${MKEY[k][0]}</span></button>`).join('')}</div>`;
+document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('[data-mk]'))e.preventDefault()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mk]');if(!b)return;const f=document.getElementById(b.dataset.for),k=MKEY[b.dataset.mk];if(!f)return;const cmd=k[2][0]==='@'?k[2].slice(1):null;
+ if(f.tagName==='MATH-FIELD'){f.focus();const fr=/^\^/.test(k[3])&&f.selectionIsCollapsed&&f.position===f.lastOffset&&/^(.*?)(\\frac(?:\{(?:[^{}]|\{[^{}]*\})*\}|[^{}\\])(?:\{(?:[^{}]|\{[^{}]*\})*\}|[^{}\\]))$/.exec(f.value);
+  /* a power straight after a fraction: put the fraction in brackets first */
+  if(fr)f.setValue(`${fr[1]}\\left(${fr[2]}\\right)${k[3]==='^'?'^{\\placeholder{}}':'^{'+k[3][1]+'}'}`,{selectionMode:k[3]==='^'?'placeholder':'after'});
+  else f.executeCommand(cmd||['insert',k[2],{focus:true,selectionMode:'placeholder'}]);f.dispatchEvent(new Event('input',{bubbles:true}))}
+ else{if(cmd==='deleteBackward')f.value=f.value.slice(0,-1);else if(!cmd)f.value+=k[3];f.focus()}
+ f.classList.remove('bad')});
+if(MB_ON())document.addEventListener('focusin',e=>{const f=e.target;if(f&&f.tagName==='MATH-FIELD'&&!f._mbSet){f._mbSet=1;try{f.menuItems=[];f.inlineShortcuts=Object.assign({},f.inlineShortcuts,{'*':'\\times'})}catch(_){}}});
+/* returns {v} (NaN if it cannot be read), empty, plain (just one number) and s (the number as typed) */
+function mbEval(src){
+ let s=String(src==null?'':src).replace(/\\placeholder(\[[^\]]*\])?\{[^{}]*\}/g,'').replace(/[−–—]/g,'-').replace(/\\(?:left|right|displaystyle|bigl?|bigr?)(?![a-zA-Z])/g,'').replace(/\\(?:lparen|lbrack)(?![a-zA-Z])/g,'(').replace(/\\(?:rparen|rbrack)(?![a-zA-Z])/g,')')
+  .replace(/\\(?:text|mathrm|mathit|operatorname)\{\s*(?:cm|mm|km|m|kg|g|ml|l|litres?)\s*\}(\^\{?[23]\}?)?/gi,'').replace(/\\operatorname\{([a-z]+)\}/g,'\\$1').replace(/\{,\}/g,'').replace(/,/g,'')
+  .replace(/\^\{?\\circ\}?|\\degree|°/g,'').replace(/\\(?:times|cdot|ast)(?![a-zA-Z])|[×·∗]/g,'*').replace(/\\div(?![a-zA-Z])|÷/g,'/').replace(/\\[,;:! ]|~|\$/g,' ').replace(/π|(?<![\\a-z])pi/g,'\\pi ')
+  .replace(/√/g,'sqrt').replace(/∛/g,'cbrt').replace(/²/g,'^2').replace(/³/g,'^3').replace(/½/g,'\\frac12').replace(/(?<![\\a-z])(a?sin|a?cos|a?tan|sqrt|cbrt)/g,'\\$1');
+ const eq=s.split(/=|\\approx/).map(x=>x.trim()).filter(Boolean);s=(eq.length?eq[eq.length-1]:'').replace(/(?<=[\d)}\s])(?:cm|mm|km|kg|ml|litres?|m|g|l)(\^\{?[23]\}?)?\s*$/i,'').replace(/\s+/g,' ').trim();
+ if(!s)return{v:NaN,empty:true};
+ const t0=s.replace(/ /g,'');if(/^-?(\d+\.?\d*|\.\d+)$/.test(t0))return{v:parseFloat(t0),plain:true,s:t0};
+ let i=0;const R=Math.PI/180,sk=()=>{while(s[i]===' ')i++},pk=()=>{sk();return s[i]},on=w=>{sk();return s.startsWith(w,i)&&!/[a-zA-Z]/.test(s[i+w.length]||'')};
+ const need=c=>{if(pk()!==c)throw 0;i++};
+ const arg=()=>{const c=pk();if(c==='{'){i++;const v=expr();need('}');return v}if(/\d/.test(c||'')){i++;return+c}return atom()};
+ function num(){sk();const m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;
+  if(/^\d+$/.test(m[0])){sk();const f=/^\\[dt]?frac(?:\{(\d+)\}|(\d))\s*(?:\{(\d+)\}|(\d))/.exec(s.slice(i));if(f){const a=+(f[1]||f[2]),b=+(f[3]||f[4]);if(a<b){i+=f[0].length;return+m[0]+a/b}}}
+  return parseFloat(m[0])}
+ function fn(n){let p=null;if(pk()==='^'){i++;p=arg()}let inv=n[0]==='a';if(p===-1){inv=true;p=null}const b=inv?n.replace(/^a/,''):n;
+  const x=pk()==='('||pk()==='{'?atom():pow();const v=inv?Math['a'+b](x)/R:Math[b](x*R);return p==null?v:Math.pow(v,p)}
+ function atom(){const c=pk();if(c==null)throw 0;if(c==='('){i++;const v=expr();need(')');return v}if(c==='{'){i++;const v=expr();need('}');return v}
+  if(c==='\\'){for(const f of['\\dfrac','\\tfrac','\\frac'])if(s.startsWith(f,i)){i+=f.length;const a=arg(),b=arg();return a/b}
+   if(s.startsWith('\\sqrt',i)){i+=5;let n=2;if(pk()==='['){i++;n=expr();need(']')}const x=arg();return n===3?Math.cbrt(x):Math.pow(x,1/n)}
+   if(s.startsWith('\\cbrt',i)){i+=5;return Math.cbrt(arg())}if(on('\\pi')){i+=3;return Math.PI}
+   for(const f of['arcsin','arccos','arctan','asin','acos','atan','sin','cos','tan'])if(s.startsWith('\\'+f,i)){i+=f.length+1;return fn(f.replace('arc','a'))}throw 0}
+  return num()}
+ function pow(){if(pk()==='-'){i++;return-pow()}let v=atom();if(pk()==='^'){i++;v=Math.pow(v,pk()==='-'?(i++,-arg()):arg())}return v}
+ function term(){let v=pow();for(;;){const c=pk();if(c==='*'){i++;v*=pow()}else if(c==='/'){i++;v/=pow()}else if(c==='('||c==='\\'||c==='{')v*=pow();else return v}}
+ function expr(){let v=term();for(;;){const c=pk();if(c==='+'){i++;v+=term()}else if(c==='-'){i++;v-=term()}else return v}}
+ try{const v=expr();sk();return i<s.length?{v:NaN}:{v}}catch(e){return{v:NaN}}}
+/* ================= cheat sheet ================= */
+function csInit(title,html){const d=document.createElement('div');d.className='cs';d.id='cs';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','csH');
+ d.innerHTML=`<div class="csbox"><div class="csh"><h2 id="csH">${title}</h2><div class="row"><button class="btn small" type="button" id="csPrint">Print</button><button class="btn small primary" type="button" id="csClose">Close</button></div></div><div id="csBody"></div></div>`;document.body.appendChild(d);
+ const E=id=>document.getElementById(id),shut=()=>{d.hidden=true;document.body.classList.remove('csopen');E('csOpen').focus()};
+ E('csOpen').addEventListener('click',()=>{if(!E('csBody').innerHTML)E('csBody').innerHTML=html();d.hidden=false;document.body.classList.add('csopen');E('csClose').focus()});
+ E('csClose').addEventListener('click',shut);E('csPrint').addEventListener('click',()=>print());d.addEventListener('click',e=>{if(e.target===d)shut()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!d.hidden)shut()})}
+const csCard=(h,b,fig)=>`<section class="csc"><h3>${h}</h3>${fig?`<div class="csfig">${fig}</div>`:''}${b}</section>`;
+
 /* ================= answer checking ================= */
-function parseNum(s){s=String(s||'').trim().replace(/[−–—]/g,'-').replace(/[°\s,$]/g,'').replace(/(cm²|km²|m²|cm2|km2|m2|cm|km|m)$/i,'');if(!s)return{empty:true};if(!/^-?(\d+\.?\d*|\.\d+)$/.test(s))return{bad:true};return{v:parseFloat(s)}}
+function parseNum(s){const e=mbEval(s);if(e.empty)return{empty:true};if(!isFinite(e.v))return{bad:true};return{v:e.v,plain:e.plain,s:e.s}}
 function judge(str,ans,acc){const p=parseNum(str);if(p.empty)return{empty:true};if(p.bad)return{bad:true};const v=p.v,d=Math.abs(v-ans),rel=d/Math.max(Math.abs(ans),1e-9);
  if(acc==='1dp'||acc==='brg'){if(d<=0.15+1e-9)return{ok:true};if(acc==='brg'&&Math.abs(((v-ans)%360+540)%360-180)<=0.15)return{ok:true};if(d<=1.2)return{close:true,msg:'Very close. Keep at least 5 significant figures in your working, then round the angle to 1 decimal place.'};return{wrong:true}}
  if(acc==='int'){if(d<0.01)return{ok:true};return{wrong:true}}
  if(acc==='near1'){if(d<=1.01)return{ok:true};return{wrong:true}}
  if(acc==='money'){if(d<0.5)return{ok:true};if(rel<0.02)return{close:true,msg:'Close. Check the rounding the question asks for.'};return{wrong:true}}
- if(acc==='5sf'||acc==='4sf'){const sf=String(str).replace(/[^\d.]/g,'').replace('.','').replace(/^0+/,'').length;const need=acc==='5sf'?4:3;if((rel<=0.0025||d<=0.0006)&&sf<need&&d>1e-9)return{close:true,msg:'Right value, but give it to 5 significant figures. You use it again later, so only round the final answer.'};if(rel<=0.0025||d<=0.0006)return{ok:true};if(rel<0.03)return{close:true,msg:'Close, but not accurate enough. Keep more digits (at least 4 significant figures) here.'};return{wrong:true}}
+ if(acc==='5sf'||acc==='4sf'){const sf=!p.plain?9:String(p.s).replace(/[^\d.]/g,'').replace('.','').replace(/^0+/,'').length;const need=acc==='5sf'?4:3;if((rel<=0.0025||d<=0.0006)&&sf<need&&d>1e-9)return{close:true,msg:'Right value, but give it to 5 significant figures. You use it again later, so only round the final answer.'};if(rel<=0.0025||d<=0.0006)return{ok:true};if(rel<0.03)return{close:true,msg:'Close, but not accurate enough. Keep more digits (at least 4 significant figures) here.'};return{wrong:true}}
  const unit=10**(Math.floor(Math.log10(Math.max(Math.abs(ans),1e-9)))-2);if(rel<=0.003||d<=0.6*unit)return{ok:true};
  if(rel<0.03)return{close:true,msg:'Close. Give your answer to 3 significant figures, and keep more digits in the middle of your working.'};
  return{wrong:true}}
@@ -381,7 +480,7 @@ function DG(spec,ctx){const known=ctx.known||new Set(),hl=ctx.hl||{};
  return`<svg viewBox="0 0 ${Wd.toFixed(0)} ${Hd.toFixed(0)}" role="img" aria-label="Diagram">${under}${hls}${body}${arcs}${dots}${labs}</svg>`}
 
 /* ================= recipes: the scaffolded stages for each rule ================= */
-const RULE_OPTS={sine:'Sine rule',cos:'Cosine rule',right:'SOH-CAH-TOA (right-angled triangle)',pyth:'Pythagoras’ theorem',area:'Area = ½ab sin C'};
+const RULE_OPTS={sine:'Sine rule',cos:'Cosine rule',right:'SOH-CAH-TOA (right-angled triangle)',pyth:'Pythagoras’ theorem',area:'Area = <span class="fr"><span>1</span><span>2</span></span><i>ab</i> sin <i>C</i>'};
 const RULE_WHY={
  sine:{cos:'The cosine rule needs two sides <b>and the angle between them</b>, or all three sides. Here you know a side together with the angle opposite it, so the sine rule is quicker.',right:'This triangle has no right angle, so SOH-CAH-TOA does not work.',pyth:'Pythagoras’ theorem only works in a right-angled triangle.'},
  cos:{sine:'The sine rule needs a complete pair: a side <b>and</b> the angle opposite it. You do not have a complete pair here.',right:'This triangle has no right angle, so SOH-CAH-TOA does not work.',pyth:'Pythagoras’ theorem only works in a right-angled triangle.'},
@@ -436,10 +535,10 @@ function rCosAng(o){const B=o.b.val,C=o.c.val,A_=o.x.val;const N=B*B+C*C-A_*A_,D
 /* area = ½ab sin C */
 function rArea(o){const v=.5*o.a.val*o.b.val*sd(o.C.val);
  const lb=o.lbl||'Area';const st=[{k:'build',q:o.q||'Build the area formula. Use two sides and the angle <b>between</b> them (the included angle).',
-  tpl:`${lb} = ½ × {0} × {1} × sin {2}`,
+  tpl:`${lb} = ${FR(1,2)} × {0} × {1} × sin {2}`,
   slots:[{a:[o.a.k,o.b.k],g:1,need:'side',tip:'a side next to the known angle',c:2},{a:[o.a.k,o.b.k],g:1,need:'side',tip:'the other side next to that angle',c:2},{a:[o.C.k],need:'angle',tip:'the angle <b>between</b> the two sides you used (the included angle)',c:3}],chips:o.chips,fix:o.fix||{}},
- {k:'num',q:'Work it out.',pre:`${lb} = ½ × ${o.a.sv} × ${o.b.sv} × sin ${o.C.sv} =`,ans:v,acc:'3sf',unit:o.unit+'²',fin:true}];
- const sol=[`${lb} = ½ × ${o.a.sv} × ${o.b.sv} × sin ${o.C.sv}`,`&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= ${sfx(v,3)} ${o.unit}<sup>2</sup> (to 3 s.f.)`];return{st,sol,v}}
+ {k:'num',q:'Work it out.',pre:`${lb} = ${FR(1,2)} × ${o.a.sv} × ${o.b.sv} × sin ${o.C.sv} =`,ans:v,acc:'3sf',unit:o.unit+'²',fin:true}];
+ const sol=[`${lb} = ${FR(1,2)} × ${o.a.sv} × ${o.b.sv} × sin ${o.C.sv}`,`&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= ${sfx(v,3)} ${o.unit}<sup>2</sup> (to 3 s.f.)`];return{st,sol,v}}
 /* right-angled triangle trig. o: {th (angle fact or unknown), known side fact, unk side (unknown) or known2, roles: {known:'opp'|'adj'|'hyp', other:'opp'|'adj'|'hyp'}} */
 const ROLE={opp:'opposite',adj:'adjacent',hyp:'hypotenuse'};
 function ratioFor(r1,r2){const s=[r1,r2].sort().join();return s==='adj,opp'?'tan':s==='hyp,opp'?'sin':'cos'}
@@ -477,6 +576,7 @@ function sRight(T,ans,why,o={}){const opts=o.opts||[];return sMC(`Is ${tri(T)} r
 /* ================= state ================= */
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let PROG=LS.get('ttl-progress',{});
+const TKEYS=['frac','sq','root','times','par','sin','cos','tan','asin','acos','atan','deg','lt','rt','bk'];
 let TEST=null; /* set while a Test yourself run is going */
 const UIS=LS.get('ttl-ui',{tab:'rules',mode:'easy'});
 const IC={
@@ -486,8 +586,8 @@ const IC={
  bear:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="8"/><path d="M10 2.8v3M10 10l4.5 3.5"/><path d="M10 6a4 4 0 0 1 3 1.5"/></svg>',
  td:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 7h10v10H3zM3 7l4-4h10l-4 4M17 3v10l-4 4"/><path d="M3 17l14-14" stroke-dasharray="2 2"/></svg>',
  exam:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M5 2.5h7l3.5 3.5v11.5H5z"/><path d="M8 9h5M8 12h5M8 15h3"/></svg>'};
-const TABS=[{id:'rules',name:'Sine & cosine rule'},{id:'area',name:'Area ½ab sin C'},{id:'elev',name:'Elevation & depression'},{id:'bear',name:'Bearings'},{id:'td',name:'3D problems'},{id:'exam',name:'Exam questions'}];
-const MODEN={easy:'Easy',medium:'Medium',hard:'Hard'};
+const TABS=[{id:'rules',name:'Sine & cosine rule'},{id:'area',name:'Area <span class="fr"><span>1</span><span>2</span></span><i>ab</i> sin <i>C</i>'},{id:'elev',name:'Elevation & depression'},{id:'bear',name:'Bearings'},{id:'td',name:'3D problems'},{id:'exam',name:'Exam questions'}];
+const MODEN={easy:'Easy',medium:'Medium',hard:'Hard',explore:'Explore'};
 const BLURB={
  rules:{easy:'Easy: one rule, one triangle. Pick the rule, then drop each value into its box. The box you are filling lights up on the diagram.',medium:'Medium: you may need the angle sum of a triangle first, or the cosine rule for an angle. Boxes only light up after a mistake.',hard:'Hard: obtuse angles, two triangles joined together and angles on a straight line. Type the answer straight away, or tap “Guide me” for the steps.'},
  area:{easy:'Easy: two sides and the angle between them. Watch out for values you do not need.',medium:'Medium: work backwards from the area to find an angle or a side, or use the sine rule first.',hard:'Hard: obtuse angles, perpendicular heights and four-sided plots split into two triangles.'},
@@ -495,26 +595,27 @@ const BLURB={
  bear:{easy:'Easy: read bearings, reverse a bearing, and split a journey into north and east parts.',medium:'Medium: use parallel north lines to find the angles inside the triangle, then the sine or cosine rule.',hard:'Hard: prelim-style plots of land with areas, shortest distances and bearings from sine rule answers.'},
  td:{easy:'Easy: cuboids and poles. First decide which triangle is right-angled, and where.',medium:'Medium: pyramids and towers on level ground. Some triangles on the ground are not right-angled.',hard:'Hard: triangles cut across a solid and the greatest angle of elevation.'},
  exam:{easy:'Easy: a full school prelim question, part by part.',medium:'Medium: O Level questions that mix bearings, the sine and cosine rules and elevation.',hard:'Hard: long prelim questions with six or more parts.'}};
-const ST={tab:TABS.some(t=>t.id===UIS.tab)?UIS.tab:'rules',mode:['easy','medium','hard'].includes(UIS.mode)?UIS.mode:'easy',q:null,cur:0,known:new Set(),ps:[],last:{},tmp:null,fopen:false,counted:false};
+const EXBL={rules:'see where the sine and cosine rules come from, and why an obtuse angle can hide.',area:'see where the area formula comes from, and find a shortest distance.',elev:'move the person, the building and the eye level.',bear:'turn through any bearing, then find the angle inside the triangle.',td:'pull flat triangles out of a solid, and hunt for the greatest angle of elevation.',exam:'practise the first decision in every question: which rule?'};
+const ST={tab:TABS.some(t=>t.id===UIS.tab)?UIS.tab:'rules',mode:['easy','medium','hard','explore'].includes(UIS.mode)?UIS.mode:'easy',q:null,cur:0,known:new Set(),ps:[],last:{},tmp:null,fopen:false,counted:false};
 const saveUI=()=>LS.set('ttl-ui',{tab:ST.tab,mode:ST.mode});
 const cnt=(t,m)=>((PROG[t]||{})[m]||0);
 const tabCnt=t=>['easy','medium','hard'].reduce((s,m)=>s+cnt(t,m),0);
 
-function newQ(){const list=GENS[ST.tab][ST.mode];let g;for(let k=0;k<8;k++){g=pick(list);if(g!==ST.last[ST.tab+ST.mode]||list.length===1)break}ST.last[ST.tab+ST.mode]=g;
+function newQ(){if(ST.mode==='explore'){ST.q=null;ST.tmp=null;renderTop();renderExplore();return}const list=GENS[ST.tab][ST.mode];let g;for(let k=0;k<8;k++){g=pick(list);if(g!==ST.last[ST.tab+ST.mode]||list.length===1)break}ST.last[ST.tab+ST.mode]=g;
  let q;for(let k=0;k<20;k++){try{q=g(ST.mode);if(q&&q.parts.every(p=>isFinite(p.ans)))break}catch(e){console.error(e);q=null}}
  ST.q=q;ST.cur=0;ST.known=new Set(q.known||[]);ST.counted=false;ST.tmp=null;
  ST.ps=q.parts.map(p=>({si:0,skip:!p.scaf||!p.scaf.length?true:ST.mode==='hard',tries:0,hint:false,shown:false,sd:{},raDone:!p.ra,raBad:[]}));
  renderAll()}
 
 /* ================= render ================= */
-function renderAll(){renderTop();renderPaper();renderSteps()}
+function renderAll(){if(!ST.q)return;renderTop();renderPaper();renderSteps()}
 function renderTop(){
- $('tabs').innerHTML=TABS.map(t=>`<button class="tab" role="tab" data-tab="${t.id}" aria-selected="${t.id===ST.tab}">${IC[t.id]}${t.name}<span class="tc">${tabCnt(t.id)}</span></button>`).join('');
+ $('tabs').innerHTML=TABS.map(t=>`<button class="tab" role="tab" data-tab="${t.id}" aria-selected="${t.id===ST.tab}">${IC[t.id]}<span>${t.name}</span><span class="tc">${tabCnt(t.id)}</span></button>`).join('');
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===ST.mode));
- $('modeblurb').textContent=BLURB[ST.tab][ST.mode];
+ $('modeblurb').innerHTML=ST.mode==='explore'?`Explore: ${EXBL[ST.tab]}`:BLURB[ST.tab][ST.mode].replace(/½ab sin C/g,`${FR(1,2)}<i>ab</i> sin <i>C</i>`);
  const tot=TABS.reduce((s,t)=>s+tabCnt(t.id),0);const tc=tabCnt(ST.tab);
  $('overallText').textContent=`${tot} question${tot===1?'':'s'} completed`;
- $('overallSub').textContent=`${TABS.find(t=>t.id===ST.tab).name}: ${cnt(ST.tab,ST.mode)} on ${MODEN[ST.mode]}`;
+ $('overallSub').innerHTML=`${TABS.find(t=>t.id===ST.tab).name}: ${ST.mode==='explore'?'exploring':`${cnt(ST.tab,ST.mode)} on ${MODEN[ST.mode]}`}`;
  $('overallBar').style.width=Math.min(100,tc/9*100)+'%'}
 function renderPaper(){const q=ST.q;
  $('paper').innerHTML=`<p class="eyebrow">${TEST?`<span>${TEST.short} · Question ${TEST.i+1} of ${TEST.plan.length} · ${TEST.plan[TEST.i].label}</span>`:`<span>${q.src}</span><span>${MODEN[ST.mode]} <button class="btn small soft" type="button" data-act="new">New question</button></span>`}</p>
@@ -522,10 +623,10 @@ function renderPaper(){const q=ST.q;
  <div class="diagram" id="dg"></div>
  <details class="formula" ${ST.fopen?'open':''} id="fdet"><summary>Formula sheet: what each term means</summary>${formulaHTML(q.sheet||ST.tab)}</details>`;
  $('fdet').addEventListener('toggle',e=>{ST.fopen=e.target.open});renderDG()}
-function renderDG(){const el=$('dg');if(!el)return;let spec=ST.q.dg;const p=ST.q.parts[ST.cur],ps=ST.ps[ST.cur];
+function renderDG(){const el=$('dg');if(!el||!ST.q)return;let spec=ST.q.dg;const p=ST.q.parts[ST.cur],ps=ST.ps[ST.cur];
  if(p&&p.ra&&!ps.raDone&&p.ra.t.every(v=>spec.pts[v])){const t=p.ra.t;spec=Object.assign({},spec,{angs:(spec.angs||[]).concat(t.map((v,i)=>{const o=t.filter(x=>x!==v);return{v,a:o[0],b:o[1],id:'ra_'+i,r:16}}))})}
  el.innerHTML=DG(spec,{known:ST.known,hl:curHL()})+`<span class="nts">Not drawn to scale</span>`}
-function curStage(){const p=ST.q.parts[ST.cur];if(!p)return{};const ps=ST.ps[ST.cur];if(ps.skip||!p.scaf||ps.si>=p.scaf.length)return{p,ps};const s=p.scaf[ps.si];ps.sd[ps.si]=ps.sd[ps.si]||{fill:[],act:0,bad:[],tries:0};return{p,ps,s,d:ps.sd[ps.si]}}
+function curStage(){if(!ST.q)return{};const p=ST.q.parts[ST.cur];if(!p)return{};const ps=ST.ps[ST.cur];if(ps.skip||!p.scaf||ps.si>=p.scaf.length)return{p,ps};const s=p.scaf[ps.si];ps.sd[ps.si]=ps.sd[ps.si]||{fill:[],act:0,bad:[],tries:0};return{p,ps,s,d:ps.sd[ps.si]}}
 function curHL(){const h={};const{p,ps,s,d}=curStage();
  if(p&&p.ra&&!ps.raDone){Object.assign(h,p.ra.hl||{});if(ST.tmp)h[ST.tmp]=4;return h}
  const add=(x,c)=>{if(!x)return;if(Array.isArray(x))x.forEach(id=>h[id]=c==null?'var(--sel)':c);else Object.assign(h,x)};
@@ -544,7 +645,7 @@ function stageDone(s,d){if(s.k==='mc')return`<span class="a ${s.mth?'':'txt'}">$
 function stageShort(s){return s.done||s.q}
 function stageHTML(p,ps,s,d){const n=ps.si+1;let b=`<div class="scn"><div class="h"><span class="n">${n}</span><span>${s.q}</span></div>`;
  if(s.k==='mc'){d.ord=d.ord||shuffle(s.opts.map((_,i)=>i));b+=`<div class="chips ${s.opts.some(o=>o.length>40)?'col':''}">${d.ord.map(i=>`<button type="button" class="chip ${s.mth?'mth':''} ${d.bad.includes(i)?'bad':''}" data-act="mc" data-o="${i}" ${d.bad.includes(i)?'disabled':''}><span>${s.opts[i]}</span></button>`).join('')}</div>`}
- else if(s.k==='num'){b+=`<div class="eqrow"><span class="lhs">${s.pre}</span><input class="box" id="scin" inputmode="decimal" autocomplete="off" aria-label="Your answer"><span class="unit">${s.unit||''}</span></div>
+ else if(s.k==='num'){b+=`<div class="eqrow"><span class="lhs">${s.pre}</span>${mboxHTML('scin','','Your answer')}<span class="unit">${s.unit||''}</span></div>${mkeysHTML('scin',TKEYS)}
   <div class="row"><button class="btn primary" type="button" data-act="scnum">Check</button></div>`}
  else if(s.k==='build'){const sl=s.slots[d.act];
   b+=`<div class="build"><div class="bf">${buildHTML(s,d,true)}</div>${sl&&!d.fill[d.act]?`<div class="need"><b class="n">${d.act+1}</b>Box ${d.act+1} needs ${sl.tip}.</div>`:''}
@@ -563,7 +664,7 @@ function partBody(p,ps,i){
  if(!ps.skip&&p.scaf&&ps.si<p.scaf.length){const s=p.scaf[ps.si];const d=ps.sd[ps.si]=ps.sd[ps.si]||{fill:[],act:0,bad:[],tries:0};
   h+=`<div class="scaf"><span class="tag">Step by step</span>${p.scaf.slice(0,ps.si).map((x,k)=>`<div class="scd"><span class="n">✓</span><span>${stageShort(x)}${stageDone(x,ps.sd[k]||{fill:[]})}${x.after?`<span class="help" style="display:block">${x.after}</span>`:''}</span></div>`).join('')}${stageHTML(p,ps,s,d)}</div>
   <div class="skipr"><button class="btn small soft" type="button" data-act="skip">Skip the steps and type the answer</button></div>`}
- else{h+=`<div class="eqrow"><span class="lhs">${p.pre||'Answer ='}</span><input class="box" id="fin" inputmode="decimal" autocomplete="off" aria-label="Your answer"><span class="unit">${p.unit||''}</span></div>
+ else{h+=`<div class="eqrow"><span class="lhs">${p.pre||'Answer ='}</span>${mboxHTML('fin','','Your answer')}<span class="unit">${p.unit||''}</span></div>${mkeysHTML('fin',TKEYS)}
   <div class="row"><button class="btn primary" type="button" data-act="fin">Check</button><button class="btn soft" type="button" data-act="hint">Hint</button>${ps.tries>=2?'<button class="btn soft" type="button" data-act="show">Show answer</button>':''}${p.scaf&&p.scaf.length?'<button class="btn soft" type="button" data-act="guide">Guide me step by step</button>':''}</div>
   ${ps.hint?`<p class="fb hint">${p.hint||'Draw the triangle you need, mark what you know, then choose the rule.'}</p>`:''}<p class="fb" id="fb"></p>
   <p class="help">${accTxt(p.acc)}</p>`}
@@ -600,7 +701,7 @@ function completePart(){const p=ST.q.parts[ST.cur];if(p.k)[].concat(p.k).forEach
  renderSteps();const nxt=document.querySelector('.step.now,.finish');if(nxt&&nxt.getBoundingClientRect().top>window.innerHeight-80)nxt.scrollIntoView({behavior:'smooth',block:'center'})}
 function doMC(o){const{s,d}=curStage();if(o===0)return advanceStage();d.bad.push(o);d.tries++;renderSteps();fb(Array.isArray(s.why)?(s.why[o-1]||s.why[0]||'Not this one.'):(s.why||'Not this one. Try again.'))}
 function doNum(){const{s,d}=curStage();const inp=$('scin');const r=judge(inp.value,s.ans,s.acc);
- if(r.empty)return fb('Type your answer in the box first.','hint');if(r.bad)return fb('Type a number, like 7.64 or 52.3.','hint');
+ if(r.empty)return fb('Type your answer in the box first.','hint');if(r.bad)return fb('Type a number, like 7.64, or a whole calculation. Check for empty boxes and missing brackets.','hint');
  if(r.ok)return advanceStage();d.tries++;const v=inp.value;renderSteps();const ni=$('scin');ni.value=v;ni.classList.add('bad');fb(r.close?r.msg:(s.miss||'Not quite. Check each value you typed into your calculator, and that it is in degree mode.'))}
 function doChip(k){const{s,d}=curStage();if(!s||s.k!=='build')return;const i=d.act;const sl=s.slots[i];if(!sl||d.fill[i])return;const ch=s.chips.find(c=>c.k===k);
  if(ch.kind!==sl.need){d.tries++;renderSteps();shakeSlot(i);return fb(`Box ${i+1} needs ${sl.need==='angle'?'an angle':'a side'}, and ${ch.name} is ${ch.kind==='angle'?'an angle':'a side'}.`)}
@@ -612,7 +713,7 @@ function doChip(k){const{s,d}=curStage();if(!s||s.k!=='build')return;const i=d.a
 function shakeSlot(i){const e=document.querySelector(`.sl[data-i="${i}"]`);if(e){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}}
 function stageShow(){const{s,d}=curStage();if(s.k==='build'){s.slots.forEach((sl,i)=>{if(!d.fill[i])d.fill[i]=remaining(s,d,i)[0]})}advanceStage()}
 function doFin(){const p=ST.q.parts[ST.cur],ps=ST.ps[ST.cur];const inp=$('fin');const r=judge(inp.value,p.ans,p.acc);
- if(r.empty)return fb('Type your answer in the box first.','hint');if(r.bad)return fb('Type a number, like 7.64 or 52.3.','hint');
+ if(r.empty)return fb('Type your answer in the box first.','hint');if(r.bad)return fb('Type a number, like 7.64, or a whole calculation. Check for empty boxes and missing brackets.','hint');
  if(r.ok)return completePart();ps.tries++;if(TEST)tWrong('a');const v=inp.value;renderSteps();const ni=$('fin');ni.value=v;ni.classList.add('bad');
  fb(r.close?r.msg:ps.tries>=2&&!TEST?'Still not right. Try the hint, tap “Guide me step by step”, or show the answer and study the working.':'Not quite. Check which triangle and which rule you used.')}
 
@@ -645,7 +746,7 @@ function formulaHTML(kind){
   <div class="fw"><i>a</i> is the side <b>opposite</b> angle <i>A</i> (it does not touch <i>A</i>). Each fraction is a <span class="p2">matching pair</span>. Use it when you know a side <b>and</b> its opposite angle: two angles + one side, or two sides + an angle that is not between them. Put the unknown on top.</div></div>`;
  const cos=`<div class="fc"><b>Cosine rule</b><div class="fe"><i>a</i><sup>2</sup> = <i>b</i><sup>2</sup> + <i>c</i><sup>2</sup> − 2<i>bc</i> cos <i>A</i></div>
   <div class="fw"><i>b</i> and <i>c</i> are the two sides that <b>meet at</b> angle <i>A</i>; <i>a</i> is the side opposite it. Use it for two sides + the angle between them, or all three sides. To find an angle, substitute into this same formula first, then rearrange for cos <i>A</i>. If cos <i>A</i> is negative, <i>A</i> is obtuse.</div></div>`;
- const area=`<div class="fc"><b>Area of a triangle</b><div class="fe">Area = ½<i>ab</i> sin <i>C</i></div><div class="fw"><i>C</i> is the <b>included angle</b>: the angle between sides <i>a</i> and <i>b</i>.</div></div>`;
+ const area=`<div class="fc"><b>Area of a triangle</b><div class="fe">Area = ${FR(1,2)}<i>ab</i> sin <i>C</i></div><div class="fw"><i>C</i> is the <b>included angle</b>: the angle between sides <i>a</i> and <i>b</i>.</div></div>`;
  const obt=`<div class="fc"><b>Obtuse angles</b><div class="fe">sin(180° − θ) = sin θ &nbsp;&nbsp; cos(180° − θ) = −cos θ</div><div class="fw">sin<sup>−1</sup> only ever gives an acute angle. If the angle is obtuse, use 180° − (calculator answer).</div></div>`;
  const right=`<div class="fc"><b>Right-angled triangles</b><div class="fe">sin θ = ${FR('opp','hyp')} &nbsp; cos θ = ${FR('adj','hyp')} &nbsp; tan θ = ${FR('opp','adj')}</div><div class="fw">Hypotenuse: opposite the right angle. Opposite: across from θ. Adjacent: next to θ (not the hypotenuse).</div></div>`;
  const elev=`<div class="fc"><b>Elevation and depression</b><div class="fw">Both are measured from the <b>horizontal</b>. Look up: angle of elevation. Look down: angle of depression. The angle of depression from A to B equals the angle of elevation of A from B (alternate angles).</div></div>`;
@@ -752,7 +853,7 @@ function gAreaSAS(mode){const L=pick(LETS),[P,Q,R]=L,u=pick(['cm','m']);const A=
  return{src:'Textbook 3B · Ch 6.2 Area of a Triangle',title:'Area with two sides and the included angle',
   stem:`<p>In ${tri(L)}, ${b.name} = ${b.txt}, ${c.name} = ${c.txt} and ${aP.name} = ${aP.txt}${dis?`. It is also given that ${aQd.name} = ${aQd.txt}`:''}.</p><p>Find the area of ${tri(L)}.</p>`,
   dg:triDG(T,{lab:Object.assign({[P]:aP.sv,[b.k]:b.txt,[c.k]:c.txt},dis?{[Q]:aQd.sv}:{})}),
-  parts:[{q:`Find the area of ${tri(L)}.`,pre:'Area =',ans:R1.v,acc:'3sf',unit:u+'²',scaf:[...R1.st],sol:R1.sol,hint:`${aP.name} is between ${b.name} and ${c.name}. Area = ½ × ${b.sv} × ${c.sv} × sin ${aP.sv}.`}]}}
+  parts:[{q:`Find the area of ${tri(L)}.`,pre:'Area =',ans:R1.v,acc:'3sf',unit:u+'²',scaf:[...R1.st],sol:R1.sol,hint:`${aP.name} is between ${b.name} and ${c.name}. Area = ${FR(1,2)} × ${b.sv} × ${c.sv} × sin ${aP.sv}.`}]}}
 function gAreaPar(mode){const u=pick(['cm','m']);const p=r1(rf(7,14)),q=r1(rf(4,9)),th=ri(40,80);const P=[0,0],Q=[p,0],S=[q*cd(th),q*sd(th)],R=[p+S[0],S[1]];
  const fPQ=F('PQ','side',p,u),fPS=F('PS','side',q,u),fP=F('P','angle',th,'',{name:'∠<i>QPS</i>',el:'a-P'});const tri1=.5*p*q*sd(th);
  const R1=rArea({a:fPQ,b:fPS,C:fP,chips:[fPQ,fPS,fP],unit:u,lbl:'Area of △<i>PQS</i>'});
@@ -760,23 +861,23 @@ function gAreaPar(mode){const u=pick(['cm','m']);const p=r1(rf(7,14)),q=r1(rf(4,
   stem:`<p><i>PQRS</i> is a parallelogram with <i>PQ</i> = ${fPQ.txt}, <i>PS</i> = ${fPS.txt} and ∠<i>QPS</i> = ${th}°.</p><p>Find (a) the area of △<i>PQS</i>, (b) the area of the parallelogram.</p>`,
   dg:{pts:{P,Q,R,S},segs:[{a:'P',b:'Q',lab:fPQ.txt},{a:'Q',b:'R'},{a:'R',b:'S'},{a:'P',b:'S',lab:fPS.txt},{a:'Q',b:'S',dash:true}],angs:[{v:'P',a:'Q',b:'S',id:'P',lab:th+'°'}],polys:[{p:['P','Q','S'],cls:'dg-fill'},{p:['Q','R','S'],cls:'dg-fill2',showIf:'half'}]},
   parts:[{q:'Find the area of △<i>PQS</i>.',pre:'Area =',ans:tri1,acc:'3sf',unit:u+'²',k:'half',scaf:R1.st,sol:R1.sol,hint:'∠QPS is between PQ and PS.'},
-   {q:'Find the area of <i>PQRS</i>.',pre:'Area =',ans:2*tri1,acc:'3sf',unit:u+'²',scaf:[sMC('The diagonal <i>QS</i> splits the parallelogram into △<i>PQS</i> and △<i>RSQ</i>. How are they related?',['They are congruent, so the parallelogram is twice △<i>PQS</i>','△<i>RSQ</i> is bigger','△<i>RSQ</i> is smaller'],['Opposite sides of a parallelogram are equal, so the two triangles are congruent (SSS).']),sNum('Work it out.','Area of <i>PQRS</i> = 2 × '+sfx(tri1,5)+' =',2*tri1,'3sf',u+'²')],sol:[`Area of <i>PQRS</i> = 2 × ½ × ${p} × ${q} × sin ${th}°`,`&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= ${sfx(2*tri1,3)} ${u}<sup>2</sup> (to 3 s.f.)`],hint:'The diagonal splits it into two congruent triangles.'}]}}
+   {q:'Find the area of <i>PQRS</i>.',pre:'Area =',ans:2*tri1,acc:'3sf',unit:u+'²',scaf:[sMC('The diagonal <i>QS</i> splits the parallelogram into △<i>PQS</i> and △<i>RSQ</i>. How are they related?',['They are congruent, so the parallelogram is twice △<i>PQS</i>','△<i>RSQ</i> is bigger','△<i>RSQ</i> is smaller'],['Opposite sides of a parallelogram are equal, so the two triangles are congruent (SSS).']),sNum('Work it out.','Area of <i>PQRS</i> = 2 × '+sfx(tri1,5)+' =',2*tri1,'3sf',u+'²')],sol:[`Area of <i>PQRS</i> = 2 × <span class="fr"><span>1</span><span>2</span></span> × ${p} × ${q} × sin ${th}°`,`&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= ${sfx(2*tri1,3)} ${u}<sup>2</sup> (to 3 s.f.)`],hint:'The diagonal splits it into two congruent triangles.'}]}}
 function gAreaAng(mode){const L=pick(LETS),[P,Q,R]=L,u='cm';const A=ri(30,80);const b=r1(rf(6,13)),c=r1(rf(6,13));const T=triSAS(L,b,c,A);const area=r1(.5*b*c*sd(A));const sv=2*area/(b*c);const v=asd(sv);
  const sb=fS(T,Q,u),sc=fS(T,R,u),X=U(P,'angle');
  return{src:'Textbook 3B · Ch 6 Exercise 6B Q8',title:'Work backwards from the area',
   stem:`<p>In ${tri(L)}, ${sc.name} = ${sc.txt} and ${sb.name} = ${sb.txt}. The area of ${tri(L)} is ${area} cm<sup>2</sup> and ${X.name} is acute.</p><p>Find ${X.name}.</p>`,
   dg:triDG(T,{lab:{[sb.k]:sb.txt,[sc.k]:sc.txt,[P]:lk(P,dp1(v)+'°')}}),
-  parts:[{q:`Find ${X.name}.`,pre:`${X.name} =`,ans:v,acc:'1dp',unit:'°',k:P,scaf:[{k:'build',q:'Put what you know into the area formula. The unknown angle is the included angle.',tpl:`${area} = ½ × {0} × {1} × sin ${X.name}`,slots:[{a:[sb.k,sc.k],g:1,need:'side',tip:`a side that meets at ${X.name}`,c:2},{a:[sb.k,sc.k],g:1,need:'side',tip:`the other side that meets at ${X.name}`,c:2}],chips:[sb,sc],fix:{['a-'+P]:1}},
+  parts:[{q:`Find ${X.name}.`,pre:`${X.name} =`,ans:v,acc:'1dp',unit:'°',k:P,scaf:[{k:'build',q:'Put what you know into the area formula. The unknown angle is the included angle.',tpl:`${area} = ${FR(1,2)} × {0} × {1} × sin ${X.name}`,slots:[{a:[sb.k,sc.k],g:1,need:'side',tip:`a side that meets at ${X.name}`,c:2},{a:[sb.k,sc.k],g:1,need:'side',tip:`the other side that meets at ${X.name}`,c:2}],chips:[sb,sc],fix:{['a-'+P]:1}},
    sNum(`Make sin ${X.name} the subject.`,`sin ${X.name} = ${FR(area+' × 2',sb.sv+' × '+sc.sv)} =`,sv,'5sf'),sNum('Use sin<sup>−1</sup>.',`${X.name} =`,v,'1dp','°')],
-   sol:[`${area} = ½ × ${sc.sv} × ${sb.sv} × sin ${X.name}`,`sin ${X.name} = ${FR('2 × '+area,sc.sv+' × '+sb.sv)} = ${sfx(sv,5)}`,`${X.name} = ${dp1(v)}° (to 1 d.p.)`],hint:'Area = ½ab sin C, with C the angle you want. Rearrange for sin C.'}]}}
+   sol:[`${area} = ${FR(1,2)} × ${sc.sv} × ${sb.sv} × sin ${X.name}`,`sin ${X.name} = ${FR('2 × '+area,sc.sv+' × '+sb.sv)} = ${sfx(sv,5)}`,`${X.name} = ${dp1(v)}° (to 1 d.p.)`],hint:'Area = <span class="fr"><span>1</span><span>2</span></span><i>ab</i> sin <i>C</i>, with C the angle you want. Rearrange for sin C.'}]}}
 function gAreaSide(mode){const L=pick(LETS),[P,Q,R]=L,u='m';const A=ri(40,130);const b=r1(rf(8,20)),c=r1(rf(8,20));const T=triSAS(L,b,c,A);const area=Math.round(.5*b*c*sd(A));const v=2*area/(c*sd(A));
  const sc=fS(T,R,u),aP=fA(T,P);const xk=sk(T,Q),x=U(xk,'side');
  return{src:'Textbook 3B · Ch 6 Exercise 6B Q9',title:'Find a side from the area',
   stem:`<p>In ${tri(L)}, ${sc.name} = ${sc.txt} and ${aP.name} = ${aP.txt}. The area of ${tri(L)} is ${area} m<sup>2</sup>.</p><p>Find the length of ${x.name}.</p>`,
   dg:triDG(T,{lab:{[sc.k]:sc.txt,[P]:aP.sv,[xk]:lk(xk,sfx(v,3)+' m')}}),
-  parts:[{q:`Find ${x.name}.`,pre:`${x.name} =`,ans:v,acc:'3sf',unit:u,k:xk,scaf:[{k:'build',q:`Put what you know into the area formula. ${x.name} is one of the two sides.`,tpl:`${area} = ½ × {0} × ${x.name} × sin {1}`,slots:[{a:[sc.k],need:'side',tip:`the other side that meets at ${aP.name}`,c:2},{a:[P],need:'angle',tip:`the angle between ${sc.name} and ${x.name}`,c:3}],chips:[sc,aP],fix:{[x.el]:1}},
-   sMC(`Make ${x.name} the subject.`,[`${x.name} = ${FR('2 × '+area,sc.sv+' × sin '+aP.sv)}`,`${x.name} = ${FR(area,'2 × '+sc.sv+' × sin '+aP.sv)}`,`${x.name} = ${FR(area+' × sin '+aP.sv,'2 × '+sc.sv)}`],['The ½ moves across as × 2, not ÷ 2.','Divide both sides by sin '+aP.sv+' too.'],{mth:true}),sNum('Work it out.',`${x.name} =`,v,'3sf',u)],
-   sol:[`${area} = ½ × ${sc.sv} × ${x.name} × sin ${aP.sv}`,`${x.name} = ${FR('2 × '+area,sc.sv+' × sin '+aP.sv)} = ${sfx(v,3)} m (to 3 s.f.)`],hint:`Area = ½ × ${sc.sv} × ${x.name} × sin ${aP.sv}. Solve for ${x.name}.`}]}}
+  parts:[{q:`Find ${x.name}.`,pre:`${x.name} =`,ans:v,acc:'3sf',unit:u,k:xk,scaf:[{k:'build',q:`Put what you know into the area formula. ${x.name} is one of the two sides.`,tpl:`${area} = ${FR(1,2)} × {0} × ${x.name} × sin {1}`,slots:[{a:[sc.k],need:'side',tip:`the other side that meets at ${aP.name}`,c:2},{a:[P],need:'angle',tip:`the angle between ${sc.name} and ${x.name}`,c:3}],chips:[sc,aP],fix:{[x.el]:1}},
+   sMC(`Make ${x.name} the subject.`,[`${x.name} = ${FR('2 × '+area,sc.sv+' × sin '+aP.sv)}`,`${x.name} = ${FR(area,'2 × '+sc.sv+' × sin '+aP.sv)}`,`${x.name} = ${FR(area+' × sin '+aP.sv,'2 × '+sc.sv)}`],['The <span class="fr"><span>1</span><span>2</span></span> moves across as × 2, not ÷ 2.','Divide both sides by sin '+aP.sv+' too.'],{mth:true}),sNum('Work it out.',`${x.name} =`,v,'3sf',u)],
+   sol:[`${area} = ${FR(1,2)} × ${sc.sv} × ${x.name} × sin ${aP.sv}`,`${x.name} = ${FR('2 × '+area,sc.sv+' × sin '+aP.sv)} = ${sfx(v,3)} m (to 3 s.f.)`],hint:`Area = ${FR(1,2)} × ${sc.sv} × ${x.name} × sin ${aP.sv}. Solve for ${x.name}.`}]}}
 function gAreaSAA(mode){const L=pick(LETS),[P,Q,R]=L,u=pick(['cm','m']);let A,B;do{A=ri(35,80);B=ri(35,80)}while(A+B>145||A+B<80);const T=triAAS(L,A,B,'c',r1(rf(7,15)));
  const aP=fA(T,P),aQ=fA(T,Q),sc=fS(T,R,u),aR=F(R,'angle',T.g[R]);const xk=sk(T,Q),x=U(xk,'side');const R1=rSineSide({x,X:aQ,s:sc,S:aR,chips:[aP,aQ,aR,sc],unit:u});
  const fb_=comp(xk,'side',T.s[Q],u);const R2=rArea({a:sc,b:fb_,C:aP,chips:[sc,fb_,aP,aQ,aR],unit:u});
@@ -790,10 +891,10 @@ function gAreaObtuse(mode){const L=pick(LETS),[P,Q,R]=L,u='cm';const A=ri(105,14
  return{src:'Textbook 3B · Ch 6 Exercise 6B Q13',title:'Area with an obtuse angle',
   stem:`<p>In ${tri(L)}, ${sc.name} = ${sc.txt} and ${sb.name} = ${sb.txt}. The area of ${tri(L)} is ${area} cm<sup>2</sup> and ${X.name} is obtuse.</p><p>Find (a) ${X.name}, (b) the length of ${IV(xk)}.</p>`,
   dg:triDG(T,{lab:{[sb.k]:sb.txt,[sc.k]:sc.txt,[P]:lk(P,dp1(v)+'°'),[xk]:lk(xk,sfx(R2.v,3)+' cm','')}}),
-  parts:[{q:`Find the obtuse angle ${X.name}.`,pre:`${X.name} =`,ans:v,acc:'1dp',unit:'°',k:P,scaf:[{k:'build',q:'Put what you know into the area formula.',tpl:`${area} = ½ × {0} × {1} × sin ${X.name}`,slots:[{a:[sb.k,sc.k],g:1,need:'side',tip:`a side that meets at ${X.name}`,c:2},{a:[sb.k,sc.k],g:1,need:'side',tip:'the other side',c:2}],chips:[sb,sc],fix:{['a-'+P]:1}},
+  parts:[{q:`Find the obtuse angle ${X.name}.`,pre:`${X.name} =`,ans:v,acc:'1dp',unit:'°',k:P,scaf:[{k:'build',q:'Put what you know into the area formula.',tpl:`${area} = ${FR(1,2)} × {0} × {1} × sin ${X.name}`,slots:[{a:[sb.k,sc.k],g:1,need:'side',tip:`a side that meets at ${X.name}`,c:2},{a:[sb.k,sc.k],g:1,need:'side',tip:'the other side',c:2}],chips:[sb,sc],fix:{['a-'+P]:1}},
    sNum(`Find sin ${X.name}.`,`sin ${X.name} = ${FR('2 × '+area,sb.sv+' × '+sc.sv)} =`,sv,'5sf'),
    sMC(`sin<sup>−1</sup>(${sfx(sv,5)}) = ${dp1(ac)}°. But ${X.name} is obtuse, so ${X.name} = ?`,[`180° − ${dp1(ac)}°`,`${dp1(ac)}°`,`90° + ${dp1(ac)}°`],[`${dp1(ac)}° is acute.`,'sin(90° + θ) is not equal to sin θ.'],{mth:true}),sNum('Work it out.',`${X.name} =`,v,'1dp','°')],
-   sol:[`${area} = ½ × ${sc.sv} × ${sb.sv} × sin ${X.name}`,`sin ${X.name} = ${sfx(sv,5)}`,`${X.name} = 180° − ${sfx(ac,5)}° = ${dp1(v)}° (to 1 d.p.)`],hint:'Find sin of the angle from the area. The calculator gives an acute angle; subtract it from 180°.'},
+   sol:[`${area} = ${FR(1,2)} × ${sc.sv} × ${sb.sv} × sin ${X.name}`,`sin ${X.name} = ${sfx(sv,5)}`,`${X.name} = 180° − ${sfx(ac,5)}° = ${dp1(v)}° (to 1 d.p.)`],hint:'Find sin of the angle from the area. The calculator gives an acute angle; subtract it from 180°.'},
    {q:`Find ${IV(xk)}.`,pre:`${IV(xk)} =`,ans:R2.v,acc:'3sf',unit:u,k:xk,scaf:[rRule('cos'),...R2.st],sol:R2.sol,hint:'Two sides and the included angle: cosine rule.'}]}}
 function gAreaPerp(mode){const u='cm';const B=ri(50,80);const ab=Math.round(rf(22,40)),bc=Math.round(rf(30,48));const L=['A','B','C'];
  const Bp=[0,0],Cp=[bc,0],Ap=[ab*cd(B),ab*sd(B)];const area=.5*ab*bc*sd(B);const h=2*area/bc;const Np=[Ap[0],0];
@@ -802,7 +903,7 @@ function gAreaPerp(mode){const u='cm';const B=ri(50,80);const ab=Math.round(rf(2
   stem:`<p>In △<i>ABC</i>, <i>AB</i> = ${ab} cm, <i>BC</i> = ${bc} cm and ∠<i>ABC</i> = ${B}°.</p><p>(a) Find the area of △<i>ABC</i>. (b) Hence find the perpendicular distance from <i>A</i> to <i>BC</i>.</p>`,
   dg:{pts:{A:Ap,B:Bp,C:Cp,N:Np},segs:[{a:'A',b:'B',lab:ab+' cm'},{a:'B',b:'C',lab:bc+' cm'},{a:'A',b:'C'},{a:'A',b:'N',id:'AN',dash:true,lab:lk('AN',sfx(h,3)+' cm','h'),showIf:'ar'}],angs:[{v:'B',a:'A',b:'C',id:'ABC',lab:B+'°'},{v:'N',a:'A',b:'C',right:true,showIf:'ar'}],polys:[{p:['A','B','C']}],ptIf:{N:'ar'}},
   parts:[{q:'Find the area of △<i>ABC</i>.',pre:'Area =',ans:area,acc:'3sf',unit:'cm²',k:'ar',scaf:R1.st,sol:R1.sol,hint:'∠ABC is between AB and BC.'},
-   {q:'Find the perpendicular distance from <i>A</i> to <i>BC</i>.',pre:'<i>h</i> =',ans:h,acc:'3sf',unit:'cm',k:'AN',scaf:[sMC('Take <i>BC</i> as the base. Which formula links the area to the height <i>h</i>?',['Area = ½ × <i>BC</i> × <i>h</i>','Area = <i>BC</i> × <i>h</i>','Area = ½ × <i>AB</i> × <i>h</i>'],['A triangle is half of base × height.','<i>h</i> is perpendicular to <i>BC</i>, so <i>BC</i> is the base.']),sNum('Solve for <i>h</i>.',`<i>h</i> = ${FR('2 × '+sfx(area,5),bc)} =`,h,'3sf','cm')],sol:[`½ × ${bc} × <i>h</i> = ${sfx(area,5)}`,`<i>h</i> = ${sfx(h,3)} cm (to 3 s.f.)`],hint:'Area = ½ × base × height with BC as the base.'}]}}
+   {q:'Find the perpendicular distance from <i>A</i> to <i>BC</i>.',pre:'<i>h</i> =',ans:h,acc:'3sf',unit:'cm',k:'AN',scaf:[sMC('Take <i>BC</i> as the base. Which formula links the area to the height <i>h</i>?',['Area = ${FR(1,2)} × <i>BC</i> × <i>h</i>','Area = <i>BC</i> × <i>h</i>','Area = ${FR(1,2)} × <i>AB</i> × <i>h</i>'],['A triangle is half of base × height.','<i>h</i> is perpendicular to <i>BC</i>, so <i>BC</i> is the base.']),sNum('Solve for <i>h</i>.',`<i>h</i> = ${FR('2 × '+sfx(area,5),bc)} =`,h,'3sf','cm')],sol:[`<span class="fr"><span>1</span><span>2</span></span> × ${bc} × <i>h</i> = ${sfx(area,5)}`,`<i>h</i> = ${sfx(h,3)} cm (to 3 s.f.)`],hint:'Area = ${FR(1,2)} × base × height with BC as the base.'}]}}
 function gQuadArea(mode){const u='m';const ab=Math.round(rf(60,110)),ad=Math.round(rf(50,95)),al=ri(60,110),be=ri(40,75),bc=Math.round(rf(60,120));
  const A=[0,0],B=[ab,0],D=[ad*cd(al),ad*sd(al)];const BD=Math.hypot(D[0]-B[0],D[1]-B[1]);const th=Math.atan2(D[1]-B[1],D[0]-B[0])/D2R;
  let C=[B[0]+bc*cd(th-be),B[1]+bc*sd(th-be)];const side=p=>(D[0]-B[0])*(p[1]-B[1])-(D[1]-B[1])*(p[0]-B[0]);if(Math.sign(side(C))===Math.sign(side(A)))C=[B[0]+bc*cd(th+be),B[1]+bc*sd(th+be)];
@@ -814,7 +915,7 @@ function gQuadArea(mode){const u='m';const ab=Math.round(rf(60,110)),ad=Math.rou
   stem:`<p>The diagram shows a plot of land <i>ABCD</i>. <i>AB</i> = ${ab} m, <i>AD</i> = ${ad} m, <i>BC</i> = ${bc} m, ∠<i>BAD</i> = ${al}° and ∠<i>DBC</i> = ${be}°.</p><p>Find (a) the length of <i>BD</i>, (b) the total area of the plot.</p>`,
   dg:{pts:{A,B,C,D},segs:[{a:'A',b:'B',lab:ab+' m'},{a:'A',b:'D',lab:ad+' m'},{a:'B',b:'D',lab:lk('BD',sfx(BD,3)+' m'),dash:false},{a:'B',b:'C',lab:bc+' m'},{a:'C',b:'D'}],angs:[{v:'A',a:'B',b:'D',id:'BAD',lab:al+'°'},{v:'B',a:'D',b:'C',id:'DBC',lab:be+'°'}],polys:[{p:['A','B','D'],cls:'dg-fill'},{p:['B','C','D'],cls:'dg-fill2'}]},
   parts:[{q:'Find <i>BD</i>.',pre:'<i>BD</i> =',ans:BD,acc:'3sf',unit:u,k:'BD',scaf:[rRule('cos'),...R1.st],sol:R1.sol,hint:'Two sides and the included angle in △ABD.'},
-   {q:'Find the total area of the plot.',pre:'Total area =',ans:a1+a2,acc:'3sf',unit:'m²',scaf:[...R2.st,...R3.st,sNum('Add the two areas.','Total area =',a1+a2,'3sf','m²')],sol:[...R2.sol,...R3.sol,`Total = ${sfx(a1,5)} + ${sfx(a2,5)} = ${sfx(a1+a2,3)} m<sup>2</sup> (to 3 s.f.)`],hint:'Split the plot along BD. Use ½ab sin C on each triangle, then add.'}]}}
+   {q:'Find the total area of the plot.',pre:'Total area =',ans:a1+a2,acc:'3sf',unit:'m²',scaf:[...R2.st,...R3.st,sNum('Add the two areas.','Total area =',a1+a2,'3sf','m²')],sol:[...R2.sol,...R3.sol,`Total = ${sfx(a1,5)} + ${sfx(a2,5)} = ${sfx(a1+a2,3)} m<sup>2</sup> (to 3 s.f.)`],hint:'Split the plot along BD. Use <span class="fr"><span>1</span><span>2</span></span><i>ab</i> sin <i>C</i> on each triangle, then add.'}]}}
 
 /* ================= Elevation & depression ================= */
 const GH=(x0,x1)=>({_g0:[x0,0],_g1:[x1,0]});
@@ -988,8 +1089,8 @@ function gAHS(mode){const t1=ri(30,60),t2=ri(105,150);const BAC=t1+180-t2;if(BAC
   parts:[{q:'Find the bearing of <i>B</i> from <i>A</i>.',pre:'Bearing =',ans:t1+180,acc:'brg',unit:'°',k:'bBA',scaf:[sMC('How do you reverse the bearing of <i>A</i> from <i>B</i>?',[`${t1}° + 180°`,`360° − ${t1}°`,`180° − ${t1}°`],['That reflects the bearing; it does not reverse it.','That is not measured from North.'],{mth:true}),sNum('Work it out.','Bearing of B from A =',t1+180,'brg','°')],sol:[`${t1}° + 180° = ${fBrg(t1+180)}`],hint:'Add 180°.'},
    {q:'Find ∠<i>BAC</i>.',pre:'∠<i>BAC</i> =',ans:BAC,acc:'int',unit:'°',k:'BAC',scaf:[sMC('At <i>A</i>, the bearing of <i>B</i> is '+(t1+180)+'° and the bearing of <i>C</i> is '+t2+'°. So ∠<i>BAC</i> =',[`${t1+180}° − ${t2}°`,`${t1+180}° + ${t2}°`,`${t2}° − ${t1}°`],['That is more than 360°.','Both bearings must be measured at A.'],{mth:true}),sNum('Work it out.','∠<i>BAC</i> =',BAC,'int','°')],sol:[`∠<i>BAC</i> = ${t1+180}° − ${t2}° = ${BAC}°`],hint:'Subtract the two bearings measured at A.'},
    {q:'Find <i>BC</i>.',pre:'<i>BC</i> =',ans:BC,acc:'3sf',unit:'m',k:'BC',scaf:[rRule('cos'),...R1.st],sol:R1.sol,hint:'Two sides and the included angle: cosine rule.'},
-   {q:'Find the area of △<i>ABC</i>.',pre:'Area =',ans:area,acc:'3sf',unit:'m²',k:'area',scaf:R2.st,sol:R2.sol,hint:'½ × AB × AC × sin ∠BAC.'},
-   {q:'Find the shortest distance <i>AX</i>, where <i>X</i> is a point on <i>BC</i>.',pre:'<i>AX</i> =',ans:AX,acc:'3sf',unit:'m',k:'AX',scaf:[sMC('The shortest distance from <i>A</i> to <i>BC</i> is…',['the perpendicular distance, so Area = ½ × <i>BC</i> × <i>AX</i>','the distance <i>AB</i>','the distance <i>AC</i>'],['AB is not perpendicular to BC.','AC is not perpendicular to BC.']),sNum('Solve for <i>AX</i>.',`<i>AX</i> = ${FR('2 × '+sfx(area,5),sfx(BC,5))} =`,AX,'3sf','m')],sol:[`½ × ${sfx(BC,5)} × <i>AX</i> = ${sfx(area,5)}`,`<i>AX</i> = ${sfx(AX,3)} m`],hint:'Use the area with BC as the base.'}]}}
+   {q:'Find the area of △<i>ABC</i>.',pre:'Area =',ans:area,acc:'3sf',unit:'m²',k:'area',scaf:R2.st,sol:R2.sol,hint:'<span class="fr"><span>1</span><span>2</span></span> × AB × AC × sin ∠BAC.'},
+   {q:'Find the shortest distance <i>AX</i>, where <i>X</i> is a point on <i>BC</i>.',pre:'<i>AX</i> =',ans:AX,acc:'3sf',unit:'m',k:'AX',scaf:[sMC('The shortest distance from <i>A</i> to <i>BC</i> is…',['the perpendicular distance, so Area = ${FR(1,2)} × <i>BC</i> × <i>AX</i>','the distance <i>AB</i>','the distance <i>AC</i>'],['AB is not perpendicular to BC.','AC is not perpendicular to BC.']),sNum('Solve for <i>AX</i>.',`<i>AX</i> = ${FR('2 × '+sfx(area,5),sfx(BC,5))} =`,AX,'3sf','m')],sol:[`<span class="fr"><span>1</span><span>2</span></span> × ${sfx(BC,5)} × <i>AX</i> = ${sfx(area,5)}`,`<i>AX</i> = ${sfx(AX,3)} m`],hint:'Use the area with BC as the base.'}]}}
 
 /* ================= 3D problems ================= */
 function cuboidSegs(hidden){const E=[['A','B'],['B','C'],['C','D'],['D','A'],['E','F'],['F','G'],['G','H'],['H','E'],['A','E'],['B','F'],['C','G'],['D','H']];return E.map(([a,b])=>({a,b,id:a+b,dash:hidden.includes(a)||hidden.includes(b)}))}
@@ -1021,7 +1122,7 @@ function gPyramid(mode){const s=ri(10,24),e=s+ri(2,10);const AC=s*Math.SQRT2,AM=
   stem:`<p><i>OABCD</i> is a pyramid with a square base <i>ABCD</i> of side ${s} cm on a horizontal plane. <i>M</i> is the centre of the base and <i>O</i> is vertically above <i>M</i>. <i>OA</i> = ${e} cm.</p><p>Find (a) <i>AC</i>, (b) the height <i>OM</i>, (c) ∠<i>OAM</i>.</p>`,
   dg:{pts:P,segs:[{a:'A',b:'B',lab:s+' cm'},{a:'B',b:'C',lab:s+' cm'},{a:'C',b:'D',dash:true},{a:'D',b:'A',dash:true},{a:'O',b:'A',id:'OA',lab:e+' cm'},{a:'O',b:'B'},{a:'O',b:'C'},{a:'O',b:'D',dash:true},{a:'A',b:'C',dash:true,id:'AC',lab:lk('AC',sfx(AC,3)+' cm','')},{a:'O',b:'M',dash:true,id:'OM',lab:lk('OM',sfx(OM,3)+' cm',''),showIf:'AC'}],angs:[{v:'M',a:'A',b:'O',right:true,showIf:'AC'},{v:'A',a:'M',b:'O',id:'OAM',lab:lk('OAM',dp1(ang)+'°',''),showIf:'OM'}],polys:[{p:['A','M','O'],id:'AMO',cls:'dg-fill2',showIf:'AC'}]},
   parts:[{q:'Find <i>AC</i>.',pre:'<i>AC</i> =',ans:AC,acc:'3sf',unit:'cm',k:'AC',scaf:[sMC('△<i>ABC</i> is right-angled at <i>B</i>. Why?',['<i>ABCD</i> is a square','<i>O</i> is above <i>M</i>','<i>AC</i> is a diagonal'],['That is true but it does not give the right angle at B.','Being a diagonal does not make a right angle at B.']),...R1.st],sol:R1.sol,hint:'Pythagoras on half of the square.'},
-   {q:'Find <i>OM</i>.',pre:'<i>OM</i> =',ans:OM,acc:'3sf',unit:'cm',k:'OM',scaf:[sNum('<i>M</i> is the midpoint of <i>AC</i>. Find <i>AM</i>.','<i>AM</i> =',AM,'5sf','cm'),sMC('Is △<i>OAM</i> right-angled? Where?',['Yes, at <i>M</i>: <i>OM</i> is vertical and <i>AM</i> is on the horizontal base','Yes, at <i>A</i>','Yes, at <i>O</i>','No'],['∠OAM is the angle you find later.','The apex angle is not 90°.','OM is vertical, so it is perpendicular to the base.'],{hl:{'p-AMO':4}}),...R2.st],sol:[`<i>AM</i> = ½ × ${sfx(AC,5)} = ${sfx(AM,5)} cm`,...R2.sol],hint:'AM = half of AC. Then Pythagoras in △OAM with OA as the hypotenuse.'},
+   {q:'Find <i>OM</i>.',pre:'<i>OM</i> =',ans:OM,acc:'3sf',unit:'cm',k:'OM',scaf:[sNum('<i>M</i> is the midpoint of <i>AC</i>. Find <i>AM</i>.','<i>AM</i> =',AM,'5sf','cm'),sMC('Is △<i>OAM</i> right-angled? Where?',['Yes, at <i>M</i>: <i>OM</i> is vertical and <i>AM</i> is on the horizontal base','Yes, at <i>A</i>','Yes, at <i>O</i>','No'],['∠OAM is the angle you find later.','The apex angle is not 90°.','OM is vertical, so it is perpendicular to the base.'],{hl:{'p-AMO':4}}),...R2.st],sol:[`<i>AM</i> = ${FR(1,2)} × ${sfx(AC,5)} = ${sfx(AM,5)} cm`,...R2.sol],hint:'AM = half of AC. Then Pythagoras in △OAM with OA as the hypotenuse.'},
    {q:'Find ∠<i>OAM</i>.',pre:'∠<i>OAM</i> =',ans:ang,acc:'1dp',unit:'°',k:'OAM',scaf:R3.st,sol:R3.sol,hint:'cos ∠OAM = AM / OA.'}]}}
 function gMastGround(mode){const p=Math.round(rf(40,90)),q=Math.round(rf(40,90)),phi=ri(40,110);if(phi===90)return gMastGround(mode);const h=Math.round(rf(15,40));
  const BC=Math.sqrt(p*p+q*q-2*p*q*cd(phi));const el=atd(h/BC);const B=[p,0,0],Ap=[0,0,0],C=[q*cd(phi),q*sd(phi),0];
@@ -1056,7 +1157,7 @@ function gCutBlock(mode){const l=ri(6,14),w=ri(5,12),h=ri(4,10);const P=P3({A:[0
    {q:'Find <i>AF</i>.',pre:'<i>AF</i> =',ans:AF,acc:'3sf',unit:'cm',k:'AF',scaf:[Object.assign(rq('△<i>ABF</i>','F','<i>BF</i> is vertical and <i>AB</i> is horizontal'),{hl:{'p-ABF':4}}),...R2.st],sol:R2.sol,hint:'Right angle at B on the front face.'},
    {q:'Find <i>CF</i>.',pre:'<i>CF</i> =',ans:CF,acc:'3sf',unit:'cm',k:'CF',scaf:[Object.assign(rq('△<i>BCF</i>','C','<i>BF</i> is vertical and <i>BC</i> is horizontal'),{hl:{'p-BCF':4}}),...R3.st],sol:R3.sol,hint:'Right angle at B on the side face.'},
    {q:'Find ∠<i>CAF</i>.',pre:'∠<i>CAF</i> =',ans:R4.v,acc:'1dp',unit:'°',k:'CAF',scaf:[sMC('Is the cut face △<i>ACF</i> right-angled?',['No. Its sides are three different face diagonals, so use the cosine rule','Yes, at <i>A</i>','Yes, at <i>C</i>','Yes, at <i>F</i>'],['∠CAF is what you are finding; it is not 90°.','Check: AF² is not equal to AC² + CF².','Check with Pythagoras: none of the three sides squared equals the sum of the other two squared.'],{hl:{'p-ACF':4}}),...R4.st],sol:R4.sol,hint:'The cut face is not right-angled. Three sides known: cosine rule.'},
-   {q:'Find the area of △<i>ACF</i>.',pre:'Area =',ans:R5.v,acc:'3sf',unit:'cm²',scaf:R5.st,sol:R5.sol,hint:'½ × AC × AF × sin ∠CAF.'}]}}
+   {q:'Find the area of △<i>ACF</i>.',pre:'Area =',ans:R5.v,acc:'3sf',unit:'cm²',scaf:R5.st,sol:R5.sol,hint:'<span class="fr"><span>1</span><span>2</span></span> × AC × AF × sin ∠CAF.'}]}}
 function gGreatest(mode){const p=Math.round(rf(60,140)),phi=ri(35,70),q=Math.round(p*cd(phi)+rf(40,110)),ep=ri(18,35);const CT=p*td(ep),CX=p*sd(phi),gr=atd(CT/CX);
  const C=[p*cd(phi),p*sd(phi),0];const Xp=[C[0],0,0];const P=P3({A:[0,0,0],B:[q,0,0],C,X:Xp,T:[C[0],C[1],CT*2.2],_1:[-15,-15,0],_2:[q+15,-15,0],_3:[q+15,C[1]+15,0],_4:[-15,C[1]+15,0]},.8,40);
  const fep=F('TAC','angle',ep),fp=F('AC','side',p,'m'),fphi=F('CAB','angle',phi);const R1=rRight({th:fep,known:fp,unk:U('CT','side'),roles:{known:'adj',other:'opp'},chips:[fep,fp,fphi],unit:'m'});
@@ -1078,7 +1179,7 @@ function gCAT(mode){const a1=ri(20,40),a2=ri(95,120),oa=r1(rf(2,4.5)),ob=r1(rf(4
   parts:[{q:'Calculate the distance between ship <i>A</i> and ship <i>B</i>.',pre:'<i>AB</i> =',ans:AB,acc:'3sf',unit:'km',k:'AB',scaf:[sNum('Find ∠<i>AOB</i> from the two bearings.','∠<i>AOB</i> = '+a2+'° − '+a1+'° =',AOB,'int','°'),rRule('cos'),...R1.st],sol:[`∠<i>AOB</i> = ${a2}° − ${a1}° = ${AOB}°`,...R1.sol],hint:'∠AOB is the difference of the bearings. Then the cosine rule.'},
    {q:`The lighthouse is ${lh} m tall. Calculate the angle of depression of ship <i>A</i> from the top of the lighthouse.`,pre:'Angle =',ans:dep,acc:'1dp',unit:'°',scaf:[sMC('The height is in metres and <i>OA</i> is in kilometres. What do you do first?',[`Change ${oa} km to ${fN(oa*1000)} m`,'Nothing, just divide','Change '+lh+' m to '+lh*1000+' km'],['The units must match before dividing.','1 m = 0.001 km, not 1000 km.']),sNum('The angle of depression equals the angle of elevation of the top from <i>A</i>. Use tan.',`tan<sup>−1</sup>${FR(lh,fN(oa*1000))} =`,dep,'1dp','°')],sol:[`${oa} km = ${fN(oa*1000)} m`,`Angle = tan<sup>−1</sup>${FR(lh,fN(oa*1000))} = ${dp1(dep)}°`],hint:'Convert km to m, then tan θ = height / distance.'},
    {q:'Calculate the bearing of ship <i>C</i> from <i>O</i>.',pre:'Bearing =',ans:brgC,acc:'brg',unit:'°',k:'DOC',scaf:[sMC('Which triangle helps, and why?',['△<i>ODC</i>, right-angled at <i>D</i> (west and south are perpendicular)','△<i>OAB</i>','△<i>OBC</i>'],['A and B are not involved.','Nothing about B helps here.']),sNum('Find ∠<i>DOC</i>.',`∠<i>DOC</i> = cos<sup>−1</sup>${FR(od,oc)} =`,DOC,'1dp','°',{key:'DOC'}),sNum('<i>D</i> is due west (270°) and <i>C</i> is before West when turning clockwise.','Bearing = 270° − ∠<i>DOC</i> =',brgC,'brg','°')],sol:[`∠<i>DOC</i> = cos<sup>−1</sup>${FR(od,oc)} = ${dp1(DOC)}°`,`Bearing of <i>C</i> from <i>O</i> = 270° − ${dp1(DOC)}° = ${fBrg(brgC)}`],hint:'cos ∠DOC = OD / OC. West is 270°.'},
-   {q:'A speedboat travels directly from <i>A</i> to <i>B</i>. Find the shortest distance between the speedboat and the lighthouse.',pre:'Shortest distance =',ans:sh,acc:'3sf',unit:'km',scaf:[sNum('Find the area of △<i>OAB</i>.',`½ × ${oa} × ${ob} × sin ${AOB}° =`,area,'5sf','km²'),sNum('The shortest distance is perpendicular to <i>AB</i>: Area = ½ × <i>AB</i> × <i>h</i>.',`<i>h</i> = ${FR('2 × '+sfx(area,5),sfx(AB,5))} =`,sh,'3sf','km')],sol:[`Area = ½ × ${oa} × ${ob} × sin ${AOB}° = ${sfx(area,5)} km<sup>2</sup>`,`<i>h</i> = ${FR('2 × '+sfx(area,5),sfx(AB,5))} = ${sfx(sh,3)} km`],hint:'Area of OAB two ways: ½ab sin C, and ½ × AB × h.'}]}}
+   {q:'A speedboat travels directly from <i>A</i> to <i>B</i>. Find the shortest distance between the speedboat and the lighthouse.',pre:'Shortest distance =',ans:sh,acc:'3sf',unit:'km',scaf:[sNum('Find the area of △<i>OAB</i>.',`<span class="fr"><span>1</span><span>2</span></span> × ${oa} × ${ob} × sin ${AOB}° =`,area,'5sf','km²'),sNum('The shortest distance is perpendicular to <i>AB</i>: Area = ${FR(1,2)} × <i>AB</i> × <i>h</i>.',`<i>h</i> = ${FR('2 × '+sfx(area,5),sfx(AB,5))} =`,sh,'3sf','km')],sol:[`Area = ${FR(1,2)} × ${oa} × ${ob} × sin ${AOB}° = ${sfx(area,5)} km<sup>2</sup>`,`<i>h</i> = ${FR('2 × '+sfx(area,5),sfx(AB,5))} = ${sfx(sh,3)} km`],hint:'Area of OAB two ways: <span class="fr"><span>1</span><span>2</span></span><i>ab</i> sin <i>C</i>, and <span class="fr"><span>1</span><span>2</span></span> × AB × h.'}]}}
 function gSP7(mode){const bB=ri(140,165),bD=bB+ri(70,90),AD=ri(150,190),BD=ri(290,350),CD=ri(130,170),q=ri(42,58),cost=pick([65,75,85,95]);
  const BAD=bD-bB;const ABD=asd(AD*sd(BAD)/BD);const ADB=180-BAD-ABD;const AB=BD*sd(ADB)/sd(BAD);
  const A=[0,0],B=bearingPt(A,bB,AB),D=bearingPt(A,bD,AD); const th=Math.atan2(B[1]-D[1],B[0]-D[0])/D2R;const side=p=>(B[0]-D[0])*(p[1]-D[1])-(B[1]-D[1])*(p[0]-D[0]);let Cc=[D[0]+CD*cd(th+q),D[1]+CD*sd(th+q)];if(Math.sign(side(Cc))===Math.sign(side(A)))Cc=[D[0]+CD*cd(th-q),D[1]+CD*sd(th-q)];
@@ -1166,7 +1267,7 @@ function gMidpoint(mode){const a=r1(rf(3,6)),m=r1(rf(3,7)),ph=ri(100,140);const 
  return{src:'Textbook 3B · Ch 6 Exercise 6D Q9',title:'Midpoint of a side',
   stem:`<p>In △<i>ABC</i>, <i>BC</i> = ${fN(2*a)} cm and <i>M</i> is the midpoint of <i>BC</i>. <i>AM</i> = ${m} cm and ∠<i>AMB</i> = ${ph}°.</p><p>Find (a) <i>AB</i>, (b) <i>AC</i>.</p>`,
   dg:{pts:{A,B,C,M},segs:[{a:'B',b:'M',lab:a+' cm'},{a:'M',b:'C',lab:a+' cm'},{a:'A',b:'M',lab:m+' cm'},{a:'A',b:'B',id:'AB',lab:lk('AB',sfx(AB,3)+' cm')},{a:'A',b:'C',id:'AC',lab:lk('AC',sfx(AC,3)+' cm','')}],angs:[{v:'M',a:'B',b:'A',id:'AMB',lab:ph+'°'},{v:'M',a:'A',b:'C',id:'AMC',lab:{k:'AMC',t:(180-ph)+'°'},r:16}],polys:[{p:['A','B','C']}]},
-  parts:[{q:'Find <i>AB</i>.',pre:'<i>AB</i> =',ans:AB,acc:'3sf',unit:'cm',k:'AB',scaf:[sNum('<i>M</i> is the midpoint, so how long is <i>BM</i>?','<i>BM</i> =',a,'3sf','cm'),rRule('cos'),...R1.st],sol:[`<i>BM</i> = ½ × ${fN(2*a)} = ${a} cm`,...R1.sol],hint:'BM is half of BC. In △ABM use the cosine rule.'},
+  parts:[{q:'Find <i>AB</i>.',pre:'<i>AB</i> =',ans:AB,acc:'3sf',unit:'cm',k:'AB',scaf:[sNum('<i>M</i> is the midpoint, so how long is <i>BM</i>?','<i>BM</i> =',a,'3sf','cm'),rRule('cos'),...R1.st],sol:[`<i>BM</i> = ${FR(1,2)} × ${fN(2*a)} = ${a} cm`,...R1.sol],hint:'BM is half of BC. In △ABM use the cosine rule.'},
    {q:'Find <i>AC</i>.',pre:'<i>AC</i> =',ans:AC,acc:'3sf',unit:'cm',k:'AC',scaf:[sNum('Find ∠<i>AMC</i>.','∠<i>AMC</i> = 180° − '+ph+'° =',180-ph,'int','°',{key:'AMC'}),...R2.st],sol:[`∠<i>AMC</i> = 180° − ${ph}° = ${180-ph}°`,...R2.sol],hint:'∠AMC = 180° − ∠AMB. Then the cosine rule in △AMC.'}]}}
 function gShortestDist(mode){const d=r1(rf(4,8)),e=r1(rf(3,6)),adc=rf(55,85);const c=r1(Math.sqrt(d*d+e*e-2*d*e*cd(adc)));const ADC=acd((d*d+e*e-c*c)/(2*d*e));const ADB=180-ADC;const be=ri(25,Math.max(26,Math.floor(180-ADB-12)));const BAD=180-ADB-be;if(BAD<8)return gShortestDist(mode);
  const D=[0,0],C=[-e,0],A=[d*cd(180-ADC),d*sd(180-ADC)],B=[A[0]+A[1]/td(be),0],N=[A[0],0];const BD=d*sd(BAD)/sd(be);const h=d*sd(ADB);
@@ -1203,19 +1304,19 @@ function gAreaCtx(mode){const ctx=pick(['triangular garden','triangular plot of 
  return{src:'Textbook 3B · Ch 6 Exercise 6B',title:'Area in context',
   stem:`<p>A ${ctx} ${tri(L)} has ${b.name} = ${b.txt}, ${c.name} = ${c.txt} and ${aP.name} = ${aP.txt}. ${extra==='angle'?`${aQ.name} is ${aQ.txt}`:`${sa.name} is ${sa.txt}`}.</p><p>Find its area.</p>`,
   dg:triDG(T,{lab:Object.assign({[P]:aP.sv,[b.k]:b.txt,[c.k]:c.txt},extra==='angle'?{[Q]:aQ.sv}:{[sa.k]:sa.txt})}),
-  parts:[{q:`Find the area of the ${ctx}.`,pre:'Area =',ans:R1.v,acc:'3sf',unit:u+'²',scaf:[sMC('Which three values does ½<i>ab</i> sin <i>C</i> need?',[`${b.name}, ${c.name} and ${aP.name}, the angle between them`,extra==='angle'?`${b.name}, ${c.name} and ${aQ.name}`:`${b.name}, ${sa.name} and ${aP.name}`,'All four values'],[extra==='angle'?`${aQ.name} is not between ${b.name} and ${c.name}.`:`${aP.name} is not between ${b.name} and ${sa.name}.`,'The formula only uses two sides and the included angle.']),...R1.st],sol:R1.sol,hint:`Use the two sides that meet at ${aP.name}.`}]}}
+  parts:[{q:`Find the area of the ${ctx}.`,pre:'Area =',ans:R1.v,acc:'3sf',unit:u+'²',scaf:[sMC('Which three values does <span class="fr"><span>1</span><span>2</span></span><i>ab</i> sin <i>C</i> need?',[`${b.name}, ${c.name} and ${aP.name}, the angle between them`,extra==='angle'?`${b.name}, ${c.name} and ${aQ.name}`:`${b.name}, ${sa.name} and ${aP.name}`,'All four values'],[extra==='angle'?`${aQ.name} is not between ${b.name} and ${c.name}.`:`${aP.name} is not between ${b.name} and ${sa.name}.`,'The formula only uses two sides and the included angle.']),...R1.st],sol:R1.sol,hint:`Use the two sides that meet at ${aP.name}.`}]}}
 function gAreaSSS(mode){const L=pick(LETS);let T;for(;;){const a=ri(5,20),b=ri(5,20),c=ri(5,20);if(!okTri(a,b,c))continue;T=triSSS(L,a,b,c);if(L.every(v=>T.g[v]>20))break}const u=pick(['cm','m']);
  const X=pick(L),[Y,Z]=L.filter(v=>v!==X);const sx=fS(T,X,u),sy=fS(T,Y,u),sz=fS(T,Z,u);const R1=rCosAng({X:U(X,'angle'),x:sx,b:sy,c:sz,chips:[sx,sy,sz]});const fX=comp(X,'angle',T.g[X]);const R2=rArea({a:sy,b:sz,C:fX,chips:[sx,sy,sz,fX],unit:u});
  return{src:'Cedar Girls’ Prelim 2025 · P1 Q6 / SPS EOY 2025',title:'Three sides, then the area',
   stem:`<p>In ${tri(L)}, ${sx.name} = ${sx.txt}, ${sy.name} = ${sy.txt} and ${sz.name} = ${sz.txt}.</p><p>Find (a) ∠<i>${X}</i>, (b) the area of ${tri(L)}.</p>`,
   dg:triDG(T,{lab:{[sx.k]:sx.txt,[sy.k]:sy.txt,[sz.k]:sz.txt,[X]:lk(X,dp1(T.g[X])+'°')}}),
-  parts:[{q:`Find ∠<i>${X}</i>.`,pre:`∠<i>${X}</i> =`,ans:R1.v,acc:'1dp',unit:'°',k:X,scaf:[rRule('cos'),...R1.st],sol:R1.sol,hint:'You need an angle before you can use ½ab sin C. Three sides: cosine rule.'},
+  parts:[{q:`Find ∠<i>${X}</i>.`,pre:`∠<i>${X}</i> =`,ans:R1.v,acc:'1dp',unit:'°',k:X,scaf:[rRule('cos'),...R1.st],sol:R1.sol,hint:'You need an angle before you can use <span class="fr"><span>1</span><span>2</span></span><i>ab</i> sin <i>C</i>. Three sides: cosine rule.'},
    {q:`Find the area of ${tri(L)}.`,pre:'Area =',ans:R2.v,acc:'3sf',unit:u+'²',scaf:R2.st,sol:R2.sol,hint:`Use the two sides that meet at ∠${X}.`}]}}
 function gAreaRhombusAng(mode){const s=ri(5,14),th0=ri(35,80);const area=r1(s*s*sd(th0));const sv=area/(s*s);const ac=asd(sv);const P=[0,0],Q=[s,0],S=[s*cd(ac),s*sd(ac)],R=[s+S[0],S[1]];
  return{src:'Textbook 3B · Ch 6 Exercise 6B Q11',title:'Angles of a rhombus from its area',
   stem:`<p>Each side of a rhombus <i>PQRS</i> is ${s} cm long. The area of the rhombus is ${area} cm<sup>2</sup>.</p><p>Find (a) the acute angle ∠<i>QPS</i>, (b) the obtuse angle ∠<i>PQR</i>.</p>`,
   dg:{pts:{P,Q,R,S},segs:[{a:'P',b:'Q',lab:s+' cm'},{a:'Q',b:'R',lab:s+' cm'},{a:'R',b:'S'},{a:'P',b:'S'},{a:'Q',b:'S',dash:true}],angs:[{v:'P',a:'Q',b:'S',id:'P',lab:lk('P',dp1(ac)+'°','θ')},{v:'Q',a:'R',b:'P',id:'Q',lab:{k:'Q',t:dp1(180-ac)+'°'}}],polys:[{p:['P','Q','S']},{p:['Q','R','S'],cls:'dg-fill2'}]},
-  parts:[{q:'Find ∠<i>QPS</i>.',pre:'θ =',ans:ac,acc:'1dp',unit:'°',k:'P',scaf:[sMC('The diagonal <i>QS</i> splits the rhombus into two congruent triangles. So the area of △<i>PQS</i> is…',[`${area} ÷ 2 = ${fN(area/2)} cm<sup>2</sup>`,`${area} cm<sup>2</sup>`,`${area} × 2 cm<sup>2</sup>`],['That is the whole rhombus.','The triangle is smaller than the rhombus.']),{k:'build',q:'Use ½ab sin C for △<i>PQS</i>.',tpl:`${fN(area/2)} = ½ × {0} × {1} × sin θ`,slots:[{a:['PQ','PS'],g:1,need:'side',tip:'a side that meets at θ',c:2},{a:['PQ','PS'],g:1,need:'side',tip:'the other side that meets at θ',c:2}],chips:[F('PQ','side',s,'cm'),F('PS','side',s,'cm')],fix:{'a-P':1}},sNum('Find sin θ.',`sin θ = ${FR(fN(area),s+' × '+s)} =`,sv,'5sf'),sNum('Use sin<sup>−1</sup>.','θ =',ac,'1dp','°')],sol:[`½ × ${s} × ${s} × sin θ = ${fN(area/2)}`,`sin θ = ${sfx(sv,5)}`,`θ = ${dp1(ac)}°`],hint:'Area of rhombus = s² sin θ.'},
+  parts:[{q:'Find ∠<i>QPS</i>.',pre:'θ =',ans:ac,acc:'1dp',unit:'°',k:'P',scaf:[sMC('The diagonal <i>QS</i> splits the rhombus into two congruent triangles. So the area of △<i>PQS</i> is…',[`${area} ÷ 2 = ${fN(area/2)} cm<sup>2</sup>`,`${area} cm<sup>2</sup>`,`${area} × 2 cm<sup>2</sup>`],['That is the whole rhombus.','The triangle is smaller than the rhombus.']),{k:'build',q:'Use <span class="fr"><span>1</span><span>2</span></span><i>ab</i> sin <i>C</i> for △<i>PQS</i>.',tpl:`${fN(area/2)} = ${FR(1,2)} × {0} × {1} × sin θ`,slots:[{a:['PQ','PS'],g:1,need:'side',tip:'a side that meets at θ',c:2},{a:['PQ','PS'],g:1,need:'side',tip:'the other side that meets at θ',c:2}],chips:[F('PQ','side',s,'cm'),F('PS','side',s,'cm')],fix:{'a-P':1}},sNum('Find sin θ.',`sin θ = ${FR(fN(area),s+' × '+s)} =`,sv,'5sf'),sNum('Use sin<sup>−1</sup>.','θ =',ac,'1dp','°')],sol:[`<span class="fr"><span>1</span><span>2</span></span> × ${s} × ${s} × sin θ = ${fN(area/2)}`,`sin θ = ${sfx(sv,5)}`,`θ = ${dp1(ac)}°`],hint:'Area of rhombus = s² sin θ.'},
    {q:'Find ∠<i>PQR</i>.',pre:'∠<i>PQR</i> =',ans:180-ac,acc:'1dp',unit:'°',k:'Q',scaf:[sMC('<i>PS</i> is parallel to <i>QR</i>. How are ∠<i>QPS</i> and ∠<i>PQR</i> related?',['They add up to 180° (interior angles)','They are equal (alternate angles)','They add up to 90°'],['They are not a Z shape; they are on the same side of PQ.','Parallel lines give 180°, not 90°.']),sNum('Work it out.',`∠<i>PQR</i> = 180° − ${dp1(ac)}° =`,180-ac,'1dp','°')],sol:[`∠<i>PQR</i> = 180° − ${dp1(ac)}° = ${dp1(180-ac)}° <span class="r">(int. ∠s, <i>PS</i> // <i>QR</i>)</span>`],hint:'Co-interior angles add to 180°.'}]}}
 function gAreaSSSPerp(mode){const L=['P','Q','R'];let T;for(;;){const a=ri(10,40),b=ri(10,45),c=ri(10,45);if(!okTri(a,b,c))continue;T=triSSS(L,a,b,c);if(L.every(v=>T.g[v]>22&&T.g[v]<120))break}
  const sp=fS(T,'P','m'),sq=fS(T,'Q','m'),sr=fS(T,'R','m');const R1=rCosAng({X:U('R','angle',{name:'∠<i>PRQ</i>'}),x:sr,b:sp,c:sq,chips:[sp,sq,sr]});const fR=comp('R','angle',T.g.R,'',{name:'∠<i>PRQ</i>'});
@@ -1223,8 +1324,8 @@ function gAreaSSSPerp(mode){const L=['P','Q','R'];let T;for(;;){const a=ri(10,40
  const dg=triDG(T,{pts,lab:{[sp.k]:sp.txt,[sq.k]:sq.txt,[sr.k]:sr.txt,R:lk('R',dp1(T.g.R)+'°')}});dg.pts.N=N;dg.ptIf={N:'ar'};dg.segs.push({a:'Q',b:'N',dash:true,id:'QN',lab:lk('QN',sfx(h,3)+' m',''),showIf:'ar'});dg.angs.push({v:'N',a:'Q',b:'P',right:true,showIf:'ar'});
  return{src:'SPS 3E EOY 2025 · P2',title:'Area and shortest distance from three sides',stem:`<p><i>PQR</i> is a triangular field with <i>PR</i> = ${T.s.Q} m, <i>QR</i> = ${T.s.P} m and <i>PQ</i> = ${T.s.R} m.</p><p>Find (a) ∠<i>PRQ</i>, (b) the area of the field, (c) the shortest distance from <i>Q</i> to <i>PR</i>.</p>`,dg,
   parts:[{q:'Find ∠<i>PRQ</i>.',pre:'∠<i>PRQ</i> =',ans:R1.v,acc:'1dp',unit:'°',k:'R',scaf:[rRule('cos'),...R1.st],sol:R1.sol,hint:'PQ is opposite ∠PRQ.'},
-   {q:'Find the area of the field.',pre:'Area =',ans:R2.v,acc:'3sf',unit:'m²',k:'ar',scaf:R2.st,sol:R2.sol,hint:'½ × PR × QR × sin ∠PRQ.'},
-   {q:'Find the shortest distance from <i>Q</i> to <i>PR</i>.',pre:'<i>h</i> =',ans:h,acc:'3sf',unit:'m',k:'QN',scaf:[sMC('The shortest distance <i>QN</i> is perpendicular to <i>PR</i>. Which formula uses it?',['Area = ½ × <i>PR</i> × <i>QN</i>','Area = <i>PR</i> × <i>QN</i>','<i>QN</i> = <i>QR</i>'],['Triangle area is half base × height.','QR is slanted, not perpendicular to PR.']),sNum('Solve for <i>QN</i>.',`<i>QN</i> = ${FR('2 × '+sfx(R2.v,5),T.s.Q)} =`,h,'3sf','m')],sol:[`½ × ${T.s.Q} × <i>h</i> = ${sfx(R2.v,5)}`,`<i>h</i> = ${sfx(h,3)} m`],hint:'Use the area with PR as the base.'}]}}
+   {q:'Find the area of the field.',pre:'Area =',ans:R2.v,acc:'3sf',unit:'m²',k:'ar',scaf:R2.st,sol:R2.sol,hint:'<span class="fr"><span>1</span><span>2</span></span> × PR × QR × sin ∠PRQ.'},
+   {q:'Find the shortest distance from <i>Q</i> to <i>PR</i>.',pre:'<i>h</i> =',ans:h,acc:'3sf',unit:'m',k:'QN',scaf:[sMC('The shortest distance <i>QN</i> is perpendicular to <i>PR</i>. Which formula uses it?',['Area = ${FR(1,2)} × <i>PR</i> × <i>QN</i>','Area = <i>PR</i> × <i>QN</i>','<i>QN</i> = <i>QR</i>'],['Triangle area is half base × height.','QR is slanted, not perpendicular to PR.']),sNum('Solve for <i>QN</i>.',`<i>QN</i> = ${FR('2 × '+sfx(R2.v,5),T.s.Q)} =`,h,'3sf','m')],sol:[`<span class="fr"><span>1</span><span>2</span></span> × ${T.s.Q} × <i>h</i> = ${sfx(R2.v,5)}`,`<i>h</i> = ${sfx(h,3)} m`],hint:'Use the area with PR as the base.'}]}}
 function gAreaMap(mode){const k=pick([2,4,5]);const ac=r1(rf(5,9)),A=ri(35,70),C=ri(35,70);const B=180-A-C;const AB=ac*sd(C)/sd(B);const mapA=.5*ac*AB*sd(A);
  const L=['A','C','B'];const T=triAAS(['A','B','C'],A,B,'b',ac);
  const fAC=F('AC','side',ac,'cm'),fA_=F('A','angle',A,'',{name:'∠<i>BAC</i>'}),fC=F('C','angle',C,'',{name:'∠<i>BCA</i>'}),fB=F('B','angle',B,'',{name:'∠<i>ABC</i>'});
@@ -1234,7 +1335,7 @@ function gAreaMap(mode){const k=pick([2,4,5]);const ac=r1(rf(5,9)),A=ri(35,70),C
   dg:triDG(T,{lab:{A:A+'°',C:C+'°',AC:ac+' cm',B:{k:'B',t:B+'°'},AB:lk('AB',sfx(AB,3)+' cm')}}),
   parts:[{q:'Find <i>AB</i> on the map.',pre:'<i>AB</i> =',ans:AB,acc:'3sf',unit:'cm',k:'AB',scaf:[sNum('Find ∠<i>ABC</i>, the angle opposite <i>AC</i>.',`∠<i>ABC</i> = 180° − ${A}° − ${C}° =`,B,'int','°',{key:'B'}),rRule('sine'),...R1.st],sol:[`∠<i>ABC</i> = ${B}°`,...R1.sol],hint:'Third angle first, then the sine rule.'},
    {q:'Find the actual distance <i>AB</i>.',pre:'<i>AB</i> =',ans:AB*k,acc:'3sf',unit:'km',scaf:[sMC('1 cm on the map represents '+k+' km. How do you convert?',[`Multiply the map length by ${k}`,`Divide the map length by ${k}`,`Multiply by ${k*k}`],['Each cm is '+k+' km, so multiply.','Squaring the scale is only for areas.']),sNum('Work it out.','<i>AB</i> =',AB*k,'3sf','km')],sol:[`<i>AB</i> = ${sfx(AB,5)} × ${k} = ${sfx(AB*k,3)} km`],hint:'Multiply by '+k+'.'},
-   {q:'Find the actual area of the region.',pre:'Area =',ans:mapA*k*k,acc:'3sf',unit:'km²',scaf:[sNum('Area on the map, using ½ab sin C.',`½ × ${ac} × ${sfx(AB,5)} × sin ${A}° =`,mapA,'5sf','cm²'),sMC('1 cm represents '+k+' km. So 1 cm<sup>2</sup> represents…',[`${k*k} km<sup>2</sup>`,`${k} km<sup>2</sup>`,`${k*k*10} km<sup>2</sup>`],['Area scales by the square of the length scale.','Square the length scale: '+k+' × '+k+' = '+k*k+'.']),sNum('Actual area.',`${sfx(mapA,5)} × ${k*k} =`,mapA*k*k,'3sf','km²')],sol:[`Map area = ½ × ${ac} × ${sfx(AB,5)} × sin ${A}° = ${sfx(mapA,5)} cm<sup>2</sup>`,`Actual area = ${sfx(mapA,5)} × ${k}<sup>2</sup> = ${sfx(mapA*k*k,3)} km<sup>2</sup>`],hint:'1 cm² represents '+k*k+' km².'}]}}
+   {q:'Find the actual area of the region.',pre:'Area =',ans:mapA*k*k,acc:'3sf',unit:'km²',scaf:[sNum('Area on the map, using <span class="fr"><span>1</span><span>2</span></span><i>ab</i> sin <i>C</i>.',`<span class="fr"><span>1</span><span>2</span></span> × ${ac} × ${sfx(AB,5)} × sin ${A}° =`,mapA,'5sf','cm²'),sMC('1 cm represents '+k+' km. So 1 cm<sup>2</sup> represents…',[`${k*k} km<sup>2</sup>`,`${k} km<sup>2</sup>`,`${k*k*10} km<sup>2</sup>`],['Area scales by the square of the length scale.','Square the length scale: '+k+' × '+k+' = '+k*k+'.']),sNum('Actual area.',`${sfx(mapA,5)} × ${k*k} =`,mapA*k*k,'3sf','km²')],sol:[`Map area = ${FR(1,2)} × ${ac} × ${sfx(AB,5)} × sin ${A}° = ${sfx(mapA,5)} cm<sup>2</sup>`,`Actual area = ${sfx(mapA,5)} × ${k}<sup>2</sup> = ${sfx(mapA*k*k,3)} km<sup>2</sup>`],hint:'1 cm² represents '+k*k+' km².'}]}}
 
 /* ---------- Elevation & depression ---------- */
 function gTowerV(mode){const v=pick(['h','d','a']);const obj=pick(['flagpole','tower','tree','lamp post']);const d=Math.round(rf(20,80)),th=ri(24,60);const h=d*td(th);const hR=Math.round(h);const thA=atd(hR/d);
@@ -1328,7 +1429,7 @@ function gCedar(mode){const L=['A','B','C'];let T;for(;;){const a=ri(8,25),b=ri(
   dg:{pts:{A,B,C},north:['C'],segs:[{a:'A',b:'C',lab:T.s.B+' km'},{a:'B',b:'C',lab:T.s.A+' km'},{a:'A',b:'B',lab:T.s.C+' km'}],angs:[{v:'C',brg:bB,id:'bB',lab:fBrg(bB),r:18},{v:'C',a:'A',b:'B',id:'ACB',lab:lk('ACB',dp1(ACB)+'°'),r:32},{v:'C',brg:bA,id:'bA',lab:{k:'bA',t:fBrg(bA)},r:44,showIf:'bA'}],nlen:40},
   parts:[{q:'Find ∠<i>ACB</i>.',pre:'∠<i>ACB</i> =',ans:ACB,acc:'1dp',unit:'°',k:'ACB',scaf:[rRule('cos'),...R1.st],sol:R1.sol,hint:'Three sides: cosine rule. AB is opposite ∠ACB.'},
    {q:'Find the bearing of <i>A</i> from <i>C</i>.',pre:'Bearing =',ans:bA,acc:'brg',unit:'°',k:'bA',scaf:[sMC('From <i>C</i>, turning clockwise from North, which do you reach first, <i>A</i> or <i>B</i>?',[`<i>A</i>, so the bearing of <i>A</i> = ${bB}° − ${dp1(ACB)}°`,`<i>B</i>, so the bearing of <i>A</i> = ${bB}° + ${dp1(ACB)}°`],['Look at the diagram: A comes before B.'],{mth:true}),sNum('Work it out.','Bearing =',bA,'brg','°')],sol:[`Bearing of <i>A</i> from <i>C</i> = ${bB}° − ${dp1(ACB)}° ${bB-ACB<0?'+ 360° ':''}= ${fBrg(bA)}`],hint:'Subtract ∠ACB from the bearing of B.'},
-   {q:'Find the area of △<i>ABC</i>.',pre:'Area =',ans:R2.v,acc:'3sf',unit:'km²',scaf:R2.st,sol:R2.sol,hint:'½ × AC × BC × sin ∠ACB.'}]}}
+   {q:'Find the area of △<i>ABC</i>.',pre:'Area =',ans:R2.v,acc:'3sf',unit:'km²',scaf:R2.st,sol:R2.sol,hint:'<span class="fr"><span>1</span><span>2</span></span> × AC × BC × sin ∠ACB.'}]}}
 function gShipToPoint(mode){const b1=ri(20,45),b2=b1+ri(55,85),pq=ri(25,45),pr=ri(55,80),v=ri(20,40);if(b2>160)return gShipToPoint(mode);
  const P=[0,0],Q=bearingPt(P,b1,pq),R=bearingPt(P,b2,pr);const QPR=b2-b1;const QR=Math.sqrt(pq*pq+pr*pr-2*pq*pr*cd(QPR));const PQS=b1,PSQ=180-QPR-b1;const PS=pq*sd(PQS)/sd(PSQ);if(PS>pr-2||PSQ<15)return gShipToPoint(mode);const S=bearingPt(P,b2,PS);const mins=PS/v*60;
  const fPQ=F('PQ','side',pq,'km'),fPR=F('PR','side',pr,'km'),fP=F('QPR','angle',QPR);const R1=rCosSide({x:U('QR','side'),b:fPQ,c:fPR,A:fP,chips:[fPQ,fPR,fP],unit:'km'});
@@ -1408,7 +1509,7 @@ function gADSS(mode){const L=['A','B','C'];let T;for(;;){const a=ri(250,450),b=r
  return{src:'Admiralty Sec Prelim 2025 · P2 Q7',title:'Lighthouse on an island',sheet:'exam',
   stem:`<p>A lighthouse of height ${H} m stands vertically at <i>A</i>. Two boats are at <i>B</i> and <i>C</i>, with <i>AB</i> = ${T.s.C} m, <i>AC</i> = ${T.s.B} m and <i>BC</i> = ${T.s.A} m.</p><p>(a) Calculate angle <i>BAC</i>. (b) Calculate the area of △<i>ABC</i>. (c) The boat at <i>C</i> sails in a straight line towards <i>B</i>. Find the greatest angle of depression of the boat from the top of the lighthouse.</p>`,dg,
   parts:[{q:'Find ∠<i>BAC</i>.',pre:'∠<i>BAC</i> =',ans:R1.v,acc:'1dp',unit:'°',k:'BAC',scaf:[rRule('cos'),...R1.st],sol:R1.sol,hint:'BC is opposite ∠BAC.'},
-   {q:'Find the area of △<i>ABC</i>.',pre:'Area =',ans:R2.v,acc:'3sf',unit:'m²',k:'ar',scaf:R2.st,sol:R2.sol,hint:'½ × AB × AC × sin ∠BAC.'},
+   {q:'Find the area of △<i>ABC</i>.',pre:'Area =',ans:R2.v,acc:'3sf',unit:'m²',k:'ar',scaf:R2.st,sol:R2.sol,hint:'<span class="fr"><span>1</span><span>2</span></span> × AB × AC × sin ∠BAC.'},
    {q:'Find the greatest angle of depression.',pre:'Angle =',ans:dep,acc:'1dp',unit:'°',k:'AX',scaf:[sMC('Where is the boat when the angle of depression is greatest?',['Closest to <i>A</i>: at <i>X</i> on <i>BC</i> with <i>AX</i> ⟂ <i>BC</i>','At <i>C</i>','At <i>B</i>'],['The boat gets closer after leaving C.','B is not the closest point.']),sNum('Find <i>AX</i> from the area.',`<i>AX</i> = ${FR('2 × '+sfx(R2.v,5),T.s.A)} =`,d,'5sf','m'),sNum('Use tan.',`tan<sup>−1</sup>${FR(H,sfx(d,5))} =`,dep,'1dp','°')],sol:[`<i>AX</i> = ${FR('2 × '+sfx(R2.v,5),T.s.A)} = ${sfx(d,5)} m`,`Angle = tan<sup>−1</sup>${FR(H,sfx(d,5))} = ${dp1(dep)}°`],hint:'Closest point is the foot of the perpendicular. Use the area to get AX.'}]}}
 function gFMSS(mode){const bc=ri(12,25),ac=ri(bc+5,bc+18),ad=r1(rf(10,20)),cad=ri(95,120);const ab=Math.sqrt(ac*ac-bc*bc);const DC=Math.sqrt(ad*ad+ac*ac-2*ad*ac*cd(cad));const a1=.5*ab*bc,a2=.5*ac*ad*sd(cad);const xa=ri(30,60),ep=ri(40,65);const yd=ad*td(ep);if(yd>xa-3)return gFMSS(mode);const dep=atd((xa-yd)/ad);
  const B=[0,0],A=[0,ab],C=[bc,0];const th=Math.atan2(C[1]-A[1],C[0]-A[0])/D2R;const D=[A[0]+ad*cd(th+cad),A[1]+ad*sd(th+cad)];
@@ -1417,7 +1518,7 @@ function gFMSS(mode){const bc=ri(12,25),ac=ri(bc+5,bc+18),ad=r1(rf(10,20)),cad=r
   stem:`<p><i>ABCD</i> is a quadrilateral green space on horizontal ground with <i>BC</i> = ${bc} m, <i>AD</i> = ${ad} m, <i>AC</i> = ${ac} m, ∠<i>ABC</i> = 90° and ∠<i>CAD</i> = ${cad}°. <i>XA</i> and <i>YD</i> are vertical poles at <i>A</i> and <i>D</i>, with <i>XA</i> = ${xa} m. The angle of elevation of <i>Y</i> from <i>A</i> is ${ep}°.</p>`,
   dg:{pts:{A,B,C,D},segs:[{a:'A',b:'B',id:'AB',lab:lk('AB',sfx(ab,3)+' m','')},{a:'B',b:'C',lab:bc+' m'},{a:'A',b:'C',lab:ac+' m'},{a:'A',b:'D',lab:ad+' m',t:.62},{a:'D',b:'C',id:'DC',lab:lk('DC',sfx(DC,3)+' m','')}],angs:[{v:'B',a:'A',b:'C',right:true},{v:'A',a:'C',b:'D',id:'CAD',lab:cad+'°'}],polys:[{p:['A','B','C']},{p:['A','C','D'],cls:'dg-fill2'}]},
   parts:[{q:'Calculate <i>DC</i>.',pre:'<i>DC</i> =',ans:DC,acc:'3sf',unit:'m',k:'DC',scaf:[rRule('cos'),...R1.st],sol:R1.sol,hint:'△ACD: two sides and the included angle.'},
-   {q:'Calculate the area of <i>ABCD</i>.',pre:'Area =',ans:a1+a2,acc:'3sf',unit:'m²',k:'AB',scaf:[sNum('△<i>ABC</i> is right-angled at <i>B</i>. Find <i>AB</i>.',`<i>AB</i> = √(${ac}<sup>2</sup> − ${bc}<sup>2</sup>) =`,ab,'5sf','m'),sNum('Area of △<i>ABC</i> = ½ × base × height.',`½ × ${sfx(ab,5)} × ${bc} =`,a1,'5sf','m²'),sNum('Area of △<i>ACD</i> = ½ab sin C.',`½ × ${ac} × ${ad} × sin ${cad}° =`,a2,'5sf','m²'),sNum('Add.','Total =',a1+a2,'3sf','m²')],sol:[`<i>AB</i> = ${sfx(ab,5)} m`,`Area = ½(${sfx(ab,5)})(${bc}) + ½(${ac})(${ad}) sin ${cad}° = ${sfx(a1+a2,3)} m<sup>2</sup>`],hint:'Split along AC.'},
+   {q:'Calculate the area of <i>ABCD</i>.',pre:'Area =',ans:a1+a2,acc:'3sf',unit:'m²',k:'AB',scaf:[sNum('△<i>ABC</i> is right-angled at <i>B</i>. Find <i>AB</i>.',`<i>AB</i> = √(${ac}<sup>2</sup> − ${bc}<sup>2</sup>) =`,ab,'5sf','m'),sNum('Area of △<i>ABC</i> = ${FR(1,2)} × base × height.',`<span class="fr"><span>1</span><span>2</span></span> × ${sfx(ab,5)} × ${bc} =`,a1,'5sf','m²'),sNum('Area of △<i>ACD</i> = <span class="fr"><span>1</span><span>2</span></span><i>ab</i> sin <i>C</i>.',`<span class="fr"><span>1</span><span>2</span></span> × ${ac} × ${ad} × sin ${cad}° =`,a2,'5sf','m²'),sNum('Add.','Total =',a1+a2,'3sf','m²')],sol:[`<i>AB</i> = ${sfx(ab,5)} m`,`Area = <span class="fr"><span>1</span><span>2</span></span>(${sfx(ab,5)})(${bc}) + <span class="fr"><span>1</span><span>2</span></span>(${ac})(${ad}) sin ${cad}° = ${sfx(a1+a2,3)} m<sup>2</sup>`],hint:'Split along AC.'},
    {q:'Calculate the height of <i>YD</i>.',pre:'<i>YD</i> =',ans:yd,acc:'3sf',unit:'m',scaf:[sNum('△<i>ADY</i> is right-angled at <i>D</i>.',`<i>YD</i> = ${ad} tan ${ep}° =`,yd,'3sf','m')],sol:[`<i>YD</i> = ${ad} tan ${ep}° = ${sfx(yd,3)} m`],hint:'tan '+ep+'° = YD / AD.'},
    {q:'Calculate the angle of depression of <i>Y</i> from <i>X</i>.',pre:'Angle =',ans:dep,acc:'1dp',unit:'°',scaf:[sNum('Vertical drop from <i>X</i> to <i>Y</i>.',`${xa} − ${sfx(yd,5)} =`,xa-yd,'5sf','m'),sNum('Horizontal distance is <i>AD</i>. Use tan.',`tan<sup>−1</sup>${FR(sfx(xa-yd,5),ad)} =`,dep,'1dp','°')],sol:[`Angle = tan<sup>−1</sup>${FR(sfx(xa-yd,5),ad)} = ${dp1(dep)}°`],hint:'tan θ = (XA − YD) / AD.'}]}}
 function gExamField(mode){/* reuses the elevation and bearings diagrams: a field with a mast, asked part by part */const q=gTowerSine(mode);q.sheet='exam';q.src='Exam style · reuses Textbook 3B Ch 7 Exercise 7C Q5';q.title='Tower beside a field';
@@ -1490,6 +1591,151 @@ function keep5(q){const J=o=>JSON.stringify(o,(k,v)=>typeof v==='function'?undef
  return q}
 (()=>{const wrap=g=>{if(g.k5)return g;const w=mode=>keep5(g(mode));Object.defineProperty(w,'name',{value:g.name});w.k5=true;return w};const map=new Map();
  for(const t in GENS)for(const m in GENS[t])GENS[t][m]=GENS[t][m].map(g=>{if(!map.has(g))map.set(g,wrap(g));return map.get(g)})})();
+/* ================= Explore: one set of live demos per tab =================
+   Every demo has init() for its state, svg(s) for the picture, side(s) for the panel, and optional drag(p,s).
+   The picture is 560 × 400. Dragging redraws the picture and the live readings only. */
+const EXD={card:{},s:null,id:null};
+const X2=(p)=>p[0].toFixed(1)+' '+p[1].toFixed(1);
+const xl=(a,b,st)=>`<path d="M${X2(a)}L${X2(b)}" fill="none" ${st||'stroke="var(--ink)" stroke-width="2"'}/>`;
+const xt=(p,t,o)=>`<text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" class="xt" text-anchor="middle" ${o||''}>${t}</text>`;
+const xpg=(P,o)=>`<path d="M${P.map(X2).join('L')}Z" ${o}/>`;
+const xh=(p,n)=>`<g class="xh" data-h="${n||0}"><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="22" fill="transparent"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="10" fill="var(--sel)" stroke="#fff" stroke-width="3"/></g>`;
+const DASH='stroke="var(--ink-soft)" stroke-width="1.8" stroke-dasharray="6 5"';
+/* arc at v from direction a to direction b (degrees, anticlockwise, y up), with a label */
+function xa(v,a,b,r,t,c,lr){const p=d=>[v[0]+r*cd(d),v[1]-r*sd(d)],m=(a+b)/2;const pts=[];const n=Math.max(6,Math.ceil(Math.abs(b-a)/6));for(let i=0;i<=n;i++)pts.push(p(a+(b-a)*i/n));
+ return`<path d="M${X2(v)}L${pts.map(X2).join('L')}Z" fill="${c}" fill-opacity=".2"/><path d="M${pts.map(X2).join('L')}" fill="none" stroke="${c}" stroke-width="2.4"/>`+(t?xt([v[0]+(lr||r+22)*cd(m),v[1]-(lr||r+22)*sd(m)+5],t,`fill="${c}"`):'')}
+const xr=(p,ux,uy,k=12)=>`<path d="M${X2([p[0]+ux[0]*k,p[1]+ux[1]*k])}L${X2([p[0]+(ux[0]+uy[0])*k,p[1]+(ux[1]+uy[1])*k])}L${X2([p[0]+uy[0]*k,p[1]+uy[1]*k])}" fill="none" stroke="var(--c1)" stroke-width="2"/>`;
+const xd=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const xdir=(a,b)=>(Math.atan2(a[1]-b[1],b[0]-a[0])/D2R+360)%360;
+const xs=(k,l,a,b,st,v,u='')=>`<label class="xsl"><span>${l}: <b data-xv="${k}">${v}${u}</b></span><input type="range" data-xs="${k}" data-u="${u}" min="${a}" max="${b}" step="${st}" value="${v}"></label>`;
+const xeq=t=>`<div class="xeq">${t}</div>`,xi=t=>`<p class="fb info">${t}</p>`,xgo=t=>`<p class="fb good"><b>✓</b> ${t}</p>`;
+const clp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const V_=s=>`<i>${s}</i>`;
+const EXL={
+rules:[
+ {id:'sine',name:'Why the sine rule works',init:()=>({C:[210,120]}),
+  svg(s){const A=[70,335],B=[490,335],C=s.C,H=[C[0],335],u=42;const a=xd(B,C)/u,b=xd(A,C)/u,AA=xdir(A,C),BB=180-xdir(B,C);const mid=(p,q,dx,dy)=>[(p[0]+q[0])/2+dx,(p[1]+q[1])/2+dy];
+   return xpg([A,B,C],'fill="var(--acc)" fill-opacity=".08" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"')+xl(C,H,'stroke="var(--c3)" stroke-width="2.6" stroke-dasharray="7 5"')+xr(H,[H[0]<470?1:-1,0],[0,-1])+xa(A,0,AA,34,'','var(--c2)')+xa(B,180-BB,180,34,'','var(--c1)')
+    +xt([A[0]-14,A[1]+18],V_x('A'))+xt([B[0]+14,B[1]+18],V_x('B'))+xt([C[0],C[1]-20],V_x('C'))+xt(mid(A,C,-16,-6),V_x('b'),'fill="var(--c1)"')+xt(mid(B,C,16,-6),V_x('a'),'fill="var(--c2)"')+xt([280,362],V_x('c'))+xt([C[0]+16,(C[1]+335)/2],V_x('h'),'fill="var(--c3)"')+xh(C)},
+  read(s){const A=[70,335],B=[490,335],C=s.C,u=42,a=xd(B,C)/u,b=xd(A,C)/u,c=10,h=(335-C[1])/u,AA=xdir(A,C),BB=180-xdir(B,C),CC=180-AA-BB;const n=x=>sfx(x,3);
+   return`<p>${V_('b')} = ${n(b)}, ${V_('a')} = ${n(a)}, ${V_('c')} = 10.0<br>∠${V_('A')} = ${dp1(AA)}°, ∠${V_('B')} = ${dp1(BB)}°, ∠${V_('C')} = ${dp1(CC)}°</p>`+xeq(`${V_('h')} = ${V_('b')} sin ${V_('A')} = ${n(h)}`)+xeq(`${V_('h')} = ${V_('a')} sin ${V_('B')} = ${n(h)}`)+xeq(`${FR(V_('a'),'sin '+V_('A'))} = ${n(a/sd(AA))} &nbsp; ${FR(V_('b'),'sin '+V_('B'))} = ${n(b/sd(BB))} &nbsp; ${FR(V_('c'),'sin '+V_('C'))} = ${n(c/sd(CC))}`)},
+  side:()=>`<p>Drag ${V_('C')}. The height ${V_('h')} belongs to two right-angled triangles, so you can find it in two ways.</p><div data-live></div>`+xi(`Both give the same ${V_('h')}, so ${V_('b')} sin ${V_('A')} = ${V_('a')} sin ${V_('B')}. Divide both sides by sin ${V_('A')} sin ${V_('B')} to get ${FR(V_('a'),'sin '+V_('A'))} = ${FR(V_('b'),'sin '+V_('B'))}. All three fractions stay equal however you drag.`),
+  drag(p,s){s.C=[clp(p[0],95,465),clp(p[1],50,270)]}},
+ {id:'cos',name:'Cosine rule and Pythagoras',init:()=>({A:60}),
+  svg(s){const A=[230,215],u=26,B=[A[0]+7*u,A[1]],C=[A[0]+5*u*cd(s.A),A[1]-5*u*sd(s.A)],a2=74-70*cd(s.A),k=3.3,cor=-70*cd(s.A);
+   return xpg([A,B,C],'fill="var(--acc)" fill-opacity=".08" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"')+xl(B,C,'stroke="var(--c1)" stroke-width="4"')+(Math.abs(s.A-90)<.01?xr(A,[1,0],[0,-1],16):xa(A,0,s.A,30,fDeg(s.A),'var(--c3)',56))
+    +xt([A[0]-12,A[1]+20],V_x('A'))+xt([B[0]+14,B[1]+16],V_x('B'))+xt([(A[0]+B[0])/2,A[1]+22],V_x('c')+' = 7')+xt([(A[0]+C[0])/2-26*sd(s.A)-4,(A[1]+C[1])/2-26*cd(s.A)+4],V_x('b')+' = 5')+xt([(B[0]+C[0])/2+16,(B[1]+C[1])/2-10],V_x('a'),'fill="var(--c1)"')
+    +`<rect x="40" y="272" width="${74*k}" height="30" fill="var(--c2)" fill-opacity=".35" stroke="var(--c2)"/>`+xt([40+37*k,293],V_x('b')+sup2x+' + '+V_x('c')+sup2x+' = 74')
+    +(cor>=0?`<rect x="${40+74*k}" y="272" width="${cor*k}" height="30" fill="var(--c4)" fill-opacity=".5" stroke="var(--c4)"/>`:`<rect x="${40+(74+cor)*k}" y="306" width="${-cor*k}" height="14" fill="var(--c4)" fill-opacity=".5" stroke="var(--c4)"/>`)
+    +`<rect x="40" y="334" width="${a2*k}" height="30" fill="var(--c1)" fill-opacity=".3" stroke="var(--c1)"/>`+xt([40+Math.max(a2*k/2,42),355],V_x('a')+sup2x+' = '+sfx(a2,3))+xh(C)},
+  read(s){const c=-70*cd(s.A),a2=74+c;return xeq(`${V_('a')}<sup>2</sup> = 5<sup>2</sup> + 7<sup>2</sup> − 2(5)(7) cos ${fDeg(s.A)} = ${sfx(a2,4)}`)+(Math.abs(s.A-90)<.01?xgo(`cos 90° = 0, so the correction vanishes and you are left with <b>Pythagoras’ theorem</b>.`):s.A<90?`<p>∠${V_('A')} is <b>acute</b>: cos ${V_('A')} is positive, so you <b>take away</b> ${sfx(-c,3)} (orange). ${V_('a')} is shorter than in a right-angled triangle.</p>`:`<p>∠${V_('A')} is <b>obtuse</b>: cos ${V_('A')} is negative, so you <b>add</b> ${sfx(c,3)} (orange). ${V_('a')} is longer than in a right-angled triangle.</p>`)},
+  side:s=>`<p>The sides ${V_('b')} and ${V_('c')} stay the same. Drag ${V_('C')} to open or close the angle between them, and compare the bars.</p>${xs('A','Angle A',20,160,1,s.A,'°')}<div data-live></div>`+xi(`The cosine rule is Pythagoras’ theorem with a correction, − 2${V_('bc')} cos ${V_('A')}, for angles that are not 90°.`),
+  drag(p,s){let a=Math.round(Math.atan2(215-p[1],p[0]-230)/D2R);if(a<-90)a=160;a=clp(a,20,160);s.A=Math.abs(a-90)<3?90:a}},
+ {id:'two',name:'Same sine, two angles',init:()=>({t:40}),
+  svg(s){const O=[280,320],r=210,p=t=>[O[0]+r*cd(t),O[1]-r*sd(t)],t=s.t,P=p(t),Q=p(180-t);
+   return xl([45,320],[515,320])+`<path d="M70 320A210 210 0 0 1 490 320" fill="none" ${DASH}/>`+xl(O,P,'stroke="var(--c2)" stroke-width="3"')+xl(O,Q,'stroke="var(--c1)" stroke-width="3"')+xl(P,[P[0],320],'stroke="var(--c3)" stroke-width="3"')+xl(Q,[Q[0],320],'stroke="var(--c3)" stroke-width="3"')+xl(P,Q,DASH)
+    +xa(O,0,t,40,fDeg(t),'var(--c2)',66)+xa(O,0,180-t,74,'','var(--c1)')+xt([O[0]-62*cd(t/2+8)*.9,O[1]-96*sd(clp(90+t/2,100,150))-4],fDeg(180-t),'fill="var(--c1)"')+xt([P[0]+(t<80?22:26),(P[1]+320)/2],'sin','fill="var(--c3)"')+xt([Q[0]-24,(Q[1]+320)/2],'sin','fill="var(--c3)"')+xh(P)},
+  read(s){const t=s.t;return`<table class="xtab"><tr><th></th><th>${fDeg(t)}</th><th>${fDeg(180-t)}</th></tr><tr><th>sin</th><td>${sfx(sd(t),4)}</td><td>${sfx(sd(t),4)}</td></tr><tr><th>cos</th><td>${t===90?'0':sfx(cd(t),4)}</td><td>${t===90?'0':sfx(-cd(t),4)}</td></tr></table>`},
+  side:s=>`<p>Drag the point. Both radii reach the same height, so both angles have the <b>same sine</b>.</p>${xs('t','Angle',5,90,1,s.t,'°')}<div data-live></div>`+xi(`sin(180° − θ) = sin θ but cos(180° − θ) = −cos θ. Your calculator’s sin<sup>−1</sup> only gives the acute angle. If the question says the angle is <b>obtuse</b>, use 180° − (calculator answer). cos<sup>−1</sup> gives an obtuse angle by itself.`),
+  drag(p,s){let a=Math.round(Math.atan2(320-p[1],p[0]-280)/D2R);if(a<-90)a=180;a=clp(a,0,180);if(a>90)a=180-a;s.t=clp(a,5,90)}}],
+area:[
+ {id:'half',name:'Where ½ab sin C comes from',init:()=>({C:50,seen:{}}),
+  svg(s){const C=[170,250],u=34,B=[C[0]+8*u,250],A=[C[0]+6*u*cd(s.C),250-6*u*sd(s.C)],H=[A[0],250];const gx=t=>60+t*2.44,gy=v=>385-v*3.6;let g='';for(let t=0;t<=180;t+=3)g+=(t?'L':'M')+gx(t).toFixed(1)+' '+gy(24*sd(t)).toFixed(1);
+   return xpg([A,B,C],'fill="var(--c2)" fill-opacity=".18" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"')+(H[0]<C[0]?xl(H,C,DASH):'')+xl(A,H,'stroke="var(--c3)" stroke-width="2.6" stroke-dasharray="7 5"')+xa(C,0,s.C,28,fDeg(s.C),'var(--c1)',54)
+    +xt([C[0]-6,C[1]+20],V_x('C'))+xt([B[0]+14,B[1]+16],V_x('B'))+xt([(C[0]+B[0])/2+20,272],V_x('a')+' = 8 cm')+xt([(A[0]+C[0])/2-34*sd(s.C)-6,(A[1]+C[1])/2-30*cd(s.C)],V_x('b')+' = 6 cm')
+    +`<path d="${g}" fill="none" stroke="var(--c2)" stroke-width="2.4"/><path d="M60 385H505M${gx(90)} 385v-88" stroke="var(--ink-soft)" fill="none" stroke-dasharray="4 4"/><circle cx="${gx(s.C)}" cy="${gy(24*sd(s.C))}" r="7" fill="var(--c2)"/>`+xt([40,300],'area','font-size="13"')+xt([gx(90)+16,397],'90°','font-size="13"')+xh(A)},
+  read(s){const h=6*sd(s.C),v=24*sd(s.C);return xeq(`height = 6 sin ${fDeg(s.C)} = ${sfx(h,3)} cm`)+xeq(`Area = ${FR(1,2)} × 8 × ${sfx(h,3)} = ${sfx(v,3)} cm<sup>2</sup>`)+(s.C===90?xgo('The area is largest when the two sides are <b>perpendicular</b>, because sin 90° = 1.'):`<p>${fDeg(180-s.C)} would give the same area. Try it.</p>`)},
+  side:s=>`<p>The two sides stay the same length. Drag ${V_('A')} and watch the height, the area and the point on the graph.</p>${xs('C','Angle C',10,170,1,s.C,'°')}<div data-live></div>`+xi(`Area = ${FR(1,2)} × base × height = ${FR(1,2)}${V_('ab')} sin ${V_('C')}. ${V_('C')} must be the angle <b>between</b> the two sides. When you work backwards from an area there can be two angles, one acute and one obtuse.`),
+  drag(p,s){let a=Math.round(Math.atan2(250-p[1],p[0]-170)/D2R);if(a<-90)a=170;a=clp(a,10,170);s.C=Math.abs(a-90)<2?90:a}},
+ {id:'perp',name:'Shortest distance',init:()=>({k:.15}),
+  svg(s){const A=[60,310],B=[500,310],C=[330,90],D=[A[0]+(B[0]-A[0])*s.k,310],on=Math.abs(D[0]-C[0])<1.5;
+   return xpg([A,B,C],'fill="var(--acc)" fill-opacity=".08" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"')+xl(C,D,`stroke="${on?'var(--ok)':'var(--sel)'}" stroke-width="4"`)+(on?xr(D,[-1,0],[0,-1]):'')+xt([48,332],V_x('A'))+xt([512,332],V_x('B'))+xt([330,74],V_x('C'))+xt([D[0],348],V_x('D'))+xh(D)},
+  read(s){const d=xd([60+440*s.k,310],[330,90])/22;const on=Math.abs(60+440*s.k-330)<1.5;return xeq(`${V_('CD')} = ${sfx(d,4)} m`)+(on?xgo(`This is the shortest: ${V_('CD')} is <b>perpendicular</b> to ${V_('AB')}.`):'<p>Can you make it shorter?</p>')},
+  side:()=>`<p>${V_('AB')} is a road. Drag ${V_('D')} along it to find the shortest walk from ${V_('C')}.</p><div data-live></div>`+xi(`Shortest distance from ${V_('C')} to ${V_('AB')} means the perpendicular height. Find it from the area, ${FR(1,2)} × ${V_('AB')} × ${V_('h')} = Area, or from a right-angled triangle, ${V_('h')} = ${V_('AC')} sin ${V_('A')}.`),
+  drag(p,s){let x=clp(p[0],60,500);if(Math.abs(x-330)<7)x=330;s.k=(x-60)/440}}],
+elev:[
+ {id:'look',name:'Looking up, looking down',init:()=>({x:117.6,h:30}),
+  svg(s){const g=340,X=[s.x,g],T=[440,g-s.h*5.2],F=[440,g],t=xdir(X,T);
+   return`<rect x="0" y="${g}" width="560" height="60" fill="var(--earth)" fill-opacity=".35"/>`+xl([10,g],[550,g])+`<rect x="440" y="${T[1]}" width="44" height="${F[1]-T[1]}" fill="var(--acc-soft)" stroke="var(--ink)" stroke-width="2"/>`+xl(T,[40,T[1]],DASH)+xl(X,T,'stroke="var(--sel)" stroke-width="3"')+xa(X,0,t,46,'','var(--c2)')+xa(T,180,180+t,46,'','var(--c1)')+xt([X[0]+76*cd(t/2),X[1]-76*sd(t/2)+5],dp1(t)+'°','fill="var(--c2)"')+xt([T[0]-80*cd(t/2),T[1]+80*sd(t/2)+5],dp1(t)+'°','fill="var(--c1)"')
+    +xt([110,T[1]-9],'horizontal','font-size="13"')+xt([462,T[1]-10],V_x('T'))+xt([(s.x+440)/2,g+24],Math.round((440-s.x)/5.2)+' m')+xt([512,(T[1]+g)/2],s.h+' m')+xr(F,[-1,0],[0,-1])+xh(X)},
+  read(s){const d=Math.round((440-s.x)/5.2),t=atd(s.h/d);return xeq(`tan θ = ${FR(s.h,d)}, so θ = ${dp1(t)}°`)+`<p><b style="color:var(--c2)">Angle of elevation</b> of ${V_('T')} from the person = <b style="color:var(--c1)">angle of depression</b> of the person from ${V_('T')}.</p>`},
+  side:s=>`<p>Drag the person towards the building. What happens to the angle of elevation?</p>${xs('h','Height of building',12,55,1,s.h,' m')}<div data-live></div>`+xi('Both angles start from a <b>horizontal</b> line. They are equal because the two horizontal lines are parallel (alternate angles). The angle of depression is <b>not</b> the angle between the line of sight and the wall.'),
+  drag(p,s){s.x=440-5.2*Math.round((440-clp(p[0],30,398))/5.2)}},
+ {id:'eye',name:'Remember the eye level',init:()=>({e:1.6,t:40}),
+  svg(s){const g=350,k=15,ex=120,T=[430,g-(s.e+20*td(s.t))*k*.66],E=[ex,g-s.e*k];const y=E[1],top=E[1]-310*td(s.t)*.66;
+   return`<rect x="0" y="${g}" width="560" height="50" fill="var(--earth)" fill-opacity=".35"/>`+xl([10,g],[550,g])+xl(E,[ex,g],'stroke="var(--c1)" stroke-width="6"')+`<circle cx="${ex}" cy="${y-9}" r="9" fill="var(--c1)"/>`+xl([430,g],[430,top],'stroke="var(--ink)" stroke-width="5"')+xl(E,[430,y],DASH)+xl(E,[430,top],'stroke="var(--sel)" stroke-width="3"')+xl([452,y],[452,g],'stroke="var(--c1)" stroke-width="4"')+xl([452,top],[452,y],'stroke="var(--c2)" stroke-width="4"')+xt([495,(top+y)/2+5],sfx(20*td(s.t),3)+' m','fill="var(--c2)"')+xt([495,(y+g)/2+6],s.e+' m','fill="var(--c1)"')+xt([275,g+24],'20 m')+xa(E,0,xdir(E,[430,top]),52,'','var(--c2)')+xt([ex+98,y-12],fDeg(s.t),'fill="var(--c2)"')+xr([430,y],[-1,0],[0,-1])},
+  read:s=>xeq(`20 tan ${fDeg(s.t)} = ${sfx(20*td(s.t),5)} m`)+xeq(`Height = ${sfx(20*td(s.t),5)} + ${s.e} = ${sfx(20*td(s.t)+s.e,3)} m`),
+  side:s=>`<p>The right-angled triangle starts at the person’s <b>eyes</b>, not at the ground.</p>${xs('t','Angle of elevation',15,50,1,s.t,'°')}${xs('e','Eye level',0,3,.1,s.e,' m')}<div data-live></div>`+xi('Use tan to find the part above eye level, then add the eye level at the end.')}],
+bear:[
+ {id:'turn',name:'Bearings there and back',init:()=>({b:60,go:0}),
+  svg(s){const A=[280,215],r=140,B=[A[0]+r*sd(s.b),A[1]-r*cd(s.b)],bk=(s.b+180)%360;const cw=(v,b,R,c)=>xa(v,90-b,90,R,'',c);const N=(p)=>xl([p[0],p[1]+30],[p[0],p[1]-62],'stroke="var(--ink-soft)" stroke-width="1.8"')+`<path d="M${p[0]-5} ${p[1]-54}l5 -9l5 9" fill="none" stroke="var(--ink-soft)" stroke-width="1.8"/>`+xt([p[0],p[1]-68],'N','font-size="14"');
+   return N(A)+N(B)+cw(A,s.b,34,'var(--c2)')+cw(B,bk,26,'var(--c1)')+xl(A,B,'stroke="var(--ink)" stroke-width="3"')+xt([A[0]+24*sd(s.b/2+180),A[1]-24*cd(s.b/2+180)+5],V_x('A'))+xt([B[0]+26*sd(bk/2+180),B[1]-26*cd(bk/2+180)+5],V_x('B'))+xt([A[0]+56*sd(s.b/2),A[1]-56*cd(s.b/2)+5],fBrg(s.b),'fill="var(--c2)"')+xt([B[0]+52*sd(bk/2),B[1]-52*cd(bk/2)+5],fBrg(bk),'fill="var(--c1)"')+xh(B)},
+  read(s){const t=[50,135,235,310],bk=(s.b+180)%360,T=t[s.go%4],hit=s.b===T;return xeq(`Bearing of ${V_('B')} from ${V_('A')} = ${fBrg(s.b)}`)+xeq(`Bearing of ${V_('A')} from ${V_('B')} = ${fBrg(s.b)} ${s.b<180?'+':'−'} 180° = ${fBrg(bk)}`)+(hit?xgo(`${V_('B')} is on a bearing of ${fBrg(T)} from ${V_('A')}. <button class="btn small" type="button" data-xb="go">Next target</button>`):`<p><b>Challenge:</b> put ${V_('B')} on a bearing of <b>${fBrg(T)}</b> from ${V_('A')}.</p>`)},
+  side:s=>`<p>Drag ${V_('B')} around ${V_('A')}. Start at North and turn <b>clockwise</b>.</p>${xs('b','Bearing of B from A',0,359,1,s.b,'°')}<div data-live></div>`+xi('“From” tells you where to stand and draw the North line. The two North lines are parallel, so the return bearing differs by exactly 180°. Always write three figures, such as 050°.'),
+  btn(b,s){if(b==='go')s.go++},
+  drag(p,s){let b=(Math.round(Math.atan2(p[0]-280,215-p[1])/D2R)+360)%360;s.b=b}},
+ {id:'inside',name:'Angle inside the triangle',init:()=>({p:50,q:140}),
+  svg(s){const A=[110,250],r=165,B=[A[0]+r*sd(s.p),A[1]-r*cd(s.p)],r2=150,C=[B[0]+r2*sd(s.q),B[1]-r2*cd(s.q)];const N=p=>xl([p[0],p[1]+46],[p[0],p[1]-56],'stroke="var(--ink-soft)" stroke-width="1.8"')+`<path d="M${p[0]-5} ${p[1]-48}l5 -9l5 9" fill="none" stroke="var(--ink-soft)" stroke-width="1.8"/>`+xt([p[0],p[1]-62],'N','font-size="14"');
+   return xpg([A,B,C],'fill="var(--acc)" fill-opacity=".08" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"')+N(A)+N(B)+xa(A,90-s.p,90,34,fDeg(s.p),'var(--c2)',56)+xa(B,270-s.p-0,270,30,'','var(--c2)')+xa(B,270,450-s.q,38,'','var(--c4)')+xt([A[0]-16,A[1]+18],V_x('A'))+xt([B[0]-18,B[1]-6],V_x('B'))+xt([C[0]+16,C[1]+14],V_x('C'))},
+  read(s){return xeq(`<span style="color:var(--c2)">alternate angle at ${V_('B')} = ${fDeg(s.p)}</span>`)+xeq(`<span style="color:var(--c4)">180° − ${fDeg(s.q)} = ${fDeg(180-s.q)}</span>`)+xeq(`∠${V_('ABC')} = ${fDeg(s.p)} + ${fDeg(180-s.q)} = ${fDeg(s.p+180-s.q)}`)},
+  side:s=>`<p>A ship sails from ${V_('A')} to ${V_('B')}, then turns to ${V_('C')}. Extend the North line below ${V_('B')} to split ∠${V_('ABC')} into two parts.</p>${xs('p','Bearing of B from A',20,80,1,s.p,'°')}${xs('q','Bearing of C from B',100,170,1,s.q,'°')}<div data-live></div>`+xi(`Now you know two sides and the angle between them, so the cosine rule gives ${V_('AC')}.`)}],
+td:[
+ {id:'box',name:'Pull a triangle out of a cuboid',init:()=>({r:28,t:1}),
+  svg(s){const {P,q}=xbox(s.r),E=[['A','B'],['B','C'],['C','D'],['D','A'],['E','F'],['F','G'],['G','H'],['H','E'],['A','E'],['B','F'],['C','G'],['D','H']],T=XTRI[s.t];
+   return E.map(([a,b])=>xl(P[a],P[b],a==='D'||b==='D'?DASH:'stroke="var(--ink)" stroke-width="1.8"')).join('')+xpg(T.v.map(k=>P[k]),'fill="var(--c4)" fill-opacity=".32" stroke="var(--sel)" stroke-width="3" stroke-linejoin="round"')+Object.keys(P).map(k=>xt([P[k][0]+(P[k][0]<280?-13:13),P[k][1]+('EFGH'.includes(k)?-8:18)],V_x(k))).join('')},
+  read(s){const T=XTRI[s.t],L=T.l;const u=150/Math.max(L[0],L[1]),R=[36,170],A=[36+L[0]*u,170],B=[36,170-L[1]*u];
+   return`<svg viewBox="0 ${B[1]-26} 330 ${226-B[1]}" class="xflat" role="img" aria-label="The triangle laid flat">${xpg([R,A,B],'fill="var(--c4)" fill-opacity=".25" stroke="var(--sel)" stroke-width="2.6"')}${xr(R,[1,0],[0,-1])}${xt([22,188],V_x(T.n[0]))}${xt([A[0]+14,184],V_x(T.n[1]))}${xt([26,B[1]-6],V_x(T.n[2]))}${xt([(R[0]+A[0])/2,190],T.t[0],'font-size="15"')}${xt([R[0]-16,(R[1]+B[1])/2],T.t[1],'font-size="15"')}</svg>${T.w.map(xeq).join('')}`},
+  side:s=>`<p>The cuboid is 6 cm by 4 cm by 3 cm. Pick a triangle, turn the solid, then use the flat copy.</p><div class="chips">${XTRI.map((T,i)=>`<button type="button" class="chip" data-xb="t${i}" aria-pressed="${s.t===i}"><span>△${V_(T.v.join(''))}</span></button>`).join('')}</div>${xs('r','Turn the cuboid',10,70,1,s.r,'°')}<div data-live></div>`+xi('Angles look wrong in a 3D drawing. A <b>vertical</b> edge meets every line on the base at 90°, so the triangle is right-angled there. Draw it flat, then use Pythagoras’ theorem and SOH-CAH-TOA.'),
+  btn(b,s){s.t=+b[1]}},
+ {id:'great',name:'Greatest angle of elevation',init:()=>({k:.08,best:0}),
+  svg(s){const P=[60,300],R=[500,240],Q=[300,90],X=[P[0]+(R[0]-P[0])*s.k,P[1]+(R[1]-P[1])*s.k],d=xd(X,Q)/10,t=atd(8/d),on=Math.abs(s.k-xfoot)<.004;const u=nv(P,R),w=[-u[1],u[0]];
+   return xpg([P,Q,R],'fill="var(--c2)" fill-opacity=".12" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"')+xl(Q,[300,30],'stroke="var(--c1)" stroke-width="6"')+`<circle cx="300" cy="28" r="8" fill="var(--c4)"/>`+xl(X,Q,`stroke="${on?'var(--ok)':'var(--sel)'}" stroke-width="3.5"`)+(on?xr(X,[-u[0],-u[1]],[-w[0]*(w[1]>0?1:-1),-w[1]*(w[1]>0?1:-1)]):'')+xt([44,314],V_x('P'))+xt([518,250],V_x('R'))+xt([328,92],V_x('Q'))+xt([X[0]+6,X[1]+30],V_x('X'))
+    +xl([90,385],[90+d*7,385])+xl([90+d*7,385],[90+d*7,385-56],'stroke="var(--c1)" stroke-width="4"')+xl([90,385],[90+d*7,329],'stroke="var(--sel)" stroke-width="2.4"')+xt([90+d*7+34,362],'8 m','font-size="14"')+xt([70,390],V_x('X'))+xt([90+d*3.5,399],sfx(d,3)+' m','font-size="13"')+xh(X)},
+  read(s){const X=[60+440*s.k,300-60*s.k],d=xd(X,[300,90])/10,t=atd(8/d),on=Math.abs(s.k-xfoot)<.004;return xeq(`tan θ = ${FR(8,sfx(d,4))}, so θ = ${dp1(t)}°`)+(on?xgo(`Greatest angle. ${V_('QX')} is perpendicular to ${V_('PR')}, so ${V_('X')} is as close to the lamp post as possible.`):'<p>Can you find a point with a bigger angle?</p>')},
+  side:()=>`<p>A lamp post 8 m tall stands at ${V_('Q')}. Walk along ${V_('PR')} by dragging ${V_('X')}. The small triangle below shows your view of the lamp post.</p><div data-live></div>`+xi(`The height never changes, so the angle is greatest when the ground distance ${V_('QX')} is <b>shortest</b>. First find the perpendicular distance from ${V_('Q')} to ${V_('PR')}, then use tan.`),
+  drag(p,s){const u=[440,-60];let k=clp(((p[0]-60)*u[0]+(p[1]-300)*u[1])/(440*440+3600),0,1);if(Math.abs(k-xfoot)<.018)k=xfoot;s.k=k}}],
+exam:[
+ {id:'which',name:'Which rule?',init:()=>({i:0,ord:shuffle(XQ.map((_,i)=>i)),bad:[],ok:false,n:0,f:0}),
+  svg(s){const q=XQ[s.ord[s.i]],P=q.p,c=[(P[0][0]+P[1][0]+P[2][0])/3,(P[0][1]+P[1][1]+P[2][1])/3];let h=xpg(P,'fill="var(--acc)" fill-opacity=".08" stroke="var(--ink)" stroke-width="2.6" stroke-linejoin="round"');
+   [[1,2],[0,2],[0,1]].forEach(([a,b],i)=>{const t=q.s[i];if(!t)return;const m=[(P[a][0]+P[b][0])/2,(P[a][1]+P[b][1])/2],n=nv(c,m);h+=xt([m[0]+n[0]*30,m[1]+n[1]*24+6],t,`fill="${t==='?'?'var(--c1)':'var(--ink)'}" font-size="20"`)});
+   q.a.forEach((t,i)=>{if(!t)return;const v=P[i],o=[0,1,2].filter(k=>k!==i);if(t==='90'){h+=xr(v,nv(v,P[o[0]]),nv(v,P[o[1]]),16);return}let a=xdir(v,P[o[0]]),b=xdir(v,P[o[1]]);if(((b-a)+360)%360>180)[a,b]=[b,a];if(b<a)b+=360;h+=xa(v,a,b,34,t,t==='?'?'var(--c1)':'var(--c2)',62)});
+   return h+(q.area?xt([c[0],c[1]+8],q.area,'font-size="17"'):'')},
+  side(s){const q=XQ[s.ord[s.i]],O=['sine','cos','area','right','pyth'];return`<p><b>${q.t||'You need the value marked “?”.'}</b> What would you use first?</p><div class="chips">${O.map(o=>`<button type="button" class="chip ${s.bad.includes(o)?'bad':s.ok&&o===q.r?'good':''}" data-xb="${o}" ${s.ok||s.bad.includes(o)?'disabled':''}><span>${o==='area'?`Area = ${FR(1,2)}${V_('ab')} sin ${V_('C')}`:RULE_OPTS[o]}</span></button>`).join('')}</div>${s.bad.length&&!s.ok?`<p class="fb bad">${XWHY[s.bad[s.bad.length-1]]}</p>`:''}${s.ok?xgo(q.w)+`<div class="row"><button class="btn primary" type="button" data-xb="next">Next triangle</button><span class="help">${s.f} right first time out of ${s.n}</span></div>`:''}
+   <div class="xflow"><b>Ask in this order</b><ol><li>Is there a right angle? Use SOH-CAH-TOA, or Pythagoras’ theorem for three sides.</li><li>Is it about area? Use ${FR(1,2)}${V_('ab')} sin ${V_('C')}.</li><li>Do you have a side and its opposite angle? Use the sine rule.</li><li>Otherwise (two sides and the angle between, or three sides) use the cosine rule.</li></ol></div>`},
+  btn(b,s){const q=XQ[s.ord[s.i]];if(b==='next'){s.i=(s.i+1)%XQ.length;s.bad=[];s.ok=false}else if(b===q.r){s.ok=true;s.n++;if(!s.bad.length)s.f++}else s.bad.push(b)},full:1}]};
+/* italic letters inside SVG text */
+function V_x(t){return`<tspan font-style="italic">${t}</tspan>`}
+const sup2x='<tspan dx="2">²</tspan>';
+const nv=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l,(b[1]-a[1])/l]};
+const xfoot=(240*440+(-210)*(-60))/(440*440+3600);
+/* cuboid 6 × 4 × 3 seen from above, turned by r degrees */
+function xbox(r){const W={A:[0,0,0],B:[6,0,0],C:[6,4,0],D:[0,4,0],E:[0,0,3],F:[6,0,3],G:[6,4,3],H:[0,4,3]},P={};for(const k in W){const[x,y,z]=W[k],X=x-3,Y=y-2;const px=X*cd(r)-Y*sd(r),py=X*sd(r)+Y*cd(r);P[k]=[280+px*44,215-py*44*.42-(z-1.5)*44*.95]}return{P}}
+const XTRI=[{v:['A','B','C'],n:['B','A','C'],l:[6,4],t:['6 cm','4'],w:[`${V_('AC')}<sup>2</sup> = 6<sup>2</sup> + 4<sup>2</sup> = 52`,`${V_('AC')} = 7.2111 cm (to 5 s.f.)`]},
+ {v:['A','C','G'],n:['C','A','G'],l:[Math.sqrt(52),3],t:['7.2111 cm','3'],w:[`tan ∠${V_('GAC')} = ${FR(3,'7.2111')}`,`∠${V_('GAC')} = 22.6° (to 1 d.p.)`]},
+ {v:['A','B','G'],n:['B','A','G'],l:[6,5],t:['6 cm','5'],w:[`${V_('BG')} = 5 cm (from △${V_('BCG')})`,`tan ∠${V_('GAB')} = ${FR(5,6)}`,`∠${V_('GAB')} = 39.8° (to 1 d.p.)`]}];
+/* p: vertices A, B, C; s: labels of the sides opposite them; a: angle labels */
+const XQ=[{p:[[80,320],[480,320],[330,90]],s:['?','','9 m'],a:['48°','','71°'],r:'sine',w:'You know a complete pair (9 m and 71°), and 48° is opposite the side you want.'},
+ {p:[[80,320],[470,320],[200,90]],s:['?','7 cm','10 cm'],a:['62°','',''],r:'cos',w:'Two sides and the angle between them, with no complete pair.'},
+ {p:[[90,320],[480,320],[350,100]],s:['6 cm','8 cm','11 cm'],a:['?','',''],r:'cos',w:'Three sides and no angle. The cosine rule gives the angle.'},
+ {p:[[110,320],[460,320],[110,110]],s:['','?','12 m'],a:['90','35°',''],r:'right',w:'There is a right angle, and 35° links the opposite and adjacent sides: tan 35°.'},
+ {p:[[110,320],[460,320],[110,90]],s:['13 cm','?','11 cm'],a:['90','',''],r:'pyth',w:'Right-angled, three sides, no other angle involved.'},
+ {p:[[70,310],[490,310],[210,100]],s:['','5 m','9 m'],a:['56°','',''],area:'Area = ?',t:'You need the area.',r:'area',w:'Two sides and the included angle give the area directly.'},
+ {p:[[80,320],[490,320],[400,130]],s:['5 cm','9 cm',''],a:['','74°','?'].map((x,i)=>i===2?'':x).map((x,i)=>i===0?'?':x),r:'sine',w:'9 cm and 74° are a complete pair, and 5 cm is opposite the angle you want.'},
+ {p:[[120,320],[500,320],[70,120]],s:['','8 m','14 m'],a:['?','',''],area:'Area = 50 m²',t:'You know the area and need the angle.',r:'area',w:`Put the area into the formula: ${FR(1,2)} × 8 × 14 × sin θ = 50. This angle is obtuse, so remember 180° − θ.`}];
+const XWHY={sine:'The sine rule needs a complete pair: a side and the angle <b>opposite</b> it.',cos:'The cosine rule is for two sides and the angle between them, or three sides, when nothing simpler works. Go through the list below.',area:'Is this question about area? Look at what you know and what you want.',right:'SOH-CAH-TOA needs a <b>right-angled</b> triangle, one angle and two sides.',pyth:'Pythagoras’ theorem needs a <b>right-angled</b> triangle and only links the three sides.'};
+const exCur=()=>{const L=EXL[ST.tab];return L.find(c=>c.id===EXD.card[ST.tab])||L[0]};
+function renderExplore(){const L=EXL[ST.tab],c=exCur();if(EXD.id!==ST.tab+c.id||!EXD.s){EXD.id=ST.tab+c.id;EXD.s=c.init()}
+ $('paper').innerHTML=`<p class="eyebrow"><span>${TABS.find(t=>t.id===ST.tab).name} · Explore</span></p><h2>${c.name.replace('½',FR(1,2)).replace('ab sin C',`${V_('ab')} sin ${V_('C')}`)}</h2>${L.length>1?`<div class="chips">${L.map(x=>`<button type="button" class="chip" data-xc="${x.id}" aria-pressed="${x===c}"><span>${x.name.replace('½',FR(1,2)).replace('ab sin C',`${V_('ab')} sin ${V_('C')}`)}</span></button>`).join('')}</div>`:''}<div class="diagram"><svg id="xsvg" viewBox="0 0 560 405" role="img" aria-label="${c.name}: interactive diagram"></svg></div>${c.drag?'<p class="help">Drag the orange point.</p>':''}`;
+ $('steps').innerHTML=`<div class="step now"><div class="step-b xside" style="padding-top:16px">${c.side(EXD.s)}</div></div>`;exDraw()}
+function exDraw(){const c=exCur(),g=$('xsvg');if(!g)return;g.innerHTML=c.svg(EXD.s);const l=document.querySelector('[data-live]');if(l&&c.read)l.innerHTML=c.read(EXD.s);
+ document.querySelectorAll('[data-xs]').forEach(i=>{const v=EXD.s[i.dataset.xs];if(+i.value!==v)i.value=v;document.querySelector(`[data-xv="${i.dataset.xs}"]`).textContent=v+i.dataset.u})}
+document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest('[data-xs]');if(!i)return;EXD.s[i.dataset.xs]=+i.value;exDraw()});
+document.addEventListener('click',e=>{const c=e.target.closest('[data-xc]');if(c){EXD.card[ST.tab]=c.dataset.xc;renderExplore();return}
+ const b=e.target.closest('[data-xb]');if(b&&!b.disabled){exCur().btn(b.dataset.xb,EXD.s);if(exCur().full||b.closest('.chips'))renderExplore();else exDraw()}});
+(()=>{let on=false;const at=e=>{const g=$('xsvg'),m=g.getScreenCTM();return[(e.clientX-m.e)/m.a,(e.clientY-m.f)/m.d]};
+ const mv=e=>{const c=exCur();c.drag(at(e),EXD.s);exDraw()};
+ document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('#xsvg');if(!g||ST.mode!=='explore'||!exCur().drag)return;if(!e.target.closest('.xh')&&e.pointerType==='touch')return;on=true;e.preventDefault();mv(e)});
+ document.addEventListener('pointermove',e=>{if(on&&$('xsvg'))mv(e)});['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{on=false}))})();
 newQ();
 
 /* ================= Test yourself (one test per chapter) =================
@@ -1500,7 +1746,7 @@ const TPLANS={
  '6':{name:'Chapter 6: Further trigonometry',short:'Ch 6 test',plan:[
   {tab:'rules',mode:'easy',label:'Sine rule',gens:['gSineSide','gSineAng']},
   {tab:'rules',mode:'easy',label:'Cosine rule',gens:['gCosSide','gCosAngE','gCosSideCtx']},
-  {tab:'area',mode:'easy',label:'Area ½ab sin C'},
+  {tab:'area',mode:'easy',label:'Area <span class="fr"><span>1</span><span>2</span></span><i>ab</i> sin <i>C</i>'},
   {tab:'rules',mode:'medium',label:'Sine or cosine rule'},
   {tab:'area',mode:'medium',label:'Area problem'},
   {tab:'rules',mode:'medium',label:'Two-step triangle problem'},
@@ -1592,7 +1838,7 @@ function tHelp(kind){if(!TEST||TEST.rows[TEST.i])return;const p=ST.q.parts[ST.cu
  h.shown=1;tDots();if(gate){raOK();return}ps.shown=true;completePart()}
 /* "Revise next": the questions where help was needed, grouped by tab and level */
 const TTIP={rules:' Use the sine rule when you know a side and the angle opposite it, and the cosine rule for two sides with the angle between them, or three sides.',
- area:' Area = ½ab sin C uses two sides and the angle between them. To work backwards, substitute first, then rearrange.',
+ area:' Area = <span class="fr"><span>1</span><span>2</span></span><i>ab</i> sin <i>C</i> uses two sides and the angle between them. To work backwards, substitute first, then rearrange.',
  elev:' Angles of elevation and depression are measured from the horizontal. Mark the right angle, then pick sin, cos or tan.',
  bear:' Bearings are measured clockwise from North and written with three figures. Draw the North line at each point.',
  td:' Find the right-angled triangle first: a vertical line meets every horizontal line on the ground at 90°.',
@@ -1603,7 +1849,7 @@ function tRevise(rows){const tabName=t=>TABS.find(x=>x.id===t).name;const groups
   tSteps(sl).forEach(s=>{const h=sl.help[s.k]||{};if(!s.done)return;const wt=h.shown?3:h.hint?2:h.wrong?1:0;if(wt){need+=wt;if(s.ra)g.ra++}});
   if(need&&!g.qs.includes(sl.q.title))g.qs.push(sl.q.title);g.w+=need;if(r.open){g.open++;g.w+=2}});
  const list=Object.values(groups).filter(g=>g.w>0).sort((a,b)=>b.w-a.w).slice(0,4);
- if(!list.length)return[{h:TEST.id==='6'?'Full marks with no help! Next, try the <b>Hard</b> level of <b>Area ½ab sin C</b>, then take the Chapter 7 test.':'Full marks with no help! Next, try the <b>Hard</b> level of <b>Exam questions</b>, which chain several skills together.',tab:TEST.id==='6'?'area':'exam',mode:'hard'}];
+ if(!list.length)return[{h:TEST.id==='6'?'Full marks with no help! Next, try the <b>Hard</b> level of <b>Area <span class="fr"><span>1</span><span>2</span></span><i>ab</i> sin <i>C</i></b>, then take the Chapter 7 test.':'Full marks with no help! Next, try the <b>Hard</b> level of <b>Exam questions</b>, which chain several skills together.',tab:TEST.id==='6'?'area':'exam',mode:'hard'}];
  return list.map(g=>{const st=g.qs.slice(0,2).map(s=>`“${s}”`).join(' and ');
   const why=st?`You needed help with ${st}${g.qs.length>2?` and ${g.qs.length-2} more`:''}${g.ra?', including spotting the right angle':''}.`:g.open?`You did not finish ${g.open>1?'these questions':'this question'}.`:`You did not get to ${g.ns>1?'these questions':'this question'}.`;
   return{h:`<b>${tabName(g.tab)} (${MODEN[g.mode]})</b>: ${why}${TTIP[g.tab]||''}`,tab:g.tab,mode:g.mode}})}
@@ -1631,6 +1877,32 @@ $('tHint').onclick=()=>tHelp('hint');$('tShow').onclick=()=>tHelp('show');
 $('tPrev').onclick=()=>TEST&&tGo(TEST.i-1);$('tNextQ').onclick=()=>TEST&&tGo(TEST.i+1);
 $('tDots').addEventListener('click',e=>{const d=e.target.closest('[data-j]');if(d)tGo(+d.dataset.j)});
 $('tDots').addEventListener('keydown',e=>{const d=e.target.closest('[data-j]');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tGo(+d.dataset.j)}});
+function csTrig(){
+ const box=(h,g)=>`<h3 class="cspart">${h}</h3><div class="csg">${g}</div>`,cf=t=>`<p class="cf">${t}</p>`,i=V_;
+ const TR=(ang,lab)=>{const T=triSAS(['A','B','C'],5,7,ang);return DG(triDG(T,{flip:0,lab:lab}),{known:new Set(),hl:{}})};
+ const svg=(b,t)=>`<svg viewBox="0 0 560 405" role="img" aria-label="${t}">${b}</svg>`;
+ const live=(tab,id,s)=>{const c=EXL[tab].find(x=>x.id===id);return svg(c.svg(Object.assign(c.init(),s)).replace(/<g class="xh"[\s\S]*?<\/g>/g,''),c.name)};
+ const L={A:'A',B:'B',C:'C',AB:'c',AC:'b',BC:'a'};
+ const rt=`<svg viewBox="0 0 285 150" role="img" aria-label="Right-angled triangle"><path d="M30 120H200V25Z" fill="var(--acc)" fill-opacity=".1" stroke="var(--ink)" stroke-width="2"/><path d="M188 120v-12h12" fill="none" stroke="var(--c1)" stroke-width="2"/><path d="M62 120A32 32 0 0 0 58 104" fill="none" stroke="var(--c3)" stroke-width="2.4"/><g font-size="14" fill="var(--ink)" text-anchor="middle"><text x="74" y="114">θ</text><text x="115" y="140">adjacent</text><text x="236" y="78">opposite</text><text x="98" y="62">hypotenuse</text></g></svg>`;
+ return box('Chapter 6: Which rule?',
+  csCard('Ask in this order',`<ol><li>Right angle? SOH-CAH-TOA, or Pythagoras’ theorem for three sides.</li><li>Area? Use ${FR(1,2)}${i('ab')} sin ${i('C')}.</li><li>A side and its opposite angle? Sine rule.</li><li>Two sides and the angle between them, or three sides? Cosine rule.</li></ol>`)+
+  csCard('Right-angled triangles',cf(`${['sin θ = '+FR('opp','hyp'),'cos θ = '+FR('adj','hyp'),'tan θ = '+FR('opp','adj')].map(x=>`<span style="display:inline-block;margin-right:16px">${x}</span>`).join('')}`),rt)+
+  csCard('Labelling',`<p>Side ${i('a')} is opposite angle ${i('A')}, ${i('b')} is opposite ${i('B')}, ${i('c')} is opposite ${i('C')}.</p>`,TR(62,L)))+
+ box('Chapter 6: The three formulas',
+  csCard('Sine rule',cf(`${FR(i('a'),'sin '+i('A'))} = ${FR(i('b'),'sin '+i('B'))} = ${FR(i('c'),'sin '+i('C'))}`)+`<p>Finding an angle? Flip it: ${FR('sin '+i('A'),i('a'))} = ${FR('sin '+i('B'),i('b'))}.</p><p class="cx">Use when you know a side and its opposite angle.</p>`)+
+  csCard('Cosine rule',cf(`${i('a')}<sup>2</sup> = ${i('b')}<sup>2</sup> + ${i('c')}<sup>2</sup> − 2${i('bc')} cos ${i('A')}`)+cf(`cos ${i('A')} = ${FR(`${i('b')}<sup>2</sup> + ${i('c')}<sup>2</sup> − ${i('a')}<sup>2</sup>`,`2${i('bc')}`)}`)+`<p class="cx">${i('A')} is the angle between ${i('b')} and ${i('c')}. If cos ${i('A')} is negative, ${i('A')} is obtuse.</p>`)+
+  csCard('Area of a triangle',cf(`Area = ${FR(1,2)}${i('ab')} sin ${i('C')}`)+`<p class="cx">${i('C')} is the angle between ${i('a')} and ${i('b')}.</p>`)+
+  csCard('Obtuse angles',cf('sin(180° − θ) = sin θ')+cf('cos(180° − θ) = −cos θ')+'<p class="warn">sin<sup>−1</sup> only gives the acute angle. For an obtuse angle use 180° − (that answer).</p>',live('rules','two',{t:35}))+
+  csCard('Shortest distance',`<p>It is always the <b>perpendicular</b> distance.</p>`+cf(`${FR(1,2)} × base × ${i('h')} = Area`)+`<p>or ${i('h')} = ${i('AC')} sin ${i('A')}.</p>`,live('area','perp',{k:270/440})))+
+ box('Chapter 7: Applications',
+  csCard('Elevation and depression','<p>Both are measured from the <b>horizontal</b>. Up is elevation, down is depression.</p><p>Elevation of <i>T</i> from <i>X</i> = depression of <i>X</i> from <i>T</i> (alternate angles).</p>',live('elev','look',{x:128,h:36}))+
+  csCard('Bearings','<p>From <b>North</b>, <b>clockwise</b>, <b>three figures</b>.</p><p>Return bearing: add 180°, or subtract 180° if it is 180° or more.</p><p class="cx">Bearing of <i>B</i> from <i>A</i>: stand at <i>A</i>.</p>',live('bear','turn',{b:60}))+
+  csCard('Angle inside the triangle','<p>North lines are parallel. Draw one at each point, then use alternate, corresponding or co-interior angles.</p>',live('bear','inside',{}))+
+  csCard('3D problems','<ol><li>Pick one flat triangle and draw it on its own.</li><li>A vertical line makes 90° with every line on the ground.</li><li>A triangle on the ground has no right angle unless you are told so.</li></ol>',live('td','box',{}))+
+  csCard('Greatest angle of elevation',`<p>Walking along ${i('PR')}, the angle is greatest at the point <b>closest</b> to the foot of the tower.</p><p>Find the perpendicular distance ${i('QX')} first, then tan θ = ${FR('height',i('QX'))}.</p>`,live('td','great',{k:xfoot})))+
+ box('Exam checklist',csCard('Accuracy','<ul><li>Calculator in <b>degree</b> mode.</li><li>Keep 5 s.f. in the working.</li><li>Final answers: 3 s.f., angles to 1 d.p.</li></ul>')+
+  csCard('Common mistakes','<ul><li>Using the acute angle when the question says obtuse.</li><li>Pairing a side with an angle that touches it in the sine rule.</li><li>Forgetting the square root at the end of the cosine rule.</li><li>Leaving out the eye level.</li><li>Writing 48° for a bearing instead of 048°.</li></ul>'))}
+csInit('Cheat sheet: further trigonometry and its applications',csTrig);
 /* hooks for automated checks */
 window.TTE={get TEST(){return TEST},TPLANS,ST,GENS,tPts,tCurSlot};
 </script>
