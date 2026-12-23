@@ -499,7 +499,7 @@ const KIT=(()=>{
  let last=null;
  class MBox extends HTMLElement{
   connectedCallback(){if(this._f)return;const ph=this.getAttribute('placeholder')||'',lab=this.getAttribute('aria-label')||'answer';
-   let f;if(HAS()){f=document.createElement('math-field');f.setAttribute('math-virtual-keyboard-policy',matchMedia('(pointer: coarse)').matches?'auto':'manual');
+   let f;if(HAS()){f=document.createElement('math-field');f.setAttribute('math-mode-space','\\,');f.setAttribute('math-virtual-keyboard-policy',matchMedia('(pointer: coarse)').matches?'auto':'manual');
      if(ph)f.setAttribute('placeholder','\\text{'+ph+'}')}
    else{f=document.createElement('input');f.className='plain';f.placeholder=ph;f.autocomplete='off'}
    f.setAttribute('aria-label',lab);this._f=f;this.appendChild(f);
@@ -544,7 +544,7 @@ const KIT=(()=>{
     drag: element with class "drag" and data-d="name" calls d.drag(state,name,x,y) in svg units; class "tap" data-t="name" calls d.tap(state,name) */
  function explore(host,d){const S=d.S||(d.S=d.init());host.innerHTML='';const w=document.createElement('div');w.className='xp';host.appendChild(w);
   const L=document.createElement('section');L.className='xpc';const V=document.createElement('section');V.className='xpc xpv';w.append(L,V);
-  L.innerHTML=`<h2>${d.title}</h2><p>${r(d.intro)}</p><div class="xpctl" style="display:grid;gap:12px"></div><div class="xpsay" aria-live="polite"></div>${d.tryIt?`<p class="xptry"><b>Try this:</b> ${r(d.tryIt)}</p>`:''}`;
+  L.innerHTML=`<h2>${r(d.title)}</h2><p>${r(d.intro)}</p><div class="xpctl" style="display:grid;gap:12px"></div><div class="xpsay" aria-live="polite"></div>${d.tryIt?`<p class="xptry"><b>Try this:</b> ${r(d.tryIt)}</p>`:''}`;
   const ctl=L.querySelector('.xpctl'),say=L.querySelector('.xpsay');const syncs=[];
   const paint=()=>{if(d.fix)d.fix(S);V.innerHTML=d.draw(S);say.innerHTML=r(d.say(S));syncs.forEach(f=>f())};
   d.controls.forEach(c=>{if(c.opts){const g=document.createElement('div');g.className='xpb2';if(c.label){const s=document.createElement('b');s.innerHTML=r(c.label);s.style.alignSelf='center';g.appendChild(s)}
@@ -567,6 +567,9 @@ const KIT=(()=>{
  function sheet(host,title,secs,back){host.innerHTML='';const h=document.createElement('div');h.className='sheethead';h.innerHTML=`<h2>${title}</h2><div><button class="btn" type="button">Print</button></div>`;h.querySelector('button').onclick=()=>print();
   const g=document.createElement('div');g.className='sheet';secs.forEach(([t,b])=>{const s=document.createElement('section');s.className='sec';s.innerHTML=`<h3>${r(t)}</h3>${r(b)}`;g.appendChild(s)});host.append(h,g)}
  /* one host each for Explore and the cheat sheet, placed after the question area; body classes switch between them */
+ /* keep the chosen tab in view when the tab bar scrolls sideways */
+ addEventListener('DOMContentLoaded',()=>{const t=document.getElementById('tabs');if(!t)return;const go=()=>{const b=t.querySelector('[aria-selected=true]');if(!b||t.scrollWidth<=t.clientWidth)return;const d=b.getBoundingClientRect(),w=t.getBoundingClientRect();if(d.left<w.left||d.right>w.right)t.scrollLeft+=d.left-w.left-(w.width-d.width)/2};
+  new MutationObserver(()=>requestAnimationFrame(go)).observe(t,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected']});go()});
  function hosts(title,secs){const m=document.getElementById('main');['xpHost','shHost'].forEach(id=>{if(!document.getElementById(id)){const d=document.createElement('div');d.id=id;m.after(d)}});
   const b=document.getElementById('cOpen');let made=false;b.onclick=()=>{const on=document.body.classList.toggle('cheat');if(on&&!made){sheet(document.getElementById('shHost'),title,typeof secs==='function'?secs():secs);made=true}b.textContent=on?'Back to practice':'Cheat sheet';b.setAttribute('aria-pressed',String(on));window.scrollTo({top:0})}}
  function xpView(d){document.body.classList.toggle('xpon',!!d);if(d){const h=document.getElementById('xpHost');if(typeof d==='function'){h.innerHTML='';d(h)}else explore(h,d)}return !!d}
@@ -1292,11 +1295,11 @@ function qEval(o){
  let expr,opts,cells,ans,lines,type,a,b;
  if(o.kind==='sq'){a=o.base;b=Math.abs(o.n-o.base);type=o.n>o.base?'sq+':'sq-';expr=`${o.n}^2`;ans=o.n*o.n;
   const sg=type==='sq+'?'+':MINUS;
-  opts=[{h:`(${a} ${sg} ${b})<sup>2</sup> = ${a}<sup>2</sup> ${sg} 2(${a})(${b}) + ${b}<sup>2</sup>`,ok:true},{h:`${a}<sup>2</sup> ${sg==='+'?'+':MINUS} ${b}<sup>2</sup>`,ok:false,why:'That is the common mistake: squaring a sum or difference also gives the middle term 2ab.'},{h:`(${a} + ${b})(${a} − ${b})`,ok:false,why:`That equals ${f(a*a-b*b)}, not ${o.n}<sup>2</sup>.`}];
+  opts=[{h:`(${a} ${sg} ${b})<sup>2</sup>`,ok:true},{h:`${a}<sup>2</sup> ${sg==='+'?'+':MINUS} ${b}<sup>2</sup>`,ok:false,why:'That is the common mistake: squaring a sum or difference also gives the middle term 2ab.'},{h:`(${a} + ${b})(${a} − ${b})`,ok:false,why:`That equals ${f(a*a-b*b)}, not ${o.n}<sup>2</sup>.`}];
   cells=[{label:`<i>a</i><sup>2</sup> = ${a}<sup>2</sup> =`,want:a*a},{label:`2<i>ab</i> = 2 × ${a} × ${b} =`,want:2*a*b},{label:`<i>b</i><sup>2</sup> = ${b}<sup>2</sup> =`,want:b*b}];
   lines=[[`${o.n}<sup>2</sup> = (${a} ${sg} ${b})<sup>2</sup>`,''],[`= ${f(a*a)} ${sg} ${f(2*a*b)} + ${b*b}`,idName(type)],[`= ${f(ans)}`,'']];}
  else if(o.kind==='prod'){a=o.base;b=o.k;type='dos';expr=`${a+b}*${a-b}`;ans=(a+b)*(a-b);
-  opts=[{h:`(${a} + ${b})(${a} − ${b}) = ${a}<sup>2</sup> − ${b}<sup>2</sup>`,ok:true},{h:`(${a} + ${b})<sup>2</sup>`,ok:false,why:'The two numbers are different, so this is not a square.'},{h:`${a}<sup>2</sup> + ${b}<sup>2</sup>`,ok:false,why:`Write each number using ${a}: ${a+b} = ${a} + ${b} and ${a-b} = ${a} − ${b}.`}];
+  opts=[{h:`(${a} + ${b})(${a} − ${b})`,ok:true},{h:`(${a} + ${b})<sup>2</sup>`,ok:false,why:'The two numbers are different, so this is not a square.'},{h:`${a}<sup>2</sup> + ${b}<sup>2</sup>`,ok:false,why:`Write each number using ${a}: ${a+b} = ${a} + ${b} and ${a-b} = ${a} − ${b}.`}];
   cells=[{label:`<i>a</i><sup>2</sup> = ${a}<sup>2</sup> =`,want:a*a},{label:`<i>b</i><sup>2</sup> = ${b}<sup>2</sup> =`,want:b*b}];
   lines=[[`${a+b} × ${a-b} = (${a} + ${b})(${a} − ${b})`,''],[`= ${f(a*a)} − ${b*b}`,'difference of two squares'],[`= ${f(ans)}`,'']];}
  else{a=o.x;b=o.y;type='dos';const dec=o.dec||0;const sc=Math.pow(10,dec);const A=a/sc,B=b/sc;expr=null;ans=Math.round((A+B)*(A-B)*1e6)/1e6;
@@ -1310,7 +1313,7 @@ function qEval(o){
    {kind:'cells',title:'Work out each part.',items:cells.map(c=>({...c,form:'num'})),hint:'Multiplying by a round number is easy: 2 × 100 × 3 = 600.',skill:'working out each part'},
    {kind:'num',title:'So what is the answer?',want:ans,pre:`<span class="mx">${disp}</span> =`,hint:type==='dos'?'Subtract (or multiply) the parts you found.':'Add the parts, using the signs from the identity.',skill:'combining the parts'}],
   lines,why:'Rewriting with a round number turns a hard multiplication into easy ones.',
-  vis(S){const n1=type==='dos'&&o.kind!=='dos';return `<div class="panel"><div class="ph"><span class="cpa-tag">Pictorial</span><h3>Area model with numbers</h3></div>${idMini(type,String(o.kind==='dos'?a/Math.pow(10,o.dec||0):a),String(o.kind==='dos'?b/Math.pow(10,o.dec||0):b),false,'x')}<p class="cap">The big square is ${o.kind==='dos'?a/Math.pow(10,o.dec||0):a} long. The small parts are easy to work out.</p></div>`}
+  vis(S){if(S<1)return `<div class="panel"><div class="ph"><span class="cpa-tag">Pictorial</span><h3>Area model with numbers</h3></div><div class="viswait"><span aria-hidden="true">?</span><p>The area model appears once you choose how to write it.</p></div></div>`;return `<div class="panel"><div class="ph"><span class="cpa-tag">Pictorial</span><h3>Area model with numbers</h3></div>${idMini(type,String(o.kind==='dos'?a/Math.pow(10,o.dec||0):a),String(o.kind==='dos'?b/Math.pow(10,o.dec||0):b),false,'x')}<p class="cap">${type==='dos'?'The rectangle has the same area as the big square with the small square removed.':`The big square is ${a} long. The small parts are easy to work out.`}</p></div>`}
  };
 }
 /* custom multi-step question from data */
@@ -1522,31 +1525,32 @@ function qVal(o){
    {kind:'num',title:o.final.title,want:o.final.want,pre:o.final.pre,hint:o.final.hint,skill:'rearranging to find the value'}],
   lines:o.lines,why:'You never need the separate values of $x$ and $y$: the identity links the expressions directly.',vis:null};
 }
-const XY=s=>s.replace(/\b([xy])\b/g,'<i>$1</i>').replace(/\^2/g,'<sup>2</sup>');
+const XY=s=>s.replace(/(?<![A-Za-z<\/])(xy|[xy])(?![A-Za-z>])/g,'<i>$1</i>').replace(/\^2/g,'<sup>2</sup>');
+const nb=n=>n<0?`(${neg(n)})`:String(n);
 function genValue(variant){
  const kind=variant||pick(['sum','diff','dos','sq']);
  if(kind==='sum'){let x,y;do{x=nz(-7,9);y=nz(-7,9)}while(x===y);const S=x+y,Pr=x*y;
   return qVal({given:`<span class="mx">${XY('x + y')} = ${neg(S)}, &nbsp; ${XY('xy')} = ${neg(Pr)}</span>`,prompt:`<p>Find the value of ${XY('x^2 + y^2')}.</p>`,
    idOpts:[{h:`<span class="mx">${XY('(x + y)^2 = x^2 + 2xy + y^2')}</span>`,ok:true},{h:`<span class="mx">${XY('(x + y)(x − y) = x^2 − y^2')}</span>`,ok:false,why:'You do not know $x - y$ here.'},{h:`<span class="mx">${XY('x^2 + y^2 = (x + y)^2')}</span>`,ok:false,why:'This is the common mistake: $(x + y)²$ has a middle term $2xy$.'}],idHint:'You know $x + y$ and $xy$. Which identity has $(x + y)$ and $xy$ in it?',
-   sub:{title:`Substitute: what is (${XY('x + y')})<sup>2</sup>?`,want:S*S,pre:`(${XY('x + y')})<sup>2</sup> =`,hint:`Square ${neg(S)}.`},
+   sub:{title:`Substitute: what is (${XY('x + y')})<sup>2</sup>?`,want:S*S,pre:`(${XY('x + y')})<sup>2</sup> =`,hint:`Work out ${nb(S)}<sup>2</sup>.`},
    final:{title:`Now find ${XY('x^2 + y^2')}.`,want:S*S-2*Pr,pre:`${XY('x^2 + y^2')} =`,hint:`${XY('x^2 + y^2')} = (${XY('x + y')})<sup>2</sup> − 2${XY('xy')} = ${S*S} − 2(${neg(Pr)}).`},
-   lines:[[`(${XY('x + y')})<sup>2</sup> = ${XY('x^2 + 2xy + y^2')}`,''],[`${neg(S)}<sup>2</sup> = ${XY('x^2 + y^2')} + 2(${neg(Pr)})`,'substitute'],[`${XY('x^2 + y^2')} = ${S*S} − ${Pr<0?'('+neg(2*Pr)+')':2*Pr} = ${S*S-2*Pr}`,'']]});}
+   lines:[[`(${XY('x + y')})<sup>2</sup> = ${XY('x^2 + 2xy + y^2')}`,''],[`${nb(S)}<sup>2</sup> = ${XY('x^2 + y^2')} + 2(${neg(Pr)})`,'substitute'],[`${XY('x^2 + y^2')} = ${S*S} − ${Pr<0?'('+neg(2*Pr)+')':2*Pr} = ${S*S-2*Pr}`,'']]});}
  if(kind==='diff'){let x,y;do{x=nz(-6,9);y=nz(-6,9)}while(x===y);const Q=x*x+y*y,Pr=x*y;
   return qVal({given:`<span class="mx">${XY('x^2 + y^2')} = ${Q}, &nbsp; ${XY('xy')} = ${neg(Pr)}</span>`,prompt:`<p>Find the value of (${XY('x − y')})<sup>2</sup>.</p>`,src:'',
    idOpts:[{h:`<span class="mx">${XY('(x − y)^2 = x^2 − 2xy + y^2')}</span>`,ok:true},{h:`<span class="mx">${XY('(x − y)^2 = x^2 − y^2')}</span>`,ok:false,why:'$(x - y)²$ is not $x² - y²$.'},{h:`<span class="mx">${XY('(x + y)^2 = x^2 + 2xy + y^2')}</span>`,ok:false,why:'The question asks about $(x - y)²$.'}],idHint:'Expand $(x - y)²$.',
-   sub:{title:`What is 2${XY('xy')}?`,want:2*Pr,pre:`2${XY('xy')} =`,hint:`2 × ${neg(Pr)}.`},
+   sub:{title:`What is 2${XY('xy')}?`,want:2*Pr,pre:`2${XY('xy')} =`,hint:`2 × ${nb(Pr)}.`},
    final:{title:`Now find (${XY('x − y')})<sup>2</sup>.`,want:Q-2*Pr,pre:`(${XY('x − y')})<sup>2</sup> =`,hint:`(${XY('x − y')})<sup>2</sup> = (${XY('x^2 + y^2')}) − 2${XY('xy')}.`},
    lines:[[`(${XY('x − y')})<sup>2</sup> = ${XY('x^2 + y^2')} − 2${XY('xy')}`,'rearranged identity'],[`= ${Q} − ${Pr<0?'('+neg(2*Pr)+')':2*Pr}`,''],[`= ${Q-2*Pr}`,'']]});}
  if(kind==='dos'){let S=R(4,15),D=nz(-6,8);
   return qVal({given:`<span class="mx">${XY('x + y')} = ${S}, &nbsp; ${XY('x − y')} = ${neg(D)}</span>`,prompt:`<p>Find the value of ${XY('x^2 − y^2')}.</p>`,src:'',
    idOpts:[{h:`<span class="mx">${XY('x^2 − y^2 = (x + y)(x − y)')}</span>`,ok:true},{h:`<span class="mx">${XY('x^2 − y^2 = (x − y)^2')}</span>`,ok:false,why:'$(x - y)² = x² - 2xy + y²$, which is different.'},{h:`<span class="mx">${XY('(x + y)^2 = x^2 + 2xy + y^2')}</span>`,ok:false,why:'The question asks for $x² - y²$.'}],idHint:'$x² - y²$ is a difference of two squares.',
-   sub:{title:`What is (${XY('x + y')})(${XY('x − y')})?`,want:S*D,pre:`(${XY('x + y')})(${XY('x − y')}) =`,hint:`${S} × ${neg(D)}.`},
+   sub:{title:`What is (${XY('x + y')})(${XY('x − y')})?`,want:S*D,pre:`(${XY('x + y')})(${XY('x − y')}) =`,hint:`${S} × ${nb(D)}.`},
    final:{title:`So what is ${XY('x^2 − y^2')}?`,want:S*D,pre:`${XY('x^2 − y^2')} =`,hint:'It is the same number.'},
-   lines:[[`${XY('x^2 − y^2')} = (${XY('x + y')})(${XY('x − y')})`,''],[`= ${S} × ${neg(D)} = ${S*D}`,'']]});}
+   lines:[[`${XY('x^2 − y^2')} = (${XY('x + y')})(${XY('x − y')})`,''],[`= ${S} × ${nb(D)} = ${neg(S*D)}`,'']]});}
  let x,y;do{x=nz(-6,9);y=nz(-6,9)}while(x===y);const D=x-y,Pr=x*y;
  return qVal({given:`<span class="mx">${XY('x − y')} = ${neg(D)}, &nbsp; ${XY('xy')} = ${neg(Pr)}</span>`,prompt:`<p>Find the value of ${XY('x^2 + y^2')}.</p>`,
   idOpts:[{h:`<span class="mx">${XY('(x − y)^2 = x^2 − 2xy + y^2')}</span>`,ok:true},{h:`<span class="mx">${XY('(x + y)^2 = x^2 + 2xy + y^2')}</span>`,ok:false,why:'You know $x - y$, not $x + y$.'},{h:`<span class="mx">${XY('x^2 + y^2 = (x − y)^2')}</span>`,ok:false,why:'There is a $-2xy$ term in $(x - y)²$.'}],idHint:'Which identity has $(x - y)$ and $xy$?',
-  sub:{title:`What is (${XY('x − y')})<sup>2</sup>?`,want:D*D,pre:`(${XY('x − y')})<sup>2</sup> =`,hint:`Square ${neg(D)}.`},
+  sub:{title:`What is (${XY('x − y')})<sup>2</sup>?`,want:D*D,pre:`(${XY('x − y')})<sup>2</sup> =`,hint:`Work out ${nb(D)}<sup>2</sup>.`},
   final:{title:`Now find ${XY('x^2 + y^2')}.`,want:D*D+2*Pr,pre:`${XY('x^2 + y^2')} =`,hint:`${XY('x^2 + y^2')} = (${XY('x − y')})<sup>2</sup> + 2${XY('xy')}.`},
   lines:[[`(${XY('x − y')})<sup>2</sup> = ${XY('x^2 − 2xy + y^2')}`,''],[`${D*D} = ${XY('x^2 + y^2')} − 2(${neg(Pr)})`,'substitute'],[`${XY('x^2 + y^2')} = ${D*D+2*Pr}`,'']]});
 }

@@ -449,7 +449,7 @@ const KIT=(()=>{
  let last=null;
  class MBox extends HTMLElement{
   connectedCallback(){if(this._f)return;const ph=this.getAttribute('placeholder')||'',lab=this.getAttribute('aria-label')||'answer';
-   let f;if(HAS()){f=document.createElement('math-field');f.setAttribute('math-virtual-keyboard-policy',matchMedia('(pointer: coarse)').matches?'auto':'manual');
+   let f;if(HAS()){f=document.createElement('math-field');f.setAttribute('math-mode-space','\\,');f.setAttribute('math-virtual-keyboard-policy',matchMedia('(pointer: coarse)').matches?'auto':'manual');
      if(ph)f.setAttribute('placeholder','\\text{'+ph+'}')}
    else{f=document.createElement('input');f.className='plain';f.placeholder=ph;f.autocomplete='off'}
    f.setAttribute('aria-label',lab);this._f=f;this.appendChild(f);
@@ -494,7 +494,7 @@ const KIT=(()=>{
     drag: element with class "drag" and data-d="name" calls d.drag(state,name,x,y) in svg units; class "tap" data-t="name" calls d.tap(state,name) */
  function explore(host,d){const S=d.S||(d.S=d.init());host.innerHTML='';const w=document.createElement('div');w.className='xp';host.appendChild(w);
   const L=document.createElement('section');L.className='xpc';const V=document.createElement('section');V.className='xpc xpv';w.append(L,V);
-  L.innerHTML=`<h2>${d.title}</h2><p>${r(d.intro)}</p><div class="xpctl" style="display:grid;gap:12px"></div><div class="xpsay" aria-live="polite"></div>${d.tryIt?`<p class="xptry"><b>Try this:</b> ${r(d.tryIt)}</p>`:''}`;
+  L.innerHTML=`<h2>${r(d.title)}</h2><p>${r(d.intro)}</p><div class="xpctl" style="display:grid;gap:12px"></div><div class="xpsay" aria-live="polite"></div>${d.tryIt?`<p class="xptry"><b>Try this:</b> ${r(d.tryIt)}</p>`:''}`;
   const ctl=L.querySelector('.xpctl'),say=L.querySelector('.xpsay');const syncs=[];
   const paint=()=>{if(d.fix)d.fix(S);V.innerHTML=d.draw(S);say.innerHTML=r(d.say(S));syncs.forEach(f=>f())};
   d.controls.forEach(c=>{if(c.opts){const g=document.createElement('div');g.className='xpb2';if(c.label){const s=document.createElement('b');s.innerHTML=r(c.label);s.style.alignSelf='center';g.appendChild(s)}
@@ -517,6 +517,9 @@ const KIT=(()=>{
  function sheet(host,title,secs,back){host.innerHTML='';const h=document.createElement('div');h.className='sheethead';h.innerHTML=`<h2>${title}</h2><div><button class="btn" type="button">Print</button></div>`;h.querySelector('button').onclick=()=>print();
   const g=document.createElement('div');g.className='sheet';secs.forEach(([t,b])=>{const s=document.createElement('section');s.className='sec';s.innerHTML=`<h3>${r(t)}</h3>${r(b)}`;g.appendChild(s)});host.append(h,g)}
  /* one host each for Explore and the cheat sheet, placed after the question area; body classes switch between them */
+ /* keep the chosen tab in view when the tab bar scrolls sideways */
+ addEventListener('DOMContentLoaded',()=>{const t=document.getElementById('tabs');if(!t)return;const go=()=>{const b=t.querySelector('[aria-selected=true]');if(!b||t.scrollWidth<=t.clientWidth)return;const d=b.getBoundingClientRect(),w=t.getBoundingClientRect();if(d.left<w.left||d.right>w.right)t.scrollLeft+=d.left-w.left-(w.width-d.width)/2};
+  new MutationObserver(()=>requestAnimationFrame(go)).observe(t,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected']});go()});
  function hosts(title,secs){const m=document.getElementById('main');['xpHost','shHost'].forEach(id=>{if(!document.getElementById(id)){const d=document.createElement('div');d.id=id;m.after(d)}});
   const b=document.getElementById('cOpen');let made=false;b.onclick=()=>{const on=document.body.classList.toggle('cheat');if(on&&!made){sheet(document.getElementById('shHost'),title,typeof secs==='function'?secs():secs);made=true}b.textContent=on?'Back to practice':'Cheat sheet';b.setAttribute('aria-pressed',String(on));window.scrollTo({top:0})}}
  function xpView(d){document.body.classList.toggle('xpon',!!d);if(d){const h=document.getElementById('xpHost');if(typeof d==='function'){h.innerHTML='';d(h)}else explore(h,d)}return !!d}

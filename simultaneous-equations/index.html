@@ -436,7 +436,7 @@ const KIT=(()=>{
  let last=null;
  class MBox extends HTMLElement{
   connectedCallback(){if(this._f)return;const ph=this.getAttribute('placeholder')||'',lab=this.getAttribute('aria-label')||'answer';
-   let f;if(HAS()){f=document.createElement('math-field');f.setAttribute('math-virtual-keyboard-policy',matchMedia('(pointer: coarse)').matches?'auto':'manual');
+   let f;if(HAS()){f=document.createElement('math-field');f.setAttribute('math-mode-space','\\,');f.setAttribute('math-virtual-keyboard-policy',matchMedia('(pointer: coarse)').matches?'auto':'manual');
      if(ph)f.setAttribute('placeholder','\\text{'+ph+'}')}
    else{f=document.createElement('input');f.className='plain';f.placeholder=ph;f.autocomplete='off'}
    f.setAttribute('aria-label',lab);this._f=f;this.appendChild(f);
@@ -481,7 +481,7 @@ const KIT=(()=>{
     drag: element with class "drag" and data-d="name" calls d.drag(state,name,x,y) in svg units; class "tap" data-t="name" calls d.tap(state,name) */
  function explore(host,d){const S=d.S||(d.S=d.init());host.innerHTML='';const w=document.createElement('div');w.className='xp';host.appendChild(w);
   const L=document.createElement('section');L.className='xpc';const V=document.createElement('section');V.className='xpc xpv';w.append(L,V);
-  L.innerHTML=`<h2>${d.title}</h2><p>${r(d.intro)}</p><div class="xpctl" style="display:grid;gap:12px"></div><div class="xpsay" aria-live="polite"></div>${d.tryIt?`<p class="xptry"><b>Try this:</b> ${r(d.tryIt)}</p>`:''}`;
+  L.innerHTML=`<h2>${r(d.title)}</h2><p>${r(d.intro)}</p><div class="xpctl" style="display:grid;gap:12px"></div><div class="xpsay" aria-live="polite"></div>${d.tryIt?`<p class="xptry"><b>Try this:</b> ${r(d.tryIt)}</p>`:''}`;
   const ctl=L.querySelector('.xpctl'),say=L.querySelector('.xpsay');const syncs=[];
   const paint=()=>{if(d.fix)d.fix(S);V.innerHTML=d.draw(S);say.innerHTML=r(d.say(S));syncs.forEach(f=>f())};
   d.controls.forEach(c=>{if(c.opts){const g=document.createElement('div');g.className='xpb2';if(c.label){const s=document.createElement('b');s.innerHTML=r(c.label);s.style.alignSelf='center';g.appendChild(s)}
@@ -504,6 +504,9 @@ const KIT=(()=>{
  function sheet(host,title,secs,back){host.innerHTML='';const h=document.createElement('div');h.className='sheethead';h.innerHTML=`<h2>${title}</h2><div><button class="btn" type="button">Print</button></div>`;h.querySelector('button').onclick=()=>print();
   const g=document.createElement('div');g.className='sheet';secs.forEach(([t,b])=>{const s=document.createElement('section');s.className='sec';s.innerHTML=`<h3>${r(t)}</h3>${r(b)}`;g.appendChild(s)});host.append(h,g)}
  /* one host each for Explore and the cheat sheet, placed after the question area; body classes switch between them */
+ /* keep the chosen tab in view when the tab bar scrolls sideways */
+ addEventListener('DOMContentLoaded',()=>{const t=document.getElementById('tabs');if(!t)return;const go=()=>{const b=t.querySelector('[aria-selected=true]');if(!b||t.scrollWidth<=t.clientWidth)return;const d=b.getBoundingClientRect(),w=t.getBoundingClientRect();if(d.left<w.left||d.right>w.right)t.scrollLeft+=d.left-w.left-(w.width-d.width)/2};
+  new MutationObserver(()=>requestAnimationFrame(go)).observe(t,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected']});go()});
  function hosts(title,secs){const m=document.getElementById('main');['xpHost','shHost'].forEach(id=>{if(!document.getElementById(id)){const d=document.createElement('div');d.id=id;m.after(d)}});
   const b=document.getElementById('cOpen');let made=false;b.onclick=()=>{const on=document.body.classList.toggle('cheat');if(on&&!made){sheet(document.getElementById('shHost'),title,typeof secs==='function'?secs():secs);made=true}b.textContent=on?'Back to practice':'Cheat sheet';b.setAttribute('aria-pressed',String(on));window.scrollTo({top:0})}}
  function xpView(d){document.body.classList.toggle('xpon',!!d);if(d){const h=document.getElementById('xpHost');if(typeof d==='function'){h.innerHTML='';d(h)}else explore(h,d)}return !!d}
@@ -726,7 +729,7 @@ function chooseXs(L,avoid,lo,hi,ylim){const c=[];for(let x=lo;x<=hi;x++){if(x===
  if(c.length<3)return null;const s=c.slice().sort((a,b)=>a-b);const mid=s.slice(1,-1);return[s[0],pick(mid),s[s.length-1]].sort((a,b)=>a-b)}
 function subWork(L,x){ // working to find y from x
  if(L.form==='mc')return `${v('y')} = ${L.m===1?'':L.m===-1?MINUS:nH(L.m)}(${sH(x)})${L.c?` ${L.c<0?MINUS:'+'} ${Math.abs(L.c)}`:''} = ${sH(yAt(L,x))}`;
- const ax=L.a*x,r=L.k-ax;return `${nH(L.a)}(${sH(x)}) ${L.b<0?MINUS:'+'} ${Math.abs(L.b)===1?'':Math.abs(L.b)}${v('y')} = ${nH(L.k)}, so ${coefH(L.b,'y')} = ${nH(L.k)} ${ax<0?'+':MINUS} ${Math.abs(ax)} = ${nH(r)}, so ${v('y')} = ${sH(yAt(L,x))}`}
+ const ax=L.a*x,r=L.k-ax;return `${L.a===1?'':L.a===-1?MINUS:nH(L.a)}(${sH(x)}) ${L.b<0?MINUS:'+'} ${Math.abs(L.b)===1?'':Math.abs(L.b)}${v('y')} = ${nH(L.k)}, so ${coefH(L.b,'y')} = ${nH(L.k)} ${ax<0?'+':MINUS} ${Math.abs(ax)} = ${nH(r)}, so ${v('y')} = ${sH(yAt(L,x))}`}
 const GRAPH_TB=[{L:[lineABK(1,1,3),lineABK(3,1,5)],src:'Adapted from Textbook 2A, Practise Now 2'},{L:[lineABK(2,1,4),lineABK(1,-1,-1)],src:'Adapted from Textbook 2A, Exercise 1B'},{L:[lineABK(3,1,2),lineABK(1,-1,-6)],src:'Adapted from Textbook 2A, Exercise 1B'}];
 function genGraph(mode){
  let L,p,qy,src='',xs=[null,null],guard=0;
@@ -1258,9 +1261,9 @@ const XPL={
    return `<svg viewBox="0 0 560 ${S.op?250:170}" role="img" aria-label="Equation tiles">`+tileRow(24,A,cut,'(1)')+(S.op?`<text x="38" y="${118}" style="font-size:24px;fill:${SP};font-weight:700">${S.op==='-'?'−':'+'}</text>`:'')+tileRow(92,B,cut,'(2)')+(Rr?`<path d="M14 154H546" stroke="#14243A" stroke-width="2"/>`+tileRow(176,Rr,'',''):'')+'</svg>'},
   say(S){const {A,B}=ELX[S.e];const eq=E=>'@'+(E[0]===1?'':E[0]===-1?'-':E[0]||'')+(E[0]?'x':'')+(E[1]?(E[1]<0?'-':E[0]?'+':'')+(Math.abs(E[1])===1?'':Math.abs(E[1]))+'y':'')+'='+E[2]+'@';
    if(!S.op)return `<p>(1): ${eq(A)}</p><p>(2): ${eq(B)}</p><p>The @y@ terms are the same size. Should you add or subtract?</p>`;const s=S.op==='-'?-1:1,Rr=A.map((x,i)=>x+s*B[i]);const same=A[1]*B[1]>0;
-   return `<p>${S.op==='-'?'Subtracting':'Adding'} gives ${eq(Rr)}.</p><p>${Rr[1]?`<b>@y@ is still there.</b> The signs are ${same?'the same, so subtract':'different, so add'}.`:`<b>The @y@ tiles cancel</b>, because the signs are ${same?'the same and you subtracted':'different and you added'}.${Rr[0]!==1?` Now @x=${Rr[2]/Rr[0]}@.`:''}`}</p>${S.op==='-'&&B[1]<0?'<p>Taking away a negative tile is the same as adding a positive one: @-(-2y)=+2y@.</p>':''}`},
+   return `<p>${S.op==='-'?'Subtracting':'Adding'} gives ${eq(Rr)}.</p><p>${Rr[1]?`<b>@y@ is still there.</b> The signs are ${same?'the same, so subtract':'different, so add'}.`:`<b>The @y@ tiles cancel</b>, because the signs are ${same?'the same and you subtracted':'different and you added'}.${Rr[0]!==1?` <span style="white-space:nowrap">Now @x=${Rr[2]/Rr[0]}@.</span>`:''}`}</p>${S.op==='-'&&B[1]<0?'<p>Taking away a negative tile is the same as adding a positive one: @-(-2y)=+2y@.</p>':''}`},
   tryIt:'press both buttons for each set. Can you say the rule before you look?'},
- sub:{title:'Swap y for what it equals',intro:'Bars of the same total length are equal. If @y@ equals an expression in @x@, you can swap the @y@ bar for that expression.',init:()=>({e:0,t:0}),
+ sub:{title:'Swap @y@ for what it equals',intro:'Bars of the same total length are equal. If @y@ equals an expression in @x@, you can swap the @y@ bar for that expression.',init:()=>({e:0,t:0}),
   controls:[{k:'e',label:'Equations:',opts:SBX.map((x,i)=>[i,'Set '+(i+1)]),act(S,v){S.e=v;S.t=0}},{opts:[['b','‹ Back'],['n','Next ›']],act(S,v){S.t=Math.max(0,Math.min(4,S.t+(v==='n'?1:-1)))}}],
   draw(S){const {a,b,p,k}=SBX[S.e];const x=(k-b)/(p+a),y=a*x+b,u=420/k;const bar=(X,Y,w,l,f,c)=>`<rect x="${X}" y="${Y}" width="${w-3}" height="46" rx="8" fill="${f}" stroke="${c}" stroke-width="2"/><text x="${X+w/2-1}" y="${Y+30}" text-anchor="middle" style="font-size:20px;fill:${c}" ${/[xy]/.test(l)?'font-style="italic"':''}>${l}</text>`;const bx=(X,Y)=>bar(X,Y,x*u,'x','#DCE6FD',SV),by=(X,Y)=>bar(X,Y,y*u,'y','#FDE6D8',SO),bk=(X,Y,n)=>bar(X,Y,n*u,String(n),'#FCEBCF','#B45309');
    let s=`<svg viewBox="0 0 560 270" role="img" aria-label="Bar models"><text x="12" y="52">(1)</text><text x="12" y="172">(2)</text>`;let X=56;s+=by(X,22);for(let i=0;i<a;i++)s+=bx(X+i*x*u,74);s+=bk(X+a*x*u,74,b);
