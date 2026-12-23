@@ -774,7 +774,9 @@ function distDrag(A,B,nA,nB,o){o=o||{};const nm=nA+nB;const a=[K(A.x),K(A.y)],b=
   tpl:[nm+'=',{rt:['\\left(',{s:'x2'},'-',{s:'x1'},'\\right)^2+\\left(',{s:'y2'},'-',{s:'y1'},'\\right)^2']}],
   tiles:tileSet([A.x,A.y,B.x,B.y]),slotTex:(id,k)=>/1$/.test(id)?subT(k):k,
   validate:f=>{const xs=[f.x2,f.x1].sort().join(),ys=[f.y2,f.y1].sort().join();const tx0=[a[0],b[0]].sort().join(),ty0=[a[1],b[1]].sort().join();
-   if(xs===tx0&&ys===ty0)return true;
+   if(xs===tx0&&ys===ty0){const fromB=(k,i)=>a[i]===b[i]?null:f[k]===b[i];const px=fromB('x2',0),py=fromB('y2',1);
+    if(px!==null&&py!==null&&px!==py)return {msg:'Keep each point together: if @x_2@ comes from @'+(px?nB:nA)+'@, then @y_2@ must come from @'+(px?nB:nA)+'@ too.',bad:['y2','y1']};
+    if(Q&&Q.ctx)Q.ctx['flip_'+nm]=px===false||(px===null&&py===false);return true}
    if([f.x2,f.x1].sort().join()===ty0)return {msg:'The first bracket is for the @x@-coordinates (the first number in each pair).',bad:['x2','x1']};
    const bad=[];if(xs!==tx0)bad.push('x2','x1');if(ys!==ty0)bad.push('y2','y1');
    return {msg:'Each bracket needs one coordinate from @'+nA+'@ and the matching coordinate from @'+nB+'@. Check the red boxes.',bad}},
@@ -782,10 +784,11 @@ function distDrag(A,B,nA,nB,o){o=o||{};const nm=nA+nB;const a=[K(A.x),K(A.y)],b=
   onShow:s=>{Object.assign(s._fill||(s._fill={}),{x2:b[0],x1:a[0],y2:b[1],y1:a[1]})}};
  s.done=s=>{const f=s._fill;return nm+'=\\sqrt{\\left('+f.x2+'-'+subT(f.x1)+'\\right)^2+\\left('+f.y2+'-'+subT(f.y1)+'\\right)^2}'};s.work=s.done;return s}
 /* numeric length steps after the drag */
-function distEval(A,B,nA,nB,o){o=o||{};const nm=nA+nB;const dx=V(B.x)-V(A.x),dy=V(B.y)-V(A.y),S=dx*dx+dy*dy,L=Math.sqrt(S);const exact=isSq(S);const acc=exact?null:(o.acc||SF3);const st=[];
- if(!o.noDiff)st.push(MF('Work out each bracket',[nm+'=',{rt:['\\left(',{ans:[dx,-dx],w:70},'\\right)^2+\\left(',{ans:[dy,-dy],w:70},'\\right)^2']}],{keys:KF,help:'Typing the subtraction, like @'+T(V(B.x))+'-'+pv(V(A.x))+'@, is fine: it is worked out for you.',hint:'@'+T(V(B.x))+'-'+pv(V(A.x))+'='+dx+'@ and @'+T(V(B.y))+'-'+pv(V(A.y))+'='+dy+'@. Subtracting a negative is adding.',
-  why:v=>(near(Math.abs(v[0]),Math.abs(V(B.x)+V(A.x)))||near(Math.abs(v[1]),Math.abs(V(B.y)+V(A.y))))?'Careful with the signs: subtracting a negative number means adding.':null,done:nm+'=\\sqrt{'+pv(dx)+'^2+'+pv(dy)+'^2}',work:'\\phantom{'+nm+'}=\\sqrt{'+pv(dx)+'^2+'+pv(dy)+'^2}'}));
- st.push(MF('Square and add',[nm+'=',{rt:[{ans:S,w:90}]}],{keys:KF,hint:'@'+pv(dx)+'^2='+dx*dx+'@ and @'+pv(dy)+'^2='+dy*dy+'@. A negative number squared is positive.',why:v=>near(v[0],dx*dx-dy*dy)||near(v[0],dy*dy-dx*dx)||v[0]<0?'Both squares are positive, so add them.':near(v[0],Math.abs(dx)*2+Math.abs(dy)*2)?'Squaring means multiplying a number by itself, not by 2.':null,done:nm+'=\\sqrt{'+S+'}',work:'\\phantom{'+nm+'}=\\sqrt{'+pv(dx)+'^2+'+pv(dy)+'^2}=\\sqrt{'+S+'}'}));
+function distEval(A,B,nA,nB,o){o=o||{};const nm=nA+nB;const dx0=V(B.x)-V(A.x),dy0=V(B.y)-V(A.y),S=dx0*dx0+dy0*dy0,L=Math.sqrt(S);const fl=()=>!!(Q&&Q.ctx&&Q.ctx['flip_'+nm]);const exact=isSq(S);const acc=exact?null:(o.acc||SF3);const st=[];
+ const X2=()=>fl()?A:B,X1=()=>fl()?B:A,DX=()=>fl()?-dx0:dx0,DY=()=>fl()?-dy0:dy0;
+ if(!o.noDiff)st.push(MF('Work out each bracket',[nm+'=',{rt:['\\left(',{ans:()=>DX(),w:70},'\\right)^2+\\left(',{ans:()=>DY(),w:70},'\\right)^2']}],{keys:KF,help:()=>'Typing the subtraction, like @'+T(V(X2().x))+'-'+pv(V(X1().x))+'@, is fine: it is worked out for you.',hint:()=>'@'+T(V(X2().x))+'-'+pv(V(X1().x))+'='+DX()+'@ and @'+T(V(X2().y))+'-'+pv(V(X1().y))+'='+DY()+'@. Subtracting a negative is adding.',
+  why:v=>(near(Math.abs(v[0]),Math.abs(V(B.x)+V(A.x)))||near(Math.abs(v[1]),Math.abs(V(B.y)+V(A.y))))?'Careful with the signs: subtracting a negative number means adding.':(near(v[0],-DX())&&DX()!==0)||(near(v[1],-DY())&&DY()!==0)?'Check the sign: work out the first number minus the second number in each bracket.':null,done:()=>nm+'=\\sqrt{'+pv(DX())+'^2+'+pv(DY())+'^2}',work:()=>'\\phantom{'+nm+'}=\\sqrt{'+pv(DX())+'^2+'+pv(DY())+'^2}'}));
+ st.push(MF('Square and add',[nm+'=',{rt:[{ans:S,w:90}]}],{keys:KF,hint:()=>'@'+pv(DX())+'^2='+DX()*DX()+'@ and @'+pv(DY())+'^2='+DY()*DY()+'@. A negative number squared is positive.',why:v=>near(v[0],dx0*dx0-dy0*dy0)||near(v[0],dy0*dy0-dx0*dx0)||v[0]<0?'Both squares are positive, so add them.':near(v[0],Math.abs(dx0)*2+Math.abs(dy0)*2)?'Squaring means multiplying a number by itself, not by 2.':null,done:nm+'=\\sqrt{'+S+'}',work:()=>'\\phantom{'+nm+'}=\\sqrt{'+pv(DX())+'^2+'+pv(DY())+'^2}=\\sqrt{'+S+'}'}));
  const fin=exact?nm+'='+L+'\\text{ units}':nm+'=\\sqrt{'+S+'}='+AT(L,acc)+'\\text{ units ('+accShort(acc)+')}';
  st.push(MF(exact?'Take the square root':'Take the square root and round to '+accShort(acc),[nm+'=',{ans:L,acc},'\\text{ units}'],{keys:KR,help:exact?'@'+S+'@ is a perfect square.':'Use your calculator. Typing @\\sqrt{'+S+'}@ is fine too: it is worked out for you.',hint:exact?'@'+L+'\\times'+L+'='+S+'@':'@\\sqrt{'+S+'}='+fmtNum(+L.toPrecision(6))+'\\ldots@',done:fin,work:'\\phantom{'+nm+'}='+(exact?L:AT(L,acc))+'\\text{ units'+(exact?'':' ('+accShort(acc)+')')+'}'}));
  return st}
@@ -814,13 +817,9 @@ const LEN_EASY_P=[
 const LEN_GEN={
  easy(){let A,B,n=['A','B'],src;if(Math.random()<0.35){const p=pick(LEN_EASY_P)();A=p.A;B=p.B;n=p.n;src=p.src}else{[A,B]=randPair(6,1);n=pick([['A','B'],['P','Q'],['M','N']])}
   const v=viewEq([A,B],{min:10});const [nA,nB]=n;const dx=Math.abs(B.x-A.x),dy=Math.abs(B.y-A.y);
-  const st=plotSteps(A,B,nA,nB,v);
-  st.push(MF('Count the two shorter sides of the triangle',['\\text{across}=',{ans:dx,w:60},'\\text{ units},\\quad\\text{up/down}=',{ans:dy,w:60},'\\text{ units}'],{keys:['neg'],help:'Count the grid squares, or subtract the coordinates. Lengths are never negative.',hint:'Across: from @x='+A.x+'@ to @x='+B.x+'@ is @'+dx+'@ units. Up/down: from @y='+A.y+'@ to @y='+B.y+'@ is @'+dy+'@ units.',
-   done:'\\text{across}='+dx+',\\ \\text{up/down}='+dy,work:'\\text{across}='+dx+'\\text{ units},\\ \\text{up/down}='+dy+'\\text{ units}',graph:cgSVG(v,{pts:[Object.assign({lab:nA,c:'a'},A),Object.assign({lab:nB,c:'b'},B)],segs:[{a:A,b:B}],tri:{A,B}})}));
-  st.push(MF('Use Pythagoras’ Theorem',[nA+nB+'^2='+dx+'^2+'+dy+'^2=',{ans:dx*dx+dy*dy,w:80}],{keys:KF,help:'The line @'+nA+nB+'@ is the hypotenuse.',hint:'@'+dx+'^2+'+dy+'^2='+dx*dx+'+'+dy*dy+'@',done:nA+nB+'^2='+(dx*dx+dy*dy),work:nA+nB+'^2='+dx+'^2+'+dy+'^2='+(dx*dx+dy*dy),after:'The length formula does exactly this: @x_2-x_1@ is the “across” and @y_2-y_1@ is the “up/down”. Next, use the formula.'}));
-  st.push(distDrag(A,B,nA,nB));
-  distEval(A,B,nA,nB,{noDiff:true}).forEach(s=>st.push(s));
-  return {title:'Length of a line segment',src,text:'@'+nA+'@ is the point @'+ptT(A)+'@ and @'+nB+'@ is the point @'+ptT(B)+'@. Find the length of @'+nA+nB+'@'+(isSq(dx*dx+dy*dy)?'.':', correct to 3 significant figures.'),tip:TIP_LEN,parts:[{lab:'',steps:st}]}},
+  const st=[distDrag(A,B,nA,nB)].concat(distEval(A,B,nA,nB));
+  const given=cgSVG(v,{pts:[Object.assign({lab:nA,c:'a'},A),Object.assign({lab:nB,c:'b'},B)],segs:[{a:A,b:B}]});
+  return {title:'Length of a line segment',src,text:'@'+nA+'@ is the point @'+ptT(A)+'@ and @'+nB+'@ is the point @'+ptT(B)+'@. Find the length of @'+nA+nB+'@'+(isSq(dx*dx+dy*dy)?'.':', correct to 3 significant figures.'),given,tip:TIP_LEN,parts:[{lab:'',steps:st}]}},
  medium(){const r=Math.random();
   if(r<0.34){let A,B,nA='A',nB='B',src,text;const u=Math.random();
    if(u<0.2){A=P(-4,10);B=P(4,-2);src=SRC('2017 O-Level P2 Q4(a)')}else if(u<0.35){A=P(2,-6);B=P(-26,-16);nB='D';src=SRC('2023 Zhonghua Sec Prelim P1 Q26(b)(ii)')}else{[A,B]=randPair(12,2);[nA,nB]=pick([['A','B'],['P','Q'],['R','S'],['C','D']])}
@@ -1287,7 +1286,7 @@ function zhssQ(){const A=P(2,5),B=P(2,-6);const v=viewEq([A,B,P(24,0),P(-20,0)])
 
 /* ================= state ================= */
 const TABS=[
- {id:'len',ic:'1',name:'Length of a Line Segment',blurb:{easy:'Plot the points, find the right-angled triangle, then drag the coordinates into the length formula.',medium:'The length formula with harder numbers, and showing a triangle is isosceles or right-angled.',hard:'Unknown coordinates from a given length: choose each move to solve the equation.',explore:'Teacher demo: drag @A@ and @B@. Pythagoras’ Theorem on the grid gives the length.'}},
+ {id:'len',ic:'1',name:'Length of a Line Segment',blurb:{easy:'Drag the coordinates into the length formula, then work it out one step at a time.',medium:'The length formula with harder numbers, and showing a triangle is isosceles or right-angled.',hard:'Unknown coordinates from a given length: choose each move to solve the equation.',explore:'Teacher demo: where the formula comes from. Drag @A@ and @B@, count across and up/down on the grid, and use Pythagoras’ Theorem.'}},
  {id:'grad',ic:'2',name:'Gradient',blurb:{easy:'Positive, negative, zero or undefined? Count rise over run on the grid, or drag coordinates into the formula.',medium:'Gradients with negative numbers, and finding an unknown coordinate from a gradient.',hard:'O-Level and prelim questions: gradients with letters, collinear points and parallel sides.',explore:'Teacher demo: drag @A@ and @B@ and watch the rise, the run and the gradient change.'}},
  {id:'eqn',ic:'3',name:'Equation of a Straight Line',blurb:{easy:'Read @m@ and @c@ from @y=mx+c@, find @c@ from a point, horizontal and vertical lines, and points on a line.',medium:'The equation from two points or from a gradient and a point, and rearranging @ax+by=c@.',hard:'Intersections, parallel lines, where a line meets the axes, and O-Level questions.',explore:'Teacher demo: change @m@ and @c@, and drag a point to test whether it lies on the line.'}},
  {id:'prob',ic:'4',name:'Problem Solving',blurb:{easy:'Area of a triangle on the grid: choose the base, find the height.',medium:'Perpendicular distance using area, and the fourth vertex of a parallelogram.',hard:'Full O-Level and prelim questions that use length, gradient and equations together.',explore:'Teacher demo: drag the vertices of a triangle. See its sides, gradients, area and type.'}}
