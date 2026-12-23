@@ -25,7 +25,7 @@
     'amath/partial-fractions': { levels: '#levels [data-l]' },
     'emath-apps/expansion-factorisation': { q: '#paper .big', tag: '#paper .eyebrow > span:first-child' },
     'emath-apps/prwc': { tabs: '#tabs [role=tab]', levels: '.lvls [data-l]', q: '.stem' },
-    'emath-apps/circle-properties': { tabs: '#map button', levels: '#diffBox button', q: '#ask', tag: '#thmName' }
+    'emath-apps/circle-properties': { tabs: '#map button', levels: '#diffBox button:not(#dExp)', q: '#ask', tag: '#thmName' }
   };
   var C = Object.assign({}, DEFAULT, CFG[ID] || {});
 
