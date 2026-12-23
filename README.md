@@ -35,6 +35,7 @@ Same setup as the A Math hub ([math-apps](https://github.com/wenjunthenwj/math-a
 | `indices/` | Sec 3 Ch 3 | Indices and Standard Form (Power Up) |
 | `graphs-of-functions/` | Sec 3 Ch 5 | Graphs of Functions and Graphical Solution (Graphing Simulator) |
 | `trigonometry/` | Sec 3 Ch 6–7 | Trigonometry, Bearings and 3D Problems (Triangle Trig Explorer) |
+| `arc-sector-radian/` | Sec 3 Ch 8 | Arc Length, Area of Sector and Radian Measure (Slice of Pi) |
 | `similarity-congruence/` | Sec 3 Ch 9 | Congruence and Similarity Tests (Similarity and Congruency Proofs Lab) |
 | `circle-properties/` | Sec 3 Ch 11 | Geometrical Properties of Circles (Circle Theorems and Proofs) |
 | `sets/` | Sec 4 Ch 1 | Set Language and Notation (Venn Lab) |
