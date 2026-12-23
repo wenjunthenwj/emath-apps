@@ -3,6 +3,9 @@
 <script src="../progress.js"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ratio, Rate &amp; Finance</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css">
+<script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
@@ -57,6 +60,7 @@ body.testing .prac{display:none!important}
 .eyebrow{margin:0;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center}
 .eyebrow .src{display:inline-flex;align-items:center;gap:6px}.eyebrow .src::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--acc);transform:rotate(45deg)}
 .eyebrow .btn{text-transform:none;letter-spacing:0}
+.src2{margin:-4px 0 0;font-size:13.5px;color:var(--ink-soft)}
 .paper h2{margin:0;font:700 clamp(21px,2.6vw,26px)/1.2 var(--f-display)}
 .qtext{font-size:16px;line-height:1.6}
 .qtext p{margin:0 0 6px}
@@ -273,6 +277,70 @@ table.ttax tr.hn td{background:var(--sel-soft);color:var(--sel);font-weight:700}
 #tStart:disabled{opacity:.5;cursor:not-allowed}
 .twho{font:600 15px var(--f-body);color:var(--ink-soft)}
 @media(max-width:560px){.tfields input{min-width:0;width:100%}.tfields label{flex:1 1 140px}}
+/* ================= maths answer boxes, keypad, look back, Explore, cheat sheet ================= */
+mf-box{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;min-width:84px;max-width:100%;min-height:44px;padding:1px 6px;margin:0 4px;border-radius:9px;border:2px dashed var(--acc);background:var(--slot);color:var(--ink);font-size:21px;line-height:1.2;cursor:text}
+mf-box.sm{min-width:62px}mf-box.wide{min-width:min(280px,100%);justify-content:flex-start}
+mf-box math-field{display:block;flex:1 1 auto;min-width:46px;max-width:100%;border:0;background:transparent;padding:2px;font-size:inherit;color:inherit;outline:none;--caret-color:var(--acc);--selection-background-color:#C7D2FE;--contains-highlight-background-color:transparent;--smart-fence-color:var(--ink);--placeholder-opacity:.5}
+mf-box math-field::part(virtual-keyboard-toggle),mf-box math-field::part(menu-toggle){display:none}
+mf-box input{width:100%;min-width:46px;border:0;background:transparent;font:20px var(--f-math);text-align:center;outline:none}
+mf-box:focus-within{border-style:solid;background:var(--card);box-shadow:0 0 0 3px var(--acc-soft)}
+mf-box.bad{border-color:var(--bad);background:var(--bad-soft)}mf-box.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+mf-box[disabled]{cursor:default}
+.frc.in mf-box{margin:0}
+.eqrows{overflow-y:visible;padding:3px}
+.keys{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.keys button{min-width:42px;height:40px;padding:2px 8px;border-radius:9px;border:1px solid var(--line);background:var(--paper);font:17px var(--f-math);cursor:pointer;display:inline-grid;place-items:center;line-height:1}
+.dgk{display:none}@media(pointer:coarse){.dgk{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%}}
+body.testing #csOpen,body.testing .ideas{display:none}
+.keys button:hover{border-color:var(--acc);background:var(--acc-soft)}
+.keys .frc{font-size:12px}.keys .frc>span{padding:0 2px}.keys .sqk{display:inline-block;width:9px;height:9px;border:1.3px solid currentColor;border-radius:2px;vertical-align:middle}
+.keys sup .sqk,.keys .frc .sqk{width:7px;height:7px}
+.ML__latex{white-space:nowrap}
+.frc.tf{font-size:.82em;line-height:1.1}
+/* levels row: Easy, Medium, Hard, Explore under the topic tabs */
+.lvrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:-8px}
+.lvrow .modeblurb{margin:0;flex:1 1 260px}
+.lvrow .modes button[data-mode="explore"][aria-pressed="true"]{background:#7C3AED;color:#fff}
+body.intest .lvrow{display:none}
+@media(max-width:560px){.lvrow .modes{width:100%}.lvrow .modes button{flex:1;padding:9px 6px}.tabs button{min-height:44px}}
+/* look back at a finished step */
+.step.back>.step-h{cursor:pointer;border-radius:16px}.step.back>.step-h:hover{background:var(--acc-soft)}
+.step.back>.step-h .pill::after{content:" · look back"}
+.step.open{border-color:#7C3AED;box-shadow:0 0 0 3px #EDE4FF}.step.open>.step-h .pill::after{content:" · close"}
+.bkbox{display:grid;gap:8px;border-top:1px dashed var(--line);padding-top:10px}
+.bkbox .bxv{display:inline-block;padding:0 8px;border-radius:7px;background:var(--ok-soft);border:1.5px solid var(--ok);margin:0 3px;font-family:var(--f-math)}
+.bkbox .eqrows{pointer-events:none}
+.pastbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;width:100%;padding:7px 12px;border-radius:10px;background:#F3ECFF;border:1px solid #7C3AED;color:#4C1D95;font-size:14px;font-weight:600}
+.diagram.past>*:not(.pastbar){pointer-events:none}
+/* Explore */
+.xc{display:grid;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.xr{display:grid;grid-template-columns:minmax(110px,auto) minmax(0,1fr) 74px;gap:10px;align-items:center;font-size:15px}
+.xr output{font:600 19px var(--f-math);text-align:right}.xr input[type=range]{width:100%;accent-color:#7C3AED;height:30px}
+.xs{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:15px}
+.xs button{border:1.5px solid var(--line);background:var(--card);border-radius:9px;padding:7px 13px;min-height:40px;cursor:pointer;font-weight:600}
+.xs button[aria-pressed="true"]{background:#7C3AED;border-color:#7C3AED;color:#fff}
+.xnote{margin:0;padding:10px 14px;border-radius:11px;background:var(--acc-soft);border:1px solid var(--acc);font-size:16px;line-height:1.7}
+.xt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;display:grid;gap:9px}
+.xt.now{border-color:#7C3AED;box-shadow:0 0 0 3px #EDE4FF}.xt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.xt.later{opacity:.55}.xt p{margin:0;font-size:16px}.xt .n{font-weight:700;color:#7C3AED}.xt.ok .n{color:var(--ok)}
+.xbig{font:26px/1.6 var(--f-math);margin:0;text-align:center;max-width:100%;overflow-x:auto;overflow-y:hidden}
+.xsvg{width:100%;max-width:560px;height:auto;display:block;touch-action:manipulation}
+.xsvg text{font:600 15px var(--f-math);fill:var(--ink)}.xsvg [data-x]{cursor:pointer}
+@media(max-width:560px){.xr{grid-template-columns:1fr 64px}.xr input{grid-column:1/-1;order:3}}
+/* cheat sheet */
+.cs{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.csbox{background:var(--card);border-radius:16px;border-top:5px solid var(--acc);max-width:1160px;width:100%;padding:18px 22px 24px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.csh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.csh h2{margin:0;font:700 25px var(--f-display)}
+.csg{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.csc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper);display:grid;gap:8px;align-content:start;min-width:0}
+.csc h3{margin:0;font:700 17px var(--f-body);color:var(--acc)}.csc p{margin:0;font-size:15.5px}.csc .m{display:block;font-size:20px;white-space:normal;line-height:1.7;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.csc .csx{font-size:14.5px;color:var(--ink-soft)}.csc .csw{font-size:14.5px;color:var(--bad)}
+.csc svg{width:100%;max-width:270px;height:auto;justify-self:center}.csc svg text{font:600 13px var(--f-math);fill:var(--ink)}
+.csc table{border-collapse:collapse;font-size:14px;width:100%}.csc td,.csc th{border:1px solid var(--line);padding:4px 6px;text-align:center}
+body.csopen{overflow:hidden}
+@media print{body.csopen>*:not(.cs){display:none!important}body.csopen{overflow:visible}.cs{position:static;background:none;padding:0}.csbox{box-shadow:none;border:0}.csh .row{display:none}.csc{break-inside:avoid}}
+.keys .kf{display:inline-block;white-space:nowrap}
+.revise{margin:0;padding-left:20px;display:grid;gap:6px}
 </style></head><body>
 <div class="page">
   <header class="top">
@@ -281,12 +349,7 @@ table.ttax tr.hn td{background:var(--sel-soft);color:var(--sel);font-weight:700}
       <p>Sec 1 · Chapter 9: ratio, rate and speed, with simple interest, hire purchase, currency exchange and income tax. Models and tables build up as you work.</p>
     </div>
     <div class="topR">
-      <div class="toprow"><button class="btn tbtn" id="tOpen" type="button">Test yourself</button>
-      <div class="modes" role="group" aria-label="Difficulty" id="modes">
-        <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
-        <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
-        <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
-      </div></div>
+      <div class="toprow"><button class="btn tbtn" id="csOpen" type="button">Cheat sheet</button><button class="btn tbtn" id="tOpen" type="button">Test yourself</button></div>
       <div class="overall" aria-live="polite">
         <div class="t"><span id="overallText"></span><span id="overallSub"></span></div>
         <div class="bar"><i id="overallBar"></i></div>
@@ -295,18 +358,24 @@ table.ttax tr.hn td{background:var(--sel-soft);color:var(--sel);font-weight:700}
   </header>
   <section class="tpanel" id="tIntro" hidden><h2>Test yourself</h2>
    <p>10 questions covering the whole chapter:</p>
-   <ul><li>Ratios: different units, and finding an unknown (2)</li><li>Ratio word problems, including one with an equation (2)</li><li>Rate (1)</li><li>Simple interest, hire purchase and currency (3)</li><li>Income tax (1)</li><li>Average speed (1)</li></ul>
+   <ul id="tPlanList"></ul>
    <p>Each question is worth <b>10 points</b>. You can move between the questions in any order and submit whenever you are ready. The test bar has the only <b>Hint</b> and <b>Show solution</b> buttons. They help with the step you are on.</p>
    <div class="tfields"><label>Name<input id="tName" type="text" autocomplete="name" maxlength="60" required></label><label>Class<input id="tClass" type="text" maxlength="20" required></label></div>
    <p class="help" id="tLast"></p>
    <div class="row"><button class="btn primary" id="tStart" type="button">Start</button><button class="btn" id="tCancel" type="button">Back to practice</button></div></section>
   <section class="tpanel" id="tResult" hidden><h2>Your results</h2><p class="twho" id="tWho"></p><p class="tscore" id="tScore"></p><p id="tCounts"></p><div style="overflow-x:auto"><table class="ttab" id="tTable"></table></div>
+   <h3 style="margin:6px 0 0;font:700 18px var(--f-display)">Revise next</h3><ul class="revise" id="tRevise"></ul>
    <div class="row"><button class="btn primary" id="tRetry" type="button">Try again</button><button class="btn" id="tBack" type="button">Back to practice</button></div></section>
   <section class="tbar" id="tBar" hidden><span class="tqn" id="tQn"></span>
    <div class="row nav"><button class="btn small" id="tPrev" type="button" aria-label="Previous question">‹<span class="wd"> Prev</span></button><div class="tdots" id="tDots"></div><button class="btn small" id="tNextQ" type="button" aria-label="Next question"><span class="wd">Next </span>›</button></div>
    <div class="row" style="margin-left:auto"><button class="btn small hintb" id="tHint" type="button">Hint</button><button class="btn small showb" id="tShow" type="button">Show solution</button><button class="btn small" id="tEnd" type="button">Submit test</button><button class="btn small soft" id="tQuit" type="button">Quit test</button></div></section>
   <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
-  <p class="modeblurb" id="modeblurb"></p>
+  <div class="lvrow"><div class="modes" role="group" aria-label="Level" id="modes">
+    <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
+    <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
+    <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+    <button type="button" data-mode="explore" aria-pressed="false">Explore</button>
+  </div><p class="modeblurb" id="modeblurb"></p></div>
   <div class="grid" id="main">
     <section class="paper" id="paper" aria-label="Question"></section>
     <section class="steps" id="steps" aria-label="Working"></section>
@@ -314,6 +383,7 @@ table.ttax tr.hn td{background:var(--sel-soft);color:var(--sel);font-weight:700}
   <div class="foot"><button class="link" id="reset" type="button">Reset my progress</button></div>
   <p class="credit">Made By WONJON</p>
 </div>
+<div class="cs" id="cs" hidden role="dialog" aria-modal="true" aria-label="Cheat sheet"><div class="csbox"><div class="csh"><h2>Ratio, Rate and Finance: cheat sheet</h2><div class="row"><button class="btn small" type="button" id="csPrint">Print</button><button class="btn small primary" type="button" id="csClose">Close</button></div></div><div class="csg" id="csBody"></div></div></div>
 <script>
 'use strict';
 /* ================= helpers ================= */
@@ -327,8 +397,80 @@ const val=(x,...a)=>typeof x==='function'?x(...a):x;
 function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
 function shake(e){if(!e)return;e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
 function onEnter(inputs,fn){inputs.forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fn()}}))}
+/* ================= maths answer boxes (MathLive) =================
+   <mf-box> behaves like a text input: .value is plain text ("3/4", "33 1/3", "n^2+1"), but the student sees typeset maths. */
+try{if(window.MathfieldElement){MathfieldElement.fontsDirectory='https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/';MathfieldElement.soundsDirectory=null}}catch(e){}
+const HAS_MF=()=>!!(window.customElements&&customElements.get('math-field'));
+function MK(t){try{return MathLive.convertLatexToMarkup(t,{defaultMode:'inline-math'})}catch(e){return `<i>${l2p(t).replace(/</g,'&lt;')}</i>`}}
+/* LaTeX from the box -> plain text */
+function l2p(L){let s=String(L||'').replace(/\\left|\\right|\\bigl?|\\bigr?|\\displaystyle|\\textstyle/g,'').replace(/\\lparen/g,'(').replace(/\\rparen/g,')').replace(/\\placeholder(\[[^\]]*\])*\{[^}]*\}/g,'');
+ let i=0;const grp=()=>{while(s[i]===' ')i++;if(s[i]==='{'){i++;const r=run('}');i++;return r}if(s[i]==='\\')return cmd();return s[i]===undefined?'':s[i++]};
+ const atom=x=>/^(\d+(\.\d+)?|[a-zπθ])?$/.test(x)?x:`(${x})`;
+ function cmd(){let m=/^\\([a-zA-Z]+|.)/.exec(s.slice(i));if(!m){i++;return ''}i+=m[0].length;const c=m[1];
+  if(/^[dt]?frac$/.test(c)){const a=grp(),b=grp();return a===''&&b===''?'':`\u0001${atom(a)}/${atom(b)}\u0002`}
+  if(c==='sqrt'){if(s[i]==='['){const e=s.indexOf(']',i),n=s.slice(i+1,e);i=e+1;return `root(${n},${grp()})`}return `sqrt(${grp()})`}
+  if(['text','mathrm','operatorname','mathit','mathbf','textrm','mathnormal','mathsf'].includes(c))return grp();
+  return {times:'*',cdot:'*',ast:'*',div:'/',pi:'π',theta:'θ',degree:'°',circ:'°',',':' ',';':' ',':':' ',' ':' ',quad:' ',$:'$','%':'%',colon:':',ne:'≠',le:'≤',ge:'≥',angle:'∠',pounds:'£',euro:'€',yen:'¥',differentialD:'d',exponentialE:'e',imaginaryI:'i'}[c]??''}
+ function run(end){let o='';while(i<s.length&&s[i]!==end){const ch=s[i];
+   if(ch==='\\')o+=cmd();else if(ch==='{'){i++;o+=run('}');i++}
+   else if(ch==='^'){i++;const e=grp();o+=e==='°'?'°':e===''?'':'^'+(/^(\d|[a-z])$/.test(e)?e:`(${e})`)}
+   else if(ch==='_'){i++;o+='_'+grp()}else{o+=ch===' '?'':ch==='−'?'-':ch;i++}}return o}
+ let o=run(null).replace(/\u00a0/g,' ');
+ /* fractions: 33 followed by 1/3 is a mixed number; next to letters or brackets keep it together */
+ return o.replace(/(.?)\u0001([^\u0001\u0002]*)\u0002(.?)/gs,(m,a,f,b)=>{const num=/^\d+\/\d+$/.test(f);if(num&&/\d/.test(a))return `${a} ${f}${b}`;const lone=(a===''||/[=:(+\-*]/.test(a)||a===' ')&&(b===''||/[=:)+\-*%°]/.test(b)||b===' ');return a+(lone?f:`(${f})`)+b}).replace(/[\u0001\u0002]/g,'').replace(/ {2,}/g,' ').trim()}
+/* plain text -> LaTeX */
+function p2l(p){let s=String(p).replace(/[−–]/g,'-').replace(/½/g,'1/2').replace(/¼/g,'1/4').trim();
+ s=s.replace(/\((\d+(?:\.\d+)?)\)\/\((\d+(?:\.\d+)?)\)/g,'\\frac{$1}{$2}').replace(/(\d+)\s+(\d+)\/(\d+)/g,'$1\\frac{$2}{$3}').replace(/(\d+(?:\.\d+)?|[a-zπ])\/(\d+(?:\.\d+)?|[a-zπ])/g,'\\frac{$1}{$2}');
+ return s.replace(/\^\(([^)]*)\)/g,'^{$1}').replace(/\^(\d+)/g,'^{$1}').replace(/²/g,'^{2}').replace(/³/g,'^{3}').replace(/\*|×/g,'\\times ').replace(/÷/g,'\\div ').replace(/π/g,'\\pi ').replace(/θ/g,'\\theta ').replace(/°/g,'^{\\circ}').replace(/%/g,'\\%').replace(/\$/g,'\\$').replace(/ /g,'\\,')}
+class MfBox extends HTMLElement{
+ connectedCallback(){if(this._f)return;let f;
+  if(HAS_MF()){f=document.createElement('math-field');f.setAttribute('math-virtual-keyboard-policy','manual');
+   const ph=this.getAttribute('placeholder');if(ph)f.setAttribute('placeholder',/[a-z]{2,}/.test(ph.replace(/^e\.g\.\s*/,''))?'\\text{'+ph+'}':'\\text{e.g. }'+p2l(ph.replace(/^e\.g\.\s*/,'')));}
+  else{f=document.createElement('input');f.autocomplete='off'}
+  f.setAttribute('aria-label',this.getAttribute('aria-label')||'answer');this._f=f;this.appendChild(f);
+  if(HAS_MF()){try{f.inlineShortcuts={'*':'\\times','pi':'\\pi','theta':'\\theta','sqrt':'\\sqrt{#?}'};f.mathModeSpace='\\,';f.smartFence=true;f.menuItems=[]}catch(e){}}
+  if(this._v==null&&this.hasAttribute('value'))this._v=this.getAttribute('value');if(this._v!=null)this.value=this._v;if(this.hasAttribute('latex')&&f.tagName==='MATH-FIELD')f.setValue(this.getAttribute('latex'),{silenceNotifications:true});if(this._d||this.hasAttribute('disabled'))this.disabled=true;
+  f.addEventListener('input',()=>this.classList.remove('bad'));
+  this.addEventListener('focusin',()=>{MfBox.last=this});
+  this.addEventListener('mousedown',e=>{if(e.target===this&&!this.disabled){e.preventDefault();this.focus()}})}
+ get latex(){const f=this._f;return f&&f.tagName==='MATH-FIELD'?f.getValue('latex'):p2l(this.value)}
+ get value(){const f=this._f;if(!f)return this._v||'';return f.tagName==='MATH-FIELD'?l2p(f.getValue('latex')):f.value}
+ set value(v){this._v=v==null?'':String(v);const f=this._f;if(!f)return;if(f.tagName==='MATH-FIELD')f.setValue(p2l(this._v),{silenceNotifications:true});else f.value=this._v}
+ get disabled(){return this.hasAttribute('disabled')}
+ set disabled(d){this._d=!!d;this.toggleAttribute('disabled',!!d);const f=this._f;if(f){f.tagName==='MATH-FIELD'?(f.readOnly=!!d,f.tabIndex=d?-1:0):f.disabled=!!d}}
+ focus(o){if(this._f&&!this.disabled)try{this._f.focus(o)}catch(e){}}
+}
+customElements.define('mf-box',MfBox);
+/* on-screen keypad */
+const SQK='<span class="sqk"></span>',FRK=`<span class="frc"><span>${SQK}</span><span>${SQK}</span></span>`;
+const KEYDEF={frac:[FRK,'\\frac{#@}{#?}','fraction'],mix:[SQK+FRK,'#@\\frac{#?}{#?}','mixed number'],pow:[SQK+`<sup>${SQK}</sup>`,'#@^{#?}','power'],sq:[SQK+'<sup>2</sup>','#@^{2}','squared'],cu:[SQK+'<sup>3</sup>','#@^{3}','cubed'],
+ root:[MKs('\\sqrt{\\square}'),'\\sqrt{#0}','square root'],par:['( )','\\left(#0\\right)','brackets'],times:['×','\\times ','times'],div:['÷','\\div ','divide'],plus:['+','+','plus'],neg:['−','-','minus or negative sign'],dot:['.','.','decimal point'],eq:['=','=','equals'],
+ pi:['π','\\pi ','pi'],theta:['θ','\\theta ','theta'],deg:['°','^{\\circ}','degrees'],n:['<i>n</i>','n','n'],x:['<i>x</i>','x','x'],lt:['←','moveToPreviousChar','move left'],rt:['→','moveToNextChar','move right'],bk:['⌫','deleteBackward','delete']};
+function MKs(t){try{return MathLive.convertLatexToMarkup(t)}catch(e){return '√'}}
+function keypad(set,host){const box=document.createElement('div');box.className='keys';box.setAttribute('role','group');box.setAttribute('aria-label','Maths keypad');
+ const target=()=>{const all=[...val0(host).querySelectorAll('mf-box')].filter(x=>!x.disabled&&x.offsetWidth);return all.includes(MfBox.last)?MfBox.last:all.find(x=>!x.classList.contains('good'))};
+ set.concat(['lt','rt','bk']).forEach(k=>{const d=KEYDEF[k],b=document.createElement('button');b.type='button';b.innerHTML=`<span class="kf">${d[0]}</span>`;b.title=d[2];b.setAttribute('aria-label',d[2]);b.dataset.key=k;b.addEventListener('mousedown',e=>e.preventDefault());
+  b.addEventListener('click',()=>{const t=target();if(!t)return;const f=t._f;
+   if(f.tagName!=='MATH-FIELD'){f.value=k==='bk'?f.value.slice(0,-1):f.value+({frac:'/',mix:' ',sq:'^2',cu:'^3',pow:'^',root:'sqrt(',par:'(',times:'×',div:'÷',pi:'π',theta:'θ',deg:'°',neg:'-'}[k]||(d[0].length===1?d[0]:''));f.focus();return}
+   f.focus();MfBox.last=t;if(['lt','rt','bk'].includes(k))f.executeCommand(d[1]);else f.insert(d[1],{focus:true,selectionMode:'placeholder'});f.dispatchEvent(new Event('input',{bubbles:true}))});box.appendChild(b)});
+ const dg=document.createElement('div');dg.className='dgk';[...'1234567890'].concat(set.includes('dot')?[]:['.']).forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=k;b.dataset.key=k;b.setAttribute('aria-label',k==='.'?'decimal point':k);b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>{const t=target();if(!t)return;const f=t._f;f.focus();if(f.tagName==='MATH-FIELD')f.insert(k,{focus:true});else f.value+=k;f.dispatchEvent(new Event('input',{bubbles:true}))});dg.appendChild(b)});box.prepend(dg);
+ return box}
+const val0=x=>typeof x==='function'?x():x;
+function addKeys(host,set){if(!host.querySelector('mf-box')||host.querySelector('.keys'))return;const k=keypad(set,()=>host);const c=host.querySelector('.chk');const row=c&&c.closest('.row');if(row)row.before(k);else host.appendChild(k)}
+/* work out typed working such as 2500×3 or ½×5×(4+6): used to tell correct working from a wrong answer */
+function evalP(raw){let s=String(raw).replace(/[−–]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/[$%°,]/g,'').replace(/π/g,'p').replace(/²/g,'^2').replace(/³/g,'^3').replace(/(\d+)\s+(\d+)\/(\d+)/g,'($1+$2/$3)').replace(/\s+/g,'').replace(/sqrt/g,'r').replace(/^[a-zA-Z]=/,'');let i=0;
+ const ex=()=>{let v=te();while(s[i]==='+'||s[i]==='-'){const o=s[i++],w=te();v=o==='+'?v+w:v-w}return v};
+ const te=()=>{let v=un();for(;;){const c=s[i];if(c==='*'){i++;v*=un()}else if(c==='/'){i++;v/=un()}else if(c&&/[\dpr(.]/.test(c))v*=po();else return v}};
+ const un=()=>{if(s[i]==='-'){i++;return -un()}if(s[i]==='+')i++;return po()};
+ const po=()=>{const b=at();if(s[i]==='^'){i++;return Math.pow(b,un())}return b};
+ const at=()=>{if(s[i]==='('){i++;const v=ex();if(s[i]!==')')throw 0;i++;return v}if(s[i]==='p'){i++;return Math.PI}if(s[i]==='r'){i++;return Math.sqrt(at())}const m=/^\d*\.?\d+|^\d+\.?/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;return +m[0]};
+ try{if(!s)return null;const v=ex();return i===s.length&&isFinite(v)?v:null}catch(e){return null}}
+/* typeset any leftover plain a/b or n^2 in running text */
+function typeset(root){if(!root)return;{const o=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(o.nextNode()){const t=o.currentNode;if(/(^|[^\d.,/])1 units\b/.test(t.data)&&!t.parentElement.closest('script,style,mf-box'))t.data=t.data.replace(/(^|[^\d.,/])1 units\b/g,(m,a)=>a+'1 unit')}}const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:t=>/\d\/\d|[a-z\d)]\^\d|[½¼¾]/.test(t.data)&&!t.parentElement.closest('mf-box,svg,.ML__latex,.src2,input,textarea,.frc')?1:3});const L=[];while(w.nextNode())L.push(w.currentNode);
+ L.forEach(t=>{const h=t.data.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/(^|[^\d/.])(?:(\d+) )?(\d+)\/(\d+)(?![\d/])/g,(m,a,b,n,d)=>`${a}${b||''}<span class="frc tf"><span>${n}</span><span>${d}</span></span>`).replace(/([a-z])\^(\d+)/g,'<i>$1</i><sup>$2</sup>').replace(/([\d)])\^(\d+)/g,'$1<sup>$2</sup>').replace(/[½¼¾]/g,m=>`<span class=\"frc tf\"><span>${m==='¾'?3:1}</span><span>${m==='½'?2:4}</span></span>`);const s=document.createElement('span');s.innerHTML=h;t.replaceWith(...s.childNodes)})}
+
 /* numbers */
-const r2=v=>Math.round(v*100)/100;
+const r2=v=>Math.round((v+(v<0?-1e-9:1e-9))*100)/100;
 const sig3=v=>v===0?0:+(+v).toPrecision(3);
 const clean=v=>Math.abs(v-Math.round(v*1e4)/1e4)<1e-9;   // has at most 4 decimal places
 function grp(s){return s.replace(/^(\d+)/,m=>m.length>4?m.replace(/\B(?=(\d{3})+(?!\d))/g,' '):m)}
@@ -355,7 +497,7 @@ const ansTxt=a=>{if(a&&a.txt)return a.txt;const v=typeof a==='object'?a.v:a;retu
 const aval=a=>typeof a==='object'?a.v:a;
 
 /* ================= state, progress ================= */
-const MODES={easy:'Easy',medium:'Medium',hard:'Hard'};
+const MODES={easy:'Easy',medium:'Medium',hard:'Hard',explore:'Explore'};
 const KEY='ratioRateLab.v1';
 let P=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{c:{}}}catch(e){return{c:{}}}})();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
@@ -366,38 +508,39 @@ let TEST=null;
 /* ================= the step engine ================= */
 function makeQ(tab,mode){const tb=TABS.find(t=>t.id===tab);let q,g=0;do{q=tb.gen(mode)}while(q.key&&q.key===G.last[tab+mode]&&g++<10);G.last[tab+mode]=q.key;
  q.flags={hint:0,show:0};q.tab=tab;q.mode=mode;q.st=q.st||{};q.st.k=0;return q}
-function newQ(){G.q=makeQ(G.tab,G.mode);G.cur=0;renderAll();window.scrollTo({top:Math.min(window.scrollY,($('#tabs').offsetTop||0)-10)})}
+function newQ(){if(G.mode==='explore'){renderTop();xpStart();window.scrollTo({top:Math.min(window.scrollY,($('#tabs').offsetTop||0)-10)});return}G.q=makeQ(G.tab,G.mode);G.cur=0;renderAll();window.scrollTo({top:Math.min(window.scrollY,($('#tabs').offsetTop||0)-10)})}
 function renderAll(){renderTop();renderPaper();renderSteps()}
 function renderTop(){const tabs=$('#tabs');tabs.innerHTML='';
  TABS.forEach(t=>{const b=el('button',null,`<span class="ic">${t.ic}</span>${t.name}<span class="tc">${count(t.id,G.mode)}</span>`);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',t.id===G.tab);b.onclick=()=>{if(TEST)return;G.tab=t.id;newQ()};tabs.appendChild(b)});
+ const ta=tabs.querySelector('[aria-selected="true"]');if(ta&&tabs.scrollWidth>tabs.clientWidth)tabs.scrollLeft=ta.offsetLeft-tabs.offsetLeft-40;
  $('#modes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===G.mode));
- const tb=TABS.find(t=>t.id===G.tab);$('#modeblurb').innerHTML=`${MODES[G.mode]}: ${tb.blurb[G.mode]}`;
+ const tb=TABS.find(t=>t.id===G.tab);$('#modeblurb').innerHTML=`${MODES[G.mode]}: ${tb.blurb[G.mode]}`;typeset($('#modeblurb'));
  let tot=0;for(const k in P.c)for(const m in P.c[k])tot+=P.c[k][m];
  $('#overallText').textContent=`${tot} question${tot===1?'':'s'} completed`;$('#overallSub').textContent=`${MODES[G.mode]} · ${tb.name}: ${count(G.tab,G.mode)}`;
  $('#overallBar').style.width=Math.min(100,tot/40*100)+'%'}
 function count(t,m){return (P.c[t]&&P.c[t][m])||0}
 function renderPaper(){const q=G.q,p=$('#paper');const tb=TABS.find(t=>t.id===q.tab);
  const eb=TEST?`Test question ${TEST.i+1} of ${TPLAN.length} · ${TPLAN[TEST.i].label}`:`${tb.name} · ${MODES[q.mode]}`;
- p.innerHTML=`<p class="eyebrow"><span class="src">${eb}</span>${q.exam?'<span class="examtag">Exam question</span>':''}${TEST?'':'<button class="btn small" id="newQ" type="button">New question</button>'}</p><h2>${q.title}</h2>${q.prompt?`<div class="qtext">${q.prompt}</div>`:''}<div class="diagram" id="board"></div><details class="ideas"><summary>Key ideas</summary>${tb.ideas}</details>`;
- const nb=$('#newQ');if(nb)nb.onclick=newQ;drawBoard()}
-function drawBoard(){const b=$('#board');if(!b||!G.q)return;b.innerHTML=G.q.board(G.q)}
+ p.innerHTML=`<p class="eyebrow"><span class="src">${eb}</span>${q.exam?'<span class="examtag">Exam question</span>':''}${TEST?'':'<button class="btn small" id="newQ" type="button">New question</button>'}</p>${q.src?`<p class="src2">${/^Adapted/.test(q.src)?q.src:'Adapted from '+q.src}</p>`:''}<h2>${q.title}</h2>${q.prompt?`<div class="qtext">${q.prompt}</div>`:''}<div class="diagram" id="board"></div><details class="ideas"><summary>Key ideas</summary>${tb.ideas}</details>`;
+ typeset(p);const nb=$('#newQ');if(nb)nb.onclick=newQ;drawBoard()}
+function drawBoard(){const b=$('#board');if(!b||!G.q)return;boardOf(b,G.q);typeset(b)}
 function renderSteps(){const q=G.q,box=$('#steps');box.innerHTML='';
  q.steps.forEach((s,i)=>{const st=el('section','step '+(i<G.cur?'done':i===G.cur?'now':'locked'));
   st.innerHTML=`<div class="step-h"><span class="num">${i<G.cur?'✓':i+1}</span><h3>${val(s.title,q)}</h3><span class="pill">${i<G.cur?'Done':i===G.cur?'Now':'Later'}</span></div>`;
-  if(i<G.cur&&s.doneH){st.appendChild(el('div','step-b',`<div class="doneline">${s.doneH}</div>`))}
+  if(i<G.cur)backStep(st,s,i,q);if(i<G.cur&&s.doneH){st.appendChild(el('div','step-b',`<div class="doneline">${s.doneH}</div>`))}
   else if(i===G.cur){const b=el('div','step-b');st.appendChild(b);box.appendChild(st);mountStep(s,b);return}
   box.appendChild(st)});
- if(G.cur>=q.steps.length)box.appendChild(finishCard());drawBoard()}
+ if(G.cur>=q.steps.length)box.appendChild(finishCard());drawBoard();typeset(box)}
 function mountStep(s,b){const body=el('div','sb'),fb=el('p','fb');fb.setAttribute('aria-live','polite');b.appendChild(body);b.appendChild(fb);
  const c={q:G.q,el:body,step:s,k:G.cur,_tries:0,get tries(){return this._tries},set tries(v){if(TEST&&v>this._tries)tWrong(this.q,this.k);this._tries=v},
-  fb(msg,kind){fb.className='fb'+(msg?' '+(kind||'bad'):'');fb.innerHTML=msg||'';if(msg&&kind!=='good'&&kind!=='hint')shake(fb)},
-  done(h){if(s.doneOnce)return;s.doneOnce=true;s.doneH=h;G.cur++;G.q.st.k=G.cur;renderSteps();if(G.cur>=G.q.steps.length)onFinish();else{const n=$('.step.now');if(n&&n.getBoundingClientRect().top>window.innerHeight-80)n.scrollIntoView({behavior:'smooth',block:'center'})}},
+  fb(msg,kind){fb.className='fb'+(msg?' '+(kind||'bad'):'');fb.innerHTML=msg||'';typeset(fb);if(msg&&kind!=='good'&&kind!=='hint')shake(fb)},
+  done(h){if(s.doneOnce)return;s.doneOnce=true;s.doneH=h;G.cur++;G.q.st.k=G.cur;snapStep(G.q,s,G.cur-1);renderSteps();if(G.cur>=G.q.steps.length)onFinish();else{const n=$('.step.now');if(n&&n.getBoundingClientRect().top>window.innerHeight-80)n.scrollIntoView({behavior:'smooth',block:'center'})}},
   redraw:drawBoard};
- s.ctx=c;s.mount(c);
+ s.ctx=c;s.mount(c);addKeys(b,s.keys||['frac','mix','times','div','plus','neg','dot']);typeset(b);
  const tools=el('div','row tools prac');
  const h=el('button','btn small','Hint');h.type='button';h.onclick=()=>{G.q.flags.hint++;c.fb(val(s.hint,G.q),'hint')};tools.appendChild(h);
- const sh=el('button','btn small soft','Show me');sh.type='button';sh.onclick=()=>{G.q.flags.show++;s.solve(c)};tools.appendChild(sh);
- b.appendChild(tools);const f=body.querySelector('input');if(f&&window.matchMedia('(min-width:900px)').matches)setTimeout(()=>f.focus({preventScroll:true}),30)}
+ const sh=el('button','btn small soft','Show solution');sh.type='button';sh.onclick=()=>{G.q.flags.show++;s.solve(c)};tools.appendChild(sh);
+ b.appendChild(tools);const f=body.querySelector('mf-box');if(f&&window.matchMedia('(min-width:900px)').matches)setTimeout(()=>f.focus({preventScroll:true}),30)}
 function onFinish(){const q=G.q;if(TEST){tDone();return}
  P.c[q.tab]=P.c[q.tab]||{};P.c[q.tab][q.mode]=(P.c[q.tab][q.mode]||0)+1;save();renderTop()}
 function finishCard(){const q=G.q;
@@ -409,7 +552,7 @@ function finishCard(){const q=G.q;
  f.querySelector('button').onclick=newQ;return f}
 
 /* ================= step builders ================= */
-function boxH(i,cls){return `<input class="box${cls?' '+cls:''}" data-i="${i}" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="answer box ${+i+1}">`}
+function boxH(i,cls){return `<mf-box class="box${cls?' '+cls:''}" data-i="${i}" aria-label="answer box ${+i+1}"></mf-box>`}
 const marks=h=>h.replace(/\[\[(\d+)(?::(\w+))?\]\]/g,(_,i,c)=>boxH(i,c));
 /* fraction made of two boxes, or a box over a fixed number */
 const FRB=(i,j)=>`<span class="frc in">[[${i}:sm]]<i class="frl"></i>[[${j}:sm]]</span>`;
@@ -419,15 +562,16 @@ function S_num(o){
  const finish=(c,shown)=>{o.onOk&&o.onOk(c.q,shown);c.done(val(o.doneH,c.q,shown))};
  return {title:o.title,hint:o.hint,
  mount(c){c.el.innerHTML=(o.pre?`<p class="help">${val(o.pre,c.q)}</p>`:'')+`<div class="eqrows">${marks(val(o.body,c.q))}</div><div class="row"><button type="button" class="btn primary chk">Check</button></div>`;
-  const ins=[...c.el.querySelectorAll('input.box')];const ans=val(o.ans,c.q);
+  const ins=[...c.el.querySelectorAll('mf-box')];const ans=val(o.ans,c.q);
   const check=()=>{const empty=ins.find(x=>!x.value.trim());if(empty){shake(empty);empty.focus();c.fb(ins.length>1?'Fill in every box first.':'Type your answer in the box first.','hint');return}
    const bad=[],got=[];ins.forEach(x=>{const i=+x.dataset.i;const g=parseNum(x.value);got[i]=g;const ok=near(g,ans[i]);x.classList.toggle('good',ok);x.classList.toggle('bad',!ok);if(!ok)bad.push(i)});
    if(!bad.length){c.fb('');ins.forEach(x=>x.disabled=true);c.el.querySelector('.chk').disabled=true;finish(c,false);return}
+   const wk=ins.filter(x=>{const i=+x.dataset.i;return bad.includes(i)&&got[i]==null&&near(evalP(x.value),ans[i])});if(wk.length&&wk.length===bad.length){wk.forEach(x=>x.classList.remove('bad'));c.fb('Your working is correct. Now work out its value and type that.','hint');return}
    c.tries++;if(bad.some(i=>got[i]==null)){c.fb('I could not read that. Type a number such as 12, 2.5, 3/4 or 33 1/3.','bad');return}
    c.fb(o.wrong?o.wrong(bad,got,c.tries,c.q):(c.tries>=2&&o.hint?val(o.hint,c.q):'Not quite. Check the red box.'),'bad')};
   c.el.querySelector('.chk').onclick=check;onEnter(ins,check);c.check=check;
   c.auto=()=>{ins.forEach(x=>{x.value=ansTxt(ans[+x.dataset.i])});check()}},
- solve(c){const ans=val(o.ans,c.q);c.el.querySelectorAll('input.box').forEach(x=>{x.value=ansTxt(ans[+x.dataset.i]);x.classList.add('good');x.disabled=true});finish(c,true)}}}
+ solve(c){const ans=val(o.ans,c.q);c.el.querySelectorAll('mf-box').forEach(x=>{x.value=ansTxt(ans[+x.dataset.i]);x.classList.add('good');x.disabled=true});finish(c,true)}}}
 /* choose one. o: title, pre, opts [{h, ok, why}], hint, doneH, onOk */
 function S_chips(o){const opts=o.keep?o.opts:shuffle(o.opts);
  const finish=(c,shown)=>{o.onOk&&o.onOk(c.q,shown);c.done(val(o.doneH,c.q,shown))};
@@ -500,7 +644,7 @@ function S_drag(o){
   const toks=shuffle(uq.concat(ex.slice(0,nd)));
   let k=0;const body=marks(raw.replace(/\{\{([\s\S]*?)\}\}/g,()=>{const i=k++;return `<span class="slot" data-s="${i}" role="button" tabindex="0" aria-label="empty space ${i+1}"></span>`}));
   c.el.innerHTML=(o.pre?`<p class="help">${val(o.pre,c.q)}</p>`:'')+`<div class="eqrows">${body}</div><div class="tray"><span class="trl">Drag or tap a value into each empty space:</span>${toks.map((t,i)=>`<button type="button" class="tok" data-t="${i}">${t}</button>`).join('')}</div><div class="row"><button type="button" class="btn primary chk">Check</button></div>`;
-  const sls=[...c.el.querySelectorAll('.slot')],tks=[...c.el.querySelectorAll('.tok')],ins=[...c.el.querySelectorAll('input.box')];const ans=val(o.ans,c.q)||[];let selT=null,locked=false;
+  const sls=[...c.el.querySelectorAll('.slot')],tks=[...c.el.querySelectorAll('.tok')],ins=[...c.el.querySelectorAll('mf-box')];const ans=val(o.ans,c.q)||[];let selT=null,locked=false;
   const clearSel=()=>{selT=null;tks.forEach(b=>b.classList.remove('sel'));sls.forEach(z=>z.classList.remove('over'))};
   tks.forEach(b=>{b.addEventListener('click',()=>{if(locked)return;const t=+b.dataset.t;if(selT===t){clearSel();return}clearSel();selT=t;b.classList.add('sel');const empty=sls.find(s=>s.dataset.v==null);if(empty)empty.classList.add('over')});
    b.addEventListener('pointerdown',e=>{if(locked||e.button>0)return;DRAG={t:+b.dataset.t,x:e.clientX,y:e.clientY,g:null,src:b,toks,sls,fill,after:clearSel}})});
@@ -520,7 +664,7 @@ function S_drag(o){
   c.el.querySelector('.chk').onclick=check;onEnter(ins,check);c.check=check;
   c.fillSlots=()=>{sls.forEach((s,i)=>fill(s,toks.indexOf(slots[i]),toks))};
   c.auto=()=>{if(!locked)c.fillSlots();ins.forEach(x=>{x.value=ansTxt(ans[+x.dataset.i])});check()}},
- solve(c){if(c.fillSlots)c.fillSlots();const ans=val(o.ans,c.q)||[];c.el.querySelectorAll('.slot').forEach(s=>{s.classList.remove('bad');s.classList.add('good');s.dataset.lock=1});c.el.querySelectorAll('.tok').forEach(b=>b.disabled=true);c.el.querySelectorAll('input.box').forEach(x=>{x.value=ansTxt(ans[+x.dataset.i]);x.classList.remove('bad');x.classList.add('good');x.disabled=true});finish(c,true)}}}
+ solve(c){if(c.fillSlots)c.fillSlots();const ans=val(o.ans,c.q)||[];c.el.querySelectorAll('.slot').forEach(s=>{s.classList.remove('bad');s.classList.add('good');s.dataset.lock=1});c.el.querySelectorAll('.tok').forEach(b=>b.disabled=true);c.el.querySelectorAll('mf-box').forEach(x=>{x.value=ansTxt(ans[+x.dataset.i]);x.classList.remove('bad');x.classList.add('good');x.disabled=true});finish(c,true)}}}
 const DG=S_drag;
 document.addEventListener('pointermove',e=>{const d=DRAG;if(!d)return;if(!d.g){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return;d.g=d.src.cloneNode(true);d.g.classList.add('ghost');d.g.classList.remove('sel');document.body.appendChild(d.g);document.body.classList.add('dragging');d.src.classList.add('lift')}
  e.preventDefault();d.g.style.left=e.clientX+'px';d.g.style.top=e.clientY+'px';const t=document.elementFromPoint(e.clientX,e.clientY);const s=t&&t.closest('.slot');d.sls.forEach(z=>z.classList.toggle('over',z===s&&!z.dataset.lock))},{passive:false});
@@ -670,7 +814,7 @@ function genRat(mode){const q={st:{}};const kind=pick({easy:['units','units','un
 function genProb(mode){const q={st:{}};const kind=pick({easy:['share','share','diff','more'],medium:['three','part3','invest','mix'],hard:['gives2','gives2','gives3','sell','join']}[mode]);q.kind=kind;
  if(kind==='share'){const [A,B]=pick(NM2);const [p,r]=pickCo(1,9);const X=pick([{u:'$',w:'A sum of money, $T, is shared between A and B in the ratio p : r.',ask:'How much does each of them receive?',uv:[5,10,12,15,20,25,30,40,50,60,75,80,120]},{u:'stickers',w:'A and B share T stickers in the ratio p : r.',ask:'How many stickers does each of them get?',uv:[3,4,5,6,7,8,9,12,15]},{u:'beads',w:'T beads are divided between A and B in the ratio p : r.',ask:'How many beads does each of them get?',uv:[4,6,8,9,11,12,14,16]}]);
   const u=pick(X.uv),n=p+r,T=n*u,f=v=>X.u==='$'?M(v):`${nf(v)} ${X.u}`;
-  Object.assign(q,{title:'Share in a ratio',prompt:`<p>${X.w.replace('$T',M(T)).replace('T',nf(T)).replace(/\bA\b/,A).replace(/\bB\b/,B).replace('p : r',`${p} : ${r}`)}</p><p>${X.ask}</p>`,eq:`${f(T)} in ${p} : ${r}`,key:'sh'+T+p+r});
+  Object.assign(q,{title:'Share in a ratio',prompt:`<p>${X.w.replace('$T',M(T)).replace('T',nf(T)).replace(/\bA\b(?! sum)/,A).replace(/\bB\b/,B).replace('p : r',`${p} : ${r}`)}</p><p>${X.ask}</p>`,eq:`${f(T)} in ${p} : ${r}`,key:'sh'+T+p+r});
   q.board=q=>{const k=q.st.k||0;return lab('Draw a model')+unitBars([{n:A,u:p,t:`${p} unit${p>1?'s':''}`,v:k>=3?f(p*u):null,vc:'ok'},{n:B,u:r,c:'teal',t:`${r} unit${r>1?'s':''}`,v:k>=3?f(r*u):null,vc:'ok'}],{max:Math.max(p,r)})+cap(k<1?`Total: ${f(T)}`:k<2?`${n} units = ${f(T)}`:`1 unit = ${f(u)}`)};
   q.steps=[N({title:'Total number of units',body:`${p} + ${r} = [[0]] units`,ans:[n],hint:'Add the parts of the ratio.',doneH:`${n} units = ${f(T)}`}),
    DG({title:'Find 1 unit',body:`${n} units = ${f(T)}<br>1 unit = {{${f(T)}}} ÷ {{${n}}} = ${X.u==='$'?'$':''}[[0]]`,ans:[u],hint:`${nf(T)} ÷ ${n}`,doneH:`1 unit = ${f(u)}`}),
@@ -818,7 +962,7 @@ function genRate(mode){const q={st:{}};const kind=pick({easy:['unit','unit','con
   Object.assign(q,{title:'Rate of pay',prompt:`<p>For each ornament that a worker makes, he is paid ${M(pay)}. He makes ${per} ornaments every ${mins} minutes.</p><p>Find the amount earned by the worker if he works for ${nf(h)} hours.</p>`,eq:`${per} every ${mins} min, ${M(pay)} each`,key:'wk'+pay+per+mins+h});
   q.board=q=>{const k=q.st.k||0;return lab('Ornaments made')+ladH({hl:'Time',hr:'Ornaments',rows:[{l:`${mins} min`,r:`${per}`},{l:'60 min',r:`${perH}`,op:`× ${60/mins}`,rq:1},{l:`${nf(h)} h`,r:`${tot}`,op:`× ${nf(h)}`,rq:2}]},k)+(k>=2?ladH({hl:'Ornaments',hr:'Pay',rows:[{l:'1',r:M(pay)},{l:`${tot}`,r:M(tot*pay),op:`× ${tot}`,rq:3}]},k):'')};
   q.steps=[DG({title:'Ornaments made in 1 hour',body:`{{${per}}} × ${frH('{{'+(60)+'}}','{{'+(mins)+'}}')} = [[0]]`,ans:[perH],hint:`There are ${60/mins} lots of ${mins} minutes in 1 hour.`,doneH:`${perH} ornaments per hour`}),DG({title:`Ornaments made in ${nf(h)} hours`,body:`{{${perH}}} × {{${nf(h)}}} = [[0]]`,ans:[tot],hint:'Multiply.',doneH:`${tot} ornaments`}),DG({title:'Amount earned',body:`{{${tot}}} × {{${M(pay)}}} = $[[0]]`,ans:[am(tot*pay)],hint:`${tot} × ${pay}`,doneH:`<b>${M(tot*pay)}</b>`})];q.finishMsg='Two rates here: ornaments per minute, and dollars per ornament.'}
- else if(kind==='buns'){let n1,b1,t1,n2,t2;do{n1=pick([4,5,6,8]);t1=pick([150,200,240,180,120]);b1=n1*pick([2,3,4]);n2=pick([6,10,12,9,3]);t2=pick([300,240,360,450,600])}while(n1===n2||!Number.isInteger(b1/n1*t2/t1*n2)||t1===t2);
+ else if(kind==='buns'){let n1,b1,t1,n2,t2;do{n1=pick([4,5,6,8]);t1=pick([150,200,240,180,120]);b1=n1*pick([2,3,4]);n2=pick([6,10,12,9,3]);t2=pick([300,240,360,450,600])}while(n1===n2||!Number.isInteger(b1/n1*t2/t1*n2)||!Number.isInteger(b1/n1*t2/t1*10)||t1===t2);
   const one=b1/n1,one2=one*t2/t1,ans=one2*n2;const tt=s=>`${Math.floor(s/60)} minutes${s%60?` ${s%60} seconds`:''}`;
   Object.assign(q,{title:'Constant rate, two changes',prompt:`<p>In a competition, ${n1} people can eat ${b1} steamed buns in ${tt(t1)}. Assuming that everyone eats steamed buns at the same rate and that the rate remains constant throughout the competition, find the number of steamed buns ${n2} people can eat in ${tt(t2)}.</p>`,eq:`${n1} people, ${b1} buns, ${t1} s`,key:'bn'+n1+b1+t1+n2+t2});
   q.board=q=>{const k=q.st.k||0;return lab('Change one thing at a time')+ladH({hl:'People, time',hr:'Buns',rows:[{l:`${n1} people, ${t1} s`,r:`${b1}`,lq:1},{l:`1 person, ${t1} s`,r:`${one}`,op:`÷ ${n1}`,rq:2,at:1},{l:`1 person, ${t2} s`,r:`${nf(one2)}`,op:`× ${frH(t2,t1)}`,rq:3,at:1},{l:`${n2} people, ${t2} s`,r:`${nf(ans)}`,op:`× ${n2}`,rq:4,at:1}]},k)};
@@ -1129,6 +1273,140 @@ TABS=[
 $('#modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||TEST)return;G.mode=b.dataset.mode;newQ()});
 $('#reset').onclick=()=>{const b=$('#reset');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Click again to reset all progress';setTimeout(()=>{delete b.dataset.arm;b.textContent='Reset my progress'},4000);return}
  delete b.dataset.arm;b.textContent='Reset my progress';const lt=P.lastTest;P={c:{}};if(lt)P.lastTest=lt;save();renderTop()};
+/* ================= look back at a finished step ================= */
+function copyOf(x,m=new Map()){if(!x||typeof x!=='object'||x instanceof Node)return x;if(m.has(x))return m.get(x);if(x instanceof Set)return new Set(x);if(x instanceof Map)return new Map(x);const o=Array.isArray(x)?[]:Object.create(Object.getPrototypeOf(x));m.set(x,o);for(const k of Object.keys(x))o[k]=copyOf(x[k],m);return o}
+function workOf(e){const k=e.cloneNode(true),A=[...e.querySelectorAll('mf-box')];[...k.querySelectorAll('mf-box')].forEach((b,i)=>{const s=document.createElement('span');s.className='bxv';s.innerHTML=MK(A[i].latex);b.replaceWith(s)});
+ k.querySelectorAll('.chk,.keys,.tray,.algb,.algh,.prod,textarea,.ownl,.pp,.fb,.seqout+.chips').forEach(x=>x.remove());k.querySelectorAll('.chips .chip').forEach(c=>{if(!c.classList.contains('good'))c.remove()});k.querySelectorAll('.row').forEach(r=>{if(!r.children.length)r.remove()});
+ k.querySelectorAll('button').forEach(b=>{b.disabled=true});k.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));return k.innerHTML}
+function snapStep(q,s,i){q.snap=q.snap||[];q.snap[i]=copyOf(q.st);q.snap[i].pick=false;try{s.workH=workOf(s.ctx.el)}catch(e){s.workH=''}q.view=null}
+function backStep(st,s,i,q){st.classList.add('back');const h=st.querySelector('.step-h');h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded','false');h.title='Look back at this step';
+ const go=()=>lookBack(q.view===i?null:i);h.onclick=go;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
+function lookBack(i){const q=G.q;if(!q)return;q.view=i;[...$('#steps').querySelectorAll('.step')].forEach((st,j)=>{const on=j===i;st.classList.toggle('open',on);const h=st.querySelector('.step-h');if(st.classList.contains('back'))h.setAttribute('aria-expanded',on);const o=st.querySelector('.bkbox');if(o)o.remove();
+  if(on){const s=q.steps[j];let hint='';try{hint=val(s.hint,q)||''}catch(e){}const b=el('div','bkbox',`${s.workH||''}${hint?`<p class="help"><b>Method:</b> ${hint}</p>`:''}`);let sb=st.querySelector('.step-b');if(!sb){sb=el('div','step-b');st.appendChild(sb)}sb.appendChild(b);typeset(b)}});drawBoard()}
+function boardOf(b,q){const v=q.view,old=v!=null&&q.snap&&q.snap[v];if(!old){b.classList.remove('past');b.innerHTML=q.board(q);return}
+ const live=q.st;q.st=q.snap[v];try{b.innerHTML=q.board(q)}finally{q.st=live}b.classList.add('past');
+ const p=el('div','pastbar',`<span>The picture after step ${v+1}</span>`),x=el('button','btn small',G.cur>=q.steps.length?'Back to the end':'Back to the current step');x.type='button';x.onclick=()=>lookBack(null);p.appendChild(x);b.prepend(p)}
+
+/* ================= Explore: change the picture, notice, then try the challenges =================
+   XP[tab]={t,p,s:{start values},ctl:[...],view(s),note(s),tasks:[{q,ok(s),a}|{q,o:[..],c,why}],hit(s,value)} */
+const XP={};let XS=null;
+function xpStart(){const X=XP[G.tab];G.q=null;XS={s:copyOf(val(X.s)),i:0,X};
+ $('#paper').innerHTML=`<p class="eyebrow"><span class="src">${TABS.find(t=>t.id===G.tab).name} · Explore</span><button class="btn small" id="xReset" type="button">Start again</button></p><h2>${X.t}</h2><div class="qtext"><p>${X.p}</p></div><div class="xc" id="xc"></div><div class="diagram" id="xv"></div><p class="xnote" id="xn" aria-live="polite"></p>`;
+ $('#xReset').onclick=()=>xpStart();typeset($('#paper .qtext'));xpCtl();xpDraw();xpTasks();$('#xv').onclick=e=>{const t=e.target.closest('[data-x]');if(t&&X.hit){X.hit(XS.s,t.dataset.x);xpCtl();xpCh()}}}
+function xpCtl(){const {X,s}=XS,c=$('#xc');c.innerHTML='';const L=(val(X.ctl,s)||[]).filter(Boolean);c.hidden=!L.length;L.forEach(o=>{
+  if(o.o){const r=el('div','xs',o.l?`<span>${o.l}</span>`:'');o.o.forEach(([v,t])=>{const b=el('button',null,t);b.type='button';b.setAttribute('aria-pressed',String(s[o.k]===v));b.onclick=()=>{s[o.k]=v;o.f&&o.f(s);xpCtl();xpCh()};r.appendChild(b)});c.appendChild(r)}
+  else if(o.f){const r=el('div','xs');const b=el('button',null,o.l);b.type='button';b.onclick=()=>{o.f(s);xpCtl();xpCh()};r.appendChild(b);const pr=c.lastChild;if(pr&&pr.dataset&&pr.dataset.b)pr.appendChild(b);else{r.dataset.b=1;c.appendChild(r)}}
+  else{const f=o.fm||(v=>String(v).replace('-','−'));const r=el('label','xr',`<span>${o.l}</span><input type="range" min="${o.a}" max="${o.b}" step="${o.d||1}" value="${s[o.k]}"><output>${f(s[o.k])}</output>`);const n=r.querySelector('input');n.oninput=()=>{s[o.k]=+n.value;r.querySelector('output').innerHTML=f(s[o.k]);xpCh()};c.appendChild(r)}});typeset(c)}
+function xpCh(){xpDraw();const T=XS.X.tasks[XS.i];if(T&&T.ok&&T.ok(XS.s)){XS.i++;xpTasks()}}
+function xpDraw(){$('#xv').innerHTML=XS.X.view(XS.s);typeset($('#xv'));const n=XS.X.note?XS.X.note(XS.s):'';$('#xn').innerHTML=n;$('#xn').hidden=!n;typeset($('#xn'))}
+function xpTasks(){const box=$('#steps'),{X,i}=XS;box.innerHTML='';X.tasks.forEach((T,j)=>{const d=el('div','xt '+(j<i?'ok':j===i?'now':'later'),`<p><span class="n">${j<i?'✓':'Challenge '+(j+1)}</span> ${j<=i?T.q:'Finish the one above first.'}</p>${j<i?`<p>${T.a||T.why||''}</p>`:''}`);
+  if(j===i&&T.o){const c=el('div','chips');T.o.map((h,k)=>k).sort(()=>Math.random()-.5).forEach(k=>{const b=el('button','chip',T.o[k]);b.type='button';b.onclick=()=>{if(k===T.c){XS.i++;xpTasks()}else{b.classList.add('bad');b.disabled=true;let f=d.querySelector('.fb');if(!f){f=el('p','fb bad');d.appendChild(f)}f.innerHTML=(T.no&&T.no[k])||'Not this one. Change the picture and look again.'}};c.appendChild(b)});d.appendChild(c)}
+  if(j===i&&T.ok&&T.ok(XS.s)){const b=el('button','btn small','It already fits. Tick it off');b.type='button';b.onclick=()=>{XS.i++;xpTasks()};d.appendChild(b)}
+  box.appendChild(d)});
+ if(i>=X.tasks.length){const f=el('div','finish','<div class="fh"><div><h3>You explored it all!</h3><p>Now practise with Easy.</p></div><button class="btn primary" type="button">Go to Easy</button></div>');f.querySelector('button').onclick=()=>{G.mode='easy';newQ()};box.appendChild(f)}typeset(box)}
+
+/* ================= cheat sheet ================= */
+let CS=[];
+const csM=t=>`<span class="m">${MK(t)}</span>`,csS=t=>t.replace(/(\\text\{[^}]*\})([=+])/g,'$1\\;$2\\;'),csT=h=>String(h).replace(/@@(.+?)@@/g,(m,t)=>csM(csS(t))).replace(/@(.+?)@/g,(m,t)=>MK(csS(t)));
+function csOpen(){const b=$('#csBody');b.innerHTML=CS.map(([h,t,f])=>`<section class="csc"><h3>${h}</h3>${csT(t)}${f||''}</section>`).join('');typeset(b);$('#cs').hidden=false;b.querySelectorAll('.m').forEach(m=>{const r=m.clientWidth/m.scrollWidth;if(r<1)m.style.fontSize=Math.max(12.5,20*r*.97)+'px'});document.body.classList.add('csopen');$('#csClose').focus()}
+function csClose(){$('#cs').hidden=true;document.body.classList.remove('csopen');$('#csOpen').focus()}
+$('#csOpen').onclick=csOpen;$('#csClose').onclick=csClose;$('#csPrint').onclick=()=>window.print();
+$('#cs').addEventListener('click',e=>{if(e.target.id==='cs')csClose()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#cs').hidden)csClose()});
+/* ================= Ratio and Rate: Explore, cheat sheet, exam questions ================= */
+const xRow=(n,seg,tot)=>({n,segs:seg.filter(Boolean),tot});
+XP.rat={b:'scale a ratio up and down and see when it stays the same.',t:'Same drink or not?',p:'Mix orange syrup and water. The taste depends only on the ratio, not on how much you make.',
+ s:{a:2,b:3},ctl:()=>[{k:'a',l:'Cups of syrup',a:1,b:12},{k:'b',l:'Cups of water',a:1,b:18}],
+ view(s){const [p,q]=simp(s.a,s.b),t=s.a+s.b;return barsH([{n:'Syrup',segs:[S(0,s.a,'part','',s.a+(s.a===1?' cup':' cups'),{div:s.a})]},{n:'Water',segs:[S(0,s.b,'base','',s.b+(s.b===1?' cup':' cups'),{div:s.b})]}],{max:18,mark:null})+`<svg class="xsvg" viewBox="0 0 200 120" style="max-width:200px" aria-hidden="true"><path d="M55 10H145L135 112H65Z" fill="hsl(${46-26*Math.min(1,s.a/t*1.6)} 95% ${88-45*s.a/t}%)" stroke="var(--ink-soft)" stroke-width="2.5"/></svg><p class="xbig">${s.a} : ${s.b}${p!==s.a?` = ${p} : ${q}`:''}</p>`},
+ note:s=>{const [p]=simp(s.a,s.b),g=s.a/p;return g>1?`Divide both parts by ${g} (the HCF) to get the simplest form.`:'This ratio is already in its simplest form: the only common factor is 1.'},
+ tasks:[{q:'The drink starts at 2 : 3. Make a bigger drink with the <b>same</b> taste.',ok:s=>s.a>2&&s.a*3===s.b*2,a:'Multiply both parts by the same number.'},{q:'Make a ratio whose simplest form is 3 : 4, using 16 cups of water.',ok:s=>s.a===12&&s.b===16,a:'4 × 4 = 16, so 3 × 4 = 12.'},
+  {q:'Start with 2 : 3 and <b>add</b> 2 cups of each. Is the taste the same?',o:['No, 4 : 5 is stronger','Yes, 4 : 5 is the same as 2 : 3'],c:0,why:`${frH(2,3)} is about 0.667 but ${frH(4,5)} = 0.8. Multiply both parts, do not add.`,no:{1:'Set 2 : 3, then 4 : 5. Does the colour change?'}}]};
+XP.prob={b:'share an amount of money and move one unit at a time.',t:'Share the money',p:'Ali and Ben share some money in a ratio. Every block is one unit, and all the units are equal.',
+ s:{a:2,b:3,t:100},ctl:()=>[{k:'a',l:'Ali’s units',a:1,b:8},{k:'b',l:'Ben’s units',a:1,b:8},{k:'t',l:'Total money',a:40,b:240,d:20,fm:v=>'$'+v}],
+ view(s){const u=s.t/(s.a+s.b);return unitBars([{n:'Ali',u:s.a,t:s.a+(s.a===1?' unit':' units'),v:M(u*s.a)},{n:'Ben',u:s.b,t:s.b+(s.b===1?' unit':' units'),v:M(u*s.b),c:'part'}],{max:8})+`<p class="xbig">1 unit = ${M(s.t)} ÷ ${s.a+s.b} = <b>${M(u)}</b></p>`},
+ note:s=>`Ali gets ${frH(s.a,s.a+s.b)} of the money and Ben gets ${frH(s.b,s.a+s.b)}. The difference is ${Math.abs(s.a-s.b)} unit${Math.abs(s.a-s.b)===1?'':'s'}.`,
+ tasks:[{q:'Share $200 in the ratio 3 : 2. How much is one unit?',ok:s=>s.t===200&&s.a===3&&s.b===2,a:'$200 ÷ 5 = $40, so Ali gets $120 and Ben gets $80.'},{q:'Make Ben get exactly twice as much as Ali.',ok:s=>s.b===2*s.a,a:'The ratio is 1 : 2.'},{q:'Make the difference between them exactly $60.',ok:s=>Math.abs(Math.abs(s.a-s.b)*s.t/(s.a+s.b)-60)<1e-9,a:'Difference in units × 1 unit = $60.'}]};
+XP.rate={b:'drive with a constant rate and read the graph.',t:'Litres and kilometres',p:'A car uses petrol at a constant rate. Change the rate and the petrol, and watch the distance.',
+ s:{r:12,l:5},ctl:()=>[{k:'r',l:'km per litre',a:5,b:20},{k:'l',l:'Petrol used (ℓ)',a:1,b:20}],
+ view(s){const W=520,H=240,X=v=>46+v*(W-60)/20,Y=v=>H-28-v*(H-46)/400;let g='';for(let i=0;i<=20;i+=5)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" style="font-size:12px">${i}</text>`;for(let i=100;i<=400;i+=100)g+=`<line x1="46" x2="${W-8}" y1="${Y(i)}" y2="${Y(i)}" stroke="var(--line)"/><text x="40" y="${Y(i)+4}" text-anchor="end" style="font-size:12px">${i}</text>`;
+  return `<svg class="xsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Distance against petrol used">${g}<line x1="46" x2="${W-8}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink-soft)"/><line x1="46" x2="46" y1="10" y2="${Y(0)}" stroke="var(--ink-soft)"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(20)}" y2="${Y(20*s.r)}" stroke="var(--acc)" stroke-width="3"/><path d="M${X(s.l)} ${Y(0)}V${Y(s.l*s.r)}H46" fill="none" stroke="var(--sel)" stroke-width="2" stroke-dasharray="5 4"/><circle cx="${X(s.l)}" cy="${Y(s.l*s.r)}" r="7" fill="var(--sel)"/><text x="52" y="20">km</text><text x="${W-8}" y="${Y(0)-6}" text-anchor="end">ℓ</text></svg><p class="xbig">${s.r} km per litre × ${s.l} ℓ = <b>${s.r*s.l} km</b></p>`},
+ note:s=>`Every extra litre adds the same ${s.r} km. That is what a <b>constant rate</b> means.`,
+ tasks:[{q:'At 15 km per litre, how much petrol is needed for 180 km?',ok:s=>s.r===15&&s.l===12,a:'180 ÷ 15 = 12 ℓ'},{q:'A car goes 90 km on 5 ℓ. Show its rate.',ok:s=>s.r===18&&s.l===5,a:'90 ÷ 5 = 18 km per litre'},{q:'What does a steeper line mean?',o:['More km for each litre','Fewer km for each litre'],c:0,why:'A bigger rate gives a steeper line.',no:{1:'Increase the km per litre and watch the line.'}}]};
+XP.si={b:'grow the interest year by year.',t:'Watch the interest grow',p:'With simple interest, the same amount is added every year. Change the principal, the rate and the time.',
+ s:{P:2000,R:5,T:4},ctl:()=>[{k:'P',l:'Principal',a:500,b:8000,d:500,fm:v=>M(v)},{k:'R',l:'Rate per year',a:1,b:10,d:.5,fm:v=>v+'%'},{k:'T',l:'Time',a:1,b:6,fm:v=>v+' yr'}],
+ view(s){const I=s.P*s.R*s.T/100;return siBoard({P:s.P,R:s.R,T:s.T,I,showA:1},9)+`<p class="xbig"><i>I</i> = ${frH('<i>PRT</i>',100)} = ${frH(`${nf(s.P)} × ${s.R} × ${s.T}`,100)} = <b>${M(I)}</b></p>`},
+ note:s=>`${M(s.P*s.R/100)} is added every year, for ${s.T} year${s.T===1?'':'s'}.`,
+ tasks:[{q:'Invest $4000 so that the interest is $600 after 3 years.',ok:s=>s.P===4000&&s.T===3&&s.R===5,a:`${frH('600 × 100','4000 × 3')} = 5`},{q:'Double the time. What happens to the interest?',o:['It doubles','It stays the same','It becomes 4 times as much'],c:0,why:'The same interest is added every year.',no:{1:'Move the time from 2 to 4.',2:'Move the time from 2 to 4 and compare.'}},{q:'Find a way to earn exactly $1000 of interest.',ok:s=>Math.abs(s.P*s.R*s.T/100-1000)<1e-9,a:'<i>P</i> × <i>R</i> × <i>T</i> must equal 100 000.'}]};
+XP.hp={b:'change the deposit and the number of instalments.',t:'Pay now or pay later',p:'A sofa costs $2000 in cash. On hire purchase you pay a down payment, then the rest with simple interest in monthly instalments.',
+ s:{d:20,r:8,y:2},ctl:()=>[{k:'d',l:'Down payment',a:0,b:50,d:5,fm:v=>v+'%'},{k:'r',l:'Interest rate per year',a:0,b:15,fm:v=>v+'%'},{k:'y',l:'Time to pay',a:1,b:4,fm:v=>v*12+' mo'}],
+ view(s){const dp=20*s.d,rem=2000-dp,I=rem*s.r*s.y/100,n=12*s.y;return hpBoard({cash:2000,dp,rem,I,n,inst:(rem+I)/n,kDp:0,kRem:0,kI:0,kTot:0,kInst:0,kAll:0},9)+`<p class="xbig">Total paid = <b>${M(dp+rem+I)}</b></p>`},
+ note:s=>{const rem=2000-20*s.d,I=rem*s.r*s.y/100;return `The interest is ${s.r}% of ${M(rem)} (the remaining amount) for ${s.y} year${s.y===1?'':'s'}: ${M(I)}.`},
+ tasks:[{q:'Find a plan that costs exactly the same as the cash price.',ok:s=>s.r===0,a:'With no interest, you pay the same total.'},{q:'Keep 8% interest. Make the total paid less than $2150.',ok:s=>s.r===8&&(2000-20*s.d)*8*s.y/100<150,a:'Pay more at the start or pay it off faster.'},{q:'Why does a bigger down payment save money?',o:['Interest is only charged on what is left','The interest rate becomes smaller','The cash price becomes smaller'],c:0,why:'A smaller remaining amount means less interest.',no:{1:'The rate slider did not move.',2:'The cash price is still $2000.'}}]};
+XP.fx={b:'slide money across a double number line.',t:'Two number lines',p:'The two lines match at every point. Change the exchange rate and the amount.',
+ s:{r:1.5,v:40},ctl:()=>[{k:'r',l:'€1 = S$',a:1.2,b:1.8,d:.05,fm:v=>v.toFixed(2)},{k:'v',l:'Amount in euros',a:0,b:100,d:5,fm:v=>'€'+v}],
+ view(s){const X=v=>20+v*4.8;let t='';for(let i=0;i<=100;i+=20)t+=`<path d="M${X(i)} 60V74M${X(i)} 116V130" stroke="var(--ink-soft)"/><text x="${X(i)}" y="50" text-anchor="middle" style="font-size:13px">€${i}</text><text x="${X(i)}" y="150" text-anchor="middle" style="font-size:13px">$${nf(+(i*s.r).toFixed(2))}</text>`;return `<svg class="xsvg" viewBox="0 0 520 175" role="img" aria-label="Double number line for euros and Singapore dollars"><path d="M20 67H500M20 123H500" stroke="var(--ink-soft)" stroke-width="2.5"/>${t}<path d="M${X(s.v)} 67V123" stroke="var(--sel)" stroke-width="3"/><circle cx="${X(s.v)}" cy="67" r="7" fill="var(--sel)"/><circle cx="${X(s.v)}" cy="123" r="7" fill="var(--sel)"/></svg><p class="xbig">€${s.v} × ${s.r.toFixed(2)} = <b>${M(s.v*s.r)}</b></p><p class="cap">Back again: ${M(s.v*s.r)} ÷ ${s.r.toFixed(2)} = €${s.v}</p>`},
+ note:()=>'Euros to dollars: <b>multiply</b> by the rate. Dollars to euros: <b>divide</b> by the rate.',
+ tasks:[{q:'At €1 = S$1.50, how many euros do you get for S$90?',ok:s=>Math.abs(s.r-1.5)<1e-9&&s.v===60,a:'90 ÷ 1.50 = 60'},{q:'You have S$. Which rate is better for buying euros?',o:['€1 = S$1.40','€1 = S$1.60'],c:0,why:'Each euro costs you fewer dollars.',no:{1:'Which one makes €100 cost less?'}},{q:'Make €50 worth exactly S$70.',ok:s=>s.v===50&&Math.abs(s.r-1.4)<1e-9,a:'70 ÷ 50 = 1.40'}]};
+XP.tax={b:'raise the income and watch it fill the tax bands.',t:'Fill the tax bands',p:'Each part of the chargeable income is taxed at the rate of its own band. Only the part inside a higher band pays the higher rate.',
+ s:{C:52000},ctl:()=>[{k:'C',l:'Chargeable income',a:20000,b:120000,d:1000,fm:v=>'$'+Math.round(v/1000)+'k'}],
+ view(s){let tax=0;const rows=BANDS.filter(([a])=>a<120000).map(([a,h,r])=>{const inB=Math.max(0,Math.min(s.C,h)-a),t=inB*r/100;tax+=t;return `<tr class="${inB>0&&s.C<=h?'hf':''}"><td>${a?'Next':'First'} ${M(h-a)}</td><td>${r}%</td><td>${M(inB)}</td><td>${M(t)}</td></tr>`}).join('');
+  return barsH([{n:'Income',segs:BANDS.filter(([a])=>a<Math.min(s.C,120000)).map(([a,h,r],i)=>S(a,Math.min(s.C,h),['rest','teal','let','part','inc'][i],r+'%'))}],{max:120000,mark:null})+`<table class="ttax"><tr><th>Band</th><th>Rate</th><th>Income in this band</th><th>Tax</th></tr>${rows}</table><p class="xbig">Tax = <b>${M(tax)}</b></p><p class="cap">That is ${pc(100*tax/s.C)} of the whole chargeable income.</p>`},
+ note:s=>{const b=bandOf(s.C);return `The last ${M(b.rem)} is taxed at ${nf(b.rate)}%. The rest is taxed at lower rates.`},
+ tasks:[{q:'Find the income where the tax is exactly $550.',ok:s=>s.C===40000,a:'The table says: First $40 000, tax $550.'},{q:'Income goes from $80 000 to $81 000. How much more tax is paid?',o:['$115','About $6000 more','$70'],c:0,why:'Only the extra $1000 is taxed at 11.5%.',no:{1:'The first $80 000 is still taxed as before.',2:'The extra $1000 is in the next band.'}},{q:'Make the tax exactly $1250.',ok:s=>s.C===50000,a:'$550 + 7% of $10 000 = $1250'}]};
+XP.spd={b:'race through two parts and find the average speed.',t:'Two-part journey',p:'A van drives 60 km at one speed, then another 60 km at a different speed. Does the average speed sit in the middle?',
+ s:{a:60,b:30},ctl:()=>[{k:'a',l:'Speed for the first 60 km',a:20,b:120,d:10,fm:v=>v+''},{k:'b',l:'Speed for the next 60 km',a:20,b:120,d:10,fm:v=>v+''}],
+ view(s){const t1=60/s.a,t2=60/s.b,T=t1+t2;return spdBoard([{nm:'Part 1',d:60,s:s.a,sl:s.a+' km/h',dl:'60 km',t:t1,tl:hrs(t1)},{nm:'Part 2',d:60,s:s.b,sl:s.b+' km/h',dl:'60 km',t:t2,tl:hrs(t2)}],9,{Dl:'120 km',Tl:fracH(T,200)+' h'})+`<p class="xbig">Average speed = ${frH(120,fracH(T,200))} = <b>${dp(120/T)} km/h</b></p>`},
+ note:s=>s.a===s.b?'Same speed all the way, so the average is the same speed.':`The middle of ${s.a} and ${s.b} is ${nf((s.a+s.b)/2)}, but the average speed is lower, because more <b>time</b> is spent at the slower speed.`,
+ tasks:[{q:'Drive at 60 km/h then 30 km/h. What is the average speed?',ok:s=>s.a===60&&s.b===30,a:'120 km ÷ 3 h = 40 km/h, not 45 km/h.'},{q:'Make the average speed exactly 48 km/h with two different speeds.',ok:s=>s.a!==s.b&&Math.abs(120/(60/s.a+60/s.b)-48)<1e-9,a:'40 km/h and 60 km/h: 1.5 h + 1 h = 2.5 h, and 120 ÷ 2.5 = 48.'},{q:'The first part is at 20 km/h. Can the average reach 40 km/h?',o:['No. The first part already takes 3 h','Yes, drive at 60 km/h after that'],c:0,why:'120 km at 40 km/h takes only 3 h in total.',no:{1:'Try 20 and 60. What is the average?'}}]};
+CS=[
+['Ratios','<p>Same kind of quantity, <b>same unit</b>. A ratio has no units.</p><p>Simplest form: divide every part by the HCF.</p><p class="csx">600 g : 1.5 kg = 600 : 1500 = 2 : 5</p>@@a:b=\\frac{a}{b}@@'],
+['Find an unknown','<p>Write both ratios as fractions, then cross-multiply.</p>@@\\frac{x}{12}=\\frac{5}{8}@@@@8x=60,\\ x=7.5@@<p>If @5x=4y@, then @x:y=4:5@.</p>'],
+['Combine two ratios','<p>Make the common part the same.</p>@@x:y=2:5,\\quad y:z=3:4@@<p>LCM of 5 and 3 is 15.</p>@@x:y=6:15,\\quad y:z=15:20@@@@x:y:z=6:15:20@@'],
+['Sharing in a ratio','<p>1 unit = total ÷ total units</p><p class="csx">Share $200 in the ratio 3 : 2. 1 unit = $40, so $120 and $80.</p>',unitBars([{n:'',u:3,t:'3 units',v:'$120'},{n:'',u:2,t:'2 units',v:'$80',c:'part'}],{max:3})],
+['Before and after','<p>Let the amounts be 7<i>x</i> and 5<i>x</i>. Write the new amounts, then use the new ratio.</p>@@\\frac{7x-60}{5x-60}=\\frac{3}{2}@@@@14x-120=15x-180@@@@x=60@@'],
+['Rate','<p>Rate = one quantity per <b>1 unit</b> of the other.</p>@@\\frac{90\\text{ km}}{5\\text{ ℓ}}=18\\text{ km per litre}@@<p>Constant rate: the same all the time. Average rate: total ÷ total.</p>'],
+['Speed','@@\\text{speed}=\\frac{\\text{distance}}{\\text{time}}@@@@\\text{average speed}=\\frac{\\text{total distance}}{\\text{total time}}@@<p class="csw">Never average the speeds. Include rest time.</p><p>km/h → m/s: ÷ 3.6. &nbsp; m/s → km/h: × 3.6.</p>'],
+['Simple interest','@@I=\\frac{PRT}{100}@@<p><i>P</i> = principal, <i>R</i>% per year, <i>T</i> in <b>years</b>.</p><p>Total amount = principal + interest</p><p class="csx">$2500 at 1.6% for 3 years</p>@@\\frac{2500\\times1.6\\times3}{100}=\\$120@@'],
+['Hire purchase','<p>1. Down payment = a percentage of the cash price</p><p>2. Remaining = cash price − down payment</p><p>3. Interest on the <b>remaining</b> amount</p>@@\\text{instalment}=\\frac{\\text{remaining}+\\text{interest}}{\\text{number of months}}@@<p>Total paid = down payment + all instalments</p>'],
+['Currency','<p class="csx">€1 = S$1.50</p><p>€40 → S$: 40 × 1.50 = S$60</p><p>S$90 → €: 90 ÷ 1.50 = €60</p><p>If the rate is for 100 units, find 1 unit first.</p>'],
+['Income tax','<p>Chargeable income = gross income − reliefs</p><p>1. Find the largest “First” row below it.</p><p>2. Tax the amount left at the next rate.</p><p class="csx">$51 260 = $40 000 + $11 260</p>@@550+\\frac{7}{100}\\times11\\,260=\\$1338.20@@']];
+const xq=(kind,src,title,eq,prompt,board,steps,o)=>Object.assign({kind,key:kind,exam:1,src,title,eq,prompt,board,steps,st:{}},o||{});
+const EX={
+ prob:[{m:'medium',f:()=>xq('x15','2015 O-Level Paper 1, Question 12(a)','A fruit drink','5 : 2 : 8, lemonade 2.4 ℓ','<p>Wong makes a fruit drink. He uses apple juice, peach juice and lemonade in the ratio 5 : 2 : 8 respectively.<br>He uses 2.4 litres of lemonade.</p><p>(i) How much apple juice does he use?</p><p>(ii) How much fruit drink does he make altogether?</p>',
+   q=>{const k=q.st.k||0;return unitBars([{n:'Apple',u:5,t:'5 units',v:k>1?'1.5 ℓ':'?'},{n:'Peach',u:2,t:'2 units',v:k>2?'0.6 ℓ':'?',c:'teal'},{n:'Lemonade',u:8,t:'8 units',v:'2.4 ℓ',c:'part'}])+cap(k>0?'1 unit = 0.3 ℓ':'')},
+   [N({title:'Find 1 unit',body:'8 units = 2.4 ℓ<br>1 unit = [[0]] ℓ',ans:[.3],hint:'2.4 ÷ 8',doneH:'1 unit = 0.3 ℓ'}),N({title:'(i) Apple juice',body:'5 × 0.3 = [[0]] ℓ',ans:[1.5],hint:'Apple juice is 5 units.',doneH:'(i) <b>1.5 ℓ</b>'}),N({title:'(ii) Fruit drink altogether',body:'Total = [[0]] units = [[1]] ℓ',ans:[15,4.5],hint:'5 + 2 + 8 units',wrong:b=>b.includes(0)?'Add all three parts of the ratio.':'15 × 0.3',doneH:'(ii) <b>4.5 ℓ</b>'})])},
+  {m:'hard',f:()=>xq('x19','2019 O-Level Paper 1, Question 19','Two savings accounts','7 : 5, each spends $60, then 3 : 2','<p>Ann and Ben each have a savings account.<br>The ratio Ann’s savings : Ben’s savings = 7 : 5.<br>They each spend $60 from their savings.<br>The new ratio Ann’s savings : Ben’s savings = 3 : 2.</p><p>Find how much money Ann now has in her account.</p>',
+   q=>{const k=q.st.k||0;return lab(k>2?'After spending':'Before')+(k>2?unitBars([{n:'Ann',u:3,t:'3 parts',v:k>3?'$360':'?'},{n:'Ben',u:2,t:'2 parts',v:k>3?'$240':'?',c:'part'}]):unitBars([{n:'Ann',u:7,t:'7<i>x</i>'},{n:'Ben',u:5,t:'5<i>x</i>',c:'part'}]))+(k>0?`<p class="big">${frH('7<i>x</i> − 60','5<i>x</i> − 60')} = ${frH(3,2)}</p>`:'')},
+   [C({title:'Write the equation',pre:'Let Ann have $7<i>x</i> and Ben have $5<i>x</i> at first.',opts:[{h:`${frH('7<i>x</i> − 60','5<i>x</i> − 60')} = ${frH(3,2)}`,ok:true},{h:`${frH('7<i>x</i> − 60','5<i>x</i>')} = ${frH(3,2)}`,why:'Ben also spends $60.'},{h:`${frH('7<i>x</i> − 60','5<i>x</i> − 60')} = ${frH(2,3)}`,why:'Keep the order: Ann is on top, and Ann is 3 in the new ratio.'}],hint:'Take 60 away from both amounts.',doneH:`${frH('7<i>x</i> − 60','5<i>x</i> − 60')} = ${frH(3,2)}`}),
+    N({title:'Cross-multiply and expand',body:'2(7<i>x</i> − 60) = 3(5<i>x</i> − 60)<br>14<i>x</i> − [[0]] = 15<i>x</i> − [[1]]',ans:[120,180],hint:'2 × 60 and 3 × 60',doneH:'14<i>x</i> − 120 = 15<i>x</i> − 180'}),N({title:'Solve for x',body:'<i>x</i> = [[0]]',ans:[60],hint:'Take 14<i>x</i> from both sides, then add 180.',doneH:'<i>x</i> = 60'}),N({title:'Ann’s money now',body:'7 × 60 − 60 = $[[0]]',ans:[360],hint:'420 − 60. She has spent $60.',doneH:'Ann now has <b>$360</b>. Check: 360 : 240 = 3 : 2 ✓'})])}],
+ rat:[{m:'hard',f:()=>xq('x15b','2015 O-Level Paper 1, Question 12(b)','Three juices','2 : 5 and 3 : 4','<p>Min makes a fruit drink using orange juice, lemonade and pineapple juice.<br>The ratio orange juice : lemonade is 2 : 5.<br>The ratio lemonade : pineapple juice is 3 : 4.</p><p>Find the ratio orange juice : lemonade : pineapple juice.</p>',
+   q=>{const k=q.st.k||0;return `<table class="ltab"><thead><tr><th>Orange</th><th>Lemonade</th><th>Pineapple</th></tr></thead><tbody>${k<2?'<tr><td class="lc">2</td><td class="lc">5</td><td></td></tr><tr><td></td><td class="lc">3</td><td class="lc">4</td></tr>':''}${k>1?`<tr><td class="lc">6</td><td class="lc">15</td><td class="lc">20</td></tr>`:''}</tbody></table>`},
+   [N({title:'Make the lemonade the same',pre:'Lemonade is 5 in one ratio and 3 in the other.',body:'LCM of 5 and 3 = [[0]]',ans:[15],hint:'The smallest number in both the 5 and the 3 times tables.',doneH:'Make the lemonade 15 in both ratios.'}),N({title:'Change both ratios',body:'2 : 5 = [[0]] : 15<br>3 : 4 = 15 : [[1]]',ans:[6,20],hint:'× 3 for the first ratio, × 5 for the second.',doneH:'6 : 15 and 15 : 20'}),N({title:'Write the full ratio',body:'orange : lemonade : pineapple = [[0]] : [[1]] : [[2]]',ans:[6,15,20],hint:'Join them at 15.',wrong:ratWrong([6,15,20]),doneH:'<b>6 : 15 : 20</b>'})])}],
+ si:[{m:'easy',f:()=>xq('x21','2021 O-Level Paper 1, Question 1','Total value of an investment','$2500, 1.6%, 3 years','<p>Sima invests $2500 at a simple interest rate of 1.6% per year for 3 years.</p><p>Calculate the total value of her investment at the end of 3 years.</p>',q=>{const k=q.st.k||0;return siBoard({P:2500,R:1.6,T:3,I:120,showY:k>0,showT:k>0,showA:k>1},k)},
+   [N({title:'Find the interest',body:`<i>I</i> = ${frH('2500 × 1.6 × 3',100)} = $[[0]]`,ans:[120],hint:'Multiply, then divide by 100.',doneH:'Interest = $120'}),N({title:'Total value',body:'$2500 + $120 = $[[0]]',ans:[2620],hint:'Principal + interest',doneH:'Total value = <b>$2620</b>'})])},
+  {m:'medium',f:()=>xq('x25','2025 O-Level Paper 1, Question 3','Samira’s investment','$5250, 2.4%, 4 years','<p>Samira invests $5250 for 4 years.<br>The money earns simple interest at a rate of 2.4% per year.</p><p>Find the total amount of money she has at the end of 4 years.</p>',q=>{const k=q.st.k||0;return siBoard({P:5250,R:2.4,T:4,I:504,showY:k>0,showT:k>0,showA:k>1},k)},
+   [N({title:'Find the interest',body:`<i>I</i> = ${frH('5250 × 2.4 × 4',100)} = $[[0]]`,ans:[504],hint:'Use <i>P</i> = 5250, <i>R</i> = 2.4, <i>T</i> = 4.',doneH:'Interest = $504'}),N({title:'Total amount',body:'$5250 + $504 = $[[0]]',ans:[5754],hint:'Principal + interest',doneH:'Total = <b>$5754</b>'})])}],
+ hp:[{m:'hard',f:()=>xq('x18','2018 O-Level Paper 1, Question 8','Television on hire purchase','cash $1475, HP $1651, 12 × $113','<p>The cash price of a television is $1475.<br>The hire-purchase price of the television is $1651.<br>The hire-purchase price is a deposit plus 12 equal monthly payments of $113.</p><p>Calculate the deposit as a percentage of the cash price.</p>',
+   q=>{const k=q.st.k||0;return barsH([{n:'HP price',segs:[S(0,295,'part','Deposit',k>1?'$295':'?'),S(295,1651,'teal','12 × $113',k>0?'$1356':'?')],tot:{a:0,b:1651,t:'$1651'}},{n:'Cash price',segs:[S(0,1475,'base','100%','$1475')]}],{max:1651,mark:null})},
+   [N({title:'Total of the monthly payments',body:'12 × $113 = $[[0]]',ans:[1356],hint:'12 payments of $113',doneH:'$1356'}),N({title:'Deposit',body:'$1651 − $1356 = $[[0]]',ans:[295],hint:'Hire-purchase price − monthly payments',doneH:'Deposit = $295'}),N({title:'Percentage of the cash price',body:`${frH(295,1475)} × 100% = [[0]]%`,ans:[20],hint:'Divide by the cash price.',wrong:(b,g)=>near(g[0],{v:100*295/1651,tol:.1})?'The question asks for a percentage of the <b>cash</b> price.':'295 ÷ 1475 × 100',doneH:'<b>20%</b>'})])},
+  {m:'medium',f:()=>xq('x24','2024 O-Level Paper 1, Question 3','A garden fountain','$2250, 18% deposit, 24 × $92.75','<p>The cash price of a garden fountain is $2250.<br>Arman buys the fountain using hire purchase.<br>She pays a deposit of 18% of the cash price plus 24 equal monthly payments of $92.75.</p><p>(a) Calculate the total amount that Arman pays for the fountain.</p><p>(b) Express the extra amount she pays as a percentage of the cash price.</p>',
+   q=>{const k=q.st.k||0;return barsH([{n:'Cash price',segs:[S(0,2250,'base','100%','$2250')]},{n:'HP price',segs:[S(0,405,'part','18%',k>0?'$405':'?'),S(405,2631,'teal','24 × $92.75',k>1?'$2226':'?')],tot:{a:0,b:2631,t:k>2?'$2631':'?',c:'ok'}}],{max:2640,mark:2250})},
+   [N({title:'(a) Deposit',body:`${frH(18,100)} × $2250 = $[[0]]`,ans:[405],hint:'18% of the cash price',doneH:'Deposit = $405'}),N({title:'(a) Monthly payments',body:'24 × $92.75 = $[[0]]',ans:[2226],hint:'24 payments',doneH:'$2226'}),N({title:'(a) Total amount',body:'$405 + $2226 = $[[0]]',ans:[2631],hint:'Deposit + monthly payments',doneH:'(a) <b>$2631</b>'}),N({title:'(b) Extra as a percentage',pre:'Give your answer correct to 3 significant figures.',body:`${frH('2631 − 2250','2250')} × 100% = [[0]]%`,ans:[a3(100*381/2250)],hint:'381 ÷ 2250 × 100',doneH:'(b) <b>16.9%</b> (3 s.f.)'})])}],
+ fx:[{m:'medium',f:()=>xq('x21y','2021 O-Level Paper 2, Question 2(e)','A camera from Japan','155 000 Yen, 7% GST, $1 = 80.4 Yen','<p>Jiao buys a camera in Japan costing 155 000 Yen.<br>She pays GST at 7% on the cost of the camera when she returns to Singapore.<br>The exchange rate between Singapore dollars and Japanese Yen is $1 = 80.4 Yen.</p><p>Calculate the amount, in dollars, Jiao spent on the camera including GST. Give your answer correct to the nearest dollar.</p>',
+   q=>{const k=q.st.k||0;return ladH({hl:'Yen',hr:'S$',rows:[{l:'80.4',r:'1'},{l:'155 000',r:'1927.86',rq:1}]},k)+(k>0?barsH([{n:'With GST',segs:[S(0,100,'base','100%','$1927.86'),S(100,107,'inc','+7%')],tot:{a:0,b:107,t:k>1?'$2063':'?',c:'ok'}}],{max:108,mark:100}):'')},
+   [N({title:'Change Yen to dollars',pre:'Keep at least 5 significant figures.',body:`${frH('155 000','80.4')} = $[[0]]`,ans:[{v:155000/80.4,tol:.1,txt:'1927.86'}],hint:'80.4 Yen is $1, so divide by 80.4.',wrong:(b,g)=>g[0]>1e6?'Divide, do not multiply. 1 Yen is worth much less than $1.':'155 000 ÷ 80.4',doneH:'$1927.86 (5 s.f. or more)'}),N({title:'Add the 7% GST',body:'107% × $1927.86 = $[[0]]',ans:[{v:2063,tol:.35,txt:'2063'}],hint:'1.07 × 1927.86, then round to the nearest dollar.',wrong:(b,g)=>near(g[0],{v:135,tol:.2})?'That is only the GST. Add the price of the camera.':'1.07 × 1927.86',doneH:'<b>$2063</b> (nearest dollar)'})])},
+  {m:'hard',f:()=>xq('x23','2023 O-Level Paper 1, Question 9','Where to change money','$780, €1 = $1.5953 in France','<p>Anna travels from Singapore to France. She wants to change 780 Singapore dollars ($) into euros (€).<br>She would receive €1 more if she changes the money in Singapore.<br>The exchange rate in France is €1 = $1.5953.</p><p>Calculate the exchange rate in Singapore. Give your answer in euros per Singapore dollar.</p>',
+   q=>{const k=q.st.k||0;return ladH({hl:'S$',hr:'€',rows:[{l:'780',r:'488.94',rq:1},{l:'780',r:'489.94',rq:2},{l:'1',r:'0.628',rq:3}]},k)+cap('First row: in France. Next rows: in Singapore.')},
+   [N({title:'Euros she would get in France',pre:'Keep at least 5 significant figures.',body:`${frH(780,'1.5953')} = €[[0]]`,ans:[{v:780/1.5953,tol:.02,txt:'488.94'}],hint:'$1.5953 is €1, so divide.',doneH:'€488.94'}),N({title:'Euros she would get in Singapore',body:'€488.94 + €1 = €[[0]]',ans:[{v:780/1.5953+1,tol:.02,txt:'489.94'}],hint:'€1 more',doneH:'€489.94'}),N({title:'Rate in Singapore',pre:'Give your answer correct to 3 significant figures.',body:`$1 = €${frH('489.94',780)} = €[[0]]`,ans:[{v:.62812,tol:.0006,txt:'0.628'}],hint:'Euros per 1 Singapore dollar: divide by 780.',wrong:(b,g)=>near(g[0],{v:1.592,tol:.01})?'That is dollars per euro. The question wants euros per dollar.':'489.94 ÷ 780',doneH:'$1 = <b>€0.628</b>'})])}],
+ tax:[{m:'easy',f(){const C0=60500,b=bandOf(C0);return xq('xced','2025 Cedar Girls’ Prelim Paper 1, Question 11','David’s income tax','chargeable income $60 500','<p>The table shows the income tax rates for different tax brackets.</p>'+taxTabH(b.lo,false)+'<p>In 2022, David’s chargeable income is $60 500. Find his income tax payable.</p>',q=>taxBoard({C:C0,b,kRow:1,kRem:2,kRt:3,kTot:4},q.st.k||0),bandSteps(C0,b))}}],
+ spd:[{m:'easy',f:()=>xq('x21s','2021 O-Level Paper 1, Question 3','Estimate the distance','82.5 km/h for 3.35 hours','<p>A car travels at an average speed of 82.5 km/h for 3.35 hours.</p><p>(a) By rounding these numbers correct to 1 significant figure, find an estimate of the distance travelled by the car. Show the numbers you use.</p><p>(b) Explain why your estimate is less than the actual distance travelled by the car.</p>',
+   q=>{const k=q.st.k||0;return `<p class="big">${k>0?'80 × 3':'82.5 × 3.35'}${k>1?' = 240 km':''}</p>`+cap('distance = speed × time')},
+   [N({title:'(a) Round each number to 1 s.f.',body:'82.5 ≈ [[0:sm]] &nbsp; 3.35 ≈ [[1:sm]]',ans:[80,3],hint:'Look at the second digit.',wrong:()=>'Keep only the first digit. Use a zero to hold the place.',doneH:'80 km/h and 3 h'}),N({title:'(a) Estimate',body:'80 × 3 = [[0]] km',ans:[240],hint:'speed × time',doneH:'(a) About <b>240 km</b>'}),C({title:'(b) Explain',opts:[{h:'Both numbers were rounded down.',ok:true},{h:'Both numbers were rounded up.',why:'82.5 became 80. Is that up or down?'},{h:'An estimate is always less than the actual value.',why:'Rounding up would give a bigger estimate.'}],hint:'Compare 80 with 82.5, and 3 with 3.35.',doneH:'(b) Both numbers were rounded down, so the product is smaller.'})])},
+  {m:'easy',f:()=>xq('x19s','2019 O-Level Paper 1, Question 17(c)','Change km/h to m/s','8 km/h','<p>Change 8 km/h into metres per second.</p>',q=>{const k=q.st.k||0;return `<p class="big">8 km/h = ${frH(k>0?'8000 m':'8 km',k>1?'3600 s':'1 h')}</p>`+cap('1 km = 1000 m, 1 h = 3600 s')},
+   [N({title:'Kilometres to metres',body:'8 km = [[0]] m',ans:[8000],hint:'× 1000',doneH:'8000 m'}),N({title:'Hours to seconds',body:'1 h = [[0]] s',ans:[3600],hint:'60 × 60',doneH:'3600 s'}),N({title:'Divide',pre:'Give your answer correct to 3 significant figures.',body:`${frH(8000,3600)} = [[0]] m/s`,ans:[a3(8000/3600)],hint:'8000 ÷ 3600',doneH:'<b>2.22 m/s</b> (3 s.f.)'})])}]};
+
+TABS.forEach(t=>{t.blurb.explore=XP[t.id].b;const g=t.gen,E=(typeof EX!=='undefined'&&EX[t.id])||[];if(E.length)t.gen=m=>{const L=E.filter(e=>e.m===m);return L.length&&Math.random()<L.length/(L.length+4)?pick(L).f():g(m)}
+ if(typeof SRC!=='undefined'){const h=t.gen;t.gen=m=>{const q=h(m);if(!q.src&&SRC[q.kind])q.src=SRC[q.kind];return q}}});
+
 /* ================= Test yourself =================
    Each question is worth 10 points, shared equally between its steps.
    On a step: a wrong attempt costs 20% of the step's share (once per step), a hint 40%, the solution 80% (replaces the others).
@@ -1142,12 +1420,13 @@ function tWrong(q,k){if(!TEST||!q||q.th==null)return;tS(q,k).wrong=1;tDots()}
 function tPts(q){const n=q.steps.length,share=10/n,done=Math.min(n,q.st.k||0);let t=0;
  for(let k=0;k<done;k++){const h=(q.th||{})[k]||{};const f=h.shown?TCOST.shown:Math.min(1,(h.wrong?TCOST.wrong:0)+(h.hint?TCOST.hint:0));t+=share*(1-f)}
  return Math.max(0,Math.floor(t+1e-6))}
-function tUsed(q){const hs=Object.values(q.th||{});const c=key=>hs.filter(h=>h[key]).length;const n=q.steps.length,done=Math.min(n,q.st.k||0);
- const w=hs.filter(h=>h.wrong&&!h.shown).length,hi=hs.filter(h=>h.hint&&!h.shown).length,sh=c('shown');const out=[];
+function tUsed(q){const hs=Object.values(q.th||{});const n=q.steps.length,done=Math.min(n,q.st.k||0);
+ const w=hs.filter(h=>h.wrong&&!h.shown).length,hi=hs.filter(h=>h.hint&&!h.shown).length,sh=hs.filter(h=>h.shown).length;const out=[];
  const num=(x,one,many)=>`${x===1?'one':x===2?'two':x===3?'three':x} ${x===1?one:many}`;
  if(w)out.push(num(w,'wrong attempt','wrong attempts'));if(hi)out.push(num(hi,'hint','hints'));if(sh)out.push(num(sh,'solution shown','solutions shown'));
  if(done<n)out.push(`not finished (${done} of ${n} steps done)`);return out}
 const tCap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const tTxt=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.trim()};
 function tView(v){$('#tIntro').hidden=v!=='pick';$('#tResult').hidden=v!=='result';$('#tBar').hidden=v!=='run';
  document.body.classList.toggle('testing',v==='run');document.body.classList.toggle('intest',v!=='none')}
 function tPark(e){const f=document.createDocumentFragment();while(e.firstChild)f.appendChild(e.firstChild);return f}
@@ -1155,7 +1434,7 @@ function tAllDone(countCur){return TPLAN.every((_,i)=>TEST.rows[i]||(countCur&&i
 function tNextOpen(){const n=TPLAN.length;for(let k=1;k<=n;k++){const j=(TEST.i+k)%n;if(!TEST.rows[j])return j}return TEST.i}
 function tStart(){G.saved=G.saved||{tab:G.tab,mode:G.mode};const nm=$('#tName').value.trim(),cl=$('#tClass').value.trim();if(!nm||!cl){tCheckStart();return}
  P.tWho={name:nm,cls:cl};save();TEST={i:0,rows:[],slots:[],used:[],who:{name:nm,cls:cl}};tView('run');tQuestion();window.scrollTo({top:0})}
-function tQuestion(){const pl=TPLAN[TEST.i];G.tab=pl.tab;G.mode=pl.mode;let q,g=0;do{q=makeQ(pl.tab,pl.mode)}while(TEST.used.includes(pl.tab+':'+q.kind)&&g++<12);
+function tQuestion(){const pl=TPLAN[TEST.i];G.tab=pl.tab;G.mode=pl.mode;const q=makeQ(pl.tab,pl.mode,TEST.used);
  TEST.used.push(pl.tab+':'+q.kind);q.th={};G.q=q;G.cur=0;renderPaper();renderSteps();tDots()}
 function tGo(j){if(!TEST||j===TEST.i||j<0||j>=TPLAN.length)return;
  TEST.slots[TEST.i]={q:G.q,cur:G.cur,pa:tPark($('#paper')),st:tPark($('#steps'))};TEST.i=j;const sl=TEST.slots[j];
@@ -1172,22 +1451,38 @@ function tDots(){if(!TEST)return;const d=$('#tDots');d.innerHTML='';
  const left=TPLAN.length-TEST.rows.filter(Boolean).length;$('#tEnd').textContent=$('#tEnd').dataset.arm?$('#tEnd').textContent:'Submit test';$('#tEnd').title=left?`${left} question${left>1?'s':''} not finished`:''}
 function tHelp(kind){if(!TEST||TEST.rows[TEST.i])return;const q=G.q,s=q.steps[G.cur];if(!s||!s.ctx)return;const h=tS(q,G.cur);
  if(kind==='hint'){h.hint=1;s.ctx.fb(val(s.hint,q),'hint')}else{h.shown=1;s.solve(s.ctx)}tDots()}
-function tDone(){const q=G.q;TEST.rows[TEST.i]={pts:tPts(q),used:tUsed(q),label:TPLAN[TEST.i].label,eq:q.eq};tDots()}
+function tRow(q,label,open){return {pts:tPts(q),used:tUsed(q),label,eq:q.eq||q.title,q,open}}
+function tDone(){const q=G.q;TEST.rows[TEST.i]=tRow(q,TPLAN[TEST.i].label);tDots()}
 function tDoneTxt(r){return r.used.length?tCap(r.used.join(', '))+'.':'No mistakes and no help. Well done!'}
 function tSubmit(){if(!TEST)return;tFinish()}
+/* "Revise next": the steps where help was needed, grouped by tab and level */
+function tRevise(rows){const tabName=id=>TABS.find(t=>t.id===id).name;const groups={};
+ rows.forEach((r,i)=>{const pl=TPLAN[i];const key=pl.tab+':'+pl.mode;const g=groups[key]=groups[key]||{tab:pl.tab,mode:pl.mode,w:0,steps:[],open:0};
+  const q=r.q;if(!q){g.ns=(g.ns||0)+1;g.w+=3;return}const n=q.steps.length,done=Math.min(n,q.st.k||0);
+  for(let k=0;k<n;k++){const h=(q.th||{})[k]||{};const wt=k>=done?0:h.shown?3:h.hint?2:h.wrong?1:0;if(wt){g.w+=wt;const t=tTxt(val(q.steps[k].title,q)).replace(/\.$/,'');if(!g.steps.includes(t))g.steps.push(t)}}
+  if(done<n){g.open++;g.w+=2}});
+ const list=Object.values(groups).filter(g=>g.w>0).sort((a,b)=>b.w-a.w).slice(0,4);
+ if(!list.length)return [{h:'Full marks with no help! Next, try the <b>Hard</b> level of <b>Ratio problems</b> and <b>Currency</b>, which have O-Level questions.',tab:'prob',mode:'hard'}];
+ return list.map(g=>{const nm=tabName(g.tab),lv=MODES[g.mode];const st=g.steps.slice(0,2).map(s=>`“${s.length>90?s.slice(0,88)+'…':s}”`).join(' and ');
+  const why=st?`You needed help with ${st}${g.steps.length>2?` and ${g.steps.length-2} more step${g.steps.length>3?'s':''}`:''}.`:g.open?`You did not finish ${g.open>1?'these questions':'this question'}.`:`You did not get to ${g.ns>1?'these questions':'this question'}.`;
+  const tip=g.w>5?' Read the cheat sheet for this part first.':'';
+  return {h:`<b>${nm} (${lv})</b>: ${why}${tip}`,tab:g.tab,mode:g.mode}})}
 function tFinish(){const rows=TPLAN.map((p,i)=>{if(TEST.rows[i])return TEST.rows[i];const q=tQOf(i);
-  return q?{pts:tPts(q),used:tUsed(q),label:p.label,eq:q.eq,open:true}:{pts:0,used:['not started'],label:p.label,eq:'—',open:true}});
+  return q?tRow(q,p.label,true):{pts:0,used:['not started'],label:p.label,eq:'—',open:true}});
  const n=TPLAN.length,max=10*n,sc=rows.reduce((a,r)=>a+r.pts,0);const who=TEST.who||{};
  P.lastTest={pts:sc,max,when:Date.now()};save();;try{window.HubProgress&&HubProgress.test(sc, max)}catch(_hp){}
- $('#tWho').textContent=`${who.name||''} · ${who.cls||''}`;
+ $('#tWho').textContent=`${who.name||''} · ${who.cls||''} · ${new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}`;
  $('#tScore').textContent=`${sc} / ${max} points`;
  const un=rows.filter(r=>r.open).length;
  $('#tCounts').textContent=`${rows.filter(r=>r.pts>=10).length} full marks · ${rows.filter(r=>r.pts>=5&&r.pts<10).length} at 5 to 9 points · ${rows.filter(r=>r.pts<5).length} at 0 to 4 points${un?` · ${un} not finished`:''}`;
  $('#tTable').innerHTML='<tr><th>#</th><th>Question type</th><th>Question</th><th>Points</th><th>What was used</th></tr>'+rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.label}</td><td>${r.eq}</td><td class="r-${tCls(r.pts)}">${r.pts} / 10</td><td>${r.used.length?tCap(r.used.join(', ')):'Nothing'}</td></tr>`).join('');
- TEST=null;$('#paper').innerHTML='';$('#steps').innerHTML='';tView('result');window.scrollTo({top:0})}
+ const rv=tRevise(rows);$('#tRevise').innerHTML=rv.map(x=>`<li>${x.h} <button class="link" type="button" data-tab="${x.tab}" data-mode="${x.mode}">Practise this</button></li>`).join('');
+ TEST=null;$('#paper').innerHTML='';$('#steps').innerHTML='';typeset($('#tResult'));tView('result');window.scrollTo({top:0})}
 function tBack(){TEST=null;tView('none');if(G.saved){G.tab=G.saved.tab;G.mode=G.saved.mode;G.saved=null}newQ()}
+$('#tRevise').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;TEST=null;G.saved=null;G.tab=b.dataset.tab;G.mode=b.dataset.mode;tView('none');newQ();window.scrollTo({top:0})});
 function tLastTxt(){const t=P.lastTest;return t&&t.max?`Last time: ${t.pts} / ${t.max} (${new Date(t.when).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}).`:'Not taken yet.'}
 function tCheckStart(){$('#tStart').disabled=!($('#tName').value.trim()&&$('#tClass').value.trim())}
+$('#tPlanList').innerHTML=TPLAN.map(p=>`<li>${p.label} <span class="help">(${MODES[p.mode]})</span></li>`).join('');
 $('#tOpen').onclick=()=>{if(TEST)return;$('#tLast').textContent=tLastTxt();const w=P.tWho||{};if(!$('#tName').value)$('#tName').value=w.name||'';if(!$('#tClass').value)$('#tClass').value=w.cls||'';tCheckStart();tView('pick');window.scrollTo({top:0})};
 $('#tName').oninput=$('#tClass').oninput=tCheckStart;
 [$('#tName'),$('#tClass')].forEach(x=>x.addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('#tStart').disabled)tStart()}));

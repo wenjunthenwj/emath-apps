@@ -3,6 +3,9 @@
 <script src="../progress.js"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Percentage Lab</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css">
+<script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
@@ -57,6 +60,7 @@ body.testing .prac{display:none!important}
 .eyebrow{margin:0;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center}
 .eyebrow .src{display:inline-flex;align-items:center;gap:6px}.eyebrow .src::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--acc);transform:rotate(45deg)}
 .eyebrow .btn{text-transform:none;letter-spacing:0}
+.src2{margin:-4px 0 0;font-size:13.5px;color:var(--ink-soft)}
 .paper h2{margin:0;font:700 clamp(21px,2.6vw,26px)/1.2 var(--f-display)}
 .qtext{font-size:16px;line-height:1.6}
 .qtext p{margin:0 0 6px}
@@ -220,6 +224,73 @@ details.ideas summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--
 .flow .fb2{padding:4px 10px;border-radius:9px;border:2px solid var(--acc);background:var(--acc-soft);color:var(--acc);font-weight:600}
 .flow .fq{border-style:dashed;border-color:var(--sel);background:var(--slot);color:var(--sel)}
 .flow .ar{color:var(--ink-soft)}
+/* ================= maths answer boxes, keypad, look back, Explore, cheat sheet ================= */
+mf-box{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;min-width:84px;max-width:100%;min-height:44px;padding:1px 6px;margin:0 4px;border-radius:9px;border:2px dashed var(--acc);background:var(--slot);color:var(--ink);font-size:21px;line-height:1.2;cursor:text}
+mf-box.sm{min-width:62px}mf-box.wide{min-width:min(280px,100%);justify-content:flex-start}
+mf-box math-field{display:block;flex:1 1 auto;min-width:46px;max-width:100%;border:0;background:transparent;padding:2px;font-size:inherit;color:inherit;outline:none;--caret-color:var(--acc);--selection-background-color:#C7D2FE;--contains-highlight-background-color:transparent;--smart-fence-color:var(--ink);--placeholder-opacity:.5}
+mf-box math-field::part(virtual-keyboard-toggle),mf-box math-field::part(menu-toggle){display:none}
+mf-box input{width:100%;min-width:46px;border:0;background:transparent;font:20px var(--f-math);text-align:center;outline:none}
+mf-box:focus-within{border-style:solid;background:var(--card);box-shadow:0 0 0 3px var(--acc-soft)}
+mf-box.bad{border-color:var(--bad);background:var(--bad-soft)}mf-box.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+mf-box[disabled]{cursor:default}
+.frc.in mf-box{margin:0}
+.eqrows{overflow-y:visible;padding:3px}
+.keys{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.keys button{min-width:42px;height:40px;padding:2px 8px;border-radius:9px;border:1px solid var(--line);background:var(--paper);font:17px var(--f-math);cursor:pointer;display:inline-grid;place-items:center;line-height:1}
+.dgk{display:none}@media(pointer:coarse){.dgk{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%}}
+body.testing #csOpen,body.testing .ideas{display:none}
+.keys button:hover{border-color:var(--acc);background:var(--acc-soft)}
+.keys .frc{font-size:12px}.keys .frc>span{padding:0 2px}.keys .sqk{display:inline-block;width:9px;height:9px;border:1.3px solid currentColor;border-radius:2px;vertical-align:middle}
+.keys sup .sqk,.keys .frc .sqk{width:7px;height:7px}
+.ML__latex{white-space:nowrap}
+.frc.tf{font-size:.82em;line-height:1.1}
+/* levels row: Easy, Medium, Hard, Explore under the topic tabs */
+.lvrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:-8px}
+.lvrow .modeblurb{margin:0;flex:1 1 260px}
+.lvrow .modes button[data-mode="explore"][aria-pressed="true"]{background:#7C3AED;color:#fff}
+body.intest .lvrow{display:none}
+@media(max-width:560px){.lvrow .modes{width:100%}.lvrow .modes button{flex:1;padding:9px 6px}.tabs button{min-height:44px}}
+/* look back at a finished step */
+.step.back>.step-h{cursor:pointer;border-radius:16px}.step.back>.step-h:hover{background:var(--acc-soft)}
+.step.back>.step-h .pill::after{content:" · look back"}
+.step.open{border-color:#7C3AED;box-shadow:0 0 0 3px #EDE4FF}.step.open>.step-h .pill::after{content:" · close"}
+.bkbox{display:grid;gap:8px;border-top:1px dashed var(--line);padding-top:10px}
+.bkbox .bxv{display:inline-block;padding:0 8px;border-radius:7px;background:var(--ok-soft);border:1.5px solid var(--ok);margin:0 3px;font-family:var(--f-math)}
+.bkbox .eqrows{pointer-events:none}
+.pastbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;width:100%;padding:7px 12px;border-radius:10px;background:#F3ECFF;border:1px solid #7C3AED;color:#4C1D95;font-size:14px;font-weight:600}
+.diagram.past>*:not(.pastbar){pointer-events:none}
+/* Explore */
+.xc{display:grid;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.xr{display:grid;grid-template-columns:minmax(110px,auto) minmax(0,1fr) 74px;gap:10px;align-items:center;font-size:15px}
+.xr output{font:600 19px var(--f-math);text-align:right}.xr input[type=range]{width:100%;accent-color:#7C3AED;height:30px}
+.xs{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:15px}
+.xs button{border:1.5px solid var(--line);background:var(--card);border-radius:9px;padding:7px 13px;min-height:40px;cursor:pointer;font-weight:600}
+.xs button[aria-pressed="true"]{background:#7C3AED;border-color:#7C3AED;color:#fff}
+.xnote{margin:0;padding:10px 14px;border-radius:11px;background:var(--acc-soft);border:1px solid var(--acc);font-size:16px;line-height:1.7}
+.xt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;display:grid;gap:9px}
+.xt.now{border-color:#7C3AED;box-shadow:0 0 0 3px #EDE4FF}.xt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.xt.later{opacity:.55}.xt p{margin:0;font-size:16px}.xt .n{font-weight:700;color:#7C3AED}.xt.ok .n{color:var(--ok)}
+.xbig{font:26px/1.6 var(--f-math);margin:0;text-align:center;max-width:100%;overflow-x:auto;overflow-y:hidden}
+.xsvg{width:100%;max-width:560px;height:auto;display:block;touch-action:manipulation}
+.xsvg text{font:600 15px var(--f-math);fill:var(--ink)}.xsvg [data-x]{cursor:pointer}
+@media(max-width:560px){.xr{grid-template-columns:1fr 64px}.xr input{grid-column:1/-1;order:3}}
+/* cheat sheet */
+.cs{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.csbox{background:var(--card);border-radius:16px;border-top:5px solid var(--acc);max-width:1160px;width:100%;padding:18px 22px 24px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.csh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.csh h2{margin:0;font:700 25px var(--f-display)}
+.csg{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.csc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper);display:grid;gap:8px;align-content:start;min-width:0}
+.csc h3{margin:0;font:700 17px var(--f-body);color:var(--acc)}.csc p{margin:0;font-size:15.5px}.csc .m{display:block;font-size:20px;white-space:normal;line-height:1.7;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.csc .csx{font-size:14.5px;color:var(--ink-soft)}.csc .csw{font-size:14.5px;color:var(--bad)}
+.csc svg{width:100%;max-width:270px;height:auto;justify-self:center}.csc svg text{font:600 13px var(--f-math);fill:var(--ink)}
+.csc table{border-collapse:collapse;font-size:14px;width:100%}.csc td,.csc th{border:1px solid var(--line);padding:4px 6px;text-align:center}
+body.csopen{overflow:hidden}
+@media print{body.csopen>*:not(.cs){display:none!important}body.csopen{overflow:visible}.cs{position:static;background:none;padding:0}.csbox{box-shadow:none;border:0}.csh .row{display:none}.csc{break-inside:avoid}}
+.keys .kf{display:inline-block;white-space:nowrap}
+.tfields{display:flex;flex-wrap:wrap;gap:10px 16px}.tfields label{display:grid;gap:4px;font:600 13px var(--f-body);color:var(--ink-soft)}
+.tfields input{font:16px var(--f-body);padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-width:200px}.tfields input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.twho{font:600 15px var(--f-body);color:var(--ink-soft)}.revise{margin:0;padding-left:20px;display:grid;gap:6px}
+@media(max-width:560px){.tfields input{min-width:0;width:100%}.tfields label{flex:1 1 140px}}
 </style></head><body>
 <div class="page">
   <header class="top">
@@ -228,12 +299,7 @@ details.ideas summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--
       <p>Sec 1 · Chapter 8: percentages, percentage change, and percentages with money. Every question has a bar model that builds up as you work.</p>
     </div>
     <div class="topR">
-      <div class="toprow"><button class="btn tbtn" id="tOpen" type="button">Test yourself</button>
-      <div class="modes" role="group" aria-label="Difficulty" id="modes">
-        <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
-        <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
-        <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
-      </div></div>
+      <div class="toprow"><button class="btn tbtn" id="csOpen" type="button">Cheat sheet</button><button class="btn tbtn" id="tOpen" type="button">Test yourself</button></div>
       <div class="overall" aria-live="polite">
         <div class="t"><span id="overallText"></span><span id="overallSub"></span></div>
         <div class="bar"><i id="overallBar"></i></div>
@@ -242,18 +308,24 @@ details.ideas summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--
   </header>
   <section class="tpanel" id="tIntro" hidden><h2>Test yourself</h2>
    <p>7 questions covering the whole chapter:</p>
-   <ul><li>Fractions, decimals and percentages (1)</li><li>Percentage of a quantity and comparing (2)</li><li>Percentage change (2)</li><li>Money: discount, profit, loss, GST (2)</li></ul>
-   <p>They are numbered 1 to 7 and you can move between them in any order. The test bar has the only <b>Hint</b> and <b>Show me</b> buttons, and they help with the step you are on.</p>
-   <p>Wrong attempts are not penalised. No help = <b>1 mark</b> (green). A hint = <b>½ mark</b> (yellow). “Show me” = <b>0 marks</b> (red) for that question.</p>
+   <ul id="tPlanList"></ul>
+   <p>Each question is worth <b>10 points</b>. You can move between the questions in any order and submit whenever you are ready. The test bar has the only <b>Hint</b> and <b>Show solution</b> buttons. They help with the step you are on.</p>
+   <div class="tfields"><label>Name<input id="tName" type="text" autocomplete="name" maxlength="60" required></label><label>Class<input id="tClass" type="text" maxlength="20" required></label></div>
    <p class="help" id="tLast"></p>
    <div class="row"><button class="btn primary" id="tStart" type="button">Start</button><button class="btn" id="tCancel" type="button">Back to practice</button></div></section>
-  <section class="tpanel" id="tResult" hidden><h2>Your results</h2><p class="tscore" id="tScore"></p><p id="tCounts"></p><div style="overflow-x:auto"><table class="ttab" id="tTable"></table></div>
+  <section class="tpanel" id="tResult" hidden><h2>Your results</h2><p class="twho" id="tWho"></p><p class="tscore" id="tScore"></p><p id="tCounts"></p><div style="overflow-x:auto"><table class="ttab" id="tTable"></table></div>
+   <h3 style="margin:6px 0 0;font:700 18px var(--f-display)">Revise next</h3><ul class="revise" id="tRevise"></ul>
    <div class="row"><button class="btn primary" id="tRetry" type="button">Try again</button><button class="btn" id="tBack" type="button">Back to practice</button></div></section>
   <section class="tbar" id="tBar" hidden><span class="tqn" id="tQn"></span>
    <div class="row nav"><button class="btn small" id="tPrev" type="button" aria-label="Previous question">‹<span class="wd"> Prev</span></button><div class="tdots" id="tDots"></div><button class="btn small" id="tNextQ" type="button" aria-label="Next question"><span class="wd">Next </span>›</button></div>
-   <div class="row" style="margin-left:auto"><button class="btn small hintb" id="tHint" type="button">Hint</button><button class="btn small showb" id="tShow" type="button">Show me</button><button class="btn small" id="tEnd" type="button">Finish test</button><button class="btn small soft" id="tQuit" type="button">Quit test</button></div></section>
+   <div class="row" style="margin-left:auto"><button class="btn small hintb" id="tHint" type="button">Hint</button><button class="btn small showb" id="tShow" type="button">Show solution</button><button class="btn small" id="tEnd" type="button">Submit test</button><button class="btn small soft" id="tQuit" type="button">Quit test</button></div></section>
   <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
-  <p class="modeblurb" id="modeblurb"></p>
+  <div class="lvrow"><div class="modes" role="group" aria-label="Level" id="modes">
+    <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
+    <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
+    <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+    <button type="button" data-mode="explore" aria-pressed="false">Explore</button>
+  </div><p class="modeblurb" id="modeblurb"></p></div>
   <div class="grid" id="main">
     <section class="paper" id="paper" aria-label="Question"></section>
     <section class="steps" id="steps" aria-label="Working"></section>
@@ -261,6 +333,7 @@ details.ideas summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--
   <div class="foot"><button class="link" id="reset" type="button">Reset my progress</button></div>
   <p class="credit">Made By WONJON</p>
 </div>
+<div class="cs" id="cs" hidden role="dialog" aria-modal="true" aria-label="Cheat sheet"><div class="csbox"><div class="csh"><h2>Percentage Lab: cheat sheet</h2><div class="row"><button class="btn small" type="button" id="csPrint">Print</button><button class="btn small primary" type="button" id="csClose">Close</button></div></div><div class="csg" id="csBody"></div></div></div>
 <script>
 'use strict';
 /* ================= helpers ================= */
@@ -274,8 +347,80 @@ const val=(x,...a)=>typeof x==='function'?x(...a):x;
 function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
 function shake(e){if(!e)return;e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
 function onEnter(inputs,fn){inputs.forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fn()}}))}
+/* ================= maths answer boxes (MathLive) =================
+   <mf-box> behaves like a text input: .value is plain text ("3/4", "33 1/3", "n^2+1"), but the student sees typeset maths. */
+try{if(window.MathfieldElement){MathfieldElement.fontsDirectory='https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/';MathfieldElement.soundsDirectory=null}}catch(e){}
+const HAS_MF=()=>!!(window.customElements&&customElements.get('math-field'));
+function MK(t){try{return MathLive.convertLatexToMarkup(t,{defaultMode:'inline-math'})}catch(e){return `<i>${l2p(t).replace(/</g,'&lt;')}</i>`}}
+/* LaTeX from the box -> plain text */
+function l2p(L){let s=String(L||'').replace(/\\left|\\right|\\bigl?|\\bigr?|\\displaystyle|\\textstyle/g,'').replace(/\\lparen/g,'(').replace(/\\rparen/g,')').replace(/\\placeholder(\[[^\]]*\])*\{[^}]*\}/g,'');
+ let i=0;const grp=()=>{while(s[i]===' ')i++;if(s[i]==='{'){i++;const r=run('}');i++;return r}if(s[i]==='\\')return cmd();return s[i]===undefined?'':s[i++]};
+ const atom=x=>/^(\d+(\.\d+)?|[a-zπθ])?$/.test(x)?x:`(${x})`;
+ function cmd(){let m=/^\\([a-zA-Z]+|.)/.exec(s.slice(i));if(!m){i++;return ''}i+=m[0].length;const c=m[1];
+  if(/^[dt]?frac$/.test(c)){const a=grp(),b=grp();return a===''&&b===''?'':`\u0001${atom(a)}/${atom(b)}\u0002`}
+  if(c==='sqrt'){if(s[i]==='['){const e=s.indexOf(']',i),n=s.slice(i+1,e);i=e+1;return `root(${n},${grp()})`}return `sqrt(${grp()})`}
+  if(['text','mathrm','operatorname','mathit','mathbf','textrm','mathnormal','mathsf'].includes(c))return grp();
+  return {times:'*',cdot:'*',ast:'*',div:'/',pi:'π',theta:'θ',degree:'°',circ:'°',',':' ',';':' ',':':' ',' ':' ',quad:' ',$:'$','%':'%',colon:':',ne:'≠',le:'≤',ge:'≥',angle:'∠',pounds:'£',euro:'€',yen:'¥',differentialD:'d',exponentialE:'e',imaginaryI:'i'}[c]??''}
+ function run(end){let o='';while(i<s.length&&s[i]!==end){const ch=s[i];
+   if(ch==='\\')o+=cmd();else if(ch==='{'){i++;o+=run('}');i++}
+   else if(ch==='^'){i++;const e=grp();o+=e==='°'?'°':e===''?'':'^'+(/^(\d|[a-z])$/.test(e)?e:`(${e})`)}
+   else if(ch==='_'){i++;o+='_'+grp()}else{o+=ch===' '?'':ch==='−'?'-':ch;i++}}return o}
+ let o=run(null).replace(/\u00a0/g,' ');
+ /* fractions: 33 followed by 1/3 is a mixed number; next to letters or brackets keep it together */
+ return o.replace(/(.?)\u0001([^\u0001\u0002]*)\u0002(.?)/gs,(m,a,f,b)=>{const num=/^\d+\/\d+$/.test(f);if(num&&/\d/.test(a))return `${a} ${f}${b}`;const lone=(a===''||/[=:(+\-*]/.test(a)||a===' ')&&(b===''||/[=:)+\-*%°]/.test(b)||b===' ');return a+(lone?f:`(${f})`)+b}).replace(/[\u0001\u0002]/g,'').replace(/ {2,}/g,' ').trim()}
+/* plain text -> LaTeX */
+function p2l(p){let s=String(p).replace(/[−–]/g,'-').replace(/½/g,'1/2').replace(/¼/g,'1/4').trim();
+ s=s.replace(/\((\d+(?:\.\d+)?)\)\/\((\d+(?:\.\d+)?)\)/g,'\\frac{$1}{$2}').replace(/(\d+)\s+(\d+)\/(\d+)/g,'$1\\frac{$2}{$3}').replace(/(\d+(?:\.\d+)?|[a-zπ])\/(\d+(?:\.\d+)?|[a-zπ])/g,'\\frac{$1}{$2}');
+ return s.replace(/\^\(([^)]*)\)/g,'^{$1}').replace(/\^(\d+)/g,'^{$1}').replace(/²/g,'^{2}').replace(/³/g,'^{3}').replace(/\*|×/g,'\\times ').replace(/÷/g,'\\div ').replace(/π/g,'\\pi ').replace(/θ/g,'\\theta ').replace(/°/g,'^{\\circ}').replace(/%/g,'\\%').replace(/\$/g,'\\$').replace(/ /g,'\\,')}
+class MfBox extends HTMLElement{
+ connectedCallback(){if(this._f)return;let f;
+  if(HAS_MF()){f=document.createElement('math-field');f.setAttribute('math-virtual-keyboard-policy','manual');
+   const ph=this.getAttribute('placeholder');if(ph)f.setAttribute('placeholder',/[a-z]{2,}/.test(ph.replace(/^e\.g\.\s*/,''))?'\\text{'+ph+'}':'\\text{e.g. }'+p2l(ph.replace(/^e\.g\.\s*/,'')));}
+  else{f=document.createElement('input');f.autocomplete='off'}
+  f.setAttribute('aria-label',this.getAttribute('aria-label')||'answer');this._f=f;this.appendChild(f);
+  if(HAS_MF()){try{f.inlineShortcuts={'*':'\\times','pi':'\\pi','theta':'\\theta','sqrt':'\\sqrt{#?}'};f.mathModeSpace='\\,';f.smartFence=true;f.menuItems=[]}catch(e){}}
+  if(this._v==null&&this.hasAttribute('value'))this._v=this.getAttribute('value');if(this._v!=null)this.value=this._v;if(this.hasAttribute('latex')&&f.tagName==='MATH-FIELD')f.setValue(this.getAttribute('latex'),{silenceNotifications:true});if(this._d||this.hasAttribute('disabled'))this.disabled=true;
+  f.addEventListener('input',()=>this.classList.remove('bad'));
+  this.addEventListener('focusin',()=>{MfBox.last=this});
+  this.addEventListener('mousedown',e=>{if(e.target===this&&!this.disabled){e.preventDefault();this.focus()}})}
+ get latex(){const f=this._f;return f&&f.tagName==='MATH-FIELD'?f.getValue('latex'):p2l(this.value)}
+ get value(){const f=this._f;if(!f)return this._v||'';return f.tagName==='MATH-FIELD'?l2p(f.getValue('latex')):f.value}
+ set value(v){this._v=v==null?'':String(v);const f=this._f;if(!f)return;if(f.tagName==='MATH-FIELD')f.setValue(p2l(this._v),{silenceNotifications:true});else f.value=this._v}
+ get disabled(){return this.hasAttribute('disabled')}
+ set disabled(d){this._d=!!d;this.toggleAttribute('disabled',!!d);const f=this._f;if(f){f.tagName==='MATH-FIELD'?(f.readOnly=!!d,f.tabIndex=d?-1:0):f.disabled=!!d}}
+ focus(o){if(this._f&&!this.disabled)try{this._f.focus(o)}catch(e){}}
+}
+customElements.define('mf-box',MfBox);
+/* on-screen keypad */
+const SQK='<span class="sqk"></span>',FRK=`<span class="frc"><span>${SQK}</span><span>${SQK}</span></span>`;
+const KEYDEF={frac:[FRK,'\\frac{#@}{#?}','fraction'],mix:[SQK+FRK,'#@\\frac{#?}{#?}','mixed number'],pow:[SQK+`<sup>${SQK}</sup>`,'#@^{#?}','power'],sq:[SQK+'<sup>2</sup>','#@^{2}','squared'],cu:[SQK+'<sup>3</sup>','#@^{3}','cubed'],
+ root:[MKs('\\sqrt{\\square}'),'\\sqrt{#0}','square root'],par:['( )','\\left(#0\\right)','brackets'],times:['×','\\times ','times'],div:['÷','\\div ','divide'],plus:['+','+','plus'],neg:['−','-','minus or negative sign'],dot:['.','.','decimal point'],eq:['=','=','equals'],
+ pi:['π','\\pi ','pi'],theta:['θ','\\theta ','theta'],deg:['°','^{\\circ}','degrees'],n:['<i>n</i>','n','n'],x:['<i>x</i>','x','x'],lt:['←','moveToPreviousChar','move left'],rt:['→','moveToNextChar','move right'],bk:['⌫','deleteBackward','delete']};
+function MKs(t){try{return MathLive.convertLatexToMarkup(t)}catch(e){return '√'}}
+function keypad(set,host){const box=document.createElement('div');box.className='keys';box.setAttribute('role','group');box.setAttribute('aria-label','Maths keypad');
+ const target=()=>{const all=[...val0(host).querySelectorAll('mf-box')].filter(x=>!x.disabled&&x.offsetWidth);return all.includes(MfBox.last)?MfBox.last:all.find(x=>!x.classList.contains('good'))};
+ set.concat(['lt','rt','bk']).forEach(k=>{const d=KEYDEF[k],b=document.createElement('button');b.type='button';b.innerHTML=`<span class="kf">${d[0]}</span>`;b.title=d[2];b.setAttribute('aria-label',d[2]);b.dataset.key=k;b.addEventListener('mousedown',e=>e.preventDefault());
+  b.addEventListener('click',()=>{const t=target();if(!t)return;const f=t._f;
+   if(f.tagName!=='MATH-FIELD'){f.value=k==='bk'?f.value.slice(0,-1):f.value+({frac:'/',mix:' ',sq:'^2',cu:'^3',pow:'^',root:'sqrt(',par:'(',times:'×',div:'÷',pi:'π',theta:'θ',deg:'°',neg:'-'}[k]||(d[0].length===1?d[0]:''));f.focus();return}
+   f.focus();MfBox.last=t;if(['lt','rt','bk'].includes(k))f.executeCommand(d[1]);else f.insert(d[1],{focus:true,selectionMode:'placeholder'});f.dispatchEvent(new Event('input',{bubbles:true}))});box.appendChild(b)});
+ const dg=document.createElement('div');dg.className='dgk';[...'1234567890'].concat(set.includes('dot')?[]:['.']).forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=k;b.dataset.key=k;b.setAttribute('aria-label',k==='.'?'decimal point':k);b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>{const t=target();if(!t)return;const f=t._f;f.focus();if(f.tagName==='MATH-FIELD')f.insert(k,{focus:true});else f.value+=k;f.dispatchEvent(new Event('input',{bubbles:true}))});dg.appendChild(b)});box.prepend(dg);
+ return box}
+const val0=x=>typeof x==='function'?x():x;
+function addKeys(host,set){if(!host.querySelector('mf-box')||host.querySelector('.keys'))return;const k=keypad(set,()=>host);const c=host.querySelector('.chk');const row=c&&c.closest('.row');if(row)row.before(k);else host.appendChild(k)}
+/* work out typed working such as 2500×3 or ½×5×(4+6): used to tell correct working from a wrong answer */
+function evalP(raw){let s=String(raw).replace(/[−–]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/[$%°,]/g,'').replace(/π/g,'p').replace(/²/g,'^2').replace(/³/g,'^3').replace(/(\d+)\s+(\d+)\/(\d+)/g,'($1+$2/$3)').replace(/\s+/g,'').replace(/sqrt/g,'r').replace(/^[a-zA-Z]=/,'');let i=0;
+ const ex=()=>{let v=te();while(s[i]==='+'||s[i]==='-'){const o=s[i++],w=te();v=o==='+'?v+w:v-w}return v};
+ const te=()=>{let v=un();for(;;){const c=s[i];if(c==='*'){i++;v*=un()}else if(c==='/'){i++;v/=un()}else if(c&&/[\dpr(.]/.test(c))v*=po();else return v}};
+ const un=()=>{if(s[i]==='-'){i++;return -un()}if(s[i]==='+')i++;return po()};
+ const po=()=>{const b=at();if(s[i]==='^'){i++;return Math.pow(b,un())}return b};
+ const at=()=>{if(s[i]==='('){i++;const v=ex();if(s[i]!==')')throw 0;i++;return v}if(s[i]==='p'){i++;return Math.PI}if(s[i]==='r'){i++;return Math.sqrt(at())}const m=/^\d*\.?\d+|^\d+\.?/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;return +m[0]};
+ try{if(!s)return null;const v=ex();return i===s.length&&isFinite(v)?v:null}catch(e){return null}}
+/* typeset any leftover plain a/b or n^2 in running text */
+function typeset(root){if(!root)return;{const o=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(o.nextNode()){const t=o.currentNode;if(/(^|[^\d.,/])1 units\b/.test(t.data)&&!t.parentElement.closest('script,style,mf-box'))t.data=t.data.replace(/(^|[^\d.,/])1 units\b/g,(m,a)=>a+'1 unit')}}const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:t=>/\d\/\d|[a-z\d)]\^\d|[½¼¾]/.test(t.data)&&!t.parentElement.closest('mf-box,svg,.ML__latex,.src2,input,textarea,.frc')?1:3});const L=[];while(w.nextNode())L.push(w.currentNode);
+ L.forEach(t=>{const h=t.data.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/(^|[^\d/.])(?:(\d+) )?(\d+)\/(\d+)(?![\d/])/g,(m,a,b,n,d)=>`${a}${b||''}<span class="frc tf"><span>${n}</span><span>${d}</span></span>`).replace(/([a-z])\^(\d+)/g,'<i>$1</i><sup>$2</sup>').replace(/([\d)])\^(\d+)/g,'$1<sup>$2</sup>').replace(/[½¼¾]/g,m=>`<span class=\"frc tf\"><span>${m==='¾'?3:1}</span><span>${m==='½'?2:4}</span></span>`);const s=document.createElement('span');s.innerHTML=h;t.replaceWith(...s.childNodes)})}
+
 /* numbers */
-const r2=v=>Math.round(v*100)/100;
+const r2=v=>Math.round((v+(v<0?-1e-9:1e-9))*100)/100;
 const sig3=v=>v===0?0:+(+v).toPrecision(3);
 const clean=v=>Math.abs(v-Math.round(v*1e4)/1e4)<1e-9;   // has at most 4 decimal places
 function grp(s){return s.replace(/^(\d+)/,m=>m.length>4?m.replace(/\B(?=(\d{3})+(?!\d))/g,' '):m)}
@@ -302,7 +447,7 @@ const ansTxt=a=>{if(a&&a.txt)return a.txt;const v=typeof a==='object'?a.v:a;retu
 const aval=a=>typeof a==='object'?a.v:a;
 
 /* ================= state, progress ================= */
-const MODES={easy:'Easy',medium:'Medium',hard:'Hard'};
+const MODES={easy:'Easy',medium:'Medium',hard:'Hard',explore:'Explore'};
 const KEY='percentageLab.v1';
 let P=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{c:{}}}catch(e){return{c:{}}}})();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
@@ -313,50 +458,51 @@ let TEST=null;
 /* ================= the step engine ================= */
 function makeQ(tab,mode){const tb=TABS.find(t=>t.id===tab);let q,g=0;do{q=tb.gen(mode)}while(q.key&&q.key===G.last[tab+mode]&&g++<10);G.last[tab+mode]=q.key;
  q.flags={hint:0,show:0};q.tab=tab;q.mode=mode;q.st=q.st||{};q.st.k=0;return q}
-function newQ(){G.q=makeQ(G.tab,G.mode);G.cur=0;renderAll();window.scrollTo({top:Math.min(window.scrollY,($('#tabs').offsetTop||0)-10)})}
+function newQ(){if(G.mode==='explore'){renderTop();xpStart();window.scrollTo({top:Math.min(window.scrollY,($('#tabs').offsetTop||0)-10)});return}G.q=makeQ(G.tab,G.mode);G.cur=0;renderAll();window.scrollTo({top:Math.min(window.scrollY,($('#tabs').offsetTop||0)-10)})}
 function renderAll(){renderTop();renderPaper();renderSteps()}
 function renderTop(){const tabs=$('#tabs');tabs.innerHTML='';
  TABS.forEach(t=>{const b=el('button',null,`<span class="ic">${t.ic}</span>${t.name}<span class="tc">${count(t.id,G.mode)}</span>`);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',t.id===G.tab);b.onclick=()=>{if(TEST)return;G.tab=t.id;newQ()};tabs.appendChild(b)});
+ const ta=tabs.querySelector('[aria-selected="true"]');if(ta&&tabs.scrollWidth>tabs.clientWidth)tabs.scrollLeft=ta.offsetLeft-tabs.offsetLeft-40;
  $('#modes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===G.mode));
- const tb=TABS.find(t=>t.id===G.tab);$('#modeblurb').innerHTML=`${MODES[G.mode]}: ${tb.blurb[G.mode]}`;
+ const tb=TABS.find(t=>t.id===G.tab);$('#modeblurb').innerHTML=`${MODES[G.mode]}: ${tb.blurb[G.mode]}`;typeset($('#modeblurb'));
  let tot=0;for(const k in P.c)for(const m in P.c[k])tot+=P.c[k][m];
  $('#overallText').textContent=`${tot} question${tot===1?'':'s'} completed`;$('#overallSub').textContent=`${MODES[G.mode]} · ${tb.name}: ${count(G.tab,G.mode)}`;
  $('#overallBar').style.width=Math.min(100,tot/40*100)+'%'}
 function count(t,m){return (P.c[t]&&P.c[t][m])||0}
 function renderPaper(){const q=G.q,p=$('#paper');const tb=TABS.find(t=>t.id===q.tab);
  const eb=TEST?`Test question ${TEST.i+1} of ${TPLAN.length} · ${TPLAN[TEST.i].label}`:`${tb.name} · ${MODES[q.mode]}`;
- p.innerHTML=`<p class="eyebrow"><span class="src">${eb}</span>${q.exam?'<span class="examtag">Exam question</span>':''}${TEST?'':'<button class="btn small" id="newQ" type="button">New question</button>'}</p><h2>${q.title}</h2>${q.prompt?`<div class="qtext">${q.prompt}</div>`:''}<div class="diagram" id="board"></div><details class="ideas"><summary>Key ideas</summary>${tb.ideas}</details>`;
- const nb=$('#newQ');if(nb)nb.onclick=newQ;drawBoard()}
-function drawBoard(){const b=$('#board');if(!b||!G.q)return;b.innerHTML=G.q.board(G.q)}
+ p.innerHTML=`<p class="eyebrow"><span class="src">${eb}</span>${q.exam?'<span class="examtag">Exam question</span>':''}${TEST?'':'<button class="btn small" id="newQ" type="button">New question</button>'}</p>${q.src?`<p class="src2">${/^Adapted/.test(q.src)?q.src:'Adapted from '+q.src}</p>`:''}<h2>${q.title}</h2>${q.prompt?`<div class="qtext">${q.prompt}</div>`:''}<div class="diagram" id="board"></div><details class="ideas"><summary>Key ideas</summary>${tb.ideas}</details>`;
+ typeset(p);const nb=$('#newQ');if(nb)nb.onclick=newQ;drawBoard()}
+function drawBoard(){const b=$('#board');if(!b||!G.q)return;boardOf(b,G.q);typeset(b)}
 function renderSteps(){const q=G.q,box=$('#steps');box.innerHTML='';
  q.steps.forEach((s,i)=>{const st=el('section','step '+(i<G.cur?'done':i===G.cur?'now':'locked'));
   st.innerHTML=`<div class="step-h"><span class="num">${i<G.cur?'✓':i+1}</span><h3>${val(s.title,q)}</h3><span class="pill">${i<G.cur?'Done':i===G.cur?'Now':'Later'}</span></div>`;
-  if(i<G.cur&&s.doneH){st.appendChild(el('div','step-b',`<div class="doneline">${s.doneH}</div>`))}
+  if(i<G.cur)backStep(st,s,i,q);if(i<G.cur&&s.doneH){st.appendChild(el('div','step-b',`<div class="doneline">${s.doneH}</div>`))}
   else if(i===G.cur){const b=el('div','step-b');st.appendChild(b);box.appendChild(st);mountStep(s,b);return}
   box.appendChild(st)});
- if(G.cur>=q.steps.length)box.appendChild(finishCard());drawBoard()}
+ if(G.cur>=q.steps.length)box.appendChild(finishCard());drawBoard();typeset(box)}
 function mountStep(s,b){const body=el('div','sb'),fb=el('p','fb');fb.setAttribute('aria-live','polite');b.appendChild(body);b.appendChild(fb);
- const c={q:G.q,el:body,step:s,tries:0,
-  fb(msg,kind){fb.className='fb'+(msg?' '+(kind||'bad'):'');fb.innerHTML=msg||'';if(msg&&kind!=='good'&&kind!=='hint')shake(fb)},
-  done(h){if(s.doneOnce)return;s.doneOnce=true;s.doneH=h;G.cur++;G.q.st.k=G.cur;renderSteps();if(G.cur>=G.q.steps.length)onFinish();else{const n=$('.step.now');if(n&&n.getBoundingClientRect().top>window.innerHeight-80)n.scrollIntoView({behavior:'smooth',block:'center'})}},
+ const c={q:G.q,el:body,step:s,k:G.cur,_tries:0,get tries(){return this._tries},set tries(v){if(TEST&&v>this._tries)tWrong(this.q,this.k);this._tries=v},
+  fb(msg,kind){fb.className='fb'+(msg?' '+(kind||'bad'):'');fb.innerHTML=msg||'';typeset(fb);if(msg&&kind!=='good'&&kind!=='hint')shake(fb)},
+  done(h){if(s.doneOnce)return;s.doneOnce=true;s.doneH=h;G.cur++;G.q.st.k=G.cur;snapStep(G.q,s,G.cur-1);renderSteps();if(G.cur>=G.q.steps.length)onFinish();else{const n=$('.step.now');if(n&&n.getBoundingClientRect().top>window.innerHeight-80)n.scrollIntoView({behavior:'smooth',block:'center'})}},
   redraw:drawBoard};
- s.ctx=c;s.mount(c);
+ s.ctx=c;s.mount(c);addKeys(b,s.keys||['frac','mix','neg','times','div','dot']);typeset(b);
  const tools=el('div','row tools prac');
  const h=el('button','btn small','Hint');h.type='button';h.onclick=()=>{G.q.flags.hint++;c.fb(val(s.hint,G.q),'hint')};tools.appendChild(h);
- const sh=el('button','btn small soft','Show me');sh.type='button';sh.onclick=()=>{G.q.flags.show++;s.solve(c)};tools.appendChild(sh);
- b.appendChild(tools);const f=body.querySelector('input');if(f&&window.matchMedia('(min-width:900px)').matches)setTimeout(()=>f.focus({preventScroll:true}),30)}
+ const sh=el('button','btn small soft','Show solution');sh.type='button';sh.onclick=()=>{G.q.flags.show++;s.solve(c)};tools.appendChild(sh);
+ b.appendChild(tools);const f=body.querySelector('mf-box');if(f&&window.matchMedia('(min-width:900px)').matches)setTimeout(()=>f.focus({preventScroll:true}),30)}
 function onFinish(){const q=G.q;if(TEST){tDone();return}
  P.c[q.tab]=P.c[q.tab]||{};P.c[q.tab][q.mode]=(P.c[q.tab][q.mode]||0)+1;save();renderTop()}
 function finishCard(){const q=G.q;
- if(TEST){const r=tResOf(q.flags);const f=el('div','finish'+(r==='c'?'':' '+r));
-  f.innerHTML=`<div class="fh"><div><h3>Question ${TEST.i+1} done: ${TRES[r].toLowerCase()}</h3><p>${r==='c'?'No help used.':r==='p'?'A hint was used.':'“Show me” was used.'}</p></div><button class="btn primary tNext" type="button">${tAllDone(true)?'See my results':'Next question'}</button></div>`;
+ if(TEST){const pts=tPts(q),r=tCls(pts),used=tUsed(q);const f=el('div','finish'+(r==='c'?'':' '+r));
+  f.innerHTML=`<div class="fh"><div><h3>Question ${TEST.i+1} done: ${pts} / 10</h3><p>${tDoneTxt({used})}</p></div><button class="btn primary tNext" type="button">${tAllDone(true)?'See my results':'Next question'}</button></div>`;
   f.querySelector('.tNext').onclick=()=>{if(!TEST)return;if(tAllDone())tFinish();else tGo(tNextOpen())};return f}
  const f=el('div','finish');
  f.innerHTML=`<div class="fh"><div><h3>Well done!</h3><p>${q.finishMsg||'You have finished this question.'}</p></div><button class="btn primary" type="button">New question</button></div>`;
  f.querySelector('button').onclick=newQ;return f}
 
 /* ================= step builders ================= */
-function boxH(i,cls){return `<input class="box${cls?' '+cls:''}" data-i="${i}" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="answer box ${+i+1}">`}
+function boxH(i,cls){return `<mf-box class="box${cls?' '+cls:''}" data-i="${i}" aria-label="answer box ${+i+1}"></mf-box>`}
 const marks=h=>h.replace(/\[\[(\d+)(?::(\w+))?\]\]/g,(_,i,c)=>boxH(i,c));
 /* fraction made of two boxes, or a box over a fixed number */
 const FRB=(i,j)=>`<span class="frc in">[[${i}:sm]]<i class="frl"></i>[[${j}:sm]]</span>`;
@@ -366,15 +512,16 @@ function S_num(o){
  const finish=(c,shown)=>{o.onOk&&o.onOk(c.q,shown);c.done(val(o.doneH,c.q,shown))};
  return {title:o.title,hint:o.hint,
  mount(c){c.el.innerHTML=(o.pre?`<p class="help">${val(o.pre,c.q)}</p>`:'')+`<div class="eqrows">${marks(val(o.body,c.q))}</div><div class="row"><button type="button" class="btn primary chk">Check</button></div>`;
-  const ins=[...c.el.querySelectorAll('input.box')];const ans=val(o.ans,c.q);
+  const ins=[...c.el.querySelectorAll('mf-box')];const ans=val(o.ans,c.q);
   const check=()=>{const empty=ins.find(x=>!x.value.trim());if(empty){shake(empty);empty.focus();c.fb(ins.length>1?'Fill in every box first.':'Type your answer in the box first.','hint');return}
    const bad=[],got=[];ins.forEach(x=>{const i=+x.dataset.i;const g=parseNum(x.value);got[i]=g;const ok=near(g,ans[i]);x.classList.toggle('good',ok);x.classList.toggle('bad',!ok);if(!ok)bad.push(i)});
    if(!bad.length){c.fb('');ins.forEach(x=>x.disabled=true);c.el.querySelector('.chk').disabled=true;finish(c,false);return}
+   const wk=ins.filter(x=>{const i=+x.dataset.i;return bad.includes(i)&&got[i]==null&&near(evalP(x.value),ans[i])});if(wk.length&&wk.length===bad.length){wk.forEach(x=>x.classList.remove('bad'));c.fb('Your working is correct. Now work out its value and type that.','hint');return}
    c.tries++;if(bad.some(i=>got[i]==null)){c.fb('I could not read that. Type a number such as 12, 2.5, 3/4 or 33 1/3.','bad');return}
    c.fb(o.wrong?o.wrong(bad,got,c.tries,c.q):(c.tries>=2&&o.hint?val(o.hint,c.q):'Not quite. Check the red box.'),'bad')};
   c.el.querySelector('.chk').onclick=check;onEnter(ins,check);c.check=check;
   c.auto=()=>{ins.forEach(x=>{x.value=ansTxt(ans[+x.dataset.i])});check()}},
- solve(c){const ans=val(o.ans,c.q);c.el.querySelectorAll('input.box').forEach(x=>{x.value=ansTxt(ans[+x.dataset.i]);x.classList.add('good');x.disabled=true});finish(c,true)}}}
+ solve(c){const ans=val(o.ans,c.q);c.el.querySelectorAll('mf-box').forEach(x=>{x.value=ansTxt(ans[+x.dataset.i]);x.classList.add('good');x.disabled=true});finish(c,true)}}}
 /* choose one. o: title, pre, opts [{h, ok, why}], hint, doneH, onOk */
 function S_chips(o){const opts=o.keep?o.opts:shuffle(o.opts);
  const finish=(c,shown)=>{o.onOk&&o.onOk(c.q,shown);c.done(val(o.doneH,c.q,shown))};
@@ -591,7 +738,7 @@ function genWord(mode){const q={st:{}};
   steps=[N({title:'Pension',body:'8% of $5625 = $[[0]]',ans:[450],hint:'0.08 × 5625',doneH:'Pension: $450'}),N({title:'Remainder',body:'$5625 − $450 = $[[0]]',ans:[5175],doneH:'Remainder: $5175',hint:'Subtract.'}),
    N({title:'Savings',body:'5% of $5175 = $[[0]]',ans:[am(258.75)],hint:'0.05 × 5175',wrong:(b,g)=>near(g[0],281.25)?'5% of the <b>remainder</b>, not of $5625.':'0.05 × 5175 = ?',doneH:'Savings: $258.75'}),
    N({title:'Amount left',body:'$5175 − $258.75 = $[[0]]',ans:[am(4916.25)],hint:'Or: 95% of $5175.',doneH:'Left: <b>$4916.25</b>'})];q.finishMsg='Not 100% − 8% − 5% = 87%: the two percentages have different wholes. (87% of $5625 = $4893.75, which is wrong.)'}
- else if(kind==='novel'){const T=pick([600,800,480,720,500]),f=pick([T/4,T/5,T/8*3,T/10*3]),rem=T-f,sp=pick([20,40,60,30,50]),sun=rem*sp/100,left=rem-sun,lp=100*left/T;
+ else if(kind==='novel'){let T,f,rem,sp,sun;do{T=pick([600,800,480,720,500]);f=Math.round(pick([T/4,T/5,T/8*3,T/10*3])*100)/100;rem=T-f;sp=pick([20,40,60,30,50]);sun=rem*sp/100}while(!Number.isInteger(f)||Math.abs(sun-Math.round(sun))>1e-9);sun=Math.round(sun);const left=rem-sun,lp=100*left/T;
   Object.assign(q,{title:'Pages left to read',prompt:`<p>There are ${T} pages in a novel. Imran reads ${f} pages of the novel on Friday and ${sp}% of the remaining pages on Sunday.</p><p>Express the number of pages that remains to be read as a percentage of the total number of pages in the novel.</p>`,eq:`Novel ${T} pages`,key:'nov'+T+f+sp});
   q.board=q=>{const k=q.st.k||0,fp=100*f/T,sp2=100*sun/T;return barsH([{n:`${T} pages`,segs:[S(0,fp,'rest','','Friday '+f),S(fp,100,k>=1?'let':'q','',k>=1?`remaining ${rem}`:'?')]},
    k>=1?{n:'Remaining',segs:[S(fp,fp+sp2,k>=2?'dec':'let',`${sp}%`,k>=2?`Sun ${sun}`:''),S(fp+sp2,100,k>=3?'part':'let',k>=4?pc(lp)+' of all':'',k>=3?`left ${left}`:'',{vc:'part'})]}:null],{mark:null})+cap(k>=1&&k<2?`The ${sp}% is of the ${rem} remaining pages.`:'')};
@@ -669,7 +816,7 @@ function genChg(mode){const q={st:{}};
  else if(kind==='charity'){Object.assign(q,{exam:1,title:'Charity',prompt:'<p>Last year, a school raised $780 for charity.<br>This year, the school has raised 4.3% more for charity.</p><p>Find how much money the school has raised for charity this year.</p>',eq:'$780 +4.3%',key:'cha'});
   q.board=q=>{const k=q.st.k||0;return chgBars({p:4.3,up:true,k,oldT:'$780',orig:'Last year',neu:'This year',chgT:k>=1?'+$33.54':'?',newT:k>=2?'$813.54':'?'})+cap('4.3% is a small increase, so the green part is thin.')};
   steps=[N({title:'Find the increase',body:'4.3% of $780 = $[[0]]',ans:[am(33.54)],hint:'0.043 × 780',doneH:'Increase = $33.54'}),N({title:'Amount raised this year',body:'$780 + $33.54 = $[[0]]',ans:[am(813.54)],hint:'Add.',doneH:'<b>$813.54</b>'})];q.finishMsg='Or in one step: 104.3% × $780 = $813.54.'}
- else if(kind==='ken'){const p=280000/440;Object.assign(q,{exam:1,title:'Earnings',prompt:'<p>In 2016, Ken earned a total of $44 000.<br>In 2017, he earned $3900 each month.</p><p>Calculate the percentage increase in his earnings from 2016 to 2017.</p>',eq:'$44 000 → $3900 a month',key:'ken'});
+ else if(kind==='ken'){const p=2800/440;Object.assign(q,{exam:1,title:'Earnings',prompt:'<p>In 2016, Ken earned a total of $44 000.<br>In 2017, he earned $3900 each month.</p><p>Calculate the percentage increase in his earnings from 2016 to 2017.</p>',eq:'$44 000 → $3900 a month',key:'ken'});
   q.board=q=>{const k=q.st.k||0;return chgBars({p,up:true,k,showP:k>=3,pT:k>=3?'+6.36%':'?%',oldT:'$44 000',orig:'2016',neu:'2017',chgT:k>=2?'+$2800':'?',newT:k>=1?'$46 800':'?'})+cap(k<1?'Careful: 2016 is a yearly total but 2017 is given per month.':'')};
   steps=[N({title:'Total earnings in 2017',pre:'There are 12 months in a year.',body:'12 × $3900 = $[[0]]',ans:[46800],hint:'12 × 3900',doneH:'2017: $46 800'}),N({title:'The increase',body:'$46 800 − $44 000 = $[[0]]',ans:[2800],hint:'Subtract.',doneH:'Increase = $2800'}),
    N({title:'Percentage increase',pre:'Give your answer correct to 3 significant figures.',body:`${frH('2800','44 000')} × 100% = [[0]]%`,ans:[a3(p)],hint:'Divide by the original (2016) earnings.',wrong:(b,g)=>near(g[0],100*2800/46800)?'Divide by the original value, $44 000.':'2800 × 100 ÷ 44 000',doneH:'<b>6.36%</b> (3 s.f.)'})];q.finishMsg='Comparing a monthly amount with a yearly total would be wrong. Make them both yearly first.'}
@@ -829,12 +976,12 @@ function genMoney(mode){const q={st:{}};
    C({title:'(b) Profit or loss?',opts:[{h:'Profit',ok:c>1,why:`${nf(c)}x is less than x.`},{h:'Loss',ok:c<1,why:`${nf(c)}x is more than x.`},{h:'Neither',ok:Math.abs(c-1)<1e-9,why:`${nf(c)}x is not equal to x.`}].filter(o=>o.ok||true),row:true,hint:`Compare ${nf(c)}x with x.`,doneH:c>1?'A profit':c<1?'A loss':'Neither'}),
    N({title:'(b) As a percentage of the cost price',pre:'Type the size of the percentage.',body:`${frH(`${nf(Math.abs(c-1))}x`,'x')} × 100% = [[0]]%`,ans:[Math.abs(pp)],hint:`The difference between ${nf(c)}x and x, compared with x.`,wrong:(b2,g)=>near(g[0],Math.abs(a-b))?`Not ${a} − ${b}. Use ${nf(c)}x.`:'Multiply by 100.',doneH:`(b) ${c>=1?'Profit':'Loss'} of <b>${pc(Math.abs(pp))}</b>`})];q.finishMsg=`You do not need the actual cost: any cost price gives a ${pc(Math.abs(pp))} ${c>=1?'profit':'loss'}.`}
  else if(kind==='algPaint'){Object.assign(q,{title:'Two paintings',prompt:'<p>A man bought two paintings and then sold them for $<i>x</i> each. He made a profit of 10% for the first painting, but a loss of 10% for the second painting.</p><p>Overall, did he make a profit, a loss or break even? If he did not break even, state the amount of profit or loss, in terms of $<i>x</i>.</p>',eq:'Two paintings at $x',key:'paint'});
-  q.board=q=>{const k=q.st.k||0;return lab('Each painting has its own cost price (its own 100%)')+barsH([{n:'1st: cost',segs:[S(0,100,'base','100%',k>=1?'$10x/11':'?')]},{n:'1st: sold',segs:[S(0,100,'base'),S(100,110,'inc','+10%')],tot:{a:0,b:110,t:'$x',c:'ok'}},{n:'2nd: cost',segs:[S(0,100,'base','100%',k>=2?'$10x/9':'?')]},{n:'2nd: sold',segs:[S(0,90,'base','90%'),S(90,100,'dec','−10%')],tot:{a:0,b:90,t:'$x',c:'ok'}}],{max:113,mark:100})+cap(k>=2?'The second painting cost more, so its 10% loss is bigger than the first painting’s 10% profit.':'')};
-  steps=[N({title:'Cost of the first painting',pre:'110% of the cost = $x. You may type a fraction such as 3/4.',body:'Cost = $[[0]]<i>x</i>',ans:[{v:10/11,tol:.0006,txt:'10/11'}],hint:'x ÷ 1.1 = 10x/11',wrong:(b,g)=>near(g[0],0.9)?'Taking 10% off $x does not work: the 10% is of the cost price. Divide x by 1.1.':'x ÷ 1.1 = ?',doneH:'1st cost = $10<i>x</i>/11'}),
-   N({title:'Cost of the second painting',pre:'90% of the cost = $x.',body:'Cost = $[[0]]<i>x</i>',ans:[{v:10/9,tol:.0006,txt:'10/9'}],hint:'x ÷ 0.9 = 10x/9',wrong:(b,g)=>near(g[0],1.1)?'Adding 10% to $x does not work: divide x by 0.9.':'x ÷ 0.9 = ?',doneH:'2nd cost = $10<i>x</i>/9'}),
-   N({title:'Total cost',body:`${frH('10x',11)} + ${frH('10x',9)} = $[[0]]<i>x</i>`,ans:[{v:200/99,tol:.0006,txt:'200/99'}],hint:'Common denominator 99: 90x/99 + 110x/99.',doneH:'Total cost = $200<i>x</i>/99'}),
-   N({title:'Profit or loss?',pre:'He sold both for $2x altogether. Total cost − total selling price:',body:`${frH('200x',99)} − 2<i>x</i> = $[[0]]<i>x</i>`,ans:[{v:2/99,tol:.0002,txt:'2/99'}],hint:'2x = 198x/99',doneH:'Cost was more than the selling price: a loss of $2<i>x</i>/99'}),
-   C({title:'Conclusion',opts:[{h:'A loss of $2x/99',ok:true},{h:'Break even, because +10% and −10% cancel',why:'The 10%s are of different cost prices, so they do not cancel.'},{h:'A profit of $2x/99',why:'The total cost (200x/99) is more than 2x.'}],hint:'Total cost is more than the total selling price.',doneH:'Overall: a <b>loss of $2<i>x</i>/99</b>'})];q.finishMsg='Same selling price, but different cost prices: the 10% loss is on a bigger amount.'}
+  q.board=q=>{const k=q.st.k||0;return lab('Each painting has its own cost price (its own 100%)')+barsH([{n:'1st: cost',segs:[S(0,100,'base','100%',k>=1?'$x ÷ 1.1':'?')]},{n:'1st: sold',segs:[S(0,100,'base'),S(100,110,'inc','+10%')],tot:{a:0,b:110,t:'$x',c:'ok'}},{n:'2nd: cost',segs:[S(0,100,'base','100%',k>=2?'$x ÷ 0.9':'?')]},{n:'2nd: sold',segs:[S(0,90,'base','90%'),S(90,100,'dec','−10%')],tot:{a:0,b:90,t:'$x',c:'ok'}}],{max:113,mark:100})+cap(k>=2?'The second painting cost more, so its 10% loss is bigger than the first painting’s 10% profit.':'')};
+  steps=[N({title:'Cost of the first painting',pre:'110% of the cost = $x. You may type a fraction such as 3/4.',body:'Cost = $[[0]]<i>x</i>',ans:[{v:10/11,tol:.0006,txt:'10/11'}],hint:'x ÷ 1.1 = <span class="frc"><span>10<i>x</i></span><span>11</span></span>',wrong:(b,g)=>near(g[0],0.9)?'Taking 10% off $x does not work: the 10% is of the cost price. Divide x by 1.1.':'x ÷ 1.1 = ?',doneH:'1st cost = $<span class="frc"><span>10<i>x</i></span><span>11</span></span>'}),
+   N({title:'Cost of the second painting',pre:'90% of the cost = $x.',body:'Cost = $[[0]]<i>x</i>',ans:[{v:10/9,tol:.0006,txt:'10/9'}],hint:'x ÷ 0.9 = <span class="frc"><span>10<i>x</i></span><span>9</span></span>',wrong:(b,g)=>near(g[0],1.1)?'Adding 10% to $x does not work: divide x by 0.9.':'x ÷ 0.9 = ?',doneH:'2nd cost = $<span class="frc"><span>10<i>x</i></span><span>9</span></span>'}),
+   N({title:'Total cost',body:`${frH('10<i>x</i>',11)} + ${frH('10<i>x</i>',9)} = $[[0]]<i>x</i>`,ans:[{v:200/99,tol:.0006,txt:'200/99'}],hint:'Common denominator 99: <span class="frc"><span>90<i>x</i></span><span>99</span></span> + <span class="frc"><span>110<i>x</i></span><span>99</span></span>.',doneH:'Total cost = $<span class="frc"><span>200<i>x</i></span><span>99</span></span>'}),
+   N({title:'Profit or loss?',pre:'He sold both for $2x altogether. Total cost − total selling price:',body:`${frH('200<i>x</i>',99)} − 2<i>x</i> = $[[0]]<i>x</i>`,ans:[{v:2/99,tol:.0002,txt:'2/99'}],hint:'2x = <span class="frc"><span>198<i>x</i></span><span>99</span></span>',doneH:'Cost was more than the selling price: a loss of $<span class="frc"><span>2<i>x</i></span><span>99</span></span>'}),
+   C({title:'Conclusion',opts:[{h:'A loss of $<span class="frc"><span>2<i>x</i></span><span>99</span></span>',ok:true},{h:'Break even, because +10% and −10% cancel',why:'The 10%s are of different cost prices, so they do not cancel.'},{h:'A profit of $<span class="frc"><span>2<i>x</i></span><span>99</span></span>',why:'The total cost (<span class="frc"><span>200<i>x</i></span><span>99</span></span>) is more than 2x.'}],hint:'Total cost is more than the total selling price.',doneH:'Overall: a <b>loss of $<span class="frc"><span>2<i>x</i></span><span>99</span></span></b>'})];q.finishMsg='Same selling price, but different cost prices: the 10% loss is on a bigger amount.'}
  else if(kind==='algOrder'){Object.assign(q,{title:'Three discounts',prompt:'<p>Kumar wants to buy a sofa set. He is offered 3 successive discounts of 10%, 20% and 25%, and he can arrange them in any order he wants.</p><p>Which order will benefit him the most? Explain your answer.</p>',eq:'10%, 20%, 25% in any order',key:'ord3'});
   q.board=q=>{const k=q.st.k||0;return lab('Let the price be $x = 100%')+barsH([{n:'10, 20, 25',segs:[S(0,54,'part',k>=1?'54%':'?%',k>=1?'$0.54x':'?',{tq:k<1,vc:'part'}),S(54,100,'dec','')]},{n:'25, 20, 10',segs:[S(0,54,'part',k>=2?'54%':'?%',k>=2?'$0.54x':'?',{tq:k<2,vc:'part'}),S(54,100,'dec','')]}],{max:102,mark:100})};
   steps=[N({title:'Order 10%, 20%, 25%',pre:'Let the price be $x.',body:'After all three: $[[0]]<i>x</i>',ans:[0.54],hint:'0.9 × 0.8 × 0.75',wrong:(b,g)=>near(g[0],0.45)?'Not 55% off: each discount is on the price after the one before. Multiply.':'0.9 × 0.8 × 0.75 = ?',doneH:'$0.54<i>x</i>'}),
@@ -860,102 +1007,190 @@ TABS=[
 $('#modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||TEST)return;G.mode=b.dataset.mode;newQ()});
 $('#reset').onclick=()=>{const b=$('#reset');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Click again to reset all progress';setTimeout(()=>{delete b.dataset.arm;b.textContent='Reset my progress'},4000);return}
  delete b.dataset.arm;b.textContent='Reset my progress';const lt=P.lastTest;P={c:{}};if(lt)P.lastTest=lt;save();renderTop()};
-/* ================= Test yourself ================= */
+/* ================= look back at a finished step ================= */
+function copyOf(x,m=new Map()){if(!x||typeof x!=='object'||x instanceof Node)return x;if(m.has(x))return m.get(x);if(x instanceof Set)return new Set(x);if(x instanceof Map)return new Map(x);const o=Array.isArray(x)?[]:Object.create(Object.getPrototypeOf(x));m.set(x,o);for(const k of Object.keys(x))o[k]=copyOf(x[k],m);return o}
+function workOf(e){const k=e.cloneNode(true),A=[...e.querySelectorAll('mf-box')];[...k.querySelectorAll('mf-box')].forEach((b,i)=>{const s=document.createElement('span');s.className='bxv';s.innerHTML=MK(A[i].latex);b.replaceWith(s)});
+ k.querySelectorAll('.chk,.keys,.tray,.algb,.algh,.prod,textarea,.ownl,.pp,.fb,.seqout+.chips').forEach(x=>x.remove());k.querySelectorAll('.chips .chip').forEach(c=>{if(!c.classList.contains('good'))c.remove()});k.querySelectorAll('.row').forEach(r=>{if(!r.children.length)r.remove()});
+ k.querySelectorAll('button').forEach(b=>{b.disabled=true});k.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));return k.innerHTML}
+function snapStep(q,s,i){q.snap=q.snap||[];q.snap[i]=copyOf(q.st);q.snap[i].pick=false;try{s.workH=workOf(s.ctx.el)}catch(e){s.workH=''}q.view=null}
+function backStep(st,s,i,q){st.classList.add('back');const h=st.querySelector('.step-h');h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded','false');h.title='Look back at this step';
+ const go=()=>lookBack(q.view===i?null:i);h.onclick=go;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
+function lookBack(i){const q=G.q;if(!q)return;q.view=i;[...$('#steps').querySelectorAll('.step')].forEach((st,j)=>{const on=j===i;st.classList.toggle('open',on);const h=st.querySelector('.step-h');if(st.classList.contains('back'))h.setAttribute('aria-expanded',on);const o=st.querySelector('.bkbox');if(o)o.remove();
+  if(on){const s=q.steps[j];let hint='';try{hint=val(s.hint,q)||''}catch(e){}const b=el('div','bkbox',`${s.workH||''}${hint?`<p class="help"><b>Method:</b> ${hint}</p>`:''}`);let sb=st.querySelector('.step-b');if(!sb){sb=el('div','step-b');st.appendChild(sb)}sb.appendChild(b);typeset(b)}});drawBoard()}
+function boardOf(b,q){const v=q.view,old=v!=null&&q.snap&&q.snap[v];if(!old){b.classList.remove('past');b.innerHTML=q.board(q);return}
+ const live=q.st;q.st=q.snap[v];try{b.innerHTML=q.board(q)}finally{q.st=live}b.classList.add('past');
+ const p=el('div','pastbar',`<span>The picture after step ${v+1}</span>`),x=el('button','btn small',G.cur>=q.steps.length?'Back to the end':'Back to the current step');x.type='button';x.onclick=()=>lookBack(null);p.appendChild(x);b.prepend(p)}
+
+/* ================= Explore: change the picture, notice, then try the challenges =================
+   XP[tab]={t,p,s:{start values},ctl:[...],view(s),note(s),tasks:[{q,ok(s),a}|{q,o:[..],c,why}],hit(s,value)} */
+const XP={};let XS=null;
+function xpStart(){const X=XP[G.tab];G.q=null;XS={s:copyOf(val(X.s)),i:0,X};
+ $('#paper').innerHTML=`<p class="eyebrow"><span class="src">${TABS.find(t=>t.id===G.tab).name} · Explore</span><button class="btn small" id="xReset" type="button">Start again</button></p><h2>${X.t}</h2><div class="qtext"><p>${X.p}</p></div><div class="xc" id="xc"></div><div class="diagram" id="xv"></div><p class="xnote" id="xn" aria-live="polite"></p>`;
+ $('#xReset').onclick=()=>xpStart();typeset($('#paper .qtext'));xpCtl();xpDraw();xpTasks();$('#xv').onclick=e=>{const t=e.target.closest('[data-x]');if(t&&X.hit){X.hit(XS.s,t.dataset.x);xpCtl();xpCh()}}}
+function xpCtl(){const {X,s}=XS,c=$('#xc');c.innerHTML='';const L=(val(X.ctl,s)||[]).filter(Boolean);c.hidden=!L.length;L.forEach(o=>{
+  if(o.o){const r=el('div','xs',o.l?`<span>${o.l}</span>`:'');o.o.forEach(([v,t])=>{const b=el('button',null,t);b.type='button';b.setAttribute('aria-pressed',String(s[o.k]===v));b.onclick=()=>{s[o.k]=v;o.f&&o.f(s);xpCtl();xpCh()};r.appendChild(b)});c.appendChild(r)}
+  else if(o.f){const r=el('div','xs');const b=el('button',null,o.l);b.type='button';b.onclick=()=>{o.f(s);xpCtl();xpCh()};r.appendChild(b);const pr=c.lastChild;if(pr&&pr.dataset&&pr.dataset.b)pr.appendChild(b);else{r.dataset.b=1;c.appendChild(r)}}
+  else{const f=o.fm||(v=>String(v).replace('-','−'));const r=el('label','xr',`<span>${o.l}</span><input type="range" min="${o.a}" max="${o.b}" step="${o.d||1}" value="${s[o.k]}"><output>${f(s[o.k])}</output>`);const n=r.querySelector('input');n.oninput=()=>{s[o.k]=+n.value;r.querySelector('output').innerHTML=f(s[o.k]);xpCh()};c.appendChild(r)}});typeset(c)}
+function xpCh(){xpDraw();const T=XS.X.tasks[XS.i];if(T&&T.ok&&T.ok(XS.s)){XS.i++;xpTasks()}}
+function xpDraw(){$('#xv').innerHTML=XS.X.view(XS.s);typeset($('#xv'));const n=XS.X.note?XS.X.note(XS.s):'';$('#xn').innerHTML=n;$('#xn').hidden=!n;typeset($('#xn'))}
+function xpTasks(){const box=$('#steps'),{X,i}=XS;box.innerHTML='';X.tasks.forEach((T,j)=>{const d=el('div','xt '+(j<i?'ok':j===i?'now':'later'),`<p><span class="n">${j<i?'✓':'Challenge '+(j+1)}</span> ${j<=i?T.q:'Finish the one above first.'}</p>${j<i?`<p>${T.a||T.why||''}</p>`:''}`);
+  if(j===i&&T.o){const c=el('div','chips');T.o.map((h,k)=>k).sort(()=>Math.random()-.5).forEach(k=>{const b=el('button','chip',T.o[k]);b.type='button';b.onclick=()=>{if(k===T.c){XS.i++;xpTasks()}else{b.classList.add('bad');b.disabled=true;let f=d.querySelector('.fb');if(!f){f=el('p','fb bad');d.appendChild(f)}f.innerHTML=(T.no&&T.no[k])||'Not this one. Change the picture and look again.'}};c.appendChild(b)});d.appendChild(c)}
+  if(j===i&&T.ok&&T.ok(XS.s)){const b=el('button','btn small','It already fits. Tick it off');b.type='button';b.onclick=()=>{XS.i++;xpTasks()};d.appendChild(b)}
+  box.appendChild(d)});
+ if(i>=X.tasks.length){const f=el('div','finish','<div class="fh"><div><h3>You explored it all!</h3><p>Now practise with Easy.</p></div><button class="btn primary" type="button">Go to Easy</button></div>');f.querySelector('button').onclick=()=>{G.mode='easy';newQ()};box.appendChild(f)}typeset(box)}
+
+/* ================= cheat sheet ================= */
+let CS=[];
+const csM=t=>`<span class="m">${MK(t)}</span>`,csS=t=>t.replace(/(\\text\{[^}]*\})([=+])/g,'$1\\;$2\\;'),csT=h=>String(h).replace(/@@(.+?)@@/g,(m,t)=>csM(csS(t))).replace(/@(.+?)@/g,(m,t)=>MK(csS(t)));
+function csOpen(){const b=$('#csBody');b.innerHTML=CS.map(([h,t,f])=>`<section class="csc"><h3>${h}</h3>${csT(t)}${f||''}</section>`).join('');typeset(b);$('#cs').hidden=false;b.querySelectorAll('.m').forEach(m=>{const r=m.clientWidth/m.scrollWidth;if(r<1)m.style.fontSize=Math.max(12.5,20*r*.97)+'px'});document.body.classList.add('csopen');$('#csClose').focus()}
+function csClose(){$('#cs').hidden=true;document.body.classList.remove('csopen');$('#csOpen').focus()}
+$('#csOpen').onclick=csOpen;$('#csClose').onclick=csClose;$('#csPrint').onclick=()=>window.print();
+$('#cs').addEventListener('click',e=>{if(e.target.id==='cs')csClose()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#cs').hidden)csClose()});
+/* ================= Percentage: Explore, cheat sheet, exam questions ================= */
+XP.conv={b:'shade the hundred squares and read the percentage, fraction and decimal together.',t:'One amount, three names',p:'Slide to shade more squares. The percentage, the fraction and the decimal always describe the same amount.',
+ s:{p:40},ctl:()=>[{k:'p',l:'Percentage',a:1,b:250,fm:v=>v+'%'},{l:'25%',f:s=>s.p=25},{l:'50%',f:s=>s.p=50},{l:'75%',f:s=>s.p=75},{l:'100%',f:s=>s.p=100}],
+ view(s){const [n,d]=simp(s.p,100);return `<p class="xbig">${s.p}% = ${frH(s.p,100)}${d!==100?` = ${d===1?n:frH(n,d)}`:''} = <b>${nf(s.p/100)}</b></p>`+gridH(s.p)},
+ note:s=>s.p>100?'More than 100% is more than one whole, so the decimal is more than 1.':s.p===100?'100% is exactly one whole.':s.p<10?'Watch the zero: '+s.p+'% = '+nf(s.p/100)+', not '+nf(s.p/10)+'.':'Divide the percentage by 100 to get the decimal.',
+ tasks:[{q:`Shade ${frH(3,5)} of the grid.`,ok:s=>s.p===60,a:`${frH(3,5)} = ${frH(60,100)} = 60%`},{q:'Show 0.08 as a percentage.',ok:s=>s.p===8,a:'0.08 × 100% = 8%'},{q:`Show ${mixH(1,1,4)} as a percentage.`,ok:s=>s.p===125,a:'One whole is 100%, and a quarter more is 25%.'},
+  {q:'Which is the biggest?',o:['0.7',frH(13,20),'68%'],c:0,why:'0.7 = 70% and 13 ÷ 20 = 65%.',no:{1:'13 ÷ 20 × 100% = ?',2:'What percentage is 0.7?'}}]};
+XP.word={b:'move the whole and the percentage on one bar.',t:'What is the 100%?',p:'The whole bar is always 100%. Change the whole amount and the percentage, and watch the part.',
+ s:{w:200,p:30},ctl:()=>[{k:'w',l:'The whole (100%)',a:20,b:500,d:10},{k:'p',l:'Percentage',a:5,b:100,d:5,fm:v=>v+'%'}],
+ view(s){const v=s.w*s.p/100,o=s.w/10;return barsH([{n:'The whole',segs:[S(0,100,'base','100%',nf(s.w),{div:10})]},{n:'The part',segs:[S(0,s.p,'part',s.p+'%',nf(v)),s.p<100?S(s.p,100,'rest',''):null]}])+`<p class="xbig">${frH(s.p,100)} × ${nf(s.w)} = <b>${nf(v)}</b></p><p class="cap">Each small block is 10% = ${nf(o)}.</p>`},
+ note:s=>`10% is ${nf(s.w/10)}, so ${s.p}% is ${nf(s.p/10)} blocks of 10%.`,
+ tasks:[{q:'Show 35% of 400.',ok:s=>s.w===400&&s.p===35,a:'10% = 40, so 35% = 3.5 × 40 = 140.'},{q:'The part is 90 and the percentage is 30%. Find the whole.',ok:s=>s.p===30&&s.w===300,a:'30% = 90, so 10% = 30 and 100% = 300.'},{q:'Set the whole to 80 and make the part 60.',ok:s=>s.w===80&&s.p===75,a:`${frH(60,80)} × 100% = 75%`},
+  {q:'A is 50% of B. What percentage of A is B?',o:['200%','50%','150%'],c:0,why:'Now A is the 100%. B is twice as big as A.',no:{1:'Now A is the whole. B is bigger than A.',2:'If A is 1 block, how many blocks is B?'}}]};
+XP.chg={b:'make two changes, one after another, and see where you end up.',t:'Up, then down',p:'Start from $100. Choose the first change, then the second. Each change is a percentage of the bar <b>just before it</b>.',
+ s:{a:20,b:-20},ctl:()=>[{k:'a',l:'First change',a:-50,b:60,d:5,fm:v=>(v>0?'+':v<0?MINUS:'')+Math.abs(v)+'%'},{k:'b',l:'Second change',a:-50,b:60,d:5,fm:v=>(v>0?'+':v<0?MINUS:'')+Math.abs(v)+'%'}],
+ view(s){const x=100+s.a,y=x*(1+s.b/100),mx=Math.max(100,x,y)+6;const row=(n,p,v,ch)=>({n,segs:ch>=0?[S(0,v-Math.max(0,ch),'base'),ch>0?S(v-ch,v,'inc','+'+M(ch)):null]:[S(0,v,'base'),S(v,v-ch,'dec',MINUS+M(-ch))],tot:{a:0,b:v,t:M(v),c:'ok'}});
+  return barsH([{n:'Start',segs:[S(0,100,'base','100%')],tot:{a:0,b:100,t:'$100'}},row('After 1st',0,x,s.a),row('After 2nd',0,y,y-x)],{max:mx,mark:100})+`<p class="xbig">$100 × ${nf(1+s.a/100)} × ${nf(1+s.b/100)} = <b>${M(y)}</b></p>`},
+ note:s=>{const e=(1+s.a/100)*(1+s.b/100)*100-100;return `Overall: ${Math.abs(e)<1e-9?'no change':`${nf(+Math.abs(e).toFixed(2))}% ${e>0?'increase':'decrease'}`}.${s.a+s.b!==+e.toFixed(6)&&s.a&&s.b?' This is <b>not</b> the two percentages added together.':''}`},
+ tasks:[{q:'Do +20%, then −20%. Do you get back to $100?',o:['No, you end with less','Yes, exactly $100','No, you end with more'],c:0,why:'20% of $120 is $24, which is more than the $20 that was added.',no:{1:'Read the last bar.',2:'Read the last bar.'}},{q:'Start with −50%. Find the second change that gives $80.',ok:s=>s.a===-50&&s.b===60,a:'60% of $50 is $30, and $50 + $30 = $80.'},
+  {q:'After −20%, what second change brings you back to exactly $100?',ok:s=>s.a===-20&&s.b===25,a:'$80 is the new 100%. $20 is 25% of $80.'}]};
+XP.money={b:'set a marked price and a discount, and see if the shop makes a profit.',t:'Run a shop',p:'You buy an item for $200 (the cost price). Choose how much to mark it up, then choose the discount for the sale.',
+ s:{u:50,d:20},ctl:()=>[{k:'u',l:'Mark up by',a:0,b:100,d:5,fm:v=>v+'%'},{k:'d',l:'Discount',a:0,b:60,d:5,fm:v=>v+'%'}],
+ view(s){const m=100+s.u,sp=m*(1-s.d/100),mx=Math.max(m,100)+6,df=sp-100;return barsH([{n:'Cost price',segs:[S(0,100,'base','100%','$200')]},{n:'Marked price',segs:[S(0,100,'base'),s.u?S(100,m,'inc','+'+s.u+'%'):null],tot:{a:0,b:m,t:M(2*m)}},{n:'Sale price',segs:[S(0,sp,'part'),s.d?S(sp,m,'dec',MINUS+s.d+'%'):null],tot:{a:0,b:sp,t:M(2*sp),c:'ok'}}],{max:mx,mark:100})+`<p class="xbig">${Math.abs(df)<1e-9?'No profit, no loss':`${df>0?'Profit':'Loss'} = ${M(2*Math.abs(df))} = <b>${nf(+Math.abs(df).toFixed(2))}%</b> of the cost price`}</p>`},
+ note:()=>'The mark-up is a percentage of the <b>cost price</b>. The discount is a percentage of the <b>marked price</b>.',
+ tasks:[{q:'Give a 25% discount and still make a 20% profit.',ok:s=>s.d===25&&s.u===60,a:'$200 × 1.6 = $320. $320 × 0.75 = $240, a profit of $40.'},{q:'Mark up by 25%. Which discount gives no profit and no loss?',ok:s=>s.u===25&&s.d===20,a:'$250 less 20% is $200, the cost price.'},{q:'Mark up by 50% and give 50% off. What happens?',o:['A loss of 25%','No profit, no loss','A profit of 25%'],c:0,why:'50% of $300 is $150, and $150 is 25% less than $200.',no:{1:'The 50% off is of the bigger marked price.',2:'Look at the sale price bar.'}}]};
+CS=[
+['Percentage, fraction, decimal','@@35\\%=\\frac{35}{100}=\\frac{7}{20}=0.35@@<p>Percentage to decimal: <b>divide</b> by 100.</p><p>Fraction or decimal to percentage: <b>multiply</b> by 100%.</p>@@\\frac{5}{8}\\times100\\%=62.5\\%@@<p class="csx">160% = 1.6 (more than 1 whole). 0.5% = 0.005 (less than 1%).</p>'],
+['Percentage of a quantity','@@15\\%\\text{ of }240=\\frac{15}{100}\\times240=36@@<p class="csx">Or: 10% = 24, 5% = 12, so 15% = 36.</p>',barsH([{n:'',segs:[S(0,15,'part','15%','36'),S(15,100,'base','85%')]}])],
+['Write A as a percentage of B','@@\\frac{A}{B}\\times100\\%@@<p>Both must be in the <b>same unit</b>. B, after the word “of”, is the 100%.</p><p class="csx">45 cm as a percentage of 3 m</p>@@\\frac{45}{300}\\times100\\%=15\\%@@'],
+['Find the whole (reverse)','<p>Ask: what is the 100%?</p><p class="csx">30% of the students = 48</p><p>1% of the students = 48 ÷ 30 = 1.6</p><p>100% of the students = 160</p>'],
+['Percentage change','@@\\frac{\\text{increase or decrease}}{\\text{original value}}\\times100\\%@@<p class="csw">Always divide by the <b>original</b> value.</p><p class="csx">$40 to $50: increase = $10</p>@@\\frac{10}{40}\\times100\\%=25\\%@@'],
+['New value and old value','<p>Increase by 5%: new = 105% of the original.</p><p>Decrease by 5%: new = 95% of the original.</p><p class="csx">After a 5% rise a salary is $2205. Find the original.</p>@@\\frac{2205}{105}\\times100=\\$2100@@<p class="csw">Do not take 5% off $2205.</p>'],
+['One change after another','<p>Multiply. Do not add the percentages.</p><p class="csx">+10%, then −10%</p>@@1.1\\times0.9=0.99@@<p>Overall it is a 1% decrease.</p><p class="csx">From 5% to 7% is a rise of 2 <b>percentage points</b>.</p>'],
+['Profit and loss','<p>Profit = selling price − cost price</p><p>Loss = cost price − selling price</p>@@\\frac{\\text{profit}}{\\text{cost price}}\\times100\\%@@<p class="csx">The cost price is the 100%, unless the question says “of the selling price”.</p>'],
+['Discount','<p>Discount = marked price − sale price</p>@@\\frac{\\text{discount}}{\\text{marked price}}\\times100\\%@@<p class="csx">18% off gives $533. So 82% of the marked price = $533.</p>@@\\frac{533}{82}\\times100=\\$650@@'],
+['GST, service charge, commission',`<p>Price with ${GST}% GST = ${100+GST}% of the price.</p><p>Service charge first, then GST on the new total.</p>@@80\\times1.1\\times${1+GST/100}@@<p>Commission is a percentage of the selling price.</p>`],
+['Rounding','<p>Keep 5 significant figures (or the exact fraction) while you work. Give the final answer to 3 significant figures, and money to the nearest cent, unless the question says otherwise.</p>']];
+const SRC={mai:'2023 O-Level Paper 1, Question 7(b)',adrian:'2023 O-Level Paper 1, Question 7(a)',tank:'2020 O-Level Paper 1, Question 14',parveen:'2017 O-Level Paper 1, Question 7',jenny:'2023 Specimen Paper 2, Question 2(a)',jrent:'2023 Specimen Paper 2, Question 2(c)',sophia:'2024 Hua Yi Secondary Prelim Paper 2',charity:'2025 O-Level Paper 2',ken:'2018 O-Level Paper 2, Question 2(a)',popn:'2023 O-Level Paper 2',cgs:'2025 CGS Prelim Paper 1, Question 7',sandra:'2025 MGS Prelim Paper 2',frank:'2015 O-Level Paper 1, Question 2',noor:'2015 O-Level Paper 2, Question 3(a)',speakers:'2015 O-Level Paper 2, Question 3(b)(ii)',spsLap:'2025 Sec 3 SPS End-of-Year Paper 2, Question 7(a)',shoes:'2025 Greendale Secondary Prelim Paper 2',tablet:'2019 O-Level Paper 2, Question 3(b)',fmss:'2025 FMSS Prelim Paper 1, Question 3',ahs:'2025 AHS Prelim Paper 2, Question 2(b)'};
+const EX={chg:[{m:'medium',f(){const p=100*1777/6230;return {kind:'x21b',exam:1,src:'2021 O-Level Paper 2, Question 2(b)',title:'Food exports',key:'x21b',eq:'$6230 million to $8007 million',st:{},prompt:'<p>The value of food exported from Singapore in 2012 was $6230 million.<br>The value of food exported from Singapore in 2017 was $8007 million.</p><p>Calculate the percentage increase in the value of food exported from 2012 to 2017.</p>',
+   board:q=>{const k=q.st.k||0;return chgBars({p,up:true,k,showP:k>=2,pT:k>=2?'+28.5%':'?%',orig:'2012',neu:'2017',oldT:'$6230 m',chgT:k>=1?'+$1777 m':'?',newT:'$8007 m'})},
+   steps:[N({title:'The increase',body:'$8007 million − $6230 million = $[[0]] million',ans:[1777],hint:'2017 value − 2012 value',doneH:'Increase = $1777 million'}),N({title:'Percentage increase',pre:'Give your answer correct to 3 significant figures.',body:`${frH(1777,6230)} × 100% = [[0]]%`,ans:[a3(p)],hint:'Divide by the original (2012) value.',wrong:(b,g)=>near(g[0],{v:100*1777/8007,tol:.06})?'Divide by the <b>original</b> value, $6230 million.':'1777 ÷ 6230 × 100',doneH:'Percentage increase = <b>28.5%</b> (3 s.f.)'})]}}},
+  {m:'easy',f:()=>({kind:'x24',exam:1,src:'2024 O-Level Paper 2',title:'Ticket sales',key:'x24',eq:'5075 tickets, −56%',st:{},prompt:'<p>In the first week of the month, 5075 tickets were sold.<br>In the second week of the month, sales decreased by 56%.</p><p>Calculate the number of tickets sold in the second week of the month.</p>',
+   board:q=>{const k=q.st.k||0;return chgBars({p:56,up:false,k,orig:'Week 1',neu:'Week 2',oldT:'5075',eT:k>=1?undefined:'?%',newT:k>=2?'2233':'?'})},
+   steps:[N({title:'What percentage is left?',body:'Week 2 = [[0]]% of week 1',ans:[44],hint:'100% − 56%',doneH:'Week 2 = 44% of week 1'}),N({title:'Tickets in week 2',body:`${frH(44,100)} × 5075 = [[0]]`,ans:[2233],hint:'0.44 × 5075',wrong:(b,g)=>near(g[0],2842)?'That is how many <b>fewer</b> tickets were sold. Find what is left.':'0.44 × 5075 = ?',doneH:'<b>2233</b> tickets'})]})}],
+ money:[{m:'hard',f:()=>({kind:'xbp',exam:1,src:'2023 BPGHS Prelim Paper 1, Question 2',title:'Ear pods at a warehouse sale',key:'xbp',eq:'15% off gives $221; 10.5% profit in the sale',st:{},prompt:'<p>At a warehouse sale, all prices are reduced by 15%.<br>The price of a set of ear pods during the sale is $221.</p><p>(i) Find its original price.</p><p>(ii) The salesman still earns a profit of 10.5% during the sale. Find the percentage profit he earns if the ear pods are not on sale.</p>',
+   board:q=>{const k=q.st.k||0;return barsH([{n:'Original price',segs:[S(0,130,'base',k>=1?'100%':'?',k>=1?'$260':'?')]},{n:'Sale price',segs:[S(0,110.5,'part','85%','$221'),S(110.5,130,'dec','−15%')]},{n:'Cost price',segs:[S(0,100,'let',k>=2?'100%':'?%',k>=2?'$200':'?')]}],{max:133,mark:null})},
+   steps:[N({title:'(i) Original price',pre:'The sale price is 85% of the original price.',body:'$221 ÷ 0.85 = $[[0]]',ans:[260],hint:'85% of the original = $221. Find 100%.',wrong:(b,g)=>near(g[0],{v:221*1.15,tol:.01})?'The 15% is of the original price, not of $221.':'221 ÷ 85 × 100',doneH:'(i) Original price = <b>$260</b>'}),N({title:'(ii) Cost price',body:'$221 = [[0]]% of the cost price<br>Cost price = $[[1]]',ans:[110.5,200],hint:'A profit of 10.5% means the sale price is 110.5% of the cost price.',wrong:b=>b.includes(0)?'100% + 10.5%':'221 ÷ 110.5 × 100',doneH:'Cost price = $200'}),
+    N({title:'(ii) Percentage profit without the sale',body:`${frH('260 − 200','200')} × 100% = [[0]]%`,ans:[30],hint:'Profit = $60. Divide by the cost price.',wrong:()=>'60 ÷ 200 × 100',doneH:'(ii) <b>30%</b> profit'})]})},
+  {m:'medium',f:()=>({kind:'xstc',exam:1,src:'2022 CHIJ St Theresa’s Convent Prelim Paper 1, Question 3',title:'Selling a bicycle',key:'xstc',eq:'$270 is a 25% loss; make 40% profit',st:{},prompt:'<p>If Abigail sells a bicycle for $270, she would make a loss of 25%.</p><p>How much must she sell the bicycle for to make a profit of 40%?</p>',
+   board:q=>{const k=q.st.k||0;return barsH([{n:'Cost price',segs:[S(0,100,'base','100%',k>=2?'$360':'?')]},{n:'25% loss',segs:[S(0,75,'part',k>=1?'75%':'?%','$270'),S(75,100,'dec','−25%')]},{n:'40% profit',segs:[S(0,100,'base'),S(100,140,'inc','+40%')],tot:{a:0,b:140,t:k>=3?'$504':'?',c:'ok'}}],{max:143,mark:100})},
+   steps:[N({title:'$270 as a percentage of the cost price',body:'$270 = [[0]]% of the cost price',ans:[75],hint:'100% − 25%',doneH:'$270 = 75% of the cost price'}),N({title:'Cost price',body:'$270 ÷ 0.75 = $[[0]]',ans:[360],hint:'270 ÷ 75 × 100',doneH:'Cost price = $360'}),N({title:'Selling price for a 40% profit',body:`${frH(140,100)} × $360 = $[[0]]`,ans:[504],hint:'140% of the cost price',wrong:(b,g)=>near(g[0],144)?'That is only the profit. Add the cost price.':'1.4 × 360',doneH:'She must sell it for <b>$504</b>'})]})}]};
+
+TABS.forEach(t=>{t.blurb.explore=XP[t.id].b;const g=t.gen,E=(typeof EX!=='undefined'&&EX[t.id])||[];if(E.length)t.gen=m=>{const L=E.filter(e=>e.m===m);return L.length&&Math.random()<L.length/(L.length+4)?pick(L).f():g(m)}
+ if(typeof SRC!=='undefined'){const h=t.gen;t.gen=m=>{const q=h(m);if(!q.src&&SRC[q.kind])q.src=SRC[q.kind];return q}}});
+
+/* ================= Test yourself =================
+   Each question is worth 10 points, shared equally between its steps.
+   On a step: a wrong attempt costs 20% of the step's share (once per step), a hint 40%, the solution 80% (replaces the others).
+   Steps not reached score 0. The total is rounded down to a whole number, never below 0. */
 const TPLAN=[{tab:'conv',mode:'medium',label:'Fractions, decimals, %'},{tab:'word',mode:'medium',label:'Percentage of a quantity'},{tab:'word',mode:'hard',label:'Percentage of a quantity'},
  {tab:'chg',mode:'medium',label:'Percentage change'},{tab:'chg',mode:'hard',label:'Percentage change'},{tab:'money',mode:'medium',label:'Money'},{tab:'money',mode:'hard',label:'Money'}];
-const TRES={c:'Correct',p:'Partly correct',x:'Incorrect'};
-const tResOf=h=>h.show?'x':h.hint?'p':'c';
+const TCOST={wrong:.2,hint:.4,shown:.8};
+const tCls=p=>p>=10?'c':p>=5?'p':'x';
+function tS(q,k){q.th=q.th||{};return q.th[k]=q.th[k]||{wrong:0,hint:0,shown:0}}
+function tWrong(q,k){if(!TEST||!q||q.th==null)return;tS(q,k).wrong=1;tDots()}
+function tPts(q){const n=q.steps.length,share=10/n,done=Math.min(n,q.st.k||0);let t=0;
+ for(let k=0;k<done;k++){const h=(q.th||{})[k]||{};const f=h.shown?TCOST.shown:Math.min(1,(h.wrong?TCOST.wrong:0)+(h.hint?TCOST.hint:0));t+=share*(1-f)}
+ return Math.max(0,Math.floor(t+1e-6))}
+function tUsed(q){const hs=Object.values(q.th||{});const n=q.steps.length,done=Math.min(n,q.st.k||0);
+ const w=hs.filter(h=>h.wrong&&!h.shown).length,hi=hs.filter(h=>h.hint&&!h.shown).length,sh=hs.filter(h=>h.shown).length;const out=[];
+ const num=(x,one,many)=>`${x===1?'one':x===2?'two':x===3?'three':x} ${x===1?one:many}`;
+ if(w)out.push(num(w,'wrong attempt','wrong attempts'));if(hi)out.push(num(hi,'hint','hints'));if(sh)out.push(num(sh,'solution shown','solutions shown'));
+ if(done<n)out.push(`not finished (${done} of ${n} steps done)`);return out}
+const tCap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const tTxt=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.trim()};
 function tView(v){$('#tIntro').hidden=v!=='pick';$('#tResult').hidden=v!=='result';$('#tBar').hidden=v!=='run';
  document.body.classList.toggle('testing',v==='run');document.body.classList.toggle('intest',v!=='none')}
 function tPark(e){const f=document.createDocumentFragment();while(e.firstChild)f.appendChild(e.firstChild);return f}
 function tAllDone(countCur){return TPLAN.every((_,i)=>TEST.rows[i]||(countCur&&i===TEST.i))}
 function tNextOpen(){const n=TPLAN.length;for(let k=1;k<=n;k++){const j=(TEST.i+k)%n;if(!TEST.rows[j])return j}return TEST.i}
-function tStart(){G.saved={tab:G.tab,mode:G.mode};TEST={i:0,rows:[],slots:[],used:[]};tView('run');tQuestion();window.scrollTo({top:0})}
-function tQuestion(){const pl=TPLAN[TEST.i];G.tab=pl.tab;G.mode=pl.mode;let q,g=0;do{q=makeQ(pl.tab,pl.mode)}while(TEST.used.includes(pl.tab+':'+q.kind)&&g++<12);
- TEST.used.push(pl.tab+':'+q.kind);G.q=q;G.cur=0;renderPaper();renderSteps();tDots()}
+function tStart(){G.saved=G.saved||{tab:G.tab,mode:G.mode};const nm=$('#tName').value.trim(),cl=$('#tClass').value.trim();if(!nm||!cl){tCheckStart();return}
+ P.tWho={name:nm,cls:cl};save();TEST={i:0,rows:[],slots:[],used:[],who:{name:nm,cls:cl}};tView('run');tQuestion();window.scrollTo({top:0})}
+function tQuestion(){const pl=TPLAN[TEST.i];G.tab=pl.tab;G.mode=pl.mode;const q=makeQ(pl.tab,pl.mode,TEST.used);
+ TEST.used.push(pl.tab+':'+q.kind);q.th={};G.q=q;G.cur=0;renderPaper();renderSteps();tDots()}
 function tGo(j){if(!TEST||j===TEST.i||j<0||j>=TPLAN.length)return;
  TEST.slots[TEST.i]={q:G.q,cur:G.cur,pa:tPark($('#paper')),st:tPark($('#steps'))};TEST.i=j;const sl=TEST.slots[j];
  if(!sl){tQuestion()}else{G.q=sl.q;G.cur=sl.cur;G.tab=sl.q.tab;G.mode=sl.q.mode;$('#paper').appendChild(sl.pa);$('#steps').appendChild(sl.st);tDots()}
  document.querySelectorAll('.tNext').forEach(b=>b.textContent=tAllDone()?'See my results':'Next question');window.scrollTo({top:0})}
+function tQOf(i){return i===TEST.i?G.q:(TEST.slots[i]&&TEST.slots[i].q)}
 function tDots(){if(!TEST)return;const d=$('#tDots');d.innerHTML='';
- TPLAN.forEach((p,i)=>{const r=TEST.rows[i];const sl=i===TEST.i?{q:G.q}:TEST.slots[i];let cls=r?r.res:'';if(!r&&sl&&sl.q&&(sl.q.flags.show||sl.q.flags.hint))cls=tResOf(sl.q.flags);if(!cls&&sl)cls='seen';
-  const s=el('span',cls+(i===TEST.i?' now':''),String(i+1));s.setAttribute('role','button');s.tabIndex=0;s.setAttribute('aria-label',`Question ${i+1}${r?': '+TRES[r.res]:''}`);
+ TPLAN.forEach((p,i)=>{const r=TEST.rows[i];const q=tQOf(i);const cls=r?tCls(r.pts):q?'seen':'';
+  const s=el('span',cls+(i===TEST.i?' now':''),String(i+1));s.setAttribute('role','button');s.tabIndex=0;s.setAttribute('aria-label',`Question ${i+1}${r?`: ${r.pts} out of 10`:q?': started':''}`);
   s.onclick=()=>tGo(i);s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tGo(i)}};d.appendChild(s)});
  $('#tPrev').disabled=TEST.i===0;$('#tNextQ').disabled=TEST.i===TPLAN.length-1;
  const done=!!TEST.rows[TEST.i];$('#tHint').disabled=done;$('#tShow').disabled=done;
- $('#tQn').textContent=`Question ${TEST.i+1} of ${TPLAN.length} · ${TPLAN[TEST.i].label}`}
-function tHelp(kind){if(!TEST||TEST.rows[TEST.i])return;const q=G.q,s=q.steps[G.cur];if(!s||!s.ctx)return;
- if(kind==='hint'){q.flags.hint++;s.ctx.fb(val(s.hint,q),'hint')}else{q.flags.show++;s.solve(s.ctx)}tDots()}
-function tDone(){const q=G.q;TEST.rows[TEST.i]={res:tResOf(q.flags),hint:q.flags.hint>0,shown:q.flags.show>0,label:TPLAN[TEST.i].label,eq:q.eq};tDots()}
-function tScoreTxt(s){const w=Math.floor(s);return s%1?(w?w+'½':'½'):String(w)}
-function tFinish(){const rows=TPLAN.map((p,i)=>TEST.rows[i]||{res:'x',none:true,label:p.label,eq:(TEST.slots[i]&&TEST.slots[i].q?TEST.slots[i].q.eq:(i===TEST.i&&G.q?G.q.eq:'—'))});
- const sc=rows.reduce((a,r)=>a+(r.res==='c'?1:r.res==='p'?.5:0),0);const n=TPLAN.length;
- P.lastTest={score:sc,n,when:Date.now()};save();;try{window.HubProgress&&HubProgress.test(sc*10, n*10)}catch(_hp){}
- $('#tScore').textContent=`${tScoreTxt(sc)} out of ${n}`;
- const cnt=k=>rows.filter(r=>r.res===k&&!r.none).length,un=rows.filter(r=>r.none).length;
- $('#tCounts').textContent=`${cnt('c')} correct · ${cnt('p')} partly correct · ${cnt('x')} incorrect${un?` · ${un} not finished`:''}`;
- $('#tTable').innerHTML='<tr><th>#</th><th>Question type</th><th>Question</th><th>Mark</th><th>Help used</th></tr>'+rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.label}</td><td>${r.eq}</td><td class="r-${r.res}">${r.none?'0':r.res==='c'?'1':r.res==='p'?'½':'0'}</td><td>${r.none?'Not finished':r.shown?'Show me':r.hint?'Hint':'None'}</td></tr>`).join('');
- TEST=null;$('#paper').innerHTML='';$('#steps').innerHTML='';tView('result');window.scrollTo({top:0})}
-function tBack(){TEST=null;tView('none');if(G.saved){G.tab=G.saved.tab;G.mode=G.saved.mode}newQ()}
-function tLastTxt(){const t=P.lastTest;return t?`Last time: ${tScoreTxt(t.score)} out of ${t.n} (${new Date(t.when).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}).`:'Not taken yet.'}
-$('#tOpen').onclick=()=>{if(TEST)return;$('#tLast').textContent=tLastTxt();tView('pick');window.scrollTo({top:0})};
+ $('#tQn').textContent=`Question ${TEST.i+1} of ${TPLAN.length} · ${TPLAN[TEST.i].label}`;
+ const left=TPLAN.length-TEST.rows.filter(Boolean).length;$('#tEnd').textContent=$('#tEnd').dataset.arm?$('#tEnd').textContent:'Submit test';$('#tEnd').title=left?`${left} question${left>1?'s':''} not finished`:''}
+function tHelp(kind){if(!TEST||TEST.rows[TEST.i])return;const q=G.q,s=q.steps[G.cur];if(!s||!s.ctx)return;const h=tS(q,G.cur);
+ if(kind==='hint'){h.hint=1;s.ctx.fb(val(s.hint,q),'hint')}else{h.shown=1;s.solve(s.ctx)}tDots()}
+function tRow(q,label,open){return {pts:tPts(q),used:tUsed(q),label,eq:q.eq||q.title,q,open}}
+function tDone(){const q=G.q;TEST.rows[TEST.i]=tRow(q,TPLAN[TEST.i].label);tDots()}
+function tDoneTxt(r){return r.used.length?tCap(r.used.join(', '))+'.':'No mistakes and no help. Well done!'}
+function tSubmit(){if(!TEST)return;tFinish()}
+/* "Revise next": the steps where help was needed, grouped by tab and level */
+function tRevise(rows){const tabName=id=>TABS.find(t=>t.id===id).name;const groups={};
+ rows.forEach((r,i)=>{const pl=TPLAN[i];const key=pl.tab+':'+pl.mode;const g=groups[key]=groups[key]||{tab:pl.tab,mode:pl.mode,w:0,steps:[],open:0};
+  const q=r.q;if(!q){g.ns=(g.ns||0)+1;g.w+=3;return}const n=q.steps.length,done=Math.min(n,q.st.k||0);
+  for(let k=0;k<n;k++){const h=(q.th||{})[k]||{};const wt=k>=done?0:h.shown?3:h.hint?2:h.wrong?1:0;if(wt){g.w+=wt;const t=tTxt(val(q.steps[k].title,q)).replace(/\.$/,'');if(!g.steps.includes(t))g.steps.push(t)}}
+  if(done<n){g.open++;g.w+=2}});
+ const list=Object.values(groups).filter(g=>g.w>0).sort((a,b)=>b.w-a.w).slice(0,4);
+ if(!list.length)return [{h:'Full marks with no help! Next, try the <b>Hard</b> level of <b>Money</b>, which has O-Level and prelim questions.',tab:'money',mode:'hard'}];
+ return list.map(g=>{const nm=tabName(g.tab),lv=MODES[g.mode];const st=g.steps.slice(0,2).map(s=>`“${s.length>90?s.slice(0,88)+'…':s}”`).join(' and ');
+  const why=st?`You needed help with ${st}${g.steps.length>2?` and ${g.steps.length-2} more step${g.steps.length>3?'s':''}`:''}.`:g.open?`You did not finish ${g.open>1?'these questions':'this question'}.`:`You did not get to ${g.ns>1?'these questions':'this question'}.`;
+  const tip=g.w>5?' Read the cheat sheet for this part first.':'';
+  return {h:`<b>${nm} (${lv})</b>: ${why}${tip}`,tab:g.tab,mode:g.mode}})}
+function tFinish(){const rows=TPLAN.map((p,i)=>{if(TEST.rows[i])return TEST.rows[i];const q=tQOf(i);
+  return q?tRow(q,p.label,true):{pts:0,used:['not started'],label:p.label,eq:'—',open:true}});
+ const n=TPLAN.length,max=10*n,sc=rows.reduce((a,r)=>a+r.pts,0);const who=TEST.who||{};
+ P.lastTest={pts:sc,max,when:Date.now()};save();;try{window.HubProgress&&HubProgress.test(sc, max)}catch(_hp){}
+ $('#tWho').textContent=`${who.name||''} · ${who.cls||''} · ${new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}`;
+ $('#tScore').textContent=`${sc} / ${max} points`;
+ const un=rows.filter(r=>r.open).length;
+ $('#tCounts').textContent=`${rows.filter(r=>r.pts>=10).length} full marks · ${rows.filter(r=>r.pts>=5&&r.pts<10).length} at 5 to 9 points · ${rows.filter(r=>r.pts<5).length} at 0 to 4 points${un?` · ${un} not finished`:''}`;
+ $('#tTable').innerHTML='<tr><th>#</th><th>Question type</th><th>Question</th><th>Points</th><th>What was used</th></tr>'+rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.label}</td><td>${r.eq}</td><td class="r-${tCls(r.pts)}">${r.pts} / 10</td><td>${r.used.length?tCap(r.used.join(', ')):'Nothing'}</td></tr>`).join('');
+ const rv=tRevise(rows);$('#tRevise').innerHTML=rv.map(x=>`<li>${x.h} <button class="link" type="button" data-tab="${x.tab}" data-mode="${x.mode}">Practise this</button></li>`).join('');
+ TEST=null;$('#paper').innerHTML='';$('#steps').innerHTML='';typeset($('#tResult'));tView('result');window.scrollTo({top:0})}
+function tBack(){TEST=null;tView('none');if(G.saved){G.tab=G.saved.tab;G.mode=G.saved.mode;G.saved=null}newQ()}
+$('#tRevise').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;TEST=null;G.saved=null;G.tab=b.dataset.tab;G.mode=b.dataset.mode;tView('none');newQ();window.scrollTo({top:0})});
+function tLastTxt(){const t=P.lastTest;return t&&t.max?`Last time: ${t.pts} / ${t.max} (${new Date(t.when).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}).`:'Not taken yet.'}
+function tCheckStart(){$('#tStart').disabled=!($('#tName').value.trim()&&$('#tClass').value.trim())}
+$('#tPlanList').innerHTML=TPLAN.map(p=>`<li>${p.label} <span class="help">(${MODES[p.mode]})</span></li>`).join('');
+$('#tOpen').onclick=()=>{if(TEST)return;$('#tLast').textContent=tLastTxt();const w=P.tWho||{};if(!$('#tName').value)$('#tName').value=w.name||'';if(!$('#tClass').value)$('#tClass').value=w.cls||'';tCheckStart();tView('pick');window.scrollTo({top:0})};
+$('#tName').oninput=$('#tClass').oninput=tCheckStart;
+[$('#tName'),$('#tClass')].forEach(x=>x.addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('#tStart').disabled)tStart()}));
 $('#tCancel').onclick=()=>{tView('none')};
-$('#tStart').onclick=$('#tRetry').onclick=tStart;
+$('#tStart').onclick=tStart;
+$('#tRetry').onclick=()=>{$('#tLast').textContent=tLastTxt();tCheckStart();tView('pick');window.scrollTo({top:0})};
 $('#tBack').onclick=tBack;
 $('#tPrev').onclick=()=>{if(TEST)tGo(TEST.i-1)};$('#tNextQ').onclick=()=>{if(TEST)tGo(TEST.i+1)};
 $('#tHint').onclick=()=>tHelp('hint');$('#tShow').onclick=()=>tHelp('show');
-function armBtn(b,txt,orig,fn){if(!b.dataset.arm){b.dataset.arm=1;b.textContent=txt;setTimeout(()=>{delete b.dataset.arm;b.textContent=orig},4000);return}delete b.dataset.arm;b.textContent=orig;fn()}
+function armBtn(b,txt,orig,fn){if(!b.dataset.arm){b.dataset.arm=1;b.textContent=txt;setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.textContent=orig}},4000);return}delete b.dataset.arm;b.textContent=orig;fn()}
 $('#tQuit').onclick=()=>armBtn($('#tQuit'),'Click again to quit (no marks saved)','Quit test',tBack);
-$('#tEnd').onclick=()=>{if(!TEST)return;if(tAllDone()){tFinish();return}const left=TPLAN.length-TEST.rows.filter(Boolean).length;armBtn($('#tEnd'),`${left} not finished. Click again to finish`,'Finish test',tFinish)};
+$('#tEnd').onclick=()=>{if(!TEST)return;if(tAllDone()){tSubmit();return}const left=TPLAN.length-TEST.rows.filter(Boolean).length;armBtn($('#tEnd'),`${left} question${left>1?'s':''} not finished. Click again to submit`,'Submit test',tSubmit)};
 /* hooks for automated checks */
 window.PL={G,get TEST(){return TEST},TPLAN,TABS,makeQ,step(){const s=G.q&&G.q.steps[G.cur];return s&&s.ctx},auto(){const c=this.step();if(c&&c.auto)c.auto()},parseNum};
 newQ();
-</script>
-<script>
-/* Test yourself: Name and Class (added for the E Math hub) */
-(function(){
-  var KEY='emathTestWho';
-  function $(id){return document.getElementById(id)}
-  function vis(e){return !!(e&&(e.offsetWidth||e.offsetHeight||e.getClientRects().length))}
-  function saved(){try{var w=JSON.parse(localStorage.getItem(KEY));if(w&&w.name)return w}catch(e){}
-    try{var p=JSON.parse(localStorage.getItem('mathhub.profile'));if(p&&p.name)return{name:p.name,cls:p.cls||''}}catch(e){}return{name:'',cls:''}}
-  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  var css=document.createElement('style');
-  css.textContent='.twho-f{display:flex;flex-wrap:wrap;gap:8px 12px;margin:12px 0}.twho-f label{display:flex;flex-direction:column;gap:3px;font-size:.85rem;font-weight:700;flex:1 1 160px;max-width:260px}.twho-f input{font:inherit;font-weight:400;padding:8px 10px;border:1.5px solid #c9d2e3;border-radius:10px;background:#fff;color:inherit;min-height:40px}.twho-f input:focus{outline:none;border-color:#2f5bd3}.twho-f input.need{border-color:#c62828;background:#fdecec}.twho-m{color:#c62828;font-size:.85rem;margin:-4px 0 8px;font-weight:700}.twho-r{margin:2px 0 8px;color:inherit;opacity:.8}';
-  document.head.appendChild(css);
-  function intro(){return [$('tIntro'),$('tPick')].filter(vis)[0]}
-  function results(){return [$('tRes'),$('tResult')].filter(vis)[0]}
-  function addForm(box){
-    if(box.querySelector('.twho-f'))return;
-    var w=saved(),f=document.createElement('div');f.className='twho-f';
-    f.innerHTML='<label>Name<input id="tName" maxlength="40" autocomplete="name" value="'+esc(w.name)+'"></label><label>Class<input id="tClass" maxlength="20" value="'+esc(w.cls)+'"></label>';
-    var h=box.querySelector('h2');
-    var after=h&&h.nextElementSibling&&h.nextElementSibling.tagName==='P'?h.nextElementSibling:h;
-    if(after)after.insertAdjacentElement('afterend',f);else box.prepend(f);
-    f.addEventListener('input',function(e){e.target.classList.remove('need');var m=box.querySelector('.twho-m');if(m)m.remove()});
-  }
-  function addLine(box){
-    if(box.querySelector('.twho-r'))return;
-    var w=saved();if(!w.name)return;
-    var p=document.createElement('p');p.className='twho-r';
-    p.innerHTML='<b>'+esc(w.name)+'</b> · Class '+esc(w.cls)+' · '+new Date().toLocaleDateString('en-SG',{day:'numeric',month:'long',year:'numeric'});
-    var h=box.querySelector('h2');if(h)h.insertAdjacentElement('afterend',p);else box.prepend(p);
-  }
-  var q=false;function tick(){q=false;var i=intro();if(i)addForm(i);var r=results();if(r)addLine(r)}
-  function queue(){if(!q){q=true;requestAnimationFrame(tick)}}
-  new MutationObserver(queue).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','style']});
-  queue();
-  // Start needs a name and class
-  document.addEventListener('click',function(e){
-    var b=e.target.closest&&e.target.closest('button');if(!b)return;
-    var box=intro();if(!box||!box.contains(b))return;
-    if(!/^\s*(start|begin|try again)/i.test(b.textContent))return;
-    var n=$('tName'),c=$('tClass');if(!n||!c)return;
-    var miss=[n,c].filter(function(x){return !x.value.trim()});
-    if(miss.length){e.preventDefault();e.stopImmediatePropagation();miss.forEach(function(x){x.classList.add('need')});miss[0].focus();
-      if(!box.querySelector('.twho-m')){var m=document.createElement('p');m.className='twho-m';m.textContent='Type your name and class first.';box.querySelector('.twho-f').insertAdjacentElement('afterend',m)}return}
-    try{localStorage.setItem(KEY,JSON.stringify({name:n.value.trim().replace(/\s+/g,' '),cls:c.value.trim().toUpperCase()}))}catch(_){}
-  },true);
-})();
 </script>
 </body></html>

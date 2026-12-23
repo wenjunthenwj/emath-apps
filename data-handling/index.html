@@ -3,6 +3,9 @@
 <script src="../progress.js"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Graph Detective</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css">
+<script src="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
@@ -61,6 +64,7 @@ body.testing .prac{display:none!important}
 .eyebrow{margin:0;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center}
 .eyebrow .src{display:inline-flex;align-items:center;gap:6px}.eyebrow .src::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--acc);transform:rotate(45deg)}
 .eyebrow .btn{text-transform:none;letter-spacing:0}
+.src2{margin:-4px 0 0;font-size:13.5px;color:var(--ink-soft)}
 .paper h2{margin:0;font:700 clamp(21px,2.6vw,26px)/1.2 var(--f-display)}
 .qtext{font-size:16px;line-height:1.6}
 .qtext p{margin:0 0 6px}
@@ -313,6 +317,70 @@ body.testing .ideas{display:none}
 .awork .ar,.doneline .ar{color:var(--acc);font-weight:700}
 @keyframes pop{from{transform:translateY(-8px);opacity:0}}
 @keyframes nudge{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(-4px)}90%{transform:translateY(0)}}
+/* ================= maths answer boxes, keypad, look back, Explore, cheat sheet ================= */
+mf-box{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;min-width:84px;max-width:100%;min-height:44px;padding:1px 6px;margin:0 4px;border-radius:9px;border:2px dashed var(--acc);background:var(--slot);color:var(--ink);font-size:21px;line-height:1.2;cursor:text}
+mf-box.sm{min-width:62px}mf-box.wide{min-width:min(280px,100%);justify-content:flex-start}
+mf-box math-field{display:block;flex:1 1 auto;min-width:46px;max-width:100%;border:0;background:transparent;padding:2px;font-size:inherit;color:inherit;outline:none;--caret-color:var(--acc);--selection-background-color:#C7D2FE;--contains-highlight-background-color:transparent;--smart-fence-color:var(--ink);--placeholder-opacity:.5}
+mf-box math-field::part(virtual-keyboard-toggle),mf-box math-field::part(menu-toggle){display:none}
+mf-box input{width:100%;min-width:46px;border:0;background:transparent;font:20px var(--f-math);text-align:center;outline:none}
+mf-box:focus-within{border-style:solid;background:var(--card);box-shadow:0 0 0 3px var(--acc-soft)}
+mf-box.bad{border-color:var(--bad);background:var(--bad-soft)}mf-box.good{border-color:var(--ok);background:var(--ok-soft);border-style:solid}
+mf-box[disabled]{cursor:default}
+.frc.in mf-box{margin:0}
+.eqrows{overflow-y:visible;padding:3px}
+.keys{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.keys button{min-width:42px;height:40px;padding:2px 8px;border-radius:9px;border:1px solid var(--line);background:var(--paper);font:17px var(--f-math);cursor:pointer;display:inline-grid;place-items:center;line-height:1}
+.dgk{display:none}@media(pointer:coarse){.dgk{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%}}
+body.testing #csOpen,body.testing .ideas{display:none}
+.keys button:hover{border-color:var(--acc);background:var(--acc-soft)}
+.keys .frc{font-size:12px}.keys .frc>span{padding:0 2px}.keys .sqk{display:inline-block;width:9px;height:9px;border:1.3px solid currentColor;border-radius:2px;vertical-align:middle}
+.keys sup .sqk,.keys .frc .sqk{width:7px;height:7px}
+.ML__latex{white-space:nowrap}
+.frc.tf{font-size:.82em;line-height:1.1}
+/* levels row: Easy, Medium, Hard, Explore under the topic tabs */
+.lvrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:-8px}
+.lvrow .modeblurb{margin:0;flex:1 1 260px}
+.lvrow .modes button[data-mode="explore"][aria-pressed="true"]{background:#7C3AED;color:#fff}
+body.intest .lvrow{display:none}
+@media(max-width:560px){.lvrow .modes{width:100%}.lvrow .modes button{flex:1;padding:9px 6px}.tabs button{min-height:44px}}
+/* look back at a finished step */
+.step.back>.step-h{cursor:pointer;border-radius:16px}.step.back>.step-h:hover{background:var(--acc-soft)}
+.step.back>.step-h .pill::after{content:" · look back"}
+.step.open{border-color:#7C3AED;box-shadow:0 0 0 3px #EDE4FF}.step.open>.step-h .pill::after{content:" · close"}
+.bkbox{display:grid;gap:8px;border-top:1px dashed var(--line);padding-top:10px}
+.bkbox .bxv{display:inline-block;padding:0 8px;border-radius:7px;background:var(--ok-soft);border:1.5px solid var(--ok);margin:0 3px;font-family:var(--f-math)}
+.bkbox .eqrows{pointer-events:none}
+.pastbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;width:100%;padding:7px 12px;border-radius:10px;background:#F3ECFF;border:1px solid #7C3AED;color:#4C1D95;font-size:14px;font-weight:600}
+.diagram.past>*:not(.pastbar){pointer-events:none}
+/* Explore */
+.xc{display:grid;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.xr{display:grid;grid-template-columns:minmax(110px,auto) minmax(0,1fr) 74px;gap:10px;align-items:center;font-size:15px}
+.xr output{font:600 19px var(--f-math);text-align:right}.xr input[type=range]{width:100%;accent-color:#7C3AED;height:30px}
+.xs{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:15px}
+.xs button{border:1.5px solid var(--line);background:var(--card);border-radius:9px;padding:7px 13px;min-height:40px;cursor:pointer;font-weight:600}
+.xs button[aria-pressed="true"]{background:#7C3AED;border-color:#7C3AED;color:#fff}
+.xnote{margin:0;padding:10px 14px;border-radius:11px;background:var(--acc-soft);border:1px solid var(--acc);font-size:16px;line-height:1.7}
+.xt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;display:grid;gap:9px}
+.xt.now{border-color:#7C3AED;box-shadow:0 0 0 3px #EDE4FF}.xt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.xt.later{opacity:.55}.xt p{margin:0;font-size:16px}.xt .n{font-weight:700;color:#7C3AED}.xt.ok .n{color:var(--ok)}
+.xbig{font:26px/1.6 var(--f-math);margin:0;text-align:center;max-width:100%;overflow-x:auto;overflow-y:hidden}
+.xsvg{width:100%;max-width:560px;height:auto;display:block;touch-action:manipulation}
+.xsvg text{font:600 15px var(--f-math);fill:var(--ink)}.xsvg [data-x]{cursor:pointer}
+@media(max-width:560px){.xr{grid-template-columns:1fr 64px}.xr input{grid-column:1/-1;order:3}}
+/* cheat sheet */
+.cs{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.csbox{background:var(--card);border-radius:16px;border-top:5px solid var(--acc);max-width:1160px;width:100%;padding:18px 22px 24px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.csh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.csh h2{margin:0;font:700 25px var(--f-display)}
+.csg{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.csc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper);display:grid;gap:8px;align-content:start;min-width:0}
+.csc h3{margin:0;font:700 17px var(--f-body);color:var(--acc)}.csc p{margin:0;font-size:15.5px}.csc .m{display:block;font-size:20px;white-space:normal;line-height:1.7;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.csc .csx{font-size:14.5px;color:var(--ink-soft)}.csc .csw{font-size:14.5px;color:var(--bad)}
+.csc svg{width:100%;max-width:270px;height:auto;justify-self:center}.csc svg text{font:600 13px var(--f-math);fill:var(--ink)}
+.csc table{border-collapse:collapse;font-size:14px;width:100%}.csc td,.csc th{border:1px solid var(--line);padding:4px 6px;text-align:center}
+body.csopen{overflow:hidden}
+@media print{body.csopen>*:not(.cs){display:none!important}body.csopen{overflow:visible}.cs{position:static;background:none;padding:0}.csbox{box-shadow:none;border:0}.csh .row{display:none}.csc{break-inside:avoid}}
+.keys .kf{display:inline-block;white-space:nowrap}
+.chart.pick text,.chart.pick .bar,.chart.pick .mk{pointer-events:none}
 </style></head><body>
 <div class="page">
   <header class="top">
@@ -321,12 +389,7 @@ body.testing .ideas{display:none}
       <p>Sec 1 · Chapter 14: Statistical Data Handling. Read bar graphs, pie charts and line graphs, learn the key words, and catch diagrams that mislead.</p>
     </div>
     <div class="topR">
-      <div class="toprow"><button class="btn kbtn" id="kOpen" type="button" aria-expanded="false">Key words</button><button class="btn tbtn" id="tOpen" type="button">Test yourself</button>
-      <div class="modes" role="group" aria-label="Difficulty" id="modes">
-        <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
-        <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
-        <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
-      </div></div>
+      <div class="toprow"><button class="btn kbtn" id="kOpen" type="button" aria-expanded="false">Key words</button><button class="btn tbtn" id="csOpen" type="button">Cheat sheet</button><button class="btn tbtn" id="tOpen" type="button">Test yourself</button></div>
       <div class="overall" aria-live="polite">
         <div class="t"><span id="overallText"></span><span id="overallSub"></span></div>
         <div class="bar"><i id="overallBar"></i></div>
@@ -348,7 +411,12 @@ body.testing .ideas{display:none}
    <div class="row nav"><button class="btn small" id="tPrev" type="button" aria-label="Previous question">‹<span class="wd"> Prev</span></button><div class="tdots" id="tDots"></div><button class="btn small" id="tNextQ" type="button" aria-label="Next question"><span class="wd">Next </span>›</button></div>
    <div class="row" style="margin-left:auto"><button class="btn small hintb" id="tHint" type="button">Hint</button><button class="btn small showb" id="tShow" type="button">Show solution</button><button class="btn small" id="tEnd" type="button">Submit test</button><button class="btn small soft" id="tQuit" type="button">Quit test</button></div></section>
   <nav class="tabs" role="tablist" aria-label="Topic" id="tabs"></nav>
-  <p class="modeblurb" id="modeblurb"></p>
+  <div class="lvrow"><div class="modes" role="group" aria-label="Level" id="modes">
+    <button type="button" data-mode="easy" aria-pressed="true">Easy</button>
+    <button type="button" data-mode="medium" aria-pressed="false">Medium</button>
+    <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+    <button type="button" data-mode="explore" aria-pressed="false">Explore</button>
+  </div><p class="modeblurb" id="modeblurb"></p></div>
   <div class="grid" id="main">
     <section class="paper" id="paper" aria-label="Question"></section>
     <section class="steps" id="steps" aria-label="Working"></section>
@@ -357,6 +425,7 @@ body.testing .ideas{display:none}
   <p class="credit">Made By WONJON</p>
 </div>
 <div class="kpop" id="kpop" hidden role="dialog" aria-live="polite"></div>
+<div class="cs" id="cs" hidden role="dialog" aria-modal="true" aria-label="Cheat sheet"><div class="csbox"><div class="csh"><h2>Statistical Data Handling: cheat sheet</h2><div class="row"><button class="btn small" type="button" id="csPrint">Print</button><button class="btn small primary" type="button" id="csClose">Close</button></div></div><div class="csg" id="csBody"></div></div></div>
 <script>
 'use strict';
 /* ================= helpers ================= */
@@ -370,6 +439,78 @@ const val=(x,...a)=>typeof x==='function'?x(...a):x;
 function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
 function shake(e){if(!e)return;e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
 function onEnter(inputs,fn){inputs.forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fn()}}))}
+/* ================= maths answer boxes (MathLive) =================
+   <mf-box> behaves like a text input: .value is plain text ("3/4", "33 1/3", "n^2+1"), but the student sees typeset maths. */
+try{if(window.MathfieldElement){MathfieldElement.fontsDirectory='https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/';MathfieldElement.soundsDirectory=null}}catch(e){}
+const HAS_MF=()=>!!(window.customElements&&customElements.get('math-field'));
+function MK(t){try{return MathLive.convertLatexToMarkup(t,{defaultMode:'inline-math'})}catch(e){return `<i>${l2p(t).replace(/</g,'&lt;')}</i>`}}
+/* LaTeX from the box -> plain text */
+function l2p(L){let s=String(L||'').replace(/\\left|\\right|\\bigl?|\\bigr?|\\displaystyle|\\textstyle/g,'').replace(/\\lparen/g,'(').replace(/\\rparen/g,')').replace(/\\placeholder(\[[^\]]*\])*\{[^}]*\}/g,'');
+ let i=0;const grp=()=>{while(s[i]===' ')i++;if(s[i]==='{'){i++;const r=run('}');i++;return r}if(s[i]==='\\')return cmd();return s[i]===undefined?'':s[i++]};
+ const atom=x=>/^(\d+(\.\d+)?|[a-zπθ])?$/.test(x)?x:`(${x})`;
+ function cmd(){let m=/^\\([a-zA-Z]+|.)/.exec(s.slice(i));if(!m){i++;return ''}i+=m[0].length;const c=m[1];
+  if(/^[dt]?frac$/.test(c)){const a=grp(),b=grp();return a===''&&b===''?'':`\u0001${atom(a)}/${atom(b)}\u0002`}
+  if(c==='sqrt'){if(s[i]==='['){const e=s.indexOf(']',i),n=s.slice(i+1,e);i=e+1;return `root(${n},${grp()})`}return `sqrt(${grp()})`}
+  if(['text','mathrm','operatorname','mathit','mathbf','textrm','mathnormal','mathsf'].includes(c))return grp();
+  return {times:'*',cdot:'*',ast:'*',div:'/',pi:'π',theta:'θ',degree:'°',circ:'°',',':' ',';':' ',':':' ',' ':' ',quad:' ',$:'$','%':'%',colon:':',ne:'≠',le:'≤',ge:'≥',angle:'∠',pounds:'£',euro:'€',yen:'¥',differentialD:'d',exponentialE:'e',imaginaryI:'i'}[c]??''}
+ function run(end){let o='';while(i<s.length&&s[i]!==end){const ch=s[i];
+   if(ch==='\\')o+=cmd();else if(ch==='{'){i++;o+=run('}');i++}
+   else if(ch==='^'){i++;const e=grp();o+=e==='°'?'°':e===''?'':'^'+(/^(\d|[a-z])$/.test(e)?e:`(${e})`)}
+   else if(ch==='_'){i++;o+='_'+grp()}else{o+=ch===' '?'':ch==='−'?'-':ch;i++}}return o}
+ let o=run(null).replace(/\u00a0/g,' ');
+ /* fractions: 33 followed by 1/3 is a mixed number; next to letters or brackets keep it together */
+ return o.replace(/(.?)\u0001([^\u0001\u0002]*)\u0002(.?)/gs,(m,a,f,b)=>{const num=/^\d+\/\d+$/.test(f);if(num&&/\d/.test(a))return `${a} ${f}${b}`;const lone=(a===''||/[=:(+\-*]/.test(a)||a===' ')&&(b===''||/[=:)+\-*%°]/.test(b)||b===' ');return a+(lone?f:`(${f})`)+b}).replace(/[\u0001\u0002]/g,'').replace(/ {2,}/g,' ').trim()}
+/* plain text -> LaTeX */
+function p2l(p){let s=String(p).replace(/[−–]/g,'-').replace(/½/g,'1/2').replace(/¼/g,'1/4').trim();
+ s=s.replace(/\((\d+(?:\.\d+)?)\)\/\((\d+(?:\.\d+)?)\)/g,'\\frac{$1}{$2}').replace(/(\d+)\s+(\d+)\/(\d+)/g,'$1\\frac{$2}{$3}').replace(/(\d+(?:\.\d+)?|[a-zπ])\/(\d+(?:\.\d+)?|[a-zπ])/g,'\\frac{$1}{$2}');
+ return s.replace(/\^\(([^)]*)\)/g,'^{$1}').replace(/\^(\d+)/g,'^{$1}').replace(/²/g,'^{2}').replace(/³/g,'^{3}').replace(/\*|×/g,'\\times ').replace(/÷/g,'\\div ').replace(/π/g,'\\pi ').replace(/θ/g,'\\theta ').replace(/°/g,'^{\\circ}').replace(/%/g,'\\%').replace(/\$/g,'\\$').replace(/ /g,'\\,')}
+class MfBox extends HTMLElement{
+ connectedCallback(){if(this._f)return;let f;
+  if(HAS_MF()){f=document.createElement('math-field');f.setAttribute('math-virtual-keyboard-policy','manual');
+   const ph=this.getAttribute('placeholder');if(ph)f.setAttribute('placeholder',/[a-z]{2,}/.test(ph.replace(/^e\.g\.\s*/,''))?'\\text{'+ph+'}':'\\text{e.g. }'+p2l(ph.replace(/^e\.g\.\s*/,'')));}
+  else{f=document.createElement('input');f.autocomplete='off'}
+  f.setAttribute('aria-label',this.getAttribute('aria-label')||'answer');this._f=f;this.appendChild(f);
+  if(HAS_MF()){try{f.inlineShortcuts={'*':'\\times','pi':'\\pi','theta':'\\theta','sqrt':'\\sqrt{#?}'};f.mathModeSpace='\\,';f.smartFence=true;f.menuItems=[]}catch(e){}}
+  if(this._v==null&&this.hasAttribute('value'))this._v=this.getAttribute('value');if(this._v!=null)this.value=this._v;if(this.hasAttribute('latex')&&f.tagName==='MATH-FIELD')f.setValue(this.getAttribute('latex'),{silenceNotifications:true});if(this._d||this.hasAttribute('disabled'))this.disabled=true;
+  f.addEventListener('input',()=>this.classList.remove('bad'));
+  this.addEventListener('focusin',()=>{MfBox.last=this});
+  this.addEventListener('mousedown',e=>{if(e.target===this&&!this.disabled){e.preventDefault();this.focus()}})}
+ get latex(){const f=this._f;return f&&f.tagName==='MATH-FIELD'?f.getValue('latex'):p2l(this.value)}
+ get value(){const f=this._f;if(!f)return this._v||'';return f.tagName==='MATH-FIELD'?l2p(f.getValue('latex')):f.value}
+ set value(v){this._v=v==null?'':String(v);const f=this._f;if(!f)return;if(f.tagName==='MATH-FIELD')f.setValue(p2l(this._v),{silenceNotifications:true});else f.value=this._v}
+ get disabled(){return this.hasAttribute('disabled')}
+ set disabled(d){this._d=!!d;this.toggleAttribute('disabled',!!d);const f=this._f;if(f){f.tagName==='MATH-FIELD'?(f.readOnly=!!d,f.tabIndex=d?-1:0):f.disabled=!!d}}
+ focus(o){if(this._f&&!this.disabled)try{this._f.focus(o)}catch(e){}}
+}
+customElements.define('mf-box',MfBox);
+/* on-screen keypad */
+const SQK='<span class="sqk"></span>',FRK=`<span class="frc"><span>${SQK}</span><span>${SQK}</span></span>`;
+const KEYDEF={frac:[FRK,'\\frac{#@}{#?}','fraction'],mix:[SQK+FRK,'#@\\frac{#?}{#?}','mixed number'],pow:[SQK+`<sup>${SQK}</sup>`,'#@^{#?}','power'],sq:[SQK+'<sup>2</sup>','#@^{2}','squared'],cu:[SQK+'<sup>3</sup>','#@^{3}','cubed'],
+ root:[MKs('\\sqrt{\\square}'),'\\sqrt{#0}','square root'],par:['( )','\\left(#0\\right)','brackets'],times:['×','\\times ','times'],div:['÷','\\div ','divide'],plus:['+','+','plus'],neg:['−','-','minus or negative sign'],dot:['.','.','decimal point'],eq:['=','=','equals'],
+ pi:['π','\\pi ','pi'],theta:['θ','\\theta ','theta'],deg:['°','^{\\circ}','degrees'],n:['<i>n</i>','n','n'],x:['<i>x</i>','x','x'],lt:['←','moveToPreviousChar','move left'],rt:['→','moveToNextChar','move right'],bk:['⌫','deleteBackward','delete']};
+function MKs(t){try{return MathLive.convertLatexToMarkup(t)}catch(e){return '√'}}
+function keypad(set,host){const box=document.createElement('div');box.className='keys';box.setAttribute('role','group');box.setAttribute('aria-label','Maths keypad');
+ const target=()=>{const all=[...val0(host).querySelectorAll('mf-box')].filter(x=>!x.disabled&&x.offsetWidth);return all.includes(MfBox.last)?MfBox.last:all.find(x=>!x.classList.contains('good'))};
+ set.concat(['lt','rt','bk']).forEach(k=>{const d=KEYDEF[k],b=document.createElement('button');b.type='button';b.innerHTML=`<span class="kf">${d[0]}</span>`;b.title=d[2];b.setAttribute('aria-label',d[2]);b.dataset.key=k;b.addEventListener('mousedown',e=>e.preventDefault());
+  b.addEventListener('click',()=>{const t=target();if(!t)return;const f=t._f;
+   if(f.tagName!=='MATH-FIELD'){f.value=k==='bk'?f.value.slice(0,-1):f.value+({frac:'/',mix:' ',sq:'^2',cu:'^3',pow:'^',root:'sqrt(',par:'(',times:'×',div:'÷',pi:'π',theta:'θ',deg:'°',neg:'-'}[k]||(d[0].length===1?d[0]:''));f.focus();return}
+   f.focus();MfBox.last=t;if(['lt','rt','bk'].includes(k))f.executeCommand(d[1]);else f.insert(d[1],{focus:true,selectionMode:'placeholder'});f.dispatchEvent(new Event('input',{bubbles:true}))});box.appendChild(b)});
+ const dg=document.createElement('div');dg.className='dgk';[...'1234567890'].concat(set.includes('dot')?[]:['.']).forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=k;b.dataset.key=k;b.setAttribute('aria-label',k==='.'?'decimal point':k);b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>{const t=target();if(!t)return;const f=t._f;f.focus();if(f.tagName==='MATH-FIELD')f.insert(k,{focus:true});else f.value+=k;f.dispatchEvent(new Event('input',{bubbles:true}))});dg.appendChild(b)});box.prepend(dg);
+ return box}
+const val0=x=>typeof x==='function'?x():x;
+function addKeys(host,set){if(!host.querySelector('mf-box')||host.querySelector('.keys'))return;const k=keypad(set,()=>host);const c=host.querySelector('.chk');const row=c&&c.closest('.row');if(row)row.before(k);else host.appendChild(k)}
+/* work out typed working such as 2500×3 or ½×5×(4+6): used to tell correct working from a wrong answer */
+function evalP(raw){let s=String(raw).replace(/[−–]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/[$%°,]/g,'').replace(/π/g,'p').replace(/²/g,'^2').replace(/³/g,'^3').replace(/(\d+)\s+(\d+)\/(\d+)/g,'($1+$2/$3)').replace(/\s+/g,'').replace(/sqrt/g,'r').replace(/^[a-zA-Z]=/,'');let i=0;
+ const ex=()=>{let v=te();while(s[i]==='+'||s[i]==='-'){const o=s[i++],w=te();v=o==='+'?v+w:v-w}return v};
+ const te=()=>{let v=un();for(;;){const c=s[i];if(c==='*'){i++;v*=un()}else if(c==='/'){i++;v/=un()}else if(c&&/[\dpr(.]/.test(c))v*=po();else return v}};
+ const un=()=>{if(s[i]==='-'){i++;return -un()}if(s[i]==='+')i++;return po()};
+ const po=()=>{const b=at();if(s[i]==='^'){i++;return Math.pow(b,un())}return b};
+ const at=()=>{if(s[i]==='('){i++;const v=ex();if(s[i]!==')')throw 0;i++;return v}if(s[i]==='p'){i++;return Math.PI}if(s[i]==='r'){i++;return Math.sqrt(at())}const m=/^\d*\.?\d+|^\d+\.?/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;return +m[0]};
+ try{if(!s)return null;const v=ex();return i===s.length&&isFinite(v)?v:null}catch(e){return null}}
+/* typeset any leftover plain a/b or n^2 in running text */
+function typeset(root){if(!root)return;{const o=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(o.nextNode()){const t=o.currentNode;if(/(^|[^\d.,/])1 units\b/.test(t.data)&&!t.parentElement.closest('script,style,mf-box'))t.data=t.data.replace(/(^|[^\d.,/])1 units\b/g,(m,a)=>a+'1 unit')}}const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:t=>/\d\/\d|[a-z\d)]\^\d|[½¼¾]/.test(t.data)&&!t.parentElement.closest('mf-box,svg,.ML__latex,.src2,input,textarea,.frc')?1:3});const L=[];while(w.nextNode())L.push(w.currentNode);
+ L.forEach(t=>{const h=t.data.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/(^|[^\d/.])(?:(\d+) )?(\d+)\/(\d+)(?![\d/])/g,(m,a,b,n,d)=>`${a}${b||''}<span class="frc tf"><span>${n}</span><span>${d}</span></span>`).replace(/([a-z])\^(\d+)/g,'<i>$1</i><sup>$2</sup>').replace(/([\d)])\^(\d+)/g,'$1<sup>$2</sup>').replace(/[½¼¾]/g,m=>`<span class=\"frc tf\"><span>${m==='¾'?3:1}</span><span>${m==='½'?2:4}</span></span>`);const s=document.createElement('span');s.innerHTML=h;t.replaceWith(...s.childNodes)})}
+
 /* numbers */
 const r2=v=>Math.round(v*100)/100;
 const sig3=v=>v===0?0:+(+v).toPrecision(3);
@@ -434,7 +575,7 @@ const KW={
 const KWG=['Data','Diagrams','Reading graphs','Misleading diagrams','Investigation'];
 const K=(id,txt)=>`<span class="kw" role="button" tabindex="0" data-kw="${id}">${txt||KW[id].t.toLowerCase()}</span>`;
 function kwPop(b){const k=KW[b.dataset.kw];if(!k)return;const p=$('#kpop');
- p.innerHTML=`<button class="x" type="button" aria-label="Close">×</button><b>${k.t}</b><span>${k.d}</span><span class="ex">${k.ex}</span>`;p.hidden=false;
+ p.innerHTML=`<button class="x" type="button" aria-label="Close">×</button><b>${k.t}</b><span>${k.d}</span><span class="ex">${k.ex}</span>`;typeset(p);p.hidden=false;
  const r=b.getBoundingClientRect();const w=Math.min(340,window.innerWidth-20);p.style.maxWidth=w+'px';
  let x=r.left+window.scrollX;x=Math.max(10+window.scrollX,Math.min(x,window.scrollX+window.innerWidth-w-10));p.style.left=x+'px';p.style.top=(r.bottom+window.scrollY+6)+'px';
  p.querySelector('.x').onclick=()=>{p.hidden=true}}
@@ -443,11 +584,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#kpop').hidden=tr
 function renderGloss(){const g=$('#gloss');g.innerHTML=`<h2>Key words</h2><p class="help">These words are highlighted in purple all through the app. Tap one at any time to see what it means. You will be tested on them.</p>`+
  KWG.map(gr=>`<h3>${gr}</h3><div class="gg">${Object.entries(KW).filter(([,k])=>k.g===gr).map(([id,k])=>`<div class="gcard${k.cls?' '+k.cls:''}"><b>${k.t}</b><span>${k.d}</span><span class="ex">${k.ex}</span></div>`).join('')}</div>`).join('')+
  `<div class="row"><button class="btn primary" type="button" id="kClose">Back to practice</button></div>`;
- $('#kClose').onclick=()=>toggleGloss(false)}
+ $('#kClose').onclick=()=>toggleGloss(false);typeset(g)}
 function toggleGloss(on){const g=$('#gloss');on=on==null?g.hidden:on;if(on)renderGloss();g.hidden=!on;$('#kOpen').setAttribute('aria-expanded',on);if(on)g.scrollIntoView({behavior:'smooth',block:'start'})}
 
 /* ================= state, progress ================= */
-const MODES={easy:'Easy',medium:'Medium',hard:'Hard'};
+const MODES={easy:'Easy',medium:'Medium',hard:'Hard',explore:'Explore'};
 const KEY='graphDetective.v1';
 let P=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{c:{}}}catch(e){return{c:{}}}})();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
@@ -458,38 +599,39 @@ let TEST=null;
 /* ================= the step engine ================= */
 function makeQ(tab,mode,avoid){const tb=TABS.find(t=>t.id===tab);let q,g=0;do{q=tb.gen(mode)}while(((q.key&&q.key===G.last[tab+mode])||(avoid&&avoid.includes(tab+':'+q.kind)))&&g++<14);G.last[tab+mode]=q.key||q.kind;
  q.flags={hint:0,show:0};q.tab=tab;q.mode=mode;q.st=q.st||{};q.st.k=0;return q}
-function newQ(){G.q=makeQ(G.tab,G.mode);G.cur=0;renderAll();window.scrollTo({top:Math.min(window.scrollY,($('#tabs').offsetTop||0)-10)})}
+function newQ(){if(G.mode==='explore'){renderTop();xpStart();window.scrollTo({top:Math.min(window.scrollY,($('#tabs').offsetTop||0)-10)});return}G.q=makeQ(G.tab,G.mode);G.cur=0;renderAll();window.scrollTo({top:Math.min(window.scrollY,($('#tabs').offsetTop||0)-10)})}
 function renderAll(){renderTop();renderPaper();renderSteps()}
 function renderTop(){const tabs=$('#tabs');tabs.innerHTML='';
  TABS.forEach(t=>{const b=el('button',null,`<span class="ic">${t.ic}</span>${t.name}<span class="tc">${count(t.id,G.mode)}</span>`);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',t.id===G.tab);b.onclick=()=>{if(TEST)return;G.tab=t.id;newQ()};tabs.appendChild(b)});
+ const ta=tabs.querySelector('[aria-selected="true"]');if(ta&&tabs.scrollWidth>tabs.clientWidth)tabs.scrollLeft=ta.offsetLeft-tabs.offsetLeft-40;
  $('#modes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===G.mode));
- const tb=TABS.find(t=>t.id===G.tab);$('#modeblurb').innerHTML=`${MODES[G.mode]}: ${tb.blurb[G.mode]}`;
+ const tb=TABS.find(t=>t.id===G.tab);$('#modeblurb').innerHTML=`${MODES[G.mode]}: ${tb.blurb[G.mode]}`;typeset($('#modeblurb'));
  let tot=0;for(const k in P.c)for(const m in P.c[k])tot+=P.c[k][m];
  $('#overallText').textContent=`${tot} question${tot===1?'':'s'} completed`;$('#overallSub').textContent=`${MODES[G.mode]} · ${tb.name}: ${count(G.tab,G.mode)}`;
  $('#overallBar').style.width=Math.min(100,tot/40*100)+'%'}
 function count(t,m){return (P.c[t]&&P.c[t][m])||0}
 function renderPaper(){const q=G.q,p=$('#paper');const tb=TABS.find(t=>t.id===q.tab);
  const eb=TEST?`Test question ${TEST.i+1} of ${TPLAN.length} · ${TPLAN[TEST.i].label}`:`${tb.name} · ${MODES[q.mode]}`;
- p.innerHTML=`<p class="eyebrow"><span class="src">${eb}</span>${TEST?'':'<button class="btn small" id="newQ" type="button">New question</button>'}</p><h2>${q.title}</h2>${q.prompt?`<div class="qtext">${val(q.prompt,q)}</div>`:''}<div class="diagram" id="board"></div><details class="ideas"><summary>Key ideas</summary>${tb.ideas}</details>`;
- const nb=$('#newQ');if(nb)nb.onclick=newQ;drawBoard()}
-function drawBoard(){const b=$('#board');if(!b||!G.q)return;b.innerHTML=G.q.board(G.q)}
+ p.innerHTML=`<p class="eyebrow"><span class="src">${eb}</span>${TEST?'':'<button class="btn small" id="newQ" type="button">New question</button>'}</p>${q.src?`<p class="src2">${/^Adapted/.test(q.src)?q.src:'Adapted from '+q.src}</p>`:''}<h2>${q.title}</h2>${q.prompt?`<div class="qtext">${val(q.prompt,q)}</div>`:''}<div class="diagram" id="board"></div><details class="ideas"><summary>Key ideas</summary>${tb.ideas}</details>`;
+ typeset(p);const nb=$('#newQ');if(nb)nb.onclick=newQ;drawBoard()}
+function drawBoard(){const b=$('#board');if(!b||!G.q)return;boardOf(b,G.q);typeset(b)}
 function renderSteps(){const q=G.q,box=$('#steps');box.innerHTML='';q.st.pick=false;
  q.steps.forEach((s,i)=>{const st=el('section','step '+(i<G.cur?'done':i===G.cur?'now':'locked'));
   st.innerHTML=`<div class="step-h"><span class="num">${i<G.cur?'✓':i+1}</span><h3>${val(s.title,q)}</h3><span class="pill">${i<G.cur?'Done':i===G.cur?'Now':'Later'}</span></div>`;
-  if(i<G.cur&&s.doneH){st.appendChild(el('div','step-b',`<div class="doneline">${s.doneH}</div>`))}
+  if(i<G.cur)backStep(st,s,i,q);if(i<G.cur&&s.doneH){st.appendChild(el('div','step-b',`<div class="doneline">${s.doneH}</div>`))}
   else if(i===G.cur){const b=el('div','step-b');st.appendChild(b);box.appendChild(st);mountStep(s,b);return}
   box.appendChild(st)});
- if(G.cur>=q.steps.length){q.st.end=true;box.appendChild(finishCard())}drawBoard()}
+ if(G.cur>=q.steps.length){q.st.end=true;box.appendChild(finishCard())}drawBoard();typeset(box)}
 function mountStep(s,b){const body=el('div','sb'),fb=el('p','fb');fb.setAttribute('aria-live','polite');b.appendChild(body);b.appendChild(fb);
  const c={q:G.q,el:body,step:s,k:G.cur,_tries:0,get tries(){return this._tries},set tries(v){if(TEST&&v>this._tries)tWrong(this.q,this.k);this._tries=v},
-  fb(msg,kind){fb.className='fb'+(msg?' '+(kind||'bad'):'');fb.innerHTML=msg||'';if(msg&&kind!=='good'&&kind!=='hint')shake(fb)},
-  done(h){if(s.doneOnce)return;s.doneOnce=true;s.doneH=h;G.cur++;G.q.st.k=G.cur;renderSteps();if(G.cur>=G.q.steps.length)onFinish();else{const n=$('.step.now');if(n&&n.getBoundingClientRect().top>window.innerHeight-80)n.scrollIntoView({behavior:'smooth',block:'center'})}},
+  fb(msg,kind){fb.className='fb'+(msg?' '+(kind||'bad'):'');fb.innerHTML=msg||'';typeset(fb);if(msg&&kind!=='good'&&kind!=='hint')shake(fb)},
+  done(h){if(s.doneOnce)return;s.doneOnce=true;s.doneH=h;G.cur++;G.q.st.k=G.cur;snapStep(G.q,s,G.cur-1);renderSteps();if(G.cur>=G.q.steps.length)onFinish();else{const n=$('.step.now');if(n&&n.getBoundingClientRect().top>window.innerHeight-80)n.scrollIntoView({behavior:'smooth',block:'center'})}},
   redraw:drawBoard};
- s.ctx=c;s.mount(c);
+ s.ctx=c;s.mount(c);addKeys(b,s.keys||['frac','times','div','plus','neg','dot']);typeset(b);
  const tools=el('div','row tools prac');
  const h=el('button','btn small','Hint');h.type='button';h.onclick=()=>{G.q.flags.hint++;c.fb(val(s.hint,G.q),'hint')};tools.appendChild(h);
- const sh=el('button','btn small soft','Show me');sh.type='button';sh.onclick=()=>{G.q.flags.show++;s.solve(c)};tools.appendChild(sh);
- b.appendChild(tools);const f=body.querySelector('input.box');if(f&&window.matchMedia('(min-width:900px)').matches)setTimeout(()=>f.focus({preventScroll:true}),30)}
+ const sh=el('button','btn small soft','Show solution');sh.type='button';sh.onclick=()=>{G.q.flags.show++;s.solve(c)};tools.appendChild(sh);
+ b.appendChild(tools);const f=body.querySelector('mf-box');if(f&&window.matchMedia('(min-width:900px)').matches)setTimeout(()=>f.focus({preventScroll:true}),30)}
 function onFinish(){const q=G.q;if(TEST){tDone();return}
  P.c[q.tab]=P.c[q.tab]||{};P.c[q.tab][q.mode]=(P.c[q.tab][q.mode]||0)+1;save();renderTop()}
 function finishCard(){const q=G.q;
@@ -508,7 +650,7 @@ $('#paper').addEventListener('click',e=>{const q=G.q;if(!q)return;
 $('#paper').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-hit]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 
 /* ================= step builders ================= */
-function boxH(i,cls){return `<input class="box${cls?' '+cls:''}" data-i="${i}" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="answer box ${+i+1}">`}
+function boxH(i,cls){return `<mf-box class="box${cls?' '+cls:''}" data-i="${i}" aria-label="answer box ${+i+1}"></mf-box>`}
 const marks=h=>h.replace(/\[\[(\d+)(?::(\w+))?\]\]/g,(_,i,c)=>boxH(i,c));
 /* number boxes. o: title, pre, body (with [[i]] boxes), ans[], wrong(bad,got,tries,q), hint, doneH, onOk */
 function S_num(o){
@@ -516,15 +658,16 @@ function S_num(o){
  return {title:o.title,hint:o.hint,
  mount(c){c.el.innerHTML=(o.pre?`<p class="help">${val(o.pre,c.q)}</p>`:'')+`<div class="eqrows">${marks(val(o.body,c.q))}</div><div class="row"><button type="button" class="btn primary chk">Check</button></div>`;
   if(o.onMount)o.onMount(c.q,c);
-  const ins=[...c.el.querySelectorAll('input.box')];const ans=val(o.ans,c.q);
+  const ins=[...c.el.querySelectorAll('mf-box')];const ans=val(o.ans,c.q);
   const check=()=>{const empty=ins.find(x=>!x.value.trim());if(empty){shake(empty);empty.focus();c.fb(ins.length>1?'Fill in every box first.':'Type your answer in the box first.','hint');return}
    const bad=[],got=[];ins.forEach(x=>{const i=+x.dataset.i;const g=parseNum(x.value);got[i]=g;const ok=near(g,ans[i]);x.classList.toggle('good',ok);x.classList.toggle('bad',!ok);if(!ok)bad.push(i)});
    if(!bad.length){c.fb('');ins.forEach(x=>x.disabled=true);c.el.querySelector('.chk').disabled=true;finish(c,false);return}
+   const wk=ins.filter(x=>{const i=+x.dataset.i;return bad.includes(i)&&got[i]==null&&near(evalP(x.value),ans[i])});if(wk.length&&wk.length===bad.length){wk.forEach(x=>x.classList.remove('bad'));c.fb('Your working is correct. Now work out its value and type that.','hint');return}
    c.tries++;if(bad.some(i=>got[i]==null)){c.fb('I could not read that. Type a number such as 12, 2.5 or 3/4.','bad');return}
    c.fb(o.wrong?o.wrong(bad,got,c.tries,c.q):(c.tries>=2&&o.hint?val(o.hint,c.q):'Not quite. Check the red box.'),'bad')};
   c.el.querySelector('.chk').onclick=check;onEnter(ins,check);c.check=check;
   c.auto=()=>{ins.forEach(x=>{x.value=ansTxt(ans[+x.dataset.i])});check()}},
- solve(c){const ans=val(o.ans,c.q);c.el.querySelectorAll('input.box').forEach(x=>{x.value=ansTxt(ans[+x.dataset.i]);x.classList.add('good');x.disabled=true});finish(c,true)}}}
+ solve(c){const ans=val(o.ans,c.q);c.el.querySelectorAll('mf-box').forEach(x=>{x.value=ansTxt(ans[+x.dataset.i]);x.classList.add('good');x.disabled=true});finish(c,true)}}}
 /* choose one. o: title, pre, opts [{h, ok, why}] (or a function of q), hint, doneH, onOk, explain (adds an optional write-your-own box), model (model answer) */
 function S_chips(o){
  const finish=(c,shown)=>{o.onOk&&o.onOk(c.q,shown);c.done(o.doneH?val(o.doneH,c.q,shown):o.model?`<b>Model answer:</b> ${val(o.model,c.q)}`:(c.opts.find(x=>x.ok)||{}).h)};
@@ -1286,6 +1429,112 @@ $('#kOpen').onclick=()=>toggleGloss();
 $('#reset').onclick=()=>{const b=$('#reset');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Click again to reset all progress';setTimeout(()=>{delete b.dataset.arm;b.textContent='Reset my progress'},4000);return}
  delete b.dataset.arm;b.textContent='Reset my progress';const lt=P.lastTest,tw=P.tWho;P={c:{}};if(lt)P.lastTest=lt;if(tw)P.tWho=tw;save();renderTop()};
 
+/* ================= look back at a finished step ================= */
+function copyOf(x,m=new Map()){if(!x||typeof x!=='object'||x instanceof Node)return x;if(m.has(x))return m.get(x);if(x instanceof Set)return new Set(x);if(x instanceof Map)return new Map(x);const o=Array.isArray(x)?[]:Object.create(Object.getPrototypeOf(x));m.set(x,o);for(const k of Object.keys(x))o[k]=copyOf(x[k],m);return o}
+function workOf(e){const k=e.cloneNode(true),A=[...e.querySelectorAll('mf-box')];[...k.querySelectorAll('mf-box')].forEach((b,i)=>{const s=document.createElement('span');s.className='bxv';s.innerHTML=MK(A[i].latex);b.replaceWith(s)});
+ k.querySelectorAll('.chk,.keys,.tray,.algb,.algh,.prod,textarea,.ownl,.pp,.fb,.seqout+.chips').forEach(x=>x.remove());k.querySelectorAll('.chips .chip').forEach(c=>{if(!c.classList.contains('good'))c.remove()});k.querySelectorAll('.row').forEach(r=>{if(!r.children.length)r.remove()});
+ k.querySelectorAll('button').forEach(b=>{b.disabled=true});k.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));return k.innerHTML}
+function snapStep(q,s,i){q.snap=q.snap||[];q.snap[i]=copyOf(q.st);q.snap[i].pick=false;try{s.workH=workOf(s.ctx.el)}catch(e){s.workH=''}q.view=null}
+function backStep(st,s,i,q){st.classList.add('back');const h=st.querySelector('.step-h');h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded','false');h.title='Look back at this step';
+ const go=()=>lookBack(q.view===i?null:i);h.onclick=go;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
+function lookBack(i){const q=G.q;if(!q)return;q.view=i;[...$('#steps').querySelectorAll('.step')].forEach((st,j)=>{const on=j===i;st.classList.toggle('open',on);const h=st.querySelector('.step-h');if(st.classList.contains('back'))h.setAttribute('aria-expanded',on);const o=st.querySelector('.bkbox');if(o)o.remove();
+  if(on){const s=q.steps[j];let hint='';try{hint=val(s.hint,q)||''}catch(e){}const b=el('div','bkbox',`${s.workH||''}${hint?`<p class="help"><b>Method:</b> ${hint}</p>`:''}`);let sb=st.querySelector('.step-b');if(!sb){sb=el('div','step-b');st.appendChild(sb)}sb.appendChild(b);typeset(b)}});drawBoard()}
+function boardOf(b,q){const v=q.view,old=v!=null&&q.snap&&q.snap[v];if(!old){b.classList.remove('past');b.innerHTML=q.board(q);return}
+ const live=q.st;q.st=q.snap[v];try{b.innerHTML=q.board(q)}finally{q.st=live}b.classList.add('past');
+ const p=el('div','pastbar',`<span>The picture after step ${v+1}</span>`),x=el('button','btn small',G.cur>=q.steps.length?'Back to the end':'Back to the current step');x.type='button';x.onclick=()=>lookBack(null);p.appendChild(x);b.prepend(p)}
+
+/* ================= Explore: change the picture, notice, then try the challenges =================
+   XP[tab]={t,p,s:{start values},ctl:[...],view(s),note(s),tasks:[{q,ok(s),a}|{q,o:[..],c,why}],hit(s,value)} */
+const XP={};let XS=null;
+function xpStart(){const X=XP[G.tab];G.q=null;XS={s:copyOf(val(X.s)),i:0,X};
+ $('#paper').innerHTML=`<p class="eyebrow"><span class="src">${TABS.find(t=>t.id===G.tab).name} · Explore</span><button class="btn small" id="xReset" type="button">Start again</button></p><h2>${X.t}</h2><div class="qtext"><p>${X.p}</p></div><div class="xc" id="xc"></div><div class="diagram" id="xv"></div><p class="xnote" id="xn" aria-live="polite"></p>`;
+ $('#xReset').onclick=()=>xpStart();typeset($('#paper .qtext'));xpCtl();xpDraw();xpTasks();$('#xv').onclick=e=>{const t=e.target.closest('[data-x]');if(t&&X.hit){X.hit(XS.s,t.dataset.x);xpCtl();xpCh()}}}
+function xpCtl(){const {X,s}=XS,c=$('#xc');c.innerHTML='';const L=(val(X.ctl,s)||[]).filter(Boolean);c.hidden=!L.length;L.forEach(o=>{
+  if(o.o){const r=el('div','xs',o.l?`<span>${o.l}</span>`:'');o.o.forEach(([v,t])=>{const b=el('button',null,t);b.type='button';b.setAttribute('aria-pressed',String(s[o.k]===v));b.onclick=()=>{s[o.k]=v;o.f&&o.f(s);xpCtl();xpCh()};r.appendChild(b)});c.appendChild(r)}
+  else if(o.f){const r=el('div','xs');const b=el('button',null,o.l);b.type='button';b.onclick=()=>{o.f(s);xpCtl();xpCh()};r.appendChild(b);const pr=c.lastChild;if(pr&&pr.dataset&&pr.dataset.b)pr.appendChild(b);else{r.dataset.b=1;c.appendChild(r)}}
+  else{const f=o.fm||(v=>String(v).replace('-','−'));const r=el('label','xr',`<span>${o.l}</span><input type="range" min="${o.a}" max="${o.b}" step="${o.d||1}" value="${s[o.k]}"><output>${f(s[o.k])}</output>`);const n=r.querySelector('input');n.oninput=()=>{s[o.k]=+n.value;r.querySelector('output').innerHTML=f(s[o.k]);xpCh()};c.appendChild(r)}});typeset(c)}
+function xpCh(){xpDraw();const T=XS.X.tasks[XS.i];if(T&&T.ok&&T.ok(XS.s)){XS.i++;xpTasks()}}
+function xpDraw(){$('#xv').innerHTML=XS.X.view(XS.s);typeset($('#xv'));const n=XS.X.note?XS.X.note(XS.s):'';$('#xn').innerHTML=n;$('#xn').hidden=!n;typeset($('#xn'))}
+function xpTasks(){const box=$('#steps'),{X,i}=XS;box.innerHTML='';X.tasks.forEach((T,j)=>{const d=el('div','xt '+(j<i?'ok':j===i?'now':'later'),`<p><span class="n">${j<i?'✓':'Challenge '+(j+1)}</span> ${j<=i?T.q:'Finish the one above first.'}</p>${j<i?`<p>${T.a||T.why||''}</p>`:''}`);
+  if(j===i&&T.o){const c=el('div','chips');T.o.map((h,k)=>k).sort(()=>Math.random()-.5).forEach(k=>{const b=el('button','chip',T.o[k]);b.type='button';b.onclick=()=>{if(k===T.c){XS.i++;xpTasks()}else{b.classList.add('bad');b.disabled=true;let f=d.querySelector('.fb');if(!f){f=el('p','fb bad');d.appendChild(f)}f.innerHTML=(T.no&&T.no[k])||'Not this one. Change the picture and look again.'}};c.appendChild(b)});d.appendChild(c)}
+  if(j===i&&T.ok&&T.ok(XS.s)){const b=el('button','btn small','It already fits. Tick it off');b.type='button';b.onclick=()=>{XS.i++;xpTasks()};d.appendChild(b)}
+  box.appendChild(d)});
+ if(i>=X.tasks.length){const f=el('div','finish','<div class="fh"><div><h3>You explored it all!</h3><p>Now practise with Easy.</p></div><button class="btn primary" type="button">Go to Easy</button></div>');f.querySelector('button').onclick=()=>{G.mode='easy';newQ()};box.appendChild(f)}typeset(box)}
+
+/* ================= cheat sheet ================= */
+let CS=[];
+const csM=t=>`<span class="m">${MK(t)}</span>`,csS=t=>t.replace(/(\\text\{[^}]*\})([=+])/g,'$1\\;$2\\;'),csT=h=>String(h).replace(/@@(.+?)@@/g,(m,t)=>csM(csS(t))).replace(/@(.+?)@/g,(m,t)=>MK(csS(t)));
+function csOpen(){const b=$('#csBody');b.innerHTML=CS.map(([h,t,f])=>`<section class="csc"><h3>${h}</h3>${csT(t)}${f||''}</section>`).join('');typeset(b);$('#cs').hidden=false;b.querySelectorAll('.m').forEach(m=>{const r=m.clientWidth/m.scrollWidth;if(r<1)m.style.fontSize=Math.max(12.5,20*r*.97)+'px'});document.body.classList.add('csopen');$('#csClose').focus()}
+function csClose(){$('#cs').hidden=true;document.body.classList.remove('csopen');$('#csOpen').focus()}
+$('#csOpen').onclick=csOpen;$('#csClose').onclick=csClose;$('#csPrint').onclick=()=>window.print();
+$('#cs').addEventListener('click',e=>{if(e.target.id==='cs')csClose()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#cs').hidden)csClose()});
+/* ================= Data handling: Explore, cheat sheet, exam questions ================= */
+const xB=['Bus','MRT','Walk','Car'];
+XP.bar={b:'change the bars yourself and watch the total and the percentages.',t:'Build a bar graph',p:'Survey a class about how they travel to school. Slide the frequencies and watch the graph.',
+ s:{a:12,b:8,c:6,d:4},ctl:()=>xB.map((n,i)=>({k:'abcd'[i],l:n,a:0,b:20})),
+ view(s){const v=[s.a,s.b,s.c,s.d],t=sum(v);return barSVG({title:'How students travel to school',xl:'Mode of transport',yl:'Number of students',cats:xB,vals:v,min:0,max:20,maj:5,mnr:1,noHit:1,H:300},{allVals:1})+`<p class="xbig">Total frequency = ${v.join(' + ')} = <b>${t}</b></p>`},
+ note(s){const v=[s.a,s.b,s.c,s.d],t=sum(v);if(!t)return 'No students yet.';const m=iMax(v);return `${xB[m]}: ${frH(v[m],t)} × 100% = ${pc(100*v[m]/t)} of the students.`},
+ tasks:[{q:'Make the total frequency exactly 40.',ok:s=>s.a+s.b+s.c+s.d===40,a:'The total frequency is the sum of all the bars.'},{q:'Make exactly 25% of the students walk.',ok:s=>{const t=s.a+s.b+s.c+s.d;return t>0&&s.c*4===t},a:'25% is one quarter of the total.'},{q:'Which is easier to see on a bar graph?',o:['Which category has the most','What fraction of the whole each category is'],c:0,why:'Bars are best for comparing categories with one another. A pie chart shows parts of the whole.',no:{1:'You had to add up the bars first to find that.'}}]};
+XP.pie={b:'slide the frequencies and see the sector angles change.',t:'Grow a sector',p:'The whole circle is always 360°. When one frequency changes, <b>every</b> sector angle changes.',
+ s:{a:10,b:20,c:30},ctl:()=>[['a','Cats'],['b','Dogs'],['c','Fish']].map(([k,l])=>({k,l,a:1,b:40})),
+ view(s){const v=[s.a,s.b,s.c],t=sum(v),n=['Cats','Dogs','Fish'];return pieSVG({title:'Favourite pet',secs:n.map((x,i)=>({n:x,a:v[i]/t*360,lab:dp(+(v[i]/t*360).toFixed(1))+'°'})),noHit:1,H:300,r:105})+ftH([{h:'Pet',cells:n.concat('Total')},{h:'Frequency',cells:v.concat(t)}],{sw:1})},
+ note(s){const t=s.a+s.b+s.c;return `Cats: ${frH(s.a,t)} × 360° = ${dp(+(s.a/t*360).toFixed(1))}°`},
+ tasks:[{q:'Make the Dogs sector exactly half of the circle.',ok:s=>s.b===s.a+s.c,a:'Half the total, so the angle is 180°.'},{q:'Make the Cats sector exactly 90°.',ok:s=>s.a*3===s.b+s.c,a:'90° is one quarter of 360°, so Cats is one quarter of the total.'},{q:'If you double all three frequencies, what happens to the angles?',o:['They stay the same','They double','They halve'],c:0,why:'Each category is still the same fraction of the total.',no:{1:'The angles must still add up to 360°.',2:'Set 10, 20, 15, then 20, 40, 30.'}}]};
+XP.line={b:'move the points and describe the trend.',t:'Shape the trend',p:'The graph shows the temperature at five times of the day. Move the points and look at the colour of each line.',
+ s:{a:24,b:27,c:31,d:30,e:26},ctl:()=>['8 a.m.','10 a.m.','12 noon','2 p.m.','4 p.m.'].map((l,i)=>({k:'abcde'[i],l,a:20,b:36,fm:v=>v+' °C'})),
+ view(s){return lineSVG({title:'Temperature during the day',xl:'Time',yl:'Temperature (°C)',labels:['8 a.m.','10 a.m.','12 noon','2 p.m.','4 p.m.'],vals:[s.a,s.b,s.c,s.d,s.e],min:18,max:38,maj:4,mnr:1,noHit:1,brk:1,H:300},{trend:1,allVals:1})+TREND_KEY},
+ note(s){const v=[s.a,s.b,s.c,s.d,s.e],d=v.slice(1).map((x,i)=>x-v[i]);return d.every(x=>x>0)?'The temperature shows a <b>rising trend</b>.':d.every(x=>x<0)?'The temperature shows a <b>falling trend</b>.':d.every(x=>!x)?'The temperature stays the same.':d.filter((x,i)=>i&&x*d[i-1]<0).length>=2?'The temperature <b>fluctuates</b>: it goes up and down again and again.':'The trend changes direction. The steepest line shows the biggest change.'},
+ tasks:[{q:'Make a rising trend all day.',ok:s=>s.a<s.b&&s.b<s.c&&s.c<s.d&&s.d<s.e,a:'Every line goes up from left to right.'},{q:'Make the biggest increase happen between 10 a.m. and 12 noon.',ok:s=>{const g=s.c-s.b;return g>0&&g>s.b-s.a&&g>s.d-s.c&&g>s.e-s.d},a:'The steepest rising line shows the biggest increase.'},{q:'Make the temperature fluctuate.',ok:s=>{const d=[s.b-s.a,s.c-s.b,s.d-s.c,s.e-s.d];return d.filter((x,i)=>i&&x*d[i-1]<0).length>=2},a:'Up and down again and again, with no steady rise or fall.'}]};
+XP.mis={b:'cut the axis and see small differences turn into big ones.',t:'Make it mislead',p:'Two shops sold 90 and 100 cakes. Choose where the vertical axis starts, or swap the bars for pictures.',
+ s:{m:0,k:'bar'},ctl:s=>[{k:'k',l:'Draw with',o:[['bar','Bars'],['tin','Pictures']]},s.k==='bar'?{k:'m',l:'Axis starts at',a:0,b:85,d:5}:{k:'z',l:'Shop B sells',a:1,b:4,fm:v=>v+' times as many'}],
+ view(s){if(s.k==='tin'){const z=s.z||(s.z=2);return barSVG({title:'Cakes sold',cats:['Shop A','Shop B'],vals:[1,z],min:0,max:4.4,maj:1,noScale:1,ticks:[],pics:'tin',aspect:.62,cols:['var(--flat)','var(--flat)'],noHit:1,W:420,H:320})+`<p class="xbig">Height × ${z}, but volume × ${z} × ${z} × ${z} = <b>${z**3}</b></p>`}
+  const r=(100-s.m)/(90-s.m);return barSVG({title:'Cakes sold',xl:'Shop',yl:'Number of cakes',cats:['Shop A','Shop B'],vals:[90,100],min:s.m,max:105,maj:s.m<50?20:5,mnr:0,noHit:1,W:420,H:320,cols:['var(--s1)','var(--s2)']},{allVals:1})+`<p class="xbig">Shop B <b>looks</b> ${dp(r)} times as tall</p>`},
+ note:s=>s.k==='tin'?'A picture made bigger in every direction makes the reader see the volume, not the height.':s.m===0?'The axis starts from 0, so the heights are fair: 100 is about 1.11 times 90.':`The axis starts at ${s.m}, so the bottom of each bar is cut off. Shop B still sold only about 1.11 times as many.`,
+ tasks:[{q:'Make Shop B look 3 times as tall as Shop A.',ok:s=>s.k==='bar'&&s.m===85,a:'With the axis from 85, the bars are 5 and 15 units tall.'},{q:'Switch to pictures. If Shop B sells 3 times as many, how many times the volume is its picture?',ok:s=>s.k==='tin'&&s.z===3,a:'3 × 3 × 3 = 27 times.'},{q:'How can you make a bar graph fair?',o:['Start the axis from 0 and keep the bars equally wide','Use brighter colours','Leave out the scale'],c:0,why:'Then the heights are in proportion to the values.',no:{1:'Colour does not change the heights.',2:'Without a scale the reader cannot check the values.'}}]};
+let xPop=null;
+XP.inv={b:'take samples from a school and see how good your estimate is.',t:'Pick a sample',p:'A school has 200 students. 80 of them like badminton best (orange dots), but you cannot see that until you ask them. Choose how big your sample is.',
+ s:{n:20,k:0,sh:0},ctl:s=>[{k:'n',l:'Sample size',a:5,b:100,d:5},{l:'Take a new sample',f:s=>{s.k++;s.sh=0}},{l:s.sh?'Hide the whole school':'Show the whole school',f:s=>{s.sh=s.sh?0:1}}],
+ view(s){if(!xPop)xPop=shuffle([...Array(200)].map((_,i)=>i<80));const key=s.n+'/'+s.k;if(XP.inv.kk!==key){XP.inv.kk=key;XP.inv.sm=new Set(shuffle([...Array(200).keys()]).slice(0,s.n))}const S0=XP.inv.sm;let h='';for(let i=0;i<200;i++){const x=14+(i%25)*20.5,y=14+Math.floor(i/25)*20.5,on=S0.has(i);h+=`<circle cx="${x}" cy="${y}" r="7" fill="${on||s.sh?(xPop[i]?'var(--s2)':'var(--s1)'):'var(--line)'}" opacity="${on?1:s.sh?.35:.8}"${on?' stroke="var(--ink)" stroke-width="2"':''}/>`}
+  const c=[...S0].filter(i=>xPop[i]).length;s.est=c/s.n*200;return `<svg class="xsvg" viewBox="0 0 520 172" role="img" aria-label="Dots for 200 students, with the sample outlined">${h}</svg><p class="xbig">In the sample: ${c} out of ${s.n}</p><p class="xbig">Estimate for the school: ${frH(c,s.n)} × 200 = <b>${dp(s.est)}</b></p>`},
+ note:s=>s.sh?'The real number is 80. A bigger sample chosen at random is usually closer.':'The outlined dots are the students you asked.',
+ tasks:[{q:'Take a sample of 50 students.',ok:s=>s.n===50,a:'Each new sample gives a slightly different estimate.'},{q:'Show the whole school. How close was your estimate to 80?',ok:s=>!!s.sh,a:'An estimate is not exact, but it can be close.'},{q:'Which sample would represent the school best?',o:['50 students chosen at random from every level','50 students from the badminton CCA','5 of your friends'],c:0,why:'It is large enough and like the whole school.',no:{1:'They would nearly all choose badminton.',2:'Too small, and chosen because it is convenient.'}}]};
+CS=[
+['Types of data','<p><b>Categorical</b>: groups or labels, such as colour, CCA or bus number.</p><p><b>Numerical</b>: numbers you count or measure, such as height or number of siblings.</p><p><b>Frequency</b>: how many times a value or category appears.</p>'],
+['Which diagram?','<table><tr><th>Diagram</th><th>Best for</th></tr><tr><td>Bar graph</td><td>comparing categories with one another</td></tr><tr><td>Pie chart</td><td>comparing each category with the whole</td></tr><tr><td>Line graph</td><td>showing a trend over time</td></tr></table>',['bar','pie','line'].map(miniSVG).join('').replace(/^/,'<div style="display:flex;gap:8px;justify-content:center">')+'</div>'],
+['Bar graph','<p>Bars of equal width with spaces between them. The height shows the frequency.</p>@@\\frac{\\text{frequency}}{\\text{total frequency}}\\times100\\%@@<p>Total frequency = sum of all the bars.</p>'],
+['Pie chart','@@\\text{sector angle}=\\frac{\\text{frequency}}{\\text{total frequency}}\\times360^{\\circ}@@<p class="csx">24 out of 54 students</p>@@\\frac{24}{54}\\times360^{\\circ}=160^{\\circ}@@<p>All the angles add up to 360°.</p>'],
+['From an angle back to a frequency','@@\\text{frequency}=\\frac{\\text{angle}}{360^{\\circ}}\\times\\text{total}@@<p class="csx">An angle of 90° with 60 students in total</p>@@\\frac{90}{360}\\times60=15@@'],
+['Line graph','<p>Say the trend: <b>rising</b>, <b>falling</b>, or <b>fluctuating</b>. The steepest line shows the biggest change.</p>@@\\text{percentage change}=\\frac{\\text{change}}{\\text{original}}\\times100\\%@@',miniSVG('line')],
+['Misleading diagrams','<p>1. The vertical axis does not start from 0.</p><p>2. Pictures are enlarged in width <b>and</b> height.</p><p>3. The scale is missing, or the time intervals are uneven.</p><p>4. A 3D pie chart: the front looks bigger.</p><p>5. The title is biased.</p>'],
+['How to write the explanation','<p><b>Feature</b>: say exactly what is wrong.</p><p><b>Effect</b>: say what the reader will wrongly think.</p><p class="csx">“The vertical axis starts from 1.2 million, not 0. The fall in circulation looks much greater than it really is.”</p>'],
+['Pictures: how many times bigger?','<p>If a solid is 3 times as long, 3 times as wide and 3 times as tall:</p>@@\\text{volume}=3^3=27\\text{ times}@@<p>If a flat picture is 3 times as wide and 3 times as tall:</p>@@\\text{area}=3^2=9\\text{ times}@@'],
+['Statistical investigation','<p>1. Pose the question.</p><p>2. Collect the data (survey a <b>sample</b>).</p><p>3. Organise and display the data.</p><p>4. Analyse and interpret the data.</p><p class="csx">A good sample is large enough and chosen at random from the whole population.</p>'],
+['Solve for an unknown','<p>Use a total you know to form an equation.</p><p class="csx">Angles: <i>x</i>°, 2<i>x</i>°, 90° and 120°</p>@@x+2x+90+120=360@@@@3x=150,\\ x=50@@']];
+const tb10=['Walk','Bus','Cycle'],fr10=[24,21,9],an10=[160,140,60];
+const EX={pie:[{m:'easy',f(){const q={kind:'x21',key:'x21',st:{drawn:0},src:'O-Level 2021 Paper 1 Q10',title:'How students travel to school'};
+  q.prompt=`The table shows how some students travel to school. Complete the ${K('pie','pie chart')} to show this information.`;
+  q.board=q2=>pieSVG({title:'Travel to school',secs:tb10.map((n,i)=>({n,a:an10[i],lab:an10[i]+'°'})),noHit:1},{drawn:q2.st.drawn})+ftH([{h:'Travel',cells:tb10.concat('Total')},{h:'Number of students',cells:fr10.concat(q2.st.k>0?54:'?')},{h:'Sector angle',cells:an10.map((a,i)=>q2.st.drawn>i?a+'°':'').concat('360°')}],{sw:1});
+  q.steps=[N({title:`Find the ${K('tfreq','total frequency')}.`,body:'24 + 21 + 9 = [[0]]',ans:[54],hint:'Add the three frequencies.',doneH:'54 students'})].concat(tb10.map((n,i)=>N({title:`Find the sector angle for ${n}.`,body:`${frT(fr10[i],54)} × 360° = [[0]]°`,ans:[an10[i]],hint:'Frequency ÷ total frequency × 360°.',onOk:q2=>{q2.st.drawn=i+1},doneH:`${n}: <b>${an10[i]}°</b>`})));
+  q.finishMsg='Check: 160° + 140° + 60° = 360° ✓';return q}}],
+ mis:[{m:'medium',f(){const q={kind:'x24z',key:'x24z',st:{},src:'2024 Zhonghua Secondary Prelim P2 Q14',title:'Most popular vegetables'};const rows=[['Broccoli',6,26],['Carrot',4,52],['Tomato',3,26]],col=['var(--s3)','var(--s2)','var(--s8)'];
+  const pic=(fix,hot,st={})=>{let h='<text class="ttl" x="230" y="18" text-anchor="middle">Most popular vegetables among students</text>';rows.forEach(([n,c,w],i)=>{const y=38+i*50;h+=`<text class="cl" x="86" y="${y+22}" text-anchor="end">${n}</text>`;for(let j=0;j<c;j++){const W=fix?30:w;h+=`<g transform="translate(${100+j*(W+6)} ${y})">${i===1?`<path d="M0 10Q${W*.15} 0 ${W} 14Q${W*.15} 28 0 20Z" fill="${col[1]}"/><path d="M0 15l-6 -7M0 15l-7 0M0 15l-6 7" stroke="var(--s3)" stroke-width="2.5"/>`:i?`<circle cx="${W/2}" cy="15" r="12" fill="${col[2]}"/><path d="M${W/2-5} 3h10" stroke="var(--s3)" stroke-width="3"/>`:`<circle cx="${W/2-6}" cy="10" r="7" fill="${col[0]}"/><circle cx="${W/2+6}" cy="10" r="7" fill="${col[0]}"/><path d="M${W/2} 12v15" stroke="${col[0]}" stroke-width="6"/>`}</g>`}});
+   h+='<text class="cl" x="230" y="204" text-anchor="middle">Key: each picture represents 20 students</text>';if(hot)h+=[['marks',94,32,250,150,'the pictures'],['title',70,0,320,26,'the title'],['key',90,188,280,24,'the key']].map(([k,x,y,w,hh,a])=>`<rect class="hot${st.bad==='h:'+k?' bad':''}" data-hit="h:${k}" tabindex="0" role="button" aria-label="${a}" x="${x}" y="${y}" width="${w}" height="${hh}" rx="8"/>`).join('');
+   return `<svg class="chart${st.pick?' pick':''}" viewBox="0 0 460 214" role="img" aria-label="Pictogram of vegetables">${h}</svg>`};
+  q.board=q2=>{const s=q2.st;return (s.k>2||s.end)?pairH(pic(0),pic(1)):pic(0,s.k===1,s)};
+  q.prompt='The pictogram shows the most popular vegetables among some students. Explain how the pictogram may be misleading.';
+  q.steps=[N({title:'How many students chose broccoli, and how many chose carrot?',body:'Broccoli: [[0]] &nbsp; Carrot: [[1]]',ans:[120,80],hint:'Count the pictures, then multiply by 20.',doneH:'Broccoli 6 × 20 = 120, carrot 4 × 20 = 80.'}),
+   CL({title:'Click the misleading part.',ok:'h:marks',wrong:h=>h==='h:key'?'The key is correct. Compare the sizes of the pictures.':'The title is fine. Look at the pictures.',hint:'Compare the row for broccoli with the row for carrot.',doneH:'The pictures are not the same size.'}),
+   C({title:'Explain how it misleads the reader.',explain:1,opts:[{h:'The carrot pictures are longer than the others, so the carrot row looks the longest. Readers may think carrot is the most popular, but broccoli is.',ok:1},{h:'There are fewer carrots than broccoli.',why:'That is true, but it is not misleading. Compare the sizes of the pictures.'},{h:'20 students for each picture is too many.',why:'The key is fine as long as every picture is the same size.'}],hint:'Which row looks the longest? Which vegetable has the most students?',model:'The pictures are of different sizes. The carrot row looks longer than the broccoli row, so readers may think that carrot is the most popular vegetable when broccoli is.'})];
+  q.finishMsg='In a pictogram, every picture must be the same size.';return q}},
+  {m:'easy',f(){const o={title:'Credit card spending',cats:['2006','2011','2016'],vals:[18,35,49],min:0,max:60,maj:10,mnr:0,pics:'card',aspect:1.35,yl:['Amount spent','($ billion)'],cols:['var(--s1)','var(--s1)','var(--s1)'],noHit:1,W:560,L:76};const q={kind:'x19',key:'x19',st:{},hotStep:0,fairAt:1,src:'O-Level 2019 Paper 1 Q2',title:'Credit card spending',board:misBoard};
+  q.draw=(q2,hot,st)=>barSVG(Object.assign({},o,{hot}),st);q.fair=()=>barSVG(Object.assign({},o,{pics:null}),{allVals:1});q.fairCap='Bars of equal width: only the height changes.';q.prompt='The diagram uses pictures of a credit card to show the amount spent on credit cards in three years. State one aspect of the diagram that may be misleading, and explain how it may lead to a misinterpretation.';
+  q.steps=[CL({title:'Click the misleading part.',ok:'h:marks',wrong:h=>FEAT_WRONG[h]||'Look at the pictures.',onOk:q2=>{q2.st.hotOk='marks'},hint:'How does each picture grow?',doneH:'The pictures get wider as well as taller.'}),
+   C({title:'Explain how it may be misinterpreted.',explain:1,opts:[{h:'Each card grows in width and height, so its area grows much faster than the amount spent. The increase looks bigger than it really is.',ok:1},{h:'The 2016 amount is wrong.',why:'The heights match the scale. Think about the area of each picture.'},{h:'The years are not equally spaced.',why:'They are 5 years apart each time.'}],hint:'A reader compares the areas of the pictures.',model:'The pictures increase in both width and height, so the area of each picture is not in proportion to the amount spent. Readers may think the increase is much greater than it actually is.'})];
+  q.finishMsg='Pictures should only change in one direction.';return q}}]};
+
+TABS.forEach(t=>{t.blurb.explore=XP[t.id].b;const g=t.gen,E=(typeof EX!=='undefined'&&EX[t.id])||[];if(E.length)t.gen=m=>{const L=E.filter(e=>e.m===m);return L.length&&Math.random()<L.length/(L.length+4)?pick(L).f():g(m)}
+ if(typeof SRC!=='undefined'){const h=t.gen;t.gen=m=>{const q=h(m);if(!q.src&&SRC[q.kind])q.src=SRC[q.kind];return q}}});
+
 /* ================= Test yourself =================
    Each question is worth 10 points, shared equally between its steps.
    On a step: a wrong attempt costs 20% of the step's share (once per step), a hint 40%, the solution 80% (replaces the others).
@@ -1357,7 +1606,7 @@ function tFinish(){const rows=TPLAN.map((p,i)=>{if(TEST.rows[i])return TEST.rows
  $('#tCounts').textContent=`${rows.filter(r=>r.pts>=10).length} full marks · ${rows.filter(r=>r.pts>=5&&r.pts<10).length} at 5 to 9 points · ${rows.filter(r=>r.pts<5).length} at 0 to 4 points${un?` · ${un} not finished`:''}`;
  $('#tTable').innerHTML='<tr><th>#</th><th>Question type</th><th>Question</th><th>Points</th><th>What was used</th></tr>'+rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.label}</td><td>${r.eq}</td><td class="r-${tCls(r.pts)}">${r.pts} / 10</td><td>${r.used.length?tCap(r.used.join(', ')):'Nothing'}</td></tr>`).join('');
  const rv=tRevise(rows);$('#tRevise').innerHTML=rv.map(x=>`<li>${x.h} <button class="link" type="button" data-tab="${x.tab}" data-mode="${x.mode}">Practise this</button></li>`).join('');
- TEST=null;$('#paper').innerHTML='';$('#steps').innerHTML='';tView('result');window.scrollTo({top:0})}
+ TEST=null;$('#paper').innerHTML='';$('#steps').innerHTML='';typeset($('#tResult'));tView('result');window.scrollTo({top:0})}
 function tBack(){TEST=null;tView('none');if(G.saved){G.tab=G.saved.tab;G.mode=G.saved.mode;G.saved=null}newQ()}
 $('#tRevise').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;TEST=null;G.saved=null;G.tab=b.dataset.tab;G.mode=b.dataset.mode;tView('none');newQ();window.scrollTo({top:0})});
 function tLastTxt(){const t=P.lastTest;return t&&t.max?`Last time: ${t.pts} / ${t.max} (${new Date(t.when).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}).`:'Not taken yet.'}
