@@ -257,6 +257,7 @@ math-field.box::part(virtual-keyboard-toggle),math-field.box::part(menu-toggle){
 body.csopen{overflow:hidden}
 .topbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 @media print{body.csopen{overflow:visible}body.csopen>*:not(.cs){display:none!important}.cs{position:static;background:none;padding:0;display:block}.csbox{box-shadow:none;border:0}.csh .row{display:none}.csc{break-inside:avoid}}
+.eyebrow:has(.fr){text-transform:none}
 .xt{font:17px var(--f-math);fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
 #xsvg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}.xh{cursor:grab;touch-action:none}
 .xside p{margin:0}.xside [data-live]{display:grid;gap:10px}.xeq{font:19px/1.7 var(--f-math);overflow-x:auto;padding:4px 12px;border-radius:8px;background:var(--paper);border:1px solid var(--line)}
@@ -354,11 +355,18 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(cmd==='deleteBackward')f.value=f.value.slice(0,-1);else if(!cmd)f.value+=k[3];f.focus()}
  f.classList.remove('bad')});
 if(MB_ON())document.addEventListener('focusin',e=>{const f=e.target;if(f&&f.tagName==='MATH-FIELD'&&!f._mbSet){f._mbSet=1;try{f.menuItems=[];f.inlineShortcuts=Object.assign({},f.inlineShortcuts,{'*':'\\times'})}catch(_){}}});
+/* typing a calculation: a slash after sin 30 takes the whole term as the numerator, sin^-1 then ( leaves the power, and a space never leaves a fraction */
+const MB_FR='\\\\frac(?:\\{(?:[^{}]|\\{[^{}]*\\})*\\}|[^{}\\\\])(?:\\{(?:[^{}]|\\{[^{}]*\\})*\\}|[^{}\\\\])';
+const MB_TERM=new RegExp('^(.*?)((?:\\d+(?:\\.\\d+)?|\\\\times|\\\\cdot|\\s|'+MB_FR+')*\\\\(?:sin|cos|tan)(?:\\^\\{-1\\})?\\s*(?:\\d+(?:\\.\\d+)?|\\\\left\\([^()]*\\\\right\\)|\\([^()]*\\))(?:\\^\\{?\\\\circ\\}?|°)?)$');
+document.addEventListener('keydown',e=>{const f=e.target;if(!f||f.tagName!=='MATH-FIELD'||e.ctrlKey||e.metaKey||e.altKey)return;const stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
+ if(e.key===' '){stop();return}
+ if(e.key==='('&&/\\(?:sin|cos|tan)\^\{-1\}$/.test(f.value)&&f.selectionIsCollapsed){f.position=f.lastOffset;return}
+ if(e.key==='/'&&f.selectionIsCollapsed&&f.position===f.lastOffset){const m=MB_TERM.exec(f.value);if(m){stop();f.setValue(`${m[1]}\\frac{${m[2].trim()}}{\\placeholder{}}`,{selectionMode:'placeholder'});f.dispatchEvent(new Event('input',{bubbles:true}))}}},true);
 /* returns {v} (NaN if it cannot be read), empty, plain (just one number) and s (the number as typed) */
 function mbEval(src){
  let s=String(src==null?'':src).replace(/\\placeholder(\[[^\]]*\])?\{[^{}]*\}/g,'').replace(/[−–—]/g,'-').replace(/\\(?:left|right|displaystyle|bigl?|bigr?)(?![a-zA-Z])/g,'').replace(/\\(?:lparen|lbrack)(?![a-zA-Z])/g,'(').replace(/\\(?:rparen|rbrack)(?![a-zA-Z])/g,')')
-  .replace(/\\(?:text|mathrm|mathit|operatorname)\{\s*(?:cm|mm|km|m|kg|g|ml|l|litres?)\s*\}(\^\{?[23]\}?)?/gi,'').replace(/\\operatorname\{([a-z]+)\}/g,'\\$1').replace(/\{,\}/g,'').replace(/,/g,'')
-  .replace(/\^\{?\\circ\}?|\\degree|°/g,'').replace(/\\(?:times|cdot|ast)(?![a-zA-Z])|[×·∗]/g,'*').replace(/\\div(?![a-zA-Z])|÷/g,'/').replace(/\\[,;:! ]|~|\$/g,' ').replace(/π|(?<![\\a-z])pi/g,'\\pi ')
+  .replace(/\\operatorname\{\\(?:mathrm|text)\{([^{}]*)\}\}/g,'\\mathrm{$1}').replace(/\\(?:text|mathrm|mathit|operatorname)\{\s*(?:cm|mm|km|m|kg|g|ml|l|litres?)\s*\}(\^\{?[23]\}?)?/gi,'').replace(/\\operatorname\{([a-z]+)\}/g,'\\$1').replace(/\{,\}/g,'').replace(/,/g,'')
+  .replace(/\^\{?\\circ\}?|\\degree|°/g,'').replace(/\\(?:times|cdot|ast)(?![a-zA-Z])|[×·∗]/g,'*').replace(/\\div(?![a-zA-Z])|÷/g,'/').replace(/\\[,;:! ]|~|\$/g,' ').replace(/\\colon(?![a-zA-Z])|:/g,'/').replace(/π|(?<![\\a-z])pi/g,'\\pi ')
   .replace(/√/g,'sqrt').replace(/∛/g,'cbrt').replace(/²/g,'^2').replace(/³/g,'^3').replace(/½/g,'\\frac12').replace(/(?<![\\a-z])(a?sin|a?cos|a?tan|sqrt|cbrt)/g,'\\$1');
  const eq=s.split(/=|\\approx/).map(x=>x.trim()).filter(Boolean);s=(eq.length?eq[eq.length-1]:'').replace(/(?<=[\d)}\s])(?:cm|mm|km|kg|ml|litres?|m|g|l)(\^\{?[23]\}?)?\s*$/i,'').replace(/\s+/g,' ').trim();
  if(!s)return{v:NaN,empty:true};
@@ -397,7 +405,7 @@ function judge(str,ans,acc){const p=parseNum(str);if(p.empty)return{empty:true};
  if(acc==='near1'){if(d<=1.01)return{ok:true};return{wrong:true}}
  if(acc==='money'){if(d<0.5)return{ok:true};if(rel<0.02)return{close:true,msg:'Close. Check the rounding the question asks for.'};return{wrong:true}}
  if(acc==='5sf'||acc==='4sf'){const sf=!p.plain?9:String(p.s).replace(/[^\d.]/g,'').replace('.','').replace(/^0+/,'').length;const need=acc==='5sf'?4:3;if((rel<=0.0025||d<=0.0006)&&sf<need&&d>1e-9)return{close:true,msg:'Right value, but give it to 5 significant figures. You use it again later, so only round the final answer.'};if(rel<=0.0025||d<=0.0006)return{ok:true};if(rel<0.03)return{close:true,msg:'Close, but not accurate enough. Keep more digits (at least 4 significant figures) here.'};return{wrong:true}}
- const unit=10**(Math.floor(Math.log10(Math.max(Math.abs(ans),1e-9)))-2);if(rel<=0.003||d<=0.6*unit)return{ok:true};
+ const unit=10**(Math.floor(Math.log10(Math.max(Math.abs(ans),1e-9)))-2);if(rel<=0.003||d<=0.6*unit){const w=ans.toPrecision(3);if(p.plain&&!w.includes('e')&&Math.abs(v-w)>1e-9&&String(p.s).replace('.','').replace(/^[-0]+/,'').length<3)return{close:true,msg:'Close. Give your answer to 3 significant figures.'};return{ok:true}}
  if(rel<0.03)return{close:true,msg:'Close. Give your answer to 3 significant figures, and keep more digits in the middle of your working.'};
  return{wrong:true}}
 
@@ -1634,19 +1642,19 @@ rules:[
  {id:'two',name:'Same sine, two angles',init:()=>({t:40}),
   svg(s){const O=[280,320],r=210,p=t=>[O[0]+r*cd(t),O[1]-r*sd(t)],t=s.t,P=p(t),Q=p(180-t);
    return xl([45,320],[515,320])+`<path d="M70 320A210 210 0 0 1 490 320" fill="none" ${DASH}/>`+xl(O,P,'stroke="var(--c2)" stroke-width="3"')+xl(O,Q,'stroke="var(--c1)" stroke-width="3"')+xl(P,[P[0],320],'stroke="var(--c3)" stroke-width="3"')+xl(Q,[Q[0],320],'stroke="var(--c3)" stroke-width="3"')+xl(P,Q,DASH)
-    +xa(O,0,t,40,fDeg(t),'var(--c2)',66)+xa(O,0,180-t,74,'','var(--c1)')+xt([O[0]-62*cd(t/2+8)*.9,O[1]-96*sd(clp(90+t/2,100,150))-4],fDeg(180-t),'fill="var(--c1)"')+xt([P[0]+(t<80?22:26),(P[1]+320)/2],'sin','fill="var(--c3)"')+xt([Q[0]-24,(Q[1]+320)/2],'sin','fill="var(--c3)"')+xh(P)},
+    +xa(O,0,t,40,fDeg(t),'var(--c2)',66)+xa(O,0,180-t,74,'','var(--c1)')+xt([O[0]-62*cd(t/2+8)*.9,O[1]-96*sd(clp(90+t/2,100,150))-4],t>82?'':fDeg(180-t),'fill="var(--c1)"')+xt([P[0]+(t<80?22:26),(P[1]+320)/2],'sin','fill="var(--c3)"')+xt([Q[0]-24,(Q[1]+320)/2],'sin','fill="var(--c3)"')+xh(P)},
   read(s){const t=s.t;return`<table class="xtab"><tr><th></th><th>${fDeg(t)}</th><th>${fDeg(180-t)}</th></tr><tr><th>sin</th><td>${sfx(sd(t),4)}</td><td>${sfx(sd(t),4)}</td></tr><tr><th>cos</th><td>${t===90?'0':sfx(cd(t),4)}</td><td>${t===90?'0':sfx(-cd(t),4)}</td></tr></table>`},
   side:s=>`<p>Drag the point. Both radii reach the same height, so both angles have the <b>same sine</b>.</p>${xs('t','Angle',5,90,1,s.t,'°')}<div data-live></div>`+xi(`sin(180° − θ) = sin θ but cos(180° − θ) = −cos θ. Your calculator’s sin<sup>−1</sup> only gives the acute angle. If the question says the angle is <b>obtuse</b>, use 180° − (calculator answer). cos<sup>−1</sup> gives an obtuse angle by itself.`),
   drag(p,s){let a=Math.round(Math.atan2(320-p[1],p[0]-280)/D2R);if(a<-90)a=180;a=clp(a,0,180);if(a>90)a=180-a;s.t=clp(a,5,90)}}],
 area:[
  {id:'half',name:'Where ½ab sin C comes from',init:()=>({C:50,seen:{}}),
-  svg(s){const C=[170,250],u=34,B=[C[0]+8*u,250],A=[C[0]+6*u*cd(s.C),250-6*u*sd(s.C)],H=[A[0],250];const gx=t=>60+t*2.44,gy=v=>385-v*3.6;let g='';for(let t=0;t<=180;t+=3)g+=(t?'L':'M')+gx(t).toFixed(1)+' '+gy(24*sd(t)).toFixed(1);
+  svg(s){const C=[215,250],u=30,B=[C[0]+8*u,250],A=[C[0]+6*u*cd(s.C),250-6*u*sd(s.C)],H=[A[0],250];const gx=t=>60+t*2.44,gy=v=>385-v*3.6;let g='';for(let t=0;t<=180;t+=3)g+=(t?'L':'M')+gx(t).toFixed(1)+' '+gy(24*sd(t)).toFixed(1);
    return xpg([A,B,C],'fill="var(--c2)" fill-opacity=".18" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"')+(H[0]<C[0]?xl(H,C,DASH):'')+xl(A,H,'stroke="var(--c3)" stroke-width="2.6" stroke-dasharray="7 5"')+xa(C,0,s.C,28,fDeg(s.C),'var(--c1)',54)
     +xt([C[0]-6,C[1]+20],V_x('C'))+xt([B[0]+14,B[1]+16],V_x('B'))+xt([(C[0]+B[0])/2+20,272],V_x('a')+' = 8 cm')+xt([(A[0]+C[0])/2-34*sd(s.C)-6,(A[1]+C[1])/2-30*cd(s.C)],V_x('b')+' = 6 cm')
     +`<path d="${g}" fill="none" stroke="var(--c2)" stroke-width="2.4"/><path d="M60 385H505M${gx(90)} 385v-88" stroke="var(--ink-soft)" fill="none" stroke-dasharray="4 4"/><circle cx="${gx(s.C)}" cy="${gy(24*sd(s.C))}" r="7" fill="var(--c2)"/>`+xt([40,300],'area','font-size="13"')+xt([gx(90)+16,397],'90°','font-size="13"')+xh(A)},
   read(s){const h=6*sd(s.C),v=24*sd(s.C);return xeq(`height = 6 sin ${fDeg(s.C)} = ${sfx(h,3)} cm`)+xeq(`Area = ${FR(1,2)} × 8 × ${sfx(h,3)} = ${sfx(v,3)} cm<sup>2</sup>`)+(s.C===90?xgo('The area is largest when the two sides are <b>perpendicular</b>, because sin 90° = 1.'):`<p>${fDeg(180-s.C)} would give the same area. Try it.</p>`)},
   side:s=>`<p>The two sides stay the same length. Drag ${V_('A')} and watch the height, the area and the point on the graph.</p>${xs('C','Angle C',10,170,1,s.C,'°')}<div data-live></div>`+xi(`Area = ${FR(1,2)} × base × height = ${FR(1,2)}${V_('ab')} sin ${V_('C')}. ${V_('C')} must be the angle <b>between</b> the two sides. When you work backwards from an area there can be two angles, one acute and one obtuse.`),
-  drag(p,s){let a=Math.round(Math.atan2(250-p[1],p[0]-170)/D2R);if(a<-90)a=170;a=clp(a,10,170);s.C=Math.abs(a-90)<2?90:a}},
+  drag(p,s){let a=Math.round(Math.atan2(250-p[1],p[0]-215)/D2R);if(a<-90)a=170;a=clp(a,10,170);s.C=Math.abs(a-90)<2?90:a}},
  {id:'perp',name:'Shortest distance',init:()=>({k:.15}),
   svg(s){const A=[60,310],B=[500,310],C=[330,90],D=[A[0]+(B[0]-A[0])*s.k,310],on=Math.abs(D[0]-C[0])<1.5;
    return xpg([A,B,C],'fill="var(--acc)" fill-opacity=".08" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"')+xl(C,D,`stroke="${on?'var(--ok)':'var(--sel)'}" stroke-width="4"`)+(on?xr(D,[-1,0],[0,-1]):'')+xt([48,332],V_x('A'))+xt([512,332],V_x('B'))+xt([330,74],V_x('C'))+xt([D[0],348],V_x('D'))+xh(D)},
@@ -1662,10 +1670,10 @@ elev:[
   side:s=>`<p>Drag the person towards the building. What happens to the angle of elevation?</p>${xs('h','Height of building',12,55,1,s.h,' m')}<div data-live></div>`+xi('Both angles start from a <b>horizontal</b> line. They are equal because the two horizontal lines are parallel (alternate angles). The angle of depression is <b>not</b> the angle between the line of sight and the wall.'),
   drag(p,s){s.x=440-5.2*Math.round((440-clp(p[0],30,398))/5.2)}},
  {id:'eye',name:'Remember the eye level',init:()=>({e:1.6,t:40}),
-  svg(s){const g=350,k=15,ex=120,T=[430,g-(s.e+20*td(s.t))*k*.66],E=[ex,g-s.e*k];const y=E[1],top=E[1]-310*td(s.t)*.66;
-   return`<rect x="0" y="${g}" width="560" height="50" fill="var(--earth)" fill-opacity=".35"/>`+xl([10,g],[550,g])+xl(E,[ex,g],'stroke="var(--c1)" stroke-width="6"')+`<circle cx="${ex}" cy="${y-9}" r="9" fill="var(--c1)"/>`+xl([430,g],[430,top],'stroke="var(--ink)" stroke-width="5"')+xl(E,[430,y],DASH)+xl(E,[430,top],'stroke="var(--sel)" stroke-width="3"')+xl([452,y],[452,g],'stroke="var(--c1)" stroke-width="4"')+xl([452,top],[452,y],'stroke="var(--c2)" stroke-width="4"')+xt([495,(top+y)/2+5],sfx(20*td(s.t),3)+' m','fill="var(--c2)"')+xt([495,(y+g)/2+6],s.e+' m','fill="var(--c1)"')+xt([275,g+24],'20 m')+xa(E,0,xdir(E,[430,top]),52,'','var(--c2)')+xt([ex+98,y-12],fDeg(s.t),'fill="var(--c2)"')+xr([430,y],[-1,0],[0,-1])},
+  svg(s){const g=350,k=11,ex=110,wx=ex+20*k,E=[ex,g-s.e*k],y=E[1],top=y-20*td(s.t)*k;
+   return`<rect x="0" y="${g}" width="560" height="50" fill="var(--earth)" fill-opacity=".35"/>`+xl([10,g],[550,g])+xl(E,[ex,g],'stroke="var(--c1)" stroke-width="6"')+`<circle cx="${ex}" cy="${y-9}" r="9" fill="var(--c1)"/>`+xl([wx,g],[wx,top],'stroke="var(--ink)" stroke-width="5"')+xl(E,[wx,y],DASH)+xl(E,[wx,top],'stroke="var(--sel)" stroke-width="3"')+xl([wx+22,y],[wx+22,g],'stroke="var(--c1)" stroke-width="4"')+xl([wx+22,top],[wx+22,y],'stroke="var(--c2)" stroke-width="4"')+xt([wx+62,(top+y)/2+5],sfx(20*td(s.t),3)+' m','fill="var(--c2)"')+xt([wx+62,(y+g)/2+6],s.e+' m','fill="var(--c1)"')+xt([ex+10*k,g+24],'20 m')+xa(E,0,xdir(E,[wx,top]),52,'','var(--c2)')+xt([ex+82,y-10],fDeg(s.t),'fill="var(--c2)"')+xr([wx,y],[-1,0],[0,-1])},
   read:s=>xeq(`20 tan ${fDeg(s.t)} = ${sfx(20*td(s.t),5)} m`)+xeq(`Height = ${sfx(20*td(s.t),5)} + ${s.e} = ${sfx(20*td(s.t)+s.e,3)} m`),
-  side:s=>`<p>The right-angled triangle starts at the person’s <b>eyes</b>, not at the ground.</p>${xs('t','Angle of elevation',15,50,1,s.t,'°')}${xs('e','Eye level',0,3,.1,s.e,' m')}<div data-live></div>`+xi('Use tan to find the part above eye level, then add the eye level at the end.')}],
+  side:s=>`<p>The right-angled triangle starts at the person’s <b>eyes</b>, not at the ground.</p>${xs('t','Angle of elevation',15,50,1,s.t,'°')}${xs('e','Eye level',0.5,3,.1,s.e,' m')}<div data-live></div>`+xi('Use tan to find the part above eye level, then add the eye level at the end.')}],
 bear:[
  {id:'turn',name:'Bearings there and back',init:()=>({b:60,go:0}),
   svg(s){const A=[280,215],r=140,B=[A[0]+r*sd(s.b),A[1]-r*cd(s.b)],bk=(s.b+180)%360;const cw=(v,b,R,c)=>xa(v,90-b,90,R,'',c);const N=(p)=>xl([p[0],p[1]+30],[p[0],p[1]-62],'stroke="var(--ink-soft)" stroke-width="1.8"')+`<path d="M${p[0]-5} ${p[1]-54}l5 -9l5 9" fill="none" stroke="var(--ink-soft)" stroke-width="1.8"/>`+xt([p[0],p[1]-68],'N','font-size="14"');
@@ -1676,9 +1684,9 @@ bear:[
   drag(p,s){let b=(Math.round(Math.atan2(p[0]-280,215-p[1])/D2R)+360)%360;s.b=b}},
  {id:'inside',name:'Angle inside the triangle',init:()=>({p:50,q:140}),
   svg(s){const A=[110,250],r=165,B=[A[0]+r*sd(s.p),A[1]-r*cd(s.p)],r2=150,C=[B[0]+r2*sd(s.q),B[1]-r2*cd(s.q)];const N=p=>xl([p[0],p[1]+46],[p[0],p[1]-56],'stroke="var(--ink-soft)" stroke-width="1.8"')+`<path d="M${p[0]-5} ${p[1]-48}l5 -9l5 9" fill="none" stroke="var(--ink-soft)" stroke-width="1.8"/>`+xt([p[0],p[1]-62],'N','font-size="14"');
-   return xpg([A,B,C],'fill="var(--acc)" fill-opacity=".08" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"')+N(A)+N(B)+xa(A,90-s.p,90,34,fDeg(s.p),'var(--c2)',56)+xa(B,270-s.p-0,270,30,'','var(--c2)')+xa(B,270,450-s.q,38,'','var(--c4)')+xt([A[0]-16,A[1]+18],V_x('A'))+xt([B[0]-18,B[1]-6],V_x('B'))+xt([C[0]+16,C[1]+14],V_x('C'))},
+   return xpg([A,B,C],'fill="var(--acc)" fill-opacity=".08" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"')+N(A)+N(B)+xa(A,90-s.p,90,34,fDeg(s.p),'var(--c2)',62)+xa(B,270-s.p-0,270,30,'','var(--c2)')+xa(B,270,450-s.q,38,'','var(--c4)')+xt([A[0]-16,A[1]+18],V_x('A'))+xt([B[0]-18,B[1]-6],V_x('B'))+xt([C[0]+16,C[1]+14],V_x('C'))},
   read(s){return xeq(`<span style="color:var(--c2)">alternate angle at ${V_('B')} = ${fDeg(s.p)}</span>`)+xeq(`<span style="color:var(--c4)">180° − ${fDeg(s.q)} = ${fDeg(180-s.q)}</span>`)+xeq(`∠${V_('ABC')} = ${fDeg(s.p)} + ${fDeg(180-s.q)} = ${fDeg(s.p+180-s.q)}`)},
-  side:s=>`<p>A ship sails from ${V_('A')} to ${V_('B')}, then turns to ${V_('C')}. Extend the North line below ${V_('B')} to split ∠${V_('ABC')} into two parts.</p>${xs('p','Bearing of B from A',20,80,1,s.p,'°')}${xs('q','Bearing of C from B',100,170,1,s.q,'°')}<div data-live></div>`+xi(`Now you know two sides and the angle between them, so the cosine rule gives ${V_('AC')}.`)}],
+  side:s=>`<p>A ship sails from ${V_('A')} to ${V_('B')}, then turns to ${V_('C')}. Extend the North line below ${V_('B')} to split ∠${V_('ABC')} into two parts.</p>${xs('p','Bearing of B from A',25,80,1,s.p,'°')}${xs('q','Bearing of C from B',100,170,1,s.q,'°')}<div data-live></div>`+xi(`If you also know ${V_('AB')} and ${V_('BC')}, you have two sides and the angle between them, so the cosine rule gives ${V_('AC')}.`)}],
 td:[
  {id:'box',name:'Pull a triangle out of a cuboid',init:()=>({r:28,t:1}),
   svg(s){const {P,q}=xbox(s.r),E=[['A','B'],['B','C'],['C','D'],['D','A'],['E','F'],['F','G'],['G','H'],['H','E'],['A','E'],['B','F'],['C','G'],['D','H']],T=XTRI[s.t];
@@ -1721,7 +1729,7 @@ const XQ=[{p:[[80,320],[480,320],[330,90]],s:['?','','9 m'],a:['48°','','71°']
  {p:[[110,320],[460,320],[110,90]],s:['13 cm','?','11 cm'],a:['90','',''],r:'pyth',w:'Right-angled, three sides, no other angle involved.'},
  {p:[[70,310],[490,310],[210,100]],s:['','5 m','9 m'],a:['56°','',''],area:'Area = ?',t:'You need the area.',r:'area',w:'Two sides and the included angle give the area directly.'},
  {p:[[80,320],[490,320],[400,130]],s:['5 cm','9 cm',''],a:['','74°','?'].map((x,i)=>i===2?'':x).map((x,i)=>i===0?'?':x),r:'sine',w:'9 cm and 74° are a complete pair, and 5 cm is opposite the angle you want.'},
- {p:[[120,320],[500,320],[70,120]],s:['','8 m','14 m'],a:['?','',''],area:'Area = 50 m²',t:'You know the area and need the angle.',r:'area',w:`Put the area into the formula: ${FR(1,2)} × 8 × 14 × sin θ = 50. This angle is obtuse, so remember 180° − θ.`}];
+ {p:[[120,320],[500,320],[70,120]],s:['','8 m','14 m'],a:['?','',''],area:'Area = 50 m²',t:'You know the area and need the obtuse angle.',r:'area',w:`Put the area into the formula: ${FR(1,2)} × 8 × 14 × sin θ = 50. This angle is obtuse, so remember 180° − θ.`}];
 const XWHY={sine:'The sine rule needs a complete pair: a side and the angle <b>opposite</b> it.',cos:'The cosine rule is for two sides and the angle between them, or three sides, when nothing simpler works. Go through the list below.',area:'Is this question about area? Look at what you know and what you want.',right:'SOH-CAH-TOA needs a <b>right-angled</b> triangle, one angle and two sides.',pyth:'Pythagoras’ theorem needs a <b>right-angled</b> triangle and only links the three sides.'};
 const exCur=()=>{const L=EXL[ST.tab];return L.find(c=>c.id===EXD.card[ST.tab])||L[0]};
 function renderExplore(){const L=EXL[ST.tab],c=exCur();if(EXD.id!==ST.tab+c.id||!EXD.s){EXD.id=ST.tab+c.id;EXD.s=c.init()}
@@ -1825,11 +1833,12 @@ function tGo(j){if(!TEST||j===TEST.i||j<0||j>=TEST.plan.length)return;const fin=
  TEST.i=j;const sl=TEST.slots[j];if(!sl){tQuestion();window.scrollTo({top:0});return}
  const pl=TEST.plan[j];ST.tab=pl.tab;ST.mode=pl.mode;ST.q=sl.q;ST.cur=sl.cur;ST.known=sl.known;ST.ps=sl.ps;ST.tmp=null;TEST.help=sl.help;
  renderAll();const f2=$('fin');if(f2&&sl.typed)f2.value=sl.typed;tDots();window.scrollTo({top:0})}
+const tPlain=h=>h.replace(/<span class="fr">.*?<\/span><\/span>/g,'<span class="fr"><span>1</span><span>2</span></span>').replace(/<[^>]+>/g,'');
 function tDots(){if(!TEST)return;const done=!!TEST.rows[TEST.i];
  $('tLabel').textContent=`${TEST.short} · Question ${TEST.i+1} of ${TEST.plan.length}`;
  $('tDots').innerHTML=TEST.plan.map((t,j)=>{const r=TEST.rows[j];const sl=tSlotOf(j);const c=r?tCls(r.pts):sl?'seen':'';
   const st=r?`${r.pts} out of 10`:sl?'started':'not started';
-  return`<span class="tdot ${c} ${j===TEST.i?'now':''}" role="button" tabindex="0" data-j="${j}" aria-label="Question ${j+1}: ${t.label}, ${st}" title="${t.label}${r?` (${r.pts} / 10)`:''}">${j+1}</span>`}).join('');
+  return`<span class="tdot ${c} ${j===TEST.i?'now':''}" role="button" tabindex="0" data-j="${j}" aria-label="Question ${j+1}: ${tPlain(t.label)}, ${st}" title="${tPlain(t.label)}${r?` (${r.pts} / 10)`:''}">${j+1}</span>`}).join('');
  $('tPrev').disabled=TEST.i===0;$('tNextQ').disabled=TEST.i===TEST.plan.length-1;$('tHint').disabled=done;$('tShow').disabled=done}
 function tHelp(kind){if(!TEST||TEST.rows[TEST.i])return;const p=ST.q.parts[ST.cur],ps=ST.ps[ST.cur];if(!p)return;
  const gate=p.ra&&!ps.raDone,k=ST.cur+(gate?'g':'a');const h=TEST.help[k]=TEST.help[k]||{};

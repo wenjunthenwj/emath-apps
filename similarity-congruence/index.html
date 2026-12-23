@@ -367,7 +367,7 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a||1};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function nf(x){if(Math.abs(x-Math.round(x))<1e-9)return String(Math.round(x));return String(+x.toFixed(3))}
+function nf(x){if(Math.abs(x-Math.round(x))<1e-9)return String(Math.round(x));return String(Math.abs(x)<1?+x.toPrecision(4):+x.toFixed(3))}
 function fracH(n,d){if(d===1)return String(n);return`<span class="fr"><i>${n}</i><i>${d}</i></span>`}
 function ratH(n,d){const g=gcd(n,d);n/=g;d/=g;return fracH(n,d)}
 const FR=(a,b)=>`<span class="fr"><i>${a}</i><i>${b}</i></span>`;
@@ -397,11 +397,18 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(cmd==='deleteBackward')f.value=f.value.slice(0,-1);else if(!cmd)f.value+=k[3];f.focus()}
  f.classList.remove('bad')});
 if(MB_ON())document.addEventListener('focusin',e=>{const f=e.target;if(f&&f.tagName==='MATH-FIELD'&&!f._mbSet){f._mbSet=1;try{f.menuItems=[];f.inlineShortcuts=Object.assign({},f.inlineShortcuts,{'*':'\\times'})}catch(_){}}});
+/* typing a calculation: a slash after sin 30 takes the whole term as the numerator, sin^-1 then ( leaves the power, and a space never leaves a fraction */
+const MB_FR='\\\\frac(?:\\{(?:[^{}]|\\{[^{}]*\\})*\\}|[^{}\\\\])(?:\\{(?:[^{}]|\\{[^{}]*\\})*\\}|[^{}\\\\])';
+const MB_TERM=new RegExp('^(.*?)((?:\\d+(?:\\.\\d+)?|\\\\times|\\\\cdot|\\s|'+MB_FR+')*\\\\(?:sin|cos|tan)(?:\\^\\{-1\\})?\\s*(?:\\d+(?:\\.\\d+)?|\\\\left\\([^()]*\\\\right\\)|\\([^()]*\\))(?:\\^\\{?\\\\circ\\}?|°)?)$');
+document.addEventListener('keydown',e=>{const f=e.target;if(!f||f.tagName!=='MATH-FIELD'||e.ctrlKey||e.metaKey||e.altKey)return;const stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
+ if(e.key===' '){stop();return}
+ if(e.key==='('&&/\\(?:sin|cos|tan)\^\{-1\}$/.test(f.value)&&f.selectionIsCollapsed){f.position=f.lastOffset;return}
+ if(e.key==='/'&&f.selectionIsCollapsed&&f.position===f.lastOffset){const m=MB_TERM.exec(f.value);if(m){stop();f.setValue(`${m[1]}\\frac{${m[2].trim()}}{\\placeholder{}}`,{selectionMode:'placeholder'});f.dispatchEvent(new Event('input',{bubbles:true}))}}},true);
 /* returns {v} (NaN if it cannot be read), empty, plain (just one number) and s (the number as typed) */
 function mbEval(src){
  let s=String(src==null?'':src).replace(/\\placeholder(\[[^\]]*\])?\{[^{}]*\}/g,'').replace(/[−–—]/g,'-').replace(/\\(?:left|right|displaystyle|bigl?|bigr?)(?![a-zA-Z])/g,'').replace(/\\(?:lparen|lbrack)(?![a-zA-Z])/g,'(').replace(/\\(?:rparen|rbrack)(?![a-zA-Z])/g,')')
-  .replace(/\\(?:text|mathrm|mathit|operatorname)\{\s*(?:cm|mm|km|m|kg|g|ml|l|litres?)\s*\}(\^\{?[23]\}?)?/gi,'').replace(/\\operatorname\{([a-z]+)\}/g,'\\$1').replace(/\{,\}/g,'').replace(/,/g,'')
-  .replace(/\^\{?\\circ\}?|\\degree|°/g,'').replace(/\\(?:times|cdot|ast)(?![a-zA-Z])|[×·∗]/g,'*').replace(/\\div(?![a-zA-Z])|÷/g,'/').replace(/\\[,;:! ]|~|\$/g,' ').replace(/π|(?<![\\a-z])pi/g,'\\pi ')
+  .replace(/\\operatorname\{\\(?:mathrm|text)\{([^{}]*)\}\}/g,'\\mathrm{$1}').replace(/\\(?:text|mathrm|mathit|operatorname)\{\s*(?:cm|mm|km|m|kg|g|ml|l|litres?)\s*\}(\^\{?[23]\}?)?/gi,'').replace(/\\operatorname\{([a-z]+)\}/g,'\\$1').replace(/\{,\}/g,'').replace(/,/g,'')
+  .replace(/\^\{?\\circ\}?|\\degree|°/g,'').replace(/\\(?:times|cdot|ast)(?![a-zA-Z])|[×·∗]/g,'*').replace(/\\div(?![a-zA-Z])|÷/g,'/').replace(/\\[,;:! ]|~|\$/g,' ').replace(/\\colon(?![a-zA-Z])|:/g,'/').replace(/π|(?<![\\a-z])pi/g,'\\pi ')
   .replace(/√/g,'sqrt').replace(/∛/g,'cbrt').replace(/²/g,'^2').replace(/³/g,'^3').replace(/½/g,'\\frac12').replace(/(?<![\\a-z])(a?sin|a?cos|a?tan|sqrt|cbrt)/g,'\\$1');
  const eq=s.split(/=|\\approx/).map(x=>x.trim()).filter(Boolean);s=(eq.length?eq[eq.length-1]:'').replace(/(?<=[\d)}\s])(?:cm|mm|km|kg|ml|litres?|m|g|l)(\^\{?[23]\}?)?\s*$/i,'').replace(/\s+/g,' ').trim();
  if(!s)return{v:NaN,empty:true};
@@ -1448,8 +1455,8 @@ VOL.coneTurn=d=>{
    {h:`${PR(FR('h',H))}³ = ${FR(nf(Va),Vc)}`,ok:true,fb:'Volume ratio = (length ratio)³, comparing the air cone with the whole container.'},
    {h:`${FR('h',H)} = ${FR(nf(Va),Vc)}`,ok:false,fb:'Volumes do not scale like lengths. The volume ratio is the cube of the length ratio.'},
    {h:`${PR(FR('h',H))}³ = ${FR(nf(Vw),Vc)}`,ok:false,fb:'The water no longer forms a cone. It is the air at the top that makes a cone similar to the container.'}])},
-  {t:'num',q:'Take the cube root. Give your answer correct to 3 significant figures.',pre:'h =',unit:'cm',val:ha,tol:.004,ok:`h = ${H} × ${radH(3,FR(an,ad))} = ${sf3(ha)} cm`},
-  {t:'num',q:'The water fills the rest of the height.',pre:'Depth of water =',unit:'cm',val:dep,tol:.02,ok:`Depth of water = ${H} − ${sf3(ha)} = ${sf3(dep)} cm`}];
+  {t:'num',q:'Take the cube root. Keep 5 significant figures, because you use this value again.',pre:'h =',unit:'cm',val:ha,tol:.004,ok:`h = ${H} × ${radH(3,FR(an,ad))} = ${Number(ha.toPrecision(5))} cm`},
+  {t:'num',q:'The water fills the rest of the height. Give the depth correct to 3 significant figures.',pre:'Depth of water =',unit:'cm',val:dep,tol:Math.max(.004,Math.abs(dep-(H-sf3(ha)))/dep+.002),ok:`Depth of water = ${H} − ${Number(ha.toPrecision(5))} = ${sf3(dep)} cm (to 3 s.f.)`}];
  return{kind:'vol',title:'Water in a cone, turned over',src:'O-Level style',text:[`A container is a right circular cone of height ${H} cm and volume ${Vc} cm³. It is held with its vertex pointing downwards and its axis vertical.`,`Water is poured in until the depth of the water is ${nf(h)} cm.`],
   ask:'(a) Find the volume of water in the container.<br>(b) The container is sealed and turned upside down so that its vertex points upwards. Find the new depth of the water, correct to 3 significant figures.',
   coneTurn:{t:p/q,a:ha/H,labH:H+' cm',labh:nf(h)+' cm'},steps:st}};
@@ -2261,8 +2268,8 @@ function checkStep(){const q=ST.q,ps=ST.ps,k=ps.bk;
   if(ps.rinv!=null&&ps.lines.some(l=>q.facts[l].k==='ratio')&&inv!==ps.rinv){if(TEST)tWrong();ps.msg={w:'build',c:'bad',h:`Keep the same triangle on top in every ratio. Your first ratio has ${inv?'the second':'the first'} triangle's side on top.`};return}
   const inp=$('#rin'),v=evalExpr(inp?inp.value:''),want=inv?1/f.val:f.val;ps.rv=inp?inp.value:'';
   if(!isFinite(v)){ps.msg={w:'build',c:'bad',h:'The sides match. Now type the value of the ratio, for example 3/2.'};return}
-  if(close(v,1/want,1e-6)&&!close(v,want,1e-6)){if(TEST)tWrong();ps.msg={w:'build',c:'bad',h:'That value is upside down. Divide the top side by the bottom side.'};return}
-  if(!close(v,want,1e-6)){if(TEST)tWrong();ps.msg={w:'build',c:'bad',h:fmt(`Not quite. Find {${ps.sl[0]}} and {${ps.sl[1]}} from the diagram (you may need to add two lengths), then divide.`,q)};return}
+  if(close(v,1/want)&&!close(v,want)){if(TEST)tWrong();ps.msg={w:'build',c:'bad',h:'That value is upside down. Divide the top side by the bottom side.'};return}
+  if(!close(v,want)){if(TEST)tWrong();ps.msg={w:'build',c:'bad',h:fmt(`Not quite. Find {${ps.sl[0]}} and {${ps.sl[1]}} from the diagram (you may need to add two lengths), then divide.`,q)};return}
   ps.rinv=inv;ps.lines.push(fi);ps.rvals[fi]=v;resetBuild();ps.msg={w:'build',c:'good',h:'Correct. Ratio added to your list.'+readyNote()};return}
  if(!ps.rk){ps.stOK=true;ps.msg={w:'build',c:'info',h:'The statement is right. Now choose the reason from the panel.'};return}
  const id=ps.rk,needPair=['alt','corr','int'].includes(id)&&parPairs(q).length>1;
@@ -2591,7 +2598,7 @@ function csSim(){
  csCard('Always go through the length ratio',cf(`${FR('l₂','l₁')} = ${KR2(FR('A₂','A₁'))} = ${KR2(FR('V₂','V₁'),3)}`)+`<p class="cx">Example: volumes 8 cm<sup>3</sup> and 27 cm<sup>3</sup>. Length ratio ${FR(3,2)}, so area ratio ${PR(FR(3,2))}<sup>2</sup> = ${FR(9,4)}.</p>`)+
  csCard('Map scales','<p>On a map with scale 1 : <i>n</i>:</p><ul><li>1 cm represents <i>n</i> cm</li><li>1 cm<sup>2</sup> represents <i>n</i><sup>2</sup> cm<sup>2</sup></li></ul><p class="cx">1 : 50 000 means 1 cm represents 0.5 km, so 1 cm<sup>2</sup> represents 0.25 km<sup>2</sup>.</p>')+
  csCard('Frustums and part-filled cones','<p>The small cone cut off is similar to the whole cone.</p><p>Frustum = whole cone − small cone.</p>'+`<p class="cx">Cut at half the height: small cone = ${PR(FR(1,2))}<sup>3</sup> = ${FR(1,8)} of the whole, so the frustum is ${FR(7,8)}.</p>`)+
- csCard('Common mistakes','<ul><li>Using the length ratio directly on an area or a volume.</li><li>Going straight from an area ratio to a volume ratio. Find the length ratio first.</li><li>Comparing the height of a frustum with the height of a cone. Use the full cones.</li><li>A picture with every length × 3 looks 27 times as big, not 3 times (2023 O Level Paper 1).</li></ul>')+'</div>'}
+ csCard('Common mistakes','<ul><li>Using the length ratio directly on an area or a volume.</li><li>Going straight from an area ratio to a volume ratio. Find the length ratio first.</li><li>Comparing the height of a frustum with the height of a cone. Use the full cones.</li><li>Drawing a solid with every length × 3 to show “3 times as much”. The solid then looks like 27 times the volume (2023 O Level Paper 1).</li></ul>')+'</div>'}
 const KR2=(x,n)=>`<span class="krt">${n?`<sup>${n}</sup>`:''}<svg viewBox="0 0 14 40" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.6"><path vector-effect="non-scaling-stroke" d="M0 25L4 22L8 39L14 .8"/></svg><span>${x}</span></span>`;
 csInit('Cheat sheet: congruence, similarity, areas and volumes',csSim);
 </script>
