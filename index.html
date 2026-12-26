@@ -43,6 +43,7 @@ a { color: var(--accent); }
 .btn { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 7px 14px; font-weight: 700; font-size: .88rem; cursor: pointer; min-height: 36px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink); }
 .btn:hover { background: var(--hover); }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.top .calc-open { background: rgba(255,255,255,.95); border-color: transparent; color: var(--accent-2); }
 .btn.primary:hover { filter: brightness(1.08); }
 .btn.small { padding: 4px 10px; min-height: 30px; font-size: .82rem; }
 select { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: .86rem; min-height: 34px; }
@@ -175,6 +176,7 @@ th { color: var(--muted); font-weight: 700; }
       <div class="logo" aria-hidden="true">x²</div>
       <div><b>E Math Revision Hub</b><span>Sec 1 to 4 Mathematics · interactive apps for every topic</span></div>
     </div>
+    <a class="btn calc-open" href="calculator/" target="_blank" rel="noopener" title="Open the Casio fx-97SG X calculator in a new tab"><svg viewBox="0 0 20 24" width="15" height="18" aria-hidden="true"><rect x="1" y="1" width="18" height="22" rx="3.5" fill="currentColor" opacity=".9"/><rect x="4" y="4" width="12" height="5" rx="1" fill="#cfe3d2"/><g fill="#fff"><rect x="4" y="12" width="3" height="2.5" rx=".6"/><rect x="8.5" y="12" width="3" height="2.5" rx=".6"/><rect x="13" y="12" width="3" height="2.5" rx=".6"/><rect x="4" y="16.5" width="3" height="2.5" rx=".6"/><rect x="8.5" y="16.5" width="3" height="2.5" rx=".6"/></g><rect x="13" y="16.5" width="3" height="2.5" rx=".6" fill="#E9A23B"/></svg>Calculator</a>
     <div class="who" id="whoChip" hidden><span class="av" id="whoAv" aria-hidden="true"></span><span><b id="whoName"></b><small id="whoCls"></small></span><button class="btn small" id="bWhoEdit" type="button">Change</button><button class="btn small" id="bWhoOut" type="button">Sign out</button></div>
   </div>
 </header>
@@ -239,11 +241,19 @@ th { color: var(--muted); font-weight: 700; }
     </div>
   </section>
 
+  <div class="sec-h"><h2>Tools</h2></div>
+  <div class="grid">
+    <article class="card topic extra">
+      <div class="t-head"><div class="chip">Tool</div><div><h3>Online Calculator</h3><p>Forgot your calculator? Open a Casio fx-97SG X emulator in a new tab and keep it beside the app you are working on.</p></div></div>
+      <div class="t-foot"><a class="btn primary" href="calculator/" target="_blank" rel="noopener">Open calculator ↗</a></div>
+    </article>
+  </div>
+
   <div class="sec-h"><h2>For teachers</h2></div>
   <div class="grid">
     <article class="card topic extra">
       <div class="t-head"><div class="chip">Tool</div><div><h3>Calculator Demo Studio</h3><p>Casio fx-97SG X keypad emulator for showing calculator steps on the projector.</p></div></div>
-      <div class="t-foot"><a class="btn primary" href="calculator/">Open</a></div>
+      <div class="t-foot"><a class="btn primary" href="calculator/" target="_blank" rel="noopener">Open ↗</a></div>
     </article>
     <article class="card topic extra">
       <div class="t-head"><div class="chip">Tool</div><div><h3>Exam Diagram Maker</h3><p>Exam-style diagrams: graphs, geometry, 3D solids, statistics and more.</p></div></div>
