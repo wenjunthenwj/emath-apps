@@ -916,7 +916,7 @@ const QFCalc=(function(){
  const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
  const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
  const MINUS='−';
- const ml=(tex)=>{try{return window.MathLive?MathLive.convertLatexToMarkup(tex,{mathstyle:'textstyle'}):tex}catch(e){return tex}};
+ const ml=(tex)=>{tex=String(tex).replace(/\\(times|cdot(?!s)|div|pm|pi|theta|approx|quad|Rightarrow)(?=[A-Za-z0-9])/g,'\\$1 ');try{return window.MathLive?MathLive.convertLatexToMarkup(tex,{mathstyle:'textstyle'}):tex}catch(e){return tex}};
  /* a fraction n/d (d>0) */
  const fr=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;if(d<0){n=-n;d=-d}return {n,d}};
  const frTex=f=>f.d===1?String(f.n):(f.n<0?'-':'')+'\\frac{'+Math.abs(f.n)+'}{'+f.d+'}';
@@ -1083,7 +1083,7 @@ const QFCalc=(function(){
   function stepMul(rw){const {r}=rw,h=rw.host;
    const ln=mk('div','qfc-line',`<span class="lab">Multiply both sides by ${r.d}:</span>`);const b1=box(56),b2=box(56);ln.append(b1,mk('span','tx',ml(v+'=')),b2);
    const ck=mk('button','qfc-btn','Check');ck.type='button';ln.appendChild(ck);h.appendChild(ln);const f=fb(h);rw.boxes=[b1,b2];
-   rw.hint=`${ml(r.d+'\\times'+v+'='+r.d+'\\times'+frTex(r))}, so ${ml(r.d+v+'='+r.n)}.`;
+   rw.hint=`${ml(r.d+'\\times '+v+'='+r.d+'\\times '+frTex(r))}, so ${ml(r.d+v+'='+r.n)}.`;
    const go=()=>{const p=ev(lx(val(b1)),null),q=ev(lx(val(b2)),null);
     if(isNaN(p)||isNaN(q)){f.className='qfc-fb bad';f.innerHTML='Fill in both boxes with numbers.';return}
     if(near(p,r.d)&&near(q,r.n)){b1.classList.add('ok');b2.classList.add('ok');f.className='qfc-fb good';f.innerHTML='Now there is no fraction.';ck.remove();rw.lines.push(r.d+v+'='+r.n);stepMove(rw);return}
@@ -1114,7 +1114,7 @@ const QFCalc=(function(){
    s3=mk('div','qfc-stage');s3.innerHTML=`<h4><span class="n">3</span>Put the factors together</h4>`;W.appendChild(s3);
    const l1=mk('div','qfc-line',`<span class="lab">${facs.length===1?'The same factor twice':'Multiply the factors'}:</span><span class="tx">${ml(prodTex())}</span>`);s3.appendChild(l1);
    const lt=`${ml((fs[0][0]===1?v:fs[0][0]+v))}\\times${''}`;
-   const cmp=mk('p','',`Check the ${ml(v+'^2')} term: ${ml((fs[0][0]===1?'':fs[0][0])+v+'\\times'+(fs[1][0]===1?'':fs[1][0])+v+'='+(lead===1?'':lead)+v+'^2')}. The question has ${ml((a===1?'':a===-1?'-':a)+v+'^2')}.`);cmp.style.margin='0';cmp.style.fontSize='15px';s3.appendChild(cmp);
+   const cmp=mk('p','',`Check the ${ml(v+'^2')} term: ${ml((fs[0][0]===1?'':fs[0][0])+v+'\\times '+(fs[1][0]===1?'':fs[1][0])+v+'='+(lead===1?'':lead)+v+'^2')}. The question has ${ml((a===1?'':a===-1?'-':a)+v+'^2')}.`);cmp.style.margin='0';cmp.style.fontSize='15px';s3.appendChild(cmp);
    if(k===1){s3.appendChild(mk('p','qfc-fb good',`They match, so nothing else goes in front.`));finish();return}
    const ln=mk('div','qfc-line',`<span class="lab">So the number in front is</span>`);const bx=box(60);ln.append(bx,mk('span','tx',ml(prodTex())));const ck=mk('button','qfc-btn','Check');ck.type='button';ln.appendChild(ck);s3.appendChild(ln);const f=fb(s3);
    s3hint=`${ml(a+'\\div'+lead+'='+k)}, so ${ml(quad(a,b,c,v)+'='+(k===-1?'-':k)+prodTex())}.`;
