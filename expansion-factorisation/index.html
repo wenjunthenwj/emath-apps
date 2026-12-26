@@ -631,7 +631,7 @@ function tokenize(src){
   if(/[a-zA-Z]/.test(ch)){out.push({t:'var',v:ch.toLowerCase()});continue}
   if('+-*^()'.includes(ch)){out.push({t:ch});continue}
   if(ch==='/')throw new PErr('Fractions are not needed for this question. Check your working and use whole numbers.');
-  if(ch==='=')throw new PErr('Type only the expression, without an “=” sign.');
+  if(ch==='='){if(!out.length)continue;throw new PErr('Type only the expression, without an “=” sign.')}
   if(ch==='.')throw new PErr('Decimals are not needed here. Use whole numbers.');
   if(ch==='√')throw new PErr('No square roots are needed here.');
   throw new PErr(`I don’t recognise the symbol “${ch}”. Use numbers, letters, + − ( ) and ².`);
@@ -1169,7 +1169,7 @@ function qCommon(o){
  const terms=termsOf(parse(o.expr)).map(t=>t.neg?P.neg(toPoly(t.x)):toPoly(t.x));
  return {tab:'fac',level:o.level,kind:o.kind||'Common factor',src:o.src||'',title:'Factorise completely',expr:o.expr,mv,
   steps:[
-   {kind:'expr',title:'What is the highest common factor (HCF) of all the terms?',want:hcf,form:'hcfterm',terms,mv,hint:'Find the HCF of the numbers first. Then take each letter that appears in <b>every</b> term, with its lowest power.',skill:'finding the HCF of the terms'},
+   {kind:'expr',noEq:true,title:'What is the highest common factor (HCF) of all the terms?',want:hcf,form:'hcfterm',terms,mv,hint:'Find the HCF of the numbers first. Then take each letter that appears in <b>every</b> term, with its lowest power.',skill:'finding the HCF of the terms'},
    {kind:'expr',title:'Take the HCF out and write what is left inside the bracket.',want:full,form:'factorised',count,mv,pre:M(o.expr)+' =',hint:`Divide each term by ${M(o.hcf)} to find what goes inside the bracket.`,skill:'dividing each term by the HCF',solSrc:o.answer}],
   lines:[[M(o.expr),''],['= '+M(o.answer),`the HCF ${M(o.hcf)} is taken out`]],
   why:'Factorising is the reverse of expanding: check by multiplying the HCF back into the bracket.',
@@ -1206,7 +1206,7 @@ function qGroup(o){
  const grpSrc=pr=>pr.map(([i,j],g)=>'('+joinSrc([ps(tt[i],mv),ps(tt[j],mv)])+')').join(' + ');
  const steps=[];
  if(hasG0)steps.push({kind:'expr',title:'Take out the HCF of all four terms first.',want:full,form:'hcf',hcf:g0,inner,mv,hint:`Every term can be divided by ${M(g0Src)}.`,solSrc:g0Src+'('+ps(inner,mv,sortedKeysOrig(tt))+')',skill:'taking out the common factor first'});
- steps.push({kind:'choice',title:'Which way of grouping the terms works?',opts:an.map(x=>({h:`<span class="mx">${x.pr.map(([i,j])=>'('+M(joinSrc([ps(tt[i],mv),ps(tt[j],mv)]),{colour:false})+')').join(' <span class="op">+</span> ')}</span>`,ok:x.ok,
+ steps.push({kind:'choice',eq:!hasG0,title:'Which way of grouping the terms works?',opts:an.map(x=>({h:`<span class="mx">${x.pr.map(([i,j])=>'('+M(joinSrc([ps(tt[i],mv),ps(tt[j],mv)]),{colour:false})+')').join(' <span class="op">+</span> ')}</span>`,ok:x.ok,
    why:x.ok?'':((()=>{const hh=x.G.map(monoOfPoly);const one=hh.findIndex(h=>{const [k,c]=[...h][0];return k===''&&c===1});return one>=0?`The terms in group ${one+1} have no common factor other than 1, and the brackets will not match.`:'Each group has a common factor, but the brackets left behind are different.'})())})),
   hint:'Pair up terms that share a letter or a number, so that the same bracket appears in both groups.',skill:'choosing how to group the terms'});
  steps.push({kind:'grp2',title:'Factorise each group so that the same bracket appears in both.',groups:null,an,mv,
@@ -1310,7 +1310,7 @@ function qEval(o){
   o.display=`${A}<sup>2</sup> − ${B}<sup>2</sup>`;}
  const disp=o.display||(o.kind==='sq'?`${o.n}<sup>2</sup>`:`${a+b} × ${a-b}`);
  return {tab:'idu',level:o.level,kind:'Evaluate without a calculator',src:o.src||'',title:'Without using a calculator, evaluate',exprHtml:`<span class="mx">${disp}</span>`,mv:'x',
-  steps:[{kind:'choice',title:'Which way of writing it lets you use an identity?',opts:shuffle(opts).map(x=>({...x,h:`<span class="mx">${x.h}</span>`})),hint:'Write the numbers using a round number, like 100 or 1000.',skill:'rewriting the number with an identity'},
+  steps:[{kind:'choice',eq:true,title:'Which way of writing it lets you use an identity?',opts:shuffle(opts).map(x=>({...x,h:`<span class="mx">${x.h}</span>`})),hint:'Write the numbers using a round number, like 100 or 1000.',skill:'rewriting the number with an identity'},
    {kind:'cells',title:'Work out each part.',items:cells.map(c=>({...c,form:'num'})),hint:'Multiplying by a round number is easy: 2 × 100 × 3 = 600.',skill:'working out each part'},
    {kind:'num',title:'So what is the answer?',want:ans,pre:`<span class="mx">${disp}</span> =`,hint:type==='dos'?'Subtract (or multiply) the parts you found.':'Add the parts, using the signs from the identity.',skill:'combining the parts'}],
   lines,why:'Rewriting with a round number turns a hard multiplication into easy ones.',
@@ -1422,7 +1422,7 @@ addB('fac','hard','ol17b',()=>qCustom({tab:'fac',level:'hard',kind:'“Hence” 
  lines:[[M('2(y - 3)^2 - 5(y - 3) - 12'),''],['= '+M('(2(y - 3) + 3)((y - 3) - 4)'),'replace $x$ with $(y - 3)$ in $(2x + 3)(x - 4)$'],['= '+M('(2y - 3)(y - 7)'),'simplify each bracket']],
  why:'“Hence” means use the result you already have. Here the whole bracket $(y - 3)$ plays the part of $x$.'}));
 addB('fac','hard','tb10a',()=>qCustom({tab:'fac',level:'hard',kind:'Common bracket',src:TB3+', Exercise 3C',title:'Factorise fully',expr:'(x + y)(a + b) - (y + z)(a + b)',mv:'a',
- steps:[{kind:'expr',title:'What bracket is common to both terms?',want:'a+b',form:'any',hint:'Look for a bracket that appears in both products.',solSrc:'a + b'},
+ steps:[{kind:'expr',noEq:true,title:'What bracket is common to both terms?',want:'a+b',form:'any',hint:'Look for a bracket that appears in both products.',solSrc:'a + b'},
   {kind:'expr',title:'Take out the common bracket. What is left goes in the other bracket. Simplify it.',want:'(a+b)(x-z)',form:'factorised',preSrc:'(x + y)(a + b) - (y + z)(a + b)',hint:'$(a + b)[(x + y) - (y + z)]$. The minus changes the signs in $(y + z)$.',solSrc:'(a + b)(x - z)'}],
  lines:[[M('(x + y)(a + b) - (y + z)(a + b)'),''],['= '+M('(a + b)((x + y) - (y + z))'),'take out the common bracket'],['= '+M('(a + b)(x - z)'),'$x + y - y - z = x - z$']],
  why:'A whole bracket can be a common factor, just like a single letter.'}));
@@ -1735,9 +1735,12 @@ function markDone(i,shown){
 function showDone(i){
  const e=stepEl(i);e.classList.remove('locked','now');e.classList.add('done');e.querySelector('.pill').textContent=SS[i].shown?'Shown':'Done ✓';
  const b=e.querySelector('.step-b');b.hidden=false;
- const s=Q.steps[i];const html=s._done||(s._ui&&s._ui.doneHtml&&s._ui.doneHtml())||solHtml(s,i);s._done=html;
+ const s=Q.steps[i];const html=eqLead(s,s._done||(s._ui&&s._ui.doneHtml&&s._ui.doneHtml())||solHtml(s,i));s._done=html;
  b.innerHTML=`<div class="doneline">${html}</div>`;
 }
+/* a step whose answer is the next line of the working starts with "=" */
+function eqLead(s,h){if(!h||!((s.kind==='expr'&&!s.pre&&!s.noEq)||s.eq))return h;const t=h.replace(/<[^>]*>/g,'').trim();if(/^=/.test(t))return h;
+ return /^<div>/.test(h)?h.replace(/^<div>/,'<div>= '):'= '+h}
 function solHtml(s,i){
  if(s.kind==='expr')return (s.pre?s.pre+' ':'')+M(s.solSrc||ps(s.want,s.mv),{mv:s.mv});
  if(s.kind==='num')return (s.pre?s.pre+' ':'')+fmtNum(s.want);

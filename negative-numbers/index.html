@@ -657,7 +657,7 @@ function partInt(o){const s={ans:o.ans,st:{tries:0},title:o.title,hint:o.hint,en
 function partMC(o){const opts=o.keep?o.opts:shuffle(o.opts);const s={okI:opts.findIndex(t=>t.ok),st:{tries:0,out:new Set()},title:o.title,hint:o.hint,enter:o.enter,complete:o.onDone,
  body:()=>`${o.help?`<p class="help">${o.help}</p>`:''}<div class="chips ${o.cls||'col'}">${opts.map((t,i)=>`<button type="button" class="chip${o.mth?' mth':''}${s.st.out.has(i)?' bad':''}" data-act="mc" data-i="${i}" ${s.st.out.has(i)?'disabled':''}><span>${t.h}</span></button>`).join('')}</div>${ctrls(s,{noCheck:true})}`,
  pick(i){if(opts[i].ok){completePart();return}s.st.out.add(i);s.st.tries++;renderSteps();fb(opts[i].why||'Not this one.')},
- done:()=>`<div class="doneline txt">${opts.find(t=>t.ok).h}</div>${o.after||''}`};return s}
+ done:()=>`<div class="doneline${o.eq?'':' txt'}">${o.eq?'= ':''}${opts.find(t=>t.ok).h}</div>${o.after||''}`};return s}
 /* tap the number line to plot a point */
 function partPlot(o){const s={key:o.key,target:o.target,st:{tries:0},title:o.title,hint:o.hint,plot:true,complete:o.onDone,cur:()=>G.S.pts[o.key],
  set(v){G.S.pts[o.key]=v;updBoard();const el=document.querySelector('.step.now [data-pv]');if(el)el.textContent=fm(v);const f=document.querySelector('.step.now [data-fb]');if(f){f.className='fb';f.innerHTML=''}},
@@ -726,7 +726,7 @@ function mkDiff(lvl,k){let a,b;const L=LIM[lvl]-1;
  const Q=b>0?arrowQ(a,b,{S,min:-LIM[lvl],max:LIM[lvl]}):bondQ(a,-b,{S,discs:true});
  const G_={S,steps:Q.steps,finishText:Q.fin,board:Q.board};
  G_.paper=card({topic:'Subtraction',h:'Work out',q:`<p class="qbig">${ex}</p><p class="help">${b>0?'Think of each number as an arrow on the number line.':'Use a number bond and a zero pair.'}</p>`});
- if(b<0&&lvl!=='easy')G_.steps.push(partMC({title:'Check with the rule. Subtracting a negative is the same as…',mth:true,cls:'',
+ if(b<0&&lvl!=='easy')G_.steps.push(partMC({title:'Check with the rule. Subtracting a negative is the same as…',eq:true,mth:true,cls:'',
   opts:[{h:`${fm(a)} + ${-b}`,ok:true},{h:`${fm(a)} − ${-b}`,why:`${fm(a)} − ${-b} = ${fm(a+b)}, which is not ${fm(a-b)}. Two minus signs together make a plus.`},{h:`${fm(-a)} + ${-b}`,why:`The first number stays as ${fm(a)}. Only the − (−${-b}) part changes.`}]}));
  return G_}
 function mkMove(lvl){if(Math.random()<.6)return mkAddNeg(lvl);return mkJump(lvl)}
@@ -735,7 +735,7 @@ function mkAddNeg(lvl){let a,n;const L=LIM[lvl]-1;for(;;){a=sgn()*rnd(2,lvl==='e
  const Q=a>0?cancelQ(a,n,{S}):arrowQ(a,n,{S,min:-LIM[lvl],max:LIM[lvl],lhs:ex,opLb:`+ (${fm(-n)})`});
  const G_={S,steps:Q.steps,finishText:Q.fin,board:Q.board};
  G_.paper=card({topic:'Adding a negative',h:'Work out',q:`<p class="qbig">${ex}</p><p class="help">${a>0?'Use a number bond: split the first number so part of it cancels the negative.':'Both numbers are negative: two arrows pointing left, joined tip to tail.'}</p>`});
- if(lvl!=='easy')G_.steps.push(partMC({title:'Adding a negative is the same as…',mth:true,cls:'',opts:[{h:`${fm(a)} − ${n}`,ok:true},{h:`${fm(a)} + ${n}`,why:`That gives ${fm(a+n)}, not ${fm(a-n)}.`},{h:`${fm(-a)} − ${n}`,why:'The first number does not change.'}]}));
+ if(lvl!=='easy')G_.steps.push(partMC({title:'Adding a negative is the same as…',eq:true,mth:true,cls:'',opts:[{h:`${fm(a)} − ${n}`,ok:true},{h:`${fm(a)} + ${n}`,why:`That gives ${fm(a+n)}, not ${fm(a-n)}.`},{h:`${fm(-a)} − ${n}`,why:'The first number does not change.'}]}));
  return G_}
 function mkJump(lvl){let a,b;const L=LIM[lvl]-1;for(;;){a=-rnd(1,8);b=rnd(2,lvl==='easy'?8:12);if(Math.abs(a+b)>L)continue;break}
  const r=a+b,ex=`${fm(a)} + ${fb_(b)}`,S={pts:{}};
@@ -748,7 +748,7 @@ function mkJump(lvl){let a,b;const L=LIM[lvl]-1;for(;;){a=-rnd(1,8);b=rnd(2,lvl=
   partMC({title:`Which way does ${M('+ '+fb_(b))} move you?`,keep:true,opts:[{h:`${Math.abs(b)} to the <b>right</b>`,ok:b>0,why:`Adding a negative number moves you to the left. ${M('+ '+fb_(b))} is the same as ${M('− '+(-b))}.`},{h:`${Math.abs(b)} to the <b>left</b>`,ok:b<0,why:'Adding a positive number moves you to the right.'}]}),
   partPlot({key:'e',target:r,title:'Make the jump. Plot where you land.',help:`Start at ${fm(a)} and count ${Math.abs(b)} ticks to the ${b>0?'right':'left'}.`,doneTxt:`${ex} = ${fm(r)}`,
    wrong:v=>Math.abs(v-a)!==Math.abs(b)?`Your jump is ${Math.abs(v-a)} long. It should be ${Math.abs(b)}.`:`Your jump has the right length but goes the wrong way.`})];
- if(b<0&&lvl!=='easy')G_.steps.push(partMC({title:'Adding a negative is the same as…',mth:true,cls:'',opts:[{h:`${fm(a)} − ${-b}`,ok:true},{h:`${fm(a)} + ${-b}`,why:`That would move you right. ${M('+ (−'+(-b)+')')} moves left.`},{h:`${fm(-a)} − ${-b}`,why:'The first number does not change.'}]}));
+ if(b<0&&lvl!=='easy')G_.steps.push(partMC({title:'Adding a negative is the same as…',eq:true,mth:true,cls:'',opts:[{h:`${fm(a)} − ${-b}`,ok:true},{h:`${fm(a)} + ${-b}`,why:`That would move you right. ${M('+ (−'+(-b)+')')} moves left.`},{h:`${fm(-a)} − ${-b}`,why:'The first number does not change.'}]}));
  return G_}
 /* adding a negative to a positive: split the first number so one part cancels the negative (a zero pair) */
 function cancelQ(a,n,o){const S=o.S,r=a-n,ex=`${a} + (${fm(-n)})`;
@@ -805,7 +805,7 @@ function mkChain(){let a,ops;
   const pts=[{v:a,c:'--pa'}];if(S.h)pts.push({v:pos[S.h],c:'--pc'});return nl({min:-20,max:20,pts,arcs,H:160,y:122})+NEGPOS};
  const opts=[{h:simp,ok:true}];if(wrongA!==simp)opts.push({h:wrongA,why:'Look at each pair of signs: + (−) becomes −, and − (−) becomes +.'});if(wrongB!==simp&&wrongB!==wrongA)opts.push({h:wrongB,why:'Check the − (−) part: two minus signs make a plus.'});
  const flip=fm(a)+ops.map(o=>` ${eff(o)>0?'−':'+'} ${Math.abs(o.v)}`).join('');if(opts.every(o=>o.h!==flip))opts.push({h:flip,why:'Only the double signs change. A plain + or − stays as it is.'});
- G_.steps.push(partMC({title:'Rewrite without double signs',mth:true,opts}));
+ G_.steps.push(partMC({title:'Rewrite without double signs',eq:true,mth:true,opts}));
  ops.forEach((o,i)=>{const e=eff(o);G_.steps.push(partInt({title:`Hop ${i+1}: ${M((e>0?'+ ':'− ')+Math.abs(e))}`,lhs:`${fm(pos[i])} ${e>0?'+':'−'} ${Math.abs(e)}`,ans:pos[i+1],onDone:()=>S.h=i+1,
   hint:`Start at ${fm(pos[i])} and move ${Math.abs(e)} to the ${e>0?'right':'left'}.`}))});
  return G_}
@@ -930,7 +930,7 @@ function mkPow(){const n=rnd(2,4),a=n===4?rnd(2,3):rnd(2,5),br=Math.random()<.5,
  G_.board=()=>S.c?powCards(a,n,br):`<p class="cap">The factors appear here once you write ${M(ex)} as a multiplication.</p>`;
  const rep=br?Array(n).fill(`(−${a})`).join(' × '):`−(${Array(n).fill(a).join(' × ')})`,alt=br?`−(${Array(n).fill(a).join(' × ')})`:Array(n).fill(`(−${a})`).join(' × ');
  G_.steps.push(partMC({title:`What is being raised to the power ${n}?`,keep:true,opts:[{h:`${M('−'+a)}: the brackets hold the minus sign`,ok:br,why:`There are no brackets, so the power belongs to the ${a} only.`},{h:`${M(a)} only: the minus sign is outside`,ok:!br,why:`The brackets hold the minus sign, so the whole of −${a} is raised to the power.`}]}),
-  partMC({title:'Write it as a multiplication',mth:true,cls:'',onDone:()=>S.c=1,opts:[{h:rep,ok:true},{h:alt,why:br?'With the brackets, every factor is −'+a+'.':'Without brackets, only '+a+' is repeated. The minus sign is applied once at the end.'},{h:`${br?'(−'+a+')':'−'+a} × ${n}`,why:'A power means repeated <b>multiplication</b> of the base, not multiplying by the power.'}]}),
+  partMC({title:'Write it as a multiplication',eq:true,mth:true,cls:'',onDone:()=>S.c=1,opts:[{h:rep,ok:true},{h:alt,why:br?'With the brackets, every factor is −'+a+'.':'Without brackets, only '+a+' is repeated. The minus sign is applied once at the end.'},{h:`${br?'(−'+a+')':'−'+a} × ${n}`,why:'A power means repeated <b>multiplication</b> of the base, not multiplying by the power.'}]}),
   partMC({title:'Is the answer positive or negative?',keep:true,opts:[{h:'Positive',ok:v>0,why:br?`There are ${n} negative factors: ${n%2?'one is left over after pairing':'they pair up'}.`:`${a}${sup(n)} is positive, and then we take its negative.`},{h:'Negative',ok:v<0,why:br?`There are ${n} negative factors, which pair up exactly.`:''}]}),
   partInt({title:'Write down the value',lhs:ex,ans:v,wrong:x=>x===-v?(br?'Count the negative factors again: an even number of negatives gives a positive.':`Only the ${a} is raised to the power, so the answer keeps the minus sign.`):x===(br?-a:-a)*n||x===a*n?'A power is repeated multiplication, not multiplication by the power.':null}));return G_}
 function mkPair(){const n=pick([2,2,4]),a=n===4?rnd(2,3):rnd(2,9),e1=`(−${a})${sup(n)}`,e2=`−${a}${sup(n)}`,v1=(-a)**n,v2=-(a**n),S={c:0};
@@ -1101,7 +1101,7 @@ function mkFMul(){let a,b,c,d,div,p,q,r,s_,g1,g2;
  G_.paper=card({topic:'Multiplying and dividing',h:'Work out',q:`<p class="qbig">${ex}</p>`});
  const nv=(v,g,done)=>done&&g>1?`<span class="strk">${Math.abs(v)}</span><span class="newv">${Math.abs(v)/g}</span>`:String(Math.abs(v));
  G_.board=()=>`<div class="cx">${S.sign?`<span style="color:var(${neg?'--neg':'--pos'})">${neg?'−':'+'}</span>`:''}<span class="fr"><span class="fn">${nv(p,g1,S.c1)}</span><span class="fd">${nv(q,g2,S.c2)}</span></span><span>×</span><span class="fr"><span class="fn">${nv(r,g2,S.c2)}</span><span class="fd">${nv(s_,g1,S.c1)}</span></span></div><p class="cap">${S.sign?'The sign is decided, so we work with sizes only. ':''}Cancel a numerator with the denominator of the <b>other</b> fraction using their HCF.</p>`;
- if(div)G_.steps.push(partMC({title:'Dividing by a fraction is the same as…',mth:true,cls:'',opts:[{h:`${sfr(a,b)} × ${bfr(r,s_)}`,ok:true},{h:`${sfr(b*Math.sign(a),Math.abs(a))} × ${bfr(c,d)}`,why:'Flip the second fraction (the divisor), not the first.'},{h:`${sfr(a,b)} × ${bfr(-r,s_)}`,why:'The reciprocal keeps the same sign.'}]}));
+ if(div)G_.steps.push(partMC({title:'Dividing by a fraction is the same as…',eq:true,mth:true,cls:'',opts:[{h:`${sfr(a,b)} × ${bfr(r,s_)}`,ok:true},{h:`${sfr(b*Math.sign(a),Math.abs(a))} × ${bfr(c,d)}`,why:'Flip the second fraction (the divisor), not the first.'},{h:`${sfr(a,b)} × ${bfr(-r,s_)}`,why:'The reciprocal keeps the same sign.'}]}));
  const nN=[a,c].filter(v=>v<0).length;
  G_.steps.push(partMC({title:'Decide the sign of the answer',keep:true,onDone:()=>S.sign=true,opts:[{h:'Positive',ok:!neg,why:`There ${nN===1?'is 1 negative':'are '+nN+' negatives'}.`},{h:'Negative',ok:neg,why:`There ${nN===1?'is 1 negative':'are '+nN+' negatives'}: ${nN===2?'they pair up':'none'}.`}]}));
  G_.steps.push(partInt({title:`Cancel: HCF of ${Math.abs(p)} and ${s_}`,lhs:'HCF',ans:g1,pos:true,onDone:()=>S.c1=1,hint:'The greatest number that divides both. If it is 1, nothing cancels.'}));

@@ -529,9 +529,9 @@ function mergeStep(q,L,opts={}){return{title:opts.title||'Drag a term onto a lik
   c.el.innerHTML=`<p class="help">${opts.help||'Like terms have exactly the same letters with the same powers. Drag one onto another (or click one, then the other). The sign in front of each term moves with it.'}</p><div class="pp"></div>`;
   const pp=c.el.querySelector('.pp');
   G.dnd={src:'.tl.drag',tgt:'.tl.drag',pair:(a,b)=>{const A=L.tiles.find(x=>x.id==a.dataset.id),B=L.tiles.find(x=>x.id==b.dataset.id);if(!A||!B||A===B)return;
-   if(A.t.v!==B.t.v){c.fb(unlikeMsg(A.t,B.t),'bad');shake(a);shake(b);return}c.fb('');openMerge(c,pp,L,A,B,()=>{if(!likePairs(L)){q.likeOn=false;c.done(`${eH(likeTerms(L))}${opts.doneTail||''}`)}})}};
-  if(!likePairs(L)){q.likeOn=false;c.done(eH(likeTerms(L)))}},
- solve(c){while(likePairs(L)){const s={};for(const x of L.tiles){if(s[x.t.v]){const A=x,B=s[x.t.v];B.t=T(fadd(A.c?A.c:A.t.c,B.t.c),B.t.v);L.tiles=L.tiles.filter(y=>y!==A);if(B.t.c.n===0)L.tiles=L.tiles.filter(y=>y!==B);break}s[x.t.v]=x}}q.likeOn=false;c.done(eH(likeTerms(L)))}}}
+   if(A.t.v!==B.t.v){c.fb(unlikeMsg(A.t,B.t),'bad');shake(a);shake(b);return}c.fb('');openMerge(c,pp,L,A,B,()=>{if(!likePairs(L)){q.likeOn=false;c.done(`= ${eH(likeTerms(L))}${opts.doneTail||''}`)}})}};
+  if(!likePairs(L)){q.likeOn=false;c.done('= '+eH(likeTerms(L)))}},
+ solve(c){while(likePairs(L)){const s={};for(const x of L.tiles){if(s[x.t.v]){const A=x,B=s[x.t.v];B.t=T(fadd(A.c?A.c:A.t.c,B.t.c),B.t.v);L.tiles=L.tiles.filter(y=>y!==A);if(B.t.c.n===0)L.tiles=L.tiles.filter(y=>y!==B);break}s[x.t.v]=x}}q.likeOn=false;c.done('= '+eH(likeTerms(L)))}}}
 function openMerge(c,pp,L,A,B,after){const a=A.t.c,b=B.t.c,sum=fadd(a,b),v=B.t.v,frac=a.d>1||b.d>1;const res=T(sum,v);
  const apply=()=>{B.t=res;B.pop=true;L.tiles=L.tiles.filter(x=>x!==A);if(sum.n===0)L.tiles=L.tiles.filter(x=>x!==B);pp.innerHTML=`<p class="doneline">${sH(A.t)} and ${sH(T(b,v))} make ${sum.n===0?'<b>0</b> (they cancel out)':sH(res)}</p>`;c.redraw();setTimeout(()=>{L.tiles.forEach(x=>x.pop=false)},400);after()};
  const vv=vH(v);
@@ -641,7 +641,7 @@ function evalQ(){const it=pick(EVT);let x,y;do{x=R(2,6)*(Math.random()<.4||it.s=
    if(q.st>=1)b.appendChild(el('div','res',`= ${it.sub(x,y)}`));if(q.st>=2){b.appendChild(el('div','res',`= ${it.w(x,y)}`));b.appendChild(el('div','res',`= <b>${numH(val)}</b>`))}},steps:[]};
  const [b1,b2]=it.bad(x,y);
  q.steps.push(chooseStep({title:'Substitute the values. Which line is correct?',hint:'Every letter is replaced by its value in brackets, and the hidden × signs are still there: 3x means 3 × x.',
-  opts:shuffle([{h:it.sub(x,y),ok:true},{h:b1,why:'Without brackets, the number and the value run together (for example 3 and −2 look like 3−2). Put each negative value in brackets.'},{h:b2,why:'3x means 3 × x, not 3 + x. Letters next to numbers are multiplied.'}]),onOk:()=>{q.st=1},doneH:it.sub(x,y)}));
+  opts:shuffle([{h:it.sub(x,y),ok:true},{h:b1,why:'Without brackets, the number and the value run together (for example 3 and −2 look like 3−2). Put each negative value in brackets.'},{h:b2,why:'3x means 3 × x, not 3 + x. Letters next to numbers are multiplied.'}]),onOk:()=>{q.st=1},doneH:`= ${it.sub(x,y)}`}));
  q.steps.push(inputStep({title:'Now work it out',hint:`${it.w(x,y)}. Remember: subtracting a negative is the same as adding, and (−a) × (−a) is positive.`,fields:[{label:`${it.sub(x,y)} = []`,want:s=>{const g=parseNum(s);if(!g)return false;if(feq(g,val))return true;if(feq(g,fneg(val)))return 'Check the sign of your answer.';return false}}],note:`You can type a fraction such as −${fracH(2,5)}. Use the fraction key or type /.`,onOk:()=>{q.st=2},doneH:`= ${numH(val)}`}));
  q.summary=()=>[mf(it.s),`= ${it.sub(x,y)}`,`= ${it.w(x,y)}`,`= ${numH(val)}`];return q}
 /* ================= 2. Like terms ================= */
@@ -684,8 +684,8 @@ function tidyStep(q,L){return{title:'Tidy the signs: click each term in brackets
   G.boardClick=e=>{const tl=e.target.closest('.tl.raw');if(!tl)return;const x=L.tiles.find(t=>t.id==tl.dataset.id);if(!x)return;
    pp.innerHTML=`<div class="prod"><div class="q">${x.raw} is the same as…</div><div class="chips">${shuffle([x.t,tneg(x.t)]).map(t=>`<button type="button" class="chip mth" data-ok="${teq(t,x.t)?1:0}">${sH(t)}</button>`).join('')}</div><p class="help">Think of the number version: ${x.op==='-'?'5 '+MINUS:'5 +'} (${isNeg(x.inner)?MINUS:'+'}2).</p></div>`;
    pp.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{if(ch.dataset.ok==='1'){const r=x.raw;x.raw=null;x.pop=true;c.fb(`${r} = ${sH(x.t)}. ${tidyRule(x)}`,'good');pp.innerHTML='';c.redraw();x.pop=false;
-     if(!L.tiles.some(t=>t.raw))setTimeout(()=>c.done(`${eH(likeTerms(L))}`),500)}else{ch.classList.add('bad');c.fb(tidyRule(x),'bad')}})}},
- solve(c){L.tiles.forEach(x=>x.raw=null);c.done(eH(likeTerms(L)))}}}
+     if(!L.tiles.some(t=>t.raw))setTimeout(()=>c.done(`= ${eH(likeTerms(L))}`),500)}else{ch.classList.add('bad');c.fb(tidyRule(x),'bad')}})}},
+ solve(c){L.tiles.forEach(x=>x.raw=null);c.done('= '+eH(likeTerms(L)))}}}
 /* like or unlike? */
 const PAIRS=[['4y','-y',1],['-3','8',1],['5xy','5x',0],['7xy','-2yx',1],['3y','y^2',0],['-6x^2','4x^3',0],['2x','5x',1],['2x','-3xy',0],['9ab','ba',1],['4p','4q',0],['x^2','-3x^2',1],['6','6x',0],['-5mn','3nm',1],['2a','2a^2',0]];
 function pairQ(){const p=pick(PAIRS.filter(p=>p[0]+p[1]!==G.last.like));const A=parseTerm(p[0]),B=parseTerm(p[1]);
@@ -922,10 +922,10 @@ function singleFracQ(){let A,B,s,L,kA,kB,top,guard=0;
  q.steps.push(inputStep({title:`Find the lowest common denominator (LCD) of ${A.d} and ${B.d}`,hint:`List the multiples of ${Math.max(A.d,B.d)}: ${[1,2,3,4,5].map(k=>k*Math.max(A.d,B.d)).join(', ')}… Which is the first one that ${Math.min(A.d,B.d)} also divides?`,
   fields:[{label:'LCD = []',sm:true,want:x=>{const g=parseNum(x);if(!g||g.d!==1)return false;if(g.n===L)return true;if(g.n%A.d===0&&g.n%B.d===0)return `${g.n} works, but there is a smaller one. Use the <b>lowest</b> common multiple.`;return `${g.n} is not a multiple of both ${A.d} and ${B.d}.`}}],onOk:()=>{q.st=1},doneH:`LCD = ${L}`}));
  q.steps.push(inputStep({title:`Make both denominators ${L}`,hint:`${A.d} × ? = ${L} and ${B.d} × ? = ${L}. Multiply the top by the same number as the bottom.`,lead:'<p class="help">Whatever you multiply the bottom by, multiply the <b>whole</b> top by the same number. Keep the top in a bracket.</p>',
-  fields:[{label:`${fracH(eH(A.N),A.d)}: &nbsp;${A.d} × [] = ${L}`,sm:true,want:wantNum(kA)},{label:`${fracH(eH(B.N),B.d)}: &nbsp;${B.d} × [] = ${L}`,sm:true,want:wantNum(kB)}],onOk:()=>{q.st=2;q.lines.push(`${fracH(brk(kA,A.N),L)} ${sg} ${fracH(brk(kB,B.N),L)}`,combH)},doneH:combH}));
+  fields:[{label:`${fracH(eH(A.N),A.d)}: &nbsp;${A.d} × [] = ${L}`,sm:true,want:wantNum(kA)},{label:`${fracH(eH(B.N),B.d)}: &nbsp;${B.d} × [] = ${L}`,sm:true,want:wantNum(kB)}],onOk:()=>{q.st=2;q.lines.push(`${fracH(brk(kA,A.N),L)} ${sg} ${fracH(brk(kB,B.N),L)}`,combH)},doneH:`= ${combH}`}));
  const fields=[...A.N.map((t,i)=>({label:`${kA} × ${pT(t)} = []`,want:wantTerm(prodsA[i])})),...B.N.map((t,i)=>({label:`${pC(F(s*kB))} × ${pT(t)} = []`,want:wantTerm(prodsB[i],s<0?`${pC(F(s*kB))} × ${pT(t)} (negative × ${sgWord(t)})`:'')}))];
  q.steps.push(inputStep({title:'Expand the top',hint:s<0?`The second bracket is multiplied by ${MINUS}${kB}, not ${kB}. So ${MINUS}${kB} × ${pT(B.N[1])} = ${sH(prodsB[1])}.`:'Multiply every term in each bracket.',
-  lead:s<0?`<p class="warn"><b>Careful:</b> the minus in front of the second fraction goes with the ${kB}. Multiply every term in (${eH(B.N)}) by <b>${MINUS}${kB}</b>.</p>`:'',fields,note:'Type each answer with its sign, for example −9x or +6.',onOk:()=>{q.st=3;q.lines.push(expH)},doneH:expH}));
+  lead:s<0?`<p class="warn"><b>Careful:</b> the minus in front of the second fraction goes with the ${kB}. Multiply every term in (${eH(B.N)}) by <b>${MINUS}${kB}</b>.</p>`:'',fields,note:'Type each answer with its sign, for example −9x or +6.',onOk:()=>{q.st=3;q.lines.push(expH)},doneH:`= ${expH}`}));
  q.steps.push(inputStep({title:'Collect like terms on top',hint:`Add the x terms: ${[...prodsA,...prodsB].filter(t=>t.v).map(sH).join(' ')}. Then add the numbers: ${[...prodsA,...prodsB].filter(t=>!t.v).map(sH).join(' ')}.`,
   fields:[{label:'<i>x</i> terms: []',want:wantTerm(xT)},{label:'numbers: []',sm:true,want:wantTerm(cT)}],onOk:()=>{q.st=4;q.lines.push(finH)},doneH:`${exprH} = ${finH}`}));
  q.summary=()=>[exprH,`= ${combH}`,`= ${expH}`,`= ${finH}`];return q}

@@ -4196,11 +4196,11 @@ function renderSteps(){const out=G.parts.map((p,i)=>{const now=i===G.cur&&!G.com
  const f=$('steps').querySelector('.step.now input.box:not([disabled])');if(f&&document.activeElement&&!/^(INPUT|MATH-FIELD)$/.test(document.activeElement.tagName)&&!matchMedia('(pointer:coarse)').matches)f.focus({preventScroll:true})}
 function doneH(p){
  if(p.t==='expr'){if(p.auto)return`<div class="doneline">${VN(p.from+p.to)} = ${vecH(p.result)}</div><p class="help">You already found this one earlier, so it came straight from your notebook.</p>`;return workH(p.work,true)}
- if(p.t==='par'||p.t==='col')return`<div class="doneline">${p.concl}</div>`;
+ if(p.t==='par'||p.t==='col')return p.concl?`<div class="doneline">${p.concl}</div>`:'';
  if(p.t==='solve')return`<div class="doneline">${sv('h')} = ${qH(G.q.unknown[p.pt].h)}, &nbsp; ${sv('k')} = ${qH(G.q.unknown[p.pt].k)}</div>`;
  if(p.t==='ratio')return`<div class="doneline">${p.ans[0]} : ${p.ans[1]}</div><p class="help">${p.expl}</p>`;
  if(p.t==='scale')return`<div class="doneline">${VN(p.x+p.y)} = ${coefH(LC(scaleK(p)))||''}${VN(p.u+p.v)}</div>`;
- if(p.t==='pcheck'||p.t==='ccheck')return`<div class="doneline txt">${p.concl}</div>`;
+ if(p.t==='pcheck'||p.t==='ccheck'){const c=p.concl||(p.t==='pcheck'&&!p.isPar?nonParWhy(p):'');return c?`<div class="doneline txt">${c}</div>`:''}
  if(p.t==='pcol')return`<div class="doneline">${VN(p.name)} = ${p.vb&&p.vb.ok?vbTerms(p.vb)+' = ':''}${colN(p.ans)}</div>`;
  if(p.t==='pmag'){const n=p.v[0]**2+p.v[1]**2;return`<div class="doneline">|${VN(p.name)}| = ${surd(n)[0]===1&&surd(n)[1]>1?'':`${rad(n)} = `}${magH(n)}</div>`}
  if(p.t==='pnum')return`<div class="doneline">${p.lab?p.lab+' = ':''}${qH(p.ans)}${p.unit?' '+p.unit:''}</div>`;
