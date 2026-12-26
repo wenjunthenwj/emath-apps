@@ -287,7 +287,9 @@ function posForm(cn, cd, pairs) {
 
 /* ================= math display (MathLive static markup) ================= */
 const HAS_ML = () => !!(window.MathLive && MathLive.convertLatexToMarkup);
+const wordGap = t => String(t).replace(/(\\text\{[^{}]*[ :]\}\s*)-/g, '$1{-}').replace(/\\text\{[^{}]*\}/g, '{$&}');
 function M(latex, cls) {
+  latex = wordGap(latex);
   if (HAS_ML()) { try { return '<span class="ml' + (cls ? ' ' + cls : '') + '">' + MathLive.convertLatexToMarkup(latex) + '</span>'; } catch (e) { } }
   return '<span class="ml">' + esc(latex) + '</span>';
 }
@@ -434,7 +436,7 @@ const CK = {
       if (!isFinite(x)) return 'Not quite. Check your working.';
       const isDeg = o.deg || o.post === DEG;
       if (a[0] === 'deg' && !isDeg) return 'This answer is in radians, so leave out the degree sign.';
-      const plain = isPlain(a), ok = () => plain ? true : { ok: true, work: true };
+      const plain = isPlain(a) || (!!o.simpFrac && /^-?\\frac\{?\d+\}?\{?\d+\}?$/.test(latex)), ok = () => plain ? true : { ok: true, work: true };
       const near = y => y && Math.abs(x - y) <= 0.006 * Math.abs(y), PIf = '$\\frac{\\pi}{180}$', IPf = '$\\frac{180}{\\pi}$';
       const spec = !v || near(v) ? '' : near(v * 180 / PI) ? (isDeg ? 'Check the conversion. To change radians to degrees, multiply by ' + IPf + ' once only.' : 'That looks like you used the angle in degrees in a radian formula. Change the angle to radians first (multiply by ' + PIf + ').') : near(v * PI / 180) ? (isDeg ? 'That is still in radians, or you multiplied by ' + PIf + '. To change radians to degrees, multiply by ' + IPf + '.' : 'Too small. Did you change to radians twice? Multiply degrees by ' + PIf + ' only once.') : near(2 * v) ? 'That is double the answer. Did you forget the $\\frac{1}{2}$ in $\\frac{1}{2}r^{2}\\theta$, or use the diameter instead of the radius?' : near(v / 2) ? 'That is half the answer. Check the formula and that you used the radius (not half of it).' : (near(v * PI) || near(v / PI)) ? 'Check where $\\pi$ belongs in your working.' : '';
       const wr = o.wrong || spec || (v && close(x, -v, 1e-9) ? 'Not quite. Check the sign.' : Math.abs(x - v) <= 0.1 * Math.abs(v || 1) ? 'Close, but not quite. Check your working.' : 'Not quite. Check your working, or open the hint.');
@@ -547,6 +549,8 @@ const cat = (...a) => [].concat(...a);
 const tail = s => s.slice(1);
 const PL = (p, t, o) => ({ p, t, o });
 const ML = (p, m, o) => ({ p, m, o });
+/* offset for a label beside a line: a wide label needs more room next to a steep line */
+const sideOff = (a, m, k) => { const n = String(m).replace(/\\(text|frac|theta|pi|times)/g, '').replace(/[{}\\]/g, '').length; return dirOff(a, Math.max(k || 22, Math.abs(Math.cos(a)) * n * 5 + Math.abs(Math.sin(a)) * 11 + 9)); };
 const dirOff = (a, k) => [(k || 16) * Math.cos(a), -(k || 16) * Math.sin(a)];
 function rightMark(P, U, V, k) { const u = vnorm(vsub(U, P)), v = vnorm(vsub(V, P)), a = vadd(P, vmul(u, k)), c = vadd(P, vmul(v, k)), b = vadd(a, vmul(v, k)); return { d: S.path([a, b, c]), w: 1.5 }; }
 let FIGN = 0;
@@ -689,7 +693,7 @@ function mount(Q, host, ctx) {
     const body = el.querySelector('.body');
     if (s.k === 'choice') { if (shown) body.querySelectorAll('.chip').forEach(b => { b.disabled = true; if (+b.dataset.i === s.c) b.classList.add('good'); }); }
     else if (s.k === 'pick') body.innerHTML = '<div class="done-ans">' + (shown ? '<span style="font-size:14px">Answer:</span> ' : '✓ ') + tx(Q.fig.R[s.c].n || '') + '</div>';
-    else body.innerHTML = '<div class="done-ans">' + (shown ? '<span style="font-size:14px">Answer:</span>' : '✓') + ' ' + M((s.pre || '') + ' ' + (work ? stripU(work) + (/=\s*$/.test(s.pre || '') ? '' : '') + '=' : '') + s.ans + ' ' + (s.post || '')) + '</div>' + (work ? '<div class="note why">Good working. It comes to ' + M(s.ans) + '.</div>' : '');
+    else body.innerHTML = '<div class="done-ans">' + (shown ? '<span style="font-size:14px">Answer:</span>' : '✓') + ' ' + M((s.pre || '') + ' ' + (work ? stripU(work) + (/=\s*$/.test(s.pre || '') ? '' : '') + '=' : '') + s.ans + ' ' + (s.post || '') + (s.rnd || '')) + '</div>' + (work ? '<div class="note why">Good working. It comes to ' + M(s.ans + (s.post || '') + (s.rnd || '')) + '.</div>' : '');
     el.querySelector('.srow') && el.querySelector('.srow').remove();
     el.querySelector('.fb').textContent = '';
     if (s.why) el.insertAdjacentHTML('beforeend', '<div class="note why">' + tx(s.why) + '</div>');
@@ -742,10 +746,10 @@ function sectorFig(r, th, o) {
   if (o.chord) draw.push({ d: S.line(A, B) });
   if (o.angle !== false) draw.push({ d: S.arc(c, r * (th < 0.5 ? 0.32 : 0.2), a1, a2), w: 1.5 });
   const lab = [PL(c, N[0], dirOff(dir + PI, 20)), PL(A, N[1], dirOff(a1, 20)), PL(B, N[2], dirOff(a2, 20))];
-  if (o.rL) lab.push(ML(pt(c, r / 2, a1), o.rL, dirOff(a1 - PI / 2, 22)));
-  if (o.rL2) lab.push(ML(pt(c, r / 2, a2), o.rL2, dirOff(a2 + PI / 2, 22)));
+  if (o.rL) lab.push(ML(pt(c, r / 2, a1), o.rL, sideOff(a1 - PI / 2, o.rL)));
+  if (o.rL2) lab.push(ML(pt(c, r / 2, a2), o.rL2, sideOff(a2 + PI / 2, o.rL2)));
   if (o.thL) lab.push(ML(pt(c, r * (th < 0.5 ? 0.62 : th < 1.6 ? 0.52 : 0.36), dir), o.thL, [0, 0]));
-  if (o.sL) lab.push(ML(pt(c, r, dir), o.sL, dirOff(dir, 24)));
+  if (o.sL) lab.push(ML(pt(c, r, dir), o.sL, sideOff(dir, o.sL, 24)));
   return { R, draw, lab, dots: [c, A, B], shade: o.shade || [], P: { c, A, B, a1, a2 } };
 }
 function ringFig(Ro, ri, th, o) {
@@ -764,8 +768,8 @@ function ringFig(Ro, ri, th, o) {
   };
   const draw = [{ d: cat(S.line(B, c), tail(S.line(c, A))) }, { d: S.arc(c, Ro, a1, a2) }, { d: S.arc(c, ri, a1, a2) }, { d: S.arc(c, ri * 0.25, a1, a2), w: 1.5 }];
   const lab = [PL(c, N[0], dirOff(dir + PI, 20)), PL(A, N[1], dirOff(a1, 20)), PL(B, N[2], dirOff(a2, 20)), PL(C, N[3], dirOff(a1 - PI / 2, 18)), PL(D, N[4], dirOff(a2 + PI / 2, 18))];
-  if (o.rL) lab.push(ML(pt(c, ri / 2, a1), o.rL, dirOff(a1 - PI / 2, 22)));
-  if (o.RL) lab.push(ML(pt(c, (ri + Ro) / 2, a1), o.RL, dirOff(a1 - PI / 2, 24)));
+  if (o.rL) lab.push(ML(pt(c, ri / 2, a1), o.rL, sideOff(a1 - PI / 2, o.rL)));
+  if (o.RL) lab.push(ML(pt(c, (ri + Ro) / 2, a1), o.RL, sideOff(a1 - PI / 2, o.RL, 24)));
   if (o.thL) lab.push(ML(pt(c, ri * 0.5, dir), o.thL, [0, 0]));
   return { R, draw, lab, dots: [c, A, B, C, D], shade: o.shade || ['ann'] };
 }
@@ -784,7 +788,7 @@ function kiteFig(r, th, o) {
   const draw = [{ d: S.circ(c, r), dash: 1, c: '#7D8FA8', w: 1.6 }, { d: S.path([P, c, Q]) }, { d: S.path([P, Rr, Q]) }, { d: S.arc(c, r, -h, h) }, { d: S.line(c, Rr), dash: 1, c: '#7D8FA8', w: 1.5 },
     rightMark(P, c, Rr, r * 0.1), rightMark(Q, c, Rr, r * 0.1), { d: S.arc(c, r * 0.22, -h, h), w: 1.5 }];
   const lab = [PL(c, 'O', [-18, 0]), PL(P, 'P', dirOff(h, 20)), PL(Q, 'Q', dirOff(-h, 20)), PL(Rr, 'R', [18, 0])];
-  if (o.rL) lab.push(ML(pt(c, r / 2, h), o.rL, dirOff(h + PI / 2, 22)));
+  if (o.rL) lab.push(ML(pt(c, r / 2, h), o.rL, sideOff(h + PI / 2, o.rL)));
   if (o.thL) lab.push(ML(pt(c, r * 0.42, 0), o.thL, [0, -14]));
   return { R, draw, lab, dots: [c, P, Q, Rr], shade: ['shd'] };
 }
@@ -866,10 +870,12 @@ function gesFig(r, ph, d) {
     secM: { d: S.sec(O, r, ph, 2 * PI), n: 'sector $ABCO$' },
     triAOD: { d: S.poly([A, O, D]), n: 'triangle $AOD$' }
   };
-  const draw = [{ d: S.arc(O, r, ph, 2 * PI) }, { d: S.arc(O, r, 0, ph), dash: 1, c: '#A9B6C8', w: 1.4 }, { d: S.path([A, O, D]) }, { d: S.line(A, D) }, { d: S.arc(O, r * 0.18, 0, ph), w: 1.5 }];
-  const lab = [PL(O, 'O', [-6, 20]), PL(A, 'A', dirOff(ph, 20)), PL(B, 'B', dirOff(ph + (2 * PI - ph) / 2, 20)), PL(C, 'C', [-14, 18]), PL(D, 'D', [16, 4]), ML(pt(O, r * 0.4, ph / 2), nL(ph) + '\\text{ rad}', [0, 0]), ML([r / 2, 0], r + '\\text{ cm}', [0, 18]), ML([r + d / 2, 0], nL(d) + '\\text{ cm}', [8, 18])];
+  const draw = [{ d: S.arc(O, r, ph, 2 * PI) }, { d: S.arc(O, r, 0, ph), dash: 1, c: '#A9B6C8', w: 1.4 }, { d: S.path([A, O, D]) }, { d: S.line(A, D) }, { d: S.arc(O, r * 0.13, 0, ph), w: 1.5 }];
+  const in1 = r * (r + d) * Math.sin(ph) / ((2 * r + d) * Math.sin(ph / 2));   // from O to AD along the bisector
+  const lab = [PL(O, 'O', [-6, 20]), PL(A, 'A', dirOff(ph, 20)), PL(B, 'B', dirOff(ph + (2 * PI - ph) / 2, 20)), PL(C, 'C', [-14, 18]), PL(D, 'D', [16, 4]), ML(pt(O, Math.min(r * 0.4, in1 * 0.62), ph / 2), nL(ph) + '\\text{ rad}', [0, 0]), ML([r / 2, 0], r + '\\text{ cm}', [0, 18]), ML([r + d / 2, 0], nL(d) + '\\text{ cm}', [8, 18])];
   return { R, draw, lab, dots: [O, A, B, C, D], shade: [] };
 }
+const lensD = (r, k) => fx(Math.min(r * 1.8, r * 0.6 + k));   // distance between the centres in the Explore demo
 function lensFig(r, d) {
   const A = [0, 0], B = [d, 0], be = Math.acos(d / 2 / r), P = pt(A, r, be), Q = pt(A, r, -be);
   const R = {
@@ -892,11 +898,13 @@ function chordsFig(r, al) {
   return { R, draw, lab, dots: [O, A, B, C, D], shade: [] };
 }
 function triFig(a, b, la, lb, lc) {
+  const c = PI - a - b, z = Math.max(1, Math.sin(a) * Math.sin(b) / Math.sin(a + b) / 0.75);   // z: a tall triangle is drawn smaller, so its marks are made bigger
+  const far = x => z * (x < 0.65 ? 0.3 : x < 0.9 ? 0.24 : 0.2);   // a narrow angle needs its label further in
   const P = [0, 0], Q = [1, 0], t = Math.sin(b) / Math.sin(a + b), Rr = pt(P, t, a);
-  const draw = [{ d: S.poly([P, Q, Rr]) }, { d: S.arc(P, 0.13, 0, a), w: 1.5 }, { d: S.arc(Q, 0.13, PI - b, PI), w: 1.5 }];
+  const draw = [{ d: S.poly([P, Q, Rr]) }, { d: S.arc(P, 0.13 * z, 0, a), w: 1.5 }, { d: S.arc(Q, 0.13 * z, PI - b, PI), w: 1.5 }];
   const ang = Math.atan2(P[1] - Rr[1], P[0] - Rr[0]), angQ = Math.atan2(Q[1] - Rr[1], Q[0] - Rr[0]);
-  draw.push({ d: S.arc(Rr, 0.11, ang, angQ < ang ? angQ + 2 * PI : angQ), w: 1.5 });
-  const lab = [PL(P, 'P', [-14, 12]), PL(Q, 'Q', [14, 12]), PL(Rr, 'R', [0, -16]), ML(pt(P, 0.3, a / 2), la), ML(pt(Q, 0.2, PI - b / 2), lb), ML(pt(Rr, 0.16, (ang + (angQ < ang ? angQ + 2 * PI : angQ)) / 2), lc)];
+  draw.push({ d: S.arc(Rr, 0.11 * z, ang, angQ < ang ? angQ + 2 * PI : angQ), w: 1.5 });
+  const lab = [PL(P, 'P', [-14, 12]), PL(Q, 'Q', [14, 12]), PL(Rr, 'R', [0, -16]), ML(pt(P, Math.min(far(a), t * 0.5), a / 2), la), ML(pt(Q, far(b), PI - b / 2), lb), ML(pt(Rr, z * (c < 0.65 ? 0.24 : 0.17), (ang + (angQ < ang ? angQ + 2 * PI : angQ)) / 2), lc)];
   return { R: {}, draw, lab, dots: [P, Q, Rr], shade: [], w: 400 };
 }
 function dialFig(th, label) {
@@ -931,7 +939,9 @@ function piL(n, d) { n = Math.round(n); d = Math.round(d); const sg = (n < 0) !=
 const radL = th => nL(th) + '\\text{ rad}';
 const CM = '\\text{ cm}', CM2 = '\\text{ cm}^{2}', RAD = '\\text{ rad}', DEG = '^{\\circ}';
 const SECT = r => 'The diagram shows a sector $OAB$ of a circle with centre $O$ and radius $' + nL(r) + '$ cm. ';
-const NUM = (p, pre, v, o) => { o = o || {}; return Object.assign({ k: 'math', p, pre, ans: o.ansL || (o.dp != null ? nL(v, o.dp) : sfL(v, o.sf || 3)), ck: CK.num(v, o) }, o); };
+/* answer shown to the student: exact values plainly (9, not 9.00); rounded values keep their zeros and say how they were rounded */
+const rndA = (v, o) => { const sf = o.sf || 3, y = o.dp != null ? +Number(v).toFixed(o.dp) : sig(v, sf); return close(y, v, 1e-9) ? [nL(fx(v)), ''] : o.dp != null ? [nL(v, o.dp), '\\text{ (' + o.dp + ' d.p.)}'] : [sfL(v, sf), '\\text{ (' + sf + ' s.f.)}']; };
+const NUM = (p, pre, v, o) => { o = o || {}; const [ans, rnd] = o.ansL ? [o.ansL, ''] : rndA(v, o); return Object.assign({ k: 'math', p, pre, ans, rnd, ck: CK.num(v, o) }, o); };
 const PIN = (p, pre, n, d, o) => Object.assign({ k: 'math', p, pre, ans: piL(n, d), ck: CK.pi(n / d * PI) }, o || {});
 const CH = (p, opts, c, o) => Object.assign({ k: 'choice', p, opts, c }, o || {});
 const PK = (p, opts, c, o) => Object.assign({ k: 'pick', p, opts, c }, o || {});
@@ -1125,7 +1135,7 @@ function genSec(l, force) {
   if (v === 'fan') {
     const [ri, Ro] = pick([[10, 40], [8, 30], [12, 36], [10, 25]]), t = pick([2.6, 2.2, 1.8, 2.4]), P = fx(2 * (Ro - ri) + (Ro + ri) * t);
     const big = Ro * Ro * t / 2, sm = ri * ri * t / 2;
-    return { src: 'Montfort Secondary Prelim 2025 Paper 2', text: 'The diagram shows a folding fan $ABCD$. $AD$ and $BC$ are arcs of circles with centre $O$ and radii $' + ri + '$ cm and $' + Ro + '$ cm. The perimeter of the fan is $' + nL(P) + '$ cm.', fig: ringFig(Ro, ri, t, { names: ['O', 'B', 'C', 'A', 'D'], rL: ri + CM, RL: (Ro - ri) + CM, thL: '\\theta' }), parts: [
+    return { src: 'Montfort Secondary Prelim 2025 Paper 2', text: 'The diagram shows a folding fan $ABCD$. $AD$ and $BC$ are arcs of circles with centre $O$ and radii $' + ri + '$ cm and $' + Ro + '$ cm. The perimeter of the fan is $' + nL(P) + '$ cm.', fig: ringFig(Ro, ri, t, { names: ['O', 'B', 'C', 'A', 'D'], RL: (Ro - ri) + CM, thL: '\\theta' }), parts: [
       { label: '(i)', text: 'Calculate angle $AOD$ in radians.', steps: [
         CH('The perimeter of the fan gives', ['$2\\times' + (Ro - ri) + '+' + ri + '\\theta+' + Ro + '\\theta=' + nL(P) + '$', '$' + ri + '\\theta+' + Ro + '\\theta=' + nL(P) + '$', '$2\\times' + Ro + '+' + Ro + '\\theta=' + nL(P) + '$', '$' + (Ro - ri) + '+' + Ro + '\\theta=' + nL(P) + '$'], 0, { after: ['perimAnn'], hint: 'Go round the fan: $AB$, arc $BC$, $CD$, arc $DA$. $AB=CD=' + Ro + '-' + ri + '$.' }),
         NUM('Solve for $\\theta$.', '\\theta=\\frac{' + nL(P) + '-' + 2 * (Ro - ri) + '}{' + (Ro + ri) + '}=', t, { post: RAD, hl: ['ann'] })] },
@@ -1184,7 +1194,7 @@ function genRad(l, force) {
       NUM('Work it out.', '\\frac{' + nL(t) + '}{2\\pi}=', fr, { hl: ['sec'], why: 'This is why $A=\\frac{\\theta}{2\\pi}\\times\\pi r^{2}=\\frac{1}{2}r^{2}\\theta$ and $s=\\frac{\\theta}{2\\pi}\\times2\\pi r=r\\theta$.' })]);
   }
   if (v === 'tri') {
-    const a = pick([30, 45, 60, 75, 36]), b = pick([30, 45, 60, 15, 72, 90].filter(x => a + x <= 150)), c = 180 - a - b;
+    const a = pick([30, 45, 60, 75, 36]), b = pick([30, 45, 60, 72, 90].filter(x => a + x <= 150)), c = 180 - a - b;
     return { text: 'In triangle $PQR$, $\\angle P=' + piL(a, 180) + '$ radians and $\\angle Q=' + piL(b, 180) + '$ radians.', fig: triFig(a * PI / 180, b * PI / 180, piL(a, 180), piL(b, 180), '?'), parts: [
       { label: '(a)', text: 'Find $\\angle R$ in radians, in terms of $\\pi$.', steps: [
         CH('The angles of a triangle add up to', ['$\\pi$ radians', '$2\\pi$ radians', '$\\frac{\\pi}{2}$ radians', '$180$ radians'], 0, { hint: '$180^{\\circ}=\\pi$ radians.' }),
@@ -1282,9 +1292,9 @@ function genPS(l, force) {
         NUM('Shaded area', f5(Tx) + '-' + f5(Sx) + '=', Tx - Sx, { post: CM2, hl: ['tri', '-sec'], after: ['shd'] })] },
       { label: '(b)', text: 'Find the perimeter of the shaded region.', steps: [
         NUM('Find $OB$.', 'OB=\\frac{' + r + '}{\\cos' + nL(th) + '}=', OB, { sf: 5, post: CM, hl: ['ob'] }),
-        NUM('Find $BC$.', 'BC=OB-OC=' + f5(OB) + '-' + r + '=', OB - r, { sf: 5, post: CM, hl: ['bc'] }),
+        NUM('Find $BC$.', 'BC=OB-OC=' + f5(OB) + '-' + r + '=', fx(sig(OB, 5) - r), { sf: 5, post: CM, hl: ['bc'] }),
         NUM('Arc $AC$', r + '\\times' + nL(th) + '=', r * th, { sf: 5, post: CM, hl: ['arc'] }),
-        NUM('Perimeter $=AB+BC+$ arc $AC$', f5(AB) + '+' + f5(OB - r) + '+' + nL(fx(r * th)) + '=', AB + OB - r + r * th, { post: CM, hl: ['perim'] })] }] };
+        NUM('Perimeter $=AB+BC+$ arc $AC$', f5(AB) + '+' + f5(sig(OB, 5) - r) + '+' + nL(fx(r * th)) + '=', AB + OB - r + r * th, { post: CM, hl: ['perim'] })] }] };
   }
   if (v === 'leaf') {
     const a = pick([4, 6, 8, 10, 12]), q = PI * a * a / 4;
@@ -1351,9 +1361,9 @@ function genPS(l, force) {
       NUM('Find $\\angle PAQ$ in radians.' + (m === 1 ? ' (Hint: triangle $APB$ has three equal sides.)' : ''), '\\angle PAQ=', ang, { sf: 5, post: RAD, hl: ['secA'], hint: m === 1 ? 'Triangles $APB$ and $AQB$ are equilateral, so $\\angle PAB=\\frac{\\pi}{3}$ and $\\angle PAQ=\\frac{2\\pi}{3}$.' : 'The line $PQ$ cuts $AB$ in half at $M$. In right-angled triangle $APM$, $\\cos\\angle PAM=\\frac{' + nL(d / 2) + '}{' + r + '}$. Then double it.' }),
       NUM('Area of sector $APQ$', '\\frac{1}{2}\\times' + r + '^{2}\\times' + f5(ang) + '=', Sx, { sf: 5, post: CM2, hl: ['secA'] }),
       NUM('Area of triangle $APQ$', '\\frac{1}{2}\\times' + r + '^{2}\\times\\sin' + f5(ang) + '=', Tx, { sf: 5, post: CM2, hl: ['triA'] }),
-      NUM('Area of the segment cut off by $PQ$', f5(Sx) + '-' + f5(Tx) + '=', seg, { sf: 5, post: CM2, hl: ['secA', '-triA'], after: ['segA'] }),
+      NUM('Area of the segment cut off by $PQ$', f5(Sx) + '-' + f5(Tx) + '=', fx(sig(Sx, 5) - sig(Tx, 5)), { sf: 5, post: CM2, hl: ['secA', '-triA'], after: ['segA'] }),
       CH('The shaded region is', ['2 × this segment (one from each circle)', 'this segment only', 'sector $APQ$ + sector $BPQ$', 'the circle − this segment'], 0, { after: ['segA', 'segB'], bad: { 2: 'The two sectors overlap: that counts the rhombus $APBQ$ twice.' } }),
-      NUM('Shaded area', '2\\times' + f5(seg) + '=', 2 * seg, { post: CM2, hl: ['lens'] })]); }
+      NUM('Shaded area', '2\\times' + f5(sig(Sx, 5) - sig(Tx, 5)) + '=', 2 * seg, { post: CM2, hl: ['lens'] })]); }
 }
 
 
@@ -1452,7 +1462,7 @@ const EXPLORE = {
       kite: { n: 'Kite minus sector', ctl: ['r', 'th'], fig: (r, t) => kiteFig(r, Math.min(t, 2.4), { rL: r + CM, thL: radL(Math.min(t, 2.4)) }), rec: (r, t) => { t = Math.min(t, 2.4); const pr = r * Math.tan(t / 2); return [['kite', '+', 'kite $OPRQ$', 'r\\times PR', r * pr], ['sec', '-', 'sector $OPQ$', '\\frac{1}{2}r^{2}\\theta', r * r * t / 2]]; }, res: 'shd' },
       sqq: { n: 'Square minus quarter circle', ctl: ['r'], fig: r => sqFig(r), rec: r => [['sq', '+', 'square $ABCD$', 'a^{2}', r * r], ['q', '-', 'sector $ABD$', '\\frac{1}{2}a^{2}\\times\\frac{\\pi}{2}', PI * r * r / 4]], res: 'shd' },
       leaf: { n: 'Leaf (two sectors overlap)', ctl: ['r'], fig: r => leafFig(r), rec: r => [['q1', '+', 'sector $ABD$', '\\frac{\\pi}{4}a^{2}', PI * r * r / 4], ['q2', '+', 'sector $CDB$', '\\frac{\\pi}{4}a^{2}', PI * r * r / 4], ['sq', '-', 'square $ABCD$', 'a^{2}', r * r]], res: 'leaf' },
-      lens: { n: 'Two circles overlap', ctl: ['r', 'k'], fig: (r, t, k) => lensFig(r, Math.min(r * 1.8, r * 0.6 + k)), rec: (r, t, k) => { const d = Math.min(r * 1.8, r * 0.6 + k), a = 2 * Math.acos(d / 2 / r); return [['secA', '+', 'sector $APQ$', '\\frac{1}{2}r^{2}\\theta', r * r * a / 2], ['triA', '-', 'triangle $APQ$', '\\frac{1}{2}r^{2}\\sin\\theta', r * r * Math.sin(a) / 2], ['secB', '+', 'sector $BPQ$', '\\frac{1}{2}r^{2}\\theta', r * r * a / 2], ['triB', '-', 'triangle $BPQ$', '\\frac{1}{2}r^{2}\\sin\\theta', r * r * Math.sin(a) / 2]]; }, res: 'lens' }
+      lens: { n: 'Two circles overlap', ctl: ['r', 'k'], fig: (r, t, k) => lensFig(r, lensD(r, k)), rec: (r, t, k) => { const d = lensD(r, k), a = 2 * Math.acos(d / 2 / r); return [['secA', '+', 'sector $APQ$', '\\frac{1}{2}r^{2}\\theta', r * r * a / 2], ['triA', '-', 'triangle $APQ$', '\\frac{1}{2}r^{2}\\sin\\theta', r * r * Math.sin(a) / 2], ['secB', '+', 'sector $BPQ$', '\\frac{1}{2}r^{2}\\theta', r * r * a / 2], ['triB', '-', 'triangle $BPQ$', '\\frac{1}{2}r^{2}\\sin\\theta', r * r * Math.sin(a) / 2]]; }, res: 'lens' }
     };
     let cur = 'seg', step = -1;
     el.innerHTML = '<h2>Explore: build a shaded region</h2><p class="blurb">Most problems are "this piece minus that piece". Pick a shape, then press <b>Play</b> (or <b>Next piece</b>) to see each piece flash on the diagram as the working builds up. Blue pieces are added, red pieces are taken away.</p>' +
@@ -1469,7 +1479,7 @@ const EXPLORE = {
       if (step >= rec.length) h += '<div class="sl"><b>Shaded area</b>' + M('=' + nL(sig(tot, 3))) + '<span class="nt">(3 s.f.)</span></div>';
       $('#wWork').innerHTML = h || '<p class="blurb">Press Play to start.</p>';
       ['wt', 'wk'].forEach(id => $('#' + id).closest('label').style.display = T.ctl.includes(id === 'wt' ? 'th' : 'k') ? '' : 'none');
-      $('#wt').max = cur === 'kite' ? 2.4 : 2.8; $('#wk').closest('label').firstChild.textContent = cur === 'lens' ? 'centres apart ' : 'ring width ';
+      $('#wt').max = cur === 'kite' ? 2.4 : 2.8; $('#wk').closest('label').firstChild.textContent = cur === 'lens' ? 'centres apart ' : 'ring width '; $('#wko').textContent = cur === 'lens' ? nT(lensD(a[0], a[2])) + ' cm' : a[2];
     };
     const next = () => { const n = TPL[cur].rec(...args()).length; step = Math.min(step + 1, n); render(); return step < n; };
     segWire('wT', k => { exClear(); cur = k; step = -1; render(); });
@@ -1657,7 +1667,7 @@ function csHTML() {
     arc: fg(sectorFig(1, 1.2, { dir: PI / 2, rL: 'r', sL: 's', thL: '\\theta' }), thick('arc')),
     sec: fg(sectorFig(1, 1.2, { dir: PI / 2, rL: 'r', thL: '\\theta', shade: ['sec'] })),
     per: fg(sectorFig(1, 1.2, { dir: PI / 2, rL: 'r', rL2: 'r', thL: '\\theta', sL: 'r\\theta' }), thick('perim')),
-    maj: fg(sectorFig(1, 1.3, { dir: PI / 2, full: 1, thL: '\\theta', shade: ['major'] }), F => F.lab.push(ML([0.42, -0.5], '2\\pi-\\theta', [0, 0]))),
+    maj: fg(sectorFig(1, 1.3, { dir: PI / 2, full: 1, thL: '\\theta', shade: ['major'] }), F => F.lab.push(ML([0, -0.62], '2\\pi-\\theta', [0, 0]))),
     seg: fg(sectorFig(1, 1.5, { dir: PI / 2, chord: 1, rL: 'r', thL: '\\theta', shade: ['seg'] })),
     ring: fg(ringFig(1, 0.55, 1.2, { dir: PI / 2, shade: ['ann'] }))
   };
