@@ -49,7 +49,7 @@ button,input,select{font:inherit;color:inherit}
 .modes button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
 .modes button.xp{display:inline-block;color:var(--pur)}
 .modes button.xp[aria-pressed="true"]{background:var(--pur);color:#fff}
-@media(max-width:860px){.tabs{flex-wrap:nowrap;overflow-x:auto;flex-basis:100%}.tabs button{padding:9px 10px;font-size:14px;white-space:nowrap}.lvwrap{margin-left:0}}
+@media(max-width:860px){.tabs button{padding:9px 10px;font-size:14px;white-space:nowrap}.lvwrap{margin-left:0}}
 .modeblurb{margin:-6px 0 0;color:var(--ink-soft);font-size:14.5px}
 .grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:980px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}.grid.gq{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.paper{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain}}
@@ -159,7 +159,7 @@ math-field.mf::part(virtual-keyboard-toggle),math-field.mf::part(menu-toggle){di
 .hfr>.n{display:flex;align-items:center;gap:3px;padding:0 4px 4px;border-bottom:2px solid currentColor}
 .hfr>.d{display:flex;align-items:center;gap:3px;padding:4px 4px 0}
 .hrad{display:inline-flex;align-items:stretch;vertical-align:middle}
-.hrad>.rs{font-size:1.5em;line-height:1;display:flex;align-items:flex-end;transform:scaleY(1.25);transform-origin:bottom}
+.hrad>.rs{flex:none;width:18px;margin:4px -1px 0 0;font-size:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 100' preserveAspectRatio='none'%3E%3Cpath d='M1 62L5 56L11 97L19.5 1' fill='none' stroke='%2314213A' stroke-width='2' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 .hrad>.rc{display:flex;align-items:center;gap:3px;border-top:2px solid currentColor;padding:3px 3px 0 3px;margin-top:4px}
 /* graph sketcher */
 .sk{display:grid;gap:10px}
@@ -387,7 +387,9 @@ const accShort=acc=>!acc?'':acc.dp!=null?acc.dp+' d.p.':acc.sf+' s.f.';
 
 /* ---- maths display (MathLive static markup) ---- */
 const texFix=t=>String(t).replace(/\\(times|cdot(?!s)|div|pm|pi|theta|approx|quad|Rightarrow)(?=[A-Za-z0-9])/g,'\\$1 ');
-function ML(t,inline){t=texFix(t);try{return MathLive.convertLatexToMarkup(t,{mathstyle:inline?'textstyle':'displaystyle'})}catch(e){return esc(t)}}
+/* a little space between words and signs in maths */
+const wordGap=t=>t.replace(/(\\text\{[^{}]*[ :]\}\s*)-/g,'$1{-}').replace(/\\text\{[^{}]*\}/g,'{$&}').replace(/:(?=\\ (?!\s*-))/g,'{:}');
+function ML(t,inline){t=wordGap(texFix(t));try{return MathLive.convertLatexToMarkup(t,{mathstyle:inline?'textstyle':'displaystyle'})}catch(e){return esc(t)}}
 /* text with @latex@ pieces */
 function R(s){return String(s==null?'':s).replace(/@([^@]+)@/g,(m,t)=>ML(t,true))}
 
@@ -1340,7 +1342,7 @@ function solStep(fs,v='x',o={}){const u=uniqF(fs);const rs=u.map(rootOf);
   why:vals=>{for(const f of u){const r=rootOf(f).v;if(vals.some(x=>near(x,-r)&&r!==0))return 'Check the sign: @'+linT(f[0],f[1],v)+'=0@ gives @'+(f[0]===1?v:f[0]+v)+'='+(-f[1])+'@.'}return null},
   hint:u.map(f=>'@'+linT(f[0],f[1],v)+'=0\\Rightarrow '+v+'='+rootOf(f).tex()+'@').join(', '),done:v+'='+rs[0].tex()+'\\quad\\text{or}\\quad '+v+'='+rs[1].tex(),work:v+'='+rs[0].tex()+'\\quad\\text{or}\\quad '+v+'='+rs[1].tex()}}
 /* rearrange into a v^2 + b v + c = 0 (common factor optional) */
-function rearrStep(a,b,c,v='x',from,o={}){return {kind:'mf',h:'Rearrange into the form @a'+v+'^2+b'+v+'+c=0@',help:o.help||'Expand any brackets, then bring every term to the left-hand side. Keep the @'+v+'^2@ term positive.',
+function rearrStep(a,b,c,v='x',from,o={}){return {kind:'mf',h:v==='x'?'Rearrange into the form @ax^2+bx+c=0@':'Rearrange so that one side is 0',help:o.help||'Expand any brackets, then bring every term to the left-hand side. Keep the @'+v+'^2@ term positive.',
  row:[{ans:a,w:56},v+'^2+',{ans:b,w:56},v+'+',{ans:c,w:56},'=0'],prop:[a,b,c],keys:['neg','frac'],
  hint:o.hint||'Expand, then subtract the right-hand side from both sides. You should get @'+poly(a,b,c,v)+'=0@.',done:poly(a,b,c,v)+'=0',work:(o.work||[]).concat([poly(a,b,c,v)+'=0'])}}
 /* a typed expression in one variable, checked by value */
@@ -1372,11 +1374,11 @@ const ZPP_GEN={
   if(r<0.62){// a v^2 + b v = 0
    let a,b,src='Practice question';const P=[[4,6,PN('1(b)')],[3,18,PN('1(c)')],[5,25,EX('A Q1(c)')],[1,-9,EX('A Q1(a)')],[3,-81,EX('A Q1(f)')]];
    if(Math.random()<0.5){[a,b,src]=pick(P)}else{const g=pick([1,2,3,4,5]);a=g*pick([1,2,3]);b=g*nz(-7,7)}
-   const v=pick(['x','x','y','a','k']);if(a<0){a=-a;b=-b}
+   const v=pick(['x','x','y','n','k']);if(a<0){a=-a;b=-b}
    const st=[];
    if(Math.random()<0.4)st.push({kind:'chips',h:'Spot the mistake',help:'Alex solved @'+poly(a,b,0,v)+'=0@ by dividing both sides by @'+v+'@ to get @'+poly(0,a,b,v)+'=0@. What went wrong?',opts:[{h:'@'+v+'@ could be @0@, and you cannot divide by @0@. Dividing by @'+v+'@ loses the solution @'+v+'=0@.',ok:true},{h:'Nothing: the answer is the same.',why:'Try @'+v+'=0@ in the original equation: it works, but Alex’s method never finds it.'},{h:'He should have divided by @'+v+'^2@.',why:'Dividing by anything containing @'+v+'@ is not allowed, because it could be zero.'}],hint:'Substitute @'+v+'=0@ into the equation.',doneTxt:'Never divide both sides by @'+v+'@: factorise instead.',work:[]});
    solveSteps(a,b,0,v).forEach(s=>st.push(s));
-   return {title:'Equations of the form @a'+v+'^2+b'+v+'=0@',src,text:'Solve the equation @'+poly(a,b,0,v)+'=0@.',parts:[{lab:'',steps:st}]}}
+   return {title:'Equations of the form @ax^2+bx=0@',src,text:'Solve the equation @'+poly(a,b,0,v)+'=0@.',parts:[{lab:'',steps:st}]}}
   const R=randQuad({a1:true,maxb:16});const v=pick(['x','x','x','y','n','t']);
   return {title:'Solve by factorisation',src:Math.random()<0.5?EX('A Q3'):'Practice question',text:'Solve the equation @'+poly(R.a,R.b,R.c,v)+'=0@.',parts:[{lab:'',steps:solveSteps(R.a,R.b,R.c,v)}]}},
  medium(){const r=Math.random();
@@ -1665,7 +1667,7 @@ const XPD={
  words:{title:'A rectangle with perimeter 50 m',sub:'Live demo',
   sliders:[{k:'A',lab:'Area wanted: @A@ m²',min:50,max:156,step:2},{k:'x',lab:'Try a length: @x@ m',min:0.5,max:24.5,step:0.5}],
   cap:'The graph of area @y=x(25-x)@ and the line @y=A@. They meet twice: one answer is the length and the other is the breadth.',
-  draw(S){const {A:Ar,x}=S;const f=t=>t*(25-t);const v={x0:-2,x1:28,y0:-20,y1:180,sx:5,sy:20},mm=mapper(v);
+  draw(S){const {A:Ar,x}=S;const f=t=>t*(25-t);const v={x0:-5,x1:30,y0:-20,y1:180,sx:5,sy:20},mm=mapper(v);
    let g=axesSVG(v,true)+curveSVG(v,f)+`<line x1="${GP-10}" x2="${GW-GP+10}" y1="${mm.Y(Ar)}" y2="${mm.Y(Ar)}" stroke="var(--ok)" stroke-width="2"/>`;
    const D=625-4*Ar;let rs=[];if(D>=0){rs=[(25-Math.sqrt(D))/2,(25+Math.sqrt(D))/2];rs.forEach(r=>g+=`<circle class="g-pt ok" cx="${mm.X(r)}" cy="${mm.Y(Ar)}" r="6"/>`)}
    g+=`<circle class="g-pt" cx="${mm.X(x)}" cy="${mm.Y(f(x))}" r="7"/><line x1="${mm.X(x)}" x2="${mm.X(x)}" y1="${mm.Y(0)}" y2="${mm.Y(f(x))}" stroke="var(--sel)" stroke-dasharray="4 3"/>`;
@@ -1729,10 +1731,10 @@ const CFIG={
  parts:()=>{const f=x=>40+(x-150)*(x-150)*0.0125;return cfig('-30 0 330 220',`<path d="M20 150H285M70 212V8" stroke="var(--ink-soft)" stroke-width="1.5"/>${cT(290,146,'*x*')}${cT(78,14,'*y*','text-anchor="start"')}
   <path d="M150 10V212" stroke="var(--pur)" stroke-width="1.6" stroke-dasharray="6 5"/><path d="${parab(28,272,x=>212-f(x)+0)}" fill="none" stroke="var(--l1)" stroke-width="3"/>
   <circle cx="150" cy="172" r="5" fill="var(--sel)"/><circle cx="108" cy="150" r="5" fill="var(--l2)"/><circle cx="192" cy="150" r="5" fill="var(--l2)"/><circle cx="70" cy="${(212-f(70)).toFixed(1)}" r="5" fill="var(--ok)"/>
-  ${cT(150,196,'minimum point','font-family="var(--f-body)" font-size="12.5"')}${cT(222,168,'x-intercepts','font-family="var(--f-body)" font-size="12.5" text-anchor="start"')}${cT(64,(212-f(70)+24).toFixed(0),'y-intercept','font-family="var(--f-body)" font-size="12.5" text-anchor="end"')}${cT(158,22,'line of symmetry','font-family="var(--f-body)" font-size="12.5" text-anchor="start" fill="var(--pur)"')}`,'Parts of a quadratic graph')},
+  ${cT(156,196,'minimum point','text-anchor="start" font-family="var(--f-body)" font-size="12.5"')}${cT(222,168,'x-intercepts','font-family="var(--f-body)" font-size="12.5" text-anchor="start"')}${cT(64,(212-f(70)+24).toFixed(0),'y-intercept','font-family="var(--f-body)" font-size="12.5" text-anchor="end"')}${cT(158,22,'line of symmetry','font-family="var(--f-body)" font-size="12.5" text-anchor="start" fill="var(--pur)"')}`,'Parts of a quadratic graph')},
  level:()=>{const f=x=>30+(x-150)*(x-150)*0.011;return cfig('0 0 300 200',`<path d="M20 180H285" stroke="var(--ink-soft)" stroke-width="1.5"/><path d="${parab(30,270,x=>f(x))}" fill="none" stroke="var(--l2)" stroke-width="3"/>
   <path d="M84 ${f(84).toFixed(1)}H216" stroke="var(--pur)" stroke-width="2" stroke-dasharray="5 4"/><circle cx="84" cy="${f(84).toFixed(1)}" r="5" fill="var(--pur)"/><circle cx="216" cy="${f(216).toFixed(1)}" r="5" fill="var(--pur)"/><circle cx="150" cy="${f(84).toFixed(1)}" r="5" fill="var(--sel)"/>
-  <path d="M150 8V186" stroke="var(--pur)" stroke-width="1.8" stroke-dasharray="7 5"/>${cT(76,f(84)-8,'(*p*, *k*)','text-anchor="end"')}${cT(224,f(216)-8,'(*q*, *k*)','text-anchor="start"')}${cT(150,f(84)+22,'midpoint','font-family="var(--f-body)" font-size="12.5"')}${cT(196,20,'*x* = (*p* + *q*) ÷ 2','fill="var(--pur)"')}`,'Two points at the same height and the line of symmetry through their midpoint')},
+  <path d="M150 8V186" stroke="var(--pur)" stroke-width="1.8" stroke-dasharray="7 5"/>${cT(76,f(84)-8,'(*p*, *k*)','text-anchor="end"')}${cT(224,f(216)-8,'(*q*, *k*)','text-anchor="start"')}${cT(156,f(84)+22,'midpoint','text-anchor="start" font-family="var(--f-body)" font-size="12.5"')}${cT(196,20,'*x* = (*p* + *q*) ÷ 2','fill="var(--pur)"')}`,'Two points at the same height and the line of symmetry through their midpoint')},
  read:()=>{const f=x=>40+(x-165)*(x-165)*0.009;const a=71,b=259,yk=120;return cfig('0 0 300 236',`<path d="M30 200H292M40 216V8" stroke="var(--ink-soft)" stroke-width="1.5"/>${cT(292,216,'*x*','text-anchor="end"')}${cT(48,16,'*y*','text-anchor="start"')}
   <path d="${parab(44,286,x=>f(x))}" fill="none" stroke="var(--curve)" stroke-width="3"/>
   <path d="M110 200V${f(110).toFixed(1)}H40" stroke="var(--acc)" stroke-width="1.8" stroke-dasharray="6 5" fill="none"/><circle cx="110" cy="${f(110).toFixed(1)}" r="4.5" fill="var(--acc)"/>${cT(110,214,'given *x*','font-size="12.5"')}${cT(36,f(110)+5,'read *y*','text-anchor="end" font-size="11"')}
@@ -1761,7 +1763,7 @@ function renderSheet(){const main=$('#main');main.innerHTML='';
  ['3','Parts of a quadratic graph',`${CFIG.parts()}<div class="faces"><span>${FACE.up}<span>@a>0@: opens upwards, minimum point</span></span><span>${FACE.down}<span>@a<0@: opens downwards, maximum point</span></span></div>
   <ul><li>@y@-intercept: put @x=0@, so it is @(0,\\ c)@. Always exactly one.</li><li>@x@-intercepts: put @y=0@ and solve. There can be 0, 1 or 2.</li><li>The smaller @|a|@ is, the wider the curve.</li><li>Line of symmetry: a vertical line through the turning point, @x=@ the midpoint of the @x@-intercepts.</li></ul>`],
  ['3','Line of symmetry and turning point',`${CFIG.level()}<p>Any two points on the curve at the <b>same height</b> are mirror images. The line of symmetry is halfway between them.</p>
-  <div class="eg">${L(['y=7+5x-2x^2:\\ (-1,\\ 0)\\text{ and }(3.5,\\ 0)\\text{ are level}','x=\\frac{-1+3.5}{2}=1.25','y=7+5(1.25)-2(1.25)^2=10.125'])}</div><p class="warn">Do not just pick the highest point in the table: the turning point is often between two table values.</p>`],
+  <div class="eg">${L(['y=7+5x-2x^2','(-1,\\ 0)\\text{ and }(3.5,\\ 0)\\text{ are level}','x=\\frac{-1+3.5}{2}=1.25','y=7+5(1.25)-2(1.25)^2=10.125'])}</div><p class="warn">Do not just pick the highest point in the table: the turning point is often between two table values.</p>`],
  ['4','The graph question',`${CFIG.read()}<ol><li>Complete the table by substituting each @x@.</li><li>Use the scale given. Plot each point with a small ×.</li><li>Join with one <b>smooth curve</b> (no ruler, no straight bits).</li><li>To read @y@: go up from @x@ to the curve, then across. To read @x@: go across from @y@, then down at <b>every</b> crossing.</li><li>Real-world: @h=0@ means on the ground; the maximum point gives the greatest height.</li></ol>`],
  ['4','Solving equations with a line',`${CFIG.hline()}<ul><li>The solutions of @ax^2+bx+c=k@ are the @x@-coordinates where the line @y=k@ meets the curve.</li><li>@y=0@ is the @x@-axis: it gives the solutions of @ax^2+bx+c=0@.</li><li>Rearrange so one side is the curve’s equation: @x^2+2x+\\frac{1}{2}=0\\Rightarrow x^2+2x-1=-\\frac{3}{2}@, so draw @y=-1.5@.</li><li>A sloping line works the same way: @x^2-2x=x@ uses @y=x@.</li></ul>`]];
  const w=el('div','');w.style.display='grid';w.style.gap='16px';
