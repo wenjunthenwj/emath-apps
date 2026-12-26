@@ -734,7 +734,7 @@ const tc=(c,t)=>`\\textcolor{${c}}{${t}}`;
 const fmtN=v=>{if(Math.abs(v-Math.round(v))<1e-9)return String(Math.round(v));return String(+v.toPrecision(6))};
 /* a number as latex, with thin spaces in big numbers: 50\,000 */
 function nT(v){let neg=v<0;v=Math.abs(v);let s=fmtN(v);if(/e/.test(s))s=v.toFixed(12).replace(/0+$/,'');let [a,b]=s.split('.');if(a.length>4)a=a.replace(/\B(?=(\d{3})+(?!\d))/g,'\\,');if(b&&b.length>4)b=b.replace(/(\d{3})(?=\d)/g,'$1\\,');return (neg?'-':'')+a+(b?'.'+b:'')}
-const sf=(v,n)=>+(+v).toPrecision(n);
+const sf=(v,n)=>{v=+v;if(!v||!isFinite(v))return v;const e=Math.floor(Math.log10(Math.abs(v)));const p=Math.pow(10,n-1-e);const r=Math.round(+(Math.abs(v)*p).toPrecision(12))/p;return Math.sign(v)*+r.toPrecision(n)};
 const sfT=(v,n)=>{const x=sf(v,n);let s=x.toPrecision(n);if(/e/.test(s))s=String(x);return s.includes('.')||Math.abs(x)>=Math.pow(10,n-1)?nT(+s)+(s.includes('.')&&/0$/.test(s)?'0'.repeat(0):''):nT(+s)};
 function halfUnit(v,n){if(!v)return 0.5*Math.pow(10,-n);const e=Math.floor(Math.log10(Math.abs(v)));return 0.5*Math.pow(10,e-n+1)+1e-9}
 const D2R=Math.PI/180;
@@ -749,10 +749,12 @@ const soft=c=>SOFTC[c]||'#EEF2F6';
 const sid=(a,b)=>[a,b].sort().join('|');
 const nmOf=(F,k)=>(F.nm&&F.nm[k])||k;
 const lab2svg=t=>esc(String(t)).replace(/\*([^*]+)\*/g,'<tspan font-style="italic">$1</tspan>');
-function drawFig(F,o={}){const nar=o.narrow!=null?o.narrow:(window.matchMedia&&matchMedia('(max-width:640px)').matches);const hl=o.hl||{},W=Math.round((F.W||600)*(nar?0.68:1)),H=Math.round((F.H||300)*(nar?0.9:1)),M=(F.M||46)*(nar?0.85:1);const keys=Object.keys(F.pts);
+function drawFig(F,o={}){const nar=o.narrow!=null?o.narrow:(window.matchMedia&&matchMedia('(max-width:640px)').matches);const hl=o.hl||{},W=Math.round((F.W||600)*(nar?0.68:1)),H=Math.round((F.H||300)*(nar?0.9:1)),M=(F.M||46)*(nar?0.85:1);let W2=W,H2=H;if(nar&&F.pairK&&F.stack!==false){const [KA,KB]=F.pairK;const bb=K=>{const xs=K.map(k=>F.pts[k][0]),ys=K.map(k=>F.pts[k][1]);return {x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}};const a=bb(KA),b=bb(KB);const cw=Math.max(a.x1,b.x1)-Math.min(a.x0,b.x0),ch=Math.max(a.y1,b.y1)-Math.min(a.y0,b.y0);
+  if(cw>1.25*ch){const g=0.4*Math.max(a.x1-a.x0,b.x1-b.x0,a.y1-a.y0,b.y1-b.y0);const dx=(a.x0+a.x1)/2-(b.x0+b.x1)/2,dy=a.y0-g-b.y1;const pts=Object.assign({},F.pts);KB.forEach(k=>pts[k]=[F.pts[k][0]+dx,F.pts[k][1]+dy]);F=Object.assign({},F,{pts});const sw=Math.max(a.x1-a.x0,b.x1-b.x0),sh=(a.y1-a.y0)+g+(b.y1-b.y0);H2=Math.round(Math.min(W*1.7,Math.max(H,(W-2*M)*sh/sw+2*M)))}}
+ const keys=Object.keys(F.pts);
  const xs=keys.map(k=>F.pts[k][0]),ys=keys.map(k=>F.pts[k][1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
- const s=Math.min((W-2*M)/((x1-x0)||1),(H-2*M)/((y1-y0)||1));const ox=(W-s*(x1-x0))/2,oy=(H-s*(y1-y0))/2;
- const P={};keys.forEach(k=>P[k]=[ox+s*(F.pts[k][0]-x0),H-(oy+s*(F.pts[k][1]-y0))]);
+ const s=Math.min((W-2*M)/((x1-x0)||1),(H2-2*M)/((y1-y0)||1));const ox=(W-s*(x1-x0))/2,oy=(H2-s*(y1-y0))/2;
+ const P={};keys.forEach(k=>P[k]=[ox+s*(F.pts[k][0]-x0),H2-(oy+s*(F.pts[k][1]-y0))]);
  const f=n=>n.toFixed(1);const polys=F.polys||[];
  const cen=L=>[L.reduce((a,k)=>a+P[k][0],0)/L.length,L.reduce((a,k)=>a+P[k][1],0)/L.length];
  const allC=cen(keys);
@@ -774,27 +776,38 @@ function drawFig(F,o={}){const nar=o.narrow!=null?o.narrow:(window.matchMedia&&m
  /* side labels */
  Object.entries(F.sl||{}).forEach(([id,t])=>{const [a,b]=id.split('|');if(!P[a]||!P[b])return;const [ax,ay]=P[a],[bx,by]=P[b];const mx=(ax+bx)/2,my=(ay+by)/2;let nx=-(by-ay),ny=bx-ax;const L=Math.hypot(nx,ny)||1;nx/=L;ny/=L;
   const pl=polys.find(p=>p.includes(a)&&p.includes(b));const c=pl?cen(pl):allC;if((mx-c[0])*nx+(my-c[1])*ny<0){nx=-nx;ny=-ny}if(F.so&&F.so[id]===-1){nx=-nx;ny=-ny}
-  const d=(F.sd&&F.sd[id])||17;const c2=hl[id];LB.push({x:mx+nx*(d+Math.abs(nx)*String(t).length*4),y:my+ny*d,dx:nx,dy:ny,cls:'sl',fs:18,raw:t,html:lab2svg(t),at:c2?`fill="${c2}" font-weight="700"`:''})});
+  const d=(F.sd&&F.sd[id])||17;const c2=hl[id];const L0=Math.hypot(bx-ax,by-ay)||1;LB.push({side:[a,b],mx,my,tx:(bx-ax)/L0,ty:(by-ay)/L0,len:L0,d0:d+Math.abs(nx)*String(t).length*4,dd:d,x:mx+nx*(d+Math.abs(nx)*String(t).length*4),y:my+ny*d,dx:nx,dy:ny,cls:'sl',fs:18,raw:t,html:lab2svg(t),at:c2?`fill="${c2}" font-weight="700"`:''})});
  /* vertex labels */
  keys.forEach(k=>{if(F.hide&&F.hide.includes(k))return;const pl=polys.filter(p=>p.includes(k));let c=pl.length?pl.map(cen).reduce((a,b)=>[a[0]+b[0]/pl.length,a[1]+b[1]/pl.length],[0,0]):allC;let dx=P[k][0]-c[0],dy=P[k][1]-c[1];if(F.lo&&F.lo[k]){dx=F.lo[k][0];dy=-F.lo[k][1]}const L=Math.hypot(dx,dy)||1;
   LB.push({x:P[k][0]+dx/L*22,y:P[k][1]+dy/L*22,fixed:true,cls:'vl',fs:21,raw:nmOf(F,k),html:esc(nmOf(F,k)),at:hl['v:'+k]?`fill="${hl['v:'+k]}"`:''})});
- placeLabels(LB,keys.map(k=>P[k]));LB.forEach(l=>{g+=`<text class="${l.cls}" x="${f(l.x)}" y="${f(l.y)}" text-anchor="middle" dominant-baseline="central" ${l.at}>${l.html}</text>`});
+ placeLabels(LB,keys.map(k=>P[k]),segs.map(([p,q])=>[P[p],P[q],sid(p,q)]));LB.forEach(l=>{g+=`<text class="${l.cls}" x="${f(l.x)}" y="${f(l.y)}" text-anchor="middle" dominant-baseline="central" ${l.at}>${l.html}</text>`});
  (F.extra||[]).forEach(x=>{g+=x(P,s)});
  /* hit areas */
  if(o.pick==='side')segs.forEach(([a,b])=>{const q1=[P[a][0]*.82+P[b][0]*.18,P[a][1]*.82+P[b][1]*.18],q2=[P[a][0]*.18+P[b][0]*.82,P[a][1]*.18+P[b][1]*.82];g+=`<line class="hit" data-id="${sid(a,b)}" x1="${f(q1[0])}" y1="${f(q1[1])}" x2="${f(q2[0])}" y2="${f(q2[1])}" stroke-width="22" stroke-linecap="round"><title>${esc(nmOf(F,a)+nmOf(F,b))}</title></line>`});
  if(o.pick==='vertex')keys.forEach(k=>{if(F.hide&&F.hide.includes(k))return;g+=`<circle class="hit" data-id="v:${k}" cx="${f(P[k][0])}" cy="${f(P[k][1])}" r="24"><title>${esc(nmOf(F,k))}</title></circle>`});
- let X0=0,Y0=0,X1=W,Y1=H;const re=/<text([^>]*)>([\s\S]*?)<\/text>/g;let mm;while((mm=re.exec(g))){const at=mm[1];const x=+(/ x="([-\d.]+)"/.exec(at)||[])[1],y=+(/ y="([-\d.]+)"/.exec(at)||[])[1];if(!isFinite(x)||!isFinite(y))continue;const len=mm[2].replace(/<[^>]+>/g,'').replace(/&[a-z]+;/g,'x').length;const fs=/class="vl"/.test(at)?(nar?23:21):/class="sl"/.test(at)?(nar?20:18):(nar?18:17);const w=len*fs*0.56;const an=/text-anchor="end"/.test(at)?'e':/text-anchor="middle"/.test(at)?'m':'s';const xa=an==='m'?x-w/2:an==='e'?x-w:x,xb=xa+w;X0=Math.min(X0,xa-4);X1=Math.max(X1,xb+4);Y0=Math.min(Y0,y-fs*0.7);Y1=Math.max(Y1,y+fs*0.7)}
+ let X0=0,Y0=0,X1=W,Y1=H2;const re=/<text([^>]*)>([\s\S]*?)<\/text>/g;let mm;while((mm=re.exec(g))){const at=mm[1];const x=+(/ x="([-\d.]+)"/.exec(at)||[])[1],y=+(/ y="([-\d.]+)"/.exec(at)||[])[1];if(!isFinite(x)||!isFinite(y))continue;const len=mm[2].replace(/<[^>]+>/g,'').replace(/&[a-z]+;/g,'x').length;const fs=/class="vl"/.test(at)?(nar?23:21):/class="sl"/.test(at)?(nar?20:18):(nar?18:17);const w=len*fs*0.56;const an=/text-anchor="end"/.test(at)?'e':/text-anchor="middle"/.test(at)?'m':'s';const xa=an==='m'?x-w/2:an==='e'?x-w:x,xb=xa+w;X0=Math.min(X0,xa-4);X1=Math.max(X1,xb+4);Y0=Math.min(Y0,y-fs*0.7);Y1=Math.max(Y1,y+fs*0.7)}
  return `<svg class="fig" viewBox="${f(X0)} ${f(Y0)} ${f(X1-X0)} ${f(Y1-Y0)}" role="img" aria-label="${esc(F.aria||'Diagram')}">`+g+'</svg>'}
+/* the hit area nearest a tap (small figures on phones) */
+function nearHit(sv,cx,cy){const m=sv.getScreenCTM&&sv.getScreenCTM();if(!m)return null;const pt=new DOMPoint(cx,cy).matrixTransform(m.inverse());const sc=Math.sqrt(Math.abs(m.a*m.d-m.b*m.c))||1;let best=null,bd=1e9;sv.querySelectorAll('.hit').forEach(h=>{let d;if(h.tagName==='circle')d=Math.hypot(pt.x-h.cx.baseVal.value,pt.y-h.cy.baseVal.value);else{const x1=h.x1.baseVal.value,y1=h.y1.baseVal.value,x2=h.x2.baseVal.value,y2=h.y2.baseVal.value,vx=x2-x1,vy=y2-y1;const t=Math.max(0,Math.min(1,((pt.x-x1)*vx+(pt.y-y1)*vy)/(vx*vx+vy*vy||1)));d=Math.hypot(pt.x-x1-t*vx,pt.y-y1-t*vy)}if(d<bd){bd=d;best=h}});return bd*sc<44?best:null}
 /* push side and angle labels away from vertex labels, other labels and the figure's corners */
-function placeLabels(LB,corners){const box=l=>{const w=String(l.raw).replace(/\*/g,'').length*l.fs*0.55,h=l.fs*1.05;return [l.x-w/2,l.y-h/2,l.x+w/2,l.y+h/2]};const hit=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
- for(let it=0;it<30;it++){let moved=false;for(const l of LB){if(l.fixed)continue;const bl=box(l);let bad=LB.some(m=>m!==l&&hit(bl,box(m)))||corners.some(c=>c[0]>bl[0]-3&&c[0]<bl[2]+3&&c[1]>bl[1]-3&&c[1]<bl[3]+3);if(bad){const L=Math.hypot(l.dx||0,l.dy||0)||1;l.x+=(l.dx||0)/L*4;l.y+=(l.dy||0)/L*4;moved=true}}if(!moved)break}}
+function placeLabels(LB,corners,SG){SG=SG||[];const box=l=>{const w=String(l.raw).replace(/\*/g,'').length*l.fs*0.55,h=l.fs*1.05;return [l.x-w/2,l.y-h/2,l.x+w/2,l.y+h/2]};const hit=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
+ const dSeg=(x,y,p,q)=>{const vx=q[0]-p[0],vy=q[1]-p[1];const t=Math.max(0,Math.min(1,((x-p[0])*vx+(y-p[1])*vy)/(vx*vx+vy*vy||1)));return Math.hypot(x-p[0]-t*vx,y-p[1]-t*vy)};
+ const segIn=(s,b)=>{for(let k=0;k<=16;k++){const x=s[0][0]+(s[1][0]-s[0][0])*k/16,y=s[0][1]+(s[1][1]-s[0][1])*k/16;if(x>b[0]+1&&x<b[2]-1&&y>b[1]+1&&y<b[3]-1)return true}return false};
+ const placed=LB.filter(l=>l.fixed);
+ const score=(l,own)=>{const b=box(l);let s=0;placed.forEach(m=>{if(hit(b,box(m)))s+=100});corners.forEach(c=>{if(c[0]>b[0]-3&&c[0]<b[2]+3&&c[1]>b[1]-3&&c[1]<b[3]+3)s+=100});SG.forEach(g=>{if(segIn(g,b))s+=60});
+  if(own){const d0=dSeg(l.x,l.y,own[0],own[1]);if(SG.some(g=>g[2]!==own[2]&&dSeg(l.x,l.y,g[0],g[1])<d0-2))s+=40}return s};
+ for(const l of LB){if(l.fixed)continue;const x0=l.x,y0=l.y;let best=null;
+  if(l.side){const own=SG.find(g=>g[2]===l.side.slice().sort().join('|'));const sh=l.len>60?[0,0.12,-0.12,0.24,-0.24]:[0,0.15,-0.15];
+   for(const e of [0,5,10,16,24,34])for(const u of sh){l.x=l.mx+l.dx*(l.d0+e)+l.tx*u*l.len;l.y=l.my+l.dy*(l.dd+e)+l.ty*u*l.len;const s=score(l,own)+e*0.8+Math.abs(u)*30;if(!best||s<best.s)best={s,x:l.x,y:l.y}}}
+  else{const L=Math.hypot(l.dx||0,l.dy||0)||1;for(let e=0;e<=40;e+=4){l.x=x0+(l.dx||0)/L*e;l.y=y0+(l.dy||0)/L*e;const s=score(l)+e*0.8;if(!best||s<best.s)best={s,x:l.x,y:l.y}}}
+  l.x=best.x;l.y=best.y;placed.push(l)}}
 /* shapes: {P:[[x,y]], L:[keys]} */
 function tf(P,o){const c=Math.cos((o.rot||0)*D2R),s=Math.sin((o.rot||0)*D2R),k=o.k||1;return P.map(([x,y])=>{if(o.flip)x=-x;return [k*(c*x-s*y),k*(s*x+c*y)]})}
 function bbox(P){const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);return {x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}}
-function pairFig(A,B,o={}){const a=bbox(A.P),b=bbox(B.P);const gap=(o.gap||0.45)*Math.max(a.x1-a.x0,b.x1-b.x0,a.y1-a.y0);const dx=a.x1+gap-b.x0,dy=(a.y0+a.y1)/2-(b.y0+b.y1)/2;
+function pairFig(A,B,o={}){const a=bbox(A.P),b=bbox(B.P);const gap=(o.gap||0.6)*Math.max(a.x1-a.x0,b.x1-b.x0,a.y1-a.y0,b.y1-b.y0);const dx=a.x1+gap-b.x0,dy=(a.y0+a.y1)/2-(b.y0+b.y1)/2;
  const pts={};A.L.forEach((k,i)=>pts[k]=A.P[i]);B.L.forEach((k,i)=>pts[k]=[B.P[i][0]+dx,B.P[i][1]+dy]);
  const segs=[];[A,B].forEach(S=>S.L.forEach((k,i)=>segs.push([k,S.L[(i+1)%S.L.length]])));
- return Object.assign({pts,polys:[A.L,B.L],segs,nm:Object.assign({},A.nm||{},B.nm||{}),W:620,H:300,fill:['#EEF4FF','#FFF3EA']},o.F||{})}
+ return Object.assign({pairK:[A.L,B.L],pts,polys:[A.L,B.L],segs,nm:Object.assign({},A.nm||{},B.nm||{}),W:620,H:300,fill:['#EEF4FF','#FFF3EA']},o.F||{})}
 function triAng(a0,a1){const a2=180-a0-a1;const b=Math.sin(a1*D2R)/Math.sin(a2*D2R);return [[0,0],[1,0],[b*Math.cos(a0*D2R),b*Math.sin(a0*D2R)]]}
 function triSides(a,b,c){/* a=|P1P2| b=|P0P2| c=|P0P1| */const x=(b*b+c*c-a*a)/(2*c);return [[0,0],[c,0],[x,Math.sqrt(Math.max(0,b*b-x*x))]]}
 function angAt(P,i){const n=P.length,a=P[(i+n-1)%n],v=P[i],b=P[(i+1)%n];const u=[a[0]-v[0],a[1]-v[1]],w=[b[0]-v[0],b[1]-v[1]];return Math.acos(Math.max(-1,Math.min(1,(u[0]*w[0]+u[1]*w[1])/(Math.hypot(...u)*Math.hypot(...w)))))/D2R}
@@ -844,7 +857,7 @@ function renderPaper(){const p=$('#paper');
  p.innerHTML=`<p class="eyebrow"><span>${qLabel()}</span><span class="row" style="gap:8px">${Q.src?`<span class="src">${esc(Q.src)}</span>`:''}${TEST?'':'<button class="btn small" id="newQ" type="button">New question ↻</button>'}</span></p>
   <h2>${fm(Q.title)}</h2><div class="qtext">${fm(Q.prompt||'')}</div><div id="qvis"></div>${Q.note?`<p class="help">${fm(Q.note)}</p>`:''}`;
  const nb=$('#newQ');if(nb)nb.onclick=()=>newQuestion();
- p.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-id]');if(!t||!Q||!Q._pick)return;Q._pick.on(t.dataset.id)});updVis()}
+ p.addEventListener('click',e=>{if(!Q||!Q._pick)return;let t=e.target.closest&&e.target.closest('[data-id]');const sv=e.target.closest&&e.target.closest('svg.fig');if(sv&&(!t||t.classList.contains('hit'))){const n=nearHit(sv,e.clientX,e.clientY);if(n)t=n}if(!t)return;Q._pick.on(t.dataset.id)});updVis()}
 function doneCount(){let n=0;for(const s of SS){if(s.done)n++;else break}return n}
 function updVis(){const v=$('#qvis');if(!v||!Q)return;const pk=Q._pick;v.classList.toggle('pickon',!!pk);
  const F=typeof Q.fig==='function'?Q.fig(doneCount()):Q.fig;let h='';
@@ -1162,11 +1175,12 @@ BANK.sim.medium=[
    lines:[[`\\frac{${nm(B.L,kn)}}{${nm(LA,kn)}}=\\frac{${nT(k*lens[kn])}}{${lens[kn]}}=${nT(k)}`,'scale factor'],[`x=${nT(k)}\\times ${lens[kx]}`],[`=${nT(X)}`]]}}];
 
 /* a triangle from its sides AB, BC, CA with BC along the bottom */
+function minAng(a,b,c){const A=(x,y,z)=>Math.acos(Math.max(-1,Math.min(1,(y*y+z*z-x*x)/(2*y*z))))*180/Math.PI;return Math.min(A(a,b,c),A(b,c,a),A(c,a,b))}
 function layoutTri(AB,BC,CA){const x=(AB*AB+BC*BC-CA*CA)/(2*BC);return {B:[0,0],C:[BC,0],A:[x,Math.sqrt(Math.max(0.01,AB*AB-x*x))]}}
 /* pulled-apart pictures: the small triangle drawn as a scaled copy of the big one, with its own letters */
 function apartFig(bigL,bigP,smallL,k,o={}){const A={P:bigP.map(p=>[p[0]*k,p[1]*k]),L:smallL,nm:o.nm};const B={P:bigP,L:bigL};const F=pairFig(A,B,{F:{H:300}});F.fill=['#FFF3EA','#EEF4FF'];return Object.assign(F,o.F||{})}
 BANK.sim.hard=[
- ()=>{/* DE ∥ BC inside ABC, two parts */let p,q,BC,r,e,AC;for(;;){p=R(3,8);q=R(2,8);if(p/(p+q)<0.35||p/(p+q)>0.7)continue;BC=R(8,20);r=BC*p/(p+q);if(Math.abs(r*10-Math.round(r*10))>1e-9||r<3)continue;const es=[2,3,4,5,6,7,8,9,10].filter(x=>{const ac=x*(p+q)/q;return ac+BC>p+q+1.5&&ac+p+q>BC+1.5&&BC+p+q>ac+1.5});if(!es.length)continue;e=pick(es);AC=e*(p+q)/q;break}const t=p/(p+q);
+ ()=>{/* DE ∥ BC inside ABC, two parts */let p,q,BC,r,e,AC;for(;;){p=R(3,8);q=R(2,8);if(p/(p+q)<0.35||p/(p+q)>0.7)continue;BC=R(8,20);r=BC*p/(p+q);if(Math.abs(r*10-Math.round(r*10))>1e-9||r<3)continue;const es=[2,3,4,5,6,7,8,9,10].filter(x=>{const ac=x*(p+q)/q;return ac+BC>p+q+1.5&&ac+p+q>BC+1.5&&BC+p+q>ac+1.5&&minAng(p+q,BC,ac)>=30});if(!es.length)continue;e=pick(es);AC=e*(p+q)/q;break}const t=p/(p+q);
   const LT=layoutTri(p+q,BC,AC);const A0=LT.A,B0=LT.B,C0=LT.C;const Dp=[A0[0]+t*(B0[0]-A0[0]),A0[1]+t*(B0[1]-A0[1])],Ep=[A0[0]+t*(C0[0]-A0[0]),A0[1]+t*(C0[1]-A0[1])];
   const Fo={pts:{A:A0,B:B0,C:C0,D:Dp,E:Ep},polys:[['A','B','C']],segs:[['A','D'],['D','B'],['A','E'],['E','C'],['B','C'],['D','E']],par:[['D','E',1],['B','C',1]],sl:{'A|D':`${p} cm`,'B|D':`${q} cm`,'D|E':`${nT(r)} cm`,'C|E':`${e} cm`},W:560,H:330,so:{'D|E':-1}};
   const AP=[A0,B0,C0];const Fa=apartFig(['A','B','C'],AP,['A2','D','E'],t,{nm:{A2:'A'}});Fa.sl={'A2|D':`${p} cm`,'D|E':`${nT(r)} cm`,'A|B':`${p+q} cm`};
@@ -1188,7 +1202,7 @@ BANK.sim.hard=[
     {part:1,kind:'num',title:'Find AD',label:'AD=',unit:'\\text{ cm}',want:7.5,tex:'7.5',work:['\\frac{9\\times 10}{12}'],hint:'Use @\\frac{10}{AD}=\\frac{12}{9}@ and cross-multiply.',traps:[{v:10.8,msg:'Check that the same triangle is on top of both fractions.'}]},
     {part:1,kind:'num',title:'Find CD',label:'CD=',unit:'\\text{ cm}',want:4.5,tex:'4.5',work:['12-7.5'],hint:'D is on AC, so CD = AC − AD.'}],
    lines:[['\\angle BAC=\\angle DAE','common angle'],['\\angle ABC=\\angle ADE','given'],['\\triangle ABC\\text{ is similar to }\\triangle ADE'],['\\frac{AB}{AD}=\\frac{AC}{AE}'],['\\frac{10}{AD}=\\frac{12}{9}'],['AD=\\frac{9\\times 10}{12}=7.5\\text{ cm}'],['CD=12-7.5=4.5\\text{ cm (shown)}']]}},
- ()=>{/* crossing lines with AB ∥ DC */let p,m,q,r,xb,e;for(;;){p=R(4,8);m=pick([1.5,2,2.5]);q=p*m;xb=R(3,9);e=xb*m;const lo=Math.abs(p-xb)+1,hi=p+xb-1;const rs=[];for(let v=Math.ceil(lo);v<=Math.floor(hi);v++)if(v!==p&&v!==xb)rs.push(v);if(!rs.length||e>30)continue;r=pick(rs);const cX=(p*p+xb*xb-r*r)/(2*p*xb);if(cX>0.77||cX<-0.5)continue;break}const CD=r*m,XB=xb;
+ ()=>{/* crossing lines with AB ∥ DC */let p,m,q,r,xb,e;for(;;){p=R(4,8);m=pick([1.5,2,2.5]);q=p*m;xb=R(3,9);e=xb*m;const lo=Math.abs(p-xb)+1,hi=p+xb-1;const rs=[];for(let v=Math.ceil(lo);v<=Math.floor(hi);v++)if(v!==p&&v!==xb)rs.push(v);if(!rs.length||e>30)continue;r=pick(rs);const cX=(p*p+xb*xb-r*r)/(2*p*xb);if(cX>0.6||cX<-0.4||Math.max(p,xb)/Math.min(p,xb)>1.8||minAng(p,xb,r)<30)continue;break}const CD=r*m,XB=xb;
   const T0=triSides(r,xb,p);/* X at 0, A at (p,0), B */const X0=T0[0],A1=T0[1],B1=T0[2];const rot=(P)=>{const c=Math.cos(2.2),s2=Math.sin(2.2);return [c*P[0]-s2*P[1],s2*P[0]+c*P[1]]};const A0=rot(A1),B0=rot(B1);const pts={X:[0,0],A:A0,B:B0,D:[-m*A0[0],-m*A0[1]],C:[-m*B0[0],-m*B0[1]]};
   const Fo={pts,polys:[['X','A','B'],['X','D','C']],segs:[['A','X'],['X','D'],['B','X'],['X','C'],['A','B'],['D','C']],par:[['A','B',1],['D','C',1]],sl:{'A|X':`${p} cm`,'D|X':`${nT(q)} cm`,'A|B':`${r} cm`,'C|X':`${e} cm`},W:580,H:330,lo:{X:(()=>{const nb=Math.hypot(...B0),na=Math.hypot(...A0);return [B0[0]/nb-A0[0]/na,B0[1]/nb-A0[1]/na]})()}};
   const AP=[pts.X,pts.A,pts.B];const Fa=apartFig(['X2','D','C'],AP.map(v=>[v[0]*m,v[1]*m]),['X','A','B'],1/m,{nm:{X2:'X'}});Fa.sl={'A|X':`${p} cm`,'A|B':`${r} cm`,'D|X2':`${nT(q)} cm`,'C|X2':`${e} cm`};
@@ -1200,8 +1214,8 @@ BANK.sim.hard=[
     {part:1,kind:'num',title:'Find XB',label:'XB=',unit:'\\text{ cm}',want:XB,acc:3,tex:nT(sf(XB,3)),work:[`\\frac{${p}\\times ${e}}{${nT(q)}}`],hint:`@\\frac{XB}{${e}}=\\frac{${p}}{${nT(q)}}@.`}],
    lines:[['\\triangle XAB\\text{ is similar to }\\triangle XDC'],['\\frac{XA}{XD}=\\frac{AB}{DC}=\\frac{XB}{XC}'],[`\\frac{${p}}{${nT(q)}}=\\frac{${r}}{CD}\\quad\\Rightarrow\\quad CD=${nT(CD)}\\text{ cm}`],[`\\frac{XB}{${e}}=\\frac{${p}}{${nT(q)}}\\quad\\Rightarrow\\quad XB=${nT(sf(XB,3))}\\text{ cm}`]]}},
  ()=>{/* shadows */const h1=pick([1.2,1.5,1.6,1.8,2]),s1=pick([0.8,1.2,1.5,2,2.4,2.5,3]);const s2=R(6,24);const H=h1*s2/s1;
-  const fz=0.5*H/h1;const A={P:[[0,0],[s1*fz,0],[0,h1*fz]],L:['F','S','T']},B={P:[[0,0],[s2,0],[0,H]],L:['G','U','V']};const F=pairFig(A,B,{gap:0.25,F:{sl:{'F|S':`${s1} m`,'F|T':`${h1} m`,'G|U':`${s2} m`,'G|V':'*h* m'},ang:[{v:'F',a:'S',b:'T',R:true},{v:'G',a:'U',b:'V',R:true},{v:'S',a:'F',b:'T',arc:1},{v:'U',a:'G',b:'V',arc:1}],H:300,hide:['F','S','T','G','U','V']}});
-  F.extra=[(P)=>`<text x="${P.F[0]}" y="${P.F[1]+46}" text-anchor="middle" style="font-size:15px">pole</text><text x="${P.G[0]}" y="${P.G[1]+46}" text-anchor="middle" style="font-size:15px">tree</text>`];
+  const fz=0.5*H/h1;const A={P:[[0,0],[s1*fz,0],[0,h1*fz]],L:['F','S','T']},B={P:[[0,0],[s2,0],[0,H]],L:['G','U','V']};const F=pairFig(A,B,{gap:0.5,F:{sl:{'F|S':`${s1} m`,'F|T':`${h1} m`,'G|U':`${s2} m`,'G|V':'*h* m'},ang:[{v:'F',a:'S',b:'T',R:true},{v:'G',a:'U',b:'V',R:true},{v:'S',a:'F',b:'T',arc:1},{v:'U',a:'G',b:'V',arc:1}],H:300,hide:['F','S','T','G','U','V']}});
+  F.extra=[(P)=>`<text x="${P.F[0]}" y="${P.F[1]+46}" text-anchor="middle" style="font-size:17px;font-style:italic">pole</text><text x="${P.G[0]}" y="${P.G[1]+46}" text-anchor="middle" style="font-size:17px;font-style:italic">tree</text>`];
   const good=`\\frac{h}{${h1}}=\\frac{${s2}}{${s1}}`;
   return {kind:'Shadows (word problem)',note:'The diagram is not drawn to scale.',title:'Using shadows to find a height',prompt:`At the same time of day, a pole @${h1}@ m tall casts a shadow @${s1}@ m long, and a tree casts a shadow @${s2}@ m long. The sun's rays make the same angle with the ground, so the two triangles are similar. Find the height, @h@ m, of the tree.`,fig:F,
    steps:[{kind:'choice',math:true,col:true,title:'Pick the correct equation',opts:[{h:'@'+good+'@',ok:true,why:'Height matches height and shadow matches shadow, with the tree on top in both.'},{h:`@\\frac{h}{${h1}}=\\frac{${s1}}{${s2}}@`,why:'The second fraction is upside down. Keep the tree on top.'},{h:`@\\frac{h}{${s2}}=\\frac{${s1}}{${h1}}@`,why:'Match height with height and shadow with shadow.'}],hint:'Tree height corresponds to pole height; tree shadow corresponds to pole shadow.'},
@@ -1216,7 +1230,7 @@ BANK.sim.hard=[
     {kind:'num',title:'Find h',label:'h=',unit:'\\text{ m}',want:Hh,acc:3,tex:nT(sf(Hh,3)),work:[`\\frac{${ph}\\times ${nT(s+d)}}{${s}}`],hint:`@\\frac{h}{${ph}}=\\frac{${nT(s+d)}}{${s}}@.`}],
    lines:[['\\triangle SFH\\text{ is similar to }\\triangle SBT'],[`\\frac{BT}{FH}=\\frac{SB}{SF}`],[`\\frac{h}{${ph}}=\\frac{${nT(s+d)}}{${s}}`],[`h=${nT(sf(Hh,3))}`+(Math.abs(Hh-sf(Hh,3))>1e-9?'\\ (3\\text{ s.f.})':'')]]}},
  ()=>{/* photo enlargement */const w1=pick([4,5,6,8,10]),h1=w1+pick([2,3,4,5]);const k=pick([1.5,2.5,3,3.5,4]);const w2=w1*k,h2=h1*k;
-  const A={P:[[0,0],[w1,0],[w1,h1],[0,h1]],L:['a','b','c','d']},B={P:[[0,0],[w2,0],[w2,h2],[0,h2]],L:['e','f','g','h']};const F=pairFig(A,B,{gap:0.3,F:{hide:['a','b','c','d','e','f','g','h'],sl:{'a|b':`${w1} cm`,'b|c':`${h1} cm`,'e|f':`${nT(w2)} cm`,'f|g':'*y* cm'},H:320}});
+  const A={P:[[0,0],[w1,0],[w1,h1],[0,h1]],L:['a','b','c','d']},B={P:[[0,0],[w2,0],[w2,h2],[0,h2]],L:['e','f','g','h']};const F=pairFig(A,B,{gap:0.3,F:{hide:['a','b','c','d','e','f','g','h'],sl:{'a|b':`${w1} cm`,'a|d':`${h1} cm`,'e|f':`${nT(w2)} cm`,'f|g':'*y* cm'},H:320}});
   return {kind:'Photo enlargement (word problem)',title:'A photograph is enlarged.',prompt:`A photograph is @${w1}@ cm wide and @${h1}@ cm tall. It is enlarged so that the enlarged photograph is @${nT(w2)}@ cm wide. The two photographs are similar. Find the height, @y@ cm, of the enlarged photograph.`,fig:F,
    steps:[{kind:'num',title:'Scale factor',label:'k=',want:k,tex:`\\frac{${nT(w2)}}{${w1}}=${nT(k)}`,hint:'Scale factor = new width ÷ old width.'},
     {kind:'num',title:'Find y',label:'y=',unit:'\\text{ cm}',want:h2,tex:nT(h2),work:[`${nT(k)}\\times ${h1}`],hint:'Multiply the old height by the scale factor.',traps:[{v:h1+(w2-w1),msg:'Adding the same amount does not keep the shape. Multiply by the scale factor.'}]}],
@@ -1278,7 +1292,7 @@ BANK.map.medium=[
      {part:2,kind:'num',title:'Square both sides',label:'1\\text{ cm}^2:',unit:'\\text{ km}^2',want:4,tex:'4',work:['2^2'],hint:'Square both sides of 1 cm : 2 km.'},{part:2,kind:'num',title:'Area on the map',label:'\\text{Map area}=',unit:'\\text{ cm}^2',want:182.15,acc:3,tex:'182',work:['\\frac{728.6}{4}'],hint:'Divide by 4.'}],
     lines:[['1\\text{ cm}:2\\text{ km}','so n = 2'],['18.9\\times 2=37.8\\text{ km}'],['1\\text{ cm}^2:4\\text{ km}^2'],['\\frac{728.6}{4}=182\\text{ cm}^2\\ (3\\text{ s.f.})']]}}
   else if(ex==='ol16'){q={kind:'Map scale: lengths and areas',src:OL(2016,1,20),title:'A map of Western Europe has a scale of @1:2\\,500\\,000@.',prompt:'(a) The length of the river Rhine on the map is @49.3@ cm. Calculate the actual length, in kilometres, of the river Rhine.<br>(b) The area of Switzerland is @41\\,285@ km². Calculate the area, in square centimetres, of Switzerland on the map.',parts:['(a)','(b)'],
-    steps:[{part:0,kind:'num',title:'1 cm represents how many km?',label:'1\\text{ cm}:',unit:'\\text{ km}',want:25,tex:'25',hint:'Divide 2 500 000 by 100 000.'},{part:0,kind:'num',title:'Length of the Rhine',label:'\\text{Actual}=',unit:'\\text{ km}',want:1232.5,tex:'1232.5',acc:4,loose:true,work:['49.3\\times 25'],hint:'Multiply by 25.'},
+    steps:[{part:0,kind:'num',title:'1 cm represents how many km?',label:'1\\text{ cm}:',unit:'\\text{ km}',want:25,tex:'25',hint:'Divide 2 500 000 by 100 000.'},{part:0,kind:'num',title:'Length of the Rhine',label:'\\text{Actual}=',unit:'\\text{ km}',want:1232.5,tex:'1232.5',acc:3,loose:true,work:['49.3\\times 25'],hint:'Multiply by 25.'},
      {part:1,kind:'num',title:'Square both sides',label:'1\\text{ cm}^2:',unit:'\\text{ km}^2',want:625,tex:'625',work:['25^2'],hint:'Square 25.'},{part:1,kind:'num',title:'Area on the map',label:'\\text{Map area}=',unit:'\\text{ cm}^2',want:66.056,acc:3,tex:'66.1',work:['\\frac{41\\,285}{625}'],hint:'Divide by 625.'}],
     lines:[['1\\text{ cm}:25\\text{ km}'],['49.3\\times 25=1232.5\\text{ km}'],['1\\text{ cm}^2:625\\text{ km}^2'],['\\frac{41\\,285}{625}=66.1\\text{ cm}^2\\ (3\\text{ s.f.})']]}}
   else if(ex==='ol20'){q={kind:'Map scale: lengths and areas',src:OL(2020,1,17),title:'A map has a scale of @1:2\\,000\\,000@.',prompt:'(a) The distance between Singapore and Phuket is @950@ km. Calculate the distance, in centimetres, between Singapore and Phuket on the map.<br>(b) The area of Malaysia is @330\\,803@ km². Calculate the area, in square centimetres, of Malaysia on the map.',parts:['(a)','(b)'],
@@ -1389,7 +1403,7 @@ DEMOS.sim=[
    const x1=80,x2=x1+(s1+2)*sc;g+=poly([[x1,g0],[x1,g0-h1*sc],[x1+s1*sc,g0]],'fill="#FDE6D8" stroke="#C2410C" stroke-width="2.5"')+poly([[x2,g0],[x2,g0-h2*sc],[x2+s2*sc,g0]],'fill="#DCFCE7" stroke="#15803D" stroke-width="2.5"');
    g+=txt([x1-8,g0-h1*sc/2],'1.5 m','text-anchor="end" style="font-size:15px"')+txt([x1+s1*sc/2,g0+18],nT(sf(s1,3))+' m','style="font-size:15px"')+txt([x2-8,g0-h2*sc/2],'9 m','text-anchor="end" style="font-size:15px"')+txt([x2+s2*sc/2,g0+18],nT(sf(s2,3))+' m','style="font-size:15px"');
    g+=`<circle cx="600" cy="40" r="18" fill="#FBBF24"/>`;return g+'</svg>'},
-  say(S){const t=Math.tan(S.a*D2R);const s1=1.5/t,s2=9/t;return `<p>height ÷ shadow is the same for both:</p>${MD(`\\frac{1.5}{${nT(sf(s1,3))}}\\approx${nT(sf(1.5/s1,3))},\\qquad\\frac{9}{${nT(sf(s2,3))}}\\approx${nT(sf(9/s2,3))}`)}<p>The tree is 6 times as tall as the pole, so its shadow is 6 times as long, whatever the sun’s angle.</p>`},tryIt:'If the pole’s shadow is 2 m and the tree’s shadow is 12 m, how tall is the tree?'}];
+  say(S){const t=Math.tan(S.a*D2R);const s1=1.5/t,s2=9/t;return `<p>height ÷ shadow is the same for both:</p>${MD(`\\frac{1.5}{${nT(sf(s1,3))}}\\approx${nT(sf(1.5/sf(s1,3),3))},\\qquad\\frac{9}{${nT(sf(s2,3))}}\\approx${nT(sf(9/sf(s2,3),3))}`)}<p>The tree is 6 times as tall as the pole, so its shadow is 6 times as long, whatever the sun’s angle.</p>`},tryIt:'If the pole’s shadow is 2 m and the tree’s shadow is 12 m, how tall is the tree?'}];
 /* enlargement and maps */
 DEMOS.map=[
  {name:'Centre of enlargement',title:'Enlarging from a centre',intro:'Drag the centre @O@ and change the scale factor. Each image point is on the line from @O@ through the object point, @k@ times as far from @O@.',
@@ -1443,7 +1457,7 @@ function tSubmit(){if(!TEST)return;const left=TEST.plan.filter((_,j)=>!TEST.rows
 function tQuit(){const b=$('#tQuit');if(!TEST.armQuit){TEST.armQuit=1;b.textContent='Click again to quit (no marks saved)';setTimeout(()=>{if(TEST){TEST.armQuit=0;b.textContent='Quit test'}},4000);return}TEST=null;b.textContent='Quit test';tView('none');Q=null;render()}
 function tFinish(){const T=TEST;const n=T.plan.length;const total=T.rows.reduce((s,r)=>s+r.pts,0);const when=new Date().toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'});
  ST.tlast[T.key]={score:total,n,when};save();try{window.HubProgress&&HubProgress.test(total,n*10,TPLANS[T.key].name)}catch(_hp){}
- const weak={},unstarted=[];T.rows.forEach((r,j)=>{if(!r.q||!r.ss){unstarted.push(j+1);return}r.ss.forEach((s,i)=>{const st=r.q.steps[i];if(!st)return;const sev=s.shown?3:!s.done?3:s.hint?2:s.wrong?1:0;if(!sev)return;const k=st.title+'|'+r.q.tab;const w=weak[k]=weak[k]||{skill:st.title.toLowerCase(),tab:r.q.tab,level:r.q.level,qs:[],sev:0,kinds:new Set()};if(!w.qs.includes(j+1))w.qs.push(j+1);w.sev+=sev;w.kinds.add(s.shown?'needed the solution':!s.done?'did not finish':s.hint?'used a hint':'made a wrong attempt')})});
+ const weak={},unstarted=[];T.rows.forEach((r,j)=>{if(!r.q||!r.ss){unstarted.push(j+1);return}r.ss.forEach((s,i)=>{const st=r.q.steps[i];if(!st)return;const sev=s.shown?3:!s.done?3:s.hint?2:s.wrong?1:0;if(!sev)return;const k=st.title+'|'+r.q.tab;const w=weak[k]=weak[k]||{skill:st.title.charAt(0).toLowerCase()+st.title.slice(1),tab:r.q.tab,level:r.q.level,qs:[],sev:0,kinds:new Set()};if(!w.qs.includes(j+1))w.qs.push(j+1);w.sev+=sev;w.kinds.add(s.shown?'needed the solution':!s.done?'did not finish':s.hint?'used a hint':'made a wrong attempt')})});
  const tips=Object.values(weak).sort((a,b)=>b.sev-a.sev).slice(0,unstarted.length?3:4).map(w=>`You ${[...w.kinds].join(' or ')} for <b>${fm(w.skill)}</b> (question ${w.qs.join(', ')}). Practise <b>${TABNAME[w.tab]}</b> at ${w.level[0].toUpperCase()+w.level.slice(1)} level.`);
  if(unstarted.length)tips.push(`You did not start question${unstarted.length>1?'s':''} ${unstarted.join(', ')}. Next time, try every question: even one correct step earns points.`);
  if(!tips.length)tips.push('Full marks! Try the Hard level in each tab.');
@@ -1476,6 +1490,9 @@ function sheetSecs(){const fig=(F,o)=>`<div class="fig2">${drawFig(F,o||{})}</di
 
 /* ================= wiring ================= */
 KIT.hosts('Congruence and similarity',sheetSecs);
+/* phones: Explore pictures shrink, so enlarge their text to stay readable */
+function fitXpText(){if(innerWidth>640)return;document.querySelectorAll('.xpv svg:not(.fig)').forEach(sv=>{const vb=sv.viewBox&&sv.viewBox.baseVal;if(!vb||!vb.width||!sv.clientWidth)return;const sc=sv.clientWidth/vb.width;if(sc>=0.8)return;sv.querySelectorAll('text').forEach(t=>{if(!t.dataset.fz)t.dataset.fz=parseFloat(getComputedStyle(t).fontSize)||16;const o=+t.dataset.fz;t.style.fontSize=Math.min(o*1.8,Math.max(o,13/sc)).toFixed(1)+'px'})})}
+new MutationObserver(()=>requestAnimationFrame(fitXpText)).observe(document.body,{childList:true,subtree:true});addEventListener('resize',fitXpText);
 $('#tOpen').onclick=tOpen;$('#tCancel').onclick=()=>{tView('none');render()};$('#tStart').onclick=tStart;$('#tName').oninput=tCanStart;$('#tClass').oninput=tCanStart;
 $('#tPrev').onclick=()=>TEST&&tGo(TEST.i-1);$('#tNext').onclick=()=>TEST&&tGo(TEST.i+1);$('#tHint').onclick=()=>tHelp('hint');$('#tShow').onclick=()=>tHelp('show');$('#tSubmit').onclick=tSubmit;$('#tQuit').onclick=tQuit;
 $('#modes').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b||TEST)return;ST.mode=b.dataset.mode;save();Q=null;render()};
