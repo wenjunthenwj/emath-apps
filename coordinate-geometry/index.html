@@ -49,7 +49,7 @@ button,input,select{font:inherit;color:inherit}
 .modes button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
 .modes button.xpb{color:var(--pur)}
 .modes button.xpb[aria-pressed="true"]{background:var(--pur);color:#fff}
-@media(max-width:860px){.tabs{flex-wrap:nowrap;overflow-x:auto;flex-basis:100%}.tabs button{padding:9px 10px;font-size:14px;white-space:nowrap}.lvwrap{margin-left:0}}
+@media(max-width:860px){.tabs button{padding:9px 10px;font-size:14px;white-space:nowrap}.lvwrap{margin-left:0}}
 .modeblurb{margin:-6px 0 0;color:var(--ink-soft);font-size:14.5px}
 .grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:980px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}.paper{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain}}
@@ -159,7 +159,7 @@ math-field.mf::part(virtual-keyboard-toggle),math-field.mf::part(menu-toggle){di
 .hfr>.n{display:flex;align-items:center;gap:3px;padding:0 4px 4px;border-bottom:2px solid currentColor}
 .hfr>.d{display:flex;align-items:center;gap:3px;padding:4px 4px 0}
 .hrad{display:inline-flex;align-items:stretch;vertical-align:middle}
-.hrad>.rs{font-size:1.5em;line-height:1;display:flex;align-items:flex-end;transform:scaleY(1.25);transform-origin:bottom}
+.hrad>.rs{flex:none;width:18px;margin:4px -1px 0 0;font-size:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 100' preserveAspectRatio='none'%3E%3Cpath d='M1 62L5 56L11 97L19.5 1' fill='none' stroke='%2314213A' stroke-width='2' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 .hrad>.rc{display:flex;align-items:center;gap:3px;border-top:2px solid currentColor;padding:3px 3px 0 3px;margin-top:4px}
 /* graph sketcher */
 .sk{display:grid;gap:10px}
@@ -215,6 +215,7 @@ math-field.mf::part(virtual-keyboard-toggle),math-field.mf::part(menu-toggle){di
 .sheet .eg .wl{font-size:18px}
 .sheet .warn{padding:8px 12px;border-radius:10px;background:var(--sel-soft);border:1px solid var(--sel);font-size:15px}
 .sheet .faces{display:flex;gap:16px;flex-wrap:wrap}.sheet .faces span{display:inline-flex;gap:8px;align-items:center}.sheet .faces>span>svg{width:34px;height:34px;flex:none}
+.csfig{margin:0;display:grid;gap:4px;justify-items:center}.csfig svg{width:100%;max-width:330px;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px}.csfig figcaption{font-size:15px;text-align:center}
 .sheethead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
 .sheethead h2{margin:0;font:700 26px var(--f-display)}
 body.cheat .tabsbar,body.cheat .modeblurb,body.cheat .foot{display:none!important}
@@ -242,7 +243,7 @@ body.intest #cOpen,body.testing #cOpen{display:none!important}
 .tdone{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:14px;border:1.5px solid var(--ok);background:var(--ok-soft)}
 body.testing .tabsbar,body.testing .modeblurb,body.testing #tOpen,body.testing .foot,body.testing .newq,body.testing .step .tools .hintb,body.testing .step .tools .showb{display:none!important}
 body.intest .tabsbar,body.intest .modeblurb,body.intest #tOpen{display:none!important}
-@media(max-width:560px){.sheet .key{font-size:14px}.sheet .eg .wl,.xpeq .wl{font-size:14.5px}.mrow,.dtpl{font-size:19px}.paper{padding:14px 12px}.step-b{padding:0 12px 14px}.step-h{padding:12px}.wl{font-size:18px}}
+@media(max-width:560px){.hrad>.rc>span{flex-wrap:nowrap!important;gap:1px!important}.hrad>.rc{padding:3px 0 0;font-size:16px}.hrad .dslot{min-width:36px;padding:0}.hrad .tile{font-size:16px;min-width:0}.sheet .key{font-size:14px}.sheet .eg .wl,.xpeq .wl{font-size:14.5px}.mrow,.dtpl{font-size:19px}.paper{padding:14px 12px}.step-b{padding:0 12px 14px}.step-h{padding:12px}.wl{font-size:18px}}
 @media(max-width:700px){.tbar{position:static}body.testing .paper{top:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* ---- coordinate grid ---- */
@@ -266,8 +267,8 @@ body.intest .tabsbar,body.intest .modeblurb,body.intest #tOpen{display:none!impo
 .cg-hdl circle.ring{fill:transparent;stroke:transparent;stroke-width:16}
 .skwrap .hov-pt{fill:var(--sel);opacity:.35;pointer-events:none}
 /* equation moves */
-.mv{display:grid;gap:10px}
-.mvb{border-radius:12px;background:var(--paper);border:1px solid var(--line);padding:8px 12px;display:grid;gap:2px}
+.mv{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.mvb{grid-template-columns:minmax(0,1fr);min-width:0;border-radius:12px;background:var(--paper);border:1px solid var(--line);padding:8px 12px;display:grid;gap:2px}
 .mvb .wl{font-size:21px}
 .mvb .wl.cur{color:var(--acc);font-weight:600;background:var(--acc-soft);border-radius:8px;padding-inline:8px;border-bottom:0}
 .mvb .wl.new{animation:slidein .5s ease-out}
@@ -393,7 +394,9 @@ const SF3={sf:3};
 const AT=(t,acc)=>accStr(t,acc).replace('−','-');
 
 /* ---- maths display (MathLive static markup) ---- */
-function ML(t,inline){try{return MathLive.convertLatexToMarkup(t,{mathstyle:inline?'textstyle':'displaystyle'})}catch(e){return esc(t)}}
+/* a little space between words and signs */
+const wordGap=t=>String(t).replace(/(\\text\{[^{}]*[ :]\}\s*)-/g,'$1{-}').replace(/\\text\{[^{}]*\}/g,'{$&}').replace(/:(?=\\ (?!\s*-))/g,'{:}');
+function ML(t,inline){try{return MathLive.convertLatexToMarkup(wordGap(t),{mathstyle:inline?'textstyle':'displaystyle'})}catch(e){return esc(t)}}
 function R(s){return String(s==null?'':s).replace(/@([^@]+)@/g,(m,t)=>ML(t,true))}
 
 /* ---- reading typed maths (MathLive ascii-math), with letters as variables ---- */
@@ -714,7 +717,7 @@ function buildMoves(s,b){const S=s.mv||(s.mv={i:0,lines:[{t:s.start}]});
   if(S.i>=s.stages.length)return;
   const st=s.stages[S.i];box.appendChild(el('p','mvq',s.q||'What is the next move?'));
   const c=el('div','chips col');if(!st._ord)st._ord=shuffle([{h:st[0],ok:true}].concat((st[2]||[]).map(([h,why])=>({h,why}))));
-  st._ord.forEach(o=>{const ch=el('button','chip op',R(o.h));ch.type='button';if(o.used){ch.classList.add('bad');ch.disabled=true}
+  st._ord.forEach(o=>{const ch=el('button','chip op','<span class="chl">'+R(o.h)+'</span>');ch.type='button';if(o.used){ch.classList.add('bad');ch.disabled=true}
    ch.onclick=()=>{if(o.ok){S.lines.push({t:st[1],why:st[0]});S.i++;setFB(s,'','');if(S.i>=s.stages.length){draw(true);setTimeout(()=>complete(s),450)}else draw(true)}else{o.used=true;ch.classList.add('bad');ch.disabled=true;wrong(s,o.why||'That move does not help here.',ch)}};c.appendChild(ch)});
   box.appendChild(c)}
  draw(false);tools(s,b,null)}
@@ -1077,7 +1080,7 @@ function hvQ(){let A,B,src,vert;const u=Math.random();if(u<0.2){A=P(2,3);B=P(7,3
  return {title:'Horizontal and vertical lines',src,text:'Find the equation of the straight line passing through @'+nameT(nA,A)+'@ and @'+nameT(nB,B)+'@.',given:cgSVG(v,{pts:[Object.assign({lab:nA,c:'a'},A),Object.assign({lab:nB,c:'b'},B)],lines:[vert?{a:1,b:0,c:k}:{a:0,b:1,c:k}]}),tip:TIP_EQ,parts:[{lab:'',steps:[
   CH('What do the two points have in common?',[{h:'The same @x@-coordinate, @'+(vert?k:A.x)+'@',ok:vert,why:vert?'':'Look again: the @x@-coordinates are different.'},{h:'The same @y@-coordinate, @'+(vert?A.y:k)+'@',ok:!vert,why:!vert?'':'Look again: the @y@-coordinates are different.'}],{noShuffle:1,hint:'Compare the first numbers, then the second numbers.',doneTxt:vert?'Both have @x='+k+'@: the line is vertical.':'Both have @y='+k+'@: the line is horizontal.'}),
   EQ('Write down the equation of the line',vert?[1,0,k]:[0,1,k],{form:{subj:vert?'x':'y'},help:'Every point on this line has the same '+(vert?'@x@':'@y@')+'-coordinate.',hint:vert?'A vertical line through @x='+k+'@ is @x='+k+'@.':'A horizontal line through @y='+k+'@ is @y='+k+'@.',why:()=>vert?'This line is vertical, so its equation is @x=\\ldots@':'This line is horizontal, so its equation is @y=\\ldots@',done:(vert?'x=':'y=')+k,work:'\\therefore '+(vert?'x=':'y=')+k+(vert?'\\text{ (gradient undefined)}':'\\text{ (gradient }0)')})]}]}}
-function onLineQ(){let a,b,c,Pt,src,extra=false;if(Math.random()<0.35){a=-3;b=2;c=4;Pt=P(-1,0.5);src=SRC('2022 Swiss Cottage Sec Prelim P1 Q14(a)');extra=true}else{b=pick([1,2,3]);a=nz(-4,4);const x=nz(-4,4);let y=(c0=>c0)(0);c=ri(-8,8);const yes=Math.random()<0.6;y=(c-a*x)/b;if(!yes)y+=pick([1,-1]);Pt=P(x,+y.toFixed(4));if(!Number.isInteger(Pt.y*2)){return onLineQ()}}
+function onLineQ(){let a,b,c,Pt,src,extra=false;if(Math.random()<0.35){a=-3;b=2;c=4;Pt=P(-1,0.5);src=SRC('2022 Swiss Cottage Sec Prelim P1 Q14(a)');extra=true}else{b=pick([1,2,3]);a=nz(-4,4);const x=nz(-4,4);let y=(c0=>c0)(0);c=nz(-8,8);const yes=Math.random()<0.6;y=(c-a*x)/b;if(!yes)y+=pick([1,-1]);Pt=P(x,+y.toFixed(4));if(!Number.isInteger(Pt.y*2)){return onLineQ()}}
  // equation written as  b y = (-a) x + c
  const eqTex=term(b,'y',true)+'='+term(-a,'x',true)+sg(c);const L=b*V(Pt.y),Rv=-a*V(Pt.x)+c;const yes=near(L,Rv);
  const parts=[{lab:extra?'(i)':'',text:extra?'Show that the point @(-1,\\ 0.5)@ lies on the line @'+eqTex+'@.':'',steps:[
@@ -1104,7 +1107,7 @@ function rearrSteps(a,b,c,o){o=o||{};const m=new F(-a,b),k=new F(c,b);const st=[
   [(a>0?'Subtract @'+term(a,'x',true)+'@ from':'Add @'+term(-a,'x',true)+'@ to')+' both sides',term(b,'y',true)+'='+term(-a,'x',true)+sg(c),[['Divide both sides by @'+a+'@','Get the @y@-term on its own first: move the @x@-term.'],[(b>0?'Subtract @'+term(b,'y',true)+'@ from':'Add @'+term(-b,'y',true)+'@ to')+' both sides','You want @y@ on its own, so move the @x@-term, not the @y@-term.']]]].concat(b!==1?[[
   'Divide every term by @'+b+'@',yTex(m,k),[['Divide only the @x@-term by @'+b+'@','Every term must be divided by @'+b+'@, including the number.'],['Subtract @'+b+'@ from both sides','@'+term(b,'y',true)+'@ means @'+b+'\\times y@: divide.']]]]:[]),{hint:'Move the @x@-term to the right, then divide every term by the coefficient of @y@.'}),
  MF('Read off the gradient and the @y@-intercept',['\\text{gradient}=',{ans:m.v,w:80},',\\quad y\\text{-intercept}=',{ans:k.v,w:80}],{keys:KF,hint:'@'+yTex(m,k)+'@',why:v=>near(v[0],-m.v)?'Check the sign of the gradient: the @x@-term changed side.':null,done:'m='+m.tex()+',\\ c='+k.tex(),work:'m='+m.tex()+',\\ c='+k.tex()})];return st}
-function rearrQ(){let a,b,c,src;if(Math.random()<0.25){a=6;b=2;c=7;src=SRC('textbook Review Exercise 4 Q2(i)')}else{do{a=nz(-6,6);b=pick([2,3,4,5,-2,-3]);c=ri(-12,12)}while(gcd(gcd(a,b),c)!==1)}
+function rearrQ(){let a,b,c,src;if(Math.random()<0.25){a=6;b=2;c=7;src=SRC('textbook Review Exercise 4 Q2(i)')}else{do{a=nz(-6,6);b=pick([2,3,4,5,-2,-3]);c=nz(-12,12)}while(gcd(gcd(a,b),c)!==1)}
  return {title:'Gradient from ax + by = c',src,text:'The equation of a straight line is @'+abcTex(a,b,c)+'@. Find its gradient and its @y@-intercept.',tip:TIP_EQ,parts:[{lab:'',steps:rearrSteps(a,b,c)}]}}
 
 /* intersection of y = mx + k with a x + b y = c, by substitution */
@@ -1114,7 +1117,7 @@ function interSteps(m,k,a,b,c,o){o=o||{};m=FF(m);k=FF(k);const ytex=term(m,'x',t
  const cx=bm.add(a),rhs=FF(c).sub(bk);const x=rhs.div(cx),y=m.mul(x).add(k);
  const st=[MV('Substitute and solve for @x@: choose each move',o.start||(yF?term(b,'y',true)+term(a,'x',false):abcTex(a,b,c).split('=')[0])+'='+c,[
    ['Substitute @y='+ytex+'@',sub+'='+c,[['Substitute @x='+ytex+'@','It is @y@ that equals @'+ytex+'@.'],['Add the two equations','Substituting is quicker here: one equation already gives @y@.']]],
-   ['Expand the bracket',exp+'='+c,[['Remove the bracket without multiplying','Multiply every term in the bracket by @'+b+'@.']]],
+   ['Expand the bracket',exp+'='+c,[b===1?['Change every sign inside the bracket','There is a @+@ in front of the bracket, so the signs stay the same.']:['Remove the bracket without multiplying',b===-1?'There is a @-@ in front, so change the sign of every term in the bracket.':'Multiply every term in the bracket by @'+b+'@.']]],
    ['Collect the @x@ terms',term(cx,'x',true)+(bk.n?sg(bk):'')+'='+c,[['Divide both sides by @x@','Never divide by the unknown.']]]].concat(bk.n?[[(bk.v>0?'Subtract @'+bk.tex()+'@ from':'Add @'+bk.abs().tex()+'@ to')+' both sides',term(cx,'x',true)+'='+rhs.tex(),[[(bk.v>0?'Add @'+bk.tex()+'@ to':'Subtract @'+bk.abs().tex()+'@ from')+' both sides','Do the opposite operation to move it across.']]]]:[]).concat(cx.n!==cx.d?[['Divide both sides by @'+cx.tex()+'@','x='+x.tex(),[['Subtract @'+cx.tex()+'@ from both sides','@'+term(cx,'x',true)+'@ means multiply: divide instead.']]]]:[]),{hint:'Replace @y@ by @'+ytex+'@ in the other equation, then solve the linear equation.'}),
   MF('Find @y@ by substituting @x='+x.tex()+'@ into @y='+ytex+'@',['y=',{ans:y.v,w:80}],{keys:KF,hint:'@y='+mCoef(m)+'\\left('+x.tex()+'\\right)'+(k.n?sg(k):'')+'='+y.tex()+'@',done:'y='+y.tex(),work:'y='+mCoef(m)+'\\left('+x.tex()+'\\right)'+(k.n?sg(k):'')+'='+y.tex()}),
   MF('Write down the point of intersection',[(o.name||'')+'\\left(',{ans:x.v,w:70},',\\ ',{ans:y.v,w:70},'\\right)'],{keys:KF,hint:'@x='+x.tex()+'@, @y='+y.tex()+'@',done:(o.name||'')+'\\left('+x.tex()+',\\ '+y.tex()+'\\right)',work:'\\therefore '+(o.name||'')+'\\left('+x.tex()+',\\ '+y.tex()+'\\right)',graph:o.graph})];
@@ -1133,7 +1136,7 @@ function mgsQ(){const v=viewEq([P(2,7),P(-4,25),P(8.5,0)]);const g=cgSVG(v,{line
 function o21b(){const v=viewEq([P(5,5),P(9.5,4),P(0,6.2),P(0,-8.7)]);
  return {title:'Intersection of two lines',src:SRC('2021 O-Level P2 Q5(b)'),text:'The equation of line @p@ is @9y+2x=55@. The equation of line @q@ is @3y=4x-26@. Find the coordinates of the point of intersection of lines @p@ and @q@.',tip:'<b>Intersection</b>: solve the two equations simultaneously.',parts:[{lab:'',steps:[
   MV('Solve simultaneously: choose each move','9y+2x=55',[
-   ['From @q@: @9y=3(3y)=3(4x-26)@, so substitute @9y=12x-78@','12x-78+2x=55',[['Substitute @y=4x-26@','From @q@, @3y=4x-26@, not @y@. Multiply @q@ by @3@ to get @9y@.']]],
+   ['From @q@: @9y=3(3y)@ @=3(4x-26)@, so substitute @9y=12x-78@','12x-78+2x=55',[['Substitute @y=4x-26@','From @q@, @3y=4x-26@, not @y@. Multiply @q@ by @3@ to get @9y@.']]],
    ['Collect the @x@ terms','14x-78=55',[['Write @10x-78=55@','@12x+2x=14x@.']]],
    ['Add @78@ to both sides','14x=133',[['Subtract @78@ from both sides','Do the opposite of @-78@.']]],
    ['Divide both sides by @14@','x=9.5',[['Subtract @14@ from both sides','@14x@ means multiply: divide.']]]],{hint:'Line @q@ times @3@ gives @9y=12x-78@. Put that in place of @9y@ in line @p@.'}),
@@ -1351,29 +1354,43 @@ function renderXP(tab){const D=XPD[tab],S=XPS[tab];const main=$('#main');main.in
 const XPS0=JSON.parse(JSON.stringify(XPS));
 
 /* ================= cheat sheet ================= */
+/* the diagrams on the cheat sheet */
+const CSD=fig=>{const p=(x,y,lab,c,dir)=>({x,y,lab,c,dir}),n=(x,y,lab,c,dir)=>({x,y,lab,c,dir,coords:false});const seg=(a,b,c)=>({a,b,c});const o={};
+ {const A=p(2,1,'A','a',[-8,22]),B=p(8,5,'B','b',[-10,-12]);o.len=fig({fit:[A,B],pts:[A,B],segs:[seg(A,B)],tri:{A,B,lab:{run:'across = 6',rise:'up = 4'}}},8,'@AB=\\sqrt{6^2+4^2}=7.21@ units (3 s.f.)')}
+ {const A=n(1,1,'A','a',[-10,18]),B=n(7,1,'B','b',[10,18]),C=n(4,6,'C','c',[12,-6]);o.iso=fig({fit:[A,B,C],pts:[A,B,C],poly:{pts:[A,B,C]},segs:[seg(A,C),seg(B,C)]},8,'Isosceles: @AC=BC=\\sqrt{34}@ units.')}
+ {const A=p(2,1,'A','a',[-8,22]),B=p(5,7,'B','b',[-10,-8]);o.grad=fig({fit:[A,B],pts:[A,B],segs:[seg(A,B)],tri:{A,B,signed:1}},8,'@m=\\frac{6}{3}=2@')}
+ o.par=fig({fit:[P(-2,-2),P(6,6)],lines:[{a:-1,b:2,c:4},{a:-1,b:2,c:-2,cl:'b'}],tri:{A:P(2,3),B:P(4,4),lab:false}},8,'Parallel lines: both have gradient @\\frac{1}{2}@.');
+ {const A=n(1,1,'A','a',[-10,-10]),B=n(3,3,'B','b',[-10,-10]),C=n(6,6,'C','c',[-10,-10]);o.col=fig({fit:[A,B,C],pts:[A,B,C],segs:[seg(A,C)]},8,'Collinear: @A@, @B@ and @C@ lie on one straight line.')}
+ {const A=n(0,2,'(0, c)','ok',[-12,-10]),B=P(3,5);o.eqn=fig({fit:[P(-3,-2),P(6,7)],lines:[{a:-1,b:1,c:2}],pts:[A],tri:{A,B,lab:{run:'run',rise:'rise'}}},8,'@y=x+2@: gradient @m=1@, @y@-intercept @c=2@.')}
+ {const X=p(2,4,'P','ok',[12,-6]);o.inter=fig({fit:[P(-1,-1),P(6,6)],lines:[{a:-1,b:1,c:2},{a:1,b:1,c:6,cl:'b'}],pts:[X,n(6,0,'y = 0','b',[8,-12]),n(0,6,'x = 0','b',[12,2])]},8,'@y=x+2@ and @x+y=6@ meet at @P(2,\\ 4)@.')}
+ {const A=n(1,1,'A','a',[-8,20]),B=n(7,1,'B','b',[8,20]),C=n(5,5,'C','c',[10,-8]);o.area=fig({fit:[A,B,C],pts:[A,B,C],poly:{pts:[A,B,C]},segs:[seg(A,B,'k')],extra:m=>`<line class="cg-rise" x1="${f1(m.X(5))}" y1="${f1(m.Y(5))}" x2="${f1(m.X(5))}" y2="${f1(m.Y(1))}"/><path class="cg-ra" d="M${f1(m.X(5)-10)} ${f1(m.Y(1))}v-10h10"/><text class="cg-riset" x="${f1(m.X(5)-8)}" y="${f1(m.Y(3)+5)}" text-anchor="end">height</text><text class="cg-runt" x="${f1(m.X(3.4))}" y="${f1(m.Y(1)+22)}" text-anchor="middle">base</text>`},8,'Area @=\\frac{1}{2}\\times6\\times4=12@ units²')}
+ {const A=n(1,2,'A','a',[-10,18]),B=n(5,1,'B','b',[10,18]),C=n(7,5,'C','c',[10,-8]),K=n(3,6,'D','ok',[-10,-8]);o.para=fig({fit:[A,B,C,K],pts:[A,B,C,K],poly:{pts:[A,B,C,K]},segs:[seg(A,B),seg(K,C),seg(B,C,'b'),seg(A,K,'b')]},8,'Parallelogram: @D=A+C-B@. Here @D@ is @(3,\\ 6)@.')}
+ return o};
 function renderSheet(){const main=$('#main');main.innerHTML='';
  const L=s=>s.map(x=>`<div class="wl">${ML(x)}</div>`).join('');const ic=k=>`<span style="display:inline-block;width:40px;height:30px;vertical-align:middle">${ICON[k]}</span>`;
+ const fig=(o,min,cap)=>{const v=viewEq(o.fit,{min:min||8});return `<figure class="csfig">${cgSVG(v,o,cap.replace(/@[^@]*@/g,' ').trim()).replace(/cgclip/g,'cgc'+(++csN))}<figcaption>${R(cap)}</figcaption></figure>`};let csN=0;
+ const D=CSD(fig);
  const S=[
- ['1','Length of a line segment',`<p>For @A(x_1,\\ y_1)@ and @B(x_2,\\ y_2)@:</p><div class="key">${ML('AB=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}')}</div>
-  <p>It is Pythagoras’ Theorem: @\\text{across}^2+\\text{up/down}^2=\\text{length}^2@.</p>
-  <div class="eg">${L(['A(-4,\\ 1),\\ B(6,\\ -5)','AB=\\sqrt{(6-(-4))^2+(-5-1)^2}','\\phantom{AB}=\\sqrt{100+36}=\\sqrt{136}=11.7\\text{ units (3 s.f.)}'])}</div>
+ ['1','Length of a line segment',`${D.len}<p>For @A(x_1,\\ y_1)@ and @B(x_2,\\ y_2)@:</p><div class="key">${ML('AB=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}')}</div>
+  <p>It is Pythagoras’ Theorem: (across)² + (up or down)² = (length)².</p>
+  <div class="eg">${L(['A(-4,\\ 1),\\ B(6,\\ -5)','AB=\\sqrt{(6-(-4))^2+(-5-1)^2}','\\phantom{AB}=\\sqrt{100+36}','\\phantom{AB}=\\sqrt{136}','\\phantom{AB}=11.7\\text{ units (3 s.f.)}'])}</div>
   <p class="warn">Subtracting a negative is adding: @6-(-4)=10@. A negative difference squared is positive.</p>`],
- ['1','Using lengths',`<ul><li><b>Isosceles</b>: two sides equal (compare the squares of the lengths).</li><li><b>Right-angled</b>: if @a^2+b^2=c^2@ (with @c@ the longest side), the right angle is opposite @c@.</li><li><b>Unknown coordinate</b>: square both sides, get the bracket on its own, square root with @\\pm@.</li></ul>
+ ['1','Using lengths',`${D.iso}<ul><li><b>Isosceles</b>: two sides equal (compare the squares of the lengths).</li><li><b>Right-angled</b>: if @a^2+b^2=c^2@ (with @c@ the longest side), the right angle is opposite @c@.</li><li><b>Unknown coordinate</b>: square both sides, get the bracket on its own, square root with @\\pm@.</li></ul>
   <div class="eg">${L(['\\sqrt{7^2+(11-a)^2}=25','49+(11-a)^2=625','(11-a)^2=576','11-a=\\pm24','a=-13\\text{ or }a=35'])}</div>
   <p class="warn">Never take the square root of each term separately. Keep both @\\pm@ answers, then check the question’s condition.</p>`],
- ['2','Gradient',`<div class="key">${ML('m=\\frac{\\text{rise}}{\\text{run}}=\\frac{y_2-y_1}{x_2-x_1}')}</div>
+ ['2','Gradient',`${D.grad}<div class="key">${ML('m=\\frac{\\text{rise}}{\\text{run}}=\\frac{y_2-y_1}{x_2-x_1}')}</div>
   <p>${ic('up')} positive (uphill) ${ic('down')} negative (downhill)<br>${ic('flat')} zero (horizontal) ${ic('vert')} undefined (vertical)</p>
   <div class="eg">${L(['P(-2,\\ 8),\\ Q(1,\\ -1)','m=\\frac{-1-8}{1-(-2)}=\\frac{-9}{3}=-3'])}</div>
   <p class="warn">Keep the same order on top and bottom. Rise (@y@) goes on top.</p>`],
- ['2','Using gradients',`<ul><li><b>Parallel lines</b> have equal gradients.</li><li><b>Collinear</b> points: @m_{AB}=m_{BC}@.</li><li><b>Unknown coordinate</b>: set the gradient formula equal to the given gradient and solve.</li></ul>
+ ['2','Using gradients',`${D.par}${D.col}<ul><li><b>Parallel lines</b> have equal gradients.</li><li><b>Collinear</b> points: @m_{AB}=m_{BC}@.</li><li><b>Unknown coordinate</b>: set the gradient formula equal to the given gradient and solve.</li></ul>
   <div class="eg">${L(['\\frac{k-5}{2-k}=-2','k-5=-2(2-k)=-4+2k','k=-1'])}</div>`],
- ['3','Equation of a straight line',`<div class="key">${ML('y=mx+c')}</div><p>@m@ = gradient, @c@ = @y@-intercept: the line cuts the @y@-axis at @(0,\\ c)@.</p>
+ ['3','Equation of a straight line',`${D.eqn}<div class="key">${ML('y=mx+c')}</div><p>@m@ = gradient, @c@ = @y@-intercept: the line cuts the @y@-axis at @(0,\\ c)@.</p>
   <ol><li>Find @m@ (from two points if needed).</li><li>Substitute one point into @y=mx+c@ to find @c@.</li><li>Write @y=mx+c@ with the numbers.</li></ol>
   <div class="eg">${L(['A(1,\\ 2),\\ B(3,\\ 7):\\ m=\\frac{7-2}{3-1}=\\frac{5}{2}','2=\\frac{5}{2}(1)+c\\Rightarrow c=-\\frac{1}{2}','y=\\frac{5}{2}x-\\frac{1}{2}'])}</div>
   <p>Horizontal line: @y=b@ (gradient @0@). Vertical line: @x=a@ (gradient undefined).</p>`],
- ['3','Working with equations',`<ul><li><b>Gradient of @ax+by=c@</b>: make @y@ the subject first. @3x+2y=5\\Rightarrow y=-\\frac{3}{2}x+\\frac{5}{2}@.</li><li><b>Point on a line?</b> Substitute: it lies on the line only if LHS = RHS.</li><li><b>Axes</b>: on the @x@-axis put @y=0@; on the @y@-axis put @x=0@.</li><li><b>Intersection</b>: solve the two equations simultaneously (substitute @y=\\ldots@).</li></ul>
+ ['3','Working with equations',`${D.inter}<ul><li><b>Gradient of @ax+by=c@</b>: make @y@ the subject first. @3x+2y=5\\Rightarrow y=-\\frac{3}{2}x+\\frac{5}{2}@.</li><li><b>Point on a line?</b> Substitute: it lies on the line only if LHS = RHS.</li><li><b>Axes</b>: on the @x@-axis put @y=0@; on the @y@-axis put @x=0@.</li><li><b>Intersection</b>: solve the two equations simultaneously (substitute @y=\\ldots@).</li></ul>
   <p class="warn">Form @ax+by=c@ with integers: multiply every term to clear fractions, then move the @x@-term to the left.</p>`],
- ['4','Problem solving toolkit',`<ul><li><b>Area of a triangle</b>: use a side along a grid line as the base: @\\frac{1}{2}\\times\\text{base}\\times\\text{height}@.</li><li><b>Perpendicular distance</b> from a point to a side: @h=\\frac{2\\times\\text{Area}}{\\text{side}}@.</li><li><b>Parallelogram @ABCD@</b>: the move from @B@ to @A@ also takes @C@ to @D@, so @D=A+C-B@.</li><li><b>Trapezium</b>: show one pair of sides parallel (equal gradients).</li></ul>`],
+ ['4','Problem solving toolkit',`${D.area}${D.para}<ul><li><b>Area of a triangle</b>: use a side along a grid line as the base: @\\frac{1}{2}\\times\\text{base}\\times\\text{height}@.</li><li><b>Perpendicular distance</b> from a point to a side: @h=\\frac{2\\times\\text{Area}}{\\text{side}}@.</li><li><b>Parallelogram @ABCD@</b>: the move from @B@ to @A@ also takes @C@ to @D@, so @D=A+C-B@.</li><li><b>Trapezium</b>: show one pair of sides parallel (equal gradients).</li></ul>`],
  ['4','Common mistakes',`<ul><li>Swapping @x@ and @y@ when plotting: across first, then up or down.</li><li>Mixing the order: @\\frac{y_2-y_1}{x_1-x_2}@ gives the wrong sign.</li><li>Reading the gradient of @2y=6x+4@ as @6@: divide by @2@ first, @m=3@.</li><li>Forgetting @\\pm@ when you square root.</li><li>Rounding too early: keep 5 s.f. in working, give final answers to 3 s.f.</li></ul>`]];
  const w=el('div','');const h=el('div','sheethead');h.innerHTML='<h2>Cheat sheet: Coordinate geometry</h2>';const pb=el('button','btn','Print');pb.type='button';pb.onclick=()=>window.print();h.appendChild(pb);w.appendChild(h);
  const g=el('div','sheet');S.forEach(([n,t,b])=>{const d=el('div','sec');d.innerHTML=`<h3><span class="ic">${n}</span>${esc(t)}</h3>`+R(b);g.appendChild(d)});w.appendChild(g);main.appendChild(w)}
