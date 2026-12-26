@@ -637,7 +637,7 @@ const KIT=(()=>{
   frac:{t:'\\frac{\\square}{\\square}',c:'\\frac{#@}{#?}',p:'/',l:'fraction'},sq:{t:'\\square^2',c:'#@^{2}',p:'^2',l:'squared'},cube:{t:'\\square^3',c:'#@^{3}',p:'^3',l:'cubed'},pow:{t:'\\square^{\\square}',c:'#@^{#?}',p:'^',l:'power'},
   cbrt:{t:'\\sqrt[3]{\\square}',c:'\\sqrt[3]{#0}',p:'cbrt(',l:'cube root'},
   sqrt:{t:'\\sqrt{\\square}',c:'\\sqrt{#0}',p:'sqrt(',l:'square root'},pi:{t:'\\pi',c:'\\pi ',p:'pi',l:'pi'},deg:{t:'\\square^{\\circ}',c:'^{\\circ}',p:'°',l:'degrees'},
-  par:{t:'(\\,)',c:'\\left(#0\\right)',p:'(',l:'brackets'},dot:{t:'.',c:'.',p:'.',l:'decimal point'},comma:{t:',',c:',',p:',',l:'comma'},pct:{t:'\\%',c:'\\%',p:'%',l:'percent'},pm:{t:'\\pm',c:'\\pm ',p:'±',l:'plus or minus'},eq:{t:'=',c:'=',p:'=',l:'equals'},
+  par:{t:'(\\,)',c:'\\left(#0\\right)',p:'(',l:'brackets'},dot:{t:'.',c:'.',p:'.',l:'decimal point'},comma:{t:',',c:',',p:',',l:'comma'},pct:{t:'\\%',c:'\\%',p:'%',l:'percent'},pm:{t:'\\pm',c:'\\pm ',p:'±',l:'plus or minus'},eq:{t:'=',c:'=',p:'=',l:'equals'},mix:{t:'2\\tfrac{\\square}{\\square}',c:'\\frac{#0}{#?}',p:' ',l:'mixed number: type the whole number, then press this'},
   left:{x:'moveToPreviousChar',l:'move left',w:'←'},right:{x:'moveToNextChar',l:'move right',w:'→'},del:{x:'deleteBackward',l:'delete',w:'⌫'}};
  const keysH=(ids,o)=>'<span class="mkeys" role="group" aria-label="Maths keys">'+ids.concat(['left','right','del']).map(k=>{const d=KEYS[k]||{t:k,l:k};return `<button type="button" class="${d.w?'kw':''}" data-mk="${k}" tabindex="-1" title="${d.l}" aria-label="${d.l}">${d.w||d.h||ml(d.t)}</button>`}).join('')+'</span>';
  const vis=b=>b&&b.isConnected&&!b.disabled&&b.getClientRects().length>0;
@@ -846,6 +846,292 @@ function tx1(s){s=String(s);if(!s.trim())return '';try{return treeTex(parse(s))}
 function tx(s){s=String(s);if(/\\/.test(s))return KIT.toTex(s).replace(/\*/g,'');
  return s.split('=').map(side=>side.split('±').map((p,k)=>(k?'\\pm ':'')+tx1(p)).join('')).join('=')}
 
+const QFCalc=(function(){
+ const CSS=`
+.qfc{display:grid;gap:14px;font-family:inherit}
+.qfc-row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.qfc-calc{width:250px;flex:none;background:linear-gradient(#2F3B52,#1E2738);border-radius:22px 22px 30px 30px;padding:12px 14px 16px;box-shadow:0 8px 22px -10px rgba(10,20,40,.6),inset 0 1px 0 rgba(255,255,255,.12);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.qfc-brand{display:flex;justify-content:space-between;align-items:baseline;color:#E9EEF6;font:700 12px/1 system-ui,sans-serif;letter-spacing:.12em;margin:2px 4px 8px}
+.qfc-brand i{font-style:normal;font-weight:600;letter-spacing:.02em;font-size:11.5px;color:#C9D3E3}
+.qfc-lcd{background:#C9D5C2;border:3px solid #10161F;border-radius:8px;height:116px;padding:6px 9px;color:#12180F;font:16px/1.25 'Courier New',monospace;position:relative;overflow:hidden;box-shadow:inset 0 2px 6px rgba(0,0,0,.25)}
+.qfc-lcd .st{position:absolute;top:3px;left:8px;right:8px;display:flex;justify-content:space-between;font:700 10px/1 system-ui,sans-serif;opacity:.75}
+.qfc-lcd .scr{margin-top:12px;height:calc(100% - 12px);display:flex;flex-direction:column;justify-content:space-between}
+.qfc-lcd .menu{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:10px}
+.qfc-lcd .menu span{border:1.5px solid #2B3527;border-radius:5px;padding:2px 2px 1px;text-align:center;font:700 9.5px/1.15 system-ui,sans-serif;min-height:38px;display:flex;flex-direction:column;justify-content:center}
+.qfc-lcd .menu span b{font:700 12px/1 'Courier New',monospace}
+.qfc-lcd .menu span.on{background:#12180F;color:#C9D5C2}
+.qfc-lcd .ls div{padding:1px 2px;font-size:14.5px}
+.qfc-lcd .ls div.on{background:#12180F;color:#C9D5C2}
+.qfc-lcd .ed{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid #2B3527;font-size:14px;text-align:center}
+.qfc-lcd .ed div{border-left:1px solid #2B3527;padding:1px 2px;min-height:20px;overflow:hidden;white-space:nowrap}
+.qfc-lcd .ed div:nth-child(3n+1){border-left:0}
+.qfc-lcd .ed div.h{border-bottom:1px solid #2B3527;font-style:italic}
+.qfc-lcd .ed div.on{background:#12180F;color:#C9D5C2}
+.qfc-lcd .inl{text-align:right;font-size:17px;min-height:22px;border-top:1px dashed rgba(18,24,15,.35);padding-top:2px}
+.qfc-lcd .big{display:flex;justify-content:flex-end;align-items:center;font-size:24px;gap:2px}
+.qfc-fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 2px}
+.qfc-fr>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.qfc-fr>span:last-child{padding:0 3px}
+.qfc-keys{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:12px}
+.qfc-keys button{font:700 15px/1 system-ui,sans-serif;border:0;border-radius:8px;min-height:36px;background:#E6EAF0;color:#141B26;cursor:pointer;box-shadow:0 2px 0 #8A95A8;padding:0}
+.qfc-keys button.fn{background:#4A5872;color:#F3F6FA;box-shadow:0 2px 0 #121822;font-size:11.5px}
+.qfc-keys button.ac{background:#D8664E;color:#fff;box-shadow:0 2px 0 #7E3121}
+.qfc-keys button.eq{background:#E6EAF0}
+.qfc-keys button:active{transform:translateY(2px);box-shadow:none}
+.qfc-keys button.nx{outline:3px solid #F59E0B;outline-offset:1px;animation:qfcp 1.2s ease-in-out infinite}
+@keyframes qfcp{50%{outline-color:rgba(245,158,11,.25)}}
+.qfc-keys .sp{visibility:hidden}
+.qfc-side{flex:1 1 260px;min-width:0;display:grid;gap:10px;align-content:start}
+.qfc-say{font-size:15.5px;padding:10px 12px;border-radius:10px;background:#EEF4FB;border:1px solid #9DB6D3}
+.qfc-say b{color:#0B4F7A}
+.qfc-seq{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px}
+.qfc-seq span{border:1.5px solid #B8C3D3;border-radius:6px;padding:2px 7px;font-weight:700;background:#fff;color:#56657D}
+.qfc-seq span.done{background:#E1F3E7;border-color:#15803D;color:#15803D}
+.qfc-seq span.nx{border-color:#D97706;background:#FDEFD3;color:#92400E}
+.qfc-tog{font-size:13px;display:inline-flex;gap:6px;align-items:center;cursor:pointer;color:#56657D}
+.qfc-stage{border:1px solid #D5DDE8;border-radius:14px;padding:12px 14px;display:grid;gap:10px;background:#fff}
+.qfc-stage h4{margin:0;font:700 16px/1.3 inherit;display:flex;gap:8px;align-items:center}
+.qfc-stage h4 .n{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;background:#0B6E99;color:#fff;font-size:13px}
+.qfc-stage.ok h4 .n{background:#15803D}
+.qfc-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:20px;line-height:2}
+.qfc-line .lab{font-size:14.5px;color:#56657D;min-width:0}
+.qfc-line .tx{white-space:nowrap}
+.qfc-line math-field,.qfc-line input.qfc-in{min-width:64px;padding:1px 8px;border:2px dashed #0B6E99;border-radius:9px;background:#FFF8E6;font-size:20px}
+.qfc-line math-field.ok,.qfc-line input.qfc-in.ok{border:2px solid #15803D;background:#E1F3E7}
+.qfc-line math-field.bad,.qfc-line input.qfc-in.bad{border:2px solid #C42842;background:#FBE5E9}
+.qfc-line math-field::part(virtual-keyboard-toggle),.qfc-line math-field::part(menu-toggle){display:none}
+.qfc-btn{font:600 14px/1 inherit;padding:9px 14px;border-radius:9px;border:1px solid transparent;background:#0B6E99;color:#fff;cursor:pointer;min-height:38px}
+.qfc-btn.soft{background:#fff;color:#14243A;border-color:#D5DDE8}
+.qfc-fb{font-size:14.5px;border-radius:8px;padding:8px 11px;margin:0}
+.qfc-fb:empty{display:none}
+.qfc-fb.bad{background:#FBE5E9;border:1px solid #C42842}
+.qfc-fb.good{background:#E1F3E7;border:1px solid #15803D}
+.qfc-fb.info{background:#DDF0F8;border:1px solid #0B6E99}
+.qfc-mk{display:flex;flex-wrap:wrap;gap:6px}
+.qfc-mk button{min-width:44px;min-height:38px;border-radius:8px;border:1px solid #D5DDE8;background:#fff;font-size:17px;cursor:pointer}
+.qfc-res{font-size:21px;padding:6px 10px;border-radius:9px;background:#E1F3E7;overflow-x:auto}
+@media(max-width:560px){.qfc-calc{width:100%;max-width:290px}}`;
+ function addCSS(){if(document.getElementById('qfc-css'))return;const s=document.createElement('style');s.id='qfc-css';s.textContent=CSS;document.head.appendChild(s)}
+ const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+ const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+ const MINUS='−';
+ const ml=(tex)=>{try{return window.MathLive?MathLive.convertLatexToMarkup(tex,{mathstyle:'textstyle'}):tex}catch(e){return tex}};
+ /* a fraction n/d (d>0) */
+ const fr=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;if(d<0){n=-n;d=-d}return {n,d}};
+ const frTex=f=>f.d===1?String(f.n):(f.n<0?'-':'')+'\\frac{'+Math.abs(f.n)+'}{'+f.d+'}';
+ const frLCD=f=>f.d===1?String(f.n).replace('-',MINUS):(f.n<0?MINUS:'')+`<span class="qfc-fr"><span>${Math.abs(f.n)}</span><span>${f.d}</span></span>`;
+ const dec=x=>{let s=String(+x.toPrecision(10));return s.replace('-',MINUS)};
+ /* p v + q as LaTeX */
+ const lin=(p,q,v)=>{let s=p===1?v:p===-1?'-'+v:p+v;if(q)s+=(q<0?'-':'+')+Math.abs(q);return s};
+ const quad=(a,b,c,v)=>{let s='';const t=(k,w,first)=>{if(!k)return '';let o=k<0?'-':first?'':'+';const m=Math.abs(k);o+=(w&&m===1)?'':m;return o+w};s+=t(a,v+'^2',true);s+=t(b,v,!s);s+=t(c,'',!s);return s||'0'};
+ /* reading typed maths: LaTeX -> plain expression, then evaluate with v = value */
+ function lx(t){t=String(t||'');let o=t.replace(/\\left|\\right/g,'').replace(/\\cdot|\\times/g,'*').replace(/\\,|\\;|\\!|\\ /g,'').replace(/−/g,'-');
+  o=o.replace(/\\[dt]?frac(\d)(\d)/g,'\\frac{$1}{$2}').replace(/\\[dt]?frac(\d)\{/g,'\\frac{$1}{').replace(/\\[dt]?frac(\{[^{}]*\})(\d)/g,'\\frac$1{$2}');
+  for(let i=0;i<6;i++)o=o.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g,'(($1)/($2))');
+  o=o.replace(/\^\{([^{}]*)\}/g,'^($1)').replace(/[{}]/g,'');return o}
+ function ev(s,v,val){s=String(s).replace(/\s+/g,'');if(v)s=s.split(v).join('('+val+')');
+  let i=0;const T=[];while(i<s.length){const c=s[i];if(/[0-9.]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;T.push({t:'n',v:parseFloat(s.slice(i,j))});i=j;continue}
+   if('+-*/^()'.includes(c)){T.push({t:c});i++;continue}return NaN}
+  let p=0;const pk=()=>T[p],eat=t=>{if(T[p]&&T[p].t===t){p++;return true}return false};const st=k=>k&&(k.t==='n'||k.t==='(');
+  const E=()=>{let x=M();for(;;){if(eat('+'))x+=M();else if(eat('-'))x-=M();else return x}};
+  const M=()=>{let x=U();for(;;){if(eat('*'))x*=U();else if(eat('/'))x/=U();else if(st(pk()))x*=P();else return x}};
+  const U=()=>{if(eat('-'))return -U();if(eat('+'))return U();return P()};
+  const P=()=>{const b=A();if(eat('^'))return Math.pow(b,U());return b};
+  const A=()=>{const k=pk();if(!k)throw 0;if(k.t==='n'){p++;return k.v}if(eat('(')){const x=E();if(!eat(')'))throw 0;return x}throw 0};
+  try{const x=E();return p===T.length?x:NaN}catch(e){return NaN}}
+ const near=(a,b)=>Math.abs(a-b)<1e-7*Math.max(1,Math.abs(b));
+ function box(w){let m;if(window.customElements&&customElements.get('math-field')){m=document.createElement('math-field');m.setAttribute('math-virtual-keyboard-policy','manual');try{m.smartFence=true;m.popoverPolicy='off';m.menuItems=[]}catch(e){}}else{m=mk('input','qfc-in');}
+  m.style.minWidth=(w||70)+'px';m.addEventListener('input',()=>m.classList.remove('ok','bad'));return m}
+ const val=m=>{try{return m.tagName==='MATH-FIELD'?m.getValue('latex'):m.value}catch(e){return m.value||''}};
+ const setv=(m,t)=>{try{if(m.tagName==='MATH-FIELD')m.setValue(t);else m.value=t.replace(/\\frac\{(\d+)\}\{(\d+)\}/g,'$1/$2')}catch(e){}};
+
+ /* ---------------- the calculator ---------------- */
+ const MODES=[['1','Calculate','+−<br>×÷'],['2','Base-N','01<br>AB'],['3','Statistics','▁▃▆'],['4','Spreadsheet','▦'],['5','Equation','<i>x</i>²=0']];
+ const KEYROWS=[['MENU','▲','◀','▶','AC'],['DEL','▼','S⇔D','(−)',''],['7','8','9','',''],['4','5','6','',''],['1','2','3','',''],['0','.','','','=']];
+ function roots(a,b,c){const D=b*b-4*a*c;if(D<0)return null;const s=Math.round(Math.sqrt(D));if(s*s!==D)return 'irr';
+  const r1=fr(-b+s,2*a),r2=fr(-b-s,2*a);return D===0?[r1]:[r1,r2]}
+ function calculator(host,o){addCSS();
+  const S={view:'home',sel:0,co:[null,null,null],cell:0,buf:'',ri:0,dec:false,seen:new Set()};
+  const target=[o.a,o.b,o.c].map(n=>String(n));
+  const R=roots(o.a,o.b,o.c);
+  const wrap=mk('div','qfc-calc');wrap.setAttribute('aria-label','Calculator: Casio fx-97SG X');
+  wrap.innerHTML=`<div class="qfc-brand">CASIO <i>fx-97SG X</i></div><div class="qfc-lcd" aria-live="polite"><div class="st"><span>${''}</span><span>Math▲</span></div><div class="scr"></div></div><div class="qfc-keys"></div>`;
+  const scr=wrap.querySelector('.scr'),st=wrap.querySelector('.st span'),kb=wrap.querySelector('.qfc-keys');
+  const btn={};
+  KEYROWS.flat().forEach(k=>{const b=mk('button',k?(/^[0-9.]$/.test(k)?'':k==='AC'?'ac':k==='='?'eq':'fn'):'sp',k||'.');b.type='button';if(!k){b.tabIndex=-1;b.setAttribute('aria-hidden','true')}else{b.setAttribute('aria-label',k==='(−)'?'negative':k==='S⇔D'?'S to D':k);btn[k]=b;
+   b.addEventListener('click',()=>press(k))}kb.appendChild(b)});
+  host.appendChild(wrap);
+  function lcdNum(s){return s===''?'':s.replace('-',MINUS)}
+  function draw(){st.textContent=S.view==='home'||S.view==='menu'?'':'EQN';let h='';
+   if(S.view==='home')h=`<div></div><div class="big">0</div>`;
+   else if(S.view==='menu')h=`<div class="menu">${MODES.map((m,i)=>`<span class="${i===S.sel?'on':''}"><b>${m[2]}</b>${m[0]}:${m[1]}</span>`).join('')}</div>`;
+   else if(S.view==='eqlist')h=`<div class="ls"><div>1:Simul Equation</div><div>2:Polynomial</div></div><div></div>`;
+   else if(S.view==='deg')h=`<div class="ls"><div>Degree?</div><div style="font-size:13px">Select 2~4</div></div><div></div>`;
+   else if(S.view==='ed'){const c=S.co.map(x=>x==null?'0':lcdNum(String(x)));h=`<div><div style="font-size:13px;margin-bottom:3px"><i>a</i><i>x</i>²+<i>b</i><i>x</i>+<i>c</i>=0</div><div class="ed"><div class="h">a</div><div class="h">b</div><div class="h">c</div>${c.map((x,i)=>`<div class="${i===S.cell?'on':''}">${x}</div>`).join('')}</div></div><div class="inl">${lcdNum(S.buf)}${S.buf!==''?'▌':''}</div>`}
+   else if(S.view==='res'){const ans=resList();const it=ans[S.ri];h=`<div style="font-size:15px">${it.lab}</div><div class="big">${S.dec?dec(it.v.n/it.v.d):frLCD(it.v)}</div>`}
+   else if(S.view==='err')h=`<div>Math ERROR</div><div style="font-size:12px">[AC] :Cancel</div>`;
+   scr.innerHTML=h;guide()}
+  function resList(){const co=S.co.map(x=>x==null?0:+x);const r=roots(co[0],co[1],co[2]);const out=[];
+   if(Array.isArray(r)){if(r.length===1)out.push({lab:'<i>x</i>=',v:r[0],k:'x1'});else{out.push({lab:'<i>x</i>₁=',v:r[0],k:'x1'},{lab:'<i>x</i>₂=',v:r[1],k:'x2'})}}
+   const h=fr(-co[1],2*co[0]),kk=fr(4*co[0]*co[2]-co[1]*co[1],4*co[0]);const mm=co[0]>0?'Minimum':'Maximum';
+   out.push({lab:'<i>x</i>-Value '+mm+'=',v:h,k:'tx'},{lab:'<i>y</i>-Value '+mm+'=',v:kk,k:'ty'});return out}
+  function press(k){
+   const v=S.view;
+   if(k==='MENU'){S.view='menu';S.sel=0;return after()}
+   if(v==='home'){return after()}
+   if(v==='menu'){if(/^[1-5]$/.test(k)){if(k==='5'){S.view='eqlist'}else{S.view='home';say('This lesson only needs <b>5: Equation</b>. Press MENU again.')}}else if(k==='▶')S.sel=Math.min(4,S.sel+1);else if(k==='◀')S.sel=Math.max(0,S.sel-1);else if(k==='▼')S.sel=Math.min(4,S.sel+3);else if(k==='▲')S.sel=Math.max(0,S.sel-3);else if(k==='='){if(S.sel===4)S.view='eqlist'}else if(k==='AC')S.view='home';return after()}
+   if(v==='eqlist'){if(k==='2')S.view='deg';else if(k==='1')say('1 is for simultaneous equations. A quadratic is a <b>polynomial</b> of degree 2, so press <b>2</b>.');else if(k==='AC')S.view='menu';return after()}
+   if(v==='deg'){if(k==='2'){S.view='ed';S.co=[null,null,null];S.cell=0;S.buf=''}else if(k==='3'||k==='4')say('The highest power in a quadratic is <i>x</i>², so the degree is <b>2</b>.');else if(k==='AC')S.view='eqlist';return after()}
+   if(v==='ed'){
+    if(/^[0-9.]$/.test(k)){if(S.buf.replace('-','').length<8)S.buf+=k}
+    else if(k==='(−)'){S.buf=S.buf.startsWith('-')?S.buf.slice(1):'-'+S.buf}
+    else if(k==='DEL'){S.buf=S.buf.slice(0,-1)}
+    else if(k==='AC'){S.buf=''}
+    else if(k==='◀'){S.buf='';S.cell=Math.max(0,S.cell-1)}
+    else if(k==='▶'){S.buf='';S.cell=Math.min(2,S.cell+1)}
+    else if(k==='='){if(S.buf!==''&&S.buf!=='-'){const x=+S.buf;S.co[S.cell]=isNaN(x)?0:x;S.buf='';if(S.cell<2)S.cell++}
+     else{ // solve
+      const co=S.co.map(x=>x==null?0:x);if(!co[0]){S.view='err'}else{S.view='res';S.ri=0;S.dec=false}}
+    }
+    return after()}
+   if(v==='res'){
+    if(k==='='||k==='▼'){const n=resList().length;if(S.ri<n-1)S.ri++;else if(k==='='){S.view='ed';S.cell=0;S.buf=''}S.dec=false}
+    else if(k==='▲'){S.ri=Math.max(0,S.ri-1);S.dec=false}
+    else if(k==='S⇔D')S.dec=!S.dec;
+    else if(k==='AC'){S.view='ed';S.cell=0;S.buf=''}
+    return after()}
+   if(v==='err'){if(k==='AC'){S.view='ed';S.cell=0}return after()}
+  }
+  function after(){if(S.view==='res'){const it=resList()[S.ri];if(it)S.seen.add(it.k)}draw();if(o.onChange)o.onChange(S)}
+  /* the key the student should press next */
+  function expected(){const v=S.view;
+   if(v==='home')return 'MENU';if(v==='menu')return '5';if(v==='eqlist'||v==='deg')return '2';if(v==='err')return 'AC';
+   if(v==='ed'){
+    const wrongCell=[0,1,2].find(i=>S.co[i]==null||String(S.co[i])!==target[i]);
+    if(S.buf!==''){const t=target[S.cell];
+     if(S.co[S.cell]!=null&&String(S.co[S.cell])===t)return 'AC';
+     if(t.startsWith(S.buf)){if(S.buf===t)return '=';const nx=t[S.buf.length];return nx==='-'?'(−)':nx}
+     if(S.buf==='-'+t.slice(1)||(t.startsWith('-')&&!S.buf.startsWith('-')&&t.slice(1).startsWith(S.buf)))return '(−)';
+     return 'DEL'}
+    if(wrongCell==null)return '=';
+    if(S.cell!==wrongCell)return S.cell<wrongCell?'▶':'◀';
+    const t=target[S.cell];return t[0]==='-'?'(−)':t[0]}
+   if(v==='res'){const L=resList();const need=L.findIndex(x=>(x.k==='x1'||x.k==='x2')&&!S.seen.has(x.k));if(need>S.ri)return '=';if(need<0)return null;return '='}
+   return null}
+  function guide(){Object.values(btn).forEach(b=>b.classList.remove('nx'));if(o.guide===false)return;const e=expected();if(e&&btn[e])btn[e].classList.add('nx');if(o.onGuide)o.onGuide(e,S)}
+  let sayFn=null;function say(h){if(sayFn)sayFn(h)}
+  draw();
+  return {S,el:wrap,expected,press,redraw:draw,setSay:f=>{sayFn=f},setGuide:g=>{o.guide=g;guide()},roots:R,
+   seenRoots:()=>Array.isArray(R)&&S.co.every((x,i)=>x!=null&&String(x)===target[i])&&(R.length===1?S.seen.has('x1'):S.seen.has('x1')&&S.seen.has('x2'))};
+ }
+ /* the words beside the calculator for each screen */
+ function sayFor(S,e,o){const v=S.view;
+  if(v==='home')return 'Press <b>MENU</b> to see the modes.';
+  if(v==='menu')return 'Press <b>5</b> for <b>Equation</b> mode.';
+  if(v==='eqlist')return 'Press <b>2</b> for <b>Polynomial</b>.';
+  if(v==='deg')return 'The degree is the highest power of <i>x</i>. A quadratic has degree <b>2</b>, so press <b>2</b>.';
+  if(v==='ed'){const nm=['a','b','c'][S.cell];const t=[o.a,o.b,o.c][S.cell];
+   if(e==='=')return S.co.every((x,i)=>x!=null&&String(x)===String([o.a,o.b,o.c][i]))&&S.buf===''?'All three numbers are in. Press <b>=</b> to solve.':'Press <b>=</b> to store the number.';
+   if(e==='DEL')return 'That is not the right number. Press <b>DEL</b> to delete it.';
+   if(e==='AC')return 'That box already has the right number. Press <b>AC</b> to clear what you typed.';
+   if(e==='▶'||e==='◀')return 'Move to the box that still needs a number.';
+   return `Type <i>${nm}</i> = <b>${String(t).replace('-',MINUS)}</b>${t<0?' (use the <b>(−)</b> key for a negative number)':''}, then press <b>=</b>.`}
+  if(v==='res'){const it=S.ri;return 'Write down the answer on the screen. Press <b>=</b> to see the next one.'}
+  if(v==='err')return 'Press <b>AC</b>.';
+  return ''}
+
+ /* ---------------- the full calculator method ---------------- */
+ function mount(host,o){addCSS();const v=o.v||'x';const {a,b,c}=o;
+  const R=roots(a,b,c);if(!Array.isArray(R)){host.appendChild(mk('p','qfc-fb bad','This quadratic does not have rational roots, so it does not factorise nicely.'));return {hint:()=>'',solve(){}}}
+  const W=mk('div','qfc');host.appendChild(W);
+  const wrongCB=m=>{if(o.onWrong)o.onWrong(m)};
+  /* stage 1: the calculator */
+  const s1=mk('div','qfc-stage');s1.innerHTML=`<h4><span class="n">1</span>Find the roots on the calculator</h4><p style="margin:0;font-size:14.5px;color:#56657D">Solve ${ml(quad(a,b,c,v)+'=0')} in Equation mode. Each root gives one factor.</p>`;
+  const row=mk('div','qfc-row');s1.appendChild(row);W.appendChild(s1);
+  const side=mk('div','qfc-side');
+  const sayEl=mk('div','qfc-say');const seqEl=mk('div','qfc-seq');
+  const tog=mk('label','qfc-tog','<input type="checkbox" checked> Highlight the next key');
+  const keysSeq=['MENU','5','2','2'];[a,b,c].forEach(n=>{String(n).split('').forEach(ch=>keysSeq.push(ch==='-'?'(−)':ch));keysSeq.push('=')});keysSeq.push('=');if(R.length>1)keysSeq.push('=');
+  let cal,st1done=false;
+  cal=calculator(row,{a,b,c,onGuide:(e,S)=>{sayEl.innerHTML=sayFor(S,e,o);drawSeq();if(!st1done&&cal&&cal.seenRoots())finish1()}});
+  row.appendChild(side);side.append(sayEl,seqEl,tog);
+  cal.setSay(h=>{sayEl.innerHTML=h});
+  tog.querySelector('input').onchange=e=>cal.setGuide(e.target.checked);
+  function drawSeq(){if(!cal)return;const S=cal.S;let n=0;
+   if(S.view==='home')n=0;else if(S.view==='menu')n=1;else if(S.view==='eqlist')n=2;else if(S.view==='deg')n=3;
+   else if(S.view==='ed'){n=4;const t=[a,b,c].map(String);for(let i=0;i<3;i++){if(S.co[i]!=null&&String(S.co[i])===t[i])n+=t[i].length+1;else break}}
+   else if(S.view==='res')n=keysSeq.length-(R.length>1?2:1)+S.ri;
+   seqEl.innerHTML='<span style="border:0;background:none;padding:0">Keys:</span>'+keysSeq.map((k,i)=>`<span class="${i<n?'done':i===n?'nx':''}">${k}</span>`).join('')}
+  sayEl.innerHTML=sayFor(cal.S,'MENU',o);drawSeq();
+  const rootsOut=mk('div','qfc-line');s1.appendChild(rootsOut);
+  function finish1(){if(st1done)return;st1done=true;s1.classList.add('ok');
+   rootsOut.innerHTML=`<span class="lab">The calculator gives</span><span class="tx">${ml(R.length===1?v+'='+frTex(R[0])+'\\ \\text{(only one root)}':v+'_1='+frTex(R[0])+',\\quad '+v+'_2='+frTex(R[1]))}</span>`;
+   startStage2()}
+  /* stage 2: work backwards from each root */
+  let s2=null,s3=null;const facs=[];let cur=0;const rows=[];
+  function startStage2(){s2=mk('div','qfc-stage');s2.innerHTML=`<h4><span class="n">2</span>Work backwards from each root to a factor</h4><p style="margin:0;font-size:14.5px;color:#56657D">Start with the solution and undo it until one side is 0. No fractions inside a bracket: ${ml(v+'-\\frac{5}{2}')} is not accepted, ${ml('2'+v+'-5')} is.</p>`;W.appendChild(s2);
+   R.forEach((r,i)=>{const d=mk('div','');d.style.display='grid';d.style.gap='4px';s2.appendChild(d);rows.push({r,host:d,stage:0,done:false})});
+   nextRow()}
+  function nextRow(){const rw=rows.find(x=>!x.done);if(!rw){startStage3();return}cur=rows.indexOf(rw);buildRow(rw)}
+  function fb(host){const f=mk('p','qfc-fb');host.appendChild(f);return f}
+  function buildRow(rw){const {r}=rw,h=rw.host;const lab=rows.length>1?(cur===0?'Root 1':'Root 2'):'The root';
+   const l0=mk('div','qfc-line',`<span class="lab">${lab}:</span><span class="tx">${ml(v+'='+frTex(r))}</span>`);h.appendChild(l0);
+   if(r.n===0){h.appendChild(mk('div','qfc-line',`<span class="lab">This is already a factor:</span><span class="tx">${ml(v+'=0')}</span> gives the factor <span class="tx">${ml(v)}</span>`));rw.p=1;rw.q=0;rw.done=true;facs.push([1,0]);rw.lines=[v+'=0'];setTimeout(nextRow,10);return}
+   rw.lines=[v+'='+frTex(r)];
+   if(r.d!==1)stepMul(rw);else stepMove(rw)}
+  function stepMul(rw){const {r}=rw,h=rw.host;
+   const ln=mk('div','qfc-line',`<span class="lab">Multiply both sides by ${r.d}:</span>`);const b1=box(56),b2=box(56);ln.append(b1,mk('span','tx',ml(v+'=')),b2);
+   const ck=mk('button','qfc-btn','Check');ck.type='button';ln.appendChild(ck);h.appendChild(ln);const f=fb(h);rw.boxes=[b1,b2];
+   rw.hint=`${ml(r.d+'\\times'+v+'='+r.d+'\\times'+frTex(r))}, so ${ml(r.d+v+'='+r.n)}.`;
+   const go=()=>{const p=ev(lx(val(b1)),null),q=ev(lx(val(b2)),null);
+    if(isNaN(p)||isNaN(q)){f.className='qfc-fb bad';f.innerHTML='Fill in both boxes with numbers.';return}
+    if(near(p,r.d)&&near(q,r.n)){b1.classList.add('ok');b2.classList.add('ok');f.className='qfc-fb good';f.innerHTML='Now there is no fraction.';ck.remove();rw.lines.push(r.d+v+'='+r.n);stepMove(rw);return}
+    if(near(q*1,p*r.n/r.d)&&near(p,Math.round(p))){f.className='qfc-fb bad';f.innerHTML=`Both sides are multiplied by the same number, but use the smallest one, ${r.d}, so the bracket has no common factor.`;wrongCB();return}
+    b1.classList.toggle('bad',!near(p,r.d));b2.classList.toggle('bad',!near(q,r.n));f.className='qfc-fb bad';f.innerHTML=`Multiply <b>both</b> sides by ${r.d}: the left side becomes ${ml(r.d+v)} and the right side becomes ${ml(r.d+'\\times'+frTex(r))}.`;wrongCB()};
+   ck.onclick=go;[b1,b2].forEach(x=>x.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}}));
+   rw.fill=()=>{setv(b1,String(r.d));setv(b2,String(r.n));go()}}
+  function stepMove(rw){const {r}=rw,h=rw.host;const p=r.d,q=-r.n;
+   const ln=mk('div','qfc-line',`<span class="lab">${r.n<0?'Add '+Math.abs(r.n)+' to both sides':'Subtract '+r.n+' from both sides'}:</span>`);const bx=box(120);ln.append(bx,mk('span','tx',ml('=0')));
+   const ck=mk('button','qfc-btn','Check');ck.type='button';ln.appendChild(ck);h.appendChild(ln);const f=fb(h);
+   rw.hint=`Move the number to the left-hand side: ${ml(lin(p,q,v)+'=0')}. This gives the factor ${ml('('+lin(p,q,v)+')')}.`;
+   const go=()=>{const s=lx(val(bx));if(!s.trim()){f.className='qfc-fb bad';f.innerHTML='Type the left-hand side.';return}
+    if(/\//.test(s)){bx.classList.add('bad');f.className='qfc-fb bad';f.innerHTML='No fractions: use the line above, where both sides were multiplied.';wrongCB();return}
+    const q0=ev(s,v,0),p1=ev(s,v,1)-q0,chk=ev(s,v,2.5)-q0;
+    if(isNaN(q0)||isNaN(p1)||!near(chk,2.5*p1)){bx.classList.add('bad');f.className='qfc-fb bad';f.innerHTML=`Type a linear expression in ${ml(v)}, like ${ml('2'+v+'-5')}.`;wrongCB();return}
+    if(near(p1,p)&&near(q0,q)){bx.classList.add('ok');f.className='qfc-fb good';f.innerHTML=`So the factor is ${ml('('+lin(p,q,v)+')')}.`;ck.remove();rw.lines.push(lin(p,q,v)+'=0');rw.done=true;facs.push([p,q]);setTimeout(nextRow,250);return}
+    if(near(p1,-p)&&near(q0,-q)){bx.classList.add('bad');f.className='qfc-fb bad';f.innerHTML=`That is also equal to 0, but keep the ${ml(v)} term positive: write ${ml(lin(p,q,v))}.`;wrongCB();return}
+    if(near(p1,p)&&near(q0,-q)){bx.classList.add('bad');f.className='qfc-fb bad';f.innerHTML=`Check the sign of the number. If ${ml(p===1?v+'='+r.n:p+v+'='+r.n)}, then ${r.n<0?'adding':'subtracting'} ${Math.abs(r.n)} on both sides gives ${ml(lin(p,q,v)+'=0')}.`;wrongCB();return}
+    bx.classList.add('bad');f.className='qfc-fb bad';f.innerHTML=`Start from ${ml((p===1?v:p+v)+'='+r.n)} and move the ${Math.abs(r.n)} to the left-hand side.`;wrongCB()};
+   ck.onclick=go;bx.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
+   rw.fill=()=>{setv(bx,lin(p,q,v));go()};rw.boxes=[bx];setTimeout(()=>{try{if(window.matchMedia('(pointer:fine)').matches)bx.focus({preventScroll:true})}catch(e){}},30)}
+  /* stage 3: put the factors together */
+  let k=1,doneAll=false,s3hint='';
+  function brTex(f){return '\\left('+lin(f[0],f[1],v)+'\\right)'}
+  function prodTex(){if(facs.length===1)return facs[0][1]===0?v+'^2':brTex(facs[0])+'^2';
+   const fs=facs.slice().sort((x,y)=>(x[1]===0?-1:0)-(y[1]===0?-1:0));return fs.map(f=>f[1]===0?(f[0]===1?v:f[0]+v):brTex(f)).join('')}
+  function startStage3(){const fs=facs.length===1?[facs[0],facs[0]]:facs;const lead=fs[0][0]*fs[1][0];k=a/lead;
+   s3=mk('div','qfc-stage');s3.innerHTML=`<h4><span class="n">3</span>Put the factors together</h4>`;W.appendChild(s3);
+   const l1=mk('div','qfc-line',`<span class="lab">${facs.length===1?'The same factor twice':'Multiply the factors'}:</span><span class="tx">${ml(prodTex())}</span>`);s3.appendChild(l1);
+   const lt=`${ml((fs[0][0]===1?v:fs[0][0]+v))}\\times${''}`;
+   const cmp=mk('p','',`Check the ${ml(v+'^2')} term: ${ml((fs[0][0]===1?'':fs[0][0])+v+'\\times'+(fs[1][0]===1?'':fs[1][0])+v+'='+(lead===1?'':lead)+v+'^2')}. The question has ${ml((a===1?'':a===-1?'-':a)+v+'^2')}.`);cmp.style.margin='0';cmp.style.fontSize='15px';s3.appendChild(cmp);
+   if(k===1){s3.appendChild(mk('p','qfc-fb good',`They match, so nothing else goes in front.`));finish();return}
+   const ln=mk('div','qfc-line',`<span class="lab">So the number in front is</span>`);const bx=box(60);ln.append(bx,mk('span','tx',ml(prodTex())));const ck=mk('button','qfc-btn','Check');ck.type='button';ln.appendChild(ck);s3.appendChild(ln);const f=fb(s3);
+   s3hint=`${ml(a+'\\div'+lead+'='+k)}, so ${ml(quad(a,b,c,v)+'='+(k===-1?'-':k)+prodTex())}.`;
+   const go=()=>{const x=ev(lx(val(bx)),null);if(isNaN(x)){f.className='qfc-fb bad';f.innerHTML='Type a number.';return}
+    if(near(x,k)){bx.classList.add('ok');ck.remove();finish();return}bx.classList.add('bad');f.className='qfc-fb bad';f.innerHTML=`What do you multiply ${ml(lead===1?v+'^2':lead+v+'^2')} by to get ${ml((a===-1?'-':a)+v+'^2')}?`;wrongCB()};
+   ck.onclick=go;bx.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});s3.fill=()=>{setv(bx,String(k));go()}}
+  function finish(){if(doneAll)return;doneAll=true;s3.classList.add('ok');const tex=(k===1?'':k===-1?'-':k)+prodTex();
+   s3.appendChild(mk('div','qfc-res',ml(quad(a,b,c,v)+'='+tex)));
+   const lines=[];rows.forEach(rw=>{if(rw.lines)lines.push(rw.lines.join('\\;\\Rightarrow\\;'))});
+   if(o.onDone)o.onDone({k,f:facs.slice(),tex,lines})}
+  function hint(){if(!st1done){const e=cal.expected();return 'Follow the highlighted keys: MENU → 5 (Equation) → 2 (Polynomial) → 2 (degree). Type each number and press = after it. Use (−) for a negative number. Then press = to see the roots.'+(e?' Next key: '+e+'.':'')}
+   if(s3&&!doneAll)return s3hint||'';const rw=rows[cur];return rw&&rw.hint?rw.hint:''}
+  function solve(){if(!st1done){cal.S.co=[a,b,c];cal.S.view='res';cal.S.ri=0;cal.S.seen.add('x1');cal.S.seen.add('x2');cal.redraw();finish1()}
+   let guard=0;const step=()=>{if(doneAll||guard++>12)return;if(s3&&s3.fill&&!doneAll){s3.fill();return}const rw=rows.find(x=>!x.done);if(rw&&rw.fill){rw.fill();setTimeout(step,300)}else setTimeout(step,300)};step()}
+  return {hint,solve,calc:cal}}
+ return {mount,calculator,roots,addCSS,lx,ev};
+})();
+
 /* ================= factors and colours =================
    A factor list is written as a short spec: "28 x^2 (x+y)^3". Numbers, letters with powers, brackets with powers. */
 function polyKey(p){return [...p.entries()].sort((a,b)=>a[0]<b[0]?-1:1).map(([k,c])=>k+':'+(+c.toFixed(6))).join('|')}
@@ -970,43 +1256,12 @@ function KCF(host,o){const w=el('div',{class:'kcf'});host.appendChild(w);let don
    Shows the real key presses and screens: MENU 5 2 2, enter a, b, c, then = for x₁ and x₂. */
 function frTexN(v){const f=toFrac(v);if(!f)return fmtN(v);return f[1]===1?String(f[0]):(f[0]<0?'-':'')+`\\frac{${Math.abs(f[0])}}{${f[1]}}`}
 function toFrac(v){for(let q=1;q<=60;q++){const p=Math.round(v*q);if(Math.abs(p/q-v)<1e-9)return [p,q]}return null}
-function CALC(host,o){const C={view:'home',buf:'',co:[0,0,0],col:0,res:0,seen:new Set()};
- const w=el('div',{class:'mcalc'});host.appendChild(w);
- const keys=[['menu','MENU'],['ac','AC'],['del','DEL'],['up','▲'],['k7','7'],['k8','8'],['k9','9'],['down','▼'],['k4','4'],['k5','5'],['k6','6'],['neg','(−)'],['k1','1'],['k2','2'],['k3','3'],['eq','='],['k0','0'],['dot','.']];
- const roots=()=>{const [a,b,c]=C.co;const D=b*b-4*a*c;if(D<0)return null;return [(-b+Math.sqrt(D))/(2*a),(-b-Math.sqrt(D))/(2*a)]};
- const guide=o.guide!==false;
- function expect(){if(C.view==='home')return 'menu';if(C.view==='menu')return 'k5';if(C.view==='eqtype')return 'k2';if(C.view==='deg')return 'k2';
-  if(C.view==='table'){const want=[o.a,o.b,o.c][C.col];if(C.buf===''&&C.co[C.col]===want&&C.col===2)return 'eq';return null}if(C.view==='res'&&C.res<1)return 'eq';return null}
- function scr(){const v=C.view;const ind=`<div class="inds"><span>${v==='table'||v==='res'?'EQN':''}</span><span>D</span></div>`;
-  if(v==='home')return ind+`<div class="lb"><div class="ln1">0</div><div class="lout">0</div></div>`;
-  if(v==='menu')return ind+`<div class="icons">${['<b>1</b> + − × ÷','<b>2</b> 01 AB','<b>3</b> ▮▮▮','<b>4</b> ▦','<b>5</b> x²=0'].map((t,i)=>`<span class="ic${i===4?' hi':''}">${t}</span>`).join('')}</div><div class="cap2">Calculate</div>`;
-  if(v==='eqtype')return ind+`<div class="list"><div class="it">1: Simul Equation</div><div class="it hi">2: Polynomial</div></div>`;
-  if(v==='deg')return ind+`<div class="mid"><b>Degree?</b><br><span>Select 2~4</span></div>`;
-  if(v==='table'){const cell=i=>`<td class="${i===C.col?'cur':''}">${i===C.col&&C.buf!==''?esc(C.buf.replace('-','−')):String(C.co[i]).replace('-','−')}</td>`;
-   return ind+`<div class="eqh">${ML('ax^2+bx+c=0')}</div><table class="cot"><tr><th>a</th><th>b</th><th>c</th></tr><tr>${cell(0)}${cell(1)}${cell(2)}</tr></table><div class="lout sm">${C.buf!==''?esc(C.buf.replace('-','−')):String(C.co[C.col]).replace('-','−')}</div>`}
-  if(v==='res'){const r=roots();if(!r)return ind+'<div class="mid">No Real Roots</div>';const lab=['x_1=','x_2=','x\\text{-Value Minimum}='][C.res];const val=C.res<2?r[C.res]:(-C.co[1]/(2*C.co[0]));
-   return ind+`<div class="ln1">${ML(lab)}</div><div class="lout">${ML(frTexN(val))}</div>`}
-  return ind}
- function draw(){const ex=guide?expect():null;w.innerHTML=`<div class="mc-body"><div class="mc-top">fx-97SG X</div><div class="mc-lcdf"><div class="mc-lcd">${scr()}</div></div><div class="mc-keys">${keys.map(([k,t])=>`<button type="button" class="mk${/^k\d|dot/.test(k)?' dg':''}${k==='ac'||k==='del'?' org':''}${k==='menu'?' rnd':''}${ex===k?' nxt':''}" data-k="${k}" aria-label="${t}">${t}</button>`).join('')}</div></div><p class="mc-say" aria-live="polite">${say()}</p>`;
-  w.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>press(b.dataset.k))}
- function say(){const v=C.view;if(v==='home')return 'Press <b>MENU</b>.';if(v==='menu')return 'Press <b>5</b> for Equation.';if(v==='eqtype')return 'Press <b>2</b> for Polynomial.';if(v==='deg')return 'Press <b>2</b>: a quadratic has degree 2.';
-  if(v==='table'){const nm='abc'[C.col];return `Type <i>${nm}</i> = ${String([o.a,o.b,o.c][C.col]).replace('-','−')} and press <b>=</b>. Use <b>(−)</b> for a negative number.${C.col===2&&C.co[2]===o.c&&C.buf===''?' Then press <b>=</b> again to solve.':''}`}
-  if(v==='res'){return C.res===0?'This is the first root. Press <b>=</b> for the second root.':C.res===1?'Both roots found. Now work backwards from each root.':'The turning point of the graph. You don\'t need this here. Press <b>AC</b> to go back.'}return ''}
- function press(k){const v=C.view;
-  if(k==='ac'){if(v==='res'){C.view='table';C.res=0}else if(v==='table'){C.buf=''}else{C.view='home'}draw();return}
-  if(k==='menu'){C.view='menu';draw();return}
-  if(v==='menu'){if(k==='k5')C.view='eqtype';draw();return}
-  if(v==='eqtype'){if(k==='k2')C.view='deg';draw();return}
-  if(v==='deg'){if(k==='k2'){C.view='table';C.col=0;C.buf=''}draw();return}
-  if(v==='table'){if(/^k\d$/.test(k))C.buf+=k[1];else if(k==='neg'){if(!C.buf.includes('-'))C.buf='-'+C.buf}else if(k==='dot'){if(!C.buf.includes('.'))C.buf+='.'}else if(k==='del')C.buf=C.buf.slice(0,-1);
-   else if(k==='up'||k==='down'){}
-   else if(k==='eq'){if(C.buf!==''&&C.buf!=='-'){C.co[C.col]=+C.buf;C.buf='';if(C.col<2)C.col++}else{if(C.co[0]===0){}else{C.view='res';C.res=0}}}
-   draw();return}
-  if(v==='res'){if(k==='eq'||k==='down'){C.res=Math.min(2,C.res+1)}else if(k==='up')C.res=Math.max(0,C.res-1);C.seen.add(C.res);
-   if(C.res>=1&&o.onRoots){const ok=C.co[0]===o.a&&C.co[1]===o.b&&C.co[2]===o.c;o.onRoots(ok?roots():null,C.co.slice())}draw();return}
-  if(v==='home'){draw()}}
- draw();return {el:w}}
-
+function CALC(host,o){/* the same Casio fx-97SG X as the Chapter 5 app (QFCalc); hands the roots on once both are read */
+ let sent=false;const n=x=>x==null||x===''?NaN:+x;
+ return QFCalc.calculator(host,{a:o.a,b:o.b,c:o.c,onChange:S=>{if(S.view!=='res'||!o.onRoots)return;const co=S.co.map(n);const r=QFCalc.roots(co[0],co[1],co[2]);
+  const need=Array.isArray(r)&&r.length===1?['x1']:['x1','x2'];if(!need.every(k=>S.seen.has(k)))return;
+  const ok=co[0]===o.a&&co[1]===o.b&&co[2]===o.c;if(ok&&sent)return;if(ok)sent=true;
+  o.onRoots(ok&&Array.isArray(r)?(r.length===1?[r[0].n/r[0].d,r[0].n/r[0].d]:r.map(q=>q.n/q.d)):null,co)}})}
 /* ================= factorising helper =================
    Pick a method, use its tool, then type the factorised form.
    spec: {expr, stages:[{m:[methods], ans, p:{...}}]} */
@@ -1263,7 +1518,7 @@ BUILD.roots=(s,i)=>typedStep(s,i,v=>{const xs=numList(v,s.v).filter(x=>isFinite(
  xs.forEach(x=>{const k=want.findIndex((w,j)=>!used.has(j)&&Math.abs(w-x)<=tol);if(k<0)ok=false;else used.add(k)});
  if(ok)return {ok:true,tex:s.tex};if(xs.length<want.length&&xs.every(x=>want.some(w=>Math.abs(w-x)<=tol)))return {ok:false,msg:'Correct, but there is another solution. A quadratic usually has two.'};
  if(s.dp!=null&&xs.every(x=>want.some(w=>Math.abs(w-x)<0.06)))return {ok:false,msg:`Give your answers correct to ${s.dp} decimal places.`};
- return {ok:false,msg:s.wrongMsg||'Not quite. Substitute your answer back into the equation to check.'}},{keys:['frac','neg','dot','comma']});
+ return {ok:false,msg:s.wrongMsg||'Not quite. Substitute your answer back into the equation to check.'}},{keys:['frac','mix','neg','dot','comma']});
 /* changing the subject: pick the inverse operation, see it done to both sides, then type the new line */
 BUILD.move=(s,i)=>{const w=el('div',{class:'sb'});const F=Q.F;
  w.innerHTML=`<div class="mvcur big2">${MD(colSubj(s.cur,F.subj))}</div><p class="cbmsg">${fm(s.ask||'What do you do to both sides?')}</p><div class="chips col">${shuffle(s.ops).map((o,k)=>`<button type="button" class="chip" data-k="${s.ops.indexOf(o)}">${fm(String(o.h).replace(/@([^@]+)@/g,(m,x)=>'@'+colSubj(x,F.subj)+'@'))}</button>`).join('')}</div><div class="mvnext" hidden></div>`;
@@ -1285,7 +1540,7 @@ function lineValid(src,F,s){const sp=splitEq(src);if(!sp)return {msg:'Type an eq
    if((same(L,cL)&&same(Rr,cR))||(same(L,cR)&&same(Rr,cL)))return {msg:'That is the same as the line you started with. Apply the operation to <b>both</b> sides.'}}}catch(e){}}
  return {ok:true}}
 /* the final "subject = ..." line */
-function subKeys(F,pm){const a=String(F.ans);return F.keys.concat(['frac','sq'],/cbrt/.test(a)?['cube','cbrt']:[],['sqrt'],/pi/.test(a)?['pi']:[],['par','neg'],pm?['pm']:[],['='])}
+function subKeys(F,pm){const a=String(F.ans);return F.keys.concat(['frac','sq'],/cbrt/.test(a)?['cube','cbrt']:[],['sqrt'],/pi/.test(a)?['pi']:[],['par','neg'],pm?['pm']:[],['eq'])}
 BUILD.final=(s,i)=>{const F=Q.F;return typedStep(s,i,v=>{const sp=splitEq(v);if(!sp)return {parseErr:true,msg:`Type it as ${F.subj} = …`};let [a,b]=sp.map(x=>x.trim());if(b===F.subj){[a,b]=[b,a]}
  if(a!==F.subj)return {ok:false,msg:`One side must be ${F.subj} on its own.`};const pm=b.includes('±');let t;try{t=parse(b.replace(/±/g,''))}catch(e){return {parseErr:true,msg:e.msg}}
  if(varsOf(t).has(F.subj))return {ok:false,msg:`${F.subj} is still on the right-hand side. Collect the ${F.subj} terms on one side first.`};
