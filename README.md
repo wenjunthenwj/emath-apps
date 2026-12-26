@@ -12,6 +12,7 @@ Same setup as the A Math hub ([math-apps](https://github.com/wenjunthenwj/math-a
 |---|---|
 | `index.html` | The hub: sign-in, topic map, progress, suggested next topic, backup/restore |
 | `progress.js` | Small tracker every app loads: visits, time, checks and Test yourself scores, light mode, E Math hub button, name/class auto-fill, real square-root signs |
+| `lookback.js` | Loaded by `progress.js`: a finished step keeps its question, options and pictures behind a "Show this step again" button. Same file in `battles/apps/` and in amath-apps |
 | `owner.js` | Owner toolbar, loaded only in owner mode |
 | `prime-factors/` | Sec 1 Ch 1 | Primes, HCF and LCM (Prime Blocks) |
 | `negative-numbers/` | Sec 1 Ch 2 | Negative Numbers (Negative Number Lab) |

@@ -162,6 +162,13 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchRoots); else watchRoots();
 
+  // Look back: finished steps keep their question, options and pictures (also in Math Battles)
+  (function () {
+    var me = document.currentScript, lb = document.createElement('script');
+    lb.src = me && me.src ? new URL('lookback.js', me.src).href : '../lookback.js'; lb.defer = true;
+    (document.head || document.documentElement).appendChild(lb);
+  })();
+
   // Owner mode: name WONJON (spaces ignored) with class axolotl
   function isOwner(p) { return !!p && String(p.name).replace(/\s+/g, '').toLowerCase() === 'wonjon' && String(p.cls).trim().toLowerCase() === 'axolotl'; }
   if (!off && isOwner(profile())) {
