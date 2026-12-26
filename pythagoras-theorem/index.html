@@ -391,7 +391,8 @@ const KIT=(()=>{
  const HAS=()=>!!(window.customElements&&customElements.get('math-field'));
  try{if(window.MathfieldElement){MathfieldElement.fontsDirectory='https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/';MathfieldElement.soundsDirectory=null}}catch(e){}
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const ml=(t,display)=>{try{return MathLive.convertLatexToMarkup(t,{mathstyle:display?'displaystyle':'textstyle'})}catch(e){return esc(t)}};
+ const wordGap=t=>String(t).replace(/(\\text\{[^{}]*[ :]\}\s*)-/g,'$1{-}').replace(/\\text\{[^{}]*\}/g,'{$&}').replace(/\\triangle/g,'\\mathord{\\triangle}');   // a little space between words and signs
+ const ml=(t,display)=>{try{return MathLive.convertLatexToMarkup(wordGap(t),{mathstyle:display?'displaystyle':'textstyle'})}catch(e){return esc(t)}};
  const r=s=>String(s==null?'':s).replace(/@([^@]+)@/g,(m,t)=>ml(t));      // @latex@ inside ordinary text
  /* ---- latex to plain text ---- */
  function plain(L){
@@ -575,7 +576,7 @@ function drawFig(F,o={}){const nar=o.narrow!=null?o.narrow:isNar();const hl=o.hl
   const TL=String(t).replace(/\*/g,'').length*4.9,dn=dg&&dg.includes(id)?23:17,d=dn+Math.max(0,Math.abs(nx)*TL+Math.abs(ny)*9+(dg&&dg.includes(id)?18:9)-dn-nx*nx*String(t).length*4),c2=hl[id];LB.push({id,side:[a,b],mx,my,tx:(bx-ax)/L,ty:(by-ay)/L,len:L,d0:d+Math.abs(nx)*String(t).length*4,dd:d,x:mx+nx*(d+Math.abs(nx)*String(t).length*4),y:my+ny*d,dx:nx,dy:ny,cls:'sl',fs:18,raw:t,html:lab2svg(t),at:c2?`style="fill:${c2};font-weight:700"`:''})});
  /* letters */
  keys.forEach(k=>{if(F.hide&&F.hide.includes(k))return;const pl=polys.filter(p=>p.includes(k));let c=pl.length?pl.map(cen).reduce((a,b)=>[a[0]+b[0]/pl.length,a[1]+b[1]/pl.length],[0,0]):allC;let dx=P[k][0]-c[0],dy=P[k][1]-c[1];if(F.lo&&F.lo[k]){dx=F.lo[k][0];dy=-F.lo[k][1]}const L=Math.hypot(dx,dy)||1;
-  const ld=(F.ld&&F.ld[k])||21;LB.unshift({x:P[k][0]+dx/L*ld,y:P[k][1]+dy/L*ld,fixed:true,cls:'vl',fs:21,raw:k,html:esc(k),at:''})});
+  const ld=((F.ld&&F.ld[k])||21)+(hl['v:'+k]||sels.includes('v:'+k)?7:0);LB.unshift({x:P[k][0]+dx/L*ld,y:P[k][1]+dy/L*ld,fixed:true,cls:'vl',fs:21,raw:k,html:esc(k),at:''})});
  placeLabels(LB,keys.map(k=>P[k]),segs.map(([p,q])=>[P[p],P[q],sid(p,q)]));
  const dr=[];
  LB.forEach(l=>{if(dg&&l.id&&dg.includes(l.id)){const w=String(l.raw).replace(/\*/g,'').length*(nar?20:18)*0.52+20;dr.push(`<g data-tile="${l.id}"><rect x="${f(l.x-w/2)}" y="${f(l.y-16)}" width="${f(w)}" height="32" rx="8" fill="#fff" stroke="#0B6E99" stroke-width="2" stroke-dasharray="5 3"/><text class="${l.cls}" x="${f(l.x)}" y="${f(l.y)}" text-anchor="middle" dominant-baseline="central" ${l.at}>${l.html}</text></g>`)}
@@ -721,9 +722,9 @@ const lnTex=(lab,k,t)=>(k===0?(lab||''):'=')+t;
 /* one typed answer; correct working is kept as lines that start with "=" */
 BUILD.num=(s,i)=>{const w=el('div',{class:'sb'});
  w.innerHTML=`<div class="wlines"></div><div class="ansrow">${s.label?`<span class="labbox">${ML(s.label)}</span>`:''}<m-box class="ans xl" aria-label="Your answer"></m-box>${s.unit?`<span class="unit">${ML(s.unit)}</span>`:''}<button class="btn primary" type="button">Check</button></div>${KIT.keysH(s.keys||keysStd)}`;
- const inp=w.querySelector('m-box'),cb=w.querySelector('.btn.primary'),wl=w.querySelector('.wlines'),lb=w.querySelector('.labbox');const lines=[];const U=s.unit?' '+ML(s.unit):'';
+ const inp=w.querySelector('m-box'),cb=w.querySelector('.btn.primary'),wl=w.querySelector('.wlines'),lb=w.querySelector('.labbox');const lines=[];
  const draw=()=>{wl.innerHTML=lines.map((l,k)=>`<div class="wline">${ML(lnTex(s.label,k,l))}<span class="wok" aria-label="correct working">✓</span></div>`).join('');if(lb&&lines.length)lb.innerHTML=ML('=')};
- const done=t=>{s._done=lines.map((l,k)=>`<div>${ML(lnTex(s.label,k,l))}</div>`).join('')+`<div>${ML(lnTex(s.label,lines.length,t))}${U}${s.acc?' <span class="t">(to '+s.acc+' s.f.)</span>':''}</div>`+(s.note?`<div class="t">${fm(s.note)}</div>`:'')};
+ const done=t=>{if(s.acc&&t.includes('=')){const [x,y]=t.split('=');lines.push(x);t=y}s._done=lines.map((l,k)=>`<div>${ML(lnTex(s.label,k,l))}</div>`).join('')+`<div>${ML(lnTex(s.label,lines.length,t)+(s.unit||''))}${s.acc?' <span class="t">(to '+s.acc+' s.f.)</span>':''}</div>`+(s.note?`<div class="t">${fm(s.note)}</div>`:'')};
  const go=()=>{if(SS[i].done)return;const v=inp.value.trim();if(!v){fb(i,'info','Type your answer in the box first.');return}const r=numCheck(v,s),L=inp.latex.replace(/^\s*=/,'');
   if(r.ok){inp.classList.add('good');done(s.acc?ansTex(cleanNum(v),s.acc,s.want):L);fb(i,'good',s.okMsg||'Correct!');later(i,350)}
   else if(r.parseErr)fb(i,'info',r.msg);
@@ -745,10 +746,10 @@ function multi(s,i,w,kept,ok,lab){const bx=[...w.querySelectorAll('[data-k]')],i
    if(r.ok){ok[k]=true;m.classList.add('good');m.disabled=true;s.items[k]._tex=L}
    else if(r.keep){if(!kept[k].includes(L)){kept[k].push(L);draw(k);m.value=''}info=info||r.msg}
    else if(r.parseErr)info=info||r.msg;else{m.classList.add('bad');bad=bad||r.msg}});
-  if(bad)wrong(i,bad);else if(ok.every(Boolean)){s._done=s.doneB?s.doneB(kept):s.items.map((t,k)=>kept[k].concat([t._tex]).map((l,j)=>`<div>${ML(lab(t,j,l))}${j===kept[k].length&&t.unit?' '+ML(t.unit):''}</div>`).join('')).join('');fb(i,'good',s.okMsg||'Correct!');later(i,400)}
+  if(bad)wrong(i,bad);else if(ok.every(Boolean)){s._done=s.doneB?s.doneB(kept):s.items.map((t,k)=>kept[k].concat([t._tex]).map((l,j)=>`<div>${ML(lab(t,j,l)+(j===kept[k].length&&t.unit?t.unit:''))}</div>`).join('')).join('');fb(i,'good',s.okMsg||'Correct!');later(i,400)}
   else if(info)fb(i,'info',info);else if(empty)fb(i,'info',empty===inp.length?'Type your answers first.':'Good so far. Fill in the other box too.')};
  w.querySelector('.btn.primary').onclick=go;inp.forEach((m,k)=>{m.addEventListener('keydown',e=>{if(e.key==='Enter'){const n=inp.findIndex((x,j)=>j>k&&!ok[j]&&!x.value.trim());if(n>=0&&m.value.trim())inp[n].focus();else go()}});m.addEventListener('input',()=>m.classList.remove('bad'))});
- return {el:w,fill(){s.items.forEach((t,k)=>{kept[k]=(t.work||[]).slice();t._tex=nT(t.want)});s._done=s.doneB?s.doneB(kept):s.items.map((t,k)=>kept[k].concat([t._tex]).map((l,j)=>`<div>${ML(lab(t,j,l))}${j===kept[k].length&&t.unit?' '+ML(t.unit):''}</div>`).join('')).join('')}}}
+ return {el:w,fill(){s.items.forEach((t,k)=>{kept[k]=(t.work||[]).slice();t._tex=nT(t.want)});s._done=s.doneB?s.doneB(kept):s.items.map((t,k)=>kept[k].concat([t._tex]).map((l,j)=>`<div>${ML(lab(t,j,l)+(j===kept[k].length&&t.unit?t.unit:''))}</div>`).join('')).join('')}}}
 /* pick one option */
 BUILD.choice=(s,i)=>{const w=el('div',{class:'sb'});const opts=s.noShuffle?s.opts:shuffle(s.opts);
  w.innerHTML=`${s.ask?`<p>${fm(s.ask)}</p>`:''}<div class="chips${s.col?' col':''}">${opts.map((o,k)=>`<button type="button" class="chip${s.math?' mth':''}" data-k="${k}">${fm(o.h)}</button>`).join('')}</div>`;
