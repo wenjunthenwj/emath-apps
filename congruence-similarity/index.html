@@ -548,6 +548,7 @@ svg.fig circle.hit:hover{fill:rgba(217,119,6,.22)}
 .xptab{border-collapse:collapse;font-size:17px;margin-top:6px}.xptab td,.xptab th{border:1px solid var(--line);padding:5px 10px;text-align:center}
 .sheet .fig2 svg{display:block;margin:0 auto;width:100%;max-width:420px;height:auto}
 .sheet .fig2 svg text{font-family:var(--f-math);font-size:16px;fill:var(--ink)}
+.figcap{margin:10px 0 4px;font:700 13px var(--f-ui,inherit);letter-spacing:.06em;text-transform:uppercase;color:#64748B}.chips.keep{margin-bottom:10px}
 </style></head><body>
 <div class="page">
  <header class="top">
@@ -861,7 +862,8 @@ function renderPaper(){const p=$('#paper');
 function doneCount(){let n=0;for(const s of SS){if(s.done)n++;else break}return n}
 function updVis(){const v=$('#qvis');if(!v||!Q)return;const pk=Q._pick;v.classList.toggle('pickon',!!pk);
  const F=typeof Q.fig==='function'?Q.fig(doneCount()):Q.fig;let h='';
- if(F)h=`<div class="figbox">${drawFig(F,{hl:Q.hl,sel:Q.sel,pick:pk&&pk.mode})}</div>`+(pk?`<p class="pickmsg">${fm(pk.msg||'Click on the diagram.')}</p>`:'');
+ if(F&&typeof Q.fig==='function'){const F0=Q.fig(0);if(F0!==F&&JSON.stringify(F0,(k,x)=>typeof x==='function'?String(x):x)!==JSON.stringify(F,(k,x)=>typeof x==='function'?String(x):x))h+=`<p class="figcap">Original diagram</p><div class="figbox">${drawFig(F0,{})}</div><p class="figcap">Pulled apart</p>`}
+ if(F)h+=`<div class="figbox">${drawFig(F,{hl:Q.hl,sel:Q.sel,pick:pk&&pk.mode})}</div>`+(pk?`<p class="pickmsg">${fm(pk.msg||'Click on the diagram.')}</p>`:'');
  if(Q.vis)h+=Q.vis(doneCount());v.innerHTML=h}
 
 /* ================= steps ================= */
@@ -933,9 +935,11 @@ BUILD.num=(s,i)=>typedStep(s,i,v=>{const t=cleanNum(v);if(/[a-zA-Z]/.test(t.repl
  return {ok:false,msg:s.wrongMsg||'Not quite. Check your working.'}},s.keys);
 /* pick one option */
 BUILD.choice=(s,i)=>{const w=el('div',{class:'sb'});const opts=s.noShuffle?s.opts:shuffle(s.opts);
+ /* option pictures stay on screen after the step, because later steps may refer to them */
+ const optKeep=()=>opts.some(x=>x.fig)?`<div class="chips keep">${opts.map(x=>`<div class="chip optfig${x.ok?' good':''}" style="cursor:default">${x.fig||''}${fm(x.h)}</div>`).join('')}</div>`:'';
  w.innerHTML=`<div class="chips${s.col?' col':''}">${opts.map((o,k)=>`<button type="button" class="chip${s.math?' mth':''}${o.fig?' optfig':''}" data-k="${k}">${o.fig?o.fig:''}${fm(o.h)}</button>`).join('')}</div>`;
- w.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.k];if(o.ok){b.classList.add('good');s._done=(s.doneH?fm(s.doneH):fm(o.h))+(o.why?`<div class="t">${fm(o.why)}</div>`:'');fb(i,'good',o.why||'Correct!');if(s.onOk)s.onOk();later(i,s.delay||500)}else{b.classList.add('bad');wrong(i,o.why||'Not this one.')}});
- return {el:w,fill(){const o=opts.find(x=>x.ok);if(s.onOk)s.onOk();s._done=(s.doneH?fm(s.doneH):fm(o.h))}}};
+ w.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.k];if(o.ok){b.classList.add('good');s._done=optKeep()+(s.doneH?fm(s.doneH):fm(o.h))+(o.why?`<div class="t">${fm(o.why)}</div>`:'');fb(i,'good',o.why||'Correct!');if(s.onOk)s.onOk();later(i,s.delay||500)}else{b.classList.add('bad');wrong(i,o.why||'Not this one.')}});
+ return {el:w,fill(){const o=opts.find(x=>x.ok);if(s.onOk)s.onOk();s._done=optKeep()+(s.doneH?fm(s.doneH):fm(o.h))}}};
 /* click matching pairs on the diagram: s.pairs [[idA,idB,nameA,nameB]], s.mode 'vertex'|'side'; s.ratio shows the fractions as they are found */
 function pairName(F,id){if(id.startsWith('v:'))return nmOf(F,id.slice(2));return id.split('|').map(k=>nmOf(F,k)).join('')}
 BUILD.pairs=(s,i)=>{const w=el('div',{class:'sb'});const F=typeof Q.fig==='function'?Q.fig(i):Q.fig;const found=[];let selA=null,selB=null;
@@ -1183,9 +1187,9 @@ BANK.sim.hard=[
  ()=>{/* DE ∥ BC inside ABC, two parts */let p,q,BC,r,e,AC;for(;;){p=R(3,8);q=R(2,8);if(p/(p+q)<0.35||p/(p+q)>0.7)continue;BC=R(8,20);r=BC*p/(p+q);if(Math.abs(r*10-Math.round(r*10))>1e-9||r<3)continue;const es=[2,3,4,5,6,7,8,9,10].filter(x=>{const ac=x*(p+q)/q;return ac+BC>p+q+1.5&&ac+p+q>BC+1.5&&BC+p+q>ac+1.5&&minAng(p+q,BC,ac)>=30});if(!es.length)continue;e=pick(es);AC=e*(p+q)/q;break}const t=p/(p+q);
   const LT=layoutTri(p+q,BC,AC);const A0=LT.A,B0=LT.B,C0=LT.C;const Dp=[A0[0]+t*(B0[0]-A0[0]),A0[1]+t*(B0[1]-A0[1])],Ep=[A0[0]+t*(C0[0]-A0[0]),A0[1]+t*(C0[1]-A0[1])];
   const Fo={pts:{A:A0,B:B0,C:C0,D:Dp,E:Ep},polys:[['A','B','C']],segs:[['A','D'],['D','B'],['A','E'],['E','C'],['B','C'],['D','E']],par:[['D','E',1],['B','C',1]],sl:{'A|D':`${p} cm`,'B|D':`${q} cm`,'D|E':`${nT(r)} cm`,'C|E':`${e} cm`},W:560,H:330,so:{'D|E':-1}};
-  const AP=[A0,B0,C0];const Fa=apartFig(['A','B','C'],AP,['A2','D','E'],t,{nm:{A2:'A'}});Fa.sl={'A2|D':`${p} cm`,'D|E':`${nT(r)} cm`,'A|B':`${p+q} cm`};
+  const AP=[A0,B0,C0];const Fa=apartFig(['A','B','C'],AP,['A2','D','E'],t,{nm:{A2:'A'}});Fa.sl={'A2|D':`${p} cm`,'D|E':`${nT(r)} cm`,'A|B':`${p+q} cm`};const Fa1=Object.assign({},Fa,{sl:{'A2|D':`${p} cm`,'D|E':`${nT(r)} cm`}});
   const AE=e*p/q;const vals={'A2|D':String(p),'A|B':String(p+q),'D|E':nT(r),'B|C':'BC','A2|E':'AE','A|C':`AE+${e}`};
-  return {kind:'Overlapping similar triangles',title:'In the diagram, @DE@ is parallel to @BC@.',prompt:`@AD=${p}@ cm, @DB=${q}@ cm, @DE=${nT(r)}@ cm and @EC=${e}@ cm. Find (i) @BC@, (ii) @AE@.`,parts:['(i) BC','(ii) AE'],fig:n=>n>=1?Fa:Fo,
+  return {kind:'Overlapping similar triangles',title:'In the diagram, @DE@ is parallel to @BC@.',prompt:`@AD=${p}@ cm, @DB=${q}@ cm, @DE=${nT(r)}@ cm and @EC=${e}@ cm. Find (i) @BC@, (ii) @AE@.`,parts:['(i) BC','(ii) AE'],fig:n=>n<1?Fo:n<2?Fa1:Fa,
    steps:[{part:0,kind:'choice',title:'Which two triangles are similar?',opts:[{h:'@\\triangle ADE@ and @\\triangle ABC@',ok:true,why:'∠ADE = ∠ABC (corresponding angles, DE ∥ BC) and ∠A is common. The diagram now pulls them apart.'},{h:'@\\triangle ADE@ and @\\triangle DBE@',why:'These do not have the same angles.'},{h:'@\\triangle ABE@ and @\\triangle ACD@',why:'Look for the small triangle at the top and the whole triangle.'}],hint:'The small triangle at the top and the whole triangle share angle A.'},
     {part:0,kind:'num',title:'Length of AB',label:'AB=',unit:'\\text{ cm}',want:p+q,tex:String(p+q),work:[`${p}+${q}`],hint:'AB = AD + DB. Remember to use the whole side, not just DB!',traps:[{v:q,msg:'That is DB only. The side of the big triangle is the whole of AB.'}]},
     {part:0,kind:'pairs',mode:'side',ratio:true,vals,title:'Build the ratio',ask:'In the pulled-apart picture, click a side of the small triangle, then the matching side of the big triangle.',pairs:[['A2|D','A|B','AD','AB'],['D|E','B|C','DE','BC'],['A2|E','A|C','AE','AC']],wrongMsg:'The small triangle is a scaled copy of the big one: match the sides in the same position.',hint:'AD matches AB, DE matches BC, AE matches AC.'},
@@ -1223,8 +1227,8 @@ BANK.sim.hard=[
    lines:[[good],[`h=\\frac{${s2}\\times ${h1}}{${s1}}`],[`=${nT(sf(H,3))}`+(Math.abs(H-sf(H,3))>1e-9?'\\ (3\\text{ s.f.})':'')]],why:'Real-life similar triangles: write each fraction as "the same kind of length".'}},
  ()=>{/* lamp post */const ph=pick([1.5,1.6,1.7,1.8]),d=R(2,8),s=pick([1.2,1.5,2,2.5,3]);const Hh=ph*(d+s)/s;
   const pts={S:[0,0],F:[s,0],B:[s+d,0],H:[s,ph],T:[s+d,Hh]};const F={pts,polys:[['S','B','T']],segs:[['S','F'],['F','B'],['B','T'],['T','H'],['H','S'],['F','H']],ang:[{v:'F',a:'S',b:'H',R:true},{v:'B',a:'F',b:'T',R:true}],sl:{'F|S':`${s} m`,'B|F':`${d} m`,'F|H':`${ph} m`,'B|T':'*h* m'},W:580,H:300,so:{'F|H':-1},lo:{F:[0,-1],S:[-1,-0.3]}};
-  const Fa=apartFig(['S2','B','T'],[pts.S,pts.B,pts.T],['S','F','H'],s/(s+d),{nm:{S2:'S'}});Fa.sl={'F|S':`${s} m`,'F|H':`${ph} m`,'B|S2':`${nT(s+d)} m`,'B|T':'*h* m'};Fa.ang=[{v:'F',a:'S',b:'H',R:true},{v:'B',a:'S2',b:'T',R:true}];
-  return {kind:'Lamp post (word problem)',title:'A girl stands near a lamp post at night.',prompt:`The girl, @FH@, is @${ph}@ m tall and stands @${d}@ m from the foot @B@ of a lamp post @BT@. Her shadow @SF@ is @${s}@ m long. Find the height, @h@ m, of the lamp post.`,fig:n=>n>=1?Fa:F,
+  const Fa=apartFig(['S2','B','T'],[pts.S,pts.B,pts.T],['S','F','H'],s/(s+d),{nm:{S2:'S'}});Fa.sl={'F|S':`${s} m`,'F|H':`${ph} m`,'B|S2':`${nT(s+d)} m`,'B|T':'*h* m'};const Fa1=Object.assign({},Fa,{sl:{'F|S':`${s} m`,'F|H':`${ph} m`,'B|T':'*h* m'}});Fa.ang=[{v:'F',a:'S',b:'H',R:true},{v:'B',a:'S2',b:'T',R:true}];
+  return {kind:'Lamp post (word problem)',title:'A girl stands near a lamp post at night.',prompt:`The girl, @FH@, is @${ph}@ m tall and stands @${d}@ m from the foot @B@ of a lamp post @BT@. Her shadow @SF@ is @${s}@ m long. Find the height, @h@ m, of the lamp post.`,fig:n=>n<1?F:n<2?Fa1:Fa,
    steps:[{kind:'choice',title:'Which two triangles are similar?',opts:[{h:'@\\triangle SFH@ and @\\triangle SBT@',ok:true,why:'Both have a right angle and share the angle at S. The diagram now pulls them apart.'},{h:'@\\triangle SFH@ and @\\triangle FBT@',why:'FBT is not a triangle in this diagram.'},{h:'@\\triangle HFB@ and @\\triangle SBT@',why:'Look for the small triangle inside the big one with the same angles.'}],hint:'The girl and her shadow make a small triangle inside the big triangle made by the lamp post.'},
     {kind:'num',title:'Length of SB',label:'SB=',unit:'\\text{ m}',want:s+d,tex:nT(s+d),work:[`${s}+${d}`],hint:'SB = SF + FB.',traps:[{v:d,msg:'That is FB only. The base of the big triangle is the whole of SB.'}]},
     {kind:'num',title:'Find h',label:'h=',unit:'\\text{ m}',want:Hh,acc:3,tex:nT(sf(Hh,3)),work:[`\\frac{${ph}\\times ${nT(s+d)}}{${s}}`],hint:`@\\frac{h}{${ph}}=\\frac{${nT(s+d)}}{${s}}@.`}],
