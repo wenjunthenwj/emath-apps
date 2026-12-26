@@ -4231,7 +4231,7 @@ function initPart(i){const p=G.parts[i];if(!p)return;G.sel.clear();G.pk='';
  if(p.t==='num'||p.t==='mcq')p.st='ans';
  if(p.t==='mcq')p.wrong=new Set();
  if(p.t==='tap'){p.st='ans';p.sel=p.sel||new Set()}}
-function completePart(p){p.done=true;G.review=null;if(!TEST)award(p.tries===0);if(p.onDone)p.onDone();G.solOpen=null;G.sel=new Set(p.paths||[]);G.walk='';G.cellSel.clear();G.focusKey=null;
+function completePart(p){p.done=true;/* the finished diagram keeps its values for the next parts, however the part was finished */if(p.t==='fill')p.keys.forEach(k=>{G.fillOk[k]=true});if(p.t==='grid')G.q.grid.blanks.forEach(([r,c])=>{G.cellOk[r+','+c]=true});G.review=null;if(!TEST)award(p.tries===0);if(p.onDone)p.onDone();G.solOpen=null;G.sel=new Set(p.paths||[]);G.walk='';G.cellSel.clear();G.focusKey=null;
  const i=G.cur+1;G.cur=i;if(i>=G.parts.length){G.complete=true;if(TEST){tDone();return}ST.done++;saveST();return}initPart(i)}
 const activePart=()=>G.complete?null:G.parts[G.cur];
 const tree=()=>G.q.tree?buildTree(G.q.tree):null;
