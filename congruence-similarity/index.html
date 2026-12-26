@@ -602,7 +602,7 @@ const KIT=(()=>{
  const HAS=()=>!!(window.customElements&&customElements.get('math-field'));
  try{if(window.MathfieldElement){MathfieldElement.fontsDirectory='https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts/';MathfieldElement.soundsDirectory=null}}catch(e){}
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const wordGap=t=>String(t).replace(/(\\text\{[^{}]*[ :]\}\s*)-/g,'$1{-}').replace(/\\text\{[^{}]*\}/g,'{$&}').replace(/\\triangle/g,'{\\triangle}');   // a little space between words and signs
+ const wordGap=t=>String(t).replace(/(\\text\{[^{}]*[ :]\}\s*)-/g,'$1{-}').replace(/\\text\{[^{}]*\}/g,'{$&}').replace(/\\triangle/g,'\\mathord{\\triangle}');   // a little space between words and signs
  const ml=(t,display)=>{try{return MathLive.convertLatexToMarkup(wordGap(t),{mathstyle:display?'displaystyle':'textstyle'})}catch(e){return esc(t)}};
  const r=s=>String(s==null?'':s).replace(/@([^@]+)@/g,(m,t)=>ml(t));      // @latex@ inside ordinary text
  /* ---- latex to plain text ---- */
@@ -925,7 +925,7 @@ function typedStep(s,i,check,keys){const w=el('div',{class:'sb'});
  const pre=(k,t)=>(k===0?(s.label||''):'=')+t;const rv=rounded(s);const U=rv.note?' '+ML(rv.note):'';
  const draw=()=>{wl.innerHTML=lines.map((l,k)=>`<div class="wline">${ML(pre(k,l))}<span class="wok" aria-label="correct working">✓</span></div>`).join('')};
  const go=()=>{const v=inp.value.trim();if(!v){fb(i,'info','Type your answer in the box first.');return}const r=check(v);const L=inp.latex;
-  if(r.ok){inp.classList.add('good');s._done=lines.map((l,k)=>`<div>${ML(pre(k,l))}</div>`).join('')+`<div>${ML(pre(lines.length,r.tex||L)+(s.unit||''))}${U}</div>`;fb(i,'good',r.msg||'Correct!');later(i,350)}
+  if(r.ok){inp.classList.add('good');s._done=lines.map((l,k)=>`<div>${ML(pre(k,l))}</div>`).join('')+`<div>${ML(pre(lines.length,rv.note?rv.tex:r.tex||L)+(s.unit||''))}${U}</div>`;fb(i,'good',r.msg||'Correct!');later(i,350)}
   else if(r.parseErr)fb(i,'info',r.msg);
   else if(r.keep&&!lines.includes(L)){lines.push(L);draw();inp.value='';fb(i,'info',r.msg)}
   else if(r.keep)fb(i,'info',r.msg);

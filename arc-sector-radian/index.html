@@ -870,8 +870,9 @@ function gesFig(r, ph, d) {
     secM: { d: S.sec(O, r, ph, 2 * PI), n: 'sector $ABCO$' },
     triAOD: { d: S.poly([A, O, D]), n: 'triangle $AOD$' }
   };
-  const draw = [{ d: S.arc(O, r, ph, 2 * PI) }, { d: S.arc(O, r, 0, ph), dash: 1, c: '#A9B6C8', w: 1.4 }, { d: S.path([A, O, D]) }, { d: S.line(A, D) }, { d: S.arc(O, r * 0.18, 0, ph), w: 1.5 }];
-  const lab = [PL(O, 'O', [-6, 20]), PL(A, 'A', dirOff(ph, 20)), PL(B, 'B', dirOff(ph + (2 * PI - ph) / 2, 20)), PL(C, 'C', [-14, 18]), PL(D, 'D', [16, 4]), ML(pt(O, r * 0.4, ph / 2), nL(ph) + '\\text{ rad}', [0, 0]), ML([r / 2, 0], r + '\\text{ cm}', [0, 18]), ML([r + d / 2, 0], nL(d) + '\\text{ cm}', [8, 18])];
+  const draw = [{ d: S.arc(O, r, ph, 2 * PI) }, { d: S.arc(O, r, 0, ph), dash: 1, c: '#A9B6C8', w: 1.4 }, { d: S.path([A, O, D]) }, { d: S.line(A, D) }, { d: S.arc(O, r * 0.13, 0, ph), w: 1.5 }];
+  const in1 = r * (r + d) * Math.sin(ph) / ((2 * r + d) * Math.sin(ph / 2));   // from O to AD along the bisector
+  const lab = [PL(O, 'O', [-6, 20]), PL(A, 'A', dirOff(ph, 20)), PL(B, 'B', dirOff(ph + (2 * PI - ph) / 2, 20)), PL(C, 'C', [-14, 18]), PL(D, 'D', [16, 4]), ML(pt(O, Math.min(r * 0.4, in1 * 0.62), ph / 2), nL(ph) + '\\text{ rad}', [0, 0]), ML([r / 2, 0], r + '\\text{ cm}', [0, 18]), ML([r + d / 2, 0], nL(d) + '\\text{ cm}', [8, 18])];
   return { R, draw, lab, dots: [O, A, B, C, D], shade: [] };
 }
 const lensD = (r, k) => fx(Math.min(r * 1.8, r * 0.6 + k));   // distance between the centres in the Explore demo
@@ -897,11 +898,13 @@ function chordsFig(r, al) {
   return { R, draw, lab, dots: [O, A, B, C, D], shade: [] };
 }
 function triFig(a, b, la, lb, lc) {
+  const c = PI - a - b, z = Math.max(1, Math.sin(a) * Math.sin(b) / Math.sin(a + b) / 0.75);   // z: a tall triangle is drawn smaller, so its marks are made bigger
+  const far = x => z * (x < 0.65 ? 0.3 : x < 0.9 ? 0.24 : 0.2);   // a narrow angle needs its label further in
   const P = [0, 0], Q = [1, 0], t = Math.sin(b) / Math.sin(a + b), Rr = pt(P, t, a);
-  const draw = [{ d: S.poly([P, Q, Rr]) }, { d: S.arc(P, 0.13, 0, a), w: 1.5 }, { d: S.arc(Q, 0.13, PI - b, PI), w: 1.5 }];
+  const draw = [{ d: S.poly([P, Q, Rr]) }, { d: S.arc(P, 0.13 * z, 0, a), w: 1.5 }, { d: S.arc(Q, 0.13 * z, PI - b, PI), w: 1.5 }];
   const ang = Math.atan2(P[1] - Rr[1], P[0] - Rr[0]), angQ = Math.atan2(Q[1] - Rr[1], Q[0] - Rr[0]);
-  draw.push({ d: S.arc(Rr, 0.11, ang, angQ < ang ? angQ + 2 * PI : angQ), w: 1.5 });
-  const lab = [PL(P, 'P', [-14, 12]), PL(Q, 'Q', [14, 12]), PL(Rr, 'R', [0, -16]), ML(pt(P, 0.3, a / 2), la), ML(pt(Q, 0.2, PI - b / 2), lb), ML(pt(Rr, 0.16, (ang + (angQ < ang ? angQ + 2 * PI : angQ)) / 2), lc)];
+  draw.push({ d: S.arc(Rr, 0.11 * z, ang, angQ < ang ? angQ + 2 * PI : angQ), w: 1.5 });
+  const lab = [PL(P, 'P', [-14, 12]), PL(Q, 'Q', [14, 12]), PL(Rr, 'R', [0, -16]), ML(pt(P, Math.min(far(a), t * 0.5), a / 2), la), ML(pt(Q, far(b), PI - b / 2), lb), ML(pt(Rr, z * (c < 0.65 ? 0.24 : 0.17), (ang + (angQ < ang ? angQ + 2 * PI : angQ)) / 2), lc)];
   return { R: {}, draw, lab, dots: [P, Q, Rr], shade: [], w: 400 };
 }
 function dialFig(th, label) {
@@ -1132,7 +1135,7 @@ function genSec(l, force) {
   if (v === 'fan') {
     const [ri, Ro] = pick([[10, 40], [8, 30], [12, 36], [10, 25]]), t = pick([2.6, 2.2, 1.8, 2.4]), P = fx(2 * (Ro - ri) + (Ro + ri) * t);
     const big = Ro * Ro * t / 2, sm = ri * ri * t / 2;
-    return { src: 'Montfort Secondary Prelim 2025 Paper 2', text: 'The diagram shows a folding fan $ABCD$. $AD$ and $BC$ are arcs of circles with centre $O$ and radii $' + ri + '$ cm and $' + Ro + '$ cm. The perimeter of the fan is $' + nL(P) + '$ cm.', fig: ringFig(Ro, ri, t, { names: ['O', 'B', 'C', 'A', 'D'], rL: ri + CM, RL: (Ro - ri) + CM, thL: '\\theta' }), parts: [
+    return { src: 'Montfort Secondary Prelim 2025 Paper 2', text: 'The diagram shows a folding fan $ABCD$. $AD$ and $BC$ are arcs of circles with centre $O$ and radii $' + ri + '$ cm and $' + Ro + '$ cm. The perimeter of the fan is $' + nL(P) + '$ cm.', fig: ringFig(Ro, ri, t, { names: ['O', 'B', 'C', 'A', 'D'], RL: (Ro - ri) + CM, thL: '\\theta' }), parts: [
       { label: '(i)', text: 'Calculate angle $AOD$ in radians.', steps: [
         CH('The perimeter of the fan gives', ['$2\\times' + (Ro - ri) + '+' + ri + '\\theta+' + Ro + '\\theta=' + nL(P) + '$', '$' + ri + '\\theta+' + Ro + '\\theta=' + nL(P) + '$', '$2\\times' + Ro + '+' + Ro + '\\theta=' + nL(P) + '$', '$' + (Ro - ri) + '+' + Ro + '\\theta=' + nL(P) + '$'], 0, { after: ['perimAnn'], hint: 'Go round the fan: $AB$, arc $BC$, $CD$, arc $DA$. $AB=CD=' + Ro + '-' + ri + '$.' }),
         NUM('Solve for $\\theta$.', '\\theta=\\frac{' + nL(P) + '-' + 2 * (Ro - ri) + '}{' + (Ro + ri) + '}=', t, { post: RAD, hl: ['ann'] })] },
@@ -1191,7 +1194,7 @@ function genRad(l, force) {
       NUM('Work it out.', '\\frac{' + nL(t) + '}{2\\pi}=', fr, { hl: ['sec'], why: 'This is why $A=\\frac{\\theta}{2\\pi}\\times\\pi r^{2}=\\frac{1}{2}r^{2}\\theta$ and $s=\\frac{\\theta}{2\\pi}\\times2\\pi r=r\\theta$.' })]);
   }
   if (v === 'tri') {
-    const a = pick([30, 45, 60, 75, 36]), b = pick([30, 45, 60, 15, 72, 90].filter(x => a + x <= 150)), c = 180 - a - b;
+    const a = pick([30, 45, 60, 75, 36]), b = pick([30, 45, 60, 72, 90].filter(x => a + x <= 150)), c = 180 - a - b;
     return { text: 'In triangle $PQR$, $\\angle P=' + piL(a, 180) + '$ radians and $\\angle Q=' + piL(b, 180) + '$ radians.', fig: triFig(a * PI / 180, b * PI / 180, piL(a, 180), piL(b, 180), '?'), parts: [
       { label: '(a)', text: 'Find $\\angle R$ in radians, in terms of $\\pi$.', steps: [
         CH('The angles of a triangle add up to', ['$\\pi$ radians', '$2\\pi$ radians', '$\\frac{\\pi}{2}$ radians', '$180$ radians'], 0, { hint: '$180^{\\circ}=\\pi$ radians.' }),

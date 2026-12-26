@@ -718,7 +718,7 @@ function buildMoves(s,b){const S=s.mv||(s.mv={i:0,lines:[{t:s.start}]});
   const st=s.stages[S.i];box.appendChild(el('p','mvq',s.q||'What is the next move?'));
   const c=el('div','chips col');if(!st._ord)st._ord=shuffle([{h:st[0],ok:true}].concat((st[2]||[]).map(([h,why])=>({h,why}))));
   st._ord.forEach(o=>{const ch=el('button','chip op','<span class="chl">'+R(o.h)+'</span>');ch.type='button';if(o.used){ch.classList.add('bad');ch.disabled=true}
-   ch.onclick=()=>{if(o.ok){S.lines.push({t:st[1],why:st[0]});S.i++;setFB(s,'','');if(S.i>=s.stages.length){draw(true);setTimeout(()=>complete(s),450)}else draw(true)}else{o.used=true;ch.classList.add('bad');ch.disabled=true;wrong(s,o.why||'That move does not help here.',ch)}};c.appendChild(ch)});
+   ch.onclick=()=>{if(o.ok){S.lines.push({t:st[1],why:st[0]});S.i++;setFB(s,'','');if(S.i>=s.stages.length){draw(true);setTimeout(()=>complete(s),450)}else draw(true)}else if(/^That works, but/.test(o.why||''))soft(s,o.why,ch);else{o.used=true;ch.classList.add('bad');ch.disabled=true;wrong(s,o.why||'That move does not help here.',ch)}};c.appendChild(ch)});
   box.appendChild(c)}
  draw(false);tools(s,b,null)}
 function movesWork(s){return [s.start].concat(s.stages.map(x=>x[1]))}
@@ -870,7 +870,7 @@ function unkLen(o){const {A,B,nA,nB,u}=o;const unkA=typeof A.x==='string'||typeo
   MV('Solve the equation: choose each move',(o.dSq?'':'\\sqrt{')+lhs(tUnk,tK)+(o.dSq?'':'}')+'='+dTex,[
    ['Square both sides',lhs(tUnk,tK)+'='+dd,[['Take the square root of each term','You cannot take the square root of each term separately. Get rid of the square root by squaring both sides.'],['Divide both sides by @'+dTex+'@','That does not remove the square root. Square both sides.']]],
    ['Work out @'+tK+'@',lhs(tUnk,tKv)+'='+dd,[['Square root both sides','That only undoes the last move. Work out the number bracket next.']]],
-   ['Subtract @'+Kv+'@ from both sides',tUnk+'='+r2,[['Divide both sides by @'+Kv+'@','The @'+Kv+'@ is added, not multiplied. Subtract it.'],['Expand @'+tUnk+'@','That works but makes a quadratic. Get the bracket on its own, then square root.']]],
+   ['Subtract @'+Kv+'@ from both sides',tUnk+'='+r2,[['Divide both sides by @'+Kv+'@','The @'+Kv+'@ is added, not multiplied. Subtract it.'],['Expand @'+tUnk+'@','That works, but it makes a quadratic. Try a shorter way. Get the bracket on its own, then square root.']]],
    ['Square root both sides, with @\\pm@',ue+'=\\pm'+r,[['Square root both sides (positive answer only)','Both @'+r+'^2@ and @(-'+r+')^2@ equal @'+r2+'@, so you need @\\pm@.'],['Divide both sides by 2','Squaring is not doubling. Take the square root.']]],
    ['Make @'+u+'@ the subject for each sign',u+'='+T(s1)+'\\text{ or }'+u+'='+T(s2),[['Square both sides again','That goes backwards. Make @'+u+'@ the subject.']]]],{help:o.mvHelp||'Each correct move adds a new line of working.',hint:'Get rid of the square root first, then get the squared bracket on its own, then square root with @\\pm@.'}),
   MF('Write down both values',[u+'=',{ans:s1,grp:'u',w:70},'\\text{ or }'+u+'=',{ans:s2,grp:'u',w:70}],{keys:KF,hint:'@'+ue+'='+r+'@ or @'+ue+'=-'+r+'@.',done:u+'='+T(s1)+'\\text{ or }'+u+'='+T(s2),work:'TXT:'+'@'+u+'='+T(s1)+'@ or @'+u+'='+T(s2)+'@'})];

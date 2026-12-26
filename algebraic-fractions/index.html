@@ -794,7 +794,7 @@ function T(src){return parse(src)}
 function monoNode(n){n=n.t==='neg'?n.x:n;if(n.t==='num'||n.t==='var')return true;if(n.t==='pow')return strip(n.b).t==='var'&&strip(n.e).t==='num'&&n.b.t!=='par';
  if(n.t==='mul'){const seen=new Set();let nums=0;for(const f of n.a){if(f.t==='num'){if(++nums>1)return false;continue}const v=f.t==='var'?f.n:f.t==='pow'&&f.b.t==='var'&&strip(f.e).t==='num'?f.b.n:null;if(!v||seen.has(v))return false;seen.add(v)}return true}return false}
 /* a clean polynomial: distinct simple terms, no brackets inside */
-function cleanSum(n){n=strip(n);const terms=n.t==='add'?n.a:[n];if(!terms.every(t=>monoNode(t)))return false;const p=toPoly(n);if(!p)return false;return p.size===terms.length}
+function cleanSum(n){n=strip(n);if(n.t==='num')return true;const terms=n.t==='add'?n.a:[n];if(!terms.every(t=>monoNode(t)))return false;const p=toPoly(n);if(!p)return false;return p.size===terms.length}
 /* a clean product: factors each a number, a letter power, or (clean sum)^k */
 function cleanProd(n){n=strip(n);if(n.t==='neg')return cleanProd(n.x);if(cleanSum(n))return true;const fs=n.t==='mul'?n.a:[n];let nums=0;
  return fs.every(f=>{if(f.t==='num')return ++nums<=1;if(f.t==='var')return true;if(f.t==='pow'){const b=f.b;return (b.t==='var'||(b.t==='par'&&cleanSum(b.x)))&&strip(f.e).t==='num'}if(f.t==='par')return cleanSum(f.x)||cleanProd(f.x);return false})}
@@ -1548,7 +1548,10 @@ function lineValid(src,F,s){const sp=splitEq(src);if(!sp)return {msg:'Type an eq
  if(bad)return {msg:(s&&s.wrongMsg)||'This line does not follow from the one before. Do the <b>same</b> thing to the <b>whole</b> of each side.'};
  if(!moves)return {msg:'That is true whatever the subject is. Keep the subject in the equation.'};
  if(s&&s.cur){try{const cp=splitEq(KIT.plain(s.cur.replace(/\\textcolor\{[^}]*\}/g,'')));if(cp){const cL=parse(cp[0]),cR=parse(cp[1]);const same=(X,Y)=>{let k=0;for(let t=0;t<12;t++){const e=F.sample();e[F.subj]=Math.random()*3+0.5;const a=ev(X,e),b=ev(Y,e);if(!isFinite(a)||!isFinite(b))continue;if(Math.abs(a-b)>1e-7*Math.max(1,Math.abs(a)))return false;k++}return k>2};
-   if((same(L,cL)&&same(Rr,cR))||(same(L,cR)&&same(Rr,cL)))return {msg:'That is the same as the line you started with. Apply the operation to <b>both</b> sides.'}}}catch(e){}}
+   /* expanding, factorising and combining keep each side equal, so there only a word-for-word copy of the old line is refused */
+   const same0=same;let rewrite=false;try{const nt=s.next&&splitEq(KIT.plain(s.next.replace(/\\textcolor\{[^}]*\}/g,'')));if(nt){const nL=parse(nt[0]),nR=parse(nt[1]);rewrite=(same0(nL,cL)&&same0(nR,cR))||(same0(nL,cR)&&same0(nR,cL))}}catch(e){}
+   const eq=rewrite?(X,Y)=>JSON.stringify(X)===JSON.stringify(Y):same0;
+   if((eq(L,cL)&&eq(Rr,cR))||(eq(L,cR)&&eq(Rr,cL)))return {msg:'That is the same as the line you started with. Apply the operation to <b>both</b> sides.'}}}catch(e){}}
  return {ok:true}}
 /* the final "subject = ..." line */
 function subKeys(F,pm){const a=String(F.ans);return F.keys.concat(['frac','sq'],/cbrt/.test(a)?['cube','cbrt']:[],['sqrt'],/pi/.test(a)?['pi']:[],['par','neg'],pm?['pm']:[],['eq'])}
@@ -1712,7 +1715,8 @@ function genTwoBr(){const v=pick(['x','x','y','a']);let a,b;do{a=nz(-6,6);b=nz(-
  const d1=polyStr(new Map([[v,1],['',a]])),d2=polyStr(new Map([[v,1],['',b]]));const N=P.add(P.mul(P.c(p),toPoly(parse(d2))),P.mul(P.c(s*q),toPoly(parse(d1))));if(!N.size||N.get(v)===undefined&&Math.random()<.5)return genTwoBr();
  const nT=tx(polyStr(N));return qAS({terms:[{s:1,n:String(p),d:`(${d1})`},{s,n:String(q),d:`(${d2})`}],ans:`(${polyStr(N)})/((${d1})(${d2}))`,ansTex:`\\frac{${nT}}{(${tx(d1)})(${tx(d2)})}`,ansWork:null,kind:'Two different brackets',letters:v})}
 function genOpp(){const P2=pick([['h','k'],['x','y'],['a','b'],['p','q']]);const [u,w]=P2;const c=pick([1,2,3]);const d1=c===1?`${u}-${w}`:`${u}-${c}${w}`,d2=c===1?`${w}-${u}`:`${c}${w}-${u}`;
- const p=R(1,6),q=R(1,6);const n1=pick([`${p}${u}`,String(p)]),n2=pick([`${q}${w}`,String(q)]);const s=Math.random()<.5?1:-1;
+ const p=R(1,6),q=R(1,6);const cf=n=>n===1?'':n,L1=Math.random()<.5,L2=Math.random()<.5;const n1=L1?cf(p)+u:String(p),n2=L2?cf(q)+w:String(q);const s=Math.random()<.5?1:-1;
+ if(L1&&L2&&s*q===c*p)return genOpp(); // the answer would cancel to a number
  /* n1/(d1) + s n2/(d2) = (n1 - s n2)/(d1) */
  const N=P.add(toPoly(parse(n1)),P.neg(P.mul(P.c(s),toPoly(parse(n2)))));if(!N.size)return genOpp();const nS=polyStr(N);
  return qAS({terms:[{s:1,n:n1,d:`(${d1})`},{s:-s,s0:s,n:n2,d:`(${d1})`,dRaw:d2}],tex:`\\frac{${tx(n1)}}{${tx(d1)}}${s>0?'+':'-'}\\frac{${tx(n2)}}{${tx(d2)}}`,
