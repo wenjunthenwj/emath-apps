@@ -33,6 +33,7 @@ Same setup as the A Math hub ([math-apps](https://github.com/wenjunthenwj/math-a
 | `proportion/` | Sec 2 Ch 7 | Direct and Inverse Proportion (Proportion Finder) |
 | `congruence-similarity/` | Sec 2 Ch 8 | Congruence and Similarity (Match & Scale Lab) |
 | `pythagoras-theorem/` | Sec 2 Ch 9 | Pythagoras’ Theorem (Hypotenuse Hunter) |
+| `trigonometric-ratios/` | Sec 2 Ch 10 | Trigonometric ratios (Trig Ratio Lab) |
 | `pyramids-cones-spheres/` | Sec 2 Ch 11 | Volume and Surface Area of Pyramids, Cones and Spheres (3D Solids Studio) |
 | `statistical-diagrams/` | Sec 2 Ch 13–14 | Statistical Diagrams, Averages (Stat Diagram Quest) |
 | `quadratic-equations/` | Sec 3 Ch 1 | Quadratic Equations and Functions (Quadratic Lab) |
