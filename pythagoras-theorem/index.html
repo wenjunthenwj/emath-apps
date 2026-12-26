@@ -676,7 +676,7 @@ function seeFig(){const p=$('#paper');if(!p||innerWidth<960||p.scrollHeight<=p.c
 /* when a step opens: scroll the page just enough to see the step and the picture it needs */
 function seeStep(e){const top=(TEST&&innerWidth>=960?$('#tBar').offsetHeight+8:0)+12;if(innerWidth<960){const k=$('#paper .figbox.pk');if(k&&Q._pick&&Q._pick.mode==='side')k.closest('.figc').scrollIntoView({behavior:'smooth',block:'center'});else e.scrollIntoView({behavior:'smooth',block:'nearest'});return}
  const r=e.getBoundingClientRect(),H=innerHeight;let d=0;if(r.top<top)d=r.top-top;else if(r.bottom>H-12)d=Math.min(r.bottom-H+12,r.top-top);
- const p=$('#paper'),q=p.getBoundingClientRect(),f=p.querySelector('.figbox.pk')||[...p.querySelectorAll('.figbox')].pop();if(f&&d>=0){const b=Math.min(f.getBoundingClientRect().bottom,q.top+p.offsetHeight);if(b>H-12)d=Math.max(d,Math.min(b-H+12,q.top-top,r.top-top))}
+ const p=$('#paper'),q=p.getBoundingClientRect(),f=p.querySelector('.figbox.pk')||[...p.querySelectorAll('.figbox')].pop();if(f&&d>=0){const b=Math.min(Math.max(...($('#qvis').className==='side'?[...p.querySelectorAll('.figbox')]:[f]).map(x=>x.getBoundingClientRect().bottom)),q.top+p.offsetHeight);if(b>H-12)d=Math.max(d,Math.min(b-H+12,q.top-top,r.top-top))}
  if(Math.abs(d)>1)scrollBy({top:d,behavior:'smooth'});seeFig()}
 function renderSteps(){const box=$('#steps');box.innerHTML='';
  if(Q.parts)box.appendChild(partBar());
