@@ -174,8 +174,6 @@ canvas.portrait{width:40px;height:40px;border-radius:50%;flex:none;image-renderi
 .keypad button.k-fn{font:600 13px var(--f-body);color:var(--ink-soft)}
 .fb{padding:10px 12px;border-radius:12px;font-weight:600}
 .fb.ok{background:var(--ok-soft);color:var(--ok)} .fb.bad{background:var(--bad-soft);color:var(--bad)} .fb.info{background:var(--acc-soft)}
-.hint{padding:12px 14px;border-radius:12px;background:var(--sel-soft);border-left:4px solid var(--sel)}
-.hint b{color:var(--sel)}
 .reveal{text-align:center;padding:26px 16px}
 .reveal .big{font:700 clamp(26px,4vw,38px)/1.1 var(--f-display);margin-bottom:8px}
 .ready{font:700 clamp(60px,12vw,120px)/1 var(--f-display);color:var(--acc);text-align:center;padding:40px 0}
@@ -197,6 +195,8 @@ canvas.portrait{width:40px;height:40px;border-radius:50%;flex:none;image-renderi
 .chiprow[hidden]{display:none}
 .chipbtn{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 14px;font-weight:600;cursor:pointer}
 .chipbtn[aria-pressed=true]{border-color:var(--acc);background:var(--acc-soft);color:var(--ink)}
+.chipbtn.mix{border-color:#e3b341;background:#fff8e1;color:#3b2f0b}
+.chipbtn.mix[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-soft)}
 .reveal.paper{margin:0 auto;max-width:640px}
 </style></head>
 <body>
@@ -210,16 +210,11 @@ canvas.portrait{width:40px;height:40px;border-radius:50%;flex:none;image-renderi
  <section id="screenHome" class="grid2" hidden>
   <form class="card" id="joinForm" autocomplete="off">
    <h2>Join a game</h2>
-   <p class="sub">Type the code on the board, your name, and make your character.</p>
+   <p class="sub">Type the code on the board and your name. You can design your character after you join.</p>
    <label for="joinCode">Room code</label>
    <input type="text" id="joinCode" maxlength="6" placeholder="ABC123" autocapitalize="characters" spellcheck="false">
    <label for="joinName">Your nickname</label>
    <input type="text" id="joinName" maxlength="16" placeholder="e.g. Wei Ling" spellcheck="false">
-   <label>Your character</label>
-   <div class="maker">
-    <canvas id="makerPreview" width="32" height="44"></canvas>
-    <div id="makerRows"></div>
-   </div>
    <button class="btn wide" id="joinBtn" type="submit" disabled>Join</button>
    <div id="joinMsg" class="msg err" hidden></div>
   </form>
@@ -293,7 +288,7 @@ canvas.portrait{width:40px;height:40px;border-radius:50%;flex:none;image-renderi
  <canvas id="world"></canvas>
  <div class="hud" id="hudTL"><div class="hudcard">Room <b id="hudCode"></b></div><div class="hudcard">⭐ <b id="hudScore">0</b></div></div>
  <div id="minimapWrap"><canvas id="minimap"></canvas></div>
- <div class="hud" id="hudTR"><button class="hudbtn" id="lbToggle">🏆 Leaderboard</button><button class="hudbtn" id="leaveWorld">Leave</button></div>
+ <div class="hud" id="hudTR"><button class="hudbtn" id="charBtn">👕 My character</button><button class="hudbtn" id="lbToggle">🏆 Leaderboard</button><button class="hudbtn" id="leaveWorld">Leave</button></div>
  <div class="hud hudcard" id="lbPanel" hidden><b style="font-size:15px">🏆 Leaderboard</b><ul class="lb" id="worldLb"></ul></div>
  <div class="hud hudcard" id="arenaPanel" hidden></div>
  <div class="hud hudcard" id="lobbyNote" hidden></div>
@@ -507,8 +502,25 @@ function paintPortrait(cv, av) {
   c.drawImage(charSprite(av, 0, 0), 1, 0, 16, 16, 0, 2, 16, 16);
 }
 
-/* ---------- Avatar maker on the join form ---------- */
+/* ---------- Avatar maker: opens after joining, so nobody holds up the lobby ----------
+   Every change is saved straight away and shows on everyone's screen. */
 let myAvatar = localStorage.getItem("mb-avatar") || randomAvatar();
+let avatarTimer = null;
+function saveAvatar() {
+  localStorage.setItem("mb-avatar", myAvatar); clearTimeout(avatarTimer);
+  avatarTimer = setTimeout(() => { if (state.role === "player" && state.players[state.uid]) update(roomRef(state.code, "players/" + state.uid), { avatar: myAvatar }).catch(alertBox); }, 250);
+}
+function openMaker(fresh) {
+  if (state.role !== "player" || !$("modal").hidden) return;
+  world && world.keys.clear();
+  openModal("char", body => body.append(
+    el("h2", {}, fresh ? "You're in! Design your character" : "Design your character"),
+    el("p", { class: "sub" }, battlesOpen() ? "Your changes show straight away." : "Your teacher can already see you in the room. This closes when the game starts."),
+    el("div", { class: "maker", style: "margin:14px 0" }, el("canvas", { id: "makerPreview", width: 32, height: 44 }), el("div", { id: "makerRows" })),
+    el("button", { class: "btn ok", type: "button", onclick: () => closeModal("char") }, "Done")));
+  buildMaker();
+}
+$("charBtn").onclick = () => openMaker(false);
 function buildMaker() {
   const rows = [
     { label: "Skin", n: 4, idx: 0, color: i => SKINS[i] },
@@ -525,7 +537,7 @@ function buildMaker() {
       if (r.color) b.style.background = r.color(i); else { b.textContent = r.text(i); b.title = r.title(i); b.style.width = "auto"; b.style.padding = "0 7px"; }
       b.setAttribute("aria-label", r.label + " " + (r.title ? r.title(i) : i + 1));
       b.setAttribute("aria-pressed", String(+myAvatar[r.idx] === i));
-      b.onclick = () => { const a = myAvatar.split(""); a[r.idx] = String(i); myAvatar = a.join(""); localStorage.setItem("mb-avatar", myAvatar); buildMaker(); };
+      b.onclick = () => { const a = myAvatar.split(""); a[r.idx] = String(i); myAvatar = a.join(""); saveAvatar(); buildMaker(); };
       row.append(b);
     }
     wrap.append(row);
@@ -534,10 +546,9 @@ function buildMaker() {
   pv.fillStyle = "rgba(0,0,0,.18)"; pv.beginPath(); pv.ellipse(16, 39, 8, 2.5, 0, 0, 7); pv.fill();
   pv.drawImage(charSprite(myAvatar, 0, 0), 7, 15);
 }
-buildMaker();
 let makerSpin = 0;
 setInterval(() => {   // the preview character slowly turns around
-  if ($("screenHome").hidden) return;
+  if (!$("makerPreview")) return;
   makerSpin = (makerSpin + 1) % 8;
   const dir = [0, 2, 3, 1][Math.floor(makerSpin / 2)], frame = makerSpin % 2 ? 1 : 3;
   const pv = $("makerPreview").getContext("2d"); pv.clearRect(0, 0, 32, 44); pv.imageSmoothingEnabled = false;
@@ -689,7 +700,7 @@ async function joinRoom(code, name, rejoin) {
     await set(roomRef(code, "players/" + state.uid), { name, avatar: myAvatar, joinedAt: serverTimestamp(), online: true, score: 0 });
   }
   sessionStorage.setItem("mb-player", JSON.stringify({ code, name }));
-  openPlayer(code);
+  openPlayer(code, !mine);
   return true;
 }
 
@@ -699,7 +710,7 @@ function markOnline() {
   update(roomRef(state.code, "players/" + state.uid), { online: true }).catch(() => {});
 }
 
-function openPlayer(code) {
+function openPlayer(code, fresh) {
   stopListening();
   Object.assign(state, { role: "player", code, players: {}, pos: {}, battles: {}, meta: null });
   $("meCode").textContent = code; $("hudCode").textContent = code;
@@ -712,6 +723,9 @@ function openPlayer(code) {
     state.wasLobby = meta.status !== "playing";
     enterWorld();                                // students can walk around the town while they wait
     updateLobbyNote();
+    if (fresh && state.wasLobby) openMaker(true);
+    fresh = false;
+    if (wasLobby && !state.wasLobby) closeModal("char");   // the game starts: no more dressing up for now
     if (wasLobby && meta.status === "playing") toast("The game has started! Walk up to someone and press E to battle.");
   }));
   state.unsub.push(onValue(roomRef(code, "players"), snap => {
@@ -1716,7 +1730,7 @@ function openTopicPicker(targets) {
 let pickerSec = 1;
 try { const c = JSON.parse(localStorage.getItem("mathhub.profile") || "{}"), m = String(c.cls || "").match(/[1-4]/); if (m) pickerSec = +m[0]; } catch { /* no hub sign-in */ }
 function openSectionPicker(t, targets, title) {
-  let sec = t.mix ? "all" : t.app ? t.sections[0][0] : "quick", lvl = "medium";
+  let sec = t.mix ? "all" : !t.app ? "quick" : t.sections.length > 1 ? MIXED : t.sections[0][0], lvl = "medium";
   openModal("topic", body => {
     const info = el("p", { class: "note", style: "margin:10px 0 0" });
     const secRow = el("div", { class: "chiprow" }), lvlRow = el("div", { class: "chiprow" });
@@ -1725,9 +1739,10 @@ function openSectionPicker(t, targets, title) {
       lvlRow.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === lvl)));
       lvlRow.hidden = sec === "quick" || t.levels === false;
       const s = battleShape(t, sec, lvl);
-      info.textContent = sec === "quick" ? `${s.n} short questions, ${s.secs} seconds each. Type the answer.` : t.mix ? `${s.n} questions, about ${s.secs / 60} minutes each. Each one comes from a different topic, picked at random. First to finish each question wins it.` : `${s.n} question${s.n > 1 ? "s" : ""}, up to ${Math.round(s.secs / 60 * 10) / 10} minutes each, using the ${t.name} app. First to finish each question wins it.`;
+      info.textContent = sec === "quick" ? `${s.n} short questions, ${s.secs} seconds each. Type the answer.` : t.mix ? `${s.n} questions, about ${s.secs / 60} minutes each. Each one comes from a different topic, picked at random. First to finish each question wins it.` : sec === MIXED ? `${s.n} questions, about ${s.secs / 60} minutes each, mixed from all ${t.sections.length} sections of ${t.name}. First to finish each question wins it.` : `${s.n} question${s.n > 1 ? "s" : ""}, up to ${Math.round(s.secs / 60 * 10) / 10} minutes each, using the ${t.name} app. First to finish each question wins it.`;
     };
     const chip = (row, v, label, set) => { const b = el("button", { class: "chipbtn", type: "button", "data-v": v }, label); b.onclick = () => { set(v); refresh(); }; row.append(b); };
+    if (!t.mix && t.app && t.sections.length > 1) { chip(secRow, MIXED, "🎲 Mixed: all sections", v => { sec = v; }); secRow.lastChild.classList.add("mix"); }
     for (const [id, name] of (t.sections || [])) chip(secRow, id, name, v => { sec = v; });
     if (t.make) chip(secRow, "quick", "⚡ Quick-fire", v => { sec = v; });
     for (const [id, L] of Object.entries(APP_LEVELS)) chip(lvlRow, id, L.label, v => { lvl = v; });
@@ -1742,8 +1757,9 @@ function openSectionPicker(t, targets, title) {
     body.querySelector(".btn.ok").focus();
   });
 }
+const MIXED = "mixed";   // the section that draws from all of a topic's sections
 function battleShape(t, sec, lvl) {
-  if (t.mix) { const M = MIX_LEVELS[lvl] || MIX_LEVELS.medium; return { n: M.questions, secs: M.seconds }; }
+  if (t.mix || sec === MIXED) { const M = MIX_LEVELS[lvl] || MIX_LEVELS.medium; return { n: M.questions, secs: M.seconds }; }
   if (sec === "quick" || !t.app) return { n: t.questions, secs: t.seconds };
   const L = APP_LEVELS[t.levels === false ? "medium" : lvl] || APP_LEVELS.medium;
   return { n: L.questions, secs: L.seconds * timeOf(t, sec) };
@@ -1752,7 +1768,12 @@ function battleShape(t, sec, lvl) {
    so everyone gets the same ones, and no topic comes twice. */
 function resolveQuestion(b, i) {
   const t = topicById(b.topic) || TOPICS[0];
-  if (!t.mix) return { t, sec: b.sec, lvl: b.lvl };
+  if (!t.mix && b.sec !== MIXED) return { t, sec: b.sec, lvl: b.lvl };
+  if (!t.mix) {   // one topic, mixed sections: every section comes up once before any comes back
+    const R = makeRng((b.seed ^ 0x5bd1e995) >>> 0); let pool = [], sec;
+    for (let k = 0; k <= i; k++) { if (!pool.length) pool = t.sections.filter(x => t.sections.length < 2 || x[0] !== sec); sec = pool.splice(R.i(0, pool.length - 1), 1)[0][0]; }
+    return { t, sec, lvl: b.lvl };
+  }
   const R = makeRng((b.seed ^ 0x5bd1e995) >>> 0), pool = TOPICS.filter(x => x.app && (t.mix === "all" || x.sec === t.mix));
   let got;
   for (let k = 0; k <= i; k++) { const x = pool.splice(R.i(0, pool.length - 1), 1)[0]; got = { t: x, sec: R.pick(x.sections)[0], lvl: b.lvl }; }
@@ -1761,7 +1782,7 @@ function resolveQuestion(b, i) {
 // long questions get more time: "time" in topics.js. In a mixed battle that depends on the question
 const timeOf = (t, sec) => { const s = (t.sections || []).find(x => x[0] === sec); return (s && s[2] && s[2].time) || t.time || 1; };
 function questionSecs(b, i) {
-  if (!topicById(b.topic)?.mix) return b.secs;
+  if (!topicById(b.topic)?.mix && b.sec !== MIXED) return b.secs;
   const r = resolveQuestion(b, Math.min(i, b.n - 1)); return b.secs * timeOf(r.t, r.sec);
 }
 function battleLabel(b, i) {
@@ -1773,8 +1794,9 @@ function battleLabel(b, i) {
   }
   const t = m;
   if (!b.sec || b.sec === "quick") return `${t.icon} ${t.name} · Quick-fire`;
-  const s = (t.sections || []).find(x => x[0] === b.sec);
-  return `${t.icon} ${t.name} · ${s ? s[1] : b.sec}` + (t.levels === false ? "" : ` · ${APP_LEVELS[b.lvl]?.label || ""}`);
+  const secName = id => ((t.sections || []).find(x => x[0] === id) || [])[1] || id;
+  const name = b.sec !== MIXED ? secName(b.sec) : "Mixed sections" + (i == null ? "" : ": " + secName(resolveQuestion(b, i).sec));
+  return `${t.icon} ${t.name} · ${name}` + (t.levels === false ? "" : ` · ${APP_LEVELS[b.lvl]?.label || ""}`);
 }
 function battleMaxMs(b) { return b.sec && b.sec !== "quick" ? (Array.from({ length: b.n }, (_, i) => questionSecs(b, i)).reduce((x, y) => x + y, 0) + b.n * REVEAL_SECONDS + GET_READY_SECONDS + 20) * 1000 : MAX_BATTLE_SECONDS * 1000; }
 
@@ -2013,7 +2035,6 @@ function renderBattle() {
   }
   if (phase === "ready") { const r = $("bReady"); if (r) r.textContent = Math.max(1, Math.ceil((st.curStart - t) / 1000)); }
   if (phase === "q") {
-    const h = $("bHint"); if (h && h.hidden && t - st.curStart >= b.secs * 500) h.hidden = false;
     const sb = $("bSubmit"), locked = Date.now() < ui.lockUntil;
     if (sb) { sb.disabled = locked; sb.textContent = locked ? `Wait ${Math.ceil((ui.lockUntil - Date.now()) / 1000)}s` : "Submit"; }
   }
@@ -2078,8 +2099,7 @@ function questionView(q, b, i) {
   const fmt = kind === "frac" ? "Give your answer as a fraction like 3/8 (or a decimal)." : kind === "vec" ? "Type the top and bottom numbers of the column vector." : kind === "mat" ? "Fill in all four numbers of the matrix." : q.note || "";
   right.append(el("h2", {}, "Your answer"), fmt ? el("p", { class: "note", style: "margin:0" }, fmt) : "", row, keypad,
     el("button", { class: "btn", id: "bSubmit", type: "button", onclick: () => submitAnswer(q, boxes) }, "Submit"),
-    el("div", { id: "bFb", hidden: "" }),
-    el("div", { class: "hint", id: "bHint", hidden: "", html: `<b>💡 Hint:</b> ${q.hint || "Read the question carefully!"}` }));
+    el("div", { id: "bFb", hidden: "" }));
   grid.append(left, right);
   setTimeout(() => boxes[0] && boxes[0].focus(), 30);
   return grid;
@@ -2165,7 +2185,7 @@ function resultsView(b) {
                    tol: 0.005,                        (optional: how close a number answer must be)
                    unit: "cm",                        (optional, shown after the answer box)
                    diagram: "<svg>…</svg>",           (optional picture)
-                   hint: "shown halfway through",
+                   hint: "not shown in battles",
                    show: "the answer shown afterwards" }
    Both players get the same question because they share the same random seed.
    ===================================================================== */
