@@ -29,7 +29,7 @@ The game is served by GitHub Pages from the default branch, like the other apps.
 
 ## Running a lesson
 1. On the projector, open https://wenjunthenwj.github.io/emath-apps/battles/ and click **Create a room**.
-2. Students open the same link, type the code and a nickname, and make their character.
+2. Students open the same link, type the code and a nickname, and click **Join**. They are in the room straight away and design their character afterwards (**👕 My character** opens it again). The designer closes when you start the game.
 3. As soon as students join they appear in the town and can **walk around and explore** while everyone else joins. Battles stay locked until you start.
 4. Click **▶ Start game** when you're ready. It works with just 1 student.
 5. The teacher screen shows the whole town live (in the lobby too), a leaderboard, and the battles happening now.
@@ -42,12 +42,12 @@ The game is served by GitHub Pages from the default branch, like the other apps.
 - **Group battles (3 or 4 players)** happen in the **Battle Arena**, which has four courts (Court 1 to Court 4). When 3 or 4 players stand on the same court, any of them can click **Start a battle**. All four courts can run at the same time. Two-player duels can happen anywhere.
 - **The town** is 96 × 72 tiles. Fountain Plaza is in the middle, with Town Hall, Maple Homes, Old Library, Apple Orchard, Lily Pond Park, Market Street, Windmill Meadow and the Battle Arena around it. Further out are Hilltop Observatory, Campfire Clearing, Sandy Dunes, the Hedge Maze (with a trophy hidden inside), Math Academy, the Playground, Seaside Café, Flower Garden, Lighthouse Point, Seaside Pier and Sunny Beach. A banner shows the name of each place as you walk in, and the minimap at the top shows where everyone is.
 - **Mixed battles:** pick a Sec level, then **All Sec 1**, **All Sec 2**, **All Sec 3** or **All Sec 4** (or **All levels**) and Easy, Medium or Hard. Every question comes from a different topic, picked at random. Everyone in the battle gets the same ones.
-- **One topic:** pick the Sec level, a topic, then the kind of question (the sections of your app, e.g. *Exam questions*, *HCF*, *LCM*) and the level (Easy, Medium, Hard). Topics marked *quick-fire* also have a **⚡ Quick-fire** option with short typed answers.
-- **In an app battle**, your real app opens inside the battle, with its blocks, diagrams, keypads and step-by-step checking. Everyone gets the **same question** (same random numbers). The menus, *New question* and *Show solution* buttons are hidden. Hints still work.
+- **One topic:** pick the Sec level, a topic, then **🎲 Mixed: all sections** (each question from a different section) or one kind of question (the sections of your app, e.g. *Exam questions*, *HCF*, *LCM*) and the level (Easy, Medium, Hard). Topics marked *quick-fire* also have a **⚡ Quick-fire** option with short typed answers.
+- **In an app battle**, your real app opens inside the battle, with its blocks, diagrams, keypads and step-by-step checking. Everyone gets the **same question** (same random numbers). The menus, *New question*, *Hint* and *Show solution* buttons are hidden, and so are the notes that give help (`noHelp` in `battle-bridge.js`).
   Each player's progress (e.g. "2/4 steps") shows live at the top. The first player to finish **every step** of the question wins it and **1 point**. If nobody finishes in time, the battle moves on.
-- **No guessing:** after a wrong answer the app locks for **5 seconds**, then 10, 15 and 20 seconds for further wrong answers on the same question. The countdown shows on top of the app, and the other players see a ✗ for each wrong try. Change the waits in `WRONG_LOCK_SECONDS` near the top of the script.
+- **No guessing:** after a wrong answer, multiple choice included, the app locks for **5 seconds**, then 10, 15 and 20 seconds for further wrong answers on the same question. The countdown shows on top of the app, and the other players see a ✗ for each wrong try. Change the waits in `WRONG_LOCK_SECONDS` near the top of the script.
 - Battles don't touch students' saved progress in the normal apps.
-- **Quick-fire battles** work as before: first correct typed answer wins, wrong answers lock you out with the same growing wait, and a hint appears halfway.
+- **Quick-fire battles** work as before: first correct typed answer wins, wrong answers lock you out with the same growing wait. There are no hints.
 
 ## Battle length
 | Level | Questions | Time per question | Longest battle |
@@ -64,7 +64,7 @@ Long questions get more time: `time: 3` for Real-World Contexts and `time: 2` fo
 
 ## Adding a topic later
 1. In `topics.js`, copy a line and change it: Sec level, chapter, app folder, and the words on the app's tabs. The topic then joins the picker and the mixed battles by itself.
-2. Open `<app>/?mb=1&seed=5&tab=<words on the tab>&mode=easy` for each section. The right question should open with no menus and no "New question" or "Show solution" buttons, and the browser console should show no "Math Battles" error.
+2. Open `<app>/?mb=1&seed=5&tab=<words on the tab>&mode=easy` for each section. The right question should open with no menus and no "New question", "Hint" or "Show solution" buttons, and the browser console should show no "Math Battles" error.
 3. Play one question to the end in a real battle and check that it scores.
 
 Most apps need nothing else: the bridge finds the tabs, the Easy / Medium / Hard buttons, the `.step` cards (with the class `done`) and the `.finish` box shown at the end. An app that works differently needs an entry in `CFG` in `battle-bridge.js` (it is in both emath-apps and amath-apps: change one, copy it to the other).

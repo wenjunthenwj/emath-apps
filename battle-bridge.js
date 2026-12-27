@@ -13,7 +13,8 @@
    In a battle it
      - gives every player the same random question (shared seed)
      - never touches the student's saved progress (storage is kept in memory)
-     - hides the menus and every "New question" and "Show solution" button
+     - hides the menus and every "New question", "Hint" and "Show solution" button:
+       students battle on a topic they already know, so battles give no help
      - locks the app for a few seconds after each wrong answer
      - tells the game: progress (steps done), wrong, out (no tries left) and done
 
@@ -71,6 +72,7 @@
   }
   function flat(i, list, fin) { if (!list) return null; return { done: fin ? list.length : Math.min(i, list.length), total: list.length, fin: !!fin }; }
   var circle = {
+    css: '#rule{display:none!important}',   // the theorem's rule opens by itself after a wrong answer
     open: function (tab, mode) {
       if (/proof/i.test(tab)) press('#tabProof'); else { press('#tabDrill'); press('#mMixed'); }
       press({ easy: '#dEasy', medium: '#dMed', hard: '#dHard' }[mode]);
@@ -90,6 +92,8 @@
     }
   };
   var CFG = {
+    'sets': { css: '.venn .ovf,.legend .l-ov{display:none!important}' },   // the answer region, shaded after a wrong answer
+    'vectors': { css: '.prompt .fb.hint{display:none!important}' },   // hints that come by themselves after a wrong answer
     'circle-properties': circle,
     'plane-geometry': circle,
     'calculus': {
@@ -146,11 +150,29 @@
   }
 
   /* ---------- 5. hide the menus and anything that skips or reveals ---------- */
-  var REVEAL = /^[^a-z0-9]*(new question|next question|new problem|next diagram|another question|try another|try a new|change question|show (me|solution|answer|the answer|model|full|worked|working|whole|proof|all steps|the next step)|reveal|solution\b|hide solution|skip the steps|fill it in|reset my|cheat sheet|test yourself|give up|press them for me|stay on one|mixed review|show$)/i;
+  var REVEAL = /^[^a-z0-9]*(new question|next question|new problem|next diagram|another question|try another|try a new|change question|show (me|solution|answer|the answer|model|full|worked|working|whole|proof|all steps|the next step)|reveal|solution\b|hide solution|skip the steps|fill it in|reset my|cheat sheet|test yourself|give up|press them for me|guide me|(show |hide |get a |give me a |need a )?hints?\b|(show|hide) (the )?(hint|rule)|stay on one|mixed review|show$)/i;
   var MENU = '.nexts,header.top,header.topbar,header.site,#hubHome,.foot,footer,.credit,#overall,.overall,.modeblurb,#modeblurb,#blurb,[id=newQ],[id=newq],[id=newqtop],[id=newBtn],#reset,#testbtn,#tOpen,#csOpen,#cOpen,.qnav,.qstats,.gen-box,.cmode,.ksolved,.kx-b,.mapHead,#map,.solbar';
   var css = '[data-mbx]{display:none!important}' + MENU + '{display:none!important}body{padding-top:0!important}html,body{scroll-behavior:auto!important}';
+  if (C.css) css += C.css;
   function addCss(r) { if (r.__mbCss) return; r.__mbCss = true; var s = document.createElement('style'); s.textContent = css; (r === document ? document.head : r).appendChild(s); }
+  // help that is not a button: "Key ideas" notes, hints an app shows by itself after a wrong answer, and words about hints
+  var HELPNOTE = /^(why this step|key ideas|key phrases|toa cah soh|how the balance)/i, HINTBOX = /^[^a-z0-9]*hint\b/i, HELPWORDS = /\bhint\b|the rule is open above|or show the answer/i;
+  function noHelp() {
+    all('summary').forEach(function (e) { if (HELPNOTE.test(txt(e))) hide(e.parentElement); });
+    all('.hint,.thint,.testhint,.hintbox').forEach(function (e) { if (!e.matches('button') && HINTBOX.test(txt(e))) hide(e); });
+    all('.fb,.msg,.note,.help,.status').forEach(function (box) {
+      if (!HELPWORDS.test(box.textContent)) return;
+      for (var w = document.createTreeWalker(box, 4), n; (n = w.nextNode());) if (HELPWORDS.test(n.nodeValue)) n.nodeValue = noHintWords(n.nodeValue);
+    });
+  }
+  function noHintWords(t) {
+    return t.replace(/read the hint under/i, 'Read the note under')
+      .replace(/\s*The rule is open above\./g, '').replace(/,? or show the answer( and [^.]*)?/ig, '')
+      .replace(/,? or (open|use|press|tap|try) (the |a )?hint\b/ig, '')
+      .replace(/(^|[.!?]\s+)[^.!?]*\bhint\b(?! under)[^.!?]*([.!?]|$)/ig, '$1');
+  }
   function sweep() {
+    noHelp();
     all('button,[role=button],a.btn').forEach(function (b) {
       var x = REVEAL.test(txt(b)) || b.__mbMenu;
       if (x !== b.hasAttribute('data-mbx')) { if (x) b.setAttribute('data-mbx', ''); else b.removeAttribute('data-mbx'); }
@@ -292,9 +314,9 @@
       if (m.type === 'attributes' && m.target.classList.contains('shake') && !/\bshake\b/.test(m.oldValue || '')) shaken.push(m.target);
       m.addedNodes && m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.classList.contains('shake')) shaken.push(n); shaken.push.apply(shaken, n.querySelectorAll('.shake')); } });
     });
-    sweep(); report();
+    report();
     if (!over && spotWrong()) { act = null; touched = false; wrongs++; if (LOCKS.length) lock(LOCKS[Math.min(wrongs, LOCKS.length) - 1]); post({ type: 'wrong', n: wrongs }); }
-    shaken = [];
+    shaken = []; sweep();   // after the wrong-answer check, which reads the app's own words
   }
   function watch(r) { new MutationObserver(changed).observe(r === document ? document.body : r, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'], attributeOldValue: true }); }
 
@@ -314,10 +336,10 @@
     if (window.KH && KH.solved) { var k0 = KH.solved; KH.solved = function () { SOLVED = true; setTimeout(report, 0); return k0.apply(this, arguments); }; }
     if (GUARD) ROOTS.forEach(addCss);
     ready = true;
-    if (GUARD) sweep(); else sweep = function () {};
+    if (!GUARD) sweep = function () {};
     if (veil.parentNode) veil.remove();
     window.scrollTo(0, 0);
-    ROOTS.forEach(watch);
+    ROOTS.forEach(watch); sweep();
     post({ type: 'ready' });
     report(); setInterval(report, 400);
   }
