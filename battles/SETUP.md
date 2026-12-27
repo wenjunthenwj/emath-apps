@@ -2,17 +2,30 @@
 
 Files in this folder:
 - `index.html` is the whole game: lobby, town, battles and teacher screen.
-- `database.rules.json` contains the security rules you paste into Firebase.
+- `database.rules.json` contains the security rules you paste into Firebase (for this game and A Math Battles).
 - `apps/` holds battle copies of your 10 apps plus `battle-bridge.js`. Battles open these inside the game.
-- `preview-*.png` are screenshots from testing.
 
-## Updating to a new version
-1. **Firebase console → Realtime Database → Rules**: delete everything, paste the whole of `database.rules.json`, click **Publish**.
-   (The rules change whenever a new feature needs to store new things, so do this every time you get a new version.)
-2. **Netlify**: drag the whole `math-battles-app` folder (including the `apps` folder inside it) onto your site's **Deploys** page.
+## Firebase: switch it on (once)
+Both games (E Math and A Math) share one free Firebase project, `math-battles-50a05`. Its settings are already inside both `index.html` files.
+
+1. Open https://console.firebase.google.com/project/math-battles-50a05/authentication/providers and make sure **Anonymous** says *Enabled*. (Students never make accounts.)
+2. Open the rules file on GitHub, https://github.com/wenjunthenwj/emath-apps/blob/main/battles/database.rules.json, and click the **Copy raw file** button.
+3. Open https://console.firebase.google.com/project/math-battles-50a05/database/math-battles-50a05-default-rtdb/rules, delete everything, paste, and click **Publish**.
+
+One rules file covers both games: E Math rooms are stored under `rooms`, A Math rooms under `amrooms`. A Firebase database holds only one set of rules, so always paste this combined file. The copies in `emath-apps/battles/` and `amath-apps/amath/battles/` are identical: change one, copy it to the other, then publish it again.
+
+### Starting again with a new Firebase project
+1. https://console.firebase.google.com → **Create a project** (Analytics can be off).
+2. **Authentication → Get started → Sign-in method → Anonymous → Enable → Save.**
+3. **Databases & Storage → Realtime Database → Create database**, Singapore (`asia-southeast1`), **locked mode**. Then paste the rules as above.
+4. **Project settings (gear) → General → Your apps → Web (`</>`)**. Register an app without hosting and copy the `firebaseConfig` block, including `databaseURL`.
+5. Replace `const firebaseConfig = {...}` in the `index.html` of **both** games.
+
+## Putting changes online
+The game is served by GitHub Pages from the default branch, like the other apps. Merging a change puts it online after a minute or two. Netlify is no longer used.
 
 ## Running a lesson
-1. On the projector, open https://emath-battles.netlify.app and click **Create a room**.
+1. On the projector, open https://wenjunthenwj.github.io/emath-apps/battles/ and click **Create a room**.
 2. Students open the same link, type the code and a nickname, and make their character.
 3. As soon as students join they appear in the town and can **walk around and explore** while everyone else joins. Battles stay locked until you start.
 4. Click **▶ Start game** when you're ready. It works with just 1 student.
