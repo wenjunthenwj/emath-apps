@@ -13,6 +13,11 @@
   var params = new URLSearchParams(location.search);
   // Math Battles loads apps with ?mb=1: never record those.
   var off = params.get('mb') === '1';
+  // ...but let the battle bridge set the app up, before any of the app's own scripts run
+  if (off) (function () {
+    var me = document.currentScript, src = me && me.src ? new URL('battle-bridge.js', me.src).href : '../battle-bridge.js';
+    document.write('<script src="' + src + '"><\/script>');
+  })();
 
   function load() {
     try { var d = JSON.parse(localStorage.getItem(KEY)); if (d && d.apps) return d; } catch (e) {}

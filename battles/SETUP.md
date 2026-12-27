@@ -3,7 +3,10 @@
 Files in this folder:
 - `index.html` is the whole game: lobby, town, battles and teacher screen.
 - `database.rules.json` contains the security rules you paste into Firebase (for this game and A Math Battles).
-- `apps/` holds battle copies of your 10 apps plus `battle-bridge.js`. Battles open these inside the game.
+- `topics.js` lists every topic students can battle in, by Sec level and chapter, with the sections of each app.
+- `../battle-bridge.js` (in the main folder) runs inside an app during a battle. `progress.js` loads it only when the address has `?mb=1`.
+
+Battles open the **real apps** (`../<app>/`). There are no battle copies, so when an app is updated the game has the update too.
 
 ## Firebase: switch it on (once)
 Both games (E Math and A Math) share one free Firebase project, `math-battles-50a05`. Its settings are already inside both `index.html` files.
@@ -38,7 +41,8 @@ The game is served by GitHub Pages from the default branch, like the other apps.
 - Anyone already in a battle has an orange **⚔️ In a battle** tag and can't be challenged.
 - **Group battles (3 or 4 players)** happen in the **Battle Arena**, which has four courts (Court 1 to Court 4). When 3 or 4 players stand on the same court, any of them can click **Start a battle**. All four courts can run at the same time. Two-player duels can happen anywhere.
 - **The town** is 96 × 72 tiles. Fountain Plaza is in the middle, with Town Hall, Maple Homes, Old Library, Apple Orchard, Lily Pond Park, Market Street, Windmill Meadow and the Battle Arena around it. Further out are Hilltop Observatory, Campfire Clearing, Sandy Dunes, the Hedge Maze (with a trophy hidden inside), Math Academy, the Playground, Seaside Café, Flower Garden, Lighthouse Point, Seaside Pier and Sunny Beach. A banner shows the name of each place as you walk in, and the minimap at the top shows where everyone is.
-- **Picking a battle:** the challenger picks a topic, then the kind of question (the sections of your app, e.g. *Exam questions*, *HCF*, *LCM*) and the level (Easy, Medium, Hard). Most topics also have a **⚡ Quick-fire** option with short typed answers.
+- **Mixed battles:** pick a Sec level, then **All Sec 1**, **All Sec 2**, **All Sec 3** or **All Sec 4** (or **All levels**) and Easy, Medium or Hard. Every question comes from a different topic, picked at random. Everyone in the battle gets the same ones.
+- **One topic:** pick the Sec level, a topic, then the kind of question (the sections of your app, e.g. *Exam questions*, *HCF*, *LCM*) and the level (Easy, Medium, Hard). Topics marked *quick-fire* also have a **⚡ Quick-fire** option with short typed answers.
 - **In an app battle**, your real app opens inside the battle, with its blocks, diagrams, keypads and step-by-step checking. Everyone gets the **same question** (same random numbers). The menus, *New question* and *Show solution* buttons are hidden. Hints still work.
   Each player's progress (e.g. "2/4 steps") shows live at the top. The first player to finish **every step** of the question wins it and **1 point**. If nobody finishes in time, the battle moves on.
 - **No guessing:** after a wrong answer the app locks for **5 seconds**, then 10, 15 and 20 seconds for further wrong answers on the same question. The countdown shows on top of the app, and the other players see a ✗ for each wrong try. Change the waits in `WRONG_LOCK_SECONDS` near the top of the script.
@@ -51,20 +55,19 @@ The game is served by GitHub Pages from the default branch, like the other apps.
 | Easy | 3 | 2 min | about 6½ min |
 | Medium | 3 | 2½ min | about 8 min |
 | Hard | 2 | 4 min | about 8½ min |
+| Mixed, Easy | 5 | 2 min | about 11 min |
+| Mixed, Medium | 4 | 2½ min | about 11 min |
+| Mixed, Hard | 3 | 4 min | about 12½ min |
 | Quick-fire | 3–5 | 40–90 s | 5 min |
 
-Statistics has no levels in the app, so it uses the Medium setting. Change these numbers in `APP_LEVELS` near the top of the script.
+Long questions get more time: `time: 3` for Real-World Contexts and `time: 2` for the Graphs of Functions graph question, set in `topics.js`. A battle can then last longer than the table says. Change the other numbers in `APP_LEVELS` and `MIX_LEVELS` near the top of the script in `index.html`.
 
 ## Adding a topic later
-1. Put a copy of the new app in the `apps` folder.
-2. In that copy, add this line right after `<meta charset="utf-8">`:
-   ```html
-   <script src="battle-bridge.js"></script>
-   ```
-   (It does nothing when the app is opened normally. It only switches on inside a battle.)
-3. In `index.html`, search for **HOW TO ADD A NEW TOPIC** and add one block to the `TOPICS` list with the app's file name and its sections (the `data-tab` names of its tabs).
+1. In `topics.js`, copy a line and change it: Sec level, chapter, app folder, and the words on the app's tabs. The topic then joins the picker and the mixed battles by itself.
+2. Open `<app>/?mb=1&seed=5&tab=<words on the tab>&mode=easy` for each section. The right question should open with no menus and no "New question" or "Show solution" buttons, and the browser console should show no "Math Battles" error.
+3. Play one question to the end in a real battle and check that it scores.
 
-The bridge expects what all your apps already have: tabs with `data-tab`, level buttons with `data-mode`, and steps in `#steps .step` that get the class `done`. Or send Claude the new app and ask for it to be added.
+Most apps need nothing else: the bridge finds the tabs, the Easy / Medium / Hard buttons, the `.step` cards (with the class `done`) and the `.finish` box shown at the end. An app that works differently needs an entry in `CFG` in `battle-bridge.js` (it is in both emath-apps and amath-apps: change one, copy it to the other).
 
 Other settings (invite time, wrong-answer lockout, whether students see the leaderboard) are under **GAME SETTINGS** near the top of the script.
 

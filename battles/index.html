@@ -117,6 +117,8 @@ canvas.portrait{width:40px;height:40px;border-radius:50%;flex:none;image-renderi
 .topicbtn{display:flex;gap:10px;align-items:center;text-align:left;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
 .topicbtn:hover,.topicbtn:focus-visible{border-color:var(--acc);background:var(--acc-soft)}
 .topicbtn .ic{font-size:22px;width:30px;text-align:center;font-family:var(--f-math)}
+.topicbtn.mix{border-color:#e3b341;background:#fff8e1}
+.topicbtn.mix:hover,.topicbtn.mix:focus-visible{border-color:#c98a00;background:#ffefb8}
 .topicbtn small{display:block;font-weight:500;color:var(--ink-soft);font-size:12px}
 .vs{display:flex;align-items:center;justify-content:center;gap:16px;margin:12px 0;flex-wrap:wrap}
 .vs .who{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:600}
@@ -302,6 +304,7 @@ canvas.portrait{width:40px;height:40px;border-radius:50%;flex:none;image-renderi
 
 <div class="overlay" id="modal" hidden><div class="modal" id="modalBody"></div></div>
 <section id="battle" hidden></section>
+<script src="topics.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -343,7 +346,9 @@ const APP_LEVELS = {
   medium: { label: "Medium", questions: 3, seconds: 150 },
   hard:   { label: "Hard",   questions: 2, seconds: 240 }
 };
-const APPS_FOLDER = "apps/";       // where the battle copies of your apps live (next to index.html)
+/* Mixed battles ("All Sec 2"): every question comes from a different topic, so they have more questions */
+const MIX_LEVELS = { easy: { questions: 5, seconds: 120 }, medium: { questions: 4, seconds: 150 }, hard: { questions: 3, seconds: 240 } };
+const APPS_FOLDER = "../";         // battles open the real apps: ../<app folder>/
 const CHALLENGE_RANGE = 34;        // how close (in map pixels) you must stand to challenge someone
 
 /* ---------- Small helpers ---------- */
@@ -1682,19 +1687,36 @@ function openTopicPicker(targets) {
   const who = targets.map(nameOf).join(", ");
   const title = targets.length === 1 ? `Challenge ${who}` : `Group battle with ${who}`;
   openModal("topic", body => {
-    body.append(el("h2", {}, title), el("p", { class: "sub" }, "Step 1 of 2: pick the topic."));
-    const grid = el("div", { class: "topicgrid" });
-    for (const t of TOPICS) {
-      const b = el("button", { class: "topicbtn", type: "button" }, el("span", { class: "ic" }, t.icon), el("span", {}, t.name, el("small", {}, t.app ? `${t.sections.length} sections from your app` : "Quick-fire mix")));
+    const tabs = el("div", { class: "chiprow", style: "margin:12px 0" }), mixes = el("div", { class: "topicgrid" }), grid = el("div", { class: "topicgrid" });
+    const card = (t, small) => {
+      const b = el("button", { class: "topicbtn" + (t.mix ? " mix" : ""), type: "button" }, el("span", { class: "ic" }, t.icon), el("span", {}, t.name, el("small", {}, small)));
       b.onclick = () => openSectionPicker(t, targets, title);
-      grid.append(b);
+      return b;
+    };
+    const refresh = () => {
+      tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v === pickerSec)));
+      const list = TOPICS.filter(t => t.sec === pickerSec);
+      mixes.replaceChildren(card(topicById("mix" + pickerSec), `Random mix of all ${list.length} Sec ${pickerSec} topics`), card(topicById("mixall"), "Random mix of Sec 1 to Sec 4"));
+      grid.replaceChildren(...list.map(t => card(t, `Ch ${t.ch} · ${t.sections.length} section${t.sections.length > 1 ? "s" : ""}${t.make ? " + quick-fire" : ""}`)));
+      if (pickerSec === 4) grid.append(card(topicById("mixed"), "Short typed questions, any level"));
+    };
+    for (const n of [1, 2, 3, 4]) {
+      const b = el("button", { class: "chipbtn", type: "button", "data-v": n }, "Sec " + n);
+      b.onclick = () => { pickerSec = n; refresh(); };
+      tabs.append(b);
     }
-    body.append(grid, el("button", { class: "btn ghost", type: "button", onclick: () => closeModal() }, "Cancel"));
-    grid.querySelector("button").focus();
+    body.append(el("h2", {}, title), el("p", { class: "sub" }, "Step 1 of 2: pick a level, then a mixed battle or one topic."), tabs,
+      el("label", {}, "Mixed battle"), mixes, el("label", {}, "Or battle in one topic"), grid,
+      el("button", { class: "btn ghost", type: "button", onclick: () => closeModal() }, "Cancel"));
+    refresh();
+    tabs.querySelector("[aria-pressed=true]").focus();
   });
 }
+/* the level tab the student sees first: the last one they picked, else the level in their class (2A1 is Sec 2) */
+let pickerSec = 1;
+try { const c = JSON.parse(localStorage.getItem("mathhub.profile") || "{}"), m = String(c.cls || "").match(/[1-4]/); if (m) pickerSec = +m[0]; } catch { /* no hub sign-in */ }
 function openSectionPicker(t, targets, title) {
-  let sec = t.app ? (t.sections[0][0]) : "quick", lvl = "medium";
+  let sec = t.mix ? "all" : t.app ? t.sections[0][0] : "quick", lvl = "medium";
   openModal("topic", body => {
     const info = el("p", { class: "note", style: "margin:10px 0 0" });
     const secRow = el("div", { class: "chiprow" }), lvlRow = el("div", { class: "chiprow" });
@@ -1703,14 +1725,16 @@ function openSectionPicker(t, targets, title) {
       lvlRow.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === lvl)));
       lvlRow.hidden = sec === "quick" || t.levels === false;
       const s = battleShape(t, sec, lvl);
-      info.textContent = sec === "quick" ? `${s.n} short questions, ${s.secs} seconds each. Type the answer.` : `${s.n} question${s.n > 1 ? "s" : ""}, up to ${Math.round(s.secs / 60 * 10) / 10} minutes each, using the ${t.name} app. First to finish each question wins it.`;
+      info.textContent = sec === "quick" ? `${s.n} short questions, ${s.secs} seconds each. Type the answer.` : t.mix ? `${s.n} questions, about ${s.secs / 60} minutes each. Each one comes from a different topic, picked at random. First to finish each question wins it.` : `${s.n} question${s.n > 1 ? "s" : ""}, up to ${Math.round(s.secs / 60 * 10) / 10} minutes each, using the ${t.name} app. First to finish each question wins it.`;
     };
     const chip = (row, v, label, set) => { const b = el("button", { class: "chipbtn", type: "button", "data-v": v }, label); b.onclick = () => { set(v); refresh(); }; row.append(b); };
     for (const [id, name] of (t.sections || [])) chip(secRow, id, name, v => { sec = v; });
     if (t.make) chip(secRow, "quick", "⚡ Quick-fire", v => { sec = v; });
     for (const [id, L] of Object.entries(APP_LEVELS)) chip(lvlRow, id, L.label, v => { lvl = v; });
-    body.append(el("h2", {}, title), el("p", { class: "sub" }, `Step 2 of 2: ${t.icon} ${t.name}. Pick the kind of question and the level.`),
-      el("label", {}, "Kind of question"), secRow, el("label", {}, "Level"), lvlRow, info,
+    body.append(el("h2", {}, title), el("p", { class: "sub" }, `Step 2 of 2: ${t.icon} ${t.name}. ` + (t.mix ? "Pick how hard the questions are." : t.app ? "Pick the kind of question and the level." : "Quick-fire questions.")));
+    if (!t.mix) body.append(el("label", {}, "Kind of question"), secRow);
+    if (t.app || t.mix) body.append(el("label", {}, "Level"), lvlRow);
+    body.append(info,
       el("div", { class: "toolbar", style: "margin-top:16px" },
         el("button", { class: "btn ok", type: "button", onclick: () => createBattle(t, targets, sec, lvl) }, "⚔️ Send challenge"),
         el("button", { class: "btn ghost", type: "button", onclick: () => openTopicPicker(targets) }, "← Back")));
@@ -1719,17 +1743,40 @@ function openSectionPicker(t, targets, title) {
   });
 }
 function battleShape(t, sec, lvl) {
+  if (t.mix) { const M = MIX_LEVELS[lvl] || MIX_LEVELS.medium; return { n: M.questions, secs: M.seconds }; }
   if (sec === "quick" || !t.app) return { n: t.questions, secs: t.seconds };
   const L = APP_LEVELS[t.levels === false ? "medium" : lvl] || APP_LEVELS.medium;
-  return { n: L.questions, secs: L.seconds };
+  return { n: L.questions, secs: L.seconds * timeOf(t, sec) };
 }
-function battleLabel(b) {
-  const t = topicById(b.topic); if (!t) return b.topic;
+/* Which topic and section question i comes from. In a mixed battle the shared seed picks them,
+   so everyone gets the same ones, and no topic comes twice. */
+function resolveQuestion(b, i) {
+  const t = topicById(b.topic) || TOPICS[0];
+  if (!t.mix) return { t, sec: b.sec, lvl: b.lvl };
+  const R = makeRng((b.seed ^ 0x5bd1e995) >>> 0), pool = TOPICS.filter(x => x.app && (t.mix === "all" || x.sec === t.mix));
+  let got;
+  for (let k = 0; k <= i; k++) { const x = pool.splice(R.i(0, pool.length - 1), 1)[0]; got = { t: x, sec: R.pick(x.sections)[0], lvl: b.lvl }; }
+  return got;
+}
+// long questions get more time: "time" in topics.js. In a mixed battle that depends on the question
+const timeOf = (t, sec) => { const s = (t.sections || []).find(x => x[0] === sec); return (s && s[2] && s[2].time) || t.time || 1; };
+function questionSecs(b, i) {
+  if (!topicById(b.topic)?.mix) return b.secs;
+  const r = resolveQuestion(b, Math.min(i, b.n - 1)); return b.secs * timeOf(r.t, r.sec);
+}
+function battleLabel(b, i) {
+  const m = topicById(b.topic); if (!m) return b.topic;
+  if (m.mix) {
+    const lv = APP_LEVELS[b.lvl]?.label || "";
+    if (i == null) return `${m.icon} ${m.name} mix · ${lv}`;
+    const r = resolveQuestion(b, i); return `${m.icon} ${m.name} mix · ${lv} · ${r.t.name}: ${r.t.sections.find(x => x[0] === r.sec)[1]}`;
+  }
+  const t = m;
   if (!b.sec || b.sec === "quick") return `${t.icon} ${t.name} · Quick-fire`;
   const s = (t.sections || []).find(x => x[0] === b.sec);
   return `${t.icon} ${t.name} · ${s ? s[1] : b.sec}` + (t.levels === false ? "" : ` · ${APP_LEVELS[b.lvl]?.label || ""}`);
 }
-function battleMaxMs(b) { return b.sec && b.sec !== "quick" ? (b.n * (b.secs + REVEAL_SECONDS) + GET_READY_SECONDS + 20) * 1000 : MAX_BATTLE_SECONDS * 1000; }
+function battleMaxMs(b) { return b.sec && b.sec !== "quick" ? (Array.from({ length: b.n }, (_, i) => questionSecs(b, i)).reduce((x, y) => x + y, 0) + b.n * REVEAL_SECONDS + GET_READY_SECONDS + 20) * 1000 : MAX_BATTLE_SECONDS * 1000; }
 
 async function createBattle(topic, targets, sec = "quick", lvl = "medium") {
   closeModal();
@@ -1890,7 +1937,7 @@ function battleTick() {
     if (!revealAt[key]) revealAt[key] = Date.now();
     if (Date.now() - revealAt[key] > REVEAL_SECONDS * 1000)
       runTransaction(bRef(id, "st"), s => (s && s.cur === st.cur) ? { cur: st.cur + 1, curStart: now() } : undefined).catch(() => {});
-  } else if (t - st.curStart > b.secs * 1000) {
+  } else if (t - st.curStart > questionSecs(b, st.cur) * 1000 || parts.every(u => b.prog && b.prog[st.cur] && b.prog[st.cur][u] === -1)) {   // time is up, or everyone is out of tries
     set(bRef(id, `q/${st.cur}/w`), "none").catch(() => {});
   }
   renderBattle();
@@ -1926,7 +1973,7 @@ function renderBattle() {
   const w = b.q && b.q[st.cur] && b.q[st.cur].w;
   const phase = done ? "done" : t < st.curStart ? "ready" : w ? "reveal" : "q";
   // header pieces (cheap, every tick)
-  $("bTitle").textContent = battleLabel(b);
+  $("bTitle").textContent = battleLabel(b, phase === "q" || phase === "reveal" ? cur : null);
   const racers = $("bRacers"), prog = (b.prog && b.prog[st.cur]) || {}, rsig = JSON.stringify([wins, b.tries && b.tries[st.cur], prog, phase, b.gone, all.map(u => !!state.players[u])]);
   if (racers.dataset.sig !== rsig) {
     racers.dataset.sig = rsig;
@@ -1935,7 +1982,7 @@ function renderBattle() {
       return el("div", { class: "racer" + (u === me ? " me" : "") + ((b.gone && b.gone[u]) || !state.players[u] ? " gone" : "") },
         portrait(state.players[u]?.avatar), el("span", {}, u === me ? "You" : nameOf(u)), el("span", { class: "sc" }, wins[u] || 0),
         el("span", { class: "tries", title: "wrong tries this question" }, phase === "q" ? "✗".repeat(Math.min(tries, 5)) : ""),
-        phase === "q" && prog[u] ? el("span", { class: "prog", title: "steps finished" }, `${Math.floor(prog[u] / 100)}/${prog[u] % 100} steps`) : "");
+        phase === "q" && prog[u] ? el("span", { class: "prog", title: "steps finished" }, prog[u] < 0 ? "out of tries" : `${Math.floor(prog[u] / 100)}/${prog[u] % 100} steps`) : "");
     }));
   }
   $("bPips").replaceChildren(...Array.from({ length: b.n }, (_, i) => {
@@ -1944,10 +1991,10 @@ function renderBattle() {
   }));
   const left = Math.max(0, battleMaxMs(b) - (t - b.startAt));
   $("bClock").textContent = done ? "Finished" : `Battle ends in ${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")}`;
-  const qLeft = phase === "q" ? Math.max(0, b.secs * 1000 - (t - st.curStart)) : 0;
+  const qLeft = phase === "q" ? Math.max(0, questionSecs(b, cur) * 1000 - (t - st.curStart)) : 0;
   const fmtT = ms => ms >= 60000 ? `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}` : `${Math.ceil(ms / 1000)}s`;
   $("bQnum").textContent = done ? "Results" : phase === "ready" ? "Get ready…" : `Question ${cur + 1} of ${b.n}` + (phase === "q" ? ` · ${fmtT(qLeft)} left` : "");
-  $("bBar").style.width = (phase === "q" ? qLeft / (b.secs * 1000) * 100 : 0) + "%";
+  $("bBar").style.width = (phase === "q" ? qLeft / (questionSecs(b, cur) * 1000) * 100 : 0) + "%";
   $("bBarWrap").classList.toggle("low", phase === "q" && qLeft < 10000);
   $("bGiveUp").hidden = done;
 
@@ -1973,10 +2020,10 @@ function renderBattle() {
 }
 
 function genQuestion(b, i) {
-  const topic = topicById(b.topic) || TOPICS[0];
-  if (b.sec && b.sec !== "quick" && topic.app) {
-    const lvl = topic.levels === false ? "" : `&mode=${b.lvl}`;
-    return { app: true, src: `${APPS_FOLDER}${topic.app}?mb=1&seed=${(b.seed + i * 7919) >>> 0}&tab=${encodeURIComponent(b.sec)}${lvl}&lock=${WRONG_LOCK_SECONDS.join("-")}` };
+  const { t: topic, sec, lvl: level } = resolveQuestion(b, i);
+  if (sec && sec !== "quick" && topic.app) {
+    const lvl = topic.levels === false ? "" : `&mode=${level}`;
+    return { app: true, src: `${APPS_FOLDER}${topic.app}/?mb=1&seed=${(b.seed + i * 7919) >>> 0}&tab=${encodeURIComponent(sec)}${lvl}&lock=${WRONG_LOCK_SECONDS.join("-")}` };
   }
   try { return topic.make(makeRng(b.seed + i * 7919 + 13)); }
   catch (e) { console.error(e); return { html: "Oops, this question failed to load. Type 0.", ans: 0, hint: "", show: "0" }; }
@@ -1996,6 +2043,7 @@ addEventListener("message", e => {
   const i = b.st.cur; if (ui.qi !== i) return;
   if (e.data.type === "progress" && e.data.total) set(bRef(ui.id, `prog/${i}/${state.uid}`), Math.min(99, e.data.done) * 100 + Math.min(99, e.data.total)).catch(() => {});
   if (e.data.type === "done") claimQuestion(i);
+  if (e.data.type === "out") { set(bRef(ui.id, `prog/${i}/${state.uid}`), -1).catch(() => {}); toast("No more tries on this question. Wait for the next one."); }
   if (e.data.type === "wrong") runTransaction(bRef(ui.id, `tries/${i}/${state.uid}`), n => (n || 0) + 1).catch(() => {});
 });
 async function claimQuestion(i) {
@@ -2099,21 +2147,11 @@ function resultsView(b) {
 /* =====================================================================
    TOPICS
    ---------------------------------------------------------------------
-   HOW TO ADD A NEW TOPIC (e.g. when you build a new app):
-   1. Put a copy of the app in the "apps" folder next to this file.
-   2. In that copy, add this line just after <meta charset="utf-8"> :
-        the battle-bridge script line (copy it exactly from SETUP.md)
-   3. Add a block to the TOPICS list below:
-        { id: "graphs", name: "Graphs", icon: "📈", app: "graphs-lab.html",
-          sections: [["tabid", "Name students see"], ...] },
-      - app       the file name inside the apps folder
-      - sections  the app's tabs: the id is the tab's data-tab value, the name is what students see
-      - levels: false   add this only if the app has no Easy / Medium / Hard buttons
-   Your apps already work this way. The bridge gives both players the same question,
-   hides the menus and "Show answer", and reports when the question is finished.
+   The list of topics is in topics.js, next to this file. It also says how to add one.
+   Below are the quick-fire questions, used by the topics that name them with "quick".
    Questions per battle and minutes per question are set in APP_LEVELS near the top.
 
-   OPTIONAL quick-fire questions (typed answers) can be added with:
+   A set of quick-fire questions (typed answers):
      questions how many questions in a quick-fire battle
      seconds   time allowed for each question (questions × seconds should stay under about 280)
      make(R)   builds ONE random question. R is a random-number helper:
@@ -2148,9 +2186,9 @@ const to3sf = x => Number(x.toPrecision(3));
 const roundInt = (M, k) => { const p = 10 ** k; return Math.floor((M + p / 2) / p) * p; };
 function fmtScaled(I, e) { if (e >= 0) return String(I * 10 ** e); const s = String(I).padStart(-e + 1, "0"); return s.slice(0, s.length + e) + "." + s.slice(s.length + e); }
 
-const TOPICS = [
+const QUICKFIRE = [
   /* ---------------- Negative numbers ---------------- */
-  { id: "neg", name: "Negative Numbers", icon: "±", app: "negative-number-lab.html", sections: [['pow','Brackets & powers'],['frac','Fractions'],['mul','Multiply & divide'],['add','Add & subtract']], questions: 5, seconds: 40,
+  { id: "neg", questions: 5, seconds: 40,
     make(R) {
       const f = R.i(0, 4);
       if (f === 0) { const a = R.i(2, 9), b = R.i(2, 9), c = R.i(2, 15), v = -a * b + c;
@@ -2166,7 +2204,7 @@ const TOPICS = [
     } },
 
   /* ---------------- Prime factors, HCF, LCM ---------------- */
-  { id: "prime", name: "Prime Factors, HCF & LCM", icon: "🧱", app: "prime-blocks.html", sections: [['exam','Exam questions'],['hcf','HCF'],['lcm','LCM'],['ladder','Prime factorisation'],['pow','Perfect squares & cubes']], questions: 4, seconds: 60,
+  { id: "prime", questions: 4, seconds: 60,
     make(R) {
       const f = R.i(0, 3);
       const coprime = () => { let m, n; do { m = R.i(2, 9); n = R.i(2, 9); } while (m === n || gcd(m, n) !== 1); return [m, n]; };
@@ -2183,7 +2221,7 @@ const TOPICS = [
     } },
 
   /* ---------------- Approximation ---------------- */
-  { id: "approx", name: "Approximation", icon: "≈", app: "approximation-lab.html", sections: [['real','Real world'],['est','S.f. estimate'],['sfd','S.f.: decimals'],['sfw','S.f.: whole numbers'],['round','Nearest 10, 100…'],['ou','Over or under?']], questions: 5, seconds: 40,
+  { id: "approx", questions: 5, seconds: 40,
     make(R) {
       const M = R.i(10000, 99999), e = R.pick([-7, -6, -5, -4, -3, -2, -1, 0]), dec = -e, val = fmtScaled(M, e);
       if (dec >= 2 && R.f() < 0.45) {
@@ -2196,7 +2234,7 @@ const TOPICS = [
     } },
 
   /* ---------------- Sets ---------------- */
-  { id: "sets", name: "Sets & Venn Diagrams", icon: "◎", app: "venn-lab.html", sections: [['fill','Fill the Venn'],['find','Find the set'],['shade','Shade the region'],['sub','Subsets']], questions: 4, seconds: 60,
+  { id: "sets", questions: 4, seconds: 60,
     make(R) {
       const oA = R.i(2, 14), both = R.i(1, 9), oB = R.i(2, 14), none = R.i(0, 9), U = oA + both + oB + none, nA = oA + both, nB = oB + both, f = R.i(0, 2);
       if (f === 0) return { html: `<span class="m">n(ξ) = ${U}</span>, <span class="m">n(A) = ${nA}</span>, <span class="m">n(B) = ${nB}</span> and <span class="m">n(A ∩ B) = ${both}</span>. Find <span class="m">n((A ∪ B)′)</span>.`, diagram: venn(["", "", "", ""]), ans: none, show: `${none}`, hint: "Fill in A ∩ B first, then A only and B only. Whatever is left in ξ is outside both circles." };
@@ -2206,7 +2244,7 @@ const TOPICS = [
     } },
 
   /* ---------------- Probability ---------------- */
-  { id: "prob", name: "Probability", icon: "🎲", app: "probability-paths.html", sections: [['tree','Tree diagrams'],['fill','Complete the tree'],['grid','Possibility diagrams'],['alg','Algebra']], questions: 4, seconds: 70,
+  { id: "prob", questions: 4, seconds: 70,
     make(R) {
       const f = R.i(0, 2);
       if (f === 0) { const r = R.i(2, 6), b = R.i(2, 6), n = r + b;
@@ -2222,7 +2260,7 @@ const TOPICS = [
     } },
 
   /* ---------------- Matrices ---------------- */
-  { id: "matrix", name: "Matrices", icon: "▦", app: "matrix-lab.html", sections: [['exam','Exam questions'],['mul','Multiplication lab'],['sa','Scalar & addition']], questions: 3, seconds: 80,
+  { id: "matrix", questions: 3, seconds: 80,
     make(R) {
       const m = () => [R.i(-3, 5), R.i(-3, 5), R.i(-3, 5), R.i(-3, 5)], A = m(), B = m(), f = R.i(0, 2);
       const AB = [A[0] * B[0] + A[1] * B[2], A[0] * B[1] + A[1] * B[3], A[2] * B[0] + A[3] * B[2], A[2] * B[1] + A[3] * B[3]];
@@ -2236,7 +2274,7 @@ const TOPICS = [
     } },
 
   /* ---------------- Statistics ---------------- */
-  { id: "stats", name: "Statistics", icon: "📊", app: "data-analysis-lab.html", sections: [['cf','Reading the curve'],['quart','Median & quartiles'],['box','Box-and-whisker'],['calc','Calculator: mean & SD'],['sd','Understanding SD']], levels: false, questions: 4, seconds: 60,
+  { id: "stats", questions: 4, seconds: 60,
     make(R) {
       const n = R.pick([7, 8, 9]), d = Array.from({ length: n }, () => R.i(2, 30)), f = n === 8 ? R.i(0, 3) : R.i(0, 2);
       if (f === 0) { const r = d.reduce((a, b) => a + b, 0) % n; if (r) { if (d[n - 1] - r >= 1) d[n - 1] -= r; else d[n - 1] += n - r; } }
@@ -2251,7 +2289,7 @@ const TOPICS = [
     } },
 
   /* ---------------- Vectors ---------------- */
-  { id: "vector", name: "Vectors", icon: "↗", app: "vector-paths-lab.html", sections: [['exam','Exam style'],['path','Walk a path'],['scale','Scale factors & ratios'],['parcol','Parallel & collinear'],['posv','Position vectors'],['hk','Two routes (h and k)']], questions: 4, seconds: 60,
+  { id: "vector", questions: 4, seconds: 60,
     make(R) {
       const f = R.i(0, 2);
       if (f === 0) { const a = [R.nz(-6, 6), R.nz(-6, 6)], b = [R.nz(-6, 6), R.nz(-6, 6)], p = R.pick([2, 3, -2]), q = R.pick([1, -1, 2, -3]);
@@ -2265,7 +2303,7 @@ const TOPICS = [
     } },
 
   /* ---------------- Trigonometry ---------------- */
-  { id: "trig", name: "Trigonometry", icon: "📐", app: "triangle-trig-lab.html", sections: [['exam','Exam questions'],['rules','Sine & cosine rule'],['area','Area ½ab sin C'],['elev','Elevation & depression'],['bear','Bearings'],['td','3D problems']], questions: 3, seconds: 90,
+  { id: "trig", questions: 3, seconds: 90,
     make(R) {
       const f = R.i(0, 3);
       if (f < 3) {
@@ -2288,7 +2326,7 @@ const TOPICS = [
     } },
 
   /* ---------------- Similar triangles ---------------- */
-  { id: "similar", name: "Congruency & Similarity", icon: "△", app: "triangle-proof-lab.html", sections: [['sim','Similarity'],['cong','Congruency'],['vol','Similar areas & volumes']], questions: 4, seconds: 70,
+  { id: "similar", questions: 4, seconds: 70,
     make(R) {
       const f = R.i(0, 2);
       if (f < 2) {
@@ -2304,9 +2342,13 @@ const TOPICS = [
 
   /* ---------------- Mixed ---------------- */
   { id: "mixed", name: "Mixed Bag (quick-fire)", icon: "🎁", questions: 4, seconds: 70,
-    make(R) { const t = R.pick(TOPICS.filter(x => x.id !== "mixed")), q = t.make(R); q.topicName = t.icon + " " + t.name; return q; } },
+    make(R) { const t = R.pick(TOPICS.filter(x => x.make && x.id !== "mixed")), q = t.make(R); q.topicName = t.icon + " " + t.name; return q; } },
 ];
-function topicById(id) { return TOPICS.find(t => t.id === id); }
+/* the topics themselves (chapters, apps, sections) are in topics.js */
+const TOPICS = MB_TOPICS.map(t => { const q = QUICKFIRE.find(x => x.id === t.quick); return q ? { ...t, questions: q.questions, seconds: q.seconds, make: q.make } : t; })
+  .concat(QUICKFIRE.filter(q => q.id === "mixed"));
+const MIXES = [1, 2, 3, 4].map(n => ({ id: "mix" + n, mix: n, name: "All Sec " + n, icon: "🎲" })).concat({ id: "mixall", mix: "all", name: "All levels", icon: "🌟" });
+function topicById(id) { return TOPICS.find(t => t.id === id) || MIXES.find(t => t.id === id); }
 
 /* ---------- Diagram helpers (SVG) ---------- */
 function venn(vals, a = "A", b = "B") {
