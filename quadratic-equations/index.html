@@ -535,12 +535,25 @@ function renderPaper(pp){pp=pp||$('.paper');if(!pp)return;pp.innerHTML='';
  const part=Q.parts[VIEW];
  if(part.text)pp.appendChild(el('div','ptext',(Q.parts.length>1?'<b>'+esc(part.lab)+'</b> ':'')+R(part.text)));
  const bd=el('div','board');bd.appendChild(el('div','bh','Working'+(Q.parts.length>1?' for part '+esc(part.lab):'')));
- if(!part.work.length&&!part.graph)bd.appendChild(el('div','empty','Your working appears here as you finish each step.'));
+ if(!part.work.length&&!part.graph&&!part.done)bd.appendChild(el('div','empty','Your working appears here as you finish each step.'));
  part.work.forEach((w,i)=>{const d=el('div','wl'+(part.done&&i===part.work.length-1?' fin':''),ML(w));bd.appendChild(d)});
  if(part.graph){bd.appendChild(el('div','gwrap',part.graph))}
- pp.appendChild(bd);
+ if(part.done&&!part.work.length&&!part.graph)bd.remove();else pp.appendChild(bd);
+ const pic=partPic(part);if(pic)pp.insertAdjacentHTML('beforeend',pic);
  if(Q.trick&&!TEST)pp.appendChild(el('div','trick','<b>The trick for @x^2+bx+c@</b><ol><li>Halve the coefficient of @x@: @\\frac{b}{2}@.</li><li>Add and subtract its square: @x^2+bx+\\left(\\frac{b}{2}\\right)^2-\\left(\\frac{b}{2}\\right)^2+c@.</li><li>The first three terms make a perfect square: @\\left(x+\\frac{b}{2}\\right)^2@.</li><li>Tidy up the numbers at the end.</li></ol>'.replace(/@([^@]+)@/g,(m,t)=>ML(t,true))));
 }
+/* the picture of a finished part: its own pic, or the graph of the quadratic it solved */
+function partPic(part){if(!part.done||!window.HubPic)return '';const all=qDone(Q);// a picture that would give a later part away waits until the whole question is done
+ return HubPic.show(()=>{if(part.pic)return part.picEnd&&!all?'':part.pic();if(!all)return '';if(part.graph||Q.G||part.steps.some(s=>s.kind==='sketch'))return '';
+  for(let i=Q.parts.indexOf(part);i>=0;i--){const st=Q.parts[i].steps,s=st.find(x=>x.qd);if(s)return quadPic(s.qd,st.find(x=>x.keep),(st.flatMap(x=>x.row||[]).find(r=>r&&r.grp==='r')||{}).acc);const t=st.find(x=>x.qc);if(t)return tpPic(t.qc.b,t.qc.c,t.qc.v)}return ''})}
+/* the upright axis: y, or z when the unknown itself is y */
+const vy=v=>v==='y'?'z':'y';
+function quadPic({a,b,c,v},rej,acc){const D=b*b-4*a*c;if(D<0)return HubPic.quad(a,b,c,{v,label:R('@'+vy(v)+'='+poly(a,b,c,v)+'@')});const rs=[-1,1].map(s=>(-b+s*Math.sqrt(D))/(2*a)).sort((p,q)=>p-q),f=r=>{const s=HubPic.num(r,4);return acc&&Math.abs(+r.toFixed(4)-r)>1e-9?accStr(r,acc).replace('-','−'):Math.abs(+r.toFixed(4)-r)<1e-9?s:HubPic.num(r,2)},t=r=>(Math.abs(+r.toFixed(4)-r)<1e-9?'=':'\\approx')+f(r).replace('−','-');
+ return HubPic.quad(a,b,c,{v,fmt:f,title:'What the solutions look like',label:R('@'+vy(v)+'='+poly(a,b,c,v)+'@'),aria:'Graph of the quadratic with its solutions marked on the '+v+'-axis',reject:rej?r=>!rej.keep(r):null,
+  note:R('The solutions are where the curve cuts the @'+v+'@-axis, because @'+vy(v)+'=0@ there: @'+v+t(rs[0])+'@ and @'+v+t(rs[1])+'@.')})}
+/* completed square: the turning point on the graph */
+function tpPic(b,c,v,a){a=a||1;const h=-b/(2*a),k=c-b*b/(4*a);return HubPic.quad(a,b,c,{v,title:'What the completed square tells you',label:R('@'+vy(v)+'='+poly(a,b,c,v)+'='+(a<0?'-':'')+sqB(FF(new F(b*2,4*a)),v)+(near(k,0)?'':sg(new F(Math.round(k*4),4)))+'@'),tp:1,fmt:HubPic.frac,lines:[{x:h,color:'purple'}],
+  note:R((a>0?'The square is never negative, so @'+vy(v)+'@ is least':'Taking away a square never adds, so @'+vy(v)+'@ is greatest')+' when the bracket is @0@. The turning point is at @'+v+'='+new F(Math.round(h*4),4).tex()+'@, where @'+vy(v)+'='+new F(Math.round(k*4),4).tex()+'@.')})}
 function renderSteps(box){box=box||$('.steps');if(!box)return;box.innerHTML='';
  if(!TEST){const nb=el('div','newq');nb.innerHTML='<span></span>';const b=el('button','btn','New question');b.type='button';b.onclick=()=>{fresh();};nb.appendChild(b);box.appendChild(nb)}
  const part=Q.parts[VIEW];const cur=VIEW===Q.pi?curStep():null;
@@ -709,7 +722,7 @@ function ctsSteps(b,c,v='x',opt={}){const p=new F(b,2),p2=p.mul(p),q=FF(c).sub(p
   hint:'Work out @-'+p2.tex()+(c?sg(c):'')+'@.',done:'='+fin,work:(opt.form==='qfirst'?['='+sqB(p,v)+(q.n?sg(q):''),'='+fin]:'='+fin)});
  if(opt.tp)st.push(tpStep(p.neg(),q,v,opt.tp));
  if(opt.sym)st.push({kind:'mf',h:'Write down the equation of the line of symmetry',row:[v+'=',{ans:p.neg(),w:80}],keys:KS_FR,hint:'The line of symmetry passes through the turning point, so it is @'+v+'=@ the @'+v+'@-coordinate of the turning point.',done:v+'='+p.neg().tex(),work:'\\text{Line of symmetry: }'+v+'='+p.neg().tex()});
- return st}
+ st[0].qc={b,c,v};return st}
 function tpStep(h,k,v='x',what='min'){h=FF(h);k=FF(k);return {kind:'mf',h:what==='value'?'Write down the minimum value and where it happens':'Write down the coordinates of the minimum point',
  help:'@'+sqB(h.neg(),v)+'\\ge 0@, so the smallest value happens when the bracket is @0@.',
  row:['\\left(',{ans:h,w:70},',\\ ',{ans:k,w:70},'\\right)'],keys:KS_FR,
@@ -742,7 +755,7 @@ function solveSteps(b,c,acc,v='x'){const p=new F(b,2),p2=p.mul(p),r=p2.sub(c);co
   {h:'@'+v+'='+p.neg().tex()+'\\pm'+rt+'@',ok:true},{h:'@'+v+'='+p.tex()+'\\pm'+rt+'@',why:'@'+sg(p)+'@ moves across the equals sign and changes sign.'},{h:'@'+v+'=\\pm'+rt+sg(p)+'@',why:'@'+sg(p)+'@ moves across the equals sign and changes sign.'}],
   hint:p.n<0?'Add @'+p.abs().tex()+'@ to both sides.':'Subtract @'+p.tex()+'@ from both sides.',done:v+'='+p.neg().tex()+'\\pm'+rt,work:v+'='+p.neg().tex()+'\\pm'+rt});
  st.push(rootsStep(x1,x2,acc,v,'Use your calculator: @'+v+'='+p.neg().tex()+'+'+rt+'@ and @'+v+'='+p.neg().tex()+'-'+rt+'@.'));
- return st}
+ st[0].qd={a:1,b,c,v};return st}
 function rootsStep(x1,x2,acc,v='x',hint,h){return {kind:'mf',h:h||('Work out both solutions'+(acc?', correct to '+accName(acc):'')),help:acc?'Round only at the very end.':'Give the exact values.',
  row:[v+'=',{ans:x1,acc,grp:'r',w:100},'\\quad\\text{or}\\quad '+v+'=',{ans:x2,acc,grp:'r',w:100}],keys:KS_RT,
  hint:hint||'Use your calculator for each sign of @\\pm@.',
@@ -761,12 +774,12 @@ function subStep(a,b,c,v='x'){const ks=[T(a),T(b),T(c),T(-b),T(-c)].filter((x,i,
  why:f=>(f.b1===T(-b)&&b)?'The formula already has the minus in front of @b@: put @b='+b+'@ itself in the bracket.':null,
  hint:'@a='+a+'@, @b='+b+'@, @c='+c+'@. Put @b@ in both @b@ boxes and @a@ in both @a@ boxes.',
  done:v+'=\\frac{-'+pv(b)+'\\pm\\sqrt{'+pv(b)+'^2-4\\left('+T(a)+'\\right)\\left('+T(c)+'\\right)}}{2\\left('+T(a)+'\\right)}',work:v+'=\\frac{-'+pv(b)+'\\pm\\sqrt{'+pv(b)+'^2-4\\left('+T(a)+'\\right)\\left('+T(c)+'\\right)}}{2\\left('+T(a)+'\\right)}'}}
-function discStep(a,b,c,v='x'){const D=b*b-4*a*c;return {kind:'mf',h:'Work out the value under the square root',row:['b^2-4ac=',{ans:D,w:100}],keys:['neg','dot'],
+function discStep(a,b,c,v='x'){const D=b*b-4*a*c;return {kind:'mf',qd:{a,b,c,v},h:'Work out the value under the square root',row:['b^2-4ac=',{ans:D,w:100}],keys:['neg','dot'],
  why:vals=>near(vals[0],b*b+4*a*c)?'Careful: @-4\\left('+a+'\\right)\\left('+c+'\\right)@'+(c<0?' is positive because @c@ is negative.':' is negative.'):near(vals[0],-b*b-4*a*c)?'@\\left('+b+'\\right)^2@ is positive.':null,
  hint:'@'+pv(b)+'^2-4\\left('+T(a)+'\\right)\\left('+T(c)+'\\right)='+(b*b)+sg(-4*a*c)+'@',done:'b^2-4ac='+D,work:v+'=\\frac{'+(-b)+'\\pm\\sqrt{'+D+'}}{'+(2*a)+'}'}}
 function formulaSteps(a,b,c,acc,v='x',o={}){const D=b*b-4*a*c;const x1=(-b+Math.sqrt(D))/(2*a),x2=(-b-Math.sqrt(D))/(2*a);const st=[];
  if(!o.skipId)st.push(idStep(a,b,c,v));st.push(subStep(a,b,c,v));st.push(discStep(a,b,c,v));
- st.push(rootsStep(x1,x2,acc,v,'Work out @\\frac{'+(-b)+'+\\sqrt{'+D+'}}{'+(2*a)+'}@ and @\\frac{'+(-b)+'-\\sqrt{'+D+'}}{'+(2*a)+'}@ on your calculator.'));return st}
+ st.push(rootsStep(x1,x2,acc,v,'Work out @\\frac{'+(-b)+'+\\sqrt{'+D+'}}{'+(2*a)+'}@ and @\\frac{'+(-b)+'-\\sqrt{'+D+'}}{'+(2*a)+'}@ on your calculator.'));st[0].qd={a,b,c,v};return st}
 /* rearrange into ax^2+bx+c=0 (accepts the same equation multiplied by a positive number, but asks for the simplest) */
 function rearrA(a,b,c,v,from){return {kind:'mf',h:'Rearrange into the form @a'+v+'^2+b'+v+'+c=0@',help:'Expand, bring every term to one side and keep the @'+v+'^2@ term positive. Type a negative number with its minus sign.',
  row:[{ans:a,w:60},v+'^2+',{ans:b,w:70},v+'+',{ans:c,w:70},'=0'],keys:['neg','dot'],prop:[a,b,c],
@@ -800,7 +813,7 @@ function ctsFrom(o,lvl){const v='x';const st=[];
  if(o.rev){st[0].work='\\text{Rewrite: }'+poly(1,o.b,o.c)}
  if(!o.tp)return {title:'Completing the square',src:o.src,text:o.text,trick:true,parts:[{lab:'',steps:st}]};
  const p=new F(o.b,2),q=FF(o.c).sub(p.mul(p));const bits=o.text.split('<br>').map(t=>{const m=t.match(/^\(([a-z]+)\)\s*/);return {lab:m?'('+m[1]+')':'',text:m?t.slice(m[0].length):t}});
- return {title:'Completing the square',src:o.src,text:'',trick:true,parts:[{lab:bits[0].lab||'(a)',text:bits[0].text,steps:st},{lab:bits[1].lab||'(b)',text:bits[1].text,steps:[tpStep(p.neg(),q,v)]}]}}
+ return {title:'Completing the square',src:o.src,text:'',trick:true,parts:[{lab:bits[0].lab||'(a)',text:bits[0].text,steps:st},{lab:bits[1].lab||'(b)',text:bits[1].text,steps:[Object.assign(tpStep(p.neg(),q,v),{qc:{b:o.b,c:o.c,v}})]}]}}
 const CTS_GEN={
  easy(){if(usePaper())return ctsFrom(pick(CTS_PAPERS.easy)(),'easy');
   const b=pick([-12,-10,-8,-6,-4,-2,2,4,6,8,10,12]);let c=nz(-12,15);
@@ -816,7 +829,7 @@ const CTS_GEN={
    const parts=[{lab:'(a)',text:'Find @a@ and @b@.',steps:[
     {kind:'mf',h:'Compare the @x@ terms to find @a@',help:'@(x+a)^2=x^2+2ax+a^2@, so @2a@ is the coefficient of @x@.',row:['2a='+B+'\\;\\Rightarrow\\;a=',{ans:a,w:70}],keys:KS_FR,why:v=>near(v[0],-a)?'Keep the sign: @2a='+B+'@.':null,hint:'@a=\\frac{'+B+'}{2}@',done:'a='+a,work:['(x+a)^2'+sg(k)+'=x^2+2ax+a^2'+sg(k),'2a='+B+'\\Rightarrow a='+a]},
     {kind:'mf',h:'Expand @'+sqB(a)+sg(k)+'@ and compare the constants',row:[sqB(a)+sg(k)+'=x^2'+sg(B)+'x+',{ans:c,w:80}],keys:KS_FR,why:v=>near(v[0],a*a-k)?'Check the sign of @'+k+'@.':near(v[0],k)?'Don’t forget @a^2='+(a*a)+'@.':null,hint:'@'+pv(a)+'^2'+sg(k)+'='+(a*a)+sg(k)+'@',done:'b='+c,work:'b='+(a*a)+sg(k)+'='+c}]},
-   {lab:'(b)',text:'Write down the equation of the line of symmetry of the graph of @y=x^2'+sg(B)+'x+b@.',steps:[{kind:'mf',h:'Line of symmetry',help:'The turning point of @y='+sqB(a)+sg(k)+'@ is @('+(-a)+',\\ '+k+')@.',row:['x=',{ans:-a,w:70}],keys:KS_FR,why:v=>near(v[0],a)?'@'+sqB(a)+'=0@ when @x='+(-a)+'@.':null,hint:'The line of symmetry passes through the turning point.',done:'x='+(-a),work:'\\text{Line of symmetry: }x='+(-a)}]}];
+   {lab:'(b)',text:'Write down the equation of the line of symmetry of the graph of @y=x^2'+sg(B)+'x+b@.',steps:[{kind:'mf',h:'Line of symmetry',help:'The turning point of @y='+sqB(a)+sg(k)+'@ is @('+(-a)+',\\ '+k+')@.',row:['x=',{ans:-a,w:70}],keys:KS_FR,why:v=>near(v[0],a)?'@'+sqB(a)+'=0@ when @x='+(-a)+'@.':null,hint:'The line of symmetry passes through the turning point.',done:'x='+(-a),work:'\\text{Line of symmetry: }x='+(-a)}],pic:()=>tpPic(B,c,'x')}];
    return {title:'Finding unknowns',src:P?SRC('2023 O-Level P1 Q6'):'Practice question (O-Level style)',text:'The expression @x^2'+sg(B)+'x+b@ is equivalent to @(x+a)^2'+sg(k)+'@.',trick:true,parts}}
   if(r<0.55){const P=Math.random()<0.5;const b=P?6:pick([-9,-7,-5,-3,3,5,7,9]),c=P?11:nz(-8,12);
    return {title:'Turning point by completing the square',src:P?SRC('2025 O-Level P1 Q19'):'Practice question (O-Level style)',text:'By completing the square, find the coordinates of the minimum point of the curve @y='+poly(1,b,c)+'@. Show all your working.',trick:true,parts:[{lab:'',steps:ctsSteps(b,c,'x',{tp:1})}]}}
@@ -828,12 +841,12 @@ const CTS_GEN={
      {h:'Because @'+k+'@ is positive, @y@ is always positive.',why:'That does not say where the maximum is.'},
      {h:'When @x='+h+'@, @y=0@.',why:'Substitute: when @x='+h+'@, @y='+k+'@.'},
      {h:'Because @'+sqB(-h)+'@ is largest when @x='+h+'@.',why:'@'+sqB(-h)+'@ is <b>smallest</b> (zero) when @x='+h+'@.'}],hint:'A square can never be negative.',doneTxt:'@'+sqB(-h)+'\\ge0@, so @y\\le'+k+'@, with equality only when @x='+h+'@.',work:sqB(-h)+'\\ge0\\Rightarrow y\\le '+k}]},
-    {lab:'(b)',text:'Write down the maximum value of @y@ and the coordinates of the maximum point.',steps:[{kind:'mf',h:'Maximum point',row:['\\left(',{ans:h,w:70},',\\ ',{ans:k,w:70},'\\right)'],keys:KS_FR,why:v=>near(v[0],-h)?'The bracket @'+sqB(-h)+'@ is zero when @x='+h+'@.':null,hint:'Put @x='+h+'@: the bracket becomes @0@.',done:'\\text{Maximum point }('+h+',\\ '+k+')',work:'\\text{Maximum value }'+k+'\\text{ at }('+h+',\\ '+k+')'}]}]}}
+    {lab:'(b)',text:'Write down the maximum value of @y@ and the coordinates of the maximum point.',steps:[{kind:'mf',h:'Maximum point',row:['\\left(',{ans:h,w:70},',\\ ',{ans:k,w:70},'\\right)'],keys:KS_FR,why:v=>near(v[0],-h)?'The bracket @'+sqB(-h)+'@ is zero when @x='+h+'@.':null,hint:'Put @x='+h+'@: the bracket becomes @0@.',done:'\\text{Maximum point }('+h+',\\ '+k+')',work:'\\text{Maximum value }'+k+'\\text{ at }('+h+',\\ '+k+')'}],pic:()=>tpPic(2*h,k-h*h,'x',-1)}]}}
   // random 3-part
   const b=pick([-11,-9,-7,-5,-3,3,5,7,9,11]),c=nz(-10,10);const p=new F(b,2),q=FF(c).sub(p.mul(p));
   const parts=[{lab:'(a)',text:'Express @y='+poly(1,b,c)+'@ in the form @y=(x-h)^2+k@.',steps:ctsSteps(b,c)},
-   {lab:'(b)',text:'Write down the minimum value of @y@ and the value of @x@ at which it occurs.',steps:[{kind:'mf',h:'Minimum value and where it happens',row:['y_{\\min}=',{ans:q,w:80},',\\quad\\text{when }x=',{ans:p.neg(),w:80}],keys:KS_FR,why:v=>near(v[1],p.v)?'The bracket is zero when @x='+p.neg().tex()+'@.':null,hint:'@'+sqB(p)+'\\ge0@, so @y\\ge'+q.tex()+'@.',done:'y_{\\min}='+q.tex()+'\\text{ when }x='+p.neg().tex(),work:'y_{\\min}='+q.tex()+'\\text{ when }x='+p.neg().tex()}]},
-   {lab:'(c)',text:'Write down the equation of the line of symmetry of the curve.',steps:[{kind:'mf',h:'Line of symmetry',row:['x=',{ans:p.neg(),w:80}],keys:KS_FR,hint:'It is a vertical line through the minimum point.',done:'x='+p.neg().tex(),work:'\\text{Line of symmetry: }x='+p.neg().tex()}]}];
+   {lab:'(b)',text:'Write down the minimum value of @y@ and the value of @x@ at which it occurs.',steps:[{kind:'mf',h:'Minimum value and where it happens',row:['y_{\\min}=',{ans:q,w:80},',\\quad\\text{when }x=',{ans:p.neg(),w:80}],keys:KS_FR,why:v=>near(v[1],p.v)?'The bracket is zero when @x='+p.neg().tex()+'@.':null,hint:'@'+sqB(p)+'\\ge0@, so @y\\ge'+q.tex()+'@.',done:'y_{\\min}='+q.tex()+'\\text{ when }x='+p.neg().tex(),work:'y_{\\min}='+q.tex()+'\\text{ when }x='+p.neg().tex()}],picEnd:1,pic:()=>tpPic(b,c,'x')},
+   {lab:'(c)',text:'Write down the equation of the line of symmetry of the curve.',steps:[{kind:'mf',h:'Line of symmetry',row:['x=',{ans:p.neg(),w:80}],keys:KS_FR,hint:'It is a vertical line through the minimum point.',done:'x='+p.neg().tex(),work:'\\text{Line of symmetry: }x='+p.neg().tex()}],pic:()=>tpPic(b,c,'x')}];
   return {title:'Completing the square',src:'Practice question (O-Level style)',text:'It is given that @y='+poly(1,b,c)+'@.',trick:true,parts}}
 };
 
@@ -897,7 +910,7 @@ const FORM_GEN={
    let a,b,c;const P=Math.random()<0.5;if(P){a=3;b=9;c=4}else{do{a=ri(1,5);b=nz(-9,9);c=nz(-8,8)}while(!goodQuad(a,b,c)||gcd(gcd(a,b),c)>1)}
    const disp='x=\\frac{'+(-b)+'\\pm\\sqrt{'+(b*b)+sg(-4*a*c)+'}}{'+(2*a)+'}';
    return {title:'Working backwards from the formula',src:P?SRC('2023 Zhenghua Sec Prelim P1'):'Practice question (prelim style)',text:'Jamie correctly substitutes the values of @a@, @b@ and @c@ into the quadratic formula and gets<br>@'+disp+'@.<br>Find the quadratic equation in the form @ax^2+bx+c=0@, where @a@, @b@ and @c@ are integers.',parts:[{lab:'',steps:[
-    {kind:'mf',h:'Compare the denominators to find @a@',help:'The formula is @x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}@.',row:['2a='+(2*a)+'\\;\\Rightarrow\\;a=',{ans:a,w:70}],keys:KS_FR,hint:'Halve the denominator.',done:'a='+a,work:'2a='+(2*a)+'\\Rightarrow a='+a},
+    {kind:'mf',qd:{a,b,c,v:'x'},h:'Compare the denominators to find @a@',help:'The formula is @x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}@.',row:['2a='+(2*a)+'\\;\\Rightarrow\\;a=',{ans:a,w:70}],keys:KS_FR,hint:'Halve the denominator.',done:'a='+a,work:'2a='+(2*a)+'\\Rightarrow a='+a},
     {kind:'mf',h:'Compare the start of the numerator to find @b@',row:['-b='+(-b)+'\\;\\Rightarrow\\;b=',{ans:b,w:70}],keys:KS_FR,why:v=>near(v[0],-b)?'If @-b='+(-b)+'@ then @b='+b+'@.':null,hint:'Change the sign.',done:'b='+b,work:'-b='+(-b)+'\\Rightarrow b='+b},
     {kind:'mf',h:'Compare what is under the square root to find @c@',help:'Under the root: @b^2-4ac='+(b*b)+sg(-4*a*c)+'@.',row:['-4ac='+(-4*a*c)+'\\;\\Rightarrow\\;c=',{ans:c,w:70}],keys:KS_FR,why:v=>near(v[0],-c)?'@-4('+a+')c='+(-4*a*c)+'@, so check the sign of @c@.':null,hint:'@-4\\times'+a+'\\times c='+(-4*a*c)+'@',done:'c='+c,work:['-4('+a+')c='+(-4*a*c)+'\\Rightarrow c='+c,poly(a,b,c)+'=0']}]}]}}
   // random: A/(x+u) + B/(x+w) = R
@@ -986,7 +999,7 @@ function appQ(o){const v=o.v||'x';const [a,b,c]=[o.a,o.b,o.c];const D=b*b-4*a*c;
  st.push(discStep(a,b,c,v));
  st.push(rootsStep(r1,r2,o.acc,v,'@'+v+'=\\frac{'+(-b)+'\\pm\\sqrt{'+D+'}}{'+(2*a)+'}@'));
  const good=[r1,r2].filter(o.keep),badR=[r1,r2].filter(x=>!o.keep(x));
- if(badR.length){st.push({kind:'chips',col:1,h:'Which solution do you reject?',opts:[
+ if(badR.length){st.push({kind:'chips',keep:o.keep,col:1,h:'Which solution do you reject?',opts:[
   {h:'Reject @'+v+'='+A(badR[0],o.acc)+'@ because '+o.rejectWhy,ok:true},
   {h:'Reject @'+v+'='+A(good[0],o.acc)+'@ because it is not a whole number.',why:'Answers do not have to be whole numbers here.'},
   {h:'Keep both solutions.',why:'One of them does not make sense in this situation. '+o.rejectWhy.replace(/^./,ch=>ch.toUpperCase())}],hint:'Which value makes no sense in real life?',doneTxt:'Reject @'+v+'='+A(badR[0],o.acc)+'@: '+o.rejectWhy+' So @'+v+'='+A(good[0],o.acc)+'@.',work:'\\text{Reject }'+v+'='+A(badR[0],o.acc)+',\\ \\therefore\\ '+v+'='+A(good[0],o.acc)})}
@@ -996,6 +1009,7 @@ function appQ(o){const v=o.v||'x';const [a,b,c]=[o.a,o.b,o.c];const D=b*b-4*a*c;
  const parts=[{lab:'(a)',text:o.pa||('Form an equation in @'+v+'@ and simplify it to the form @a'+v+'^2+b'+v+'+c=0@.'),steps:st.slice(0,cutA)},
   {lab:'(b)',text:o.pb||('Solve the equation, giving your answers correct to '+accName(o.acc)+'.'),steps:st.slice(cutA,cutB)}];
  if(st.length>cutB)parts.push({lab:'(c)',text:st[cutB].h+'.',steps:st.slice(cutB)});
+ if(o.pic)parts[parts.length-1].pic=()=>o.pic(good.length===1?good[0]:Math.max(r1,r2),Math.min(r1,r2));
  return {title:o.title,src:o.src,text:o.text.split('<br>')[0],parts}}
 /* acceptable final answers: from the unrounded root and from the root rounded to the asked accuracy */
 const alts=(fn,x,acc)=>[fn(x),fn(roundAcc(x,acc))];
@@ -1004,17 +1018,17 @@ const APP_GEN={
   if(r<0.34){// rectangle
    let w,m,Ar,a,b,c;do{m=ri(2,9);Ar=ri(20,90);[a,b,c]=[1,m,-Ar]}while(!goodQuad(a,b,c));
    return appQ({title:'Area of a rectangle',src:'Practice question',text:'A rectangle is @x@ cm wide and @(x+'+m+')@ cm long. Its area is @'+Ar+'@ cm@^2@.<br>Form an equation in @x@ and solve it, then find the perimeter of the rectangle.',
-    eqs:[{h:'@x(x+'+m+')='+Ar+'@',ok:true},{h:'@2x+2(x+'+m+')='+Ar+'@',why:'That is the perimeter, not the area.'},{h:'@x+(x+'+m+')='+Ar+'@',why:'Area = length × width.'},{h:'@x^2+'+m+'='+Ar+'@',why:'Multiply @x@ by the whole bracket @(x+'+m+')@.'}],eqHint:'Area of a rectangle = length × width.',from:'x(x+'+m+')='+Ar,a,b,c,acc:DP2,keep:x=>x>0,rejectWhy:'a length cannot be negative.',
+    eqs:[{h:'@x(x+'+m+')='+Ar+'@',ok:true},{h:'@2x+2(x+'+m+')='+Ar+'@',why:'That is the perimeter, not the area.'},{h:'@x+(x+'+m+')='+Ar+'@',why:'Area = length × width.'},{h:'@x^2+'+m+'='+Ar+'@',why:'Multiply @x@ by the whole bracket @(x+'+m+')@.'}],pic:x=>{const f=t=>HubPic.num(t,2);return HubPic.graph({title:'The rectangle, drawn to scale',axes:false,h:250,polys:[{p:[[0,0],[x+m,0],[x+m,x],[0,x]]}],segs:[{a:[0,0],b:[x+m,0],label:'x + '+m+' ≈ '+f(x+m)+' cm',side:-1},{a:[x+m,0],b:[x+m,x],label:'x ≈ '+f(x)+' cm',side:-1}],texts:[{x:(x+m)/2,y:x/2,t:'"area" '+Ar+' cm^2'}]})},eqHint:'Area of a rectangle = length × width.',from:'x(x+'+m+')='+Ar,a,b,c,acc:DP2,keep:x=>x>0,rejectWhy:'a length cannot be negative.',
     final:x=>({h:'Find the perimeter of the rectangle, correct to 3 significant figures',help:'Perimeter @=2x+2(x+'+m+')=4x+'+(2*m)+'@. Use the unrounded value of @x@ from your calculator.',row:['\\text{Perimeter}=',{ans:alts(t=>4*t+2*m,x,DP2),acc:SF3,w:100},'\\text{ cm}'],hint:'@4('+A(x,DP2)+')+'+(2*m)+'@',done:'\\text{Perimeter}='+A(4*x+2*m,SF3)+'\\text{ cm}',work:'\\text{Perimeter}=4x+'+(2*m)+'='+A(4*x+2*m,SF3)+'\\text{ cm}'})})}
   if(r<0.67){// path around a garden
    let L,W,T_,a,b,c;do{L=ri(8,20);W=ri(5,L-1);T_=L*W+ri(30,150);[a,b,c]=canon(4,2*(L+W),L*W-T_)}while(!goodQuad(a,b,c));
    return appQ({title:'Path around a garden',src:'Practice question',text:'A rectangular garden measures @'+L+'@ m by @'+W+'@ m. A path of uniform width @x@ m is built all around it. The total area of the garden and the path is @'+T_+'@ m@^2@.<br>Find the width of the path.',
-    eqs:[{h:'@('+L+'+2x)('+W+'+2x)='+T_+'@',ok:true},{h:'@('+L+'+x)('+W+'+x)='+T_+'@',why:'The path is on <b>both</b> sides, so each length grows by @2x@.'},{h:'@'+L+'\\times'+W+'+2x='+T_+'@',why:'Find the outer length and width first, then multiply.'},{h:'@2('+L+'+2x)+2('+W+'+2x)='+T_+'@',why:'That is a perimeter, not an area.'}],eqHint:'Draw it: the outer rectangle is @('+L+'+2x)@ by @('+W+'+2x)@.',from:'('+L+'+2x)('+W+'+2x)='+T_,a,b,c,acc:DP2,keep:x=>x>0,rejectWhy:'the width of a path cannot be negative.',
+    eqs:[{h:'@('+L+'+2x)('+W+'+2x)='+T_+'@',ok:true},{h:'@('+L+'+x)('+W+'+x)='+T_+'@',why:'The path is on <b>both</b> sides, so each length grows by @2x@.'},{h:'@'+L+'\\times'+W+'+2x='+T_+'@',why:'Find the outer length and width first, then multiply.'},{h:'@2('+L+'+2x)+2('+W+'+2x)='+T_+'@',why:'That is a perimeter, not an area.'}],pic:x=>{const f=t=>HubPic.num(t,2);return HubPic.graph({title:'The garden and its path, drawn to scale',axes:false,polys:[{p:[[-x,-x],[L+x,-x],[L+x,W+x],[-x,W+x]],fill:'orange',color:'orange',o:.3},{p:[[0,0],[L,0],[L,W],[0,W]],fill:'green',color:'green',o:.3}],segs:[{a:[0,W],b:[L,W],label:L+' m',color:'green',side:-1},{a:[0,0],b:[0,W],label:W+' m',color:'green',side:-1},{a:[-x,-x],b:[L+x,-x],label:f(L+2*x)+' m',color:'orange',side:-1},{a:[L+x,-x],b:[L+x,W+x],label:f(W+2*x)+' m',color:'orange',side:-1}],note:R('The path adds @x\\approx'+f(x)+'@ m on every side.')})},eqHint:'Draw it: the outer rectangle is @('+L+'+2x)@ by @('+W+'+2x)@.',from:'('+L+'+2x)('+W+'+2x)='+T_,a,b,c,acc:DP2,keep:x=>x>0,rejectWhy:'the width of a path cannot be negative.',
     final:x=>({h:'Find the outer perimeter of the path, correct to 3 significant figures',help:'Outer perimeter @=2('+L+'+2x)+2('+W+'+2x)@.',row:['\\text{Perimeter}=',{ans:alts(t=>2*(L+W)+8*t,x,DP2),acc:SF3,w:100},'\\text{ m}'],hint:'@'+(2*(L+W))+'+8('+A(x,DP2)+')@',done:'\\text{Perimeter}='+A(2*(L+W)+8*x,SF3)+'\\text{ m}',work:'\\text{Outer perimeter}='+A(2*(L+W)+8*x,SF3)+'\\text{ m}'})})}
   // height of a ball
   let u,H,a,b,c;do{u=pick([15,18,20,22,24,25,28,30]);H=ri(5,Math.floor(u*u/20)-2);[a,b,c]=canon(5,-u,H)}while(!goodQuad(a,b,c));
   return appQ({title:'Height of a ball',src:'Practice question',v:'t',text:'A ball is thrown upwards. Its height, @h@ metres, after @t@ seconds is given by @h='+u+'t-5t^2@.<br>Find the times when the ball is @'+H+'@ m above the ground, and how long it stays above @'+H+'@ m.',
-   eqs:[{h:'@'+u+'t-5t^2='+H+'@',ok:true},{h:'@'+u+'t-5t^2=0@',why:'That gives the times when the ball is on the ground.'},{h:'@'+u+'('+H+')-5('+H+')^2=h@',why:'@'+H+'@ is the height @h@, not the time @t@.'}],eqHint:'Replace @h@ with the height.',from:u+'t-5t^2='+H,a,b,c,acc:DP2,keep:()=>true,
+   eqs:[{h:'@'+u+'t-5t^2='+H+'@',ok:true},{h:'@'+u+'t-5t^2=0@',why:'That gives the times when the ball is on the ground.'},{h:'@'+u+'('+H+')-5('+H+')^2=h@',why:'@'+H+'@ is the height @h@, not the time @t@.'}],pic:(t2,t1)=>{const f=t=>HubPic.num(t,2),E=u/5,top=u*u/20;return HubPic.graph({title:'The height of the ball',x:[-E*.08,E*1.12],y:[-top*.12,top*1.2],xl:'t',yl:'h',curves:[{f:t=>u*t-5*t*t,a:0,b:E,label:R('@h='+u+'t-5t^2@')}],lines:[{y:H,color:'orange',label:'h = '+H}],pts:[{x:t1,y:H,label:f(t1)+' s'},{x:t2,y:H,label:f(t2)+' s'}],bands:[{a:t1,b:t2,label:R('time above @'+H+'@ m')}],note:R('The ball passes @'+H+'@ m on the way up and again on the way down.')})},eqHint:'Replace @h@ with the height.',from:u+'t-5t^2='+H,a,b,c,acc:DP2,keep:()=>true,
    both:(t1,t2)=>({kind:'chips',col:1,h:'Why are there two answers?',opts:[{h:'The ball passes @'+H+'@ m twice: once on the way up and once on the way down.',ok:true},{h:'One of them must be rejected because it is too big.',why:'Both times are positive and the ball is in the air at both.'},{h:'There are two balls.',why:'There is only one ball.'}],hint:'Picture the path of the ball.',doneTxt:'Both are valid: up at @t='+A(Math.min(t1,t2),DP2)+'@ s and down at @t='+A(Math.max(t1,t2),DP2)+'@ s.',work:''}),
    final:(t2,t1)=>({h:'How long is the ball above @'+H+'@ m? Give your answer correct to 3 significant figures',row:['\\text{Time}=',{ans:[t2-t1,roundAcc(t2,DP2)-roundAcc(t1,DP2)],acc:SF3,w:100},'\\text{ s}'],hint:'Subtract the smaller time from the larger time.',done:'\\text{Time above }'+H+'\\text{ m}='+A(t2-t1,SF3)+'\\text{ s}',work:'\\text{Time}='+A(t2-t1,SF3)+'\\text{ s}'})})},
  medium(){const r=Math.random();

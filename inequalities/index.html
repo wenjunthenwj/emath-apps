@@ -698,6 +698,7 @@ function finishCard(q){
  else{const used=Object.values(q.help).filter(h=>h.shown).length;
   f.innerHTML=`<div class="fh"><h3>Well done!</h3><button class="btn primary" type="button">New question</button></div><p>${used?`You used “Show solution” on ${used} step${used>1?'s':''}. Try another one on your own.`:'All steps done. Try a new question or a harder level.'}</p>`;
   f.querySelector('button').onclick=newQ}
+ if(q.pic&&window.HubPic)f.insertAdjacentHTML('beforeend',HubPic.show(q.pic));
  return f;
 }
 
@@ -1170,6 +1171,9 @@ function genWord2(mode,opt){let t=null;for(let g=0;g<200&&!t;g++){t=opt.ol?NILUK
   fields:[{pre:t.ansPre,post:t.unit?' '+t.unit:'',sz:'sm',ans:t.ans,w:(x)=>!Number.isInteger(x)?'The answer must be a whole number.':!inRow(F(x),sol.row)?`${x} does not satisfy ${solH(vr,sol.row)}. Round the other way.`:`${x} works, but is it the ${t.kind==='max'?'largest':'smallest'} whole number that does?`}],
   hint:()=>`${solH(vr,sol.row)}. The ${t.kind==='max'?'largest':'smallest'} whole number that satisfies it is found by rounding ${t.kind==='max'?'down':'up'}${bd.d===1&&!sol.row.incl?` (and ${fH(bd)} itself is not allowed)`:''}.`,
   sum:()=>`${t.ansPre}${t.ans}${t.unit?' '+t.unit:''}`}));
+ q.pic=()=>{const b=bd.n/bd.d,up=sol.row.dir==='R',from=Math.max(t.ans-6,up||t.ans>9?Math.floor(b)-6:0),to=from+13;
+  return HubPic.numline({from,to,step:1,rows:[up?{a:b,b:null,ac:sol.row.incl,color:'blue',label:solH(vr,sol.row)}:{a:null,b,bc:sol.row.incl,color:'blue',label:solH(vr,sol.row)}],whole:up?{a:t.ans,b:to}:{a:Math.max(from,0),b:t.ans},
+   ring:t.ans,title:'See it on a number line',note:`The green dots are the whole numbers that work. The ${t.kind==='max'?'largest':'smallest'} one is <b>${t.ans}</b>.`,aria:'Number line with the whole numbers that work'})};
  return q}
 
 /* ---------- Sec 3: simultaneous linear inequalities ---------- */

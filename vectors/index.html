@@ -4194,7 +4194,18 @@ function renderSteps(){const out=G.parts.map((p,i)=>{const now=i===G.cur&&!G.com
  const fin=G.complete&&TEST?tFinH():G.complete?`<div class="finish"><div><h3>Question complete</h3><p>Every part is done. Try another one, or pick a different skill tab at the top.</p></div><button class="btn primary" type="button" data-act="next">Next question</button></div>`:'';
  $('steps').innerHTML=out+fin;enhanceInputs($('steps'));
  const f=$('steps').querySelector('.step.now input.box:not([disabled])');if(f&&document.activeElement&&!/^(INPUT|MATH-FIELD)$/.test(document.activeElement.tagName)&&!matchMedia('(pointer:coarse)').matches)f.focus({preventScroll:true})}
-function doneH(p){
+/* ---------- the picture of a finished part (these questions have no diagram of their own) ---------- */
+function partPic(p){const f=l=>l.c.n/l.c.d,B=G.q.basis,grid=`Going right counts ${bv(B[0])}, going up counts ${bv(B[1])}.`;
+ if(p.t==='pcheck'){const u=p.uv.map(f),v=p.vv.map(f),n=Math.hypot(...v)||1,gap=Math.max(n,Math.hypot(...u))*.35,w=p.isPar?[-v[1]/n*gap,v[0]/n*gap]:[0,0];
+  return HubPic.graph({axes:false,segs:[{a:[0,0],b:u,arrow:true,color:'blue',label:p.u.join(''),width:3},{a:w,b:[w[0]+v[0],w[1]+v[1]],arrow:true,color:'orange',label:p.v.join(''),width:3}],h:260,title:p.isPar?'See it: the arrows are parallel':'See it: the arrows are not parallel',
+   note:p.isPar?`Both arrows lie along the same direction${u[0]*v[0]+u[1]*v[1]<0?', but they point opposite ways because the scale factor is negative':', and only their lengths are different'}. ${grid}`:`Drawn from the same point, the arrows go in different directions, so neither is a multiple of the other. ${grid}`,aria:'The two vectors drawn as arrows'})}
+ if(p.t==='ccheck'){const c=p.pts.map(n=>p.pos[n].map(f)),d=[c[2][0]-c[0][0],c[2][1]-c[0][1]],e=q=>[c[q?2:0][0]+(q?.25:-.25)*d[0],c[q?2:0][1]+(q?.25:-.25)*d[1]];
+  return HubPic.graph({axes:false,segs:[{a:e(0),b:e(1),color:'blue',width:3}].concat(c.map(q=>({a:[0,0],b:q,arrow:true,color:'grey',dash:true}))),pts:c.map((q,i)=>({x:q[0],y:q[1],label:p.pts[i],color:'orange'})).concat([{x:0,y:0,label:'O',color:'ink'}]),h:300,title:`See it: ${p.pts.map(P).join(', ')} are on one straight line`,note:`The dashed arrows are the position vectors from ${P('O')}. ${grid}`,aria:'Three points on one straight line'})}
+ if(p.t==='cmp'){const h=p.h.n/p.h.d,k=p.k.n/p.k.d,H=p.P.map(l=>f(l)*h),A=p.A.map(f),[S,T]=p.name.split('');
+  return HubPic.graph({axes:false,segs:[{a:[0,0],b:H,arrow:true,color:'orange',width:3,key:`first way: ${sv('h')} = ${qH(p.h)}`},{a:[0,0],b:A,arrow:true,color:'blue',width:3,key:`second way: ${vecH(p.A)}, then ${sv('k')} = ${qH(p.k)} times (${vecH(p.D)})`},{a:A,b:H,arrow:true,color:'blue',width:3,dash:true}],pts:[{x:0,y:0,label:S,color:'ink'},{x:H[0],y:H[1],label:T,color:'green'}],h:280,title:`See it: both ways go from ${P(S)} to ${P(T)}`,note:`With these values of ${sv('h')} and ${sv('k')}, the two routes end at the same point. ${grid}`,aria:'Two routes that end at the same point'})}
+ return''}
+function doneH(p){const h=doneH0(p);return h&&window.HubPic&&['pcheck','ccheck','cmp'].includes(p.t)?h+HubPic.show(()=>partPic(p)):h}
+function doneH0(p){
  if(p.t==='expr'){if(p.auto)return`<div class="doneline">${VN(p.from+p.to)} = ${vecH(p.result)}</div><p class="help">You already found this one earlier, so it came straight from your notebook.</p>`;return workH(p.work,true)}
  if(p.t==='par'||p.t==='col')return p.concl?`<div class="doneline">${p.concl}</div>`:'';
  if(p.t==='solve')return`<div class="doneline">${sv('h')} = ${qH(G.q.unknown[p.pt].h)}, &nbsp; ${sv('k')} = ${qH(G.q.unknown[p.pt].k)}</div>`;

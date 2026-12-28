@@ -611,6 +611,13 @@ function doHint(q,c){q.help[c.i].hint=1;const s=c.step;const h=typeof s.hint==='
 function doShow(q,c){q.help[c.i].shown=1;if(TEST)tDots();c.step.solve(c)}
 function focusNow(){const i=document.querySelector('#steps .step.now m-box');if(i&&window.matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true})}
 function onFinish(q){if(TEST){tDone();return}const t=q.tab;P.solved[t]=P.solved[t]||{};P.solved[t][q.mode]=(P.solved[t][q.mode]||0)+1;save();renderTop()}
+/* the two equations drawn as lines: the solution is the point where they cross. E: [{a,b,k,h}] for ax + by = k */
+function crossPic(E,sol){
+ const s=Math.max(2.5,Math.abs(sol.x)*.55),t=Math.max(2.5,Math.abs(sol.y)*.55),X=[Math.min(0,sol.x)-s,Math.max(0,sol.x)+s],Y=[Math.min(0,sol.y)-t,Math.max(0,sol.y)+t];
+ return HubPic.graph({x:X,y:Y,curves:E.filter(e=>!near(e.b,0)).map((e,i)=>({f:x=>(e.k-e.a*x)/e.b,label:e.h,color:i?'purple':'blue'})),lines:E.filter(e=>near(e.b,0)).map(e=>({x:e.k/e.a})),
+  pts:[{x:sol.x,y:sol.y,color:'orange',label:`(${HubPic.frac(sol.x)}, ${HubPic.frac(sol.y)})`}],title:'See it: the two lines cross at the solution',
+  note:`Each equation is a straight line. The point (${sH(sol.x)}, ${sH(sol.y)}) is on both lines, so ${v('x')} = ${sH(sol.x)} and ${v('y')} = ${sH(sol.y)} satisfy both equations.`,aria:'Two straight lines crossing at the solution'});
+}
 function finishCard(q){
  const f=el('div','finish');
  if(TEST){f.innerHTML=`<div class="fh"><h3 class="tfin"></h3><button class="btn primary tNext" type="button">Next question</button></div><p class="tfinp"></p>`;f.querySelector('.tNext').onclick=tNextOpen;tFinBox(f)}
@@ -618,6 +625,7 @@ function finishCard(q){
   f.innerHTML=`<div class="fh"><h3>Well done!</h3><button class="btn primary" type="button">New question</button></div><p>${used?`You used “Show solution” on ${used} step${used>1?'s':''}. Try another one on your own.`:'All steps done. Try a new question or a harder level.'}</p>`;
   f.querySelector('button').onclick=newQ}
  if(q.finalHtml){const w=el('div','work',q.finalHtml());f.appendChild(w)}
+ if(q.pic&&window.HubPic)f.insertAdjacentHTML('beforeend',HubPic.show(q.pic));
  return f;
 }
 
@@ -926,7 +934,7 @@ function genElim(mode){
  const sol=solve2(E[0],E[1]);
  const q={key:E.map(eqH).join('|'),src,E0:E,W:E.map(e=>Object.assign({},e)),sol,ev:null,order:[0,1],op:null,flip:[0,0,0],res:null,val:null,stage:'',mul:null,
   title:'Solve by elimination',prompt:`<p>Use the elimination method to solve the simultaneous equations</p><div class="eqs">${E.map(e=>`<span>${eqH(e)}<span class="lb">${e.lab}</span></span>`).join('')}</div>`,
-  board:b=>elimBoard(b,q),steps:[],finalHtml:()=>elimFinal(q)};
+  board:b=>elimBoard(b,q),steps:[],finalHtml:()=>elimFinal(q),pic:()=>crossPic(E.map(e=>({a:e.a,b:e.b,k:e.k,h:eqH(e)+' '+e.lab})),sol)};
  if(mode==='hard'){q.steps.push(chipStep({title:'Which letter will you eliminate?',skill:'Choosing which letter to eliminate',
    lead:`No letter has coefficients of the same size yet, so you will multiply (or divide) first. Either letter works. Tip: pick the one with the smaller LCM, or with different signs (then you can add).`,
    hint:()=>{const E1=E[0],E2=E[1];return `Coefficients of ${v('x')}: ${nH(E1.a)} and ${nH(E2.a)} (LCM ${lcm(E1.a,E2.a)}). Coefficients of ${v('y')}: ${nH(E1.b)} and ${nH(E2.b)} (LCM ${lcm(E1.b,E2.b)}).`},
@@ -1106,6 +1114,7 @@ function genSub(mode){
  const q={key:eqs.map(eqTxt).join('|'),src,orig:eqs.map(cloneEq),eqs,sol,stage:'',se:null,sv:null,hist:[],toast:'',xval:null,
   title:'Solve by substitution',prompt:`<p>Use the substitution method to solve</p><div class="eqs">${eqs.map(e=>`<span>${eqTxt(e)}<span class="lb">${e.lab}</span></span>`).join('')}</div>`,
   board:b=>subBoard(b,q),steps:[chooseSubjStep(),subjStep(),substStep(),expandStep(),solveStep(),backStep()],
+  pic:()=>crossPic(q.orig.map(e=>{const cf=vr=>e.L.filter(t=>t.v===vr).reduce((s,t)=>s+t.c,0)-e.R.filter(t=>t.v===vr).reduce((s,t)=>s+t.c,0);return{a:cf('x'),b:cf('y'),k:-cf(''),h:eqTxt(e)+' '+e.lab}}),sol),
   finalHtml:()=>`<div class="ln fin">∴ ${v('x')} = ${sH(sol.x)}, ${v('y')} = ${sH(sol.y)}</div>`+q.orig.map(e=>{const ev=s=>s.reduce((a,t)=>a+t.c*(t.v?sol[t.v]:1),0);return `<div class="ln"><span class="lbl">Check ${e.lab}:</span> ${sH(ev(e.L))} = ${sH(ev(e.R))} ✓</div>`}).join('')};
  return q;
 }
