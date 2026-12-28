@@ -31,10 +31,10 @@
 
   /* ---------- labels ---------- */
   var SERIF = '"KaTeX_Main","STIX Two Text","Cambria Math",Georgia,"Times New Roman",serif';
-  function chw(c) { return /[.,()|:;'il ]/.test(c) ? 0.3 : /[rstfj]/.test(c) ? 0.37 : /[A-ZπΣ=+−<>≤≥≈×°%θ]/.test(c) ? 0.62 : /[mw]/.test(c) ? 0.75 : 0.5; }
+  function chw(c) { return /[.,()|:;'il ]/.test(c) ? 0.3 : /[rstfj]/.test(c) ? 0.37 : /[πΣ=+−<>≤≥≈×°%θ]/.test(c) ? 0.62 : /[MW]/.test(c) ? 0.92 : /[A-Z]/.test(c) ? 0.7 : /[mw]/.test(c) ? 0.8 : 0.5; }
   function runs(t) {     // [{t, it, sup, fr:[n,d]}]
     var out = [], i = 0, prev = '';
-    t = String(t);
+    t = String(t).replace(/-(?=[\d.{])/g, '−');
     while (i < t.length) {
       var c = t[i], m;
       if ((m = /^\{([^|{}]*)\|([^{}]*)\}/.exec(t.slice(i)))) { out.push({ fr: [m[1], m[2]] }); i += m[0].length; prev = '0'; continue; }
@@ -134,6 +134,16 @@
         if (cy.length) { var lo = Math.min.apply(0, cy), hi = Math.max.apply(0, cy), d = Math.max(Y[1] - Y[0], 1e-6); if (ys.length < 2 || Y[1] - Y[0] < 1e-6) d = hi - lo; Y = [Math.max(Math.min(lo, Y[0]), Y[0] - d * 0.35), Math.min(Math.max(hi, Y[1]), Y[1] + d * 0.35)]; }
       }
     }
+    if (axes) [X, Y].forEach(function (Z, zi) {   // the axes are drawn where they really are: bring 0 into view when it is near
+      if (zi && o.y0off) return; var d = Z[1] - Z[0]; if (Z[0] > 0 && Z[0] < d * 1.5) Z[0] = -d * 0.06; else if (Z[1] < 0 && -Z[1] < d * 1.5) Z[1] = d * 0.06;
+    });
+    if (!axes) {   // room for the labels of upright sides at the left and right edges
+      var xl0 = Math.min.apply(0, xs), xr0 = Math.max.apply(0, xs), near = (xr0 - xl0) * 0.05;
+      segs.forEach(function (s) {
+        if (!s.label || Math.abs(s.a[0] - s.b[0]) > Math.abs(s.a[1] - s.b[1])) return; var m = (s.a[0] + s.b[0]) / 2, w = Math.min(130, measure(s.label, 15).w + 14);
+        if (m > xr0 - near) R = Math.max(R, w); if (m < xl0 + near) L = Math.max(L, w);
+      });
+    }
     if (o.equal || !axes) {
       var sx = (X[1] - X[0]) / (W - L - R), sy = (Y[1] - Y[0]) / (H - T - B), k0 = Math.max(sx, sy);
       if (!axes) { H = Math.min(H, Math.max(110, Math.ceil((Y[1] - Y[0]) / k0 + T + B))); sy = (Y[1] - Y[0]) / (H - T - B); k0 = Math.max(sx, sy); }
@@ -144,6 +154,7 @@
     var s = '', id = 'hp' + Math.random().toString(36).slice(2, 8), busy = [], placed = [];
     s += '<defs><clipPath id="' + id + '"><rect x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '"/></clipPath></defs>';
     function arrow(x1, y1, x2, y2, c, w) { var a = Math.atan2(y2 - y1, x2 - x1), z = 6 + w * 1.6; return '<path d="M' + n1(x2) + ' ' + n1(y2) + 'L' + n1(x2 - z * Math.cos(a - 0.42)) + ' ' + n1(y2 - z * Math.sin(a - 0.42)) + 'L' + n1(x2 - z * Math.cos(a + 0.42)) + ' ' + n1(y2 - z * Math.sin(a + 0.42)) + 'Z" fill="' + c + '"/>'; }
+    var offX = X[0] > 0 || X[1] < 0, offY = Y[0] > 0 || Y[1] < 0;
     var ax0 = Math.min(Math.max(PX(0), L), W - R), ay0 = Math.min(Math.max(PY(0), T), H - B);
     if (axes) {
       var dx = o.pi ? Math.PI * (X[1] - X[0] > 9 ? 1 : 0.5) : o.deg ? (X[1] - X[0] > 200 ? 90 : 30) : (o.dx || step(X[1] - X[0], 9)), dy = o.dy || step(Y[1] - Y[0], 7), g = '', t = '', i, v;
@@ -155,6 +166,9 @@
       for (i = Math.ceil(Y[0] / dy - 1e-9); i * dy <= Y[1] + 1e-9; i++) { v = i * dy; g += 'M' + L + ' ' + n1(PY(v)) + 'H' + (W - R); if (!i) continue; if (ax0 - L < 24 && ax0 > L + 1) t += label(ax0 + 6, PY(v), num(v, 6), 12, COL.grey, 'start'); else t += label(ax0 - 6, PY(v), num(v, 6), 12, COL.grey, 'end'); placed.push([ax0 - 28, PY(v) - 7, ax0 - 4, PY(v) + 7]); }
       s += '<path d="' + g + '" stroke="#e3eaf2" stroke-width="1" fill="none"/>';
       s += '<path d="M' + (L - 6) + ' ' + n1(ay0) + 'H' + (W - R + 8) + 'M' + n1(ax0) + ' ' + (H - B + 6) + 'V' + (T - 8) + '" stroke="#334155" stroke-width="1.6" fill="none"/>' + arrow(0, ay0, W - R + 12, ay0, '#334155', 1) + arrow(ax0, T, ax0, T - 12, '#334155', 1);
+      // a zigzag near the corner: this scale does not start from 0
+      if (offY) s += '<path d="M' + n1(ax0) + ' ' + (H - B - 5) + 'l-6 -4l12 -7l-6 -4" fill="none" stroke="#fff" stroke-width="6"/><path d="M' + n1(ax0) + ' ' + (H - B) + 'v-5l-6 -4l12 -7l-6 -4v-4" fill="none" stroke="#334155" stroke-width="1.6"/>';
+      if (offX) s += '<path d="M' + (L + 5) + ' ' + n1(ay0) + 'l4 -6l7 12l4 -6" fill="none" stroke="#fff" stroke-width="6"/><path d="M' + L + ' ' + n1(ay0) + 'h5l4 -6l7 12l4 -6h4" fill="none" stroke="#334155" stroke-width="1.6"/>';
       s += (measure(o.xl || 'x', 15).w > 13 ? label(W - 1, ay0 - 15, o.xl, 15, COL.ink, 'end') : label(W - 7, ay0 - 1, o.xl || 'x', 15)) + label(ax0 + 10, 9, o.yl || 'y', 15, COL.ink, 'start') + (X[0] <= 0 && Y[0] <= 0 ? label(ax0 - 8, ay0 + 12, 'O', 12, COL.grey) : '');
       s += t;
     }
@@ -169,17 +183,25 @@
     // guide lines
     (o.lines || []).forEach(function (l) {
       var c = col(l.color || 'grey'), v = l.x != null; s += '<path d="' + (v ? 'M' + n1(PX(l.x)) + ' ' + T + 'V' + (H - B) : 'M' + L + ' ' + n1(PY(l.y)) + 'H' + (W - R)) + '" stroke="' + c + '" stroke-width="2" stroke-dasharray="7 5" fill="none"/>';
+      if (l.label && !v) { var lm = measure(l.label, 15); placed.push([W - R - 4 - lm.w, PY(l.y) - 20, W - R - 4, PY(l.y) - 2]); }
       if (v) for (var q = T; q < H - B; q += 8) busy.push([PX(l.x), q]); else for (q = L; q < W - R; q += 8) busy.push([q, PY(l.y)]);
     });
     // curves
     var keys = [];
     curves.forEach(function (c, ci) {
       var d = '', pen = false, last = null, N = 400, C = col(c.color, ci), a = Math.max(X[0], c.a == null ? -1e99 : c.a), b = Math.min(X[1], c.b == null ? 1e99 : c.b), hh = Y[1] - Y[0];
+      var inV = function (v) { return isFinite(v) && v <= Y[1] + hh * 3 && v >= Y[0] - hh * 3; }, px = null;
+      var pt = function (x, y) { d += (pen ? 'L' : 'M') + n1(PX(x)) + ' ' + n1(PY(y)); pen = true; };
+      var edge = function (g, z, ok) { for (var q = 0; q < 40; q++) { var m = (g + z) / 2; if (ok(m)) g = m; else z = m; } return g; };   // last good x between g (good) and z (not)
       for (var j = 0; j <= N; j++) {
-        var x = a + (b - a) * j / N, y = c.f(x);
-        if (!isFinite(y) || y > Y[1] + hh * 3 || y < Y[0] - hh * 3) { pen = false; last = null; continue; }
-        if (last != null && Math.abs(y - last) > hh * 1.5 && (y > Y[1] || y < Y[0] || last > Y[1] || last < Y[0]) && y * last < 0) pen = false;   // an asymptote, not a curve
-        d += (pen ? 'L' : 'M') + n1(PX(x)) + ' ' + n1(PY(y)); pen = true; last = y; if (j % 2 === 0 && y <= Y[1] && y >= Y[0]) busy.push([PX(x), PY(y)]);
+        var x = a + (b - a) * j / N, y = c.f(x), ok = inV(y), e1, e2;
+        if (!ok) { if (px != null) { e1 = edge(px, x, function (t) { return inV(c.f(t)); }); pt(e1, c.f(e1)); } pen = false; last = px = null; continue; }
+        if (px == null && j) { e1 = edge(x, x - (b - a) / N, function (t) { return inV(c.f(t)); }); pt(e1, c.f(e1)); }
+        else if (px != null && Math.abs(y - last) > hh * 1.5 && (y > Y[1] || y < Y[0] || last > Y[1] || last < Y[0]) && y * last < 0) {   // an asymptote, not a curve
+          e1 = last; e2 = edge(px, x, function (t) { return c.f(t) * e1 > 0; }); pt(e2, Math.max(Y[0] - hh, Math.min(Y[1] + hh, c.f(e2)))); pen = false;
+          e2 = edge(x, px, function (t) { return c.f(t) * y > 0; }); pt(e2, Math.max(Y[0] - hh, Math.min(Y[1] + hh, c.f(e2))));
+        }
+        pt(x, y); last = y; px = x; if (j % 2 === 0 && y <= Y[1] && y >= Y[0]) busy.push([PX(x), PY(y)]);
       }
       s += '<path clip-path="url(#' + id + ')" d="' + d + '" fill="none" stroke="' + C + '" stroke-width="' + (c.width || 3) + '" stroke-linejoin="round"' + (c.dash ? ' stroke-dasharray="8 5"' : '') + '/>';
       if (c.label) keys.push({ c: C, h: c.label, dash: c.dash });
@@ -226,6 +248,7 @@
       if (!q.label) return; var x1 = PX(q.a[0]), y1 = PY(q.a[1]), x2 = PX(q.b[0]), y2 = PY(q.b[1]), l = Math.hypot(x2 - x1, y2 - y1) || 1, M = measure(q.label, 15), nx = (y2 - y1) / l, ny = -(x2 - x1) / l;
       var d = 7 + Math.abs(nx) * M.w / 2 + Math.abs(ny) * M.h / 2, sd = q.side || 0, mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
       if (!sd) { var sc = [1, -1].map(function (z) { var c0 = mx + nx * d * z, c1 = my + ny * d * z, n = 0; busy.forEach(function (b) { if (Math.abs(b[0] - c0) < M.w / 2 && Math.abs(b[1] - c1) < M.h / 2) n++; }); placed.forEach(function (b) { if (b[0] < c0 + M.w / 2 && b[2] > c0 - M.w / 2 && b[1] < c1 + M.h / 2 && b[3] > c1 - M.h / 2) n += 8; }); if (c0 - M.w / 2 < 0 || c0 + M.w / 2 > W || c1 < 8 || c1 > H - 8) n += 50; return n; }); sd = sc[0] <= sc[1] ? 1 : -1; }
+      mx = Math.min(Math.max(mx + nx * d * sd, M.w / 2 + 3), W - M.w / 2 - 3) - nx * d * sd;
       s += label(mx + nx * d * sd, my + ny * d * sd, q.label, 15, col(q.color || 'ink', qi)); placed.push([mx + nx * d * sd - M.w / 2, my + ny * d * sd - M.h / 2, mx + nx * d * sd + M.w / 2, my + ny * d * sd + M.h / 2]);
     });
     (o.lines || []).forEach(function (l) { if (!l.label) return; var M = measure(l.label, 15); if (l.x != null) s += label(Math.min(Math.max(PX(l.x) + 7, 2), W - M.w - 2), H - B - 10, l.label, 15, col(l.color || 'grey'), 'start'); else s += label(W - R - 4, PY(l.y) - 11, l.label, 15, col(l.color || 'grey'), 'end'); });
@@ -286,7 +309,7 @@
     if (o.tp) pts.push({ x: h, y: k, label: o.tpLabel || '(' + fmt(h) + ', ' + fmt(k) + ')', color: 'purple' });
     var ex = Math.abs(k) || Math.abs(a) * half * half * 0.5;
     var Y = o.y || (a > 0 ? [Math.min(k, 0) - ex * 0.25, Math.max(k, 0) + ex * (rs.length === 2 ? 0.8 : 1.4)] : [Math.min(k, 0) - ex * (rs.length === 2 ? 0.8 : 1.4), Math.max(k, 0) + ex * 0.25]);
-    return graph(Object.assign({ x: X, y: Y, xl: v, yl: 'y' }, o, { curves: [{ f: f, label: o.label }].concat(o.curves || []), pts: pts.concat(o.pts || []) }));
+    return graph(Object.assign({ x: X, y: Y, xl: v, yl: v === 'y' ? 'z' : 'y' }, o, { curves: [{ f: f, label: o.label }].concat(o.curves || []), pts: pts.concat(o.pts || []) }));
   }
   window.HubPic = { graph: graph, numline: numline, dots: dots, quad: quad, num: num, frac: frac, show: show, col: COL };
 })();

@@ -545,13 +545,15 @@ function renderPaper(pp){pp=pp||$('.paper');if(!pp)return;pp.innerHTML='';
 /* the picture of a finished part: its own pic, or the graph of the quadratic it solved */
 function partPic(part){if(!part.done||!window.HubPic)return '';const all=qDone(Q);// a picture that would give a later part away waits until the whole question is done
  return HubPic.show(()=>{if(part.pic)return part.picEnd&&!all?'':part.pic();if(!all)return '';if(part.graph||Q.G||part.steps.some(s=>s.kind==='sketch'))return '';
-  for(let i=Q.parts.indexOf(part);i>=0;i--){const st=Q.parts[i].steps,s=st.find(x=>x.qd);if(s)return quadPic(s.qd,st.find(x=>x.keep));const t=st.find(x=>x.qc);if(t)return tpPic(t.qc.b,t.qc.c,t.qc.v)}return ''})}
-function quadPic({a,b,c,v},rej){const D=b*b-4*a*c;if(D<0)return HubPic.quad(a,b,c,{v,label:R('@y='+poly(a,b,c,v)+'@')});const rs=[-1,1].map(s=>(-b+s*Math.sqrt(D))/(2*a)).sort((p,q)=>p-q),f=r=>HubPic.num(r,2),t=r=>{const d=+r.toFixed(2);return (near(d,r)?'=':'\\approx')+T(d)};
- return HubPic.quad(a,b,c,{v,fmt:f,title:'What the solutions look like',label:R('@y='+poly(a,b,c,v)+'@'),aria:'Graph of the quadratic with its solutions marked on the '+v+'-axis',reject:rej?r=>!rej.keep(r):null,
-  note:R('The solutions are where the curve cuts the @'+v+'@-axis, because @y=0@ there: @'+v+t(rs[0])+'@ and @'+v+t(rs[1])+'@.')})}
+  for(let i=Q.parts.indexOf(part);i>=0;i--){const st=Q.parts[i].steps,s=st.find(x=>x.qd);if(s)return quadPic(s.qd,st.find(x=>x.keep),(st.flatMap(x=>x.row||[]).find(r=>r&&r.grp==='r')||{}).acc);const t=st.find(x=>x.qc);if(t)return tpPic(t.qc.b,t.qc.c,t.qc.v)}return ''})}
+/* the upright axis: y, or z when the unknown itself is y */
+const vy=v=>v==='y'?'z':'y';
+function quadPic({a,b,c,v},rej,acc){const D=b*b-4*a*c;if(D<0)return HubPic.quad(a,b,c,{v,label:R('@'+vy(v)+'='+poly(a,b,c,v)+'@')});const rs=[-1,1].map(s=>(-b+s*Math.sqrt(D))/(2*a)).sort((p,q)=>p-q),f=r=>{const s=HubPic.num(r,4);return acc&&Math.abs(+r.toFixed(4)-r)>1e-9?accStr(r,acc).replace('-','−'):Math.abs(+r.toFixed(4)-r)<1e-9?s:HubPic.num(r,2)},t=r=>(Math.abs(+r.toFixed(4)-r)<1e-9?'=':'\\approx')+f(r).replace('−','-');
+ return HubPic.quad(a,b,c,{v,fmt:f,title:'What the solutions look like',label:R('@'+vy(v)+'='+poly(a,b,c,v)+'@'),aria:'Graph of the quadratic with its solutions marked on the '+v+'-axis',reject:rej?r=>!rej.keep(r):null,
+  note:R('The solutions are where the curve cuts the @'+v+'@-axis, because @'+vy(v)+'=0@ there: @'+v+t(rs[0])+'@ and @'+v+t(rs[1])+'@.')})}
 /* completed square: the turning point on the graph */
-function tpPic(b,c,v,a){a=a||1;const h=-b/(2*a),k=c-b*b/(4*a);return HubPic.quad(a,b,c,{v,title:'What the completed square tells you',label:R('@y='+poly(a,b,c,v)+'='+(a<0?'-':'')+sqB(FF(new F(b*2,4*a)),v)+(near(k,0)?'':sg(new F(Math.round(k*4),4)))+'@'),tp:1,fmt:HubPic.frac,lines:[{x:h,color:'purple'}],
-  note:R((a>0?'The square is never negative, so @y@ is least':'Taking away a square never adds, so @y@ is greatest')+' when the bracket is @0@. The turning point is at @'+v+'='+new F(Math.round(h*4),4).tex()+'@, where @y='+new F(Math.round(k*4),4).tex()+'@.')})}
+function tpPic(b,c,v,a){a=a||1;const h=-b/(2*a),k=c-b*b/(4*a);return HubPic.quad(a,b,c,{v,title:'What the completed square tells you',label:R('@'+vy(v)+'='+poly(a,b,c,v)+'='+(a<0?'-':'')+sqB(FF(new F(b*2,4*a)),v)+(near(k,0)?'':sg(new F(Math.round(k*4),4)))+'@'),tp:1,fmt:HubPic.frac,lines:[{x:h,color:'purple'}],
+  note:R((a>0?'The square is never negative, so @'+vy(v)+'@ is least':'Taking away a square never adds, so @'+vy(v)+'@ is greatest')+' when the bracket is @0@. The turning point is at @'+v+'='+new F(Math.round(h*4),4).tex()+'@, where @'+vy(v)+'='+new F(Math.round(k*4),4).tex()+'@.')})}
 function renderSteps(box){box=box||$('.steps');if(!box)return;box.innerHTML='';
  if(!TEST){const nb=el('div','newq');nb.innerHTML='<span></span>';const b=el('button','btn','New question');b.type='button';b.onclick=()=>{fresh();};nb.appendChild(b);box.appendChild(nb)}
  const part=Q.parts[VIEW];const cur=VIEW===Q.pi?curStep():null;

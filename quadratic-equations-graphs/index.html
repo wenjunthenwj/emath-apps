@@ -595,10 +595,12 @@ const PT=s=>R(s);// typeset text, for places where R means something else
 function partPic(part){if(!part.done||!window.HubPic)return '';const all=qDone(Q);// a picture that would give a later part away waits until the whole question is done
  return HubPic.show(()=>{if(part.pic)return part.picEnd&&!all?'':part.pic();if(!all)return '';if(part.graph||Q.G||part.steps.some(s=>s.kind==='sketch'))return '';
   for(let i=Q.parts.indexOf(part);i>=0;i--){const st=Q.parts[i].steps,s=st.find(x=>x.qd);if(s)return quadPic(s.qd,st.find(x=>x.good!=null))}return ''})}
-function quadPic({a,b,c,v},rej){const D=b*b-4*a*c,eq='y='+poly(a,b,c,v),rs=[-1,1].map(s=>(-b+s*Math.sqrt(Math.max(0,D)))/(2*a)).sort((p,q)=>p-q);const ts=rs.map(r=>TF2(r));
+/* the upright axis: y, or z when the unknown itself is y */
+const vy=v=>v==='y'?'z':'y';
+function quadPic({a,b,c,v},rej){const D=b*b-4*a*c,eq=vy(v)+'='+poly(a,b,c,v),rs=[-1,1].map(s=>(-b+s*Math.sqrt(Math.max(0,D)))/(2*a)).sort((p,q)=>p-q);const ts=rs.map(r=>TF2(r));
  return HubPic.quad(a,b,c,{v,title:'What the solutions look like',label:R('@'+eq+'@'),aria:'Graph of the quadratic with its solutions marked on the '+v+'-axis',reject:rej?r=>!near(r,rej.good):null,
   note:near(D,0)?R('The curve <b>touches</b> the @'+v+'@-axis once, at @'+v+'='+ts[0]+'@. That is why there is only one solution.')
-   :R('The solutions are where the curve cuts the @'+v+'@-axis, because @y=0@ there: @'+v+'='+ts[0]+'@ and @'+v+'='+ts[1]+'@.'+(rej?' Only @'+v+'='+T(rej.good)+'@ fits this question.':''))})}
+   :R('The solutions are where the curve cuts the @'+v+'@-axis, because @'+vy(v)+'=0@ there: @'+v+'='+ts[0]+'@ and @'+v+'='+ts[1]+'@.'+(rej?' Only @'+v+'='+T(rej.good)+'@ fits this question.':''))})}
 function TF2(x){for(let d=1;d<=60;d++){const n=x*d;if(near(n,Math.round(n)))return new F(Math.round(n),d).tex()}return T(+x.toFixed(2))}
 function renderSteps(box){box=box||$('.steps');if(!box)return;box.innerHTML='';
  if(!TEST){const nb=el('div','newq');nb.innerHTML='<span></span>';const b=el('button','btn','New question');b.type='button';b.onclick=()=>{fresh();};nb.appendChild(b);box.appendChild(nb)}
@@ -1402,7 +1404,7 @@ const ZPP_GEN={
    const P=[[5,3,'x','textbook Worked Example 3(a)'],[3,2,'x','textbook Practise Now 3 Q1(a)'],[10,5,'n','textbook Practise Now 3 Q1(b)'],[2,1,'b','textbook Exercise 5A Q4(b)'],[11,1,'c','textbook Exercise 5A Q4(c)']];const [p,q,v,src]=pick(P);const a=p*p,c=-q*q;
    return {title:'Difference of two squares',src:SRC(src),text:'',parts:[
     {lab:'(a)',text:'Solve @'+poly(a,0,c,v)+'=0@.',steps:solveSteps(a,0,c,v)},
-    {lab:'(b)',text:'Explain why @'+poly(a,0,-c,v)+'=0@ has no real solutions.',steps:[{kind:'chips',h:'Explain',col:true,opts:[{h:'@'+v+'^2\\ge0@ for every real @'+v+'@, so @'+poly(a,0,-c,v)+'\\ge'+(-c)+'@. It can never equal @0@.',ok:true},{h:'Because @'+(-c)+'@ is not a perfect square.',why:'@'+(-c)+'@ is a perfect square. The problem is the plus sign.'},{h:'Because the equation has two equal solutions.',why:'It has no solutions at all.'}],hint:'Can a square ever be negative?',doneTxt:'@'+poly(a,0,-c,v)+'\\ge'+(-c)+'>0@, so there are no real solutions.',work:v+'^2\\ge0\\Rightarrow '+poly(a,0,-c,v)+'>0'}],pic:()=>HubPic.quad(a,0,-c,{v,title:'Why there are no solutions',label:PT('@y='+poly(a,0,-c,v)+'@'),tp:1,note:PT('The lowest point is @(0,\\ '+(-c)+')@, above the @'+v+'@-axis. The curve never reaches @y=0@.')})}]}}
+    {lab:'(b)',text:'Explain why @'+poly(a,0,-c,v)+'=0@ has no real solutions.',steps:[{kind:'chips',h:'Explain',col:true,opts:[{h:'@'+v+'^2\\ge0@ for every real @'+v+'@, so @'+poly(a,0,-c,v)+'\\ge'+(-c)+'@. It can never equal @0@.',ok:true},{h:'Because @'+(-c)+'@ is not a perfect square.',why:'@'+(-c)+'@ is a perfect square. The problem is the plus sign.'},{h:'Because the equation has two equal solutions.',why:'It has no solutions at all.'}],hint:'Can a square ever be negative?',doneTxt:'@'+poly(a,0,-c,v)+'\\ge'+(-c)+'>0@, so there are no real solutions.',work:v+'^2\\ge0\\Rightarrow '+poly(a,0,-c,v)+'>0'}],pic:()=>HubPic.quad(a,0,-c,{v,title:'Why there are no solutions',label:PT('@'+vy(v)+'='+poly(a,0,-c,v)+'@'),tp:1,note:PT('The lowest point is @(0,\\ '+(-c)+')@, above the @'+v+'@-axis. The curve never reaches @'+vy(v)+'=0@.')})}]}}
   const R=randQuad({k:[1,1,1,2,3]});const v=pick(['x','x','y','p','t']);
   return {title:'Solve by factorisation',src:'Practice question',text:'Solve the equation @'+poly(R.a,R.b,R.c,v)+'=0@.',parts:[{lab:'',steps:solveSteps(R.a,R.b,R.c,v)}]}},
  hard(){const r=Math.random();
