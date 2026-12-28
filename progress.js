@@ -116,6 +116,25 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
 
+  // Answer boxes: the box jumps out of a power after its first digit, so x^1/2 used to give x¹ over 2.
+  // Typing / (or tapping the fraction key) straight after a power of 1 goes back in: the fraction is the power.
+  // (x^-1/2 stays in the power by itself, and x^3/3 is still x³ over 3.)
+  function halfPower(mf) {
+    try {
+      if (mf.readOnly || !mf.selectionIsCollapsed) return;
+      if (/\^(1|\{1\})$/.test(mf.getValue(0, mf.position, 'latex'))) mf.executeCommand('moveToPreviousChar');
+    } catch (e) {}
+  }
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (e.key === '/' && t && t.tagName === 'MATH-FIELD' && !e.ctrlKey && !e.metaKey && !e.altKey) halfPower(t);
+  }, true);
+  if (window.customElements) customElements.whenDefined('math-field').then(function () {
+    var P = customElements.get('math-field').prototype, run = P.executeCommand, ins = P.insert, F = /^\\frac\{#[@0]\}/;
+    P.executeCommand = function (c) { if (Array.isArray(c) && c[0] === 'insert' && F.test(c[1])) halfPower(this); return run.apply(this, arguments); };
+    P.insert = function (s) { if (F.test(s)) halfPower(this); return ins.apply(this, arguments); };
+  });
+
   // Square roots written as √(...) in an app's text: draw a real radical with a bar over the whole expression
   function radHTML(h) {
     var out = '', i = 0, changed = false;
