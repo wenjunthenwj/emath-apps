@@ -33,7 +33,7 @@ The game is served by GitHub Pages from the default branch, like the other apps.
 3. As soon as students join they appear in the town and can **walk around and explore** while everyone else joins. Battles stay locked until you start.
 4. Click **▶ Start game** when you're ready. It works with just 1 student.
 5. The teacher screen shows the whole town live (in the lobby too), a leaderboard, and the battles happening now.
-6. Click **End room** twice at the end. This deletes everything for that room.
+6. Click **End room** twice at the end. This deletes everything for that room. If you forget, the room closes by itself **24 hours** after it was created: nobody can join it any more, and its data is deleted then if someone still has the game open (within about 30 seconds), or else the next time you or any student who was in it opens the game. The number is `ROOM_HOURS` in `index.html` and `86400000` (milliseconds) in the rules; change both.
 
 ## How students play
 - **Walk** with the arrow keys (or W A S D).
@@ -88,7 +88,7 @@ Both players in a battle share the same random `seed`, so they get identical que
 
 ## What the security rules protect, in plain words
 - Only signed-in players can read anything, and only if they know the room code.
-- Only the teacher who created a room can change its settings, remove players, or delete it.
+- Only the teacher who created a room can change its settings, remove players, or delete it. Once a room is 24 hours old, any signed-in player can delete it, and nobody can join it.
 - Students can only change their own name, character, score and position.
 - Only the players in a battle can write to it. Each question's winner can be set **once**, and only to yourself, so nobody can steal a point after someone else answered first.
 - Values must be the right type and size, so nobody can stuff junk into the database.

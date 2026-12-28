@@ -220,7 +220,7 @@ canvas.portrait{width:40px;height:40px;border-radius:50%;flex:none;image-renderi
   </form>
   <div class="card">
    <h2>I'm the teacher</h2>
-   <p class="sub">Create a room and put this screen on the projector. Students join with the code.</p>
+   <p class="sub">Create a room and put this screen on the projector. Students join with the code. A room closes by itself after 24 hours.</p>
    <button class="btn wide" id="createBtn" disabled>Create a room</button>
    <button class="btn ghost wide" id="resumeBtn" hidden></button>
    <div id="hostMsg" class="msg err" hidden></div>
@@ -328,6 +328,7 @@ const db = getDatabase(app);
    GAME SETTINGS (safe to change)
    ===================================================================== */
 const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";  // no I, L, O, 0, 1 (easy to mix up)
+const ROOM_HOURS = 24;             // a room nobody ended closes and is deleted after this long (the same number is in database.rules.json)
 const MAX_PLAYERS = 45;            // 40 students plus a little spare
 const SHOW_STUDENT_LEADERBOARD = true;
 const INVITE_SECONDS = 20;         // how long a challenge waits for an answer
@@ -370,6 +371,31 @@ function friendlyError(e) {
 let serverOffset = 0;
 onValue(ref(db, ".info/serverTimeOffset"), s => { serverOffset = s.val() || 0; });
 const now = () => Date.now() + serverOffset;
+
+/* ---------- Rooms are temporary ----------
+   ROOM_HOURS after it was created, a room counts as ended for everyone in it, and it is deleted by the
+   teacher's page or by anyone who was in it, the next time they open the game. */
+const CLOSED = `This room has closed. Rooms last ${ROOM_HOURS} hours.`;
+const roomExpired = meta => !!meta && now() - meta.createdAt > ROOM_HOURS * 3600e3;
+const myRooms = () => { try { return JSON.parse(localStorage.getItem("mb-rooms") || "[]"); } catch { return []; } };
+const keepRooms = l => { try { localStorage.setItem("mb-rooms", JSON.stringify(l)); } catch { /* storage is off */ } };
+function rememberRoom(code) { keepRooms([code, ...myRooms().filter(c => c !== code)].slice(0, 30)); }
+async function deleteOldRooms() {   // rooms this computer has been in: teacher or student, whoever opens the game first
+  try {
+    for (const code of myRooms()) {
+      if (code === state.code) continue;
+      const meta = (await get(ref(db, `rooms/${code}/meta`))).val();
+      if (meta && !roomExpired(meta)) continue;
+      if (meta) try { await remove(ref(db, `rooms/${code}`)); } catch { continue; }   // refused until the newest rules are published: try again next time
+      keepRooms(myRooms().filter(c => c !== code));
+    }
+  } catch (e) { console.warn("old rooms", e.code || e); }
+}
+setInterval(() => {
+  if (!state.code || !roomExpired(state.meta)) return;
+  leaveToHome(CLOSED);
+  deleteOldRooms();
+}, 30000);
 
 /* ---------- App state ---------- */
 const state = { uid: null, role: null, code: null, meta: null, players: {}, pos: {}, battles: {}, unsub: [] };
@@ -577,15 +603,17 @@ signInAnonymously(auth).catch(e => { show("Home"); showMsg($("hostMsg"), friendl
 let booted = false;
 async function boot() {
   if (booted) return; booted = true;
+  setTimeout(deleteOldRooms, 3000);
   const params = new URLSearchParams(location.search);
   if (params.get("room")) $("joinCode").value = cleanCode(params.get("room"));
   const saved = JSON.parse(sessionStorage.getItem("mb-player") || "null");
-  if (saved) { try { if (await joinRoom(saved.code, saved.name, true)) return; } catch {} sessionStorage.removeItem("mb-player"); }
+  if (saved) { try { if (await joinRoom(saved.code, saved.name, true)) return; showMsg($("joinMsg"), `You are no longer in room ${saved.code}. It may have closed.`, "info"); } catch {} sessionStorage.removeItem("mb-player"); }
   const hosted = localStorage.getItem("mb-host");
   if (hosted) {
     try {
       const meta = (await get(roomRef(hosted, "meta"))).val();
-      if (meta && meta.hostUid === state.uid) { $("resumeBtn").textContent = `Go back to room ${hosted}`; $("resumeBtn").hidden = false; }
+      if (roomExpired(meta) && meta.hostUid === state.uid) { await remove(roomRef(hosted)); localStorage.removeItem("mb-host"); }
+      else if (meta && meta.hostUid === state.uid) { $("resumeBtn").textContent = `Go back to room ${hosted}`; $("resumeBtn").hidden = false; }
       else localStorage.removeItem("mb-host");
     } catch {}
   }
@@ -602,12 +630,19 @@ $("createBtn").onclick = async () => {
     let code;
     for (let tries = 0; tries < 10; tries++) { code = makeCode(); if (!(await get(roomRef(code, "meta"))).exists()) break; }
     await set(roomRef(code, "meta"), { hostUid: state.uid, createdAt: serverTimestamp(), status: "lobby", locked: false });
-    localStorage.setItem("mb-host", code);
+    localStorage.setItem("mb-host", code); rememberRoom(code);
     openHost(code);
   } catch (e) { showMsg($("hostMsg"), friendlyError(e)); }
   $("createBtn").disabled = false;
 };
-$("resumeBtn").onclick = () => openHost(localStorage.getItem("mb-host"));
+$("resumeBtn").onclick = async () => {
+  const code = localStorage.getItem("mb-host");
+  try {
+    const meta = (await get(roomRef(code, "meta"))).val();
+    if (meta && !roomExpired(meta)) { openHost(code); return; }
+    $("resumeBtn").hidden = true; localStorage.removeItem("mb-host"); showMsg($("hostMsg"), meta ? CLOSED : "This room has ended.", "info"); deleteOldRooms();
+  } catch (e) { showMsg($("hostMsg"), friendlyError(e)); }
+};
 
 function openHost(code) {
   stopListening();
@@ -617,8 +652,8 @@ function openHost(code) {
   $("hostUrl").textContent = location.protocol.startsWith("http") ? url.replace(/^https?:\/\//, "") : "";
   show("Host");
   state.unsub.push(onValue(roomRef(code, "meta"), snap => {
-    const meta = snap.val(); state.meta = meta;
-    if (!meta) { leaveToHome("This room has ended."); return; }
+    const meta = snap.val(), old = roomExpired(state.meta); state.meta = meta;
+    if (!meta) { leaveToHome(old ? CLOSED : "This room has ended."); return; }
     $("lockBtn").textContent = meta.locked ? "🔒 Joining locked" : "🔓 Joining open";
     $("lockBtn").dataset.locked = meta.locked ? "1" : "";
     const playing = meta.status === "playing";
@@ -687,7 +722,7 @@ $("joinForm").onsubmit = async e => {
 
 async function joinRoom(code, name, rejoin) {
   const meta = (await get(roomRef(code, "meta"))).val();
-  if (!meta) { if (!rejoin) showMsg($("joinMsg"), `No room with code ${code}. Check the board and try again.`); return false; }
+  if (!meta || roomExpired(meta)) { if (!rejoin) showMsg($("joinMsg"), `No room with code ${code}. Check the board and try again.`); return false; }
   const players = (await get(roomRef(code, "players"))).val() || {};
   const mine = players[state.uid];
   if (!mine) {
@@ -699,7 +734,7 @@ async function joinRoom(code, name, rejoin) {
     }
     await set(roomRef(code, "players/" + state.uid), { name, avatar: myAvatar, joinedAt: serverTimestamp(), online: true, score: 0 });
   }
-  sessionStorage.setItem("mb-player", JSON.stringify({ code, name }));
+  sessionStorage.setItem("mb-player", JSON.stringify({ code, name })); rememberRoom(code);
   openPlayer(code, !mine);
   return true;
 }
@@ -717,8 +752,8 @@ function openPlayer(code, fresh) {
   show("Player");
   let seenMe = false;
   state.unsub.push(onValue(roomRef(code, "meta"), snap => {
-    const meta = snap.val(); state.meta = meta;
-    if (!meta) { leaveToHome("Your teacher has ended the room. Thanks for playing!"); return; }
+    const meta = snap.val(), old = roomExpired(state.meta); state.meta = meta;
+    if (!meta) { leaveToHome(old ? CLOSED : "Your teacher has ended the room. Thanks for playing!"); return; }
     const wasLobby = state.wasLobby;
     state.wasLobby = meta.status !== "playing";
     enterWorld();                                // students can walk around the town while they wait
@@ -760,6 +795,7 @@ $("leaveWorld").onclick = () => {
 };
 
 function leaveToHome(message) {
+  const wasHost = state.role === "host";
   if (state.role === "player") { onDisconnect(roomRef(state.code, `players/${state.uid}/online`)).cancel().catch(() => {}); sessionStorage.removeItem("mb-player"); }
   if (state.role === "host") { localStorage.removeItem("mb-host"); $("resumeBtn").hidden = true; stopHostView(); }
   exitWorld(); closeBattleUI(); closeModal();
@@ -767,7 +803,7 @@ function leaveToHome(message) {
   Object.assign(state, { role: null, code: null, players: {}, pos: {}, battles: {}, meta: null });
   history.replaceState(null, "", location.pathname);
   show("Home");
-  showMsg($("joinMsg"), message, "info");
+  showMsg($(wasHost && message ? "hostMsg" : "joinMsg"), message, "info");
 }
 
 /* ---------- Shared: player list + leaderboard ---------- */
