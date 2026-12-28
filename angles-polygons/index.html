@@ -999,23 +999,38 @@ function qClassifyFig(){
     else stages.push({type:'num',title:'Work it out',prompt:`Find reflex ${AN}${nm}.`,val:360-m,unit:'°',hint:`Reflex ${AN}${nm} and ${AN}${nm} together make a full turn of 360°.`}); }
   return mkQ(0,{F,marks,title:'What type of angle?',text:showV?'':'The diagram is drawn accurately. Use what you see.',stages,lvlName:'Acute to reflex'});
 }
+/* ---------- the picture of the answer, for questions that have no diagram ---------- */
+/* angles side by side round one point: parts = [degrees, colour] */
+function sidePic(parts,o){ const segs=[], arcs=[]; let d=0; const cols=['blue','orange','green'];
+  parts.forEach((v,i)=>{ segs.push({a:[0,0],b:[3*Math.cos(d*D2R),3*Math.sin(d*D2R)],color:'ink'}); arcs.push({at:[0,0],from:d,to:d+v,r:v<16?92:v<30?66:i%2?56:44,label:fmt(v)+'°',color:cols[i%3]}); d+=v; });
+  segs.push({a:[0,0],b:[3*Math.cos(d*D2R),3*Math.sin(d*D2R)],color:'ink'}); (o.guide||[]).forEach(g=>segs.push({a:[0,0],b:[3.2*Math.cos(g*D2R),3.2*Math.sin(g*D2R)],color:'grey',dash:true}));
+  return HubPic.graph({axes:false,segs,arcs,h:250,pts:[{x:0,y:0,color:'ink'}],texts:[{x:0,y:3.7,t:'" "'},{x:-1.2,y:0,t:'" "'},{x:3.4,y:-.35,t:'" "'}],title:o.title,note:o.note,aria:'Angles drawn side by side'}); }
+function pairPic(a,b){ const t=a+b; const say=t===90?'a right angle (90°), so the angles are <b>complementary</b>':t===180?'a straight line (180°), so the angles are <b>supplementary</b>':null;
+  return sidePic([a,b],{title:'See it: put the two angles side by side',guide:say?[]:[Math.abs(t-90)<Math.abs(t-180)?90:180],note:say?`${fmt(a)}° + ${fmt(b)}° = ${fmt(t)}°. Together they make ${say}.`:`${fmt(a)}° + ${fmt(b)}° = ${fmt(t)}°. This is not exactly 90° or 180° (the dashed line shows ${Math.abs(t-90)<Math.abs(t-180)?'90°':'180°'}), so they are <b>neither</b>.`}); }
+/* walk along equal sides, turning by e° at each corner: does the path close? */
+function walkPic(e){ const n=360/e, ok=Number.isInteger(n), N=Math.ceil(n), P=[[0,0]]; let d=0; for(let i=0;i<N;i++){ const p=P[P.length-1]; P.push([p[0]+Math.cos(d*D2R),p[1]+Math.sin(d*D2R)]); d+=e; }
+  const S=P.slice(1).map((p,i)=>({a:P[i],b:p,color:i===N-1?'red':'blue',width:3,i})), near=!ok&&N>12, sg=near?S.filter(s=>s.i<2||s.i>N-4):S;   // many short sides: look closely at where they should meet
+  if(!ok) return HubPic.graph({axes:false,h:near?230:300,segs:sg,pts:sg.flatMap(s=>[s.a,s.b]).map(p=>({x:p[0],y:p[1],color:p===P[0]||p===P[N]?'red':'blue',label:p===P[0]?'"start"':p===P[N]?'"end"':''})),title:'See it: the sides never close up',
+    note:`Turn ${fmt(e)}° at each corner. After ${N} equal sides the path does not end where it started (red), because 360 ÷ ${fmt(e)} is not a whole number.${near?` The picture shows a close-up of the first 2 and the last 3 sides.`:''}`,aria:'Equal sides that do not close'});
+  return HubPic.graph({axes:false,h:300,polys:[{p:P.slice(0,-1),fill:'blue',color:'blue'}],pts:P.slice(0,-1).map(p=>({x:p[0],y:p[1],color:'blue'})),title:`See it: the regular polygon has ${fmt(n)} sides`,
+    note:`Turning ${fmt(e)}° at each corner, ${fmt(n)} equal sides come back exactly to the start (360° ÷ ${fmt(e)}° = ${fmt(n)}).`,aria:'A regular polygon'}); }
 function qClassifyVal(){
   const k=pick([0,1,2,3,4,0,2,4]); let m=[ri(5,89),90,ri(91,179),180,ri(181,359)][k];
   const stages=[{type:'chips',title:'Classify the angle',prompt:`An angle measures <b class="m">${fmt(m)}°</b>. What type of angle is it?`,opts:CLS,ok:k,why:clsWhy(k),hint:'Acute < 90° · right = 90° · obtuse between 90° and 180° · straight = 180° · reflex between 180° and 360°.',note:CLS_WHY[k]}];
   const t=pick([0,2,4]); const vals=shuffle([[ri(10,85)],[ri(95,175)],[ri(185,350)],[pick([90,180])]].map(x=>x[0])); const okv=vals.find(v=>clsOf(v)===t);
   stages.push({type:'chips',title:'Pick the angle',prompt:`Which of these angles is ${t===0?'an acute':t===2?'an obtuse':'a reflex'} angle?`,opts:vals.map(v=>fmt(v)+'°'),ok:vals.indexOf(okv),why:vals.map(v=>`${fmt(v)}° is ${art(CLS[clsOf(v)].toLowerCase())}. ${CLS_WHY[t]}`),hint:CLS_WHY[t]});
-  return mkQ(0,{title:'Types of angles',text:'',stages,lvlName:'Acute to reflex'});
+  return mkQ(0,{pic:()=>sidePic([m],{title:`See it: ${fmt(m)}°`,guide:[90,180].filter(g=>g!==m),note:`${CLS_WHY[k]} The dashed lines show 90° and 180°.`})+sidePic([okv],{title:`See it: ${fmt(okv)}°`,guide:[90,180].filter(g=>g!==okv),note:CLS_WHY[t]}),title:'Types of angles',text:'',stages,lvlName:'Acute to reflex'});
 }
 function qCompSup(){
   const comp=Math.random()<0.5; const v=comp?ri(8,82):ri(12,168); const tot=comp?90:180; const w=comp?'complement':'supplement';
   const stages=[{type:'num',title:'Work it out',prompt:`Find the ${w} of ${fmt(v)}°.`,val:tot-v,unit:'°',hint:`${comp?'Complementary':'Supplementary'} angles add up to ${tot}°. Work out ${tot}° − ${fmt(v)}°.`}];
-  return mkQ(0,{title:comp?'Complementary angles':'Supplementary angles',text:'',stages,lvlName:'Complementary & supplementary'});
+  return mkQ(0,{pic:()=>pairPic(v,tot-v),title:comp?'Complementary angles':'Supplementary angles',text:'',stages,lvlName:'Complementary & supplementary'});
 }
 function qPairType(){
   const t=pick([0,1,2]); let a,b; if(t===0){ a=ri(10,80); b=90-a; } else if(t===1){ a=ri(15,165); b=180-a; } else { a=ri(15,160); b=pick([90,180,360].map(s=>s-a+pick([-4,-3,-2,2,3,5,10]))); if(b<=0) b=a+ri(3,20); }
   const stages=[{type:'chips',title:'Choose',prompt:`Two angles measure <b class="m">${fmt(a)}°</b> and <b class="m">${fmt(b)}°</b>. These angles are`,opts:['complementary','supplementary','neither'],ok:t,
     why:['Complementary angles add up to exactly 90°. Add the two angles.','Supplementary angles add up to exactly 180°. Add the two angles.',`Add the two angles: ${fmt(a)}° + ${fmt(b)}° = ${fmt(a+b)}°.`],hint:'Add the two angles. Complementary: total 90°. Supplementary: total 180°.',note:`${fmt(a)}° + ${fmt(b)}° = ${fmt(a+b)}°`}];
-  return mkQ(0,{title:'Complementary or supplementary?',text:'',stages,lvlName:'Complementary & supplementary'});
+  return mkQ(0,{pic:()=>a+b<345?pairPic(a,b):'',title:'Complementary or supplementary?',text:'',stages,lvlName:'Complementary & supplementary'});
 }
 function qCSFig(){
   const t=pick([0,1,2]); const tot=t===0?90:t===1?180:pick([120,130,140,150,110,100]); const p=ri(18,tot-18); const rot=ri(-30,40); const L=pick([['A','O','B','C'],['P','Q','R','S'],['D','E','F','G']]); const [A,Ov,B,C]=L;
@@ -1030,15 +1045,15 @@ function qCSFig(){
   return mkQ(0,{F,marks,title:'Complementary or supplementary?',text:txt,stages,lvlName:'Complementary & supplementary'});
 }
 function qCSAlg(){
-  const comp=Math.random()<0.45, tot=comp?90:180, w=comp?'complementary':'supplementary'; const v=pick([0,1]); let stages, text;
-  if(v===0){ const ks=comp?[2,4,5,8,9]:[2,3,4,5,8,9,11]; const k=pick(ks); const x=tot/(k+1);
+  const comp=Math.random()<0.45, tot=comp?90:180, w=comp?'complementary':'supplementary'; const v=pick([0,1]); let stages, text, pq;
+  if(v===0){ const ks=comp?[2,4,5,8,9]:[2,3,4,5,8,9,11]; const k=pick(ks); const x=tot/(k+1); pq=[x,k*x];
     text=`Two angles are ${w}. The larger angle is ${k} times the smaller angle.`;
     stages=[{type:'num',title:'Find the smaller angle',prompt:'The smaller angle =',val:x,unit:'°',hint:`Let the smaller angle be x°. Then x + ${k}x = ${tot}, so ${k+1}x = ${tot}.`},{type:'num',title:'Find the larger angle',prompt:'The larger angle =',val:k*x,unit:'°',hint:`${tot}° − ${fmt(x)}°`}]; }
   else { let x,a,b,c,d,ok=false; for(let n=0;n<50&&!ok;n++){ a=ri(1,4); c=ri(1,5); x=ri(6,comp?16:30); b=ri(-12,30); d=tot-a*x-b-c*x; ok=d!==0&&Math.abs(d)<=45&&a*x+b>5&&c*x+d>5&&a!==c; } if(!ok){ a=2;c=3;x=comp?16:34;b=5;d=tot-a*x-b-c*x; }
     const ex=(m,k)=>`(${m===1?'':m}<i>x</i> ${k<0?'−':'+'} ${Math.abs(k)})°`;
-    text=`The angles ${ex(a,b)} and ${ex(c,d)} are ${w}.`;
+    pq=[a*x+b,c*x+d]; text=`The angles ${ex(a,b)} and ${ex(c,d)} are ${w}.`;
     stages=[{type:'num',title:'Find x',prompt:'<i>x</i> =',val:x,hint:`Form an equation: ${ex(a,b)} + ${ex(c,d)} = ${tot}°. Collect the x terms and the numbers.`},{type:'num',title:'Find the larger angle',prompt:'The larger angle =',val:Math.max(a*x+b,c*x+d),unit:'°',hint:`Substitute x = ${x} into both expressions.`}]; }
-  return mkQ(0,{title:comp?'Complementary angles':'Supplementary angles',text,stages,lvlName:'Complementary & supplementary'});
+  return mkQ(0,{pic:()=>pairPic(...pq),title:comp?'Complementary angles':'Supplementary angles',text,stages,lvlName:'Complementary & supplementary'});
 }
 /* name the angle: “∠ABD and ∠___ are supplementary” */
 function qNameAngle(){
@@ -1479,7 +1494,7 @@ function pR5(){ const good=Math.random()<0.45; let iA,n=0; if(good){ n=pick([8,9
   const e=180-iA; const can=Number.isInteger(360/e)&&360/e>=3; const st=[{type:'num',title:'Exterior angle',prompt:'Each exterior angle would be',val:e,unit:'°',hint:`180° − ${fmt(iA)}°`},
     {type:'chips',title:'Decide',prompt:`Can a regular polygon have interior angles of ${fmt(iA)}°?`,opts:['Yes','No'],ok:can?0:1,why:[`360 ÷ ${fmt(e)} = ${fmt(360/e)} is not a whole number, so the number of sides would not be a whole number.`,`360 ÷ ${fmt(e)} = ${fmt(360/e)}, a whole number.`],hint:`Work out 360 ÷ ${fmt(e)}. The number of sides must be a whole number.`,note:`360 ÷ ${fmt(e)} = ${fmt(360/e)}`}];
   if(can) st.push({type:'num',title:'Number of sides',prompt:'Number of sides =',val:360/e,hint:`360 ÷ ${fmt(e)}`});
-  return mkQ(4,{title:'Is it possible?',text:`Is it possible for each interior angle of a regular polygon to be ${fmt(iA)}°? Explain.`,stages:st,lvlName:'Regular polygons'}); }
+  return mkQ(4,{pic:()=>walkPic(e),title:'Is it possible?',text:`Is it possible for each interior angle of a regular polygon to be ${fmt(iA)}°? Explain.`,stages:st,lvlName:'Regular polygons'}); }
 function pR6(){ const k=pick([2,3,4,5,8,9]); const e=180/(k+1), n=360/e; if(!Number.isInteger(n)) return pR6();
   return regQ(n,{hideFig:g=>!g.st[1].done,title:'Regular polygon',text:`Each interior angle of a regular polygon is ${k} times each exterior angle. Find the number of sides.`,stages:[{type:'num',title:'Exterior angle',prompt:'Each exterior angle =',val:e,unit:'°',hint:`Let the exterior angle be e. Then e + ${k}e = 180°.`},{type:'num',title:'Number of sides',prompt:'Number of sides =',val:n,hint:`360 ÷ ${fmt(e)}`}]}); }
 
@@ -1596,7 +1611,7 @@ function renderFinish(){ const f=$('finish'); if(!complete()){ f.hidden=true; f.
   let top; if(TEST){ const r=TEST.rows[TEST.i]; const msg=!r?'':`${r.pts} / 10. ${tHelpTxt(r.det)}.`; const all=TPLAN.every((_,j)=>TEST.rows[j]);
     top=`<div class="fh"><h3>Question ${TEST.i+1} done: ${msg}</h3><button class="btn primary tNext" type="button">${all?'See my results':'Next question'}</button></div>`; }
   else top=`<div class="fh"><h3>${G.help.shown?'Done (with help)':'Well done!'}</h3><button class="btn primary" id="again" type="button">New question</button></div>`;
-  f.hidden=false; f.innerHTML=top+(Q.summary?`<div class="chk">${Q.summary(G)}</div>`:''); }
+  f.hidden=false; f.innerHTML=top+(Q.summary?`<div class="chk">${Q.summary(G)}</div>`:'')+(Q.pic&&window.HubPic?HubPic.show(Q.pic):''); }
 function renderTabs(){ let last='';
   $('tabs').innerHTML=TABS.map((t,i)=>{ const ch=t.ch!==last?`<span class="ch">${t.ch}</span>`:''; last=t.ch; return ch+`<button role="tab" type="button" data-tab="${i}" aria-selected="${i===tab}"><span class="ic">${t.ic}</span>${t.name}${store.done[i]?`<span class="tc">${store.done[i]}</span>`:''}</button>`; }).join('');
   renderLv(); const ta=$('tabs').querySelector('[aria-selected="true"]'); if(ta&&$('tabs').scrollWidth>$('tabs').clientWidth) $('tabs').scrollLeft=ta.offsetLeft-$('tabs').offsetLeft-40;

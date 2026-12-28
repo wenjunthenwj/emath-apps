@@ -169,9 +169,12 @@
 
   // Look back: finished steps keep their question, options and pictures (also in Math Battles)
   (function () {
-    var me = document.currentScript, lb = document.createElement('script');
+    var me = document.currentScript, lb = document.createElement('script'), ap = document.createElement('script');
     lb.src = me && me.src ? new URL('lookback.js', me.src).href : '../lookback.js'; lb.defer = true;
     (document.head || document.documentElement).appendChild(lb);
+    // Answer pictures: what a finished question looks like (graphs, number lines, dot diagrams)
+    ap.src = lb.src.replace('lookback.js', 'answer-picture.js'); ap.charset = 'utf-8';
+    (document.head || document.documentElement).appendChild(ap);
   })();
 
   // Owner mode: name WONJON (spaces ignored) with class axolotl

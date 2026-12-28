@@ -855,8 +855,68 @@ function done(q,s,shown){
   if(nx) activate(q,s.i+1); else finish(q);
   if(TEST) tDots();
 }
+/* ============ the picture of the answer, shown when a question is done ============ */
+const picN=v=>is3sf(v)?fmt(v,3):fmt(v,5);
+function picForm(f){                       // the form as a label inside a picture
+  const b=(f.a!==1?fmt(f.a):'')+f.v+(f.s?` ${f.s>0?'+':'−'} ${fmt(Math.abs(f.s))}`:''), comp=f.a!==1||f.s!==0;
+  const h=f.n===1?b:f.n==='r'?`\\r{${b}}`:f.n==='c'?`\\c{${b}}`:`${comp?`(${b})`:b}^${f.n}`;
+  return f.m!==1?`${fmt(f.m)}${f.n===1&&comp?`(${h})`:h}`:h;
+}
+/* L against R: a straight line through the origin (direct) or a hyperbola (inverse). pts: [value of R's letter, value of L's letter, given?] */
+function propPic(q,pts,o={}){
+  const {L,R,inv}=q, k=o.k||q.k, seen=[];
+  let P=pts.map(([r,l,g])=>({x:fV(R,r),y:fV(L,l),g})).filter(p=>isFinite(p.x)&&isFinite(p.y));
+  P=P.filter(p=>{const d=seen.some(s=>same(s.x,p.x)&&same(s.y,p.y)); seen.push(p); return !d;});
+  const g=P.find(p=>p.g)||P[0], far=inv?8:25;
+  const inP=P.filter(p=>{const t=Math.abs(p.x/g.x); return p.x===0||(t<=far&&t>=1/far);}), out=P.length-inP.length;
+  const hx=Math.max(...inP.map(p=>p.x),0), lx=Math.min(...inP.map(p=>p.x),0), hy=Math.max(...inP.map(p=>p.y),0), ly=Math.min(...inP.map(p=>p.y),0);
+  const w=(hx-lx)||1, h=(hy-ly)||1, x=[lx-w*(lx<0?.25:.06),hx+w*(hx>0?.3:.08)], y=[ly-h*(ly<0?.25:.08),hy+h*(hy>0?.3:.08)];
+  const f=inv?(X=>k/X):(X=>k*X), sx=picForm(R), sy=picForm(L);
+  const lab=inv?`The curve ${eqH(L,R,true,q.kh||nh(k))}`:`The line ${eqH(L,R,false,same(k,1)?'':q.kh||nh(k))}`;
+  return HubPic.graph({x,y,xl:sx,yl:sy,curves:[inv&&lx>=0?{f,label:lab,a:w*1e-4}:{f,label:lab}],
+    pts:inP.map(p=>({x:p.x,y:p.y,label:`(${picN(p.x)}, ${picN(p.y)})`,color:p.g?'purple':'orange'})),
+    title:o.title||`See it: ${fH(L)} against ${fH(R)}`,
+    note:(o.note||(inv?`Every point on the curve has the same product, ${nh(k)}. As one value grows, the other shrinks in the same ratio.`:`The points lie on a straight line through the origin, because ${fH(L)} is directly proportional to ${fH(R)}.`))+(out?' (A point far away on this graph is not shown.)':''),
+    aria:inv?'Graph of inverse proportion with the answers marked':'Graph of direct proportion with the answers marked'});
+}
+/* a set of data that may or may not be in proportion */
+function dataPic(q,it,T,yes,k){
+  const inv=q.inv, xs=it.xs.map(x=>fV(T,x)), ys=it.ys, sx=picForm(T), X=fH(T), Y=I(it.yv);
+  const hx=Math.max(...xs), hy=Math.max(...ys), k0=yes?k:(inv?xs[0]*ys[0]:ys[0]/xs[0]), f=inv?(x=>k0/x):(x=>k0*x), far=Math.max(...xs.map((x,i)=>Math.abs(ys[i]/f(x)-1)));
+  return HubPic.graph({x:[-hx*.05,hx*1.22],y:[-hy*.07,hy*1.28],xl:sx,yl:it.yv,
+    curves:[{f,a:inv?hx*1e-4:null,dash:!yes,color:yes?'blue':'grey',label:yes?(inv?`${Y} = ${fr(nh(k0),X)}`:`${Y} = ${nh(k0)}${fH(T,'mul')}`):(inv?`where the points would be if ${ratioH(true,it.yv,T)} stayed at ${nh(k0)}`:`the line through the origin and the first point`)}],
+    pts:xs.map((x,i)=>({x,y:ys[i],color:'orange',label:xs.length<6?`(${picN(x)}, ${picN(ys[i])})`:''})),
+    title:`See it: ${Y} against ${X}`,
+    note:yes?(inv?`All the points lie on one curve, ${Y} = ${fr(nh(k0),X)}, so ${Y} is inversely proportional to ${X}.`:`All the points lie on a straight line through the origin, so ${Y} is directly proportional to ${X}.`)
+      :far<.06?`One point is only <b>slightly</b> off the dashed ${inv?'curve':'line'}, which is hard to see on a graph. The row of ${ratioH(inv,it.yv,T)} shows it clearly: the values are not all the same, so ${Y} is <b>not</b> ${relW(inv)} proportional to ${X}.`
+      :(inv?`The points do not all lie on one curve of this shape, so ${Y} is <b>not</b> inversely proportional to ${X}.`:`The points do not all lie on a straight line through the origin, so ${Y} is <b>not</b> directly proportional to ${X}.`),
+    aria:'The points in the table drawn on a graph'});
+}
+/* how many times as large? The old values are taken as 1 unit each */
+function timesPic(q,m,rev,Rm){
+  const {L,R,inv}=q, nx=rev?Rm:m, ny=rev?m:null;
+  const g=x=>{const v=fV({...R,a:1,s:0,m:1},x), w=inv?1/v:v; return fInv({...L,a:1,s:0,m:1},w,true)[0];};
+  const y1=ny||g(nx), hx=Math.max(1,nx), hy=Math.max(1,y1), d=x=>fmt(x,3);
+  return HubPic.graph({x:[-hx*.05,hx*1.3],y:[-hy*.07,hy*1.3],xl:R.v,yl:L.v,
+    curves:[{f:g,a:inv?hx*1e-3:0}],
+    segs:[{a:[nx,0],b:[nx,y1],color:'green',dash:true},{a:[0,y1],b:[nx,y1],color:'green',dash:true},{a:[1,0],b:[1,1],color:'purple',dash:true},{a:[0,1],b:[1,1],color:'purple',dash:true}],
+    pts:[{x:1,y:1,color:'purple',label:'"old"'},{x:nx,y:y1,color:'orange',label:`"new" (${d(nx)}, ${d(y1)})`}],
+    title:`See it: ${I(R.v)} × ${d(nx)} gives ${I(L.v)} × ${d(y1)}`,
+    note:`Here the old ${I(R.v)} and the old ${I(L.v)} are each drawn as 1 unit. When ${I(R.v)} becomes ${d(nx)} times as large, ${I(L.v)} becomes ${d(y1)} times as large.`,
+    aria:'Graph with the old and new values marked'});
+}
+/* three quantities: one bar for each row of the working */
+function barsPic(q){
+  const Ch=q.chain, A=Ch.ans, mx=Math.max(...Ch.rows.map(r=>r.v[A])), polys=[], texts=[], cl=['blue','purple','green','orange'];
+  Ch.rows.forEach((r,i)=>{const y=-i*2.1, w=r.v[A]/mx*10, last=i===Ch.rows.length-1;
+    polys.push({p:[[0,y],[w,y],[w,y-.9],[0,y-.9]],fill:last?'green':cl[i%2],o:.25});
+    const say=ci=>String(colVal(Ch.cols[ci],r.v[ci])).replace(nh(r.v[ci]),picN(r.v[ci])).replace(/<[^>]*>/g,'').replace(/&[a-z]+;/g,' ');
+    texts.push({x:0,y:y+.45,t:`"${Ch.cols.map((c,ci)=>ci===A?'':say(ci)).filter(Boolean).join(', ')}: ${say(A)}"`,k:15,anchor:'start',color:last?'green':'ink'});});
+  return HubPic.graph({axes:false,polys,texts,h:330,title:`See it: how the ${qName(Ch.cols[A])} changes`,note:`The length of each bar stands for the ${qName(Ch.cols[A])}. Only one quantity changes from one bar to the next.`,aria:'Bars that compare each row of the working'});
+}
 function finish(q){
   q.complete=true;
+  if(q.pic&&window.HubPic) q.workEl.insertAdjacentHTML('beforeend',HubPic.show(q.pic));
   const box=document.createElement('div'); box.className='finbox';
   if(TEST){ tDone(q,box); }
   else{
@@ -1325,6 +1385,7 @@ function findkQ(tab,lv,avoid){
   (it.aL||[]).forEach((x,i)=>steps.push(stFindL(q,x,i)));
   (it.aR||[]).forEach((y,i)=>steps.push(stFindR(q,y,i)));
   q.steps=steps;
+  q.pic=()=>{const Ls=(it.aL||[]).map(x=>[x,fInv(q.L,lhsFromR(q,x))[0]]), Rs=(it.aR||[]).flatMap(y=>fInv(q.R,q.inv?q.k/fV(q.L,y):fV(q.L,y)/q.k,q.pos).map(x=>[x,y])); return propPic(q,[[q.r0,q.l0,1],...Ls,...Rs]);};
   q.text+=`<p style="color:var(--ink-soft);font-size:14.5px">Start by constructing the equation, then find ${I('k')}.</p>`;
   return q;
 }
@@ -1387,6 +1448,8 @@ function proveQ(tab,lv,avoid){
   const steps=[];
   const yN=it.yName||Y, xN=it.xName||X;
   const tests=it.tests||[1];
+  let last=null;
+  q.pic=()=>dataPic(q,it,last.T,last.yes,last.k);
   const conclSteps=(T,yes,kv,idx)=>{
     const rh=ratioH(inv,it.yv,T), d=descH({...T,v:it.xv});
     const good=yes?`Since ${rh} = ${nh(kv)} for every pair (a constant), ${yN} is ${relW(inv)} proportional to ${d}.`:`Since ${rh} is not the same for every pair, ${yN} is <b>not</b> ${relW(inv)} proportional to ${d}.`;
@@ -1402,6 +1465,7 @@ function proveQ(tab,lv,avoid){
     const T=F(it.xv,n);
     const rv=it.xs.map((x,i)=>ratioV(inv,x,it.ys[i],T));
     const yes=rv.every(v=>same(v,rv[0]))&&Math.abs(rv[0]-rv[rv.length-1])<1e-6*Math.max(1,Math.abs(rv[0]));
+    if(!last||yes) last={T,yes,k:rv[0]};
     if(tests.length===1){
       const opts=[{h:fr(Y,X),ok:!inv,why:inv?`${fr(Y,X)} is the test for direct proportion.`:''},{h:`${X} × ${Y}`,ok:inv,why:inv?'':`${X} × ${Y} stays the same in inverse proportion. For direct proportion use ${fr(Y,X)}.`},{h:`${Y} − ${X}`,why:'Proportion is about multiplying, not adding or subtracting.'},{h:`${X} + ${Y}`,why:'Proportion is about multiplying, not adding or subtracting.'}];
       steps.push({id:'what',kind:'choice',title:'What must stay the same?',skill:'test',mth:true,grid:true,
@@ -1469,6 +1533,7 @@ function tableQ(tab,lv,avoid){
   const ys=it.ys.map((y,i)=>y!=null?y:lhsFromR(q,xs[i]));
   q.title=`Complete the table (${inv?'inverse':'direct'} proportion)`;
   q.text=`<p>${it.pre?it.pre+' ':''}Given that ${stmtOf(q)}, copy and complete the table.${q.R.n===2||q.R.n==='r'?` (All values of ${I(q.R.v)} are positive.)`:''}</p>${dataTable([{h:I(q.R.v),c:it.xs.map(x=>x==null?'<span style="color:var(--sel);font-weight:700">?</span>':nh(x))},{h:I(q.L.v),c:it.ys.map(y=>y==null?'<span style="color:var(--sel);font-weight:700">?</span>':nh(y))}])}`;
+  q.pic=()=>propPic(q,xs.map((x,i)=>[x,ys[i],i===full]));
   const kst=stK(q); kst.prompt=`Use the complete pair ${I(q.R.v)} = ${nh(q.r0)}, ${I(q.L.v)} = ${nh(q.l0)} to find ${I('k')}.`;
   q.steps=[stEq(q),kst,
     {id:'fill',kind:'table',title:'Fill in the table',skill:'table',prompt:`Use ${M(eqH(q.L,q.R,inv,q.kh))} to find each missing value.`,
@@ -1723,6 +1788,7 @@ function changeQ(tab,lv,avoid){
   const steps=[stEq(q)];
   const r=inv?1/pw(m,n):pw(m,n);              // forward: L_new = r L
   const Rm=inv?pwInv(1/m,n):pwInv(m,n);       // reverse: R_new = Rm R
+  q.pic=()=>timesPic(q,m,rev,Rm);
   steps.push({id:'mult',kind:'num',title:`Write ${NEW(chVar)} in terms of ${I(chVar)}`,skill:'ynew',
     prompt:`${I(chVar)} ${it.ch}. Fill in the multiplier.`,
     fields:[{pre:`${NEW(chVar)} = `,ans:m,post:` ${I(chVar)}`}],
@@ -1964,6 +2030,11 @@ function wordQ(type,lv,avoid){
   const fin=ch.rows[ch.rows.length-1].v[A];
   if(it.more) steps.push({id:'more',kind:'num',title:'Answer the question',skill:'final',prompt:it.more.prompt,fields:[{pre:'',ans:it.more.calc(fin),post:it.more.post||''}],hint:`Compare ${fa(fin)} with the original amount.`,sol:it.more.sol(fin)});
   q.steps=steps;
+  if(three) q.pic=()=>barsPic(q);
+  else if(type!=='direct') q.pic=()=>{const a0=it.start[1-A], t0=it.start[A], a1=it.target[1], t1=ch.rows[ch.rows.length-1].v[A], k=a0*t0, c0=ch.cols[1-A].name, hx=Math.max(a0,a1), hy=Math.max(t0,t1);
+    if(ch.rel[1-A]!=='i') return '';
+    return HubPic.graph({x:[-hx*.05,hx*1.3],y:[-hy*.07,hy*1.3],xl:'x',yl:'y',curves:[{f:x=>k/x,a:hx*1e-3,label:`${I('y')} = ${fr(nh(k),I('x'))}`}],pts:[{x:a0,y:t0,color:'purple',label:`(${picN(a0)}, ${picN(t0)})`},{x:a1,y:t1,color:'orange',label:`(${picN(a1)}, ${picN(t1)})`}],
+      title:'See it: an inverse proportion graph',note:`${I('x')} = ${c0.toLowerCase()}, ${I('y')} = ${ansC.name.toLowerCase()}. The product is always ${nh(k)}, so as ${I('x')} grows, ${I('y')} shrinks.`,aria:'Inverse proportion graph with the start and the answer marked'});};
   q.vis=qq=>{
     let h=iconsVis(qq,it)+chainVis(qq);
     if(!three&&type==='direct') h+=numberLineVis(qq);
