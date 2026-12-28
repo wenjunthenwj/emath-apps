@@ -98,6 +98,8 @@ body.testing .paper{top:84px;max-height:calc(100vh - 96px)}
 .tools{justify-content:flex-end;border-top:1px dashed var(--line);padding-top:10px}
 .mrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;font-size:22px;line-height:2.1}
 .mrow .st{white-space:nowrap}
+.mrow .mbr{flex-basis:100%;height:0}
+@media (max-width:480px){.mrow.long .st{font-size:16px}}
 math-field.mf{display:inline-block;min-width:88px;max-width:100%;padding:2px 8px;border:2px dashed var(--acc);border-radius:9px;background:var(--slot);font-size:22px;vertical-align:middle;--caret-color:var(--acc);--selection-background-color:#C7D2FE;--contains-highlight-background-color:transparent}
 math-field.mf:focus-within{outline:none;border-style:solid;background:var(--card);box-shadow:0 0 0 3px var(--acc-soft)}
 math-field.mf.bad{border-color:var(--bad);background:var(--bad-soft)}
@@ -629,6 +631,7 @@ function buildMF(s,b){const row=el('div','mrow');const boxes=[];
   m.addEventListener('focusin',()=>{b._lastMF=m});m.addEventListener('input',()=>{m.classList.remove('bad','good')});
   m.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});return m};
  const into=(host,items)=>items.forEach(it=>{if(typeof it==='string'){host.appendChild(el('span','st',ML(fixLR(it),true)))}
+  else if(it.br){host.appendChild(el('span','mbr'));host.classList.add('long')}
   else if(it.fr){const f=el('span','hfr');const n=el('span','n'),d=el('span','d');into(n,[].concat(it.fr[0]));into(d,[].concat(it.fr[1]));f.append(n,d);host.appendChild(f)}
   else if(it.rt){const r=el('span','hrad');r.append(el('span','rs','√'));const c=el('span','rc');into(c,it.rt);r.appendChild(c);host.appendChild(r)}
   else host.appendChild(mk(it))});
@@ -786,15 +789,15 @@ function distDrag(A,B,nA,nB,o){o=o||{};const nm=nA+nB;const a=[K(A.x),K(A.y)],b=
   hint:'@'+nA+'@ is @'+ptT(A)+'@ and @'+nB+'@ is @'+ptT(B)+'@. Try @'+nm+'=\\sqrt{\\left('+b[0]+'-'+subT(a[0])+'\\right)^2+\\left('+b[1]+'-'+subT(a[1])+'\\right)^2}@.',
   onShow:s=>{Object.assign(s._fill||(s._fill={}),{x2:b[0],x1:a[0],y2:b[1],y1:a[1]})}};
  s.done=s=>{const f=s._fill;return nm+'=\\sqrt{\\left('+f.x2+'-'+subT(f.x1)+'\\right)^2+\\left('+f.y2+'-'+subT(f.y1)+'\\right)^2}'};s.work=s.done;return s}
-/* numeric length steps after the drag */
-function distEval(A,B,nA,nB,o){o=o||{};const nm=nA+nB;const dx0=V(B.x)-V(A.x),dy0=V(B.y)-V(A.y),S=dx0*dx0+dy0*dy0,L=Math.sqrt(S);const fl=()=>!!(Q&&Q.ctx&&Q.ctx['flip_'+nm]);const exact=isSq(S);const acc=exact?null:(o.acc||SF3);const st=[];
- const X2=()=>fl()?A:B,X1=()=>fl()?B:A,DX=()=>fl()?-dx0:dx0,DY=()=>fl()?-dy0:dy0;
- if(!o.noDiff)st.push(MF('Work out each bracket',[nm+'=',{rt:['\\left(',{ans:()=>DX(),w:70},'\\right)^2+\\left(',{ans:()=>DY(),w:70},'\\right)^2']}],{keys:KF,help:()=>'Typing the subtraction, like @'+T(V(X2().x))+'-'+pv(V(X1().x))+'@, is fine: it is worked out for you.',hint:()=>'@'+T(V(X2().x))+'-'+pv(V(X1().x))+'='+DX()+'@ and @'+T(V(X2().y))+'-'+pv(V(X1().y))+'='+DY()+'@. Subtracting a negative is adding.',
-  why:v=>(near(Math.abs(v[0]),Math.abs(V(B.x)+V(A.x)))||near(Math.abs(v[1]),Math.abs(V(B.y)+V(A.y))))?'Careful with the signs: subtracting a negative number means adding.':(near(v[0],-DX())&&DX()!==0)||(near(v[1],-DY())&&DY()!==0)?'Check the sign: work out the first number minus the second number in each bracket.':null,done:()=>nm+'=\\sqrt{'+pv(DX())+'^2+'+pv(DY())+'^2}',work:()=>'\\phantom{'+nm+'}=\\sqrt{'+pv(DX())+'^2+'+pv(DY())+'^2}'}));
- st.push(MF('Square and add',[nm+'=',{rt:[{ans:S,w:90}]}],{keys:KF,hint:()=>'@'+pv(DX())+'^2='+DX()*DX()+'@ and @'+pv(DY())+'^2='+DY()*DY()+'@. A negative number squared is positive.',why:v=>near(v[0],dx0*dx0-dy0*dy0)||near(v[0],dy0*dy0-dx0*dx0)||v[0]<0?'Both squares are positive, so add them.':near(v[0],Math.abs(dx0)*2+Math.abs(dy0)*2)?'Squaring means multiplying a number by itself, not by 2.':null,done:nm+'=\\sqrt{'+S+'}',work:()=>'\\phantom{'+nm+'}=\\sqrt{'+pv(DX())+'^2+'+pv(DY())+'^2}=\\sqrt{'+S+'}'}));
- const fin=exact?nm+'='+L+'\\text{ units}':nm+'=\\sqrt{'+S+'}='+AT(L,acc)+'\\text{ units ('+accShort(acc)+')}';
- st.push(MF(exact?'Take the square root':'Take the square root and round to '+accShort(acc),[nm+'=',{ans:L,acc},'\\text{ units}'],{keys:KR,help:exact?'@'+S+'@ is a perfect square.':'Use your calculator. Typing @\\sqrt{'+S+'}@ is fine too: it is worked out for you.',hint:exact?'@'+L+'\\times'+L+'='+S+'@':'@\\sqrt{'+S+'}='+fmtNum(+L.toPrecision(6))+'\\ldots@',done:fin,work:'\\phantom{'+nm+'}='+(exact?L:AT(L,acc))+'\\text{ units'+(exact?'':' ('+accShort(acc)+')')+'}'}));
- return st}
+/* the length after the drag: no unknown inside the root, so straight to the calculator (no simplifying under the root) */
+function distEval(A,B,nA,nB,o){o=o||{};const nm=nA+nB;const dx0=V(B.x)-V(A.x),dy0=V(B.y)-V(A.y),S=dx0*dx0+dy0*dy0,L=Math.sqrt(S);const fl=()=>!!(Q&&Q.ctx&&Q.ctx['flip_'+nm]);const exact=isSq(S);const acc=exact?null:(o.acc||SF3);
+ const br=(p,q)=>'\\left('+K(p)+'-'+subT(K(q))+'\\right)^2',root=()=>{const X2=fl()?A:B,X1=fl()?B:A;return '\\sqrt{'+br(X2.x,X1.x)+'+'+br(X2.y,X1.y)+'}'};
+ const end=(exact?L:AT(L,acc))+'\\text{ units'+(exact?'':' ('+accShort(acc)+')')+'}';
+ const slip=[Math.hypot(V(B.x)+V(A.x),dy0),Math.hypot(dx0,V(B.y)+V(A.y)),Math.hypot(V(B.x)+V(A.x),V(B.y)+V(A.y))].filter(x=>Math.abs(x-L)>0.05),diff=Math.sqrt(Math.abs(dx0*dx0-dy0*dy0)),is=(v,t)=>Math.abs(v-t)<=0.006*Math.max(1,t);
+ return [MF('Work out the length'+(exact?'':', correct to '+accShort(acc)),()=>[nm+'='+root(),{br:1},'\\phantom{'+nm+'}=',{ans:L,acc},'\\text{ units}'],{keys:KR,help:'Key the whole square root into your calculator.',
+  hint:()=>'Put brackets around negative numbers. You should get @\\sqrt{'+S+'}@'+(exact?'.':', which is @'+fmtNum(+L.toPrecision(6))+'\\ldots@'),
+  why:v=>near(v[0],S)?'That is the number inside the square root. Take the square root too.':is(v[0],Math.abs(dx0)+Math.abs(dy0))?'Square each bracket first, then add, then take the square root.':slip.some(x=>is(v[0],x))?'Careful with the signs: subtracting a negative number means adding. Put brackets around it on your calculator.':is(v[0],diff)?'Add the two squares: there is a plus sign between the brackets.':null,
+  done:nm+'='+end,work:'\\phantom{'+nm+'}='+end})]}
 const TIP_LEN='<b>Length of a line segment</b> (it is Pythagoras’ Theorem on the grid)<br>@PQ=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}@';
 
 /* plot two points, then find the corner of the right-angled triangle */
@@ -1292,7 +1295,7 @@ function zhssQ(){const A=P(2,5),B=P(2,-6);const v=viewEq([A,B,P(24,0),P(-20,0)])
 
 /* ================= state ================= */
 const TABS=[
- {id:'len',ic:'1',name:'Length of a Line Segment',blurb:{easy:'Drag the coordinates into the length formula, then work it out one step at a time.',medium:'The length formula with harder numbers, and showing a triangle is isosceles or right-angled.',hard:'Unknown coordinates from a given length: choose each move to solve the equation.',explore:'Teacher demo: where the formula comes from. Drag @A@ and @B@, count across and up/down on the grid, and use Pythagoras’ Theorem.'}},
+ {id:'len',ic:'1',name:'Length of a Line Segment',blurb:{easy:'Drag the coordinates into the length formula, then work it out with your calculator.',medium:'The length formula with harder numbers, and showing a triangle is isosceles or right-angled.',hard:'Unknown coordinates from a given length: choose each move to solve the equation.',explore:'Teacher demo: where the formula comes from. Drag @A@ and @B@, count across and up/down on the grid, and use Pythagoras’ Theorem.'}},
  {id:'grad',ic:'2',name:'Gradient',blurb:{easy:'Positive, negative, zero or undefined? Count rise over run on the grid, or drag coordinates into the formula.',medium:'Gradients with negative numbers, and finding an unknown coordinate from a gradient.',hard:'O-Level and prelim questions: gradients with letters, collinear points and parallel sides.',explore:'Teacher demo: drag @A@ and @B@ and watch the rise, the run and the gradient change.'}},
  {id:'eqn',ic:'3',name:'Equation of a Straight Line',blurb:{easy:'Read @m@ and @c@ from @y=mx+c@, find @c@ from a point, horizontal and vertical lines, and points on a line.',medium:'The equation from two points or from a gradient and a point, and rearranging @ax+by=c@.',hard:'Intersections, parallel lines, where a line meets the axes, and O-Level questions.',explore:'Teacher demo: change @m@ and @c@, and drag a point to test whether it lies on the line.'}},
  {id:'prob',ic:'4',name:'Problem Solving',blurb:{easy:'Area of a triangle on the grid: choose the base, find the height.',medium:'Perpendicular distance using area, and the fourth vertex of a parallelogram.',hard:'Full O-Level and prelim questions that use length, gradient and equations together.',explore:'Teacher demo: drag the vertices of a triangle. See its sides, gradients, area and type.'}}
