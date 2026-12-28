@@ -37,11 +37,14 @@ The game is served by GitHub Pages from the default branch, like the other apps.
 
 ## How students play
 - **Walk** with the arrow keys (or W A S D).
+- **Points and leaderboard:** students see their own points at the top left. The full leaderboard is a board in the middle of Fountain Plaza: walk up to it and press **E** (or click it). After a battle everyone comes back to that spot.
+- **Closed page:** a player who closes the page or is offline for 30 seconds has left the battle, and the last player still in wins.
+- **Give up:** press it twice. The other player wins (in a group battle, the others play on). Points still come only from questions won.
 - **Challenge:** walk up to someone and press **E** (or click them), pick a topic, the kind of question and the level, and wait for them to accept or say no.
 - Anyone already in a battle has an orange **⚔️ In a battle** tag and can't be challenged.
 - **Group battles (3 or 4 players)** happen in the **Battle Arena**, which has four courts (Court 1 to Court 4). When 3 or 4 players stand on the same court, any of them can click **Start a battle**. All four courts can run at the same time. Two-player duels can happen anywhere.
 - **The town** is 96 × 72 tiles. Fountain Plaza is in the middle, with Town Hall, Maple Homes, Old Library, Apple Orchard, Lily Pond Park, Market Street, Windmill Meadow and the Battle Arena around it. Further out are Hilltop Observatory, Campfire Clearing, Sandy Dunes, the Hedge Maze (with a trophy hidden inside), Math Academy, the Playground, Seaside Café, Flower Garden, Lighthouse Point, Seaside Pier and Sunny Beach. A banner shows the name of each place as you walk in, and the minimap at the top shows where everyone is.
-- **Mixed battles:** pick a Sec level, then **All Sec 1**, **All Sec 2**, **All Sec 3** or **All Sec 4** (or **All levels**) and Easy, Medium or Hard. Every question comes from a different topic, picked at random. Everyone in the battle gets the same ones.
+- **Mixed battles:** pick a Sec level, then **All Sec 1**, **All Sec 2**, **All Sec 3** or **All Sec 4** (or press **All E Math** at the top) and Easy, Medium or Hard. Every question comes from a different topic, picked at random. Everyone in the battle gets the same ones.
 - **One topic:** pick the Sec level, a topic, then **🎲 Mixed: all sections** (each question from a different section) or one kind of question (the sections of your app, e.g. *Exam questions*, *HCF*, *LCM*) and the level (Easy, Medium, Hard). Topics marked *quick-fire* also have a **⚡ Quick-fire** option with short typed answers.
 - **In an app battle**, your real app opens inside the battle, with its blocks, diagrams, keypads and step-by-step checking. Everyone gets the **same question** (same random numbers). The menus, *New question*, *Hint* and *Show solution* buttons are hidden, and so are the notes that give help (`noHelp` in `battle-bridge.js`).
   Each player's progress (e.g. "2/4 steps") shows live at the top. The first player to finish **every step** of the question wins it and **1 point**. If nobody finishes in time, the battle moves on.
@@ -52,11 +55,11 @@ The game is served by GitHub Pages from the default branch, like the other apps.
 ## Battle length
 | Level | Questions | Time per question | Longest battle |
 |---|---|---|---|
-| Easy | 3 | 2 min | about 6½ min |
-| Medium | 3 | 2½ min | about 8 min |
+| Easy | 3 | 4 min | about 12½ min |
+| Medium | 3 | 4 min | about 12½ min |
 | Hard | 2 | 4 min | about 8½ min |
-| Mixed, Easy | 5 | 2 min | about 11 min |
-| Mixed, Medium | 4 | 2½ min | about 11 min |
+| Mixed, Easy | 5 | 4 min | about 20½ min |
+| Mixed, Medium | 4 | 4 min | about 16½ min |
 | Mixed, Hard | 3 | 4 min | about 12½ min |
 | Quick-fire | 3–5 | 40–90 s | 5 min |
 
