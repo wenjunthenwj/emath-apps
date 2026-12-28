@@ -96,15 +96,13 @@ canvas.portrait{width:40px;height:40px;border-radius:50%;flex:none;image-renderi
 #hudTL{top:12px;left:12px}
 #hudTR{top:12px;right:12px}
 #minimapWrap{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:5;padding:5px;background:#6B4226;border-radius:10px;box-shadow:0 3px 0 #4A2D18}
+#hudPoints{background:#F2C14E;font-size:18px;white-space:nowrap}
+.lb li.me{border-color:var(--acc);background:var(--acc-soft)}
 #minimap{display:block;width:220px;height:165px;image-rendering:pixelated;border-radius:6px}
 #hudHelp{bottom:12px;left:50%;transform:translateX(-50%);text-align:center}
 #lobbyNote{top:70px;right:12px;max-width:290px;display:block;font-size:14px;line-height:1.4}
 #lobbyNote[hidden]{display:none}
 #arenaPanel{bottom:64px;left:50%;transform:translateX(-50%);flex-direction:column;align-items:stretch;min-width:300px}
-#lbPanel{top:64px;right:12px;flex-direction:column;align-items:stretch;width:230px}
-#lbPanel .lb li{background:transparent;border:0;padding:2px 4px}
-#lbPanel .lb .pts{font-size:16px;color:#4338CA}
-#lbPanel .lb li .rank{font-size:15px}
 .hudbtn{border:2px solid #6B4226;background:#FFF6E0;color:#2B2238;border-radius:10px;padding:6px 12px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #6B4226}
 .hudbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #6B4226}
 .hudbtn.go{background:#F2C14E}
@@ -117,8 +115,6 @@ canvas.portrait{width:40px;height:40px;border-radius:50%;flex:none;image-renderi
 .topicbtn{display:flex;gap:10px;align-items:center;text-align:left;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
 .topicbtn:hover,.topicbtn:focus-visible{border-color:var(--acc);background:var(--acc-soft)}
 .topicbtn .ic{font-size:22px;width:30px;text-align:center;font-family:var(--f-math)}
-.topicbtn.mix{border-color:#e3b341;background:#fff8e1}
-.topicbtn.mix:hover,.topicbtn.mix:focus-visible{border-color:#c98a00;background:#ffefb8}
 .topicbtn small{display:block;font-weight:500;color:var(--ink-soft);font-size:12px}
 .vs{display:flex;align-items:center;justify-content:center;gap:16px;margin:12px 0;flex-wrap:wrap}
 .vs .who{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:600}
@@ -194,10 +190,14 @@ canvas.portrait{width:40px;height:40px;border-radius:50%;flex:none;image-renderi
 .chiprow{display:flex;flex-wrap:wrap;gap:8px}
 .chiprow[hidden]{display:none}
 .chipbtn{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 14px;font-weight:600;cursor:pointer}
-.chipbtn[aria-pressed=true]{border-color:var(--acc);background:var(--acc-soft);color:var(--ink)}
-.chipbtn.mix{border-color:#e3b341;background:#fff8e1;color:#3b2f0b}
-.chipbtn.mix[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-soft)}
+.chipbtn[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:var(--acc-ink)}
+.chiprow.big .chipbtn{border-radius:14px;padding:12px 20px;font-size:18px}
 .reveal.paper{margin:0 auto;max-width:640px}
+@media(max-width:820px){
+ #hudTR{top:58px;left:12px;right:auto}
+ #minimapWrap{top:58px;left:auto;right:12px;transform:none}#minimap{width:120px;height:90px}
+ #zoneBanner,#lobbyNote,#toast{top:166px}
+}
 </style></head>
 <body>
 <div class="page" id="mainPage">
@@ -286,13 +286,12 @@ canvas.portrait{width:40px;height:40px;border-radius:50%;flex:none;image-renderi
 <!-- ========== TOWN ========== -->
 <section id="screenWorld" hidden>
  <canvas id="world"></canvas>
- <div class="hud" id="hudTL"><div class="hudcard">Room <b id="hudCode"></b></div><div class="hudcard">⭐ <b id="hudScore">0</b></div></div>
+ <div class="hud" id="hudTL"><div class="hudcard">Room <b id="hudCode"></b></div><div class="hudcard" id="hudPoints">⭐ <b id="hudScore">0</b> <span id="hudScoreWord">points</span></div></div>
  <div id="minimapWrap"><canvas id="minimap"></canvas></div>
- <div class="hud" id="hudTR"><button class="hudbtn" id="charBtn">👕 My character</button><button class="hudbtn" id="lbToggle">🏆 Leaderboard</button><button class="hudbtn" id="leaveWorld">Leave</button></div>
- <div class="hud hudcard" id="lbPanel" hidden><b style="font-size:15px">🏆 Leaderboard</b><ul class="lb" id="worldLb"></ul></div>
+ <div class="hud" id="hudTR"><button class="hudbtn" id="charBtn">👕 My character</button><button class="hudbtn" id="leaveWorld">Leave</button></div>
  <div class="hud hudcard" id="arenaPanel" hidden></div>
  <div class="hud hudcard" id="lobbyNote" hidden></div>
- <div class="hud hudcard" id="hudHelp">Arrow keys to walk · walk up to someone and press <b>E</b> (or click them) to challenge</div>
+ <div class="hud hudcard" id="hudHelp"><span id="hudHelpText">Arrow keys to walk · walk up to someone and press <b>E</b> (or click them) to challenge</span><span id="hudHelpBoard" hidden>Press <b>E</b> (or click the board) to see the <b>leaderboard</b></span></div>
  <div class="hud hudcard" id="toast" hidden></div>
  <div id="zoneBanner" aria-live="polite"></div>
 </section>
@@ -332,18 +331,19 @@ const ROOM_HOURS = 24;             // a room nobody ended closes and is deleted 
 const MAX_PLAYERS = 45;            // 40 students plus a little spare
 const SHOW_STUDENT_LEADERBOARD = true;
 const INVITE_SECONDS = 20;         // how long a challenge waits for an answer
+const AWAY_SECONDS = 30;           // a player who closes the page leaves the battle after this long
 const GET_READY_SECONDS = 3;       // countdown before each battle
 const REVEAL_SECONDS = 3;          // how long the answer shows between questions
 const WRONG_LOCK_SECONDS = [5, 10, 15, 20];   // wait after the 1st, 2nd, 3rd, 4th (and later) wrong answer on the same question
 const MAX_BATTLE_SECONDS = 300;    // quick-fire battles: hard cap of 5 minutes
 /* Battles that open your apps: questions per battle and seconds per question for each level */
 const APP_LEVELS = {
-  easy:   { label: "Easy",   questions: 3, seconds: 120 },
-  medium: { label: "Medium", questions: 3, seconds: 150 },
+  easy:   { label: "Easy",   questions: 3, seconds: 240 },
+  medium: { label: "Medium", questions: 3, seconds: 240 },
   hard:   { label: "Hard",   questions: 2, seconds: 240 }
 };
 /* Mixed battles ("All Sec 2"): every question comes from a different topic, so they have more questions */
-const MIX_LEVELS = { easy: { questions: 5, seconds: 120 }, medium: { questions: 4, seconds: 150 }, hard: { questions: 3, seconds: 240 } };
+const MIX_LEVELS = { easy: { questions: 5, seconds: 240 }, medium: { questions: 4, seconds: 240 }, hard: { questions: 3, seconds: 240 } };
 const APPS_FOLDER = "../";         // battles open the real apps: ../<app folder>/
 const CHALLENGE_RANGE = 34;        // how close (in map pixels) you must stand to challenge someone
 
@@ -668,10 +668,10 @@ function openHost(code) {
     renderPlayers($("hostList"), $("hostCount"), true);
     $("hostEmpty").hidden = Object.keys(state.players).length > 0;
     $("startBtn").disabled = Object.keys(state.players).length < 1;
-    renderLeaderboard($("hostLb"), true);
+    renderLeaderboard($("hostLb"));
   }));
   state.unsub.push(onValue(roomRef(code, "pos"), snap => { state.pos = snap.val() || {}; }));
-  state.unsub.push(onValue(roomRef(code, "battles"), snap => { state.battles = snap.val() || {}; renderHostBattles(); renderLeaderboard($("hostLb"), true); }));
+  state.unsub.push(onValue(roomRef(code, "battles"), snap => { state.battles = snap.val() || {}; renderHostBattles(); renderLeaderboard($("hostLb")); }));
 }
 
 $("lockBtn").onclick = () => update(roomRef(state.code, "meta"), { locked: !$("lockBtn").dataset.locked }).catch(alertBox);
@@ -770,10 +770,10 @@ function openPlayer(code, fresh) {
     if (!seenMe) { seenMe = true; markOnline(); }
     paintPortrait($("mePortrait"), me.avatar);
     $("meName").textContent = me.name;
-    $("hudScore").textContent = me.score || 0;
+    $("hudScore").textContent = me.score || 0; $("hudScoreWord").textContent = me.score === 1 ? "point" : "points";
     renderPlayers($("playerList"), $("playerCount"), false);
     updateLobbyNote();
-    renderLeaderboard($("worldLb"), false);
+    drawLeaderboard();
     onMyBattleField(me.battle || null);
   }));
   state.unsub.push(onValue(roomRef(code, "pos"), snap => { state.pos = snap.val() || {}; }));
@@ -829,16 +829,16 @@ function renderPlayers(list, countEl, canKick) {
     return li;
   }));
 }
-function renderLeaderboard(list, full) {
+function renderLeaderboard(list) {
   if (!list) return;
   let entries = Object.entries(state.players).sort((a, b) => (b[1].score || 0) - (a[1].score || 0) || a[1].name.localeCompare(b[1].name));
-  if (!full) entries = entries.slice(0, 8);
   list.replaceChildren(...entries.map(([uid, p], i) => {
     const li = document.createElement("li");
     const rank = document.createElement("span"); rank.className = "rank"; rank.textContent = i + 1;
     const nm = document.createElement("span"); nm.className = "pname"; nm.textContent = p.name + (uid === state.uid ? " (you)" : "");
-    if (full && p.battle && state.battles[p.battle]?.status === "active") { const b = document.createElement("span"); b.className = "busy"; b.textContent = "⚔️ in a battle"; nm.append(b); }
+    if (p.battle && state.battles[p.battle]?.status === "active") { const b = document.createElement("span"); b.className = "busy"; b.textContent = "⚔️ in a battle"; nm.append(b); }
     const pts = document.createElement("span"); pts.className = "pts"; pts.textContent = p.score || 0;
+    if (uid === state.uid) li.className = "me";
     li.append(rank, portrait(p.avatar), nm, pts);
     return li;
   }));
@@ -865,6 +865,7 @@ const ARENAS = [   // four group-battle courts (3 or 4 players) inside the Battl
   { x: 55, y: 28, w: 6, h: 4, name: "Court 1" }, { x: 63, y: 28, w: 6, h: 4, name: "Court 2" },
   { x: 55, y: 34, w: 6, h: 4, name: "Court 3" }, { x: 63, y: 34, w: 6, h: 4, name: "Court 4" } ];
 const ZONES = [   // first match wins, so smaller places come first
+  { name: "Oakwood Forest", x: 0, y: 0, w: 96, h: 4 }, { name: "Oakwood Forest", x: 0, y: 4, w: 4, h: 54 }, { name: "Oakwood Forest", x: 92, y: 4, w: 4, h: 54 },
   { name: "Battle Arena", x: 53, y: 25, w: 18, h: 15 }, { name: "Fountain Plaza", x: 31, y: 16, w: 18, h: 16 },
   { name: "Sandy Dunes", x: 18, y: 52, w: 14, h: 7 }, { name: "Campfire Clearing", x: 77, y: 25, w: 15, h: 16 },
   { name: "Hilltop Observatory", x: 77, y: 4, w: 15, h: 13 }, { name: "Hedge Maze", x: 77, y: 41, w: 15, h: 9 },
@@ -885,6 +886,30 @@ const SIGNS = [
 const solid = new Uint8Array(MW * MH);
 const isSolid = (tx, ty) => tx < 0 || ty < 0 || tx >= MW || ty >= MH || solid[ty * MW + tx] === 1;
 const setSolid = (x, y, w = 1, h = 1) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (i >= 0 && j >= 0 && i < MW && j < MH) solid[j * MW + i] = 1; };
+/* Things you can walk around closely (tree trunks, lamps, benches, the fountain) have a hitbox the size of the part that
+   touches the ground, in map pixels. bumps[tile] lists the ones that reach into that tile */
+const bumps = new Map();
+function addBump(b) {   // { x0, y0, x1, y1, round: true for an oval }
+  for (let ty = Math.floor(b.y0 / T); ty <= Math.floor(b.y1 / T); ty++) for (let tx = Math.floor(b.x0 / T); tx <= Math.floor(b.x1 / T); tx++) { const k = ty * MW + tx; if (!bumps.has(k)) bumps.set(k, []); bumps.get(k).push(b); }
+}
+function footOf(cv, depth = 7) {   // where a picture touches the ground: the painted part of its lowest rows
+  const w = cv.width, h = cv.height, d = cv.getContext("2d").getImageData(0, 0, w, h).data, row = y => { let a = w, b = -1; for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { a = Math.min(a, x); b = x; } return [a, b + 1]; };
+  let bottom = h - 1; while (bottom > 0 && row(bottom)[1] === 0) bottom--;
+  let x0 = w, x1 = 0; for (let y = Math.max(0, bottom - depth + 1); y <= bottom; y++) { const [a, b] = row(y); x0 = Math.min(x0, a); x1 = Math.max(x1, b); }
+  return { x0, x1, y0: Math.max(0, bottom - depth + 1), y1: bottom + 1 };
+}
+const footCache = new Map();
+function bumpFor(cv, x, y, depth) { let f = footCache.get(cv); if (!f) footCache.set(cv, f = footOf(cv, depth)); addBump({ x0: x + f.x0, x1: x + f.x1, y0: y + f.y0, y1: y + f.y1 }); }
+function hitsBump(l, t, r, b) {
+  for (let ty = Math.floor(t / T); ty <= Math.floor(b / T); ty++) for (let tx = Math.floor(l / T); tx <= Math.floor(r / T); tx++) for (const o of bumps.get(ty * MW + tx) || []) {
+    if (r <= o.x0 || l >= o.x1 || b <= o.y0 || t >= o.y1) continue;
+    if (!o.round) return true;
+    const cx = (o.x0 + o.x1) / 2, cy = (o.y0 + o.y1) / 2, dx = (Math.max(l, Math.min(r, cx)) - cx) / ((o.x1 - o.x0) / 2), dy = (Math.max(t, Math.min(b, cy)) - cy) / ((o.y1 - o.y0) / 2);
+    if (dx * dx + dy * dy < 1) return true;
+  }
+  return false;
+}
+const BOARD = { x: 40 * T, y: 29 * T };   // the leaderboard in Fountain Plaza: the middle of its foot
 function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const mkCanvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 const hash2 = (x, y) => { let h = Math.imul(x * 374761393 + y * 668265263, 1274126177); h ^= h >>> 13; return (h >>> 0) % 1000 / 1000; };
@@ -1042,20 +1067,22 @@ function buildTown() {
   const objects = [];
   const add = (cv, x, y, baseY, extra) => objects.push(Object.assign({ cv, x, y, baseY }, extra || {}));
   const TREES = [drawTree(0), drawTree(1), drawTree(2)], FRUIT = drawTree(3), PALM = drawPalm();
-  const tree = (tx, ty, cv) => { setSolid(tx, ty); add(cv || TREES[Math.floor(hash2(tx, ty) * 3)], tx * T - 9, ty * T - 26, ty * T + 14); };
-  // forest border (thick on 3 sides, sea on the 4th)
+  const prop = (cv, x, y, baseY, extra) => { bumpFor(cv, x, y); add(cv, x, y, baseY, extra); };   // an object you can walk right up to
+  const tree = (tx, ty, cv) => prop(cv || TREES[Math.floor(hash2(tx, ty) * 3)], tx * T - 9, ty * T - 26, ty * T + 14, { tree: true });
+  // forest on 3 sides, sea on the 4th. You can walk in between the trunks
   for (let ty = 0; ty <= SEA - 5; ty += 1) for (let tx = 0; tx < MW; tx++) {
     const border = ty < 4 || tx < 4 || tx >= MW - 4;
     if (!border) continue;
-    if ((tx + (ty % 2)) % 2 === 0) tree(tx, ty);
+    const edge = tx === 0 || ty === 0 || tx === MW - 1;   // the outermost trees stand close together: the end of the map
+    if (edge || ((tx + (ty % 2)) % 2 === 0 && hash2(tx + 7, ty + 3) < .62)) tree(tx, ty);
   }
-  setSolid(0, 0, MW, 4); setSolid(0, 0, 4, SEA - 3); setSolid(MW - 4, 0, 4, SEA - 3);
+  setSolid(0, 0, MW, 1); setSolid(0, 0, 1, SEA); setSolid(MW - 1, 0, 1, SEA);
   // a few trees around town
   for (const [tx, ty] of [[13, 4], [29, 6], [30, 12], [14, 20], [5, 10], [46, 7], [48, 10], [6, 38], [27, 29], [29, 34], [4, 33], [52, 26], [72, 21], [49, 20], [76, 25], [77, 27], [90, 27], [77, 39], [90, 39], [89, 37], [78, 37], [76, 34], [91, 33], [76, 30], [37, 53], [55, 57], [67, 57], [33, 48], [11, 48], [74, 16], [75, 20], [91, 22], [79, 22], [88, 21], [62, 48], [30, 49], [50, 30], [12, 46], [26, 46], [30, 40], [74, 38], [65, 14]]) tree(tx, ty);
   // orchard
   for (let ty = 6; ty <= 14; ty += 4) for (let tx = 64; tx <= 74; tx += 3) tree(tx, ty, FRUIT);
   // palms on the beach
-  for (const [tx, ty] of [[8, 59], [21, 60], [30, 59], [45, 59], [58, 60], [66, 59], [77, 60], [89, 59]]) { setSolid(tx, ty); add(PALM, tx * T - 16, ty * T - 40, ty * T + 14); }
+  for (const [tx, ty] of [[8, 59], [21, 60], [30, 59], [45, 59], [58, 60], [66, 59], [77, 60], [89, 59]]) prop(PALM, tx * T - 16, ty * T - 40, ty * T + 14, { tree: true });
 
   // buildings
   const building = (tx, ty, w, h, cv, extraTop = 0) => { setSolid(tx, ty, w, h); add(cv, tx * T, ty * T - 10 - extraTop, (ty + h) * T - 1); };
@@ -1077,54 +1104,57 @@ function buildTown() {
     setSolid(fx, fy); add(drawFence(has(fx, fy - 1), has(fx, fy + 1), has(fx - 1, fy), has(fx + 1, fy)), fx * T, fy * T - 6, fy * T + 13);
   }
   // mailboxes
-  for (const [tx, ty] of [[11, 10], [26, 10], [11, 22], [26, 22]]) { setSolid(tx, ty); add(drawMailbox(), tx * T + 3, ty * T - 6, ty * T + 12); }
+  for (const [tx, ty] of [[11, 10], [26, 10], [11, 22], [26, 22]]) prop(drawMailbox(), tx * T + 3, ty * T - 6, ty * T + 12);
   // fountain
-  setSolid(38, 21, 4, 4); add(drawFountain(), 38 * T, 21 * T - 8, 25 * T - 1, { anim: "fountain" });
+  // its hitbox is the oval basin. The basin's middle decides who is drawn in front, so nobody is cut off by the rim
+  addBump({ x0: 38 * T + 1, x1: 42 * T - 1, y0: 21 * T + 28, y1: 25 * T - 1, round: true }); add(drawFountain(), 38 * T, 21 * T - 8, 21 * T + 45, { anim: "fountain" });
+  // the leaderboard: walk up and press E
+  prop(drawBoard(), BOARD.x - 26, BOARD.y - 46, BOARD.y - 1);
   // plaza furniture
-  for (const [tx, ty] of [[34, 20], [44, 20], [34, 27], [44, 27]]) { setSolid(tx, ty, 2, 1); add(drawBench(), tx * T, ty * T - 4, ty * T + 14); }
-  for (const [tx, ty] of [[33, 22], [46, 22], [33, 25], [46, 25], [14, 27], [21, 27], [60, 24], [63, 24]]) { setSolid(tx, ty); add(drawLamp(), tx * T, ty * T - 24, ty * T + 14); }
+  for (const [tx, ty] of [[34, 20], [44, 20], [34, 27], [44, 27]]) prop(drawBench(), tx * T, ty * T - 4, ty * T + 14);
+  for (const [tx, ty] of [[33, 22], [46, 22], [33, 25], [46, 25], [14, 27], [21, 27], [60, 24], [63, 24]]) prop(drawLamp(), tx * T, ty * T - 24, ty * T + 14);
   // market stalls
   const AWN = ["#E05848", "#4870D0", "#48A058", "#E09038", "#8858B8", "#2AA8A0"], FRU = [["#F05A5A", "#F8D030", "#7BBF4A"], ["#E8892E", "#B05FD0", "#F29AC2"], ["#F8D030", "#7BBF4A", "#E05848"]];
   [[34, 34], [34, 38], [34, 42], [43, 34], [43, 38], [43, 42]].forEach(([tx, ty], i) => { setSolid(tx, ty, 3, 2); add(drawStall(AWN[i], FRU[i % 3]), tx * T, ty * T - 12, (ty + 2) * T - 1); });
-  for (const [tx, ty] of [[37, 35], [42, 39], [37, 43], [53, SEA + 6], [49, SEA], [76, 55]]) { setSolid(tx, ty); add(drawCrate(), tx * T + 1, ty * T - 2, ty * T + 14); }
+  for (const [tx, ty] of [[37, 35], [42, 39], [37, 43], [53, SEA + 6], [49, SEA], [76, 55]]) prop(drawCrate(), tx * T + 1, ty * T - 2, ty * T + 14);
   // windmill + lighthouse
   setSolid(24, 41, 4, 3); add(drawWindmill(), 24 * T, 41 * T - 56, 44 * T - 1, { anim: "windmill" });
   setSolid(85, 54, 3, 3); add(drawLighthouse(), 85 * T, 54 * T - 82, 57 * T - 1, { anim: "lighthouse" });
   // boat by the pier
   add(drawBoat(), 53 * T + 4, (SEA + 3) * T, (SEA + 4) * T, { anim: "boat" });
   // beach umbrellas + rocks
-  for (const [tx, ty] of [[34, 59], [62, 60], [72, 59]]) { setSolid(tx, ty); add(drawUmbrella(), tx * T - 8, ty * T - 22, ty * T + 14); }
-  for (const [tx, ty] of [[81, 57], [90, 56], [4, 49], [28, 45], [52, 41], [82, 57], [64, 46]]) { setSolid(tx, ty); add(drawRock(), tx * T, ty * T + 1, ty * T + 14); }
+  for (const [tx, ty] of [[34, 59], [62, 60], [72, 59]]) prop(drawUmbrella(), tx * T - 8, ty * T - 22, ty * T + 14);
+  for (const [tx, ty] of [[81, 57], [90, 56], [4, 49], [28, 45], [52, 41], [82, 57], [64, 46]]) prop(drawRock(), tx * T, ty * T + 1, ty * T + 14);
   // hilltop observatory, telescope and benches
   building(80, 6, 6, 6, drawObservatory(), 14);
-  setSolid(87, 8); add(drawTelescope(), 87 * T, 8 * T - 12, 8 * T + 14);
-  for (const [tx, ty] of [[79, 12], [87, 12]]) { setSolid(tx, ty, 2, 1); add(drawBench(), tx * T, ty * T - 4, ty * T + 14); }
+  prop(drawTelescope(), 87 * T, 8 * T - 12, 8 * T + 14);
+  for (const [tx, ty] of [[79, 12], [87, 12]]) prop(drawBench(), tx * T, ty * T - 4, ty * T + 14);
   // campfire clearing: tents, logs and a campfire
   for (const [tx, ty, col] of [[78, 28, "#E09038"], [79, 33, "#4870D0"], [88, 28, "#48A058"]]) { setSolid(tx, ty, 3, 2); add(drawTent(col), tx * T, ty * T - 8, (ty + 2) * T - 1); }
-  setSolid(84, 33); add(drawCampfire(), 84 * T, 33 * T - 2, 33 * T + 14, { anim: "fire" });
-  for (const [tx, ty] of [[82, 33], [85, 33], [83, 35]]) { setSolid(tx, ty, 2, 1); add(drawLog(), tx * T, ty * T + 4, ty * T + 14); }
+  prop(drawCampfire(), 84 * T, 33 * T - 2, 33 * T + 14, { anim: "fire" });
+  for (const [tx, ty] of [[82, 33], [85, 33], [83, 35]]) prop(drawLog(), tx * T, ty * T + 4, ty * T + 14);
   // maze prize: a golden trophy in a far corner
-  setSolid(78, 42); add(drawTrophy(), 78 * T, 42 * T - 10, 42 * T + 14);
+  prop(drawTrophy(), 78 * T, 42 * T - 10, 42 * T + 14);
   // Math Academy
   building(42, 52, 12, 5, drawAcademy(), 30);
-  for (const [tx, ty] of [[41, 57], [54, 57]]) { setSolid(tx, ty); add(drawLamp(), tx * T, ty * T - 24, ty * T + 14); }
+  for (const [tx, ty] of [[41, 57], [54, 57]]) prop(drawLamp(), tx * T, ty * T - 24, ty * T + 14);
   // playground
   setSolid(57, 52, 4, 2); add(drawSwings(), 57 * T, 52 * T - 12, 54 * T - 1);
   setSolid(63, 52, 2, 4); add(drawSlide(), 63 * T, 52 * T - 8, 56 * T - 1);
   setSolid(62, 57, 3, 1); add(drawSeesaw(), 62 * T, 57 * T - 4, 57 * T + 14);
   // seaside cafe
   building(70, 52, 6, 4, drawCafe(), 4);
-  for (const [tx, ty] of [[70, 57], [74, 57]]) { setSolid(tx, ty); add(drawCafeTable(), tx * T - 8, ty * T - 26, ty * T + 14); }
+  for (const [tx, ty] of [[70, 57], [74, 57]]) prop(drawCafeTable(), tx * T - 8, ty * T - 26, ty * T + 14);
   // flower garden gazebo + benches
   building(7, 53, 4, 2, drawGazebo(), 26);
-  for (const [tx, ty] of [[5, 55], [11, 55]]) { setSolid(tx, ty, 2, 1); add(drawBench(), tx * T, ty * T - 4, ty * T + 14); }
+  for (const [tx, ty] of [[5, 55], [11, 55]]) prop(drawBench(), tx * T, ty * T - 4, ty * T + 14);
   // arena posts + banners
   for (const r of ARENAS) for (const [cx, cy, col] of [[r.x, r.y, "#E05848"], [r.x + r.w - 1, r.y, "#4870D0"], [r.x, r.y + r.h - 1, "#4870D0"], [r.x + r.w - 1, r.y + r.h - 1, "#E05848"]])
     add(drawPost(col), cx * T + 4, cy * T - 6, cy * T + 12);
   for (const [tx, col] of [[55, "#E05848"], [58, "#F8D030"], [65, "#48A058"], [68, "#4870D0"]]) add(drawFlag(col), tx * T, 27 * T - 30, 27 * T + 15);
   // signs
   const signCv = drawSign();
-  for (const [tx, ty] of SIGNS) { setSolid(tx, ty); add(signCv, tx * T, ty * T - 2, ty * T + 14); }
+  for (const [tx, ty] of SIGNS) prop(signCv, tx * T, ty * T - 2, ty * T + 14);
 
   objects.sort((a, b) => a.baseY - b.baseY);
   const full = mkCanvas(WPX, HPX), fc = full.getContext("2d");
@@ -1328,6 +1358,14 @@ function buildTown() {
     Q(0, 30, W, 3, "#2E7A50"); Q(30, 0, 4, 5, "#F8D030");
     return outline(cv);
   }
+  function drawBoard() {
+    const cv = mkCanvas(52, 47), [, Q] = pc(cv);
+    Q(6, 8, 4, 38, "#8E5A2E"); Q(42, 8, 4, 38, "#8E5A2E"); Q(6, 8, 1, 38, "#C98E57"); Q(42, 8, 1, 38, "#C98E57");
+    Q(1, 5, 50, 31, "#A0603A"); Q(1, 5, 50, 2, "#DDA673"); Q(4, 9, 44, 24, "#2B3A67"); Q(4, 9, 44, 1, "#1D2849");
+    Q(20, 0, 12, 3, "#F8D030"); Q(21, 3, 10, 5, "#F8D030"); Q(18, 1, 2, 4, "#D9A520"); Q(32, 1, 2, 4, "#D9A520"); Q(22, 1, 2, 5, "#FFF2A0"); Q(24, 8, 4, 3, "#D9A520");
+    [["#F8D030", 26], ["#D8DCE8", 20], ["#D98A4A", 15]].forEach(([col, w], i) => { const y = 14 + i * 6; Q(8, y, 4, 4, col); Q(15, y + 1, w, 2, "#FFFFFF"); });
+    return outline(cv);
+  }
   function drawFountain() {
     const cv = mkCanvas(64, 74), [t, Q] = pc(cv);
     const ell = (cx, cy, rx, ry, col) => { t.fillStyle = col; for (let y = -ry; y <= ry; y++) { const half = Math.round(rx * Math.sqrt(1 - (y / ry) ** 2)); t.fillRect(cx - half, cy + y, half * 2, 1); } };
@@ -1446,7 +1484,6 @@ function enterWorld() {
   world = { cv, ctx, tw, me: { x: start.x, y: start.y, dir: start.d || 0, walkT: 0, moving: false }, keys: new Set(), others: {}, lastSent: 0, sentStop: true, raf: 0, last: performance.now(), mmT: 0, near: null, zone: null };
   sendPos(true);
   onDisconnect(roomRef(state.code, `pos/${state.uid}/m`)).set(0);
-  $("lbToggle").hidden = !SHOW_STUDENT_LEADERBOARD;
   resizeWorld();
   world.raf = requestAnimationFrame(worldLoop);
 }
@@ -1468,7 +1505,7 @@ addEventListener("resize", () => { resizeWorld(); sizeHostMap(); });
 function isBlockedAt(x, y) {
   const l = x - 5, r = x + 4.99, t = y - 5, b = y - 0.01;
   for (let ty = Math.floor(t / T); ty <= Math.floor(b / T); ty++) for (let tx = Math.floor(l / T); tx <= Math.floor(r / T); tx++) if (isSolid(tx, ty)) return true;
-  return false;
+  return hitsBump(l, t, r, b);
 }
 const KEYMAP = { ArrowUp: "u", KeyW: "u", ArrowDown: "d", KeyS: "d", ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r" };
 function typingSomewhere() { const a = document.activeElement; return a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA"); }
@@ -1477,7 +1514,28 @@ addEventListener("keydown", e => {
   const k = KEYMAP[e.code];
   if (k) { world.keys.add(k); e.preventDefault(); }
   if ((e.code === "KeyE" || e.code === "Space" || e.code === "Enter") && world.near) { e.preventDefault(); tryChallenge(world.near); }
+  else if ((e.code === "KeyE" || e.code === "Space" || e.code === "Enter") && world.board) { e.preventDefault(); openLeaderboard(); }
 });
+/* the leaderboard students open at the board in Fountain Plaza */
+function openLeaderboard() {
+  if (!world || iAmBusy()) return;
+  world.keys.clear();
+  openModal("lb", body => body.append(el("h2", {}, "🏆 Leaderboard"), el("p", { class: "sub", id: "lbMine" }), el("ul", { class: "lb", id: "worldLb", style: "max-height:56vh;overflow:auto" }), el("button", { class: "btn wide", type: "button", style: "margin-top:14px", onclick: () => closeModal() }, "Back to the town")));
+  drawLeaderboard(); $("modalBody").querySelector(".btn").focus();
+}
+function drawLeaderboard() {
+  if (modalKind !== "lb") return;
+  renderLeaderboard($("worldLb"));
+  const me = state.players[state.uid], pts = me?.score || 0, place = 1 + Object.values(state.players).filter(p => (p.score || 0) > pts).length;
+  $("lbMine").textContent = `You have ${pts} point${pts === 1 ? "" : "s"} and you are number ${place} of ${Object.keys(state.players).length}. You get 1 point for every question you win.`;
+}
+/* after a battle everyone comes back to Fountain Plaza, in front of the leaderboard */
+function backToSquare() {
+  if (!world) return;
+  for (let i = 0; i < 60; i++) { const x = BOARD.x + (Math.random() - .5) * 110, y = BOARD.y + 10 + Math.random() * 18; if (!isBlockedAt(x, y)) { Object.assign(world.me, { x: Math.round(x), y: Math.round(y), dir: 3, moving: false }); break; } }
+  world.keys.clear(); sendPos(true);
+}
+addEventListener("keydown", e => { if (e.key === "Escape") closeModal("lb"); });
 addEventListener("keyup", e => { if (world) { const k = KEYMAP[e.code]; if (k) world.keys.delete(k); } });
 addEventListener("blur", () => { if (world) world.keys.clear(); });
 
@@ -1513,8 +1571,16 @@ function worldLoop(t) {
   const moving = vx !== 0 || vy !== 0;
   if (moving) {
     const sp = 80 * dt / Math.hypot(vx, vy);
-    const nx = m.x + vx * sp; if (!isBlockedAt(nx, m.y)) m.x = nx;
-    const ny = m.y + vy * sp; if (!isBlockedAt(m.x, ny)) m.y = ny;
+    const nx = m.x + vx * sp, ny = m.y + vy * sp, x0 = m.x, y0 = m.y;
+    if (!isBlockedAt(nx, m.y)) m.x = nx;
+    if (!isBlockedAt(m.x, ny)) m.y = ny;
+    if (m.x === x0 && m.y === y0 && !(vx && vy)) {   // slide round trunks and the fountain instead of getting stuck
+      for (const k of [1, -1]) {
+        const gx = vx ? 0 : k, gy = vx ? k : 0; let clear = false;
+        for (let r = 1; r <= 9 && !clear && !isBlockedAt(m.x + gx * r, m.y + gy * r); r++) clear = !isBlockedAt(m.x + gx * r + vx * 2, m.y + gy * r + vy * 2);
+        if (clear) { m.x += gx * sp; m.y += gy * sp; break; }
+      }
+    }
     m.dir = vx < 0 ? 1 : vx > 0 ? 2 : vy < 0 ? 3 : 0;
     m.walkT += dt;
   } else m.walkT = 0;
@@ -1540,6 +1606,10 @@ function worldLoop(t) {
     const d = Math.hypot(o.x - m.x, o.y - m.y);
     if (d < best && state.players[uid]?.online) { best = d; w.near = uid; }
   }
+  // the leaderboard: whichever is closer, the board or a classmate, is what E is for
+  const bd = Math.hypot(Math.max(0, Math.abs(m.x - BOARD.x) - 20), m.y - BOARD.y);
+  w.board = !iAmBusy() && SHOW_STUDENT_LEADERBOARD && bd < 30 && (!w.near || bd <= best || playerBusy(w.near)); if (w.board) w.near = null;
+  $("hudHelpBoard").hidden = !w.board; $("hudHelpText").hidden = w.board;
   updateArenaPanel();
   drawWorld(t);
   if (t - w.mmT > 120) { w.mmT = t; drawMinimap(); }
@@ -1575,7 +1645,10 @@ function drawWorld(t) {
   items.sort((a, b) => a.baseY - b.baseY);
   for (const it of items) {
     if (it.person) { const p = it.person, pl = state.players[p.uid]; if (pl) drawPerson(c, pl, p.x, p.y, p.dir, p.f); }
-    else { c.drawImage(it.cv, it.x, it.y); if (it.anim) drawAnimated(c, it, t); }
+    else {
+      // a tree in front of you turns see-through, so you can see yourself in the forest
+      const hides = it.tree && it.baseY > m.y && it.x < m.x + 7 && it.x + it.cv.width > m.x - 7 && it.y < m.y - 4 && it.y + it.cv.height > m.y - 14;
+      if (hides) c.globalAlpha = .4; c.drawImage(it.cv, it.x, it.y); c.globalAlpha = 1; if (it.anim) drawAnimated(c, it, t); }
   }
   // labels at full screen sharpness
   c.setTransform(1, 0, 0, 1, 0, 0);
@@ -1592,6 +1665,7 @@ function drawWorld(t) {
     const sx = ox + (tx * T + 8) * S, sy = oy + (ty * T - 4) * S;
     if (sx > -200 && sx < cw + 200 && sy > -40 && sy < ch + 40) label(sx, sy, text, "rgba(112,70,36,.92)", "#FFF6E0", 12);
   }
+  if (SHOW_STUDENT_LEADERBOARD) label(ox + BOARD.x * S, oy + (BOARD.y - 48) * S, "🏆 Leaderboard", "rgba(242,193,78,.98)", "#2B2238", 12);
   for (const r of ARENAS) { const sx = ox + (r.x + r.w / 2) * T * S, sy = oy + (r.y - 0.4) * T * S; if (sx > -100 && sx < cw + 100 && sy > -40 && sy < ch + 40) label(sx, sy, r.name, "rgba(196,40,66,.85)", "#fff", 11); }
   for (const p of people) {
     const pl = state.players[p.uid]; if (!pl) continue;
@@ -1635,8 +1709,10 @@ $("world").addEventListener("click", e => {
       return;
     }
   }
+  if (SHOW_STUDENT_LEADERBOARD && Math.abs(mx - BOARD.x) < 26 && my > BOARD.y - 60 && my < BOARD.y) {
+    if (Math.hypot(BOARD.x - world.me.x, BOARD.y - world.me.y) > 80) toast("Walk closer to the leaderboard to read it."); else openLeaderboard();
+  }
 });
-$("lbToggle").onclick = () => { $("lbPanel").hidden = !$("lbPanel").hidden; };
 
 /* ---------- Battle Arena: who is standing in my ring? ---------- */
 function ringAt(x, y) { const tx = x / T, ty = y / T; return ARENAS.findIndex(r => tx >= r.x && tx < r.x + r.w && ty >= r.y && ty < r.y + r.h); }
@@ -1720,7 +1796,15 @@ function sizeHostMap() {
 const bRef = (id, path = "") => roomRef(state.code, `battles/${id}${path ? "/" + path : ""}`);
 let battlesLoaded = false;
 function countWins(b) { const w = {}; for (const q of Object.values(b.q || {})) if (q.w && q.w !== "none") w[q.w] = (w[q.w] || 0) + 1; return w; }
-function participants(b) { return Object.keys(b.acc || {}).filter(u => state.players[u] && !(b.gone && b.gone[u])); }
+/* a player whose page has been closed or offline for AWAY_SECONDS has left the battle */
+const awaySince = {};
+function hasLeft(u) {
+  const p = state.players[u]; if (!p) return true;
+  if (p.online || u === state.uid) { delete awaySince[u]; return false; }
+  if (!awaySince[u]) awaySince[u] = Date.now();
+  return Date.now() - awaySince[u] > AWAY_SECONDS * 1000;
+}
+function participants(b) { return Object.keys(b.acc || {}).filter(u => !hasLeft(u) && !(b.gone && b.gone[u])); }
 function nameOf(uid) { return state.players[uid]?.name || "Someone"; }
 
 function tryChallenge(uid) {
@@ -1732,22 +1816,25 @@ function tryChallenge(uid) {
   openTopicPicker([uid]);
 }
 
-function openTopicPicker(targets) {
+function openTopicPicker(targets, back) {
+  if (!back) pickerSec = 0;
   world && world.keys.clear();
   const who = targets.map(nameOf).join(", ");
   const title = targets.length === 1 ? `Challenge ${who}` : `Group battle with ${who}`;
   openModal("topic", body => {
-    const tabs = el("div", { class: "chiprow", style: "margin:12px 0" }), mixes = el("div", { class: "topicgrid" }), grid = el("div", { class: "topicgrid" });
+    const tabs = el("div", { class: "chiprow big", style: "margin:6px 0 14px" }), topicsLabel = el("label", {}), grid = el("div", { class: "topicgrid" });
     const card = (t, small) => {
-      const b = el("button", { class: "topicbtn" + (t.mix ? " mix" : ""), type: "button" }, el("span", { class: "ic" }, t.icon), el("span", {}, t.name, el("small", {}, small)));
+      const b = el("button", { class: "topicbtn", type: "button" }, el("span", { class: "ic" }, t.icon), el("span", {}, t.name, el("small", {}, small)));
       b.onclick = () => openSectionPicker(t, targets, title);
       return b;
     };
     const refresh = () => {
       tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v === pickerSec)));
+      topicsLabel.hidden = grid.hidden = !pickerSec;
+      if (!pickerSec) return;
+      topicsLabel.textContent = `2. Pick a Sec ${pickerSec} topic`;
       const list = TOPICS.filter(t => t.sec === pickerSec);
-      mixes.replaceChildren(card(topicById("mix" + pickerSec), `Random mix of all ${list.length} Sec ${pickerSec} topics`), card(topicById("mixall"), "Random mix of Sec 1 to Sec 4"));
-      grid.replaceChildren(...list.map(t => card(t, `Ch ${t.ch} · ${t.sections.length} section${t.sections.length > 1 ? "s" : ""}${t.make ? " + quick-fire" : ""}`)));
+      grid.replaceChildren(card(topicById("mix" + pickerSec), `A random mix of all ${list.length} topics`), ...list.map(t => card(t, `Ch ${t.ch} · ${t.sections.length} section${t.sections.length > 1 ? "s" : ""}${t.make ? " + quick-fire" : ""}`)));
       if (pickerSec === 4) grid.append(card(topicById("mixed"), "Short typed questions, any level"));
     };
     for (const n of [1, 2, 3, 4]) {
@@ -1755,16 +1842,17 @@ function openTopicPicker(targets) {
       b.onclick = () => { pickerSec = n; refresh(); };
       tabs.append(b);
     }
-    body.append(el("h2", {}, title), el("p", { class: "sub" }, "Step 1 of 2: pick a level, then a mixed battle or one topic."), tabs,
-      el("label", {}, "Mixed battle"), mixes, el("label", {}, "Or battle in one topic"), grid,
+    const all = el("button", { class: "chipbtn", type: "button", "data-v": "all", "aria-pressed": "false" }, "All E Math");
+    all.onclick = () => { pickerSec = 0; openSectionPicker(topicById("mixall"), targets, title); };
+    tabs.append(all);
+    body.append(el("h2", {}, title), el("label", {}, "1. Pick a level"), tabs, topicsLabel, grid,
       el("button", { class: "btn ghost", type: "button", onclick: () => closeModal() }, "Cancel"));
     refresh();
-    tabs.querySelector("[aria-pressed=true]").focus();
+    tabs.querySelector("[aria-pressed=true], button").focus();
   });
 }
-/* the level tab the student sees first: the last one they picked, else the level in their class (2A1 is Sec 2) */
-let pickerSec = 1;
-try { const c = JSON.parse(localStorage.getItem("mathhub.profile") || "{}"), m = String(c.cls || "").match(/[1-4]/); if (m) pickerSec = +m[0]; } catch { /* no hub sign-in */ }
+/* the Sec level picked in the topic picker. 0: none yet, so nothing is highlighted until the student picks */
+let pickerSec = 0;
 function openSectionPicker(t, targets, title) {
   let sec = t.mix ? "all" : !t.app ? "quick" : t.sections.length > 1 ? MIXED : t.sections[0][0], lvl = "medium";
   openModal("topic", body => {
@@ -1778,17 +1866,17 @@ function openSectionPicker(t, targets, title) {
       info.textContent = sec === "quick" ? `${s.n} short questions, ${s.secs} seconds each. Type the answer.` : t.mix ? `${s.n} questions, about ${s.secs / 60} minutes each. Each one comes from a different topic, picked at random. First to finish each question wins it.` : sec === MIXED ? `${s.n} questions, about ${s.secs / 60} minutes each, mixed from all ${t.sections.length} sections of ${t.name}. First to finish each question wins it.` : `${s.n} question${s.n > 1 ? "s" : ""}, up to ${Math.round(s.secs / 60 * 10) / 10} minutes each, using the ${t.name} app. First to finish each question wins it.`;
     };
     const chip = (row, v, label, set) => { const b = el("button", { class: "chipbtn", type: "button", "data-v": v }, label); b.onclick = () => { set(v); refresh(); }; row.append(b); };
-    if (!t.mix && t.app && t.sections.length > 1) { chip(secRow, MIXED, "🎲 Mixed: all sections", v => { sec = v; }); secRow.lastChild.classList.add("mix"); }
+    if (!t.mix && t.app && t.sections.length > 1) { chip(secRow, MIXED, "🎲 Mixed: all sections", v => { sec = v; }); }
     for (const [id, name] of (t.sections || [])) chip(secRow, id, name, v => { sec = v; });
     if (t.make) chip(secRow, "quick", "⚡ Quick-fire", v => { sec = v; });
     for (const [id, L] of Object.entries(APP_LEVELS)) chip(lvlRow, id, L.label, v => { lvl = v; });
-    body.append(el("h2", {}, title), el("p", { class: "sub" }, `Step 2 of 2: ${t.icon} ${t.name}. ` + (t.mix ? "Pick how hard the questions are." : t.app ? "Pick the kind of question and the level." : "Quick-fire questions.")));
+    body.append(el("h2", {}, title), el("p", { class: "sub" }, `${t.icon} ${t.name}. ` + (t.mix ? "Pick how hard the questions are." : t.app ? "Pick the kind of question and the level." : "Quick-fire questions.")));
     if (!t.mix) body.append(el("label", {}, "Kind of question"), secRow);
     if (t.app || t.mix) body.append(el("label", {}, "Level"), lvlRow);
     body.append(info,
       el("div", { class: "toolbar", style: "margin-top:16px" },
         el("button", { class: "btn ok", type: "button", onclick: () => createBattle(t, targets, sec, lvl) }, "⚔️ Send challenge"),
-        el("button", { class: "btn ghost", type: "button", onclick: () => openTopicPicker(targets) }, "← Back")));
+        el("button", { class: "btn ghost", type: "button", onclick: () => openTopicPicker(targets, true) }, "← Back")));
     refresh();
     body.querySelector(".btn.ok").focus();
   });
@@ -2016,7 +2104,10 @@ function openBattleUI(id) {
   </div>`;
   $("bGiveUp").onclick = () => {
     if (!$("bGiveUp").dataset.armed) { $("bGiveUp").dataset.armed = 1; $("bGiveUp").textContent = "Click again to give up"; setTimeout(() => { const g = $("bGiveUp"); if (g) { delete g.dataset.armed; g.textContent = "Give up"; } }, 3000); return; }
-    update(bRef(id), { ["gone/" + state.uid]: true }).catch(() => {}); clearMyBattle(); closeBattleUI();
+    const rest = participants(state.battles[id] || {}).filter(u => u !== state.uid);
+    update(bRef(id), { ["gone/" + state.uid]: true }).catch(() => {}); clearMyBattle(); closeBattleUI(); backToSquare();
+    if (rest.length < 2) runTransaction(bRef(id, "status"), s => s === "active" ? "done" : undefined).catch(() => {});
+    toast(rest.length === 1 ? `You gave up. ${nameOf(rest[0])} wins!` : rest.length ? "You gave up. The others are still playing." : "You gave up.");
   };
 }
 function closeBattleUI() { ui = null; $("battle").hidden = true; $("battle").replaceChildren(); }
@@ -2187,14 +2278,17 @@ function revealView(q, w) {
 }
 function resultsView(b) {
   const wins = countWins(b), all = Object.keys(b.acc || {});
-  const rows = all.map(u => ({ u, w: wins[u] || 0, gone: (b.gone && b.gone[u]) || !state.players[u] })).sort((a, c) => c.w - a.w);
-  const top = rows[0].w, leaders = rows.filter(r => r.w === top && !r.gone);
-  const headline = top === 0 ? "No points this time. Better luck next battle!" : leaders.length > 1 ? "🤝 It's a draw!" : leaders[0].u === state.uid ? "🏆 You win!" : `🏆 ${nameOf(leaders[0].u)} wins!`;
+  const rows = all.map(u => ({ u, w: wins[u] || 0, gone: (b.gone && b.gone[u]) || hasLeft(u) })).sort((a, c) => c.w - a.w);
+  // whoever gave up or left cannot win. The last player still in wins, even with no points
+  const inPlay = rows.filter(r => !r.gone), top = Math.max(0, ...inPlay.map(r => r.w)), leaders = inPlay.filter(r => r.w === top);
+  const last = inPlay.length === 1 && rows.length > 1, gaveUp = u => b.gone && b.gone[u];
+  const why = !last ? "" : rows.filter(r => r.gone).map(r => nameOf(r.u) + (gaveUp(r.u) ? " gave up" : " left")).join(" and ") + ". ";
+  const headline = !leaders.length || (top === 0 && !last) ? "No points this time. Better luck next battle!" : leaders.length > 1 ? "🤝 It's a draw!" : leaders[0].u === state.uid ? "🏆 You win!" : `🏆 ${nameOf(leaders[0].u)} wins!`;
   const wrap = el("section", { class: "paper", style: "max-width:560px;margin:0 auto;width:100%" },
-    el("div", { class: "reveal", style: "padding:10px 0 0" }, el("div", { class: "big" }, headline), el("p", { class: "sub" }, "You get 1 point for every question you won.")));
+    el("div", { class: "reveal", style: "padding:10px 0 0" }, el("div", { class: "big" }, headline), el("p", { class: "sub" }, why + "You get 1 point for every question you won.")));
   const list = el("ul", { class: "results" });
-  rows.forEach(r => list.append(el("li", { class: r.u === state.uid ? "me" : "" }, portrait(state.players[r.u]?.avatar), (r.u === state.uid ? "You" : nameOf(r.u)) + (r.gone ? " (left)" : ""), el("span", { class: "pts" }, `+${r.w}`))));
-  const back = el("button", { class: "btn wide", type: "button", onclick: () => { clearMyBattle(); closeBattleUI(); } }, "Back to town");
+  rows.forEach(r => list.append(el("li", { class: r.u === state.uid ? "me" : "" }, portrait(state.players[r.u]?.avatar), (r.u === state.uid ? "You" : nameOf(r.u)) + (gaveUp(r.u) ? " (gave up)" : r.gone ? " (left)" : ""), el("span", { class: "pts" }, `+${r.w}`))));
+  const back = el("button", { class: "btn wide", type: "button", onclick: () => { clearMyBattle(); closeBattleUI(); backToSquare(); } }, "Back to the town square");
   wrap.append(list, back);
   setTimeout(() => back.focus(), 30);
   return wrap;
@@ -2403,7 +2497,7 @@ const QUICKFIRE = [
 /* the topics themselves (chapters, apps, sections) are in topics.js */
 const TOPICS = MB_TOPICS.map(t => { const q = QUICKFIRE.find(x => x.id === t.quick); return q ? { ...t, questions: q.questions, seconds: q.seconds, make: q.make } : t; })
   .concat(QUICKFIRE.filter(q => q.id === "mixed"));
-const MIXES = [1, 2, 3, 4].map(n => ({ id: "mix" + n, mix: n, name: "All Sec " + n, icon: "🎲" })).concat({ id: "mixall", mix: "all", name: "All levels", icon: "🌟" });
+const MIXES = [1, 2, 3, 4].map(n => ({ id: "mix" + n, mix: n, name: "All Sec " + n, icon: "🎲" })).concat({ id: "mixall", mix: "all", name: "All E Math", icon: "🌟" });
 function topicById(id) { return TOPICS.find(t => t.id === id) || MIXES.find(t => t.id === id); }
 
 /* ---------- Diagram helpers (SVG) ---------- */
