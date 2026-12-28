@@ -135,56 +135,118 @@
     P.insert = function (s) { if (F.test(s)) halfPower(this); return ins.apply(this, arguments); };
   });
 
-  // Square roots written as √(...) in an app's text: draw a real radical with a bar over the whole expression
-  function radHTML(h) {
-    var out = '', i = 0, changed = false;
-    while (i < h.length) {
-      var k = h.indexOf('\u221a(', i);
-      if (k < 0) { out += h.slice(i); break; }
-      // find the matching ")" counting only brackets outside tags
-      var depth = 0, j = k + 1, inTag = false, end = -1;
-      for (; j < h.length; j++) {
-        var c = h[j];
-        if (c === '<') inTag = true; else if (c === '>') inTag = false;
-        else if (!inTag && c === '(') depth++;
-        else if (!inTag && c === ')') { depth--; if (depth === 0) { end = j; break; } }
-      }
-      if (end < 0) { out += h.slice(i); break; }
-      out += h.slice(i, k) + '<span class="hubrad"><span class="hubrs">\u221a</span><span class="hubrb">' + radHTML(h.slice(k + 2, end)) + '</span></span>';
-      i = end + 1; changed = true;
+  /* ---------- Square roots ----------
+     Every root in every app is drawn here as ONE shape: the sign and the bar are cut from the same box, so they
+     always join and always fit what is under them (powers, fractions, drag boxes, input boxes).
+     The √ character stays in the page for screen readers and for code that reads the text, but it is not shown.
+       .hubs  the √ character (hidden)      .hubv  what is under the root (draws the sign and the bar)
+       .hubp  a wrapper that holds only the root      .hub3  cube root
+     An app may write a root as √5, √x, √(...), or as √ followed by an element with a top border. */
+  var RADCSS = '.hubs{display:inline-block!important;position:static!important;width:0!important;height:auto!important;min-width:0!important;margin:0!important;padding:0!important;overflow:hidden!important;font-size:0!important;line-height:0!important;background:none!important;transform:none!important}' +
+    '.hubv{position:relative!important;top:auto!important;transform:none!important;border-top:0!important;margin:0 .06em 0 .04em!important;padding:.17em .1em 0 .66em!important;white-space:nowrap!important;text-decoration:none!important;--ht:max(1.3px,.065em)}' +
+    '.hubv:not(.hubf){display:inline-block!important;vertical-align:baseline!important;line-height:1.15!important}' +
+    '.hubv.hubt:not(.hubf){padding-top:.3em!important}' +
+    '.hubv.hubf{padding:.32em .22em .1em .74em!important}' +
+    '.hubv::before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;width:auto;height:auto;margin:0;border:0;background:currentColor;pointer-events:none;-webkit-print-color-adjust:exact;print-color-adjust:exact;' +
+      'clip-path:polygon(0 calc(100% - .43em),.15em calc(100% - .53em),.285em calc(100% - .17em),.56em 0,100% 0,100% var(--ht),calc(.56em + .05em) var(--ht),.315em 100%,.235em 100%,.105em calc(100% - .42em),.025em calc(100% - .37em))}' +
+    '.hubv.hub3::after{content:"3";position:absolute;left:.06em;top:.1em;font-size:.55em;line-height:1;font-style:normal}' +
+    '.hubp{display:inline-flex!important;align-items:baseline!important;vertical-align:baseline!important;padding-left:0!important;white-space:nowrap!important}' +
+    '.hubp.hubf{align-items:center!important;vertical-align:middle!important}';
+  var ROOT = /[\u221a\u221b]/, NOROOT = 'script,style,textarea,code,pre,math-field,.katex,[class*="ML__"]', FIELD = 'input,button,select,textarea,math-field,canvas,[contenteditable],[data-slot],.slot,.drop';
+  function span(cls) { var s = document.createElement('span'); s.className = cls; return s; }
+  // the ")" that closes the "(" at the start of node n (position i), looking along the following siblings
+  function closing(n, i) {
+    var d = 0;
+    for (var x = n; x; x = x.nextSibling, i = 0) {
+      if (x.nodeType !== 3) continue;
+      for (; i < x.data.length; i++) { if (x.data[i] === '(') d++; else if (x.data[i] === ')' && --d === 0) return { n: x, i: i }; }
     }
-    return changed ? out : h;
+    return null;
   }
-  var SKIP = 'script,style,textarea,code,pre,svg,math-field,[contenteditable]';
-  function fixRoots() {
-    if (!document.body || document.body.innerHTML.indexOf('\u221a(') < 0) return;
-    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { return n.nodeValue.indexOf('\u221a') >= 0 ? 1 : 3; } });
-    var els = [], n;
-    while ((n = w.nextNode())) {
-      var e = n.parentElement;
-      if (!e || e.closest(SKIP)) continue;
-      // climb until the bracket closes inside the element (at most 4 levels)
-      for (var up = 0; up < 4 && e && e !== document.body; up++) {
-        if (e.innerHTML.indexOf('\u221a(') >= 0 && radHTML(e.innerHTML) !== e.innerHTML) break;
-        e = e.parentElement;
-      }
-      if (!e || e === document.body || els.indexOf(e) >= 0) continue;
-      if (e.querySelector('input,button,select,textarea,math-field,canvas,iframe,[contenteditable]')) continue;
-      els.push(e);
+  function drawRoot(sign, bar, cube) {
+    var p = sign.parentElement, field = !!bar.querySelector(FIELD), rest = '';
+    sign.classList.add('hubs'); bar.classList.add('hubv');
+    bar.classList.toggle('hubf', field); bar.classList.toggle('hubt', !!bar.querySelector('sup')); if (cube) bar.classList.add('hub3');
+    // a wrapper made only for this root (it may also hold a small index such as 3)
+    if (p !== bar.parentElement) return;
+    for (var c = p.firstChild; c; c = c.nextSibling) {
+      if (c === sign || c === bar) continue;
+      if (c.nodeType === 3) rest += c.data.trim(); else if (c.nodeType === 1 && !/^(ri|rti)$/.test(c.className)) rest += 'x';
     }
-    els.forEach(function (e) { var h = radHTML(e.innerHTML); if (h !== e.innerHTML) e.innerHTML = h; });
+    if (!rest && p.tagName === 'SPAN') { p.classList.add('hubp'); p.classList.toggle('hubf', field); }
   }
-  var rq = false;
-  function queueRoots() { if (!rq) { rq = true; setTimeout(function () { rq = false; try { fixRoots(); } catch (e) {} }, 30); } }
-  function watchRoots() {
-    if (!document.body) return;
-    var st = document.createElement('style');
-    st.textContent = '.hubrad{white-space:nowrap}.hubrs{display:inline-block;transform:scaleY(1.12);transform-origin:bottom}.hubrb{display:inline-block;border-top:.075em solid currentColor;padding:.1em .12em 0 .04em;margin-left:-.02em;line-height:1.05}';
-    document.head.appendChild(st);
-    new MutationObserver(queueRoots).observe(document.body, { subtree: true, childList: true, characterData: true });
-    queueRoots();
+  // a root in the text of an SVG diagram: the bar is an overline on what is under the root
+  function svgRoot(n, i, p) {
+    var m = /^(\(([^()]*)\)|\d+(?:\.\d+)?|[A-Za-z\u03c0\u03b8])/.exec(n.data.slice(i + 1));
+    if (!m || !/^(text|tspan)$/.test(p.tagName)) return;
+    var t = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'), rest = n.splitText(i + 1);
+    t.setAttribute('text-decoration', 'overline'); t.textContent = m[2] || m[1];
+    rest.deleteData(0, m[1].length); p.insertBefore(t, rest); if (ROOT.test(rest.data)) fixRoot(rest);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchRoots); else watchRoots();
+  function fixRoot(n) {
+    var p = n.parentElement, i, t, cube, sign, bar, m, end, r, next;
+    while (p && n.isConnected && (i = n.data.search(ROOT)) >= 0) {
+      if (p.closest(NOROOT)) return;
+      if (p.namespaceURI !== 'http://www.w3.org/1999/xhtml') { svgRoot(n, i, p); return; }
+      t = n.data.slice(i + 1); cube = n.data[i] === '\u221b';
+      if (!t.trim()) {
+        // √ on its own: what is under the root is the next element
+        next = n.nextSibling;
+        while (next && next.nodeType === 3 && !next.data.trim()) next = next.nextSibling;
+        var own = !next && p.textContent.trim().length === 1;
+        if (own) { next = p.nextSibling; while (next && next.nodeType === 3 && !next.data.trim()) next = next.nextSibling; }
+        if (!next || next.nodeType !== 1) return;
+        var cs = getComputedStyle(next), barred = next.classList.contains('hubv') || (cs.borderTopStyle === 'solid' && parseFloat(cs.borderTopWidth) > 0 && parseFloat(cs.borderBottomWidth) === 0);
+        if (!barred && !/^(I|VAR|EM)$/.test(next.tagName) && !next.classList.contains('fr')) return;
+        if (own) sign = p;
+        else { if (i) n = n.splitText(i); sign = span('hubs'); n.replaceWith(sign); sign.appendChild(n); }
+        if (barred) bar = next; else { bar = span('hubv'); next.replaceWith(bar); bar.appendChild(next); }
+        drawRoot(sign, bar, cube); return;
+      }
+      // √(...), √12, √x written in the text
+      if (p.closest('.lcd')) return;
+      if (t[0] === '(') {
+        end = closing(n, i + 1); if (!end) { n = n.splitText(i + 1); continue; }
+        r = document.createRange(); r.setStart(n, i + 2); r.setEnd(end.n, end.i);
+        bar = span('hubv'); bar.appendChild(r.extractContents());
+        n.deleteData(i + 1, 1);
+        if (end.n === n) n.deleteData(i + 1, 1); else end.n.deleteData(0, 1);
+      } else {
+        m = /^(\d+(?:[.,]\d+)*|[A-Za-z\u03c0\u03b8\u25a1\u25a0])/.exec(t); if (!m) { n = n.splitText(i + 1); continue; }   // a √ on its own, such as "the √ key"
+        bar = span('hubv'); bar.textContent = m[1]; n.deleteData(i + 1, m[1].length);
+      }
+      var tail = n.splitText(i + 1), glyph = i ? n.splitText(i) : n, w = span('hubp');
+      sign = span('hubs'); glyph.replaceWith(w); sign.appendChild(glyph); w.appendChild(sign); w.appendChild(bar);
+      drawRoot(sign, bar, cube); findRoots(bar);
+      n = tail; p = n.parentElement;
+    }
+  }
+  function findRoots(el) {
+    if (el.nodeType === 3) { if (ROOT.test(el.data)) fixRoot(el); return; }
+    if (el.nodeType !== 1 && el.nodeType !== 11 || !ROOT.test(el.textContent)) return;
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), list = [], n;
+    while ((n = w.nextNode())) if (ROOT.test(n.data)) list.push(n);
+    list.forEach(function (x) { try { fixRoot(x); } catch (e) { if (window.console) console.warn('Square root', e); } });
+  }
+  function watchRoots(where) {
+    var st = document.createElement('style'); st.textContent = RADCSS;
+    (where === document.body ? document.head : where).appendChild(st);
+    // runs before the page is painted, so a plain √ is never seen
+    new MutationObserver(function (recs) {
+      recs.forEach(function (r) {
+        if (r.type === 'characterData') { if (r.target.isConnected) findRoots(r.target); return; }
+        r.addedNodes.forEach(function (x) { if (x.isConnected) findRoots(x); });
+      });
+    }).observe(where, { subtree: true, childList: true, characterData: true });
+    findRoots(where);
+  }
+  // Trigo Master draws its Graphs tab in a shadow root
+  var attach = Element.prototype.attachShadow;
+  if (attach) Element.prototype.attachShadow = function () {
+    var sr = attach.apply(this, arguments); if (this.tagName !== 'MATH-FIELD' && this.tagName.indexOf('MATHLIVE') < 0) watchRoots(sr); return sr;
+  };
+  function startRoots() { if (document.body) watchRoots(document.body); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startRoots); else startRoots();
 
   // Look back: finished steps keep their question, options and pictures (also in Math Battles)
   (function () {
