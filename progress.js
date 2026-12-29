@@ -4,8 +4,8 @@
    - visits, first/last visit and time spent (counted only while the tab is visible)
    - "Check" button presses and "New question" presses (practice activity)
    - Test yourself results, reported by each app with HubProgress.test(score, max, part)
-   Progress stays on this device (use Export/Import on the hub to move it).
-   Two things are sent, for signed-in students only: Test yourself stars to the
+   save.js keeps a signed-in student's progress in Firebase and brings it back on any device.
+   Also sent, for signed-in students only: Test yourself stars to the
    teacher's Star Tracker sheet, and practice progress to the teacher dashboard (live.js). */
 (function () {
   'use strict';
@@ -16,6 +16,12 @@
   // ...but let the battle bridge set the app up, before any of the app's own scripts run
   if (off) (function () {
     var me = document.currentScript, src = me && me.src ? new URL('battle-bridge.js', me.src).href : '../battle-bridge.js';
+    document.write('<script src="' + src + '"><\/script>');
+  })();
+
+  // Saved progress (save.js): runs before any of the app's own scripts, so the app opens with this student's progress
+  if (!off) (function () {
+    var me = document.currentScript, src = me && me.src ? new URL('save.js', me.src).href : '../save.js';
     document.write('<script src="' + src + '"><\/script>');
   })();
 
@@ -410,7 +416,12 @@
       var prev = bestStars(part);
       update(function (a) {
         a.tests.push({ s: Math.round(score * 10) / 10, m: max, p: part ? String(part) : '', t: Date.now(), st: stars });
-        if (a.tests.length > 50) a.tests = a.tests.slice(-50);
+        // a very long history drops its oldest result, but never the best one of a test
+        while (a.tests.length > 200) {
+          var top = {}; a.tests.forEach(function (t) { var k = t.p || ''; if (!top[k] || t.s / t.m > top[k].s / top[k].m) top[k] = t; });
+          var i = 0; while (i < a.tests.length - 1 && top[a.tests[i].p || ''] === a.tests[i]) i++;
+          a.tests.splice(i, 1);
+        }
       });
       tell('test', { part: part ? String(part) : '', pct: pct });
       var sent = !off && STARS_URL && stars > prev ? queueStars(stars, pct, part) : false;

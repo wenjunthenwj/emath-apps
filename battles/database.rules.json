@@ -9,6 +9,27 @@
           ".validate": "newData.isString()"
         }
       },
+      "saves": {
+        "$cls": {
+          ".validate": "$cls.matches(/^[A-Z0-9]{1,12}$/)",
+          "$code": {
+            ".read": "auth != null",
+            ".validate": "$code.length <= 24",
+            "n": { ".write": "auth != null && newData.exists()", ".validate": "newData.isString() && newData.val().length <= 40" },
+            "k": {
+              "$key": {
+                ".write": "auth != null && newData.exists()",
+                ".validate": "newData.hasChildren(['t', 'v']) && $key.length <= 200",
+                "t": { ".validate": "newData.isNumber()" },
+                "v": { ".validate": "newData.isString() && newData.val().length <= 250000" },
+                "$other": { ".validate": false }
+              }
+            },
+            "d": { "$uid": { ".write": "auth != null && auth.uid === $uid && newData.exists()", ".validate": "newData.isString() && newData.val().length <= 250000" } },
+            "$other": { ".validate": false }
+          }
+        }
+      },
       "classes": {
         "$cls": {
           ".read": "auth != null && root.child('tracker/teachers/' + auth.uid).exists() && root.child('tracker/teachers/' + auth.uid).val() === root.child('tracker/teacherKey').val()",

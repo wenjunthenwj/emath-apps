@@ -5,7 +5,8 @@
    - Uses the same Firebase project as Math Battles, through plain web requests (no Firebase library and no open
      connection, so students do not use up the free plan's 100 connections).
    - Each student's own record is kept in localStorage "mathhub.live", by class and name, and changed parts are sent
-     to  tracker/classes/<CLASS>/students/<device id>_<name code>.  Anything unsent goes out next time.
+     to  tracker/classes/<YEAR><CLASS>/students/<device id>_<name code>.  Anything unsent goes out next time.
+   - save.js (loaded first) keeps the student's whole progress in Firebase and holds the reset.
    - The teacher password is NOT in this file. It is kept in the database at tracker/teacherKey, where no page can
      read it. The rules (battles/database.rules.json) compare it with what the teacher types.
    - Set-up and data layout: teacher/SETUP.md in emath-apps. */
@@ -31,7 +32,9 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function day(t) { var d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
   function starsFor(p) { return p > 90 ? 3 : p > 50 ? 2 : p > 20 ? 1 : 0; }
-  function cleanClass(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); }
+  function cleanClass(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 9); }
+  // the school year in front (save.js) gives every class a fresh start after a reset
+  function room(c) { return 'classes/' + (window.HUB_YEAR || '') + c; }
   function cleanName(n) { return String(n || '').trim().replace(/\s+/g, ' ').slice(0, 40); }
   function code(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
   function keyFor(id) { return id.replace(/\//g, '~').replace(/[.#$\[\]]/g, '_'); }
@@ -69,6 +72,7 @@
         pending.then(function () { pending = null; }, function () { pending = null; });
         return pending;
       },
+      uid: function () { var a = read(box, name); return a ? a.u : ''; },
       forget: function () { box.removeItem(name); }
     };
   }
@@ -96,23 +100,10 @@
     var b = r.b.filter(function (x) { return x[0] === part; })[0];
     if (b) b[1] = Math.max(b[1], pct); else if (r.b.length < 20) r.b.push([part, pct]);
   }
-  // the first student seen on this device brings along the progress already saved here
-  function seed(rec) {
-    ['emathhub.v1', 'mathhub.v1'].forEach(function (k) {
-      var d = read(localStorage, k); if (!d || !d.apps) return;
-      Object.keys(d.apps).forEach(function (id) {
-        if (id === 'unknown' || SKIP.test(id)) return;
-        var a = d.apps[id], r = blank();
-        r.v = a.visits || 0; r.ms = a.ms || 0; r.c = a.checks || 0; r.l = a.last || 0;
-        (a.tests || []).forEach(function (t) { if (t.m > 0) addTest(r, t.p, 100 * t.s / t.m, t.t); });
-        rec.a[keyFor(id)] = r; rec.dirty[keyFor(id)] = 1;
-      });
-    });
-  }
   function change(fn) {
     var w = who(); if (!w) return null;
     var s = store(), rec = s.who[w.key];
-    if (!rec) { rec = s.who[w.key] = { a: {}, dirty: {} }; if (!s.seeded) { s.seeded = 1; seed(rec); } }
+    if (!rec) { rec = s.who[w.key] = { a: {}, dirty: {} }; }
     if (fn) fn(rec);
     write(localStorage, STORE, s);
     return rec;
@@ -143,7 +134,7 @@
     Object.keys(rec.dirty).forEach(function (k) { if (rec.a[k]) { sent[k] = rec.dirty[k]; body['a/' + k] = JSON.stringify(rec.a[k]); } });
     if (leaving && !read(localStorage, 'mathhub.fb')) return;
     busy = true;
-    call(me, 'PATCH', function (uid) { return 'classes/' + w.cls + '/students/' + uid + '_' + code(w.key); }, body, leaving).then(function () {
+    call(me, 'PATCH', function (uid) { return room(w.cls) + '/students/' + uid + '_' + code(w.key); }, body, leaving).then(function () {
       fails = 0;
       var s = store(), r = s.who[w.key];
       if (r) { Object.keys(sent).forEach(function (k) { if (r.dirty[k] === sent[k]) delete r.dirty[k]; }); write(localStorage, STORE, s); }
@@ -162,6 +153,8 @@
       since = document.visibilityState === 'visible' ? now : 0;
       if (add > 0) touch(function (r) { r.ms += add; });
     }
+    if (window.HubSave) HubSave.ready(id === 'hub');
+    addEventListener('hub:restored', drawTasks);
     touch(function (r) { r.v++; });
     soon(700);
     ['pointerdown', 'keydown'].forEach(function (n) { addEventListener(n, function () { if (Date.now() - seen > 300000) soon(500); seen = Date.now(); }, true); });
@@ -233,7 +226,7 @@
       var si = document.getElementById('signin'); spot.insertBefore(box, si ? si.nextSibling : spot.firstChild);
     }
     var rec = store().who[w.key] || { a: {} };
-    list = list.map(function (a) { return { a: a, w: work(a, [rec.a[a.id]]), d: dueText(a.due) }; });
+    list = list.map(function (a) { return { a: a, w: work(a, [rec.a[a.id]].concat(window.HubSave ? HubSave.others(a.id, me.uid()) : [])), d: dueText(a.due) }; });
     list.sort(function (x, y) { return x.w.done - y.w.done || (x.a.due || '9') .localeCompare(y.a.due || '9') || (x.a.at || 0) - (y.a.at || 0); });
     var left = list.filter(function (x) { return !x.w.done; }).length;
     box.innerHTML = '<h2>From your teacher: ' + (left ? left + ' unit' + (left === 1 ? '' : 's') + ' to do' : 'all done, well done!') + '</h2><ul>' + list.map(function (x) {
@@ -250,7 +243,7 @@
     if (tasksFor !== w.cls) { tasks = null; asked = 0; drawTasks(); }
     if (Date.now() - asked < 10000) return;
     asked = Date.now();
-    call(me, 'GET', 'classes/' + w.cls + '/assign').then(function (d) { var x = who(); if (!x || x.cls !== w.cls) return; tasks = d || {}; tasksFor = w.cls; drawTasks(); }, function () {});
+    call(me, 'GET', room(w.cls) + '/assign').then(function (d) { var x = who(); if (!x || x.cls !== w.cls) return; tasks = d || {}; tasksFor = w.cls; drawTasks(); }, function () {});
   }
   // called by a hub once its page is ready, and again when the student signs in or out
   function hub() {
@@ -266,7 +259,19 @@
   /* ---------- teacher sign-in ---------- */
   function secret(s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }
   window.HubLive = {
-    start: start, hub: hub, work: work, goal: goal, dueText: dueText, starsFor: starsFor, day: day, esc: esc, cleanClass: cleanClass, okHref: okHref,
+    start: start, hub: hub, room: room,
+    // for save.js
+    db: function (method, path, body, keepalive) { return call(me, method, path, body, keepalive); },
+    move: function (from, to) {
+      var s = store(), a = s.who[from]; if (!a || s.who[to]) return;
+      s.who[to] = a; delete s.who[from]; Object.keys(a.a).forEach(function (k) { a.dirty[k] = 1; }); write(localStorage, STORE, s);
+    },
+    compact: function (key) {
+      var r = store().who[key], o = {}; if (!r) return '';
+      Object.keys(r.a).forEach(function (k) { var x = r.a[k]; o[k] = { d: x.d, t: x.t, l: x.l }; if (x.p) o[k].p = x.p; });
+      return JSON.stringify(o);
+    },
+    work: work, goal: goal, dueText: dueText, starsFor: starsFor, day: day, esc: esc, cleanClass: cleanClass, okHref: okHref,
     // a class starts with a number or is short (1C7); anything longer may be the teacher password
     maybeTeacher: function (cls) { return /^[a-z]\S{7,}$/.test(secret(cls)); },
     // true: signed in as a teacher in this tab. false: wrong password. Rejects when Firebase cannot be reached.
