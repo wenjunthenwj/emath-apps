@@ -9,7 +9,7 @@ One dashboard, https://wenjunthenwj.github.io/emath-apps/teacher/, covers the E 
 **Never write the password in this repo**: it is public. To change it, edit `teacherKey` in Firebase. That signs every teacher out at once.
 
 ## Use it
-- On either hub, type any name, and the password in the **Class** box (capitals and spaces don't matter). Or open the dashboard link and type it there. Closing the tab signs you out.
+- On either hub, click **Teacher sign-in** at the top and type the password (capitals and spaces don't matter). Typing it in the **Class** box of the student sign-in works too. Closing the tab signs you out.
 - Type a class, such as 1C7. Students appear once they have signed in on a hub with that class.
 - **Assigned units**: pick a unit, a goal and a due date. Students see it at the top of both hubs within a minute.
 
