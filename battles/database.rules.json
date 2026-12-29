@@ -2,6 +2,50 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "tracker": {
+      "teachers": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && (!newData.exists() || newData.val() === root.child('tracker/teacherKey').val())",
+          ".validate": "newData.isString()"
+        }
+      },
+      "classes": {
+        "$cls": {
+          ".read": "auth != null && root.child('tracker/teachers/' + auth.uid).exists() && root.child('tracker/teachers/' + auth.uid).val() === root.child('tracker/teacherKey').val()",
+          ".validate": "$cls.matches(/^[A-Z0-9]{1,12}$/)",
+          "assign": {
+            ".read": "auth != null",
+            "$id": {
+              ".write": "auth != null && root.child('tracker/teachers/' + auth.uid).exists() && root.child('tracker/teachers/' + auth.uid).val() === root.child('tracker/teacherKey').val()",
+              ".validate": "newData.hasChildren(['id', 'title', 'href', 'at'])",
+              "id": { ".validate": "newData.isString() && newData.val().length <= 80" },
+              "title": { ".validate": "newData.isString() && newData.val().length <= 160" },
+              "sub": { ".validate": "newData.isString() && newData.val().length <= 160" },
+              "href": { ".validate": "newData.isString() && newData.val().length <= 160 && newData.val().matches(/^\\/(emath|amath)-apps\\//)" },
+              "pf": { ".validate": "newData.isString() && newData.val().length <= 40" },
+              "q": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+              "s": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3" },
+              "due": { ".validate": "newData.isString() && newData.val().length <= 10" },
+              "note": { ".validate": "newData.isString() && newData.val().length <= 200" },
+              "at": { ".validate": "newData.isNumber()" },
+              "$other": { ".validate": false }
+            }
+          },
+          "students": {
+            "$sid": {
+              ".write": "auth != null && ($sid.beginsWith(auth.uid + '_') || (!newData.exists() && root.child('tracker/teachers/' + auth.uid).exists() && root.child('tracker/teachers/' + auth.uid).val() === root.child('tracker/teacherKey').val()))",
+              ".validate": "newData.hasChildren(['n', 'at']) && $sid.length <= 60",
+              "n": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40" },
+              "at": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
+              "on": { ".validate": "newData.isString() && newData.val().length <= 80" },
+              "a": { "$app": { ".validate": "newData.isString() && newData.val().length <= 5000 && $app.length <= 80" } },
+              "$other": { ".validate": false }
+            }
+          },
+          "$other": { ".validate": false }
+        }
+      }
+    },
     "rooms": {
       "$code": {
         ".read": "auth != null",

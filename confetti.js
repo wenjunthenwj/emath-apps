@@ -45,6 +45,7 @@
   function solved() {
     if (!own || Date.now() - last < 1500) return;
     last = Date.now();
+    try { dispatchEvent(new CustomEvent('hub:solved')); } catch (e) {}   // counted by live.js
     // after the app has put its finish box on the page and scrolled to it
     setTimeout(function () { burst(box || findBox()); }, 60);
   }

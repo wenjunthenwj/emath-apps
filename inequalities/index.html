@@ -632,6 +632,8 @@ const G={tab:SEC===3?'sim':'nl',mode:'easy',q:null,last:{},rendering:false};
 let TEST=null;
 const MODES={easy:'Easy',medium:'Medium',hard:'Hard',explore:'Explore'};
 function tabOf(id){return TABS.find(t=>t.id===id)}
+/* live.js counts solved questions for Sec 2 and Sec 3 separately (teacher dashboard) */
+window.HUB_PART=()=>tabOf(G.q?G.q.tab:G.tab).grp;
 function newQ(){if(KIT.xpView(G.mode==='explore'&&XPL[G.tab])){renderTop();return}const tb=tabOf(G.tab);let q,g=0;do{q=tb.gen(G.mode,{})}while(q.key&&q.key===G.last[G.tab]&&g++<14);G.last[G.tab]=q.key;setQ(q)}
 function prepQ(q,tab,mode){q.tab=tab;q.mode=mode;q.si=0;q.sums=[];q.help={};q.steps.forEach((s,i)=>q.help[i]={wrong:0,hint:0,shown:0,done:0,auto:0});q.work=q.work||[];q.st={};return q}
 function setQ(q){G.q=prepQ(q,G.tab,G.mode);renderTop();renderPaper();renderSteps()}
