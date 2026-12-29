@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Teacher Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@0,400;0,700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap">
+<style>
+:root { --paper:#f7f5fc; --card:#fff; --ink:#221a3d; --muted:#625a7e; --line:#e4dff0; --accent:#6b3fd4; --accent-2:#3d2a9e; --accent-soft:#efe8fd; --none:#ebe7f3; --hover:#f3eefc;
+  --ok:#2e7d32; --ok-soft:#e3f3e4; --bad:#c62828; --mid:#8a5200; --mid-soft:#fff0d9; --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif; --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif; color-scheme:light; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.5 var(--body); }
+button,input,select { font:inherit; color:inherit; }
+:focus-visible { outline:2.5px solid var(--accent); outline-offset:2px; }
+h1,h2,h3 { font-family:var(--display); margin:0; line-height:1.2; }
+.top { background:linear-gradient(110deg,var(--accent-2),var(--accent) 60%,#8f5fe8); color:#fff; }
+.top-in { max-width:1240px; margin:0 auto; padding:12px 18px; display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; }
+.top h1 { font-size:1.4rem; font-weight:800; margin-right:auto; }
+main { max-width:1240px; margin:0 auto; padding:18px 18px 60px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:0 1px 2px rgba(24,33,61,.06),0 6px 18px rgba(24,33,61,.06); padding:16px 18px; margin-bottom:16px; }
+.btn { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; padding:7px 16px; font-weight:700; font-size:.95rem; min-height:40px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; }
+.btn:hover { background:var(--hover); } .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; } .btn.primary:hover { background:#5a31bd; }
+.btn.small { min-height:32px; padding:3px 12px; font-size:.86rem; } .btn[disabled] { opacity:.5; cursor:default; }
+.row { display:flex; flex-wrap:wrap; gap:10px 12px; align-items:flex-end; }
+label.f { min-width:0; max-width:100%; display:flex; flex-direction:column; gap:3px; font-size:.86rem; font-weight:700; color:var(--muted); }
+label.f input,label.f select { max-width:100%; min-width:0; border:1.5px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); min-height:42px; padding:7px 10px; font-size:1rem; font-weight:400; }
+.muted { color:var(--muted); font-size:.92rem; margin:4px 0 0; } .err { color:var(--bad); font-weight:700; margin:8px 0 0; }
+.gate { max-width:520px; margin:8vh auto 0; }
+.head { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin:4px 0 14px; } .head h2 { font-size:1.7rem; }
+.live { font-size:.88rem; font-weight:700; border-radius:999px; padding:3px 12px; background:var(--ok-soft); color:var(--ok); } .live.off { background:var(--mid-soft); color:var(--mid); }
+.kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:16px; }
+.kpis div { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 16px; } .kpis b { display:block; font:800 1.9rem/1.15 var(--display); } .kpis span { color:var(--muted); font-size:.92rem; }
+.tabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; } .tabs button { border:1px solid var(--line); background:var(--card); border-radius:999px; padding:8px 18px; font-weight:700; cursor:pointer; min-height:42px; } .tabs button[aria-selected=true] { background:var(--accent); color:#fff; border-color:var(--accent); }
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; } th,td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:middle; } th { font-size:.84rem; color:var(--muted); white-space:nowrap; } td.n,th.n { text-align:right; font-variant-numeric:tabular-nums; }
+.link { border:0; background:none; padding:4px 0; font-weight:700; color:var(--accent); cursor:pointer; text-align:left; text-decoration:underline; text-underline-offset:3px; }
+.now { white-space:nowrap; } .now.on { color:var(--ok); font-weight:700; } .now small { display:block; color:var(--ink); font-weight:400; font-size:.86rem; white-space:normal; }
+.unit { border-top:1px solid var(--line); padding:14px 0; } .unit:first-child { border-top:0; padding-top:0; } .unit h3 { font-size:1.12rem; }
+.bar { height:10px; border-radius:9px; background:var(--none); overflow:hidden; margin:8px 0; } .bar i { display:block; height:100%; background:var(--accent); }
+.chips { display:flex; flex-wrap:wrap; gap:6px; } .chip { border:1px solid var(--line); border-radius:8px; padding:3px 10px; font-size:.9rem; background:#fff; cursor:pointer; } .chip.done { background:var(--ok-soft); border-color:#b9deba; color:#1d5a21; } .chip.part { background:var(--mid-soft); border-color:#f0d6a8; color:#6b4000; }
+.heat th { vertical-align:bottom; } .heat thead th { white-space:normal; min-width:92px; font-size:.78rem; line-height:1.25; } .heat td { padding:3px; border:0; } .heat tbody th { position:sticky; left:0; background:var(--card); color:var(--ink); font-size:.95rem; border:0; padding:3px 10px 3px 0; }
+.cell { border-radius:6px; min-height:36px; display:grid; place-items:center; font-size:.9rem; font-variant-numeric:tabular-nums; background:var(--none); color:var(--muted); }
+.foot { font-size:.9rem; color:var(--muted); }
+dialog { border:0; border-radius:16px; padding:20px 22px; width:min(94vw,860px); max-height:88vh; box-shadow:0 18px 60px rgba(20,20,60,.35); color:var(--ink); } dialog::backdrop { background:rgba(20,20,60,.4); }
+@media (max-width:760px) { .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><h1>Teacher Dashboard</h1><a class="btn small" href="/emath-apps/">E Math hub</a><a class="btn small" href="/amath-apps/">A Math hub</a><button class="btn small" id="out" type="button" hidden>Sign out</button></div></header>
+<main>
+  <section class="card gate" id="gate" hidden>
+    <h2>Teacher sign-in</h2><p class="muted">Type the teacher password. You will be signed out when you close this tab.</p>
+    <form id="gForm" class="row" style="margin-top:12px"><label class="f" style="flex:1">Password<input id="gPass" type="password" autocomplete="off" required></label><button class="btn primary" id="gGo">Sign in</button></form>
+    <p class="err" id="gErr" role="alert"></p>
+  </section>
+
+  <section class="card gate" id="pick" hidden>
+    <h2>Which class?</h2><p class="muted">Type the class the way students type it, for example 1C7.</p>
+    <form id="pForm" class="row" style="margin-top:12px"><label class="f" style="flex:1">Class<input id="pCls" maxlength="20" autocomplete="off" required placeholder="e.g. 1C7"></label><button class="btn primary">Open class</button></form>
+    <div class="chips" id="recent" style="margin-top:12px"></div>
+  </section>
+
+  <div id="room" hidden>
+    <div class="head"><h2 id="cName"></h2><span class="live off" id="live" role="status">Connecting…</span><button class="btn small" id="swap" type="button" style="margin-left:auto">Change class</button></div>
+    <div class="kpis"><div><b id="k1">0</b><span>students seen</span></div><div><b id="k2">0</b><span>online now</span></div><div><b id="k3">0</b><span>questions solved today</span></div><div><b id="k4">–</b><span>assigned work done</span></div></div>
+    <div class="tabs" role="tablist" id="tabs"><button role="tab" data-tab="students" aria-selected="true">Students</button><button role="tab" data-tab="units" aria-selected="false">Assigned units</button><button role="tab" data-tab="topics" aria-selected="false">All topics</button></div>
+
+    <section class="card" id="v-students"><div id="sBox"></div><p class="foot">Students appear here once they sign in on a hub with this class. The list updates by itself. <button class="btn small" id="csv" type="button">Download as spreadsheet (CSV)</button></p></section>
+
+    <div id="v-units" hidden>
+      <section class="card"><h3>Assign a unit</h3>
+        <form id="aForm" class="row" style="margin-top:10px">
+          <label class="f" style="flex:1 1 320px">Unit<select id="aTopic" required></select></label>
+          <label class="f">Questions to solve<input id="aQ" type="number" min="0" max="100" value="5" style="width:130px"></label>
+          <label class="f">Test yourself<select id="aS"><option value="0">Not needed</option><option value="1" selected>At least 1 star</option><option value="2">At least 2 stars</option><option value="3">3 stars</option></select></label>
+          <label class="f">Due date (optional)<input id="aDue" type="date"></label>
+          <label class="f" style="flex:1 1 260px">Note to students (optional)<input id="aNote" maxlength="200" placeholder="e.g. Focus on the Medium level"></label>
+          <button class="btn primary" id="aGo">Assign to <span id="aCls" style="margin-left:.3em"></span></button>
+        </form><p class="err" id="aErr" role="alert"></p>
+        <p class="foot">Stars: 1 star is above 20%, 2 stars above 50%, 3 stars above 90%. Only work from the day you assign it onwards counts.</p></section>
+      <section class="card" id="uBox"></section>
+    </div>
+
+    <section class="card" id="v-topics" hidden>
+      <div class="row" style="margin-bottom:12px"><label class="f">Subject and level<select id="tSel"></select></label></div>
+      <div class="scroll" id="tBox"></div><p class="foot">A percentage is the best Test yourself score, darker for higher. “n solved” means practised, but no test yet. “–” means not started.</p></section>
+  </div>
+</main>
+<dialog id="dlg" aria-labelledby="dName"><div id="dBox"></div></dialog>
+<script src="../live.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = HubLive, esc = L.esc, $ = function (i) { return document.getElementById(i); };
+  var TOPICS = [], cls = '', data = {}, es = null, skew = 0, tab = 'students', openName = '', retry = 0, retryN = 0, gen = 0;
+
+  // The topic lists come from the two hubs themselves, so a new app shows up here without any change
+  function topicsFrom(path, subj) {
+    return fetch(path, { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (h) {
+      var m = /var TOPICS = (\[[\s\S]*?\n {2}\]);/.exec(h); if (!m) throw new Error('no topics in ' + path);
+      return new Function('return ' + m[1])().filter(function (t) { return !t.missing; }).map(function (t) {
+        var pf = t.test ? t.test.source.replace(/^\^/, '') : '';
+        return { id: t.id.replace(/\//g, '~'), key: t.key || t.id, subj: subj, sec: t.sec, ch: t.ch, title: t.title, app: t.app, pf: pf, href: subj === 'E Math' ? '/emath-apps/' + (t.href || t.id.replace(/^emath-apps\//, '') + '/') : '/amath-apps/' + t.id + '/' };
+      });
+    });
+  }
+  var ready = Promise.all([topicsFrom('/emath-apps/index.html', 'E Math'), topicsFrom('/amath-apps/index.html', 'A Math').catch(function () { return []; })]).then(function (a) { TOPICS = a[0].concat(a[1]); });
+
+  /* ---------- screens ---------- */
+  function show(id) { ['gate', 'pick', 'room'].forEach(function (x) { $(x).hidden = x !== id; }); $('out').hidden = id === 'gate'; }
+  function recents() { try { return JSON.parse(sessionStorage.getItem('mathhub.classes')) || []; } catch (e) { return []; } }
+  function pick() {
+    closeStream(); cls = ''; history.replaceState(null, '', location.pathname); show('pick'); $('pCls').value = '';
+    $('recent').innerHTML = recents().map(function (c) { return '<button type="button" class="btn small" data-cls="' + esc(c) + '">' + esc(c) + '</button>'; }).join(''); $('pCls').focus();
+  }
+  function gate(msg) { closeStream(); show('gate'); $('gErr').textContent = msg || ''; $('gPass').focus(); }
+  function openClass(c) {
+    c = L.cleanClass(c); if (!c) return;
+    cls = c; data = {}; history.replaceState(null, '', '#' + c); show('room');
+    sessionStorage.setItem('mathhub.classes', JSON.stringify([c].concat(recents().filter(function (x) { return x !== c; })).slice(0, 8)));
+    $('cName').textContent = 'Class ' + c; $('aCls').textContent = c; $('aErr').textContent = '';
+    ready.then(function () { fillTopics(); draw(); stream(); }, function () { live(false, 'Could not load the topic list. Refresh the page.'); });
+  }
+  $('gForm').addEventListener('submit', function (e) {
+    e.preventDefault(); $('gGo').disabled = true; $('gErr').textContent = '';
+    L.teacherLogin($('gPass').value).then(function (ok) { $('gGo').disabled = false; $('gPass').value = ''; if (ok) begin(); else $('gErr').textContent = 'That password was not accepted.'; },
+      function () { $('gGo').disabled = false; $('gErr').textContent = 'Could not connect. Check your internet and try again.'; });
+  });
+  $('pForm').addEventListener('submit', function (e) { e.preventDefault(); openClass($('pCls').value); });
+  $('swap').addEventListener('click', pick);
+  $('out').addEventListener('click', function () { closeStream(); L.teacherOut().then(function () { sessionStorage.removeItem('mathhub.classes'); location.href = '/emath-apps/'; }); });
+  function begin() { var h = L.cleanClass(decodeURIComponent(location.hash.slice(1))); if (h) openClass(h); else pick(); }
+
+  /* ---------- live data ---------- */
+  function live(on, t) { $('live').className = 'live' + (on ? '' : ' off'); $('live').textContent = t || (on ? '● Live' : 'Reconnecting…'); }
+  function closeStream() { gen++; clearTimeout(retry); if (es) { es.close(); es = null; } }
+  function stream(fresh) {
+    closeStream(); var g = gen;
+    function again(f) { if (g !== gen) return; live(false); closeStream(); g = gen; retry = setTimeout(function () { stream(f); }, Math.min(60000, 1500 * Math.pow(2, retryN++))); }
+    L.streamUrl('classes/' + cls, fresh).then(function (u) {
+      if (g !== gen) return;
+      es = new EventSource(u);
+      es.addEventListener('put', function (e) { retryN = 0; live(true); apply(JSON.parse(e.data), false); });
+      es.addEventListener('patch', function (e) { apply(JSON.parse(e.data), true); });
+      es.addEventListener('auth_revoked', function () { retryN = 0; again(true); });
+      es.addEventListener('cancel', function () { gate('Please sign in again.'); });
+      es.onerror = function () {
+        if (g !== gen) return; live(false);
+        if (es.readyState !== 2) return;   // the browser is reconnecting by itself
+        // closed for good: the sign-in ran out, or the password was changed
+        L.teacher('GET', 'classes/' + cls + '/assign').then(function () { return L.streamUrl('classes/' + cls); }).then(function (x) { return fetch(x + '&shallow=true'); })
+          .then(function (r) { if (g !== gen) return; if (r.status === 401 || r.status === 403) { if (retryN > 1) gate('Please sign in again.'); else again(true); } else again(false); }, function () { again(false); });
+      };
+    }, function () { again(false); });
+  }
+  function setAt(path, v) {
+    var ks = path.split('/').filter(Boolean); if (!ks.length) { data = v || {}; return; }
+    var o = data; ks.slice(0, -1).forEach(function (k) { if (!o[k] || typeof o[k] !== 'object') o[k] = {}; o = o[k]; });
+    var k = ks[ks.length - 1]; if (v === null) delete o[k]; else o[k] = v;
+  }
+  function apply(m, patch) {
+    if (patch) Object.keys(m.data).forEach(function (k) {
+      setAt(m.path + '/' + k, m.data[k]);
+      if (/(^|\/)at$/.test(k) && /students/.test(m.path)) skew = m.data[k] - Date.now();   // this computer's clock may be wrong
+    }); else setAt(m.path, m.data);
+    later();
+  }
+  var pending = 0; function later() { if (!pending) pending = setTimeout(function () { pending = 0; draw(); }, 250); }
+  setInterval(function () { if (cls) later(); }, 20000);   // "online now" and "min ago" move on by themselves
+
+  /* ---------- students: records with the same name (phone, laptop) are added together ---------- */
+  function students() {
+    var by = {}, now = Date.now() + skew;
+    Object.keys(data.students || {}).forEach(function (sid) {
+      var r = data.students[sid]; if (!r || !r.n) return;
+      var k = r.n.trim().toLowerCase(), s = by[k] || (by[k] = { key: k, name: r.n, sids: [], recs: {}, at: 0, on: '', online: false });
+      s.sids.push(sid);
+      if (r.at > s.at) { s.at = r.at; s.name = r.n; }
+      if (r.on && now - r.at < 110000) { s.online = true; s.on = r.on; }
+      Object.keys(r.a || {}).forEach(function (app) { try { (s.recs[app] = s.recs[app] || []).push(JSON.parse(r.a[app])); } catch (e) {} });
+    });
+    var today = L.day(Date.now());
+    return Object.keys(by).map(function (k) {
+      var s = by[k]; s.ok = 0; s.today = 0; s.ms = 0; s.tests = 0; s.stars = 0; s.used = 0;
+      Object.keys(s.recs).forEach(function (app) { s.recs[app].forEach(function (r) { s.ok += r.ok || 0; s.today += (r.d || {})[today] || 0; s.ms += r.ms || 0; s.tests += r.n || 0; s.used = Math.max(s.used, r.l || 0); }); });
+      TOPICS.forEach(function (T) { var x = topic(s, T); s.stars += x.stars; });
+      return s;
+    }).sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }); });
+  }
+  function topic(s, T) {
+    var rs = s.recs[T.id] || [], parts = {}, x = { any: T.pf ? rs.some(function (r) { return (r.p || {})[T.pf]; }) : rs.length > 0, ok: 0, c: 0, ms: 0, n: 0, last: 0, best: null, stars: 0, parts: parts };
+    rs.forEach(function (r) {
+      if (T.pf) { var d = (r.p || {})[T.pf] || {}; Object.keys(d).forEach(function (k) { x.ok += d[k]; }); } else x.ok += r.ok || 0;
+      x.c += r.c || 0; x.ms += r.ms || 0; x.last = Math.max(x.last, r.l || 0); if (!T.pf) x.n += r.n || 0;
+      (r.b || []).forEach(function (b) { if (!T.pf || b[0].indexOf(T.pf) === 0) parts[b[0]] = Math.max(parts[b[0]] || 0, b[1]); });
+      if (T.pf && Object.keys(parts).length) x.any = true;
+      if (T.pf) (r.t || []).forEach(function (t) { if (t[0].indexOf(T.pf) === 0) x.n++; });
+    });
+    var ks = Object.keys(parts); if (ks.length) x.best = Math.round(ks.reduce(function (a, k) { return a + parts[k]; }, 0) / ks.length);
+    ks.forEach(function (k) { x.stars += L.starsFor(parts[k]); }); return x;
+  }
+  function units() {
+    return Object.keys(data.assign || {}).map(function (k) { var a = Object.assign({}, data.assign[k]); a.k = k; return a; }).filter(function (a) { return a.title; }).sort(function (a, b) { return b.at - a.at; });
+  }
+  function appName(id) { if (id === 'hub') return 'On the hub'; var t = TOPICS.filter(function (T) { return T.id === id; })[0]; return t ? t.title : 'In an app'; }
+  function ago(t) { if (!t) return 'never'; var s = (Date.now() + skew - t) / 1000; return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; }
+  function mins(ms) { var m = Math.round(ms / 60000); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + m % 60 + ' min'; }
+
+  /* ---------- drawing ---------- */
+  function put(el, h) {
+    if (el._h === h) return;
+    // keep the keyboard on the same button when the list updates
+    var f = el.contains(document.activeElement) ? document.activeElement : null, k = f && ['st', 'del', 'rm', 'close'].filter(function (x) { return x in f.dataset; })[0], v = k && f.dataset[k];
+    el._h = h; el.innerHTML = h;
+    if (k) [].some.call(el.querySelectorAll('[data-' + k + ']'), function (b) { if (b.dataset[k] !== v) return false; b.focus({ preventScroll: true }); return true; });
+  }
+  function draw() {
+    if (!cls) return;
+    var S = students(), U = units(), done = 0, all = S.length * U.length;
+    S.forEach(function (s) { s.done = 0; U.forEach(function (a) { if (L.work(a, s.recs[a.id] || []).done) s.done++; }); done += s.done; });
+    $('k1').textContent = S.length; $('k2').textContent = S.filter(function (s) { return s.online; }).length;
+    $('k3').textContent = S.reduce(function (n, s) { return n + s.today; }, 0); $('k4').textContent = all ? Math.round(100 * done / all) + '%' : '–';
+    if (tab === 'students') drawStudents(S, U); else if (tab === 'units') drawUnits(S, U); else drawTopics(S);
+    if (openName && $('dlg').open) detail(S, U);
+  }
+  function drawStudents(S, U) {
+    put($('sBox'), !S.length ? '<p><b>No students yet in ' + esc(cls) + '.</b> Ask them to open the E Math or A Math hub and sign in with their name and class ' + esc(cls) + '.</p>' :
+      '<div class="scroll"><table><thead><tr><th>Name</th><th>Now</th><th class="n">Solved today</th><th class="n">Solved in total</th><th class="n">Stars</th><th class="n">Tests taken</th><th class="n">Time spent</th>' + (U.length ? '<th class="n">Assigned units done</th>' : '') + '</tr></thead><tbody>' +
+      S.map(function (s) {
+        return '<tr><td><button type="button" class="link" data-st="' + esc(s.key) + '">' + esc(s.name) + '</button></td><td class="now' + (s.online ? ' on' : '') + '">' + (s.online ? '● Online<small>' + esc(appName(s.on)) + '</small>' : '<span class="muted">' + ago(s.at) + '</span>') + '</td>' +
+          '<td class="n">' + s.today + '</td><td class="n">' + s.ok + '</td><td class="n">' + s.stars + ' ★</td><td class="n">' + s.tests + '</td><td class="n">' + mins(s.ms) + '</td>' + (U.length ? '<td class="n">' + s.done + ' of ' + U.length + '</td>' : '') + '</tr>';
+      }).join('') + '</tbody></table></div>');
+  }
+  var arm = '';
+  function drawUnits(S, U) {
+    put($('uBox'), !U.length ? '<p>No units assigned to ' + esc(cls) + ' yet. Students will see what you assign at the top of both hubs.</p>' : U.map(function (a) {
+      var n = 0, chips = S.map(function (s) {
+        var w = L.work(a, s.recs[a.id] || []), bits = []; if (w.done) n++;
+        if (a.q) bits.push(Math.min(w.q, a.q) + '/' + a.q); if (a.s) bits.push(w.stars + '/' + a.s + ' ★');
+        return { o: w.done ? 2 : w.started ? 1 : 0, h: '<button type="button" class="chip ' + (w.done ? 'done' : w.started ? 'part' : '') + '" data-st="' + esc(s.key) + '">' + (w.done ? '✓ ' : w.started ? '… ' : '○ ') + esc(s.name) + (w.done ? '' : w.started ? (bits.length ? ' · ' + bits.join(', ') : '') : ' · not started') + '</button>' };
+      }).sort(function (x, y) { return x.o - y.o; }).map(function (x) { return x.h; }).join('');
+      var d = L.dueText(a.due);
+      return '<div class="unit"><div class="row" style="align-items:center"><div style="flex:1"><h3>' + esc(a.title) + '</h3><p class="muted">' + esc(a.sub || '') + ' · ' + esc(L.goal(a)) + (d ? ' · ' + d.text : '') + (a.note ? ' · “' + esc(a.note) + '”' : '') + '</p></div><b>' + n + ' of ' + S.length + ' done</b><button type="button" class="btn small" data-del="' + esc(a.k) + '">' + (arm === a.k ? 'Click again to remove' : 'Remove') + '</button></div>' +
+        '<div class="bar" aria-hidden="true"><i style="width:' + (S.length ? 100 * n / S.length : 0) + '%"></i></div><div class="chips">' + chips + '</div></div>';
+    }).join(''));
+  }
+  // one purple, light to dark, for 0 to 100%
+  function shade(p) { var c = [['#efe8fd', '#221a3d'], ['#d9c9fa', '#221a3d'], ['#b79af2', '#221a3d'], ['#7a4fdb', '#fff'], ['#4a2aa8', '#fff']][Math.min(4, Math.floor(p / 20))]; return 'background:' + c[0] + ';color:' + c[1]; }
+  function drawTopics(S) {
+    var v = $('tSel').value.split('|'), T = TOPICS.filter(function (t) { return t.subj === v[0] && t.sec === +v[1]; });
+    put($('tBox'), !S.length ? '<p>No students yet.</p>' : '<table class="heat"><thead><tr><th>Name</th>' + T.map(function (t) { return '<th>Ch ' + esc(t.ch) + '<br>' + esc(t.title) + '</th>'; }).join('') + '</tr></thead><tbody>' + S.map(function (s) {
+      return '<tr><th><button type="button" class="link" data-st="' + esc(s.key) + '">' + esc(s.name) + '</button></th>' + T.map(function (t) {
+        var x = topic(s, t); return '<td><div class="cell" title="' + esc(s.name + ' · ' + t.title + ': ' + x.ok + ' solved, ' + x.n + ' tests, ' + mins(x.ms)) + '" style="' + (x.best !== null ? shade(x.best) : '') + '">' + (x.best !== null ? x.best + '%' : x.any ? x.ok + ' solved' : '–') + '</div></td>';
+      }).join('') + '</tr>';
+    }).join('') + '</tbody></table>');
+  }
+  var armSt = false;
+  function detail(S, U) {
+    var s = S.filter(function (x) { return x.key === openName; })[0]; if (!s) { $('dlg').close(); return; }
+    var rows = TOPICS.map(function (t) { return { t: t, x: topic(s, t) }; }).filter(function (r) { return r.x.any; }).sort(function (a, b) { return b.x.last - a.x.last; });
+    put($('dBox'), '<div class="row" style="align-items:center"><h2 id="dName" style="flex:1">' + esc(s.name) + '</h2><button type="button" class="btn small" data-close>Close</button></div><p class="muted">' + (s.online ? '● Online now: ' + esc(appName(s.on)) : 'Last seen ' + ago(s.at)) + ' · ' + s.today + ' solved today · ' + mins(s.ms) + ' in total</p>' +
+      (U.length ? '<h3 style="margin:14px 0 4px">Assigned units</h3><div class="scroll"><table><tbody>' + U.map(function (a) { var w = L.work(a, s.recs[a.id] || []); return '<tr><td>' + esc(a.title) + '</td><td>' + (w.done ? '✓ Done' : w.started ? '… In progress' : '○ Not started') + '</td><td class="n">' + w.q + (a.q ? ' of ' + a.q : '') + ' solved</td><td class="n">' + (w.best < 0 ? 'no test' : 'best test ' + w.best + '%') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') +
+      '<h3 style="margin:14px 0 4px">Topics used</h3>' + (rows.length ? '<div class="scroll"><table><thead><tr><th>Topic</th><th class="n">Solved</th><th class="n">Answers checked</th><th>Best tests</th><th class="n">Time</th><th class="n">Last used</th></tr></thead><tbody>' + rows.map(function (r) {
+        var x = r.x; return '<tr><td>' + esc(r.t.title) + '<br><span class="muted">' + r.t.subj + ' · Sec ' + r.t.sec + ' Ch ' + esc(r.t.ch) + '</span></td><td class="n">' + x.ok + '</td><td class="n">' + x.c + '</td><td>' + (Object.keys(x.parts).map(function (p) { return (p ? esc(p) + ': ' : '') + x.parts[p] + '%'; }).join('<br>') || '–') + '</td><td class="n">' + mins(x.ms) + '</td><td class="n">' + ago(x.last) + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : '<p>None yet.</p>') +
+      '<p class="foot" style="margin-top:14px">Wrong class or misspelt name? <button type="button" class="btn small" data-rm="' + esc(s.key) + '">' + (armSt ? 'Click again to remove' : 'Remove from ' + esc(cls)) + '</button></p>');
+  }
+  function fillTopics() {
+    var lvl = +(cls.match(/\d/) || [0])[0], groups = [];
+    TOPICS.forEach(function (T) { var g = T.subj + '|' + T.sec; if (groups.indexOf(g) < 0) groups.push(g); });
+    groups.sort(function (a, b) { return (b.slice(-1) == lvl) - (a.slice(-1) == lvl); });   // this class's level first
+    function lab(g) { return g.replace('|', ' · Sec '); }
+    $('aTopic').innerHTML = '<option value="">Choose a unit…</option>' + groups.map(function (g) { return '<optgroup label="' + lab(g) + '">' + TOPICS.map(function (T, i) { return T.subj + '|' + T.sec === g ? '<option value="' + i + '">Ch ' + esc(T.ch) + ' ' + esc(T.title) + '</option>' : ''; }).join('') + '</optgroup>'; }).join('');
+    $('tSel').innerHTML = groups.map(function (g) { return '<option value="' + g + '">' + lab(g) + '</option>'; }).join('');
+  }
+
+  /* ---------- actions ---------- */
+  $('tSel').addEventListener('change', draw);
+  $('aForm').addEventListener('input', function () { $('aErr').textContent = ''; });
+  $('tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (!b) return; tab = b.dataset.tab; [].forEach.call(this.children, function (x) { x.setAttribute('aria-selected', x === b); }); ['students', 'units', 'topics'].forEach(function (t) { $('v-' + t).hidden = t !== tab; }); draw(); });
+  $('aForm').addEventListener('submit', function (e) {
+    e.preventDefault(); var T = TOPICS[$('aTopic').value], q = Math.round(+$('aQ').value) || 0, s = +$('aS').value; if (!T || $('aTopic').value === '') return;
+    if (!q && !s) { $('aErr').textContent = 'Set some questions to solve, or ask for a Test yourself star.'; return; }
+    var a = { id: T.id, title: T.title, sub: T.subj + ' · Sec ' + T.sec + ' Ch ' + T.ch + ' · ' + T.app, href: T.href, q: q, s: s, due: $('aDue').value, note: $('aNote').value.trim(), at: Date.now() + skew };
+    if (T.pf) a.pf = T.pf;
+    $('aGo').disabled = true; $('aErr').textContent = '';
+    L.teacher('PUT', 'classes/' + cls + '/assign/a' + Date.now().toString(36), a).then(function () { $('aTopic').value = ''; $('aNote').value = ''; }, function () { $('aErr').textContent = 'Not assigned: could not save. Check your internet and try again.'; }).then(function () { $('aGo').disabled = false; });
+  });
+  function fail() { live(false, 'Could not save. Try again.'); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; var d = b.dataset;
+    if (d.cls) openClass(d.cls);
+    else if (d.st) { openName = d.st; armSt = false; $('dBox')._h = ''; $('dlg').showModal(); draw(); }
+    else if ('close' in d) $('dlg').close();
+    else if (d.del) { if (arm !== d.del) { arm = d.del; setTimeout(function () { arm = ''; draw(); }, 4000); draw(); } else { arm = ''; L.teacher('DELETE', 'classes/' + cls + '/assign/' + d.del).catch(fail); } }
+    else if (d.rm) {
+      if (!armSt) { armSt = true; setTimeout(function () { armSt = false; draw(); }, 4000); draw(); return; }
+      armSt = false; var s = students().filter(function (x) { return x.key === d.rm; })[0]; if (s) Promise.all(s.sids.map(function (i) { return L.teacher('DELETE', 'classes/' + cls + '/students/' + i); })).catch(fail); $('dlg').close();
+    }
+  });
+  $('dlg').addEventListener('click', function (e) { if (e.target === this) this.close(); });
+  $('dlg').addEventListener('close', function () { openName = ''; });
+  $('csv').addEventListener('click', function () {
+    var S = students(), U = units();
+    function c(v) { v = String(v); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }   // a name can't act as a formula
+    var rows = [['Name', 'Last seen', 'Solved today', 'Solved in total', 'Stars', 'Tests taken', 'Minutes'].concat(U.map(function (a) { return a.title; }))].concat(S.map(function (s) {
+      return [s.name, s.at ? new Date(s.at).toLocaleString('en-SG') : '', s.today, s.ok, s.stars, s.tests, Math.round(s.ms / 60000)].concat(U.map(function (a) { var w = L.work(a, s.recs[a.id] || []); return w.done ? 'Done' : w.started ? 'In progress' : 'Not started'; }));
+    }));
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(function (r) { return r.map(c).join(','); }).join('\r\n')], { type: 'text/csv' })); a.download = cls + '-progress.csv'; a.click();
+  });
+  if (L.isTeacher()) begin(); else gate();
+})();
+</script>
+</body>
+</html>

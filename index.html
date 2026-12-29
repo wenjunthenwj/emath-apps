@@ -192,7 +192,7 @@ th { color: var(--muted); font-weight: 700; }
     </div>
     <form id="siForm" class="si-form" autocomplete="on">
       <label>Name<input id="siName" name="name" maxlength="40" required autocomplete="name" placeholder="e.g. Tan Wei Ling"></label>
-      <label>Class<input id="siCls" name="class" maxlength="20" required placeholder="e.g. 2E3"></label>
+      <label>Class<input id="siCls" name="class" autocomplete="off" maxlength="20" required placeholder="e.g. 2E3"></label>
       <button class="btn primary" id="siGo" type="submit" disabled>Sign in</button>
       <button class="btn" id="siCancel" type="button" hidden>Cancel</button>
       <button class="btn" id="siOut" type="button" hidden>Sign out</button>
@@ -235,7 +235,7 @@ th { color: var(--muted); font-weight: 700; }
 
   <section class="card foot" aria-label="About your progress">
     <h2>Where is my progress saved?</h2>
-    <p>On this device, in this browser only. The only thing shared is your best Test yourself stars, which go to your teacher when you are signed in. It updates whenever you use an app: visits, time, answers checked and every Test yourself score (each question is worth 10 marks). To move to another device, back up here and restore there.</p>
+    <p>On this device, in this browser. When you are signed in, your teacher can also see your name, class, stars and practice (topics opened, questions solved, time and test scores). It updates whenever you use an app: visits, time, answers checked and every Test yourself score (each question is worth 10 marks). To move to another device, back up here and restore there.</p>
     <div class="row">
       <button class="btn" id="bExport" type="button">⬇ Back up progress</button>
       <label class="btn" for="fImport" style="cursor:pointer">⬆ Restore from backup</label>
@@ -275,6 +275,7 @@ th { color: var(--muted); font-weight: 700; }
 
 <div class="toast" id="toast" hidden></div>
 
+<script src="live.js"></script>
 <script>
 (function () {
   'use strict';
@@ -538,8 +539,20 @@ th { color: var(--muted); font-weight: 700; }
     e.preventDefault();
     var name = $('siName').value.trim().replace(/\s+/g, ' '), cls = $('siCls').value.trim().toUpperCase();
     if (!name || !cls) return;
-    localStorage.setItem(PKEY, JSON.stringify({ name: name, cls: cls }));
-    editing = false; showWho(); toast('Signed in as ' + name + ' (' + cls + ')');
+    function signIn() {
+      localStorage.setItem(PKEY, JSON.stringify({ name: name, cls: cls }));
+      editing = false; showWho(); toast('Signed in as ' + name + ' (' + cls + ')');
+      if (window.HubLive) HubLive.hub();
+    }
+    // teachers type their password in the class box (checked by Firebase, see live.js)
+    if (window.HubLive && HubLive.maybeTeacher(cls)) {
+      $('siGo').disabled = true;
+      HubLive.teacherLogin(cls).then(function (ok) {
+        if (ok) { $('siCls').value = ''; location.href = HubLive.dashboard; } else { siReady(); toast('Check your class. It should look like ' + $('siCls').placeholder.replace('e.g. ', '')); }
+      }, function () { siReady(); toast('Could not connect. Check your internet and try again.'); });
+      return;
+    }
+    signIn();
   });
   $('bWhoEdit').addEventListener('click', function () {
     var p = getProfile() || {}; editing = true;
@@ -548,7 +561,7 @@ th { color: var(--muted); font-weight: 700; }
   });
   $('siCancel').addEventListener('click', function () { editing = false; showWho(); });
   $('bWhoOut').addEventListener('click', function () { $('siOut').click(); });
-  $('siOut').addEventListener('click', function () { localStorage.removeItem(PKEY); editing = false; $('siName').value = ''; $('siCls').value = ''; siReady(); showWho(); toast('Signed out'); });
+  $('siOut').addEventListener('click', function () { localStorage.removeItem(PKEY); editing = false; $('siName').value = ''; $('siCls').value = ''; siReady(); showWho(); toast('Signed out'); if (window.HubLive) HubLive.hub(); });
   showWho();
   if (!getProfile()) setTimeout(function () { $('siName').focus(); }, 50);
 
@@ -557,6 +570,7 @@ th { color: var(--muted); font-weight: 700; }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') render(); });
   addEventListener('storage', function (e) { if (e.key === KEY) render(); });
   render();
+  if (window.HubLive) HubLive.hub();
 })();
 </script>
 </body>

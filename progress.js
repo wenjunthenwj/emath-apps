@@ -5,8 +5,8 @@
    - "Check" button presses and "New question" presses (practice activity)
    - Test yourself results, reported by each app with HubProgress.test(score, max, part)
    Progress stays on this device (use Export/Import on the hub to move it).
-   The only thing sent anywhere is a signed-in student's Test yourself stars,
-   to the teacher's Star Tracker sheet. */
+   Two things are sent, for signed-in students only: Test yourself stars to the
+   teacher's Star Tracker sheet, and practice progress to the teacher dashboard (live.js). */
 (function () {
   'use strict';
   var KEY = 'emathhub.v1';
@@ -56,12 +56,15 @@
   });
   addEventListener('pagehide', flush);
 
+  // live.js (teacher dashboard) listens for these
+  function tell(what, detail) { try { dispatchEvent(new CustomEvent('hub:' + what, { detail: detail })); } catch (e) {} }
+
   // practice activity: presses of "Check..." and "New question" buttons
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest && e.target.closest('button');
     if (!b) return;
     var t = (b.textContent || '').trim().toLowerCase();
-    if (/^check\b/.test(t)) update(function (a) { a.checks++; });
+    if (/^check\b/.test(t)) { update(function (a) { a.checks++; }); tell('check'); }
     else if (/^(new question|next question|new)\b/.test(t)) update(function (a) { a.newq++; });
   }, true);
 
@@ -259,6 +262,12 @@
     // Confetti: half a second, silent, when the student solves a question (also in Math Battles)
     var cf = document.createElement('script'); cf.src = lb.src.replace('lookback.js', 'confetti.js'); cf.charset = 'utf-8';
     (document.head || document.documentElement).appendChild(cf);
+    // Live progress for the teacher dashboard (signed-in students only)
+    if (!off) {
+      var lv = document.createElement('script'); lv.src = lb.src.replace('lookback.js', 'live.js'); lv.charset = 'utf-8';
+      lv.onload = function () { if (window.HubLive) HubLive.start(ID); };
+      (document.head || document.documentElement).appendChild(lv);
+    }
   })();
 
   // Owner mode: name WONJON (spaces ignored) with class axolotl
@@ -403,6 +412,7 @@
         a.tests.push({ s: Math.round(score * 10) / 10, m: max, p: part ? String(part) : '', t: Date.now(), st: stars });
         if (a.tests.length > 50) a.tests = a.tests.slice(-50);
       });
+      tell('test', { part: part ? String(part) : '', pct: pct });
       var sent = !off && STARS_URL && stars > prev ? queueStars(stars, pct, part) : false;
       setTimeout(function () { showStars(stars, Math.round(pct), Math.max(prev, stars), prev, part, sent); }, 500);
     }
