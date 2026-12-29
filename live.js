@@ -91,6 +91,8 @@
   /* ---------- the student's record ----------
      Per app: v visits, ms time, c checks, ok questions solved, d solved per day { 20270115: 4 }, n tests taken,
      p the same per part, only for an app that serves two topics and sets window.HUB_PART { 'Sec 3': { 20270115: 2 } },
+     u the app's own tabs along the top, in order, also those not used yet:
+       [[tab name, solved, answers checked, seconds, last used in minutes, [easy, medium, hard solved]], ...]
      t latest tests [[test name, %, when], ...], b best % per test [[test name, %], ...], l last used */
   function store() { var s = read(localStorage, STORE); return s && s.who ? s : { v: 1, who: {} }; }
   function blank() { return { v: 0, ms: 0, c: 0, ok: 0, d: {}, n: 0, t: [], b: [], l: 0 }; }
@@ -119,6 +121,37 @@
     });
   }
 
+  /* ---------- the tabs along the top of an app (Notation, Like terms, ...) ----------
+     Found by themselves in #tabs. In Test yourself the tabs are hidden, so that work belongs to no tab. */
+  var LV = /^\W*(easy|medium|hard)\b/i;
+  function shows(e) { return e.getClientRects().length > 0; }
+  function isOn(e) { return ['aria-selected', 'aria-pressed', 'aria-checked'].some(function (a) { return e.getAttribute(a) === 'true'; }) || /(^| )(on|active|sel)( |$)/.test(e.className); }
+  function tabName(b) {
+    var c = b.cloneNode(true);
+    [].forEach.call(c.querySelectorAll('svg,small,[aria-hidden=true],.ic,.sym,.no,.kn,.ti,.tc,.sl,.car'), function (x) { x.remove(); });
+    [].forEach.call(c.querySelectorAll('.fr'), function (f) { f.textContent = f.children.length === 2 ? f.children[0].textContent + '/' + f.children[1].textContent + ' ' : f.textContent; });
+    return c.textContent.replace(/1\/2 /g, '½').replace(/\s+/g, ' ').replace(/^[^\w(½]*(\d+\. )?/, '').trim().slice(0, 40);
+  }
+  function tabsNow() {
+    var bs = [].filter.call(document.querySelectorAll('#tabs button, #tabRowBox [aria-label=Section] button'), function (b) { return !/^\W*(easy|medium|hard|explore|new question)\b/i.test(b.textContent); });
+    // an app that serves two topics says which one a tab belongs to: "Sec 3: Word problems"
+    var names = bs.map(function (b, i) { var g = window.HUB_TABGROUP ? HUB_TABGROUP(i) : ''; return (g ? g + ': ' : '') + tabName(b); }), test = document.getElementById('testPick'), on = -1;
+    // two tabs with the same words: "Word problems" and "Word problems (2)"
+    names = names.map(function (n, i) { var k = names.slice(0, i).filter(function (x) { return x === n; }).length; return k ? n + ' (' + (k + 1) + ')' : n; });
+    if (!(test && shows(test)) && !document.querySelector('body.intest,body.testing')) bs.forEach(function (b, i) { if (on < 0 && shows(b) && isOn(b)) on = i; });
+    var lv = [].filter.call(document.querySelectorAll('button'), function (b) { return LV.test(b.textContent) && b.textContent.length < 20 && shows(b) && isOn(b); })[0];
+    return { names: names, on: on, lv: lv ? ['easy', 'medium', 'hard'].indexOf(LV.exec(lv.textContent)[1].toLowerCase()) : -1 };
+  }
+  // fn changes the row of the tab the student is in now
+  function inTab(r, fn) {
+    var t; try { t = tabsNow(); } catch (e) { return; }
+    if (!t.names.length) return;
+    var old = r.u || [];
+    r.u = t.names.slice(0, 16).map(function (n) { return old.filter(function (x) { return x[0] === n; })[0] || [n, 0, 0, 0, 0, [0, 0, 0]]; });
+    var row = r.u[t.on]; if (!row) return;
+    row[4] = Math.floor(Date.now() / 60000); if (fn) fn(row, t.lv);
+  }
+
   /* ---------- sending ---------- */
   var timer = 0, due = 0, busy = false, again = false, stop = 0, fails = 0, seen = Date.now();
   function soon(ms) {
@@ -127,11 +160,18 @@
     if (timer && due <= at) return;
     clearTimeout(timer); due = at; timer = setTimeout(function () { timer = 0; push(); }, ms);
   }
+  // the database takes at most 5000 characters per app
+  function small(r) {
+    var j = JSON.stringify(r); if (j.length <= 4900) return j;
+    r = JSON.parse(j); while (j.length > 4900 && r.t.length) { r.t.shift(); j = JSON.stringify(r); }
+    if (j.length > 4900) { delete r.u; j = JSON.stringify(r); }
+    return j;
+  }
   function push(leaving) {
     var w = who(); if (off || !w || !here || Date.now() < stop) return;
     if (busy && !leaving) { again = true; return; }
     var rec = change(null), sent = {}, body = { n: w.name, at: { '.sv': 'timestamp' }, on: leaving ? '' : here };
-    Object.keys(rec.dirty).forEach(function (k) { if (rec.a[k]) { sent[k] = rec.dirty[k]; body['a/' + k] = JSON.stringify(rec.a[k]); } });
+    Object.keys(rec.dirty).forEach(function (k) { if (rec.a[k]) { sent[k] = rec.dirty[k]; body['a/' + k] = small(rec.a[k]); } });
     if (leaving && !read(localStorage, 'mathhub.fb')) return;
     busy = true;
     call(me, 'PATCH', function (uid) { return room(w.cls) + '/students/' + uid + '_' + code(w.key); }, body, leaving).then(function () {
@@ -151,7 +191,7 @@
     function clock() {
       var now = Date.now(), add = since ? Math.min(now - since, 60000) : 0;
       since = document.visibilityState === 'visible' ? now : 0;
-      if (add > 0) touch(function (r) { r.ms += add; });
+      if (add > 0) touch(function (r) { r.ms += add; inTab(r, function (x) { x[3] += Math.round(add / 1000); }); });
     }
     if (window.HubSave) HubSave.ready(id === 'hub');
     addEventListener('hub:restored', drawTasks);
@@ -164,11 +204,19 @@
       clock(); seen = Date.now();
       if (document.visibilityState === 'visible') soon(600); else { clearTimeout(timer); timer = 0; push(true); }
     });
-    addEventListener('hub:check', function () { touch(function (r) { r.c++; }); soon(8000); });
+    // before the app changes tab, the time so far goes to the tab being left
+    addEventListener('click', function (e) {
+      if (here === 'hub' || !e.target || !e.target.closest || !e.target.closest('#tabs button, #tabRowBox button')) return;
+      clock(); setTimeout(function () { touch(function (r) { inTab(r); }); soon(1500); }, 150);
+    }, true);
+    function first() { setTimeout(function () { touch(function (r) { inTab(r); }); }, 300); }
+    if (document.readyState === 'complete') first(); else addEventListener('load', first);
+    addEventListener('hub:check', function () { touch(function (r) { r.c++; inTab(r, function (x) { x[2]++; }); }); soon(8000); });
     addEventListener('hub:solved', function () { 
       touch(function (r) {
         var d = day(Date.now()), part = '';
         r.ok++; r.d[d] = (r.d[d] || 0) + 1;
+        inTab(r, function (x, lv) { x[1]++; if (lv >= 0) x[5][lv]++; });
         try { part = window.HUB_PART ? String(HUB_PART()) : ''; } catch (e) {}
         if (part) { r.p = r.p || {}; var p = r.p[part] = r.p[part] || {}; p[d] = (p[d] || 0) + 1; }
       });

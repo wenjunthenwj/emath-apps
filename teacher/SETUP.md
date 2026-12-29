@@ -10,7 +10,9 @@ One dashboard, https://wenjunthenwj.github.io/emath-apps/teacher/, covers the E 
 
 ## Use it
 - On either hub, click **Teacher sign-in** at the top and type the password (capitals and spaces don't matter). Typing it in the **Class** box of the student sign-in works too. Closing the tab signs you out.
-- Type a class, such as 1C7. Students appear once they have signed in on a hub with that class.
+- Type a class, such as 1C7, or up to 4 classes for a combined lesson, such as 1C5, 1C6. Buttons switch between all of them and one class. Students appear once they have signed in on a hub with that class.
+- In All topics, click a topic to see its own tabs (Notation, Like terms, ...): for each student, the questions solved in each tab by level, and the time spent. "See tabs" on an assigned unit opens the same view.
+- Tabs are found by themselves: `live.js` reads the buttons in the app's `#tabs`, so a new app needs no extra code. It has recorded them since 30 Dec 2026.
 - **Assigned units**: pick a unit, a goal and a due date. Students see it at the top of both hubs within a minute.
 
 ## How it works
