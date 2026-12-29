@@ -256,6 +256,9 @@
     // Answer pictures: what a finished question looks like (graphs, number lines, dot diagrams)
     ap.src = lb.src.replace('lookback.js', 'answer-picture.js'); ap.charset = 'utf-8';
     (document.head || document.documentElement).appendChild(ap);
+    // Confetti: half a second, silent, when the student solves a question (also in Math Battles)
+    var cf = document.createElement('script'); cf.src = lb.src.replace('lookback.js', 'confetti.js'); cf.charset = 'utf-8';
+    (document.head || document.documentElement).appendChild(cf);
   })();
 
   // Owner mode: name WONJON (spaces ignored) with class axolotl
