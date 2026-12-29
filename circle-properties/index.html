@@ -5716,7 +5716,7 @@ function drillTestBuild(t, level) {
       sel.forEach(function (t) { setCls(t, 'ok'); });
       sel = [];
       if (found.length === sc.need) {
-        phase = 'done';
+        phase = 'done'; window.HubConfetti && HubConfetti.solved();
         if (T) tReport();
         else if (mistakes === 0) recordOnce(true);
         reveal();
@@ -5742,7 +5742,7 @@ function drillTestBuild(t, level) {
     var ok = isCorrect();
     if (!ok && elsewhere()) { clearPicks(); lastMsg = ELSEWHERE; renderStatus(); renderButtons(); return; }
     if (T) {
-      if (ok) { phase = 'done'; tReport(); reveal(); }
+      if (ok) { phase = 'done'; window.HubConfetti && HubConfetti.solved(); tReport(); reveal(); }
       else {
         tWrong++;
         sel.forEach(function (t) { setCls(t, 'bad'); });
@@ -5751,7 +5751,7 @@ function drillTestBuild(t, level) {
       renderStatus(); renderButtons(); return;
     }
     if (ok) {
-      phase = 'done';
+      phase = 'done'; window.HubConfetti && HubConfetti.solved();
       if (attempt === 1) recordFirst(true);
       reveal();
     } else if (attempt === 1) {
@@ -6516,7 +6516,7 @@ function drillTestBuild(t, level) {
     steps.push({ fact: r.fact });
     reason = null; picks = []; ptPicks = []; resetTri(); hintN = 0; hintIds = null; hintLines = null; optCache = null;
     if (pfProved(pr, known())) {
-      proved = true;
+      proved = true; window.HubConfetti && HubConfetti.solved();
       msg = { cls: 'ok', title: 'Proved!', body: (autoNote ? autoNote.slice(1) + ' ' : '') + 'Your steps combine to give <b>' + pr.goalText + '</b>. ' + (mistakes ? 'You made ' + mistakes + ' wrong attempt' + (mistakes > 1 ? 's' : '') + ' on the way.' : 'No wrong attempts. Nicely done.') };
       record(true);
     } else msg = { cls: 'ok', title: 'Good step', body: 'That is correct and it is now in your proof.' + autoNote + ' Keep going towards <b>' + pr.goalText + '</b>.' };
@@ -6572,7 +6572,7 @@ function drillTestBuild(t, level) {
       steps.push({ fact: r.fact });
       reason = null; picks = []; ptPicks = []; resetTri(); hintN = 0; hintIds = null; hintLines = null;
       if (pfProved(pr, known())) {
-        proved = true;
+        proved = true; window.HubConfetti && HubConfetti.solved();
         msg = { cls: 'ok', title: 'Proved!', body: 'Your steps combine to give <b>' + pr.goalText + '</b>. ' + (mistakes ? 'You made ' + mistakes + ' wrong attempt' + (mistakes > 1 ? 's' : '') + ' on the way.' : 'No wrong attempts. Nicely done.') };
         record(true);
       } else {
