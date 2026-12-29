@@ -91,6 +91,7 @@ dialog { border:0; border-radius:16px; padding:20px 22px; width:min(94vw,860px);
   </div>
 </main>
 <dialog id="dlg" aria-labelledby="dName"><div id="dBox"></div></dialog>
+<script src="../save.js"></script>
 <script src="../live.js"></script>
 <script>
 (function () {
@@ -141,7 +142,7 @@ dialog { border:0; border-radius:16px; padding:20px 22px; width:min(94vw,860px);
   function stream(fresh) {
     closeStream(); var g = gen;
     function again(f) { if (g !== gen) return; live(false); closeStream(); g = gen; retry = setTimeout(function () { stream(f); }, Math.min(60000, 1500 * Math.pow(2, retryN++))); }
-    L.streamUrl('classes/' + cls, fresh).then(function (u) {
+    L.streamUrl(L.room(cls), fresh).then(function (u) {
       if (g !== gen) return;
       es = new EventSource(u);
       es.addEventListener('put', function (e) { retryN = 0; live(true); apply(JSON.parse(e.data), false); });
@@ -152,7 +153,7 @@ dialog { border:0; border-radius:16px; padding:20px 22px; width:min(94vw,860px);
         if (g !== gen) return; live(false);
         if (es.readyState !== 2) return;   // the browser is reconnecting by itself
         // closed for good: the sign-in ran out, or the password was changed
-        L.teacher('GET', 'classes/' + cls + '/assign').then(function () { return L.streamUrl('classes/' + cls); }).then(function (x) { return fetch(x + '&shallow=true'); })
+        L.teacher('GET', L.room(cls) + '/assign').then(function () { return L.streamUrl(L.room(cls)); }).then(function (x) { return fetch(x + '&shallow=true'); })
           .then(function (r) { if (g !== gen) return; if (r.status === 401 || r.status === 403) { if (retryN > 1) gate('Please sign in again.'); else again(true); } else again(false); }, function () { again(false); });
       };
     }, function () { again(false); });
@@ -288,7 +289,7 @@ dialog { border:0; border-radius:16px; padding:20px 22px; width:min(94vw,860px);
     var a = { id: T.id, title: T.title, sub: T.subj + ' · Sec ' + T.sec + ' Ch ' + T.ch + ' · ' + T.app, href: T.href, q: q, s: s, due: $('aDue').value, note: $('aNote').value.trim(), at: Date.now() + skew };
     if (T.pf) a.pf = T.pf;
     $('aGo').disabled = true; $('aErr').textContent = '';
-    L.teacher('PUT', 'classes/' + cls + '/assign/a' + Date.now().toString(36), a).then(function () { $('aTopic').value = ''; $('aNote').value = ''; }, function () { $('aErr').textContent = 'Not assigned: could not save. Check your internet and try again.'; }).then(function () { $('aGo').disabled = false; });
+    L.teacher('PUT', L.room(cls) + '/assign/a' + Date.now().toString(36), a).then(function () { $('aTopic').value = ''; $('aNote').value = ''; }, function () { $('aErr').textContent = 'Not assigned: could not save. Check your internet and try again.'; }).then(function () { $('aGo').disabled = false; });
   });
   function fail() { live(false, 'Could not save. Try again.'); }
   document.addEventListener('click', function (e) {
@@ -296,10 +297,10 @@ dialog { border:0; border-radius:16px; padding:20px 22px; width:min(94vw,860px);
     if (d.cls) openClass(d.cls);
     else if (d.st) { openName = d.st; armSt = false; $('dBox')._h = ''; $('dlg').showModal(); draw(); }
     else if ('close' in d) $('dlg').close();
-    else if (d.del) { if (arm !== d.del) { arm = d.del; setTimeout(function () { arm = ''; draw(); }, 4000); draw(); } else { arm = ''; L.teacher('DELETE', 'classes/' + cls + '/assign/' + d.del).catch(fail); } }
+    else if (d.del) { if (arm !== d.del) { arm = d.del; setTimeout(function () { arm = ''; draw(); }, 4000); draw(); } else { arm = ''; L.teacher('DELETE', L.room(cls) + '/assign/' + d.del).catch(fail); } }
     else if (d.rm) {
       if (!armSt) { armSt = true; setTimeout(function () { armSt = false; draw(); }, 4000); draw(); return; }
-      armSt = false; var s = students().filter(function (x) { return x.key === d.rm; })[0]; if (s) Promise.all(s.sids.map(function (i) { return L.teacher('DELETE', 'classes/' + cls + '/students/' + i); })).catch(fail); $('dlg').close();
+      armSt = false; var s = students().filter(function (x) { return x.key === d.rm; })[0]; if (s) Promise.all(s.sids.map(function (i) { return L.teacher('DELETE', L.room(cls) + '/students/' + i); })).catch(fail); $('dlg').close();
     }
   });
   $('dlg').addEventListener('click', function (e) { if (e.target === this) this.close(); });

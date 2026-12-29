@@ -14,6 +14,7 @@ Same setup as the A Math hub ([math-apps](https://github.com/wenjunthenwj/math-a
 | `progress.js` | Small tracker every app loads: visits, time, checks and Test yourself scores, light mode, E Math hub button, name/class auto-fill, real square-root signs |
 | `lookback.js` | Loaded by `progress.js`: a finished step keeps its question, options and pictures behind a "Show this step again" button. Same file in amath-apps |
 | `confetti.js` | Loaded by `progress.js`: a silent half-second confetti burst when a student solves a question. Same file in amath-apps; change one, copy it to the other |
+| `save.js` | Loaded by `progress.js` and the hub: keeps each student's progress in Firebase and brings it back on any device. Holds the reset (`YEAR`). Same file in both repos; change one, copy it to the other |
 | `live.js` | Loaded by `progress.js` and the hub: sends signed-in students' practice to the teacher dashboard and shows assigned units. Same file in amath-apps; change one, copy it to the other |
 | `teacher/` | Teacher dashboard for E Math and A Math: live class progress and assigned units (Firebase; see its SETUP.md) |
 | `battle-bridge.js` | Loaded by `progress.js` only inside a Math Battles battle (`?mb=1`): same question for everyone, no menus, reports progress. Same file in emath-apps and amath-apps |

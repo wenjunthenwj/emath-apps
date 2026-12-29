@@ -236,12 +236,11 @@ th { color: var(--muted); font-weight: 700; }
 
   <section class="card foot" aria-label="About your progress">
     <h2>Where is my progress saved?</h2>
-    <p>On this device, in this browser. When you are signed in, your teacher can also see your name, class, stars and practice (topics opened, questions solved, time and test scores). It updates whenever you use an app: visits, time, answers checked and every Test yourself score (each question is worth 10 marks). To move to another device, back up here and restore there.</p>
+    <p>When you are signed in, your progress is saved online and comes back when you sign in with the same name and class, on any device. When you are not signed in, it stays only on this device. Your teacher can see your name, class, stars and practice (topics opened, questions solved, time and test scores). Each question in a Test yourself is worth 10 marks.</p>
     <div class="row">
       <button class="btn" id="bExport" type="button">⬇ Back up progress</button>
       <label class="btn" for="fImport" style="cursor:pointer">⬆ Restore from backup</label>
       <input type="file" id="fImport" accept="application/json,.json" hidden>
-      <button class="btn" id="bReset" type="button">Reset all progress</button>
     </div>
   </section>
 
@@ -276,6 +275,7 @@ th { color: var(--muted); font-weight: 700; }
 
 <div class="toast" id="toast" hidden></div>
 
+<script src="save.js"></script>
 <script src="live.js"></script>
 <script>
 (function () {
@@ -512,12 +512,6 @@ th { color: var(--muted); font-weight: 700; }
     };
     r.readAsText(f); this.value = '';
   });
-  var resetArm = 0;
-  $('bReset').addEventListener('click', function () {
-    var b = this;
-    if (!resetArm) { resetArm = 1; b.textContent = 'Click again to erase everything'; setTimeout(function () { resetArm = 0; b.textContent = 'Reset all progress'; }, 4000); return; }
-    resetArm = 0; localStorage.removeItem(KEY); b.textContent = 'Reset all progress'; render(); toast('Progress reset');
-  });
 
   // sign-in (name and class only; read by progress.js inside every app)
   var PKEY = 'mathhub.profile';
@@ -541,8 +535,13 @@ th { color: var(--muted); font-weight: 700; }
     var name = $('siName').value.trim().replace(/\s+/g, ' '), cls = $('siCls').value.trim().toUpperCase();
     if (!name || !cls) return;
     function signIn() {
+      var was = getProfile(), move = false;
+      if (was && (was.name.toLowerCase() !== name.toLowerCase() || was.cls !== cls))
+        move = confirm('Is this still ' + was.name + ' (' + was.cls + ')?\n\nOK: yes, I am correcting my name or class. Keep my progress.\nCancel: no, I am a different student.');
       localStorage.setItem(PKEY, JSON.stringify({ name: name, cls: cls }));
       editing = false; showWho(); toast('Signed in as ' + name + ' (' + cls + ')');
+      if (window.HubSave) HubSave.changed(move);
+      render();
       if (window.HubLive) HubLive.hub();
     }
     // teachers type their password in the class box (checked by Firebase, see live.js)
@@ -562,12 +561,13 @@ th { color: var(--muted); font-weight: 700; }
   });
   $('siCancel').addEventListener('click', function () { editing = false; showWho(); });
   $('bWhoOut').addEventListener('click', function () { $('siOut').click(); });
-  $('siOut').addEventListener('click', function () { localStorage.removeItem(PKEY); editing = false; $('siName').value = ''; $('siCls').value = ''; siReady(); showWho(); toast('Signed out'); if (window.HubLive) HubLive.hub(); });
+  $('siOut').addEventListener('click', function () { localStorage.removeItem(PKEY); editing = false; $('siName').value = ''; $('siCls').value = ''; siReady(); showWho(); toast('Signed out. Your progress is saved for next time.'); if (window.HubSave) HubSave.changed(); render(); if (window.HubLive) HubLive.hub(); });
   showWho();
   if (!getProfile()) setTimeout(function () { $('siName').focus(); }, 50);
 
   // refresh when coming back from an app tab
   addEventListener('pageshow', render);
+  addEventListener('hub:restored', render);   // save.js brought in progress from Firebase
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') render(); });
   addEventListener('storage', function (e) { if (e.key === KEY) render(); });
   render();

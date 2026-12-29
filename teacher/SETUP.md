@@ -22,15 +22,18 @@ One dashboard, https://wenjunthenwj.github.io/emath-apps/teacher/, covers the E 
 tracker/
   teacherKey                     the password (no page can read it)
   teachers/<uid>                 what a signed-in teacher typed; must equal teacherKey
-  classes/1C7/
+  saves/27<CLASS>/<code>/        a student's whole progress (save.js): k/<key> = { t, v }, d/<uid> = practice per device
+  classes/271C7/                 27 is the school year (YEAR in save.js), then the class
     assign/<id>                  id (app), title, sub, href, q (questions), s (stars), due, note, at
     students/<uid>_<code>        n (name), at (last seen), on (app open now), a/<app> (progress, as JSON text)
 ```
 
+## Reset for a new school year
+Nothing erases progress by itself. To reset everyone, change `YEAR` in `save.js` in **both** repos and publish. Every device signs out and starts empty, and the dashboard shows new, empty classes with no assigned units. The old data stays in Firebase under the old year, and on each device in localStorage `mathhub.before`. The Star Tracker sheet is separate.
+
 ## Limits
-- On a shared device, the first student who signs in after this went live brings along the progress already saved there. After that each student is kept apart.
 - A class name of 8 or more letters is taken for a password attempt and refused: classes should look like 1C7.
-- Students sign in with just a name and class, so one could type a classmate's name or a made-up one. They can't read anyone's progress or change another device's record.
+- Students sign in with just a name and class, so one could type a classmate's name or a made-up one. Signing in with a classmate's name and class shows that classmate's progress. Students can't list a class or change another device's record on the dashboard.
 - Anyone who learns the password can see names and progress.
 
 ## Test locally
